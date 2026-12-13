@@ -14,7 +14,7 @@ export function isJsFile(fileName: string): boolean {
  *
  * This is necessary to handle Vite's MPA (multi-page application) mode where
  * HTML entry points create "facade" chunks that should not contain injected code.
- * See: https://github.com/getsentry/sentry-javascript-bundler-plugins/issues/829
+ * See: https://github.com/enrichoalkalas01/mytracelight-javascript-bundler-plugins/issues/829
  *
  * However, in SPA mode, the main bundle also has an HTML facade but contains
  * substantial application code. We should NOT skip injection for these bundles.
@@ -103,7 +103,7 @@ export function getDebugIdSnippet(debugId: string): CodeInjection {
 export { resolveAutoInstrument, warnOnIgnoredAutoInstrumentOption } from './auto-instrument';
 export type { AutoInstrumentOption, AutoInstrumentTargets } from './auto-instrument';
 export type { Logger } from './logger';
-export type { InternalOptions, Options, SentrySDKBuildFlags } from './types';
+export type { InternalOptions, Options, MyTraceLightSDKBuildFlags } from './types';
 export {
   CodeInjection,
   replaceBooleanFlagsInCode,
@@ -116,9 +116,9 @@ export {
   getServerModulesReplacement,
   SERVER_MODULES_PLACEHOLDER,
 } from './utils';
-export { createSentryBuildPluginManager } from './build-plugin-manager';
+export { createMyTraceLightBuildPluginManager } from './build-plugin-manager';
 export { getDisabledSourcemapsOptions } from './installed-modules';
-export type { SentryBuildPluginManager, UploadResult, UploadStaging } from './build-plugin-manager';
+export type { MyTraceLightBuildPluginManager, UploadResult, UploadStaging } from './build-plugin-manager';
 export { createDebugIdUploadFunction, addDebugIdToEmittedArtifacts, stampDebugId } from './debug-id-upload';
 export {
   decideSourceMapHandling,
@@ -129,4 +129,6 @@ export {
 export type { SourceMapDecision, SourceMapKind } from './sourcemap-settings';
 export { hasSourceMapUploadCredentials } from './upload-credentials';
 export { readVercelCronsJson } from './vercel-crons';
+export { createMyTraceLightSDK, execMyTraceLightCli, resolveMyTraceLightCliPath } from './mytracelight-cli';
+export type { MyTraceLightCliClient, MyTraceLightCliOptions } from './mytracelight-cli';
 export type { UploadFilter } from './upload-filter';

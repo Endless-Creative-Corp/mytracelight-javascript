@@ -1,17 +1,11 @@
-import { createSentrySDK } from 'sentry';
+import { createMyTraceLightSDK } from './mytracelight-cli';
+import type { MyTraceLightCliClient, MyTraceLightCliOptions } from './mytracelight-cli';
 import type { NormalizedOptions } from './options-mapping';
 import type { SetCommitsOptions } from './types';
 import { arrayify, getGitRemoteRepository, getProjects, gitRevision } from './utils';
 
-type SentrySDK = ReturnType<typeof createSentrySDK>;
-type SentryOptions = NonNullable<Parameters<typeof createSentrySDK>[0]>;
-
-/**
- * The CLI accepts `headers` since 0.44.0, but its bundled type declarations do not list the
- * option yet.
- * TODO: Drop once `SentryOptions` in the `sentry` package declares `headers`: https://github.com/getsentry/cli/pull/1500
- */
-type SentryOptionsWithHeaders = SentryOptions & { headers?: Record<string, string> };
+type MyTraceLightSDK = MyTraceLightCliClient;
+type MyTraceLightOptionsWithHeaders = MyTraceLightCliOptions;
 
 /** Comma-joined list of ignore globs, or `undefined` when nothing should be ignored. */
 function serializeIgnore(ignore: string | string[] | undefined): string | undefined {
@@ -33,15 +27,14 @@ interface UploadTarget {
 }
 
 /**
- * Thin wrapper around the Sentry CLI's programmatic SDK. The bundler plugin used to drive the
- * old `@sentry/cli` binary through a `SentryCli` class; the new CLI exposes typed methods via
- * `createSentrySDK()` instead. This adapter maps the plugin's structured option shapes onto
- * those methods and keeps all translation logic in one place.
+ * Thin wrapper around the external `mytracelight-cli` executable (see `./mytracelight-cli`). This
+ * adapter maps the plugin's structured option shapes onto the CLI commands and keeps all translation
+ * logic in one place.
  */
-export class SentryCliAdapter {
+export class MyTraceLightCliAdapter {
   readonly #options: NormalizedOptions;
   /** Client for every command that is not scoped to a specific project. */
-  readonly #sdk: SentrySDK;
+  readonly #sdk: MyTraceLightSDK;
 
   public constructor(options: NormalizedOptions) {
     this.#options = options;
@@ -55,21 +48,23 @@ export class SentryCliAdapter {
    * Creating one is free: it reads no config and opens no connection, it only closes over these
    * options. Everything happens when a command is actually invoked.
    */
-  #createClient(project?: string): SentrySDK {
-    const options: SentryOptionsWithHeaders = {
+  #createClient(project?: string): MyTraceLightSDK {
+    const options: MyTraceLightOptionsWithHeaders = {
       token: this.#options.authToken,
       org: this.#options.org,
       project,
       url: this.#options.url,
       headers: this.#options.headers,
+      cliPath: this.#options.cliPath,
+      debug: this.#options.debug,
     };
 
-    return createSentrySDK(options);
+    return createMyTraceLightSDK(options);
   }
 
   /** Create a release and associate it with the configured project(s). */
   public async createRelease(name: string): Promise<unknown> {
-    // Sentry rejects a release without projects, and the unscoped client carries none.
+    // MyTraceLight rejects a release without projects, and the unscoped client carries none.
     return this.#sdk.release.create({ orgVersion: name, project: getProjects(this.#options.project)?.join(',') });
   }
 
@@ -80,16 +75,11 @@ export class SentryCliAdapter {
 
   /**
    * Associate commits with a release. Translates the plugin's {@link SetCommitsOptions} `auto` /
-   * `repo`+`commit` union into the flags accepted by `sentry release set-commits`. The old CLI's
-   * `ignoreMissing`/`ignoreEmpty` toggles have no equivalent flag on the new CLI; the caller's
-   * `shouldNotThrowOnFailure` handling swallows the failures, for example a build without a git checkout.
-   *
-   * `auto: true` runs `set-commits` without a mode flag, not with `--auto`. Without a flag, the CLI
-   * links commits through the repository integration and falls back to local git history when no
-   * integration matches the repository, as `--auto` of the old CLI did. The new `--auto` fails instead.
+   * `repo`+`commit` union into `mytracelight-cli releases set-commits` flags: `--auto` when no
+   * commit is known, `--commit REPO@SHA` (or `REPO@PREV..SHA`) otherwise.
    */
   public async setCommits(name: string, setCommitsOptions: SetCommitsOptions): Promise<void> {
-    const { auto, repo, commit, previousCommit } = setCommitsOptions;
+    const { auto, repo, commit, previousCommit, ignoreMissing, ignoreEmpty } = setCommitsOptions;
     const { vcsRemote } = this.#options.release;
 
     // The CLI only reads the `origin` remote, so other remotes go through manual mode. CI checkouts
@@ -105,6 +95,8 @@ export class SentryCliAdapter {
     await this.#sdk.release['set-commits']({
       orgVersion: name,
       commit: commitSpec,
+      ignoreMissing,
+      ignoreEmpty,
     });
   }
 
@@ -131,7 +123,7 @@ export class SentryCliAdapter {
    * separately. A client is created per project because project selection is bound at client
    * creation time.
    *
-   * Empty directories must not abort the loop: `@sentry/nextjs` uploads `.next/server` first, and
+   * Empty directories must not abort the loop: `@mytracelight/nextjs` uploads `.next/server` first, and
    * a server build without source maps would otherwise skip every client directory after it.
    *
    * @returns The directories that had no source maps to upload.
@@ -172,8 +164,8 @@ export class SentryCliAdapter {
   }
 
   /**
-   * Resolve the Sentry server URL the CLI is configured to talk to. Used by the telemetry guard
-   * to decide whether the current build targets Sentry SaaS. Returns `undefined` on error.
+   * Resolve the MyTraceLight server URL the CLI is configured to talk to. Used by the telemetry guard
+   * to decide whether the current build targets MyTraceLight SaaS. Returns `undefined` on error.
    */
   public async getServerUrl(): Promise<string | undefined> {
     try {

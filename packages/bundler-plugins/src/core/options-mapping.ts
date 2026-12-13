@@ -1,4 +1,4 @@
-import { getVercelEnv, warnOnConflictingSourceMapOptions } from '@sentry/core';
+import { getVercelEnv, warnOnConflictingSourceMapOptions } from '@mytracelight/core';
 import type { Logger } from './logger';
 import type {
   InternalOptions as UserOptions,
@@ -18,6 +18,7 @@ export type NormalizedOptions = {
   authToken: string | undefined;
   url: string | undefined;
   headers: Record<string, string> | undefined;
+  cliPath: string | undefined;
   debug: boolean;
   silent: boolean;
   errorHandler: ((err: Error) => void) | undefined;
@@ -97,18 +98,19 @@ export type NormalizedOptions = {
   } & Record<string, unknown>;
 };
 
-export const SENTRY_SAAS_URL = 'https://sentry.io';
+export const MYTRACELIGHT_SAAS_URL = 'https://mytracelight.my.id';
 
 // oxlint-disable-next-line complexity
 export function normalizeUserOptions(userOptions: UserOptions): NormalizedOptions {
   const options = {
-    org: userOptions.org ?? process.env['SENTRY_ORG'],
-    project: userOptions.project ?? parseProjectEnvVar(process.env['SENTRY_PROJECT']),
-    authToken: userOptions.authToken ?? process.env['SENTRY_AUTH_TOKEN'],
-    // No sentry.io default: the CLI then uses the server an `sntrys_` org token was issued for, and
-    // sentry.io otherwise. A default here would send self-hosted tokens to sentry.io.
-    url: userOptions.url ?? process.env['SENTRY_URL'],
+    org: userOptions.org ?? process.env['MYTRACELIGHT_ORG'],
+    project: userOptions.project ?? parseProjectEnvVar(process.env['MYTRACELIGHT_PROJECT']),
+    authToken: userOptions.authToken ?? process.env['MYTRACELIGHT_AUTH_TOKEN'],
+    // No mytracelight.my.id default: the CLI then uses the server an `sntrys_` org token was issued for, and
+    // mytracelight.my.id otherwise. A default here would send self-hosted tokens to mytracelight.my.id.
+    url: userOptions.url ?? process.env['MYTRACELIGHT_URL'],
     headers: userOptions.headers,
+    cliPath: userOptions.cliPath ?? process.env['MYTRACELIGHT_CLI_PATH'],
     debug: userOptions.debug ?? false,
     silent: userOptions.silent ?? false,
     errorHandler: userOptions.errorHandler,
@@ -121,7 +123,7 @@ export function normalizeUserOptions(userOptions: UserOptions): NormalizedOption
       inject: userOptions.release?.inject ?? true,
       create: userOptions.release?.create ?? true,
       finalize: userOptions.release?.finalize ?? true,
-      vcsRemote: userOptions.release?.vcsRemote ?? process.env['SENTRY_VSC_REMOTE'] ?? 'origin',
+      vcsRemote: userOptions.release?.vcsRemote ?? process.env['MYTRACELIGHT_VSC_REMOTE'] ?? 'origin',
       // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- rule false positive: the cast carries the internal `shouldNotThrowOnFailure` field; tsc errors without it
       setCommits: userOptions.release?.setCommits as
         | (SetCommitsOptions & { shouldNotThrowOnFailure?: boolean })
@@ -152,8 +154,8 @@ export function normalizeUserOptions(userOptions: UserOptions): NormalizedOption
       vercelCommitSha &&
       process.env['VERCEL_GIT_REPO_SLUG'] &&
       process.env['VERCEL_GIT_REPO_OWNER'] &&
-      // We only want to set commits for the production env because Sentry becomes extremely noisy (eg on slack) for
-      // preview environments because the previous commit is always the "stem" commit of the preview/PR causing Sentry
+      // We only want to set commits for the production env because MyTraceLight becomes extremely noisy (eg on slack) for
+      // preview environments because the previous commit is always the "stem" commit of the preview/PR causing MyTraceLight
       // to notify you for other people creating PRs.
       vercelEnv === 'production'
     ) {
@@ -194,10 +196,10 @@ export function normalizeUserOptions(userOptions: UserOptions): NormalizedOption
 }
 
 /**
- * Validates a few combinations of options that are not checked by Sentry CLI.
+ * Validates a few combinations of options that are not checked by MyTraceLight CLI.
  *
- * For all other options, we can rely on Sentry CLI to validate them. In fact,
- * we can't validate them in the plugin because Sentry CLI might pick up options from
+ * For all other options, we can rely on MyTraceLight CLI to validate them. In fact,
+ * we can't validate them in the plugin because MyTraceLight CLI might pick up options from
  * its config file.
  *
  * @param options the internal options
@@ -230,9 +232,9 @@ export function validateOptions(options: NormalizedOptions, logger: Logger): boo
     logger.warn(
       'The `release.uploadLegacySourcemaps` option is deprecated and will be removed in v12.',
       'Most builds no longer need it: the default debug ID upload now works with subresource integrity. Remove the option to use the default upload.',
-      'If you need an upload that does not change your build output, run the Sentry CLI after the build:',
-      '`sentry sourcemap upload <directory> --release <name> --url-prefix <prefix> --no-rewrite`',
-      'If neither works for your build, please open an issue so that we can consider adding support for it: https://github.com/getsentry/sentry-javascript/issues',
+      'If you need an upload that does not change your build output, run the MyTraceLight CLI after the build:',
+      '`mytracelight-cli sourcemaps upload <directory> --release <name> --url-prefix <prefix> --no-rewrite`',
+      'If neither works for your build, please open an issue so that we can consider adding support for it: https://github.com/enrichoalkalas01/mytracelight-javascript/issues',
     );
   }
 
