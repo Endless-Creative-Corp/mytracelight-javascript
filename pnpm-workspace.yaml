@@ -58,11 +58,7 @@ packages:
   - 'dev-packages/deno-integration-tests'
   - 'dev-packages/cloudflare-integration-tests'
   - 'dev-packages/test-utils'
-  - 'dev-packages/size-limit-gh-action'
   - 'dev-packages/size-limit-rolldown'
-  - 'dev-packages/clear-cache-gh-action'
-  - 'dev-packages/external-contributor-gh-action'
-  - 'dev-packages/optional-e2e-gh-action'
   - 'dev-packages/rollup-utils'
   - 'dev-packages/bundler-tests'
 
@@ -125,8 +121,8 @@ allowBuilds:
 minimumReleaseAgeExclude:
   # Globs for the packages this repo publishes, so a new release installs at once. A pinned version stops
   # matching at the next bump.
-  - '@sentry/*'
-  - sentry
+  - '@mytracelight/*'
+  - mytracelight
   - '@apm-js-collab/code-transformer-bundler-plugins@0.7.6'
   - '@cloudflare/config@1.0.0'
   - '@rolldown/binding-android-arm-eabi@1.5.0'
