@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/react';
+import * as MyTraceLight from '@mytracelight/react';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import {
@@ -15,13 +15,13 @@ import {
 } from 'react-router';
 import Index from './pages/Index';
 
-const replay = Sentry.replayIntegration();
+const replay = MyTraceLight.replayIntegration();
 
-Sentry.init({
+MyTraceLight.init({
   environment: 'qa', // dynamic sampling bias to keep transactions
   dsn: process.env.REACT_APP_E2E_TEST_DSN,
   integrations: [
-    Sentry.reactRouterBrowserTracingIntegration({
+    MyTraceLight.reactRouterBrowserTracingIntegration({
       useEffect: React.useEffect,
       useLocation,
       useNavigationType,
@@ -42,12 +42,12 @@ Sentry.init({
   tunnel: 'http://localhost:3031',
 });
 
-const SentryRoutes = Sentry.wrapReactRouterRouting(Routes);
-const sentryUseRoutes = Sentry.wrapUseRoutes(useRoutes);
-const sentryCreateBrowserRouter = Sentry.wrapCreateBrowserRouter(createBrowserRouter);
+const MyTraceLightRoutes = MyTraceLight.wrapReactRouterRouting(Routes);
+const mytracelightUseRoutes = MyTraceLight.wrapUseRoutes(useRoutes);
+const mytracelightCreateBrowserRouter = MyTraceLight.wrapCreateBrowserRouter(createBrowserRouter);
 
 const DetailsRoutes = () =>
-  sentryUseRoutes([
+  mytracelightUseRoutes([
     {
       path: ':detailId',
       element: <div id="details">Details</div>,
@@ -55,13 +55,13 @@ const DetailsRoutes = () =>
   ]);
 
 const DetailsRoutesAlternative = () => (
-  <SentryRoutes>
+  <MyTraceLightRoutes>
     <Route path=":detailId" element={<div id="details">Details</div>} />
-  </SentryRoutes>
+  </MyTraceLightRoutes>
 );
 
 const ViewsRoutes = () =>
-  sentryUseRoutes([
+  mytracelightUseRoutes([
     {
       index: true,
       element: <div id="views">Views</div>,
@@ -77,17 +77,17 @@ const ViewsRoutes = () =>
   ]);
 
 const ProjectsRoutes = () => (
-  <SentryRoutes>
+  <MyTraceLightRoutes>
     <Route path="projects" element={<Outlet />}>
       <Route index element={<div>Project Page Root</div>} />
       <Route path="*" element={<Outlet />}>
         <Route path=":projectId/*" element={<ViewsRoutes />} />
       </Route>
     </Route>
-  </SentryRoutes>
+  </MyTraceLightRoutes>
 );
 
-const router = sentryCreateBrowserRouter([
+const router = mytracelightCreateBrowserRouter([
   {
     path: '/post/:post',
     element: <div>Post</div>,

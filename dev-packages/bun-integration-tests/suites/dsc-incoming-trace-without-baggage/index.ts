@@ -1,5 +1,5 @@
-import { sendPortToRunner } from '@sentry-internal/node-integration-tests';
-import * as Sentry from '@sentry/bun';
+import { sendPortToRunner } from '@mytracelight-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/bun';
 
 const targetServer = Bun.serve({
   port: 0,
@@ -8,8 +8,8 @@ const targetServer = Bun.serve({
   },
 });
 
-Sentry.init({
-  dsn: process.env.SENTRY_DSN,
+MyTraceLight.init({
+  dsn: process.env.MYTRACELIGHT_DSN,
   environment: 'production',
   release: '1.0',
   tracesSampleRate: Number(process.env.TRACES_SAMPLE_RATE ?? '1'),
@@ -19,7 +19,7 @@ Sentry.init({
 async function fetchAndEcho(): Promise<Response> {
   const response = await fetch(`http://localhost:${targetServer.port}/target`);
   const data = await response.json();
-  Sentry.captureException(new Error('outgoing fetch done'));
+  MyTraceLight.captureException(new Error('outgoing fetch done'));
   return Response.json(data);
 }
 

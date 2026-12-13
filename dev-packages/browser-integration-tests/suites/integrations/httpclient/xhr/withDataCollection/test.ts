@@ -1,9 +1,9 @@
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../../../utils/fixtures';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequest } from '../../../../../utils/helpers';
 
-sentryTest(
+mytracelightTest(
   'should capture request and response headers from XHR when using dataCollection options',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
@@ -30,7 +30,7 @@ sentryTest(
     expect(eventData).toMatchObject({
       message: 'HTTP Client Error with status code: 500',
       request: {
-        url: 'http://sentry-test.io/foo',
+        url: 'http://mytracelight-test.io/foo',
         method: 'GET',
         headers: {
           accept: 'application/json',

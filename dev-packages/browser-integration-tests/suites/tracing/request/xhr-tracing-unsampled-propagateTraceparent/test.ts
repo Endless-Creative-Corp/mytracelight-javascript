@@ -1,16 +1,16 @@
 import { expect } from '@playwright/test';
-import { extractTraceparentData } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
+import { extractTraceparentData } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   'attaches traceparent header to unsampled xhr requests, if `propagateTraceparent` is true',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
 
-    const [, request] = await Promise.all([page.goto(url), page.waitForRequest('http://sentry-test-site.example/0')]);
+    const [, request] = await Promise.all([page.goto(url), page.waitForRequest('http://mytracelight-test-site.example/0')]);
 
     const requestHeaders1 = request.headers();
     const traceparentData = extractTraceparentData(requestHeaders1['sentry-trace']);

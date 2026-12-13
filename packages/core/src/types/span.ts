@@ -59,7 +59,7 @@ export interface StreamedSpanJSON {
 
 /**
  * Serialized span item.
- * This is the final, serialized span format that is sent to Sentry.
+ * This is the final, serialized span format that is sent to MyTraceLight.
  * The intermediate representation is {@link StreamedSpanJSON}.
  * Main differences: Attributes are converted to {@link Attributes}, thus including the `type`
  * annotation, and `end_timestamp` is guaranteed to be set (we only ever send ended spans).
@@ -162,7 +162,7 @@ export interface SpanContextData {
   spanId: string;
 
   /**
-   * Only true if the SentrySpanArguments was propagated from a remote parent.
+   * Only true if the MyTraceLightSpanArguments was propagated from a remote parent.
    */
   isRemote?: boolean | undefined;
 
@@ -183,7 +183,7 @@ export interface SpanContextData {
 /**
  * Interface holding all properties that can be set on a Span on creation.
  */
-export interface SentrySpanArguments {
+export interface MyTraceLightSpanArguments {
   /**
    * Human-readable identifier for the span.
    */
@@ -276,13 +276,13 @@ export interface Span {
   /**
    * Update the name of the span.
    *
-   * **Important:** You most likely want to use `Sentry.updateSpanName(span, name)` instead!
+   * **Important:** You most likely want to use `MyTraceLight.updateSpanName(span, name)` instead!
    *
    * This method will update the current span name but cannot guarantee that the new name will be
    * the final name of the span. Instrumentation might still overwrite the name with an automatically
    * computed name, for example in `http.server` or `db` spans.
    *
-   * You can ensure that your name is kept and not overwritten by calling `Sentry.updateSpanName(span, name)`
+   * You can ensure that your name is kept and not overwritten by calling `MyTraceLight.updateSpanName(span, name)`
    *
    * @param name the new name of the span
    */
@@ -303,7 +303,7 @@ export interface Span {
    * Associates this span with a related span. Links can reference spans from the same or different trace
    * and are typically used for batch operations, cross-trace scenarios, or scatter/gather patterns.
    *
-   * Prefer setting links directly when starting a span (e.g. `Sentry.startSpan()`) as some context information is only available during span creation.
+   * Prefer setting links directly when starting a span (e.g. `MyTraceLight.startSpan()`) as some context information is only available during span creation.
    * @param link - The link containing the context of the span to link to and optional attributes
    */
   addLink(link: SpanLink): this;
@@ -311,13 +311,13 @@ export interface Span {
   /**
    * Associates this span with multiple related spans. See {@link addLink} for more details.
    *
-   * Prefer setting links directly when starting a span (e.g. `Sentry.startSpan()`) as some context information is only available during span creation.
+   * Prefer setting links directly when starting a span (e.g. `MyTraceLight.startSpan()`) as some context information is only available during span creation.
    * @param links - Array of links to associate with this span
    */
   addLinks(links: SpanLink[]): this;
 
   /**
-   * NOT USED IN SENTRY, only added for compliance with OTEL Span interface
+   * NOT USED IN MYTRACELIGHT, only added for compliance with OTEL Span interface
    */
   recordException(exception: unknown, time?: SpanTimeInput): void;
 }

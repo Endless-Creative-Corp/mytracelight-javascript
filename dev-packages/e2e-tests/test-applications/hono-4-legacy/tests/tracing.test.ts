@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForStreamedSpan, getSpanOp } from '@sentry-internal/test-utils';
+import { waitForStreamedSpan, getSpanOp } from '@mytracelight-internal/test-utils';
 import { APP_NAME, RUNTIME } from './constants';
 
 test('sends a span for the index route', async ({ baseURL }) => {

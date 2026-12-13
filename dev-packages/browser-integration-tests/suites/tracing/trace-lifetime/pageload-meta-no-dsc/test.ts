@@ -1,8 +1,8 @@
 import { PAGELOAD } from '@sentry/conventions/op';
 import { expect } from '@playwright/test';
-import { parseBaggageHeader } from '@sentry/core';
+import { parseBaggageHeader } from '@mytracelight/core';
 import path from 'path';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import {
   countEnvelopes,
   eventAndTraceHeaderRequestParser,
@@ -12,31 +12,31 @@ import {
 } from '../../../../utils/helpers';
 import { getSpanOp, waitForStreamedSpanAndTraceHeader } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
 const META_TAG_TRACE_ID = '12345678901234567890123456789012';
 const META_TAG_PARENT_SPAN_ID = '1234567890123456';
 
 for (const lifecycle of ['stream', 'static'] as const) {
-  sentryTest.describe(`pageload continued from a <meta> tag sentry-trace without a DSC (${lifecycle})`, () => {
-    sentryTest.beforeEach(async ({ page }) => {
+  mytracelightTest.describe(`pageload continued from a <meta> tag sentry-trace without a DSC (${lifecycle})`, () => {
+    mytracelightTest.beforeEach(async ({ page }) => {
       await page.addInitScript(lifecycle => {
         (window as any)._testTraceLifecycle = lifecycle;
       }, lifecycle);
-      await page.route(/^https:\/\/o42\.ingest\.sentry\.io\//, route =>
+      await page.route(/^https:\/\/o42\.ingest\.mytracelight\.io\//, route =>
         route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'test-id' }) }),
       );
-      await page.route('http://sentry-test-site.example/**', route =>
+      await page.route('http://mytracelight-test-site.example/**', route =>
         route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({}) }),
       );
     });
 
     for (const variant of ['sampled', 'sampled-third-party-baggage']) {
-      sentryTest(
+      mytracelightTest(
         `creates the DSC from the pageload span for a positive inherited decision (${variant})`,
         async ({ getLocalTestUrl, page }) => {
           const url = await getLocalTestUrl({ testDir: path.join(__dirname, variant) });
-          const requestPromise = page.waitForRequest('http://sentry-test-site.example/*');
+          const requestPromise = page.waitForRequest('http://mytracelight-test-site.example/*');
 
           const expectedTraceHeader = {
             trace_id: META_TAG_TRACE_ID,
@@ -99,13 +99,13 @@ for (const lifecycle of ['stream', 'static'] as const) {
       );
     }
 
-    sentryTest(
+    mytracelightTest(
       'creates the DSC from the unsampled pageload span for a negative inherited decision',
       async ({ getLocalTestUrl, page }) => {
         const url = await getLocalTestUrl({ testDir: path.join(__dirname, 'unsampled') });
         const segmentEnvelopeCount = countEnvelopes(page, { envelopeType: ['span', 'transaction'], timeout: 3000 });
 
-        const requestPromise = page.waitForRequest('http://sentry-test-site.example/*');
+        const requestPromise = page.waitForRequest('http://mytracelight-test-site.example/*');
         const errorPromise = waitForErrorRequest(page);
         await page.goto(url);
         await page.locator('#fetchBtn').click();
@@ -137,17 +137,17 @@ for (const lifecycle of ['stream', 'static'] as const) {
           'sentry-sample_rand': errorTraceHeader?.sample_rand,
         });
 
-        await page.evaluate(() => (window as any).Sentry.flush());
+        await page.evaluate(() => (window as any).MyTraceLight.flush());
         expect(await segmentEnvelopeCount).toBe(0);
       },
     );
 
-    sentryTest(
+    mytracelightTest(
       'creates the DSC with the local tracesSampleRate for a deferred decision',
       async ({ getLocalTestUrl, page }) => {
         const url = await getLocalTestUrl({ testDir: path.join(__dirname, 'deferred') });
 
-        const requestPromise = page.waitForRequest('http://sentry-test-site.example/*');
+        const requestPromise = page.waitForRequest('http://mytracelight-test-site.example/*');
         const errorPromise = waitForErrorRequest(page);
         await page.goto(url);
         await page.locator('#fetchBtn').click();

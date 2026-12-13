@@ -1,6 +1,6 @@
-import type { Client } from '@sentry/core';
-import { getCurrentScope, getTunnelPath, makeDsn } from '@sentry/core';
-import { resetTunnelDefaults, serveTunnelIntegration } from '@sentry/core/server';
+import type { Client } from '@mytracelight/core';
+import { getCurrentScope, getTunnelPath, makeDsn } from '@mytracelight/core';
+import { resetTunnelDefaults, serveTunnelIntegration } from '@mytracelight/core/server';
 import type { Plugin, ResolvedConfig, UserConfig } from 'vite';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -19,8 +19,8 @@ describe('tunnelRoute vite plugin', () => {
       allowedDsns: undefined,
     });
     expect(
-      normalizeTunnelRouteOptions({ path: '/monitor', allowedDsns: ['https://public@o0.ingest.sentry.io/0'] }),
-    ).toEqual({ path: '/monitor', allowedDsns: ['https://public@o0.ingest.sentry.io/0'] });
+      normalizeTunnelRouteOptions({ path: '/monitor', allowedDsns: ['https://public@o0.ingest.mytracelight.my.id/0'] }),
+    ).toEqual({ path: '/monitor', allowedDsns: ['https://public@o0.ingest.mytracelight.my.id/0'] });
   });
 
   it('rejects invalid static tunnel routes', () => {
@@ -40,10 +40,10 @@ describe('tunnelRoute vite plugin', () => {
     const dsnPlugin = makeTunnelRoutePlugin(true);
 
     expect(staticPlugin.config && staticPlugin.config()).toEqual({
-      define: { __SENTRY_TANSTACKSTART_TUNNEL_ROUTE__: '"/monitor"' },
+      define: { __MYTRACELIGHT_TANSTACKSTART_TUNNEL_ROUTE__: '"/monitor"' },
     });
     expect(dsnPlugin.config && dsnPlugin.config()).toEqual({
-      define: { __SENTRY_TANSTACKSTART_TUNNEL_ROUTE__: 'true' },
+      define: { __MYTRACELIGHT_TANSTACKSTART_TUNNEL_ROUTE__: 'true' },
     });
   });
 
@@ -73,7 +73,7 @@ describe('tunnelRoute vite plugin', () => {
 describe('server entry tunnel vite plugin', () => {
   const USER_ENTRY = '/app/src/server.ts';
 
-  const SDK_ID = '/app/node_modules/@sentry/tanstackstart-react/build/esm/index.server.js';
+  const SDK_ID = '/app/node_modules/@mytracelight/tanstackstart-react/build/esm/index.server.js';
 
   function setup(
     tunnelRoute?: Parameters<typeof makeServerEntryTunnelPlugin>[0],
@@ -99,7 +99,7 @@ describe('server entry tunnel vite plugin', () => {
     const load = setup();
 
     expect(await load(USER_ENTRY)).toContain('setTunnelRoute(undefined, "");');
-    expect(await load(`${USER_ENTRY}?sentry-tunnel-original`)).toBeNull();
+    expect(await load(`${USER_ENTRY}?mytracelight-tunnel-original`)).toBeNull();
     expect(await load('/app/node_modules/@tanstack/react-start/dist/default-entry/esm/server.js')).toContain(
       'setTunnelRoute(',
     );
@@ -112,17 +112,17 @@ describe('server entry tunnel vite plugin', () => {
   it('re-exports everything from the original server entry', async () => {
     const load = setup();
 
-    expect(await load(USER_ENTRY)).toContain(`export * from "${USER_ENTRY}?sentry-tunnel-original";`);
-    expect(await load(USER_ENTRY)).toContain(`export { default } from "${USER_ENTRY}?sentry-tunnel-original";`);
+    expect(await load(USER_ENTRY)).toContain(`export * from "${USER_ENTRY}?mytracelight-tunnel-original";`);
+    expect(await load(USER_ENTRY)).toContain(`export { default } from "${USER_ENTRY}?mytracelight-tunnel-original";`);
   });
 
   it('sets the release before the original entry runs and writes it into the pages the entry renders', async () => {
     const load = setup(undefined, '', undefined, 'my-app@1.2.3');
 
-    expect(await load(USER_ENTRY)).toBe(`import "virtual:sentry-tanstackstart-release";
+    expect(await load(USER_ENTRY)).toBe(`import "virtual:mytracelight-tanstackstart-release";
 import { _INTERNAL_addReleaseMetaTag as addReleaseMetaTag, setTunnelRoute } from "${SDK_ID}";
-import serverEntry from "${USER_ENTRY}?sentry-tunnel-original";
-export * from "${USER_ENTRY}?sentry-tunnel-original";
+import serverEntry from "${USER_ENTRY}?mytracelight-tunnel-original";
+export * from "${USER_ENTRY}?mytracelight-tunnel-original";
 export default addReleaseMetaTag(serverEntry, "my-app@1.2.3");
 setTunnelRoute(undefined, "");
 `);
@@ -132,19 +132,19 @@ setTunnelRoute(undefined, "");
     const withRelease = makeServerEntryTunnelPlugin(undefined, () => '', 'my-app@1.2.3');
     const withoutRelease = makeServerEntryTunnelPlugin(undefined, () => '');
     const resolveId = (plugin: Plugin): unknown =>
-      (plugin.resolveId as (id: string) => unknown)('virtual:sentry-tanstackstart-release');
+      (plugin.resolveId as (id: string) => unknown)('virtual:mytracelight-tanstackstart-release');
     const load = (plugin: Plugin): unknown =>
-      (plugin.load as (id: string) => unknown).call({}, '\0virtual:sentry-tanstackstart-release');
+      (plugin.load as (id: string) => unknown).call({}, '\0virtual:mytracelight-tanstackstart-release');
 
-    expect(resolveId(withRelease)).toBe('\0virtual:sentry-tanstackstart-release');
-    expect(await load(withRelease)).toBe('globalThis.SENTRY_RELEASE = { id: "my-app@1.2.3" };\n');
+    expect(resolveId(withRelease)).toBe('\0virtual:mytracelight-tanstackstart-release');
+    expect(await load(withRelease)).toBe('globalThis.MYTRACELIGHT_RELEASE = { id: "my-app@1.2.3" };\n');
     expect(resolveId(withoutRelease)).toBeNull();
   });
 
   it('passes the build-time options when `tunnelRoute` derives the path from the DSN', async () => {
     expect(await setup(true)(USER_ENTRY)).toContain('setTunnelRoute({}, "");');
-    expect(await setup({ allowedDsns: ['https://public@o0.ingest.sentry.io/0'] })(USER_ENTRY)).toContain(
-      'setTunnelRoute({"allowedDsns":["https://public@o0.ingest.sentry.io/0"]}, "");',
+    expect(await setup({ allowedDsns: ['https://public@o0.ingest.mytracelight.my.id/0'] })(USER_ENTRY)).toContain(
+      'setTunnelRoute({"allowedDsns":["https://public@o0.ingest.mytracelight.my.id/0"]}, "");',
     );
   });
 
@@ -163,15 +163,15 @@ setTunnelRoute(undefined, "");
     expect(await load('/app/node_modules/@tanstack/react-start/dist/default-entry/esm/server.js')).toContain(
       `import { setTunnelRoute } from "${SDK_ID}";`,
     );
-    expect(resolve).toHaveBeenCalledWith('@sentry/tanstackstart-react', '/app/package.json', { skipSelf: true });
+    expect(resolve).toHaveBeenCalledWith('@mytracelight/tanstackstart-react', '/app/package.json', { skipSelf: true });
   });
 
   it('imports an external or unresolved SDK by its name, so no build path ends up in the output', async () => {
     const external = setup(undefined, '', () => Promise.resolve({ id: SDK_ID, external: true }));
     const unresolved = setup(undefined, '', () => Promise.resolve(null));
 
-    expect(await external(USER_ENTRY)).toContain(`from "@sentry/tanstackstart-react";`);
-    expect(await unresolved(USER_ENTRY)).toContain(`from "@sentry/tanstackstart-react";`);
+    expect(await external(USER_ENTRY)).toContain(`from "@mytracelight/tanstackstart-react";`);
+    expect(await unresolved(USER_ENTRY)).toContain(`from "@mytracelight/tanstackstart-react";`);
   });
 });
 
@@ -185,7 +185,7 @@ describe('tunnel base path vite plugin', () => {
 
   it('reads the base path Start defines for every environment', () => {
     expect(resolve({ define: { 'process.env.TSS_ROUTER_BASEPATH': JSON.stringify('/app/') } })).toEqual({
-      define: { __SENTRY_TANSTACKSTART_TUNNEL_BASE_PATH__: '"/app"' },
+      define: { __MYTRACELIGHT_TANSTACKSTART_TUNNEL_BASE_PATH__: '"/app"' },
       basePath: '/app',
     });
   });
@@ -202,7 +202,7 @@ describe('tunnel base path vite plugin', () => {
 });
 
 describe('server entry tunnel vite plugin in `vite dev`', () => {
-  const DSN = 'https://public@o1.ingest.sentry.io/1337';
+  const DSN = 'https://public@o1.ingest.mytracelight.my.id/1337';
 
   afterEach(() => {
     getCurrentScope().setClient(undefined);

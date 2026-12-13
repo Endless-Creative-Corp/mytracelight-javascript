@@ -13,14 +13,14 @@ import {
   replayIntegrationShim,
   spanStreamingIntegrationShim,
   fetchStreamPerformanceIntegrationShim,
-} from '@sentry-internal/integration-shims';
+} from '@mytracelight-internal/integration-shims';
 import { feedbackAsyncIntegration } from './feedbackAsync';
 
 export * from './index.bundle.base';
 
 export { consoleLoggingIntegrationShim as consoleLoggingIntegration, loggerShim as logger, metricsShim as metrics };
 
-export { getFeedback, sendFeedback } from '@sentry/feedback';
+export { getFeedback, sendFeedback } from '@mytracelight/feedback';
 
 export {
   browserTracingIntegrationShim as browserTracingIntegration,

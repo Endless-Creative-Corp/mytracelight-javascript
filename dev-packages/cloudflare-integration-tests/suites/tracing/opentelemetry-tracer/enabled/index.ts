@@ -1,13 +1,13 @@
 import { SpanKind, trace } from '@opentelemetry/api';
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1.0,
     enableOpenTelemetrySetup: true,
   }),
@@ -22,7 +22,7 @@ export default Sentry.withSentry(
         'otel parent',
         { kind: SpanKind.CLIENT, attributes: { 'test.attribute': 'parent' } },
         async otelParent => {
-          await Sentry.startSpan({ name: 'sentry child' }, async () => {
+          await MyTraceLight.startSpan({ name: 'mytracelight child' }, async () => {
             const otelGrandchild = tracer.startSpan('otel grandchild', {
               attributes: { 'test.attribute': 'grandchild' },
             });
@@ -36,7 +36,7 @@ export default Sentry.withSentry(
       // Neither span may attach to the finished `otel parent` once `startActiveSpan` has returned.
       const otelAfter = tracer.startSpan('otel after active', { attributes: { 'test.attribute': 'after' } });
       otelAfter.end();
-      await Sentry.startSpan({ name: 'sentry after active' }, async () => {});
+      await MyTraceLight.startSpan({ name: 'mytracelight after active' }, async () => {});
 
       return new Response('ok');
     },

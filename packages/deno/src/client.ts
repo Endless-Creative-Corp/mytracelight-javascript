@@ -1,13 +1,13 @@
 import { SERVER_ADDRESS } from '@sentry/conventions/attributes';
-import type { ServerRuntimeClientOptions } from '@sentry/core/server';
-import { SDK_VERSION } from '@sentry/core';
-import { ServerRuntimeClient } from '@sentry/core/server';
-import { registerDiagnosticsChannelInjection } from '@sentry/server-runtime-injection/register';
-import { setAsyncLocalStorageAsyncContextStrategy } from '@sentry/server-utils';
+import type { ServerRuntimeClientOptions } from '@mytracelight/core/server';
+import { SDK_VERSION } from '@mytracelight/core';
+import { ServerRuntimeClient } from '@mytracelight/core/server';
+import { registerDiagnosticsChannelInjection } from '@mytracelight/server-runtime-injection/register';
+import { setAsyncLocalStorageAsyncContextStrategy } from '@mytracelight/server-utils';
 import process from 'node:process';
 import type { DenoClientOptions } from './types';
 
-declare const __SENTRY_CHANNEL_INJECTION__: boolean | undefined;
+declare const __MYTRACELIGHT_CHANNEL_INJECTION__: boolean | undefined;
 
 const DEFAULT_CLIENT_REPORT_FLUSH_INTERVAL_MS = 60_000;
 
@@ -22,10 +22,10 @@ function getHostName(): string | undefined {
 }
 
 /**
- * The Sentry Deno SDK Client.
+ * The MyTraceLight Deno SDK Client.
  *
  * @see DenoClientOptions for documentation on configuration options.
- * @see SentryClient for usage documentation.
+ * @see MyTraceLightClient for usage documentation.
  */
 export class DenoClient extends ServerRuntimeClient<DenoClientOptions> {
   private _onExitFlushListener: (() => void) | undefined;
@@ -38,10 +38,10 @@ export class DenoClient extends ServerRuntimeClient<DenoClientOptions> {
   public constructor(options: DenoClientOptions) {
     options._metadata = options._metadata || {};
     options._metadata.sdk = options._metadata.sdk || {
-      name: 'sentry.javascript.deno',
+      name: 'mytracelight.javascript.deno',
       packages: [
         {
-          name: 'denoland:sentry',
+          name: 'denoland:mytracelight',
           version: SDK_VERSION,
         },
       ],
@@ -84,7 +84,7 @@ export class DenoClient extends ServerRuntimeClient<DenoClientOptions> {
     // In the constructor, as in `NodeClient`, so a directly constructed client installs the hooks
     // too. Registration is idempotent.
     if (
-      (typeof __SENTRY_CHANNEL_INJECTION__ === 'undefined' || __SENTRY_CHANNEL_INJECTION__) &&
+      (typeof __MYTRACELIGHT_CHANNEL_INJECTION__ === 'undefined' || __MYTRACELIGHT_CHANNEL_INJECTION__) &&
       options.enableRuntimeChannelInjection !== false
     ) {
       registerDiagnosticsChannelInjection();
@@ -95,7 +95,7 @@ export class DenoClient extends ServerRuntimeClient<DenoClientOptions> {
   public init(): void {
     // The channel-based default integrations propagate scope across async
     // boundaries via Deno's AsyncLocalStorage context strategy. Install it here,
-    // the setup path both `Sentry.init()` and a directly-constructed client run
+    // the setup path both `MyTraceLight.init()` and a directly-constructed client run
     // through, so it is in place before the integrations subscribe.
     setAsyncLocalStorageAsyncContextStrategy();
     super.init();
@@ -119,7 +119,7 @@ export class DenoClient extends ServerRuntimeClient<DenoClientOptions> {
   /**
    * Starts sending client reports on an interval. The exit listener and `flush()` send them too.
    *
-   * `Sentry.init()` calls this; a directly constructed client must call it itself. It is not in the
+   * `MyTraceLight.init()` calls this; a directly constructed client must call it itself. It is not in the
    * constructor, so that creating many clients does not leak intervals. Call `close()` on a client
    * that is no longer used.
    */

@@ -1,6 +1,6 @@
 // oxlint-disable max-lines
-import { getAbsoluteUrl, startBrowserTracingNavigationSpan } from '@sentry/browser';
-import type { Span } from '@sentry/core';
+import { getAbsoluteUrl, startBrowserTracingNavigationSpan } from '@mytracelight/browser';
+import type { Span } from '@mytracelight/core';
 import {
   debug,
   getActiveSpan,
@@ -13,8 +13,8 @@ import {
   SPAN_STATUS_ERROR,
   updateSpanName,
   filterCollectedUrl,
-} from '@sentry/core';
-import { startSpan } from '@sentry/core/browser';
+} from '@mytracelight/core';
+import { startSpan } from '@mytracelight/core/browser';
 import type { ClientInstrumentation } from 'react-router';
 import { DEBUG_BUILD } from '../common/debug-build';
 import { captureInstrumentationError, getPathFromRequest, getPattern, normalizeRoutePath } from '../common/utils';
@@ -45,23 +45,23 @@ let currentNumericNavigationSpan: Span | undefined;
 // Per-request middleware counters, keyed by Request
 const middlewareCountersMap = new WeakMap<object, Record<string, number>>();
 
-const SENTRY_CLIENT_INSTRUMENTATION_FLAG = '__sentryReactRouterClientInstrumentationUsed';
+const MYTRACELIGHT_CLIENT_INSTRUMENTATION_FLAG = '__sentryReactRouterClientInstrumentationUsed';
 // Intentionally never reset - once set, instrumentation API handles all navigations for the session.
-const SENTRY_NAVIGATE_HOOK_INVOKED_FLAG = '__sentryReactRouterNavigateHookInvoked';
-const SENTRY_POPSTATE_LISTENER_ADDED_FLAG = '__sentryReactRouterPopstateListenerAdded';
+const MYTRACELIGHT_NAVIGATE_HOOK_INVOKED_FLAG = '__sentryReactRouterNavigateHookInvoked';
+const MYTRACELIGHT_POPSTATE_LISTENER_ADDED_FLAG = '__sentryReactRouterPopstateListenerAdded';
 
 type GlobalObjWithFlags = typeof GLOBAL_OBJ & {
-  [SENTRY_CLIENT_INSTRUMENTATION_FLAG]?: boolean;
-  [SENTRY_NAVIGATE_HOOK_INVOKED_FLAG]?: boolean;
-  [SENTRY_POPSTATE_LISTENER_ADDED_FLAG]?: boolean;
+  [MYTRACELIGHT_CLIENT_INSTRUMENTATION_FLAG]?: boolean;
+  [MYTRACELIGHT_NAVIGATE_HOOK_INVOKED_FLAG]?: boolean;
+  [MYTRACELIGHT_POPSTATE_LISTENER_ADDED_FLAG]?: boolean;
 };
 
 const GLOBAL_WITH_FLAGS = GLOBAL_OBJ as GlobalObjWithFlags;
 
 /**
- * Options for creating Sentry client instrumentation.
+ * Options for creating MyTraceLight client instrumentation.
  */
-export interface CreateSentryClientInstrumentationOptions {
+export interface CreateMyTraceLightClientInstrumentationOptions {
   /**
    * Whether to capture errors from loaders/actions automatically.
    * Set to `false` to avoid duplicates if using custom error handlers.
@@ -71,10 +71,10 @@ export interface CreateSentryClientInstrumentationOptions {
 }
 
 /**
- * Creates a Sentry client instrumentation for React Router's instrumentation API.
+ * Creates a MyTraceLight client instrumentation for React Router's instrumentation API.
  */
-export function createSentryClientInstrumentation(
-  options: CreateSentryClientInstrumentationOptions = {},
+export function createMyTraceLightClientInstrumentation(
+  options: CreateMyTraceLightClientInstrumentationOptions = {},
 ): ClientInstrumentation {
   const { captureErrors = true } = options;
 
@@ -86,12 +86,12 @@ export function createSentryClientInstrumentation(
       // This ensures the flag is only set in Library Mode (where hooks run),
       // not in Framework Mode (where hooks are never called).
       // See: https://github.com/remix-run/react-router/discussions/13749
-      GLOBAL_WITH_FLAGS[SENTRY_CLIENT_INSTRUMENTATION_FLAG] = true;
+      GLOBAL_WITH_FLAGS[MYTRACELIGHT_CLIENT_INSTRUMENTATION_FLAG] = true;
       DEBUG_BUILD && debug.log('React Router client instrumentation API router hook registered.');
 
       // Add popstate listener for browser back/forward navigation (persists for session, one listener only)
-      if (!GLOBAL_WITH_FLAGS[SENTRY_POPSTATE_LISTENER_ADDED_FLAG] && WINDOW.addEventListener) {
-        GLOBAL_WITH_FLAGS[SENTRY_POPSTATE_LISTENER_ADDED_FLAG] = true;
+      if (!GLOBAL_WITH_FLAGS[MYTRACELIGHT_POPSTATE_LISTENER_ADDED_FLAG] && WINDOW.addEventListener) {
+        GLOBAL_WITH_FLAGS[MYTRACELIGHT_POPSTATE_LISTENER_ADDED_FLAG] = true;
 
         WINDOW.addEventListener('popstate', () => {
           const client = getClient();
@@ -147,7 +147,7 @@ export function createSentryClientInstrumentation(
             return;
           }
 
-          GLOBAL_WITH_FLAGS[SENTRY_NAVIGATE_HOOK_INVOKED_FLAG] = true;
+          GLOBAL_WITH_FLAGS[MYTRACELIGHT_NAVIGATE_HOOK_INVOKED_FLAG] = true;
 
           // Handle numeric navigations (navigate(-1), navigate(1), etc.)
           if (typeof info.to === 'number') {
@@ -432,12 +432,12 @@ function updateRootSpanRoute(routeName: string, hasPattern: boolean): void {
  * Check if React Router's instrumentation API is being used on the client.
  */
 export function isClientInstrumentationApiUsed(): boolean {
-  return !!GLOBAL_WITH_FLAGS[SENTRY_CLIENT_INSTRUMENTATION_FLAG];
+  return !!GLOBAL_WITH_FLAGS[MYTRACELIGHT_CLIENT_INSTRUMENTATION_FLAG];
 }
 
 /**
  * Check if React Router's instrumentation API's navigate hook was invoked.
  */
 export function isNavigateHookInvoked(): boolean {
-  return !!GLOBAL_WITH_FLAGS[SENTRY_NAVIGATE_HOOK_INVOKED_FLAG];
+  return !!GLOBAL_WITH_FLAGS[MYTRACELIGHT_NAVIGATE_HOOK_INVOKED_FLAG];
 }

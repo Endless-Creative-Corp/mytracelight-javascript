@@ -1,29 +1,29 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
-const handler: ExportedHandler<Env> = Sentry.withSentry((env: Env) => ({ dsn: env.SENTRY_DSN }), {
+const handler: ExportedHandler<Env> = MyTraceLight.withMyTraceLight((env: Env) => ({ dsn: env.MYTRACELIGHT_DSN }), {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
     if (pathname === '/dsn') {
-      return new Response(env.SENTRY_DSN);
+      return new Response(env.MYTRACELIGHT_DSN);
     }
     if (pathname === '/done') {
-      Sentry.captureMessage('done');
+      MyTraceLight.captureMessage('done');
       return new Response('done');
     }
 
-    return (await Sentry.handleTunnelRequestIfMatched(request)) ?? new Response('app');
+    return (await MyTraceLight.handleTunnelRequestIfMatched(request)) ?? new Response('app');
   },
 });
 
 export default {
   async fetch(request, env, ctx) {
-    // There's no client before `withSentry`, so the tunnel has to be named.
-    const tunnelResponse = Sentry.handleTunnelRequestIfMatched(request, {
-      allowedDsns: [env.SENTRY_DSN],
+    // There's no client before `withMyTraceLight`, so the tunnel has to be named.
+    const tunnelResponse = MyTraceLight.handleTunnelRequestIfMatched(request, {
+      allowedDsns: [env.MYTRACELIGHT_DSN],
       basePath: '/outside',
     });
 

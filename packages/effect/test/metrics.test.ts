@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@effect/vitest';
-import * as sentryCore from '@sentry/core';
+import * as mytracelightCore from '@mytracelight/core';
 import * as Context from 'effect/Context';
 import { Duration, Effect, Layer, Metric } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -12,9 +12,9 @@ describe('layerMetrics', () => {
   const mockDistribution = vi.fn();
 
   beforeEach(() => {
-    vi.spyOn(sentryCore.metrics, 'count').mockImplementation(mockCount);
-    vi.spyOn(sentryCore.metrics, 'gauge').mockImplementation(mockGauge);
-    vi.spyOn(sentryCore.metrics, 'distribution').mockImplementation(mockDistribution);
+    vi.spyOn(mytracelightCore.metrics, 'count').mockImplementation(mockCount);
+    vi.spyOn(mytracelightCore.metrics, 'gauge').mockImplementation(mockGauge);
+    vi.spyOn(mytracelightCore.metrics, 'distribution').mockImplementation(mockDistribution);
   });
 
   afterEach(() => {
@@ -151,9 +151,9 @@ describe('layerMetrics flushing', () => {
   const mockDistribution = vi.fn();
 
   beforeEach(() => {
-    vi.spyOn(sentryCore.metrics, 'count').mockImplementation(mockCount);
-    vi.spyOn(sentryCore.metrics, 'gauge').mockImplementation(mockGauge);
-    vi.spyOn(sentryCore.metrics, 'distribution').mockImplementation(mockDistribution);
+    vi.spyOn(mytracelightCore.metrics, 'count').mockImplementation(mockCount);
+    vi.spyOn(mytracelightCore.metrics, 'gauge').mockImplementation(mockGauge);
+    vi.spyOn(mytracelightCore.metrics, 'distribution').mockImplementation(mockDistribution);
   });
 
   afterEach(() => {
@@ -163,7 +163,7 @@ describe('layerMetrics flushing', () => {
 
   const TestLayer = layerMetrics.pipe(Layer.provideMerge(TestClock.layer()));
 
-  it.effect('sends counter metrics to Sentry', () =>
+  it.effect('sends counter metrics to MyTraceLight', () =>
     Effect.gen(function* () {
       const counter = Metric.counter('flush_test_counter');
 
@@ -176,7 +176,7 @@ describe('layerMetrics flushing', () => {
     }).pipe(Effect.provide(TestLayer)),
   );
 
-  it.effect('sends gauge metrics to Sentry', () =>
+  it.effect('sends gauge metrics to MyTraceLight', () =>
     Effect.gen(function* () {
       const gauge = Metric.gauge('flush_test_gauge');
 
@@ -188,7 +188,7 @@ describe('layerMetrics flushing', () => {
     }).pipe(Effect.provide(TestLayer)),
   );
 
-  it.effect('sends histogram metrics to Sentry', () =>
+  it.effect('sends histogram metrics to MyTraceLight', () =>
     Effect.gen(function* () {
       const histogram = Metric.histogram('flush_test_histogram', {
         boundaries: Metric.linearBoundaries({ start: 0, width: 10, count: 5 }),
@@ -206,7 +206,7 @@ describe('layerMetrics flushing', () => {
     }).pipe(Effect.provide(TestLayer)),
   );
 
-  it.effect('sends summary metrics to Sentry', () =>
+  it.effect('sends summary metrics to MyTraceLight', () =>
     Effect.gen(function* () {
       const summary = Metric.summary('flush_test_summary', {
         maxAge: '1 minute',
@@ -228,7 +228,7 @@ describe('layerMetrics flushing', () => {
     }).pipe(Effect.provide(TestLayer)),
   );
 
-  it.effect('sends frequency metrics to Sentry', () =>
+  it.effect('sends frequency metrics to MyTraceLight', () =>
     Effect.gen(function* () {
       const frequency = Metric.frequency('flush_test_frequency');
 
@@ -243,7 +243,7 @@ describe('layerMetrics flushing', () => {
     }).pipe(Effect.provide(TestLayer)),
   );
 
-  it.effect('sends metrics with attributes to Sentry', () =>
+  it.effect('sends metrics with attributes to MyTraceLight', () =>
     Effect.gen(function* () {
       const gauge = Metric.gauge('flush_test_labeled_gauge').pipe(
         Metric.withAttributes({ env: 'production', region: 'us-east' }),

@@ -1,4 +1,4 @@
-import { getPlaywrightConfig } from '@sentry-internal/test-utils';
+import { getPlaywrightConfig } from '@mytracelight-internal/test-utils';
 
 // The dev server has no build output, so `--import` points at the app's own instrumentation file.
 // `vite dev` ignores PORT, so the port goes on the command.

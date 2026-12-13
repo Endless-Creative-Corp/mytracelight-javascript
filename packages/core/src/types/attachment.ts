@@ -7,7 +7,7 @@ export type AttachmentType =
   | 'event.view_hierarchy';
 
 /**
- * An attachment to an event. This is used to upload arbitrary data to Sentry.
+ * An attachment to an event. This is used to upload arbitrary data to MyTraceLight.
  *
  * Please take care to not add sensitive information in attachments.
  *

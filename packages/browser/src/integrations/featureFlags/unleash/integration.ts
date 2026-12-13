@@ -1,4 +1,4 @@
-import type { Client, Event, EventHint, IntegrationFn } from '@sentry/core';
+import type { Client, Event, EventHint, IntegrationFn } from '@mytracelight/core';
 import {
   _INTERNAL_addFeatureFlagToActiveSpan,
   _INTERNAL_copyFlagsFromScopeToEvent,
@@ -6,7 +6,7 @@ import {
   debug,
   defineIntegration,
   fill,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { DEBUG_BUILD } from '../../../debug-build';
 import type { UnleashClient, UnleashClientClass } from './types';
 
@@ -15,25 +15,25 @@ type UnleashIntegrationOptions = {
 };
 
 /**
- * Sentry integration for capturing feature flag evaluations from the Unleash SDK.
+ * MyTraceLight integration for capturing feature flag evaluations from the Unleash SDK.
  *
  * See the [feature flag documentation](https://develop.sentry.dev/sdk/expected-features/#feature-flags) for more information.
  *
  * @example
  * ```
  * import { UnleashClient } from 'unleash-proxy-client';
- * import * as Sentry from '@sentry/browser';
+ * import * as MyTraceLight from '@mytracelight/browser';
  *
- * Sentry.init({
+ * MyTraceLight.init({
  *   dsn: '___PUBLIC_DSN___',
- *   integrations: [Sentry.unleashIntegration({featureFlagClientClass: UnleashClient})],
+ *   integrations: [MyTraceLight.unleashIntegration({featureFlagClientClass: UnleashClient})],
  * });
  *
  * const unleash = new UnleashClient(...);
  * unleash.start();
  *
  * unleash.isEnabled('my-feature');
- * Sentry.captureException(new Error('something went wrong'));
+ * MyTraceLight.captureException(new Error('something went wrong'));
  * ```
  */
 export const unleashIntegration = defineIntegration(
@@ -54,7 +54,7 @@ export const unleashIntegration = defineIntegration(
 ) satisfies IntegrationFn;
 
 /**
- * Wraps the UnleashClient.isEnabled method to capture feature flag evaluations. Its only side effect is writing to Sentry scope.
+ * Wraps the UnleashClient.isEnabled method to capture feature flag evaluations. Its only side effect is writing to MyTraceLight scope.
  *
  * This wrapper is safe for all isEnabled signatures. If the signature does not match (this: UnleashClient, toggleName: string, ...args: unknown[]) => boolean,
  * we log an error and return the original result.

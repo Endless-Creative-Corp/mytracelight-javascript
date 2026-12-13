@@ -1,6 +1,6 @@
-import type { Integration } from '@sentry/core';
-import { defineIntegration } from '@sentry/core';
-import { browserTracingIntegration as originalBrowserTracingIntegration } from '@sentry/react';
+import type { Integration } from '@mytracelight/core';
+import { defineIntegration } from '@mytracelight/core';
+import { browserTracingIntegration as originalBrowserTracingIntegration } from '@mytracelight/react';
 import type { RemixBrowserTracingIntegrationOptions } from './performance';
 import { setGlobals, startPageloadSpan } from './performance';
 function _browserTracingIntegration(options: RemixBrowserTracingIntegrationOptions): Integration {

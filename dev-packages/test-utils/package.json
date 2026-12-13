@@ -1,14 +1,14 @@
 {
   "private": true,
   "version": "11.27.0",
-  "name": "@sentry-internal/test-utils",
-  "author": "Sentry",
+  "name": "@mytracelight-internal/test-utils",
+  "author": "MyTraceLight",
   "license": "MIT",
   "main": "build/cjs/index.js",
   "module": "build/esm/index.js",
   "types": "build/types/index.d.ts",
   "bin": {
-    "with-mock-sentry-sourcemaps-server": "build/cjs/with-mock-sentry-sourcemaps-server.js"
+    "with-mock-mytracelight-sourcemaps-server": "build/cjs/with-mock-mytracelight-sourcemaps-server.js"
   },
   "files": [
     "/build"
@@ -80,8 +80,8 @@
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",
-    "@sentry-internal/rollup-utils": "11.27.0",
-    "@sentry/core": "11.27.0",
+    "@mytracelight-internal/rollup-utils": "11.27.0",
+    "@mytracelight/core": "11.27.0",
     "@types/express": "^4.17.21",
     "@types/ws": "^8.18.1"
   }

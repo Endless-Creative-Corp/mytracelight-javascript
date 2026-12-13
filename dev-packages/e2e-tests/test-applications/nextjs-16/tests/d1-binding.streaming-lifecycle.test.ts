@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpansUntilSegment, getRuntime, getSpanOp } from '@sentry-internal/test-utils';
+import { collectStreamedSpansUntilSegment, getRuntime, getSpanOp } from '@mytracelight-internal/test-utils';
 
 test.skip(getRuntime() !== 'cloudflare', 'D1 is a binding of Cloudflare Workers');
 
-// `withSentry` passes an instrumented `env` to the OpenNext handler, which `getCloudflareContext()` returns.
+// `withMyTraceLight` passes an instrumented `env` to the OpenNext handler, which `getCloudflareContext()` returns.
 test('Should create a span for a D1 query through the `env` of `getCloudflareContext`', async ({ request }) => {
   const spansPromise = collectStreamedSpansUntilSegment('nextjs-16', 'GET /api/d1');
 

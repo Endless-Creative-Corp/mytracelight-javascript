@@ -1,6 +1,6 @@
-import { captureException, isObjectLike } from '@sentry/core';
+import { captureException, isObjectLike } from '@mytracelight/core';
 
-/** Decides whether a thrown value should become a Sentry issue. */
+/** Decides whether a thrown value should become a MyTraceLight issue. */
 export type ShouldHandleError = (error: unknown) => boolean;
 
 /**
@@ -17,11 +17,11 @@ export function defaultShouldHandleError(error: unknown): boolean {
   return !(typeof status === 'number' && status >= 300 && status < 500);
 }
 
-// Configured at `Sentry.init()`, but read by subscribers installed earlier by the `--import` entry, so
+// Configured at `MyTraceLight.init()`, but read by subscribers installed earlier by the `--import` entry, so
 // it lives in module scope rather than being captured before it exists.
 let shouldHandleError: ShouldHandleError = defaultShouldHandleError;
 
-/** @internal Set by the integration during `Sentry.init()`. */
+/** @internal Set by the integration during `MyTraceLight.init()`. */
 export function setShouldHandleError(filter: ShouldHandleError | undefined): void {
   shouldHandleError = filter ?? defaultShouldHandleError;
 }

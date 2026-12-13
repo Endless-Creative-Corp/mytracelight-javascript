@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
 test('should parametrize server and client transaction names for dynamic routes', async ({ page }) => {
   const serverTxPromise = waitForTransaction('tanstackstart-react-static', transactionEvent => {

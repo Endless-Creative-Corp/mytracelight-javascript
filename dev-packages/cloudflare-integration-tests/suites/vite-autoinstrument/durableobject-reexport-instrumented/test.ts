@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { createRunner } from '../../../runner';
 import { getSpanOp } from '../../../spanUtils';
 
-// `Counter` is manually wrapped with `instrumentDurableObjectWithSentry` in a
+// `Counter` is manually wrapped with `instrumentDurableObjectWithMyTraceLight` in a
 // separate module (`./counter`), imported into the entry, and re-exported via a
 // plain `export { Counter }`. The transform sees only the imported binding, so it
 // emits its wrapper behind `_INTERNAL_wrapUnlessInstrumented`, which recognizes

@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequest } from '../../../../../utils/helpers';
 import {
   collectReplayRequests,
@@ -7,17 +7,17 @@ import {
   shouldSkipReplayTest,
 } from '../../../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest(
+mytracelightTest(
   'captures response size from Content-Length header if available',
   async ({ getLocalTestUrl, page, browserName }) => {
     // These are a bit flaky on non-chromium browsers
     if (browserName !== 'chromium') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
-    await page.route('http://sentry-test.io/foo', route => {
+    await page.route('http://mytracelight-test.io/foo', route => {
       return route.fulfill({
         status: 200,
         headers: {
@@ -37,13 +37,13 @@ sentryTest(
     await page.evaluate(() => {
       const xhr = new XMLHttpRequest();
 
-      xhr.open('GET', 'http://sentry-test.io/foo');
+      xhr.open('GET', 'http://mytracelight-test.io/foo');
       xhr.send();
 
       xhr.addEventListener('readystatechange', function () {
         if (xhr.readyState === 4) {
-          // @ts-expect-error Sentry is a global
-          setTimeout(() => Sentry.captureException('test error', 0));
+          // @ts-expect-error MyTraceLight is a global
+          setTimeout(() => MyTraceLight.captureException('test error', 0));
         }
       });
     });
@@ -62,7 +62,7 @@ sentryTest(
         method: 'GET',
         response_body_size: 789,
         status_code: 200,
-        url: 'http://sentry-test.io/foo',
+        url: 'http://mytracelight-test.io/foo',
       },
     });
 
@@ -86,7 +86,7 @@ sentryTest(
             },
           },
         },
-        description: 'http://sentry-test.io/foo',
+        description: 'http://mytracelight-test.io/foo',
         endTimestamp: expect.any(Number),
         op: 'resource.xhr',
         startTimestamp: expect.any(Number),
@@ -95,13 +95,13 @@ sentryTest(
   },
 );
 
-sentryTest('captures response size without Content-Length header', async ({ getLocalTestUrl, page, browserName }) => {
+mytracelightTest('captures response size without Content-Length header', async ({ getLocalTestUrl, page, browserName }) => {
   // These are a bit flaky on non-chromium browsers
   if (browserName !== 'chromium') {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
-  await page.route('http://sentry-test.io/foo', route => {
+  await page.route('http://mytracelight-test.io/foo', route => {
     return route.fulfill({
       status: 200,
       body: JSON.stringify({
@@ -124,13 +124,13 @@ sentryTest('captures response size without Content-Length header', async ({ getL
   await page.evaluate(() => {
     const xhr = new XMLHttpRequest();
 
-    xhr.open('GET', 'http://sentry-test.io/foo');
+    xhr.open('GET', 'http://mytracelight-test.io/foo');
     xhr.send();
 
     xhr.addEventListener('readystatechange', function () {
       if (xhr.readyState === 4) {
-        // @ts-expect-error Sentry is a global
-        setTimeout(() => Sentry.captureException('test error', 0));
+        // @ts-expect-error MyTraceLight is a global
+        setTimeout(() => MyTraceLight.captureException('test error', 0));
       }
     });
   });
@@ -149,7 +149,7 @@ sentryTest('captures response size without Content-Length header', async ({ getL
       method: 'GET',
       response_body_size: 29,
       status_code: 200,
-      url: 'http://sentry-test.io/foo',
+      url: 'http://mytracelight-test.io/foo',
     },
   });
 
@@ -173,7 +173,7 @@ sentryTest('captures response size without Content-Length header', async ({ getL
           },
         },
       },
-      description: 'http://sentry-test.io/foo',
+      description: 'http://mytracelight-test.io/foo',
       endTimestamp: expect.any(Number),
       op: 'resource.xhr',
       startTimestamp: expect.any(Number),
@@ -181,13 +181,13 @@ sentryTest('captures response size without Content-Length header', async ({ getL
   ]);
 });
 
-sentryTest('captures response size for non-string bodies', async ({ getLocalTestUrl, page, browserName }) => {
+mytracelightTest('captures response size for non-string bodies', async ({ getLocalTestUrl, page, browserName }) => {
   // These are a bit flaky on non-chromium browsers
   if (browserName !== 'chromium') {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
-  await page.route('http://sentry-test.io/foo', async route => {
+  await page.route('http://mytracelight-test.io/foo', async route => {
     return route.fulfill({
       status: 200,
       body: Buffer.from('<html>Hello world</html>'),
@@ -208,13 +208,13 @@ sentryTest('captures response size for non-string bodies', async ({ getLocalTest
   await page.evaluate(() => {
     const xhr = new XMLHttpRequest();
 
-    xhr.open('POST', 'http://sentry-test.io/foo');
+    xhr.open('POST', 'http://mytracelight-test.io/foo');
     xhr.send();
 
     xhr.addEventListener('readystatechange', function () {
       if (xhr.readyState === 4) {
-        // @ts-expect-error Sentry is a global
-        setTimeout(() => Sentry.captureException('test error', 0));
+        // @ts-expect-error MyTraceLight is a global
+        setTimeout(() => MyTraceLight.captureException('test error', 0));
       }
     });
   });
@@ -233,7 +233,7 @@ sentryTest('captures response size for non-string bodies', async ({ getLocalTest
       method: 'POST',
       response_body_size: 24,
       status_code: 200,
-      url: 'http://sentry-test.io/foo',
+      url: 'http://mytracelight-test.io/foo',
     },
   });
 
@@ -257,7 +257,7 @@ sentryTest('captures response size for non-string bodies', async ({ getLocalTest
           },
         },
       },
-      description: 'http://sentry-test.io/foo',
+      description: 'http://mytracelight-test.io/foo',
       endTimestamp: expect.any(Number),
       op: 'resource.xhr',
       startTimestamp: expect.any(Number),

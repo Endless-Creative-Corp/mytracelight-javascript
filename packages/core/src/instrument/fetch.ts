@@ -64,7 +64,7 @@ function instrumentFetch(onFetchResolved?: (response: Response) => void): void {
         // We capture the error right here and not in the Promise error callback because Safari (and probably other
         // browsers too) will wipe the stack trace up to this point, only leaving us with this file which is useless.
 
-        // NOTE: If you are a Sentry user, and you are seeing this stack frame,
+        // NOTE: If you are a MyTraceLight user, and you are seeing this stack frame,
         //       it means the error, that was caused by your fetch call did not
         //       have a stack trace, so the SDK backfilled the stack trace so
         //       you can see which fetch call failed.
@@ -148,7 +148,7 @@ function instrumentFetch(onFetchResolved?: (response: Response) => void): void {
                     // Modify the error message directly
                     error.message = `${error.message} (${hostname})`;
                   } else {
-                    // Store hostname as non-enumerable property for Sentry-only enhancement
+                    // Store hostname as non-enumerable property for MyTraceLight-only enhancement
                     // This preserves the original error message for third-party packages
                     setFetchErrorUrlHost(error, hostname);
                   }
@@ -158,9 +158,9 @@ function instrumentFetch(onFetchResolved?: (response: Response) => void): void {
               }
             }
 
-            // NOTE: If you are a Sentry user, and you are seeing this stack frame,
-            //       it means the sentry.javascript SDK caught an error invoking your application code.
-            //       This is expected behavior and NOT indicative of a bug with sentry.javascript.
+            // NOTE: If you are a MyTraceLight user, and you are seeing this stack frame,
+            //       it means the mytracelight.javascript SDK caught an error invoking your application code.
+            //       This is expected behavior and NOT indicative of a bug with mytracelight.javascript.
             throw error;
           },
         );

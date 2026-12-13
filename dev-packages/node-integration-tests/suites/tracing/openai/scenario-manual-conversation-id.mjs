@@ -1,7 +1,7 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
 import OpenAI from 'openai';
-import { openAiChatCompletion, startMockServer } from '@sentry-internal/node-integration-tests';
+import { openAiChatCompletion, startMockServer } from '@mytracelight-internal/node-integration-tests';
 
 function startMockApi() {
   const app = express();
@@ -21,14 +21,14 @@ async function run() {
   const server = await startMockApi();
 
   // Test: Multiple chat completions in the same conversation with manual conversation ID
-  await Sentry.startSpan({ op: 'function', name: 'chat-with-manual-conversation-id' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'chat-with-manual-conversation-id' }, async () => {
     const client = new OpenAI({
       baseURL: `${server.url}/openai`,
       apiKey: 'mock-api-key',
     });
 
-    // Set conversation ID manually using Sentry API
-    Sentry.setConversationId('user_chat_session_abc123');
+    // Set conversation ID manually using MyTraceLight API
+    MyTraceLight.setConversationId('user_chat_session_abc123');
 
     // First message in the conversation
     await client.chat.completions.create({
@@ -50,7 +50,7 @@ async function run() {
   });
 
   server.close();
-  await Sentry.flush(2000);
+  await MyTraceLight.flush(2000);
 }
 
 run();

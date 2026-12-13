@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
-import { startSpan } from '@sentry/tanstackstart-react';
+import { startSpan } from '@mytracelight/tanstackstart-react';
 
 const testLog = createServerFn().handler(async () => {
   console.log('Test log from server function');

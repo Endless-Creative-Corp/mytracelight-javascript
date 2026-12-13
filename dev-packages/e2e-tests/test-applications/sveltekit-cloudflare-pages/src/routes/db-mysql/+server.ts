@@ -1,10 +1,10 @@
 import { json } from '@sveltejs/kit';
 import mysql from 'mysql';
 
-// The `@sentry/sveltekit` orchestrion transform injects the `orchestrion:mysql:query`
+// The `@mytracelight/sveltekit` orchestrion transform injects the `orchestrion:mysql:query`
 // diagnostics channel into the bundled `mysql` package at build time. On Cloudflare the
 // transform also registers the matching subscriber factory on the global marker, which
-// `@sentry/cloudflare` reads in `wrapRequestHandler` — so these queries produce `db` spans
+// `@mytracelight/cloudflare` reads in `wrapRequestHandler` — so these queries produce `db` spans
 // with no OTel require-hook, which wouldn't work in workerd anyway.
 export const GET = async () => {
   // The connection is created inside the handler: workerd forbids I/O in global scope, and

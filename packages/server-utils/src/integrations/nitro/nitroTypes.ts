@@ -1,8 +1,8 @@
 /**
- * Vendored subset of the `nitro`/`h3`/`srvx`/`unstorage` tracing types used by the Sentry Nitro
+ * Vendored subset of the `nitro`/`h3`/`srvx`/`unstorage` tracing types used by the MyTraceLight Nitro
  * instrumentation.
  *
- * The instrumentation lives in `@sentry/server-utils`, a dependency of every server SDK — including
+ * The instrumentation lives in `@mytracelight/server-utils`, a dependency of every server SDK — including
  * apps that do not use Nitro. We therefore declare no dependency on those packages at all: the
  * instrumentation only ever subscribes to `node:diagnostics_channel` channels, so these minimal
  * structural types stand in for the real `nitro/h3`, `h3/tracing`, `srvx/tracing` and
@@ -58,7 +58,7 @@ export interface NitroCapturedErrorContext {
   tags?: string[];
 }
 
-/** Decides whether an error that reaches Nitro's `error` hook is sent to Sentry. `false` sends none of them. */
+/** Decides whether an error that reaches Nitro's `error` hook is sent to MyTraceLight. `false` sends none of them. */
 export type NitroShouldHandleError = ((error: unknown, context: NitroCapturedErrorContext) => boolean) | false;
 
 /** Minimal shape of Nitro's `TaskEvent`, passed to a task's `run`. */
@@ -68,7 +68,7 @@ export interface NitroTaskEvent {
   context: Record<string, unknown>;
 }
 
-/** Decides whether an error thrown by a Nitro task is sent to Sentry. `false` sends none of them. */
+/** Decides whether an error thrown by a Nitro task is sent to MyTraceLight. `false` sends none of them. */
 export type NitroShouldHandleTaskError = ((error: unknown, task: NitroTaskEvent) => boolean) | false;
 
 /** Minimal shape of a Nitro task (`nitro/types`' `Task`). */

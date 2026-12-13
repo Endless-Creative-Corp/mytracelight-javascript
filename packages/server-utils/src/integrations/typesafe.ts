@@ -1,6 +1,6 @@
 import * as diagnosticsChannel from '../utils/diagnosticsChannel';
-import type { IntegrationFn } from '@sentry/core';
-import { defineIntegration } from '@sentry/core';
+import type { IntegrationFn } from '@mytracelight/core';
+import { defineIntegration } from '@mytracelight/core';
 import { type GenAiSpanResult, runGenAiSpanEnd, runGenAiSpanStart } from '../ai/core/span-hooks';
 import { resolveGenAiCallRecording } from '../ai/core/utils';
 import type { TypeSafeCallInfo, TypeSafeOptions } from '../ai/typesafe';
@@ -65,6 +65,6 @@ function instrumentTypeSafe(options: TypeSafeOptions): void {
 /**
  * Diagnostics-channel-based integration for the TypeSafe SDK (`@typesafe-ai/sdk` >= 0.5.0 < 1).
  * Subscribes to the `orchestrion:@typesafe-ai/sdk:system-one` channel injected into
- * `TypeSafeClient.systemOne`, so it requires the Sentry runtime hook or bundler plugin.
+ * `TypeSafeClient.systemOne`, so it requires the MyTraceLight runtime hook or bundler plugin.
  */
 export const typesafeIntegration = /* @__PURE__ */ defineIntegration(_typesafeIntegration);

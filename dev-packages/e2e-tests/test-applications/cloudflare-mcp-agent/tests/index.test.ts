@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('sends spans for MCP tool calls via MCPAgent (DurableObject)', async ({ baseURL }) => {
   const privateMessage = 'cloudflare-agent-private-capture-policy-message';

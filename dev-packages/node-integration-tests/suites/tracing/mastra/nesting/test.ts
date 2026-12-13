@@ -169,7 +169,7 @@ describe.runIf(supports({ min: 22 }))('Mastra integration', () => {
     'scenario-error.mjs',
     'instrument.mjs',
     (createRunner, test) => {
-      test('captures an error thrown in a Mastra tool as a Sentry issue', async () => {
+      test('captures an error thrown in a Mastra tool as a MyTraceLight issue', async () => {
         // Span containers can arrive before the error event, so match only the issue.
         await createRunner()
           .ignore('span')

@@ -1,4 +1,4 @@
-import { GLOBAL_OBJ } from '@sentry/core';
+import { GLOBAL_OBJ } from '@mytracelight/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { applyNuxtTunnelBasePath, NUXT_BASE_PATH_GLOBAL } from '../../src/common/tunnel';
 

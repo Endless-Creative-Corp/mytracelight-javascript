@@ -1,11 +1,11 @@
-import { makeServeTunnelIntegration } from '@sentry/server-utils';
+import { makeServeTunnelIntegration } from '@mytracelight/server-utils';
 import { patchDenoServe } from '../tunnelServer';
 
 /**
- * Lets your server forward the events of a browser SDK set up with `tunnel: true` to Sentry.
+ * Lets your server forward the events of a browser SDK set up with `tunnel: true` to MyTraceLight.
  *
  * With this integration on the server and `tunnel: true` in the browser `init`, the browser sends its events to your
- * own server instead of Sentry, where ad-blockers can't drop them, and your server forwards them to Sentry.
+ * own server instead of MyTraceLight, where ad-blockers can't drop them, and your server forwards them to MyTraceLight.
  *
  * `Deno.serve` (including `deno serve`) and `node:http` servers answer the tunnel requests before the app sees them.
  * A server started before `init` isn't covered. To serve them from your own code instead, set `intercept: false` and
@@ -16,13 +16,13 @@ import { patchDenoServe } from '../tunnelServer';
  * @example
  * ```js
  * // Server
- * Sentry.init({
+ * MyTraceLight.init({
  *   dsn: '__DSN__',
- *   integrations: [Sentry.serveTunnelIntegration()],
+ *   integrations: [MyTraceLight.serveTunnelIntegration()],
  * });
  *
  * // Browser
- * Sentry.init({
+ * MyTraceLight.init({
  *   dsn: '__DSN__',
  *   tunnel: true,
  * });

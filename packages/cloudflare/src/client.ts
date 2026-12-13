@@ -1,4 +1,4 @@
-import type { CheckIn, ClientOptions, MonitorConfig, Options, Scope, TracePropagationTargets } from '@sentry/core';
+import type { CheckIn, ClientOptions, MonitorConfig, Options, Scope, TracePropagationTargets } from '@mytracelight/core';
 import {
   _INTERNAL_clearAiProviderSkips,
   flushLogsBuffer,
@@ -8,29 +8,29 @@ import {
   GLOBAL_OBJ,
   spanIsSampled,
   spanStreamingIntegration,
-} from '@sentry/core';
-import type { ServerRuntimeClientOptions } from '@sentry/core/server';
-import { ServerRuntimeClient } from '@sentry/core/server';
+} from '@mytracelight/core';
+import type { ServerRuntimeClientOptions } from '@mytracelight/core/server';
+import { ServerRuntimeClient } from '@mytracelight/core/server';
 import { DEBUG_BUILD } from './debug-build';
 import type { ExecutionContextCompat } from './executionContext';
 import type { makeFlushLock } from './flush';
 import type { CloudflareTransportOptions } from './transport';
 import { getInvocationState, getInvocationWaitUntil } from './utils/invocationContext';
 
-declare const __SENTRY_TRACING__: boolean;
+declare const __MYTRACELIGHT_TRACING__: boolean;
 
 const SPAN_STREAMING_INTEGRATION_NAME = 'SpanStreaming';
 
 type GlobalWithWorkerInfo = typeof GLOBAL_OBJ & {
   /**
    * The `name` and `compatibility_date` of the wrangler config. Only set when the Worker is built
-   * with `sentryCloudflareVitePlugin`.
+   * with `mytracelightCloudflareVitePlugin`.
    */
-  __SENTRY_CLOUDFLARE_WORKER__?: { name?: string; compatibilityDate?: string };
+  __MYTRACELIGHT_CLOUDFLARE_WORKER__?: { name?: string; compatibilityDate?: string };
 };
 
 /**
- * The Sentry Cloudflare SDK Client.
+ * The MyTraceLight Cloudflare SDK Client.
  *
  * @see CloudflareClientOptions for documentation on configuration options.
  * @see ServerRuntimeClient for usage documentation.
@@ -71,7 +71,7 @@ export class CloudflareClient extends ServerRuntimeClient {
     applySdkMetadata(options, 'cloudflare');
     options._metadata = options._metadata || {};
     const { flushLock, ...serverOptions } = options;
-    const workerInfo = (GLOBAL_OBJ as GlobalWithWorkerInfo).__SENTRY_CLOUDFLARE_WORKER__;
+    const workerInfo = (GLOBAL_OBJ as GlobalWithWorkerInfo).__MYTRACELIGHT_CLOUDFLARE_WORKER__;
 
     const clientOptions: ServerRuntimeClientOptions = {
       ...serverOptions,
@@ -87,7 +87,7 @@ export class CloudflareClient extends ServerRuntimeClient {
     // Durable Object invocation open (and billed) until it fires, sampled or not. The boundary
     // flush and the eager drain already deliver streamed spans here.
     if (
-      (typeof __SENTRY_TRACING__ === 'undefined' || __SENTRY_TRACING__) &&
+      (typeof __MYTRACELIGHT_TRACING__ === 'undefined' || __MYTRACELIGHT_TRACING__) &&
       clientOptions.traceLifecycle !== 'static' &&
       !clientOptions.integrations.some(i => i.name === SPAN_STREAMING_INTEGRATION_NAME)
     ) {
@@ -216,7 +216,7 @@ export class CloudflareClient extends ServerRuntimeClient {
   /**
    * Sends the check-in at once instead of holding it for the flush at the end of the invocation.
    * An `in_progress` check-in of a run that is longer than the check-in margin would otherwise
-   * reach Sentry too late, and Sentry would mark the run as missed.
+   * reach MyTraceLight too late, and MyTraceLight would mark the run as missed.
    */
   public override captureCheckIn(checkIn: CheckIn, monitorConfig?: MonitorConfig, scope?: Scope): string {
     const checkInId = super.captureCheckIn(checkIn, monitorConfig, scope);
@@ -326,7 +326,7 @@ export class CloudflareClient extends ServerRuntimeClient {
    * timer fires outside any invocation, where the runtime suspends the send. Each capture
    * drains only its own bucket (the ended span's trace, the log buffer, the metric
    * buffer), so a fan-out of concurrent traces stays one envelope per trace. RPC method
-   * spans never reach this path: `wrapMethodWithSentry` runs the boundary flush after the
+   * spans never reach this path: `wrapMethodWithMyTraceLight` runs the boundary flush after the
    * method span has ended, so only work past that (e.g. detached continuations) lands here.
    */
   private _setupEagerBufferDelivery(): void {
@@ -422,9 +422,9 @@ interface BaseCloudflareOptions {
    * (the default) propagates to nothing.
    *
    * RPC has no headers to carry trace context, so the SDK appends it as a trailing argument to
-   * every RPC method call on a matching binding. Only a Sentry-instrumented receiver strips that
+   * every RPC method call on a matching binding. Only a MyTraceLight-instrumented receiver strips that
    * argument again. Anywhere else it arrives as a real argument and changes what the method was
-   * called with, so list only the bindings whose receiver you know runs Sentry.
+   * called with, so list only the bindings whose receiver you know runs MyTraceLight.
    *
    * Propagation over `stub.fetch()` and service binding `fetch()` uses HTTP headers and is not
    * affected by this option.
@@ -432,7 +432,7 @@ interface BaseCloudflareOptions {
    * Strings match a binding name exactly, regular expressions match by pattern. Both match
    * case-insensitively.
    *
-   * When you build with the Sentry Cloudflare Vite plugin, bindings that resolve to *this* worker
+   * When you build with the MyTraceLight Cloudflare Vite plugin, bindings that resolve to *this* worker
    * (its own Durable Objects, its self service bindings) are added for you, because the plugin
    * instruments those receivers itself. Whatever you list here is added on top of them.
    *
@@ -440,9 +440,9 @@ interface BaseCloudflareOptions {
    * @example
    * ```ts
    * // Propagate to `env.ORDERS` and every `env.SVC_*` binding
-   * export default Sentry.withSentry(
+   * export default MyTraceLight.withMyTraceLight(
    *   env => ({
-   *     dsn: env.SENTRY_DSN,
+   *     dsn: env.MYTRACELIGHT_DSN,
    *     rpcTracePropagationBindings: ['ORDERS', /^SVC_/],
    *   }),
    *   handler,
@@ -456,10 +456,10 @@ interface BaseCloudflareOptions {
    *
    * Cloudflare Queues has no message headers, so the SDK adds the producer's `sentry-trace` to
    * plain-object message bodies under `__sentry_queue_trace__`. Arrays, binary data and other
-   * non-plain values are sent unchanged. A Sentry-instrumented consumer removes that field before
+   * non-plain values are sent unchanged. A MyTraceLight-instrumented consumer removes that field before
    * your queue handler runs and links its `queue.process` span to every producer in the batch.
    * Anywhere else the field arrives as part of the message body, so list only the queues whose
-   * consumer you know runs Sentry.
+   * consumer you know runs MyTraceLight.
    *
    * The field adds about 80 bytes to each message. Cloudflare rejects messages over 128 KB, so a
    * message close to that limit can fail to send once propagation is enabled.
@@ -471,9 +471,9 @@ interface BaseCloudflareOptions {
    * @example
    * ```ts
    * // Propagate to `env.BILLING_QUEUE` and every `env.JOBS_*` binding
-   * export default Sentry.withSentry(
+   * export default MyTraceLight.withMyTraceLight(
    *   env => ({
-   *     dsn: env.SENTRY_DSN,
+   *     dsn: env.MYTRACELIGHT_DSN,
    *     queueTracePropagationBindings: ['BILLING_QUEUE', /^JOBS_/],
    *   }),
    *   handler,
@@ -497,9 +497,9 @@ interface BaseCloudflareOptions {
    * @default []
    * @example
    * ```ts
-   * export default Sentry.withSentry(
+   * export default MyTraceLight.withMyTraceLight(
    *   (env) => ({
-   *     dsn: env.SENTRY_DSN,
+   *     dsn: env.MYTRACELIGHT_DSN,
    *     durableObjectSqlSpanAllowlist: ['cf_my_table', /^cf_reports_/],
    *   }),
    *   handler,
@@ -522,9 +522,9 @@ interface BaseCloudflareOptions {
    * @default []
    * @example
    * ```ts
-   * export default Sentry.withSentry(
+   * export default MyTraceLight.withMyTraceLight(
    *   (env) => ({
-   *     dsn: env.SENTRY_DSN,
+   *     dsn: env.MYTRACELIGHT_DSN,
    *     durableObjectStorageSpanAllowlist: ['cf_my_key', /^cf_reports_/],
    *   }),
    *   handler,
@@ -538,14 +538,14 @@ interface BaseCloudflareOptions {
    *
    * This is useful for identifying which server or instance is sending events.
    *
-   * @default the `SENTRY_NAME` variable of `env`, else the `name` of the wrangler config when you
-   * build with `sentryCloudflareVitePlugin`
+   * @default the `MYTRACELIGHT_NAME` variable of `env`, else the `name` of the wrangler config when you
+   * build with `mytracelightCloudflareVitePlugin`
    */
   serverName?: string;
 
   /**
-   * If you use Spotlight by Sentry during development, use
-   * this option to forward captured Sentry events to Spotlight.
+   * If you use Spotlight by MyTraceLight during development, use
+   * this option to forward captured MyTraceLight events to Spotlight.
    *
    * Either set it to true, or provide a specific Spotlight Sidecar URL.
    *
@@ -578,7 +578,7 @@ interface BaseCloudflareOptions {
    * @default true
    *
    * @deprecated `cacheClient` will be removed in the next major version (v12), and the client will always be cached.
-   * If you set `cacheClient: false`, please open an issue at https://github.com/getsentry/sentry-javascript/issues
+   * If you set `cacheClient: false`, please open an issue at https://github.com/enrichoalkalas01/mytracelight-javascript/issues
    * and tell us why `cacheClient: true` does not work for your use case.
    */
   cacheClient?: boolean;
@@ -601,10 +601,10 @@ interface BaseCloudflareOptions {
    * @example
    * ```ts
    * // src/instrument.server.ts
-   * import { defineCloudflareOptions } from '@sentry/cloudflare';
+   * import { defineCloudflareOptions } from '@mytracelight/cloudflare';
    *
    * export default defineCloudflareOptions(env => ({
-   *   dsn: env.SENTRY_DSN,
+   *   dsn: env.MYTRACELIGHT_DSN,
    *   isStreamingResponse: response =>
    *     response.headers.get('content-type')?.startsWith('text/html') ? true : undefined,
    * }));
@@ -614,22 +614,22 @@ interface BaseCloudflareOptions {
 }
 
 /**
- * Configuration options for the Sentry Cloudflare SDK
+ * Configuration options for the MyTraceLight Cloudflare SDK
  *
- * @see @sentry/core Options for more information.
+ * @see @mytracelight/core Options for more information.
  */
 export interface CloudflareOptions extends Options<CloudflareTransportOptions>, BaseCloudflareOptions {
   ctx?: ExecutionContextCompat;
 
   /**
-   * A URL to send this server's own envelopes to instead of the Sentry ingest URL. To serve the managed tunnel for the
+   * A URL to send this server's own envelopes to instead of the MyTraceLight ingest URL. To serve the managed tunnel for the
    * browser, use `serveTunnelIntegration`.
    */
   tunnel?: string;
 }
 
 /**
- * Configuration options for the Sentry Cloudflare SDK Client class
+ * Configuration options for the MyTraceLight Cloudflare SDK Client class
  *
  * @see CloudflareClient for more information.
  */

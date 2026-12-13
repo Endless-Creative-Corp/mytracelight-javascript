@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
 test('captures a pageload transaction', async ({ page }) => {
   const transactionPromise = waitForTransaction('default-browser', async transactionEvent => {
@@ -41,10 +41,10 @@ test('captures a pageload transaction', async ({ page }) => {
     },
     sdk: {
       integrations: expect.any(Array),
-      name: 'sentry.javascript.browser',
+      name: 'mytracelight.javascript.browser',
       packages: [
         {
-          name: 'npm:@sentry/browser',
+          name: 'npm:@mytracelight/browser',
           version: expect.any(String),
         },
       ],

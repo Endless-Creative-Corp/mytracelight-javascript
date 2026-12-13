@@ -1,1 +1,1 @@
-export * from '@sentry/bundler-plugins/vite';
+export * from '@mytracelight/bundler-plugins/vite';

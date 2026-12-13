@@ -1,10 +1,10 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { stepCountIs, streamText, tool } from 'ai';
 import { MockLanguageModelV3, simulateReadableStream } from 'ai/test';
 import { z } from 'zod';
 
 async function run() {
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     let callCount = 0;
 
     const result = streamText({

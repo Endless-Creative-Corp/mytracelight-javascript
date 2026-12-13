@@ -28,7 +28,7 @@ project. Already linked test projects will be update automatically.
 In your test project, run
 
 ```sh
-pnpm dlx yalc add @sentry/browser #or any other SDK package
+pnpm dlx yalc add @mytracelight/browser #or any other SDK package
 ```
 
 to add the local SDK package to your project.

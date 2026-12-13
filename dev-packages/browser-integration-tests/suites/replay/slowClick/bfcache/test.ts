@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import {
   collectReplayRequests,
   getReplayBreadcrumbs,
@@ -7,18 +7,18 @@ import {
   waitForReplayRequest,
 } from '../../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
 // Playwright turns the bfcache off, and chrome-headless-shell does not support it
-sentryTest.use({
+mytracelightTest.use({
   channel: 'chromium',
   launchOptions: { ignoreDefaultArgs: ['--disable-back-forward-cache'] },
 });
 
 // Skip at file level, before the browser starts: other browsers do not accept the `chromium` channel
-sentryTest.skip(({ browserName }) => browserName !== 'chromium');
+mytracelightTest.skip(({ browserName }) => browserName !== 'chromium');
 
-sentryTest(
+mytracelightTest(
   'link click that leaves the page is not a slow click after a bfcache restore',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });

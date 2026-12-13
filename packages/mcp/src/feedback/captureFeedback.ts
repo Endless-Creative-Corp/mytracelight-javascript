@@ -6,7 +6,7 @@ import {
   getIsolationScope,
   getOriginalFunction,
   isObjectLike,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import * as z from 'zod/v4';
 
 /**
@@ -14,7 +14,7 @@ import * as z from 'zod/v4';
  */
 export const DEFAULT_FEEDBACK_TOOL_NAME = 'submit_feedback';
 
-// Sentry rejects User Feedback messages over 4096 code points; slicing UTF-16 units stays under that.
+// MyTraceLight rejects User Feedback messages over 4096 code points; slicing UTF-16 units stays under that.
 const MAX_FEEDBACK_MESSAGE_LENGTH = 4096;
 
 // Filler agents have sent instead of a real report.
@@ -35,7 +35,7 @@ const SCRUB_PATTERNS: Array<[RegExp, string]> = [
   // OpenAI (`sk-…`, `sk-proj-…`, `sk-svcacct-…`) and Anthropic (`sk-ant-…`) keys
   [/\bsk-[A-Za-z0-9_-]{20,}/g, '[REDACTED_API_KEY]'],
   [/\bBearer\s+[a-zA-Z0-9\-._~+/]+={0,}/g, 'Bearer [REDACTED_TOKEN]'],
-  [/\bsntrys_[a-zA-Z0-9_]+\b/g, '[REDACTED_SENTRY_TOKEN]'],
+  [/\bsntrys_[a-zA-Z0-9_]+\b/g, '[REDACTED_MYTRACELIGHT_TOKEN]'],
   [/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, '[REDACTED_EMAIL]'],
 ];
 
@@ -78,7 +78,7 @@ export const feedbackInputSchema = {
  * Output schema of the feedback tool, as a zod raw shape.
  */
 export const feedbackOutputSchema = {
-  feedbackId: z.string().describe('ID of the feedback sent to Sentry.'),
+  feedbackId: z.string().describe('ID of the feedback sent to MyTraceLight.'),
 };
 
 /**
@@ -130,16 +130,16 @@ export interface CaptureAgentFeedbackOptions {
 export type CaptureAgentFeedbackResult = { ok: true; feedbackId: string } | { ok: false; error: string };
 
 /**
- * Whether the feedback tool can deliver reports, which needs a Sentry client with a DSN.
+ * Whether the feedback tool can deliver reports, which needs a MyTraceLight client with a DSN.
  */
 export function isFeedbackAvailable(): boolean {
   return !!getClient()?.getDsn();
 }
 
 /**
- * Sends a report the agent made through the feedback tool to Sentry as User Feedback.
+ * Sends a report the agent made through the feedback tool to MyTraceLight as User Feedback.
  *
- * Returns an error for the agent instead while Sentry has no client, since the report would be dropped, and when the
+ * Returns an error for the agent instead while MyTraceLight has no client, since the report would be dropped, and when the
  * description is filler, such as `test` or `N/A`.
  */
 export function captureAgentFeedback(
@@ -216,7 +216,7 @@ function getFeedbackTool(): RegisteredFeedbackTool | undefined {
 }
 
 /**
- * The object `wrapMcpServerWithSentry` keeps on each request's isolation scope.
+ * The object `wrapMcpServerWithMyTraceLight` keeps on each request's isolation scope.
  */
 export function getMcpRequest(): Record<string, unknown> | undefined {
   const request = getIsolationScope().getScopeData().sdkProcessingMetadata['mcpRequest'];
@@ -225,20 +225,20 @@ export function getMcpRequest(): Record<string, unknown> | undefined {
 }
 
 /**
- * The feedback tool registered on the server handling the current request, which `wrapMcpServerWithSentry` keeps on
+ * The feedback tool registered on the server handling the current request, which `wrapMcpServerWithMyTraceLight` keeps on
  * the request's isolation scope, so each server's tool calls name its own feedback tool.
  */
 function getRequestServerFeedbackTool(): RegisteredFeedbackTool | undefined {
   const request = getMcpRequest();
   const server = request && isObjectLike(request['server']) ? request['server'] : undefined;
-  // Private in both MCP SDKs. `wrapMcpServerWithSentry` relies on the same map.
+  // Private in both MCP SDKs. `wrapMcpServerWithMyTraceLight` relies on the same map.
   const tools = server?.['_registeredTools'];
   if (!isObjectLike(tools)) {
     return undefined;
   }
 
   for (const entry of Object.values(tools)) {
-    // `handler` in MCP SDK v2 and v1, `callback` in v1 before 1.24.0. Unwrapped from `wrapMcpServerWithSentry`'s wrapper.
+    // `handler` in MCP SDK v2 and v1, `callback` in v1 before 1.24.0. Unwrapped from `wrapMcpServerWithMyTraceLight`'s wrapper.
     const callback = isObjectLike(entry) ? (entry['handler'] ?? entry['callback']) : undefined;
     const tool =
       typeof callback === 'function'
@@ -258,7 +258,7 @@ function getRequestServerFeedbackTool(): RegisteredFeedbackTool | undefined {
  * True without a server, or for one that does not keep its tools in `_registeredTools`.
  */
 export function isFeedbackToolVisible(server: object | undefined, name: string): boolean {
-  // Private in both MCP SDKs. `wrapMcpServerWithSentry` relies on the same map.
+  // Private in both MCP SDKs. `wrapMcpServerWithMyTraceLight` relies on the same map.
   const tools = (server as Record<string, unknown> | undefined)?.['_registeredTools'];
   if (!isObjectLike(tools)) {
     return true;
@@ -271,7 +271,7 @@ export function isFeedbackToolVisible(server: object | undefined, name: string):
 
 /**
  * Returns the sentence that points the agent at the tool `addFeedbackTool` or `createFeedbackTool` made, for tool errors.
- * Empty until one of them made the tool, while Sentry has no client, and while the tool is not registered or is
+ * Empty until one of them made the tool, while MyTraceLight has no client, and while the tool is not registered or is
  * disabled on the server given to them, so agents are never sent to a tool they cannot call.
  * `condition` defaults to "If this keeps failing after you adjust your request".
  *

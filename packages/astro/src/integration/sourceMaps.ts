@@ -1,7 +1,7 @@
-import { hasSourceMapUploadCredentials } from '@sentry/bundler-plugins/core';
-import { resolveSourceMapsFeatures } from '@sentry/core';
+import { hasSourceMapUploadCredentials } from '@mytracelight/bundler-plugins/core';
+import { resolveSourceMapsFeatures } from '@mytracelight/core';
 import type { AstroConfig, AstroIntegrationLogger } from 'astro';
-import type { SentryOptions } from './types';
+import type { MyTraceLightOptions } from './types';
 
 /**
  * Whether the user enabled (true, 'hidden', 'inline') or disabled (false) source maps
@@ -11,14 +11,14 @@ export type UserSourceMapSetting = 'enabled' | 'disabled' | 'unset' | undefined;
 /** There are 3 ways to set up source map generation (https://github.com/getsentry/sentry-javascript/issues/13993)
  *
  *     1. User explicitly disabled source maps
- *       - keep this setting (emit a warning that errors won't be unminified in Sentry)
+ *       - keep this setting (emit a warning that errors won't be unminified in MyTraceLight)
  *       - We won't upload anything
  *
  *     2. Users enabled source map generation (true, 'hidden', 'inline') or set `sourcemap` in the output options.
  *       - keep this setting (don't do anything - like deletion - besides uploading)
  *
  *     3. Users didn't set source maps generation
- *       - we enable 'hidden' source maps generation when Sentry can upload the maps, or when
+ *       - we enable 'hidden' source maps generation when MyTraceLight can upload the maps, or when
  *         `sourcemaps.delete: false` keeps them for a manual upload. Otherwise we leave it unset
  *       - we remove the maps from the build output, except in a Cloudflare `_worker.js` folder and
  *         with `sourcemaps.delete: false`
@@ -27,7 +27,7 @@ export type UserSourceMapSetting = 'enabled' | 'disabled' | 'unset' | undefined;
  */
 export function _getUpdatedSourceMapSettings(
   astroConfig: AstroConfig,
-  sentryOptions: SentryOptions | undefined,
+  mytracelightOptions: MyTraceLightOptions | undefined,
   logger: AstroIntegrationLogger,
 ): {
   previousUserSourceMapSetting: UserSourceMapSetting;
@@ -42,7 +42,7 @@ export function _getUpdatedSourceMapSettings(
   let updatedSourceMapSetting = viteSourceMap;
 
   const settingKey = 'vite.build.sourcemap';
-  const debug = sentryOptions?.debug;
+  const debug = mytracelightOptions?.debug;
 
   if (viteSourceMap === false) {
     previousUserSourceMapSetting = 'disabled';
@@ -51,7 +51,7 @@ export function _getUpdatedSourceMapSettings(
     if (debug) {
       // Longer debug message with more details
       logger.warn(
-        `Source map generation is currently disabled in your Astro configuration (\`${settingKey}: false\`). This setting is either a default setting or was explicitly set in your configuration. Sentry won't override this setting. Without source maps, code snippets on the Sentry Issues page will remain minified. To show unminified code, enable source maps in \`${settingKey}\` (e.g. by setting them to \`hidden\`).`,
+        `Source map generation is currently disabled in your Astro configuration (\`${settingKey}: false\`). This setting is either a default setting or was explicitly set in your configuration. MyTraceLight won't override this setting. Without source maps, code snippets on the MyTraceLight Issues page will remain minified. To show unminified code, enable source maps in \`${settingKey}\` (e.g. by setting them to \`hidden\`).`,
       );
     } else {
       logger.warn('Source map generation is disabled in your Astro configuration.');
@@ -62,7 +62,7 @@ export function _getUpdatedSourceMapSettings(
 
     debug &&
       logger.info(
-        `We discovered \`${settingKey}\` is set to \`${viteSourceMap.toString()}\`. Sentry will keep this source map setting. This will un-minify the code snippet on the Sentry Issue page.`,
+        `We discovered \`${settingKey}\` is set to \`${viteSourceMap.toString()}\`. MyTraceLight will keep this source map setting. This will un-minify the code snippet on the MyTraceLight Issue page.`,
       );
   } else if (outputSourceMapSettings.length > 0) {
     previousUserSourceMapSetting = outputSourceMapSettings.every(setting => setting === false) ? 'disabled' : 'enabled';
@@ -70,19 +70,19 @@ export function _getUpdatedSourceMapSettings(
 
     debug &&
       logger.info(
-        `We discovered \`sourcemap\` in the output options of \`vite.build\`, which overrides \`${settingKey}\`. Sentry will keep this source map setting.`,
+        `We discovered \`sourcemap\` in the output options of \`vite.build\`, which overrides \`${settingKey}\`. MyTraceLight will keep this source map setting.`,
       );
   } else {
     previousUserSourceMapSetting = 'unset';
     updatedSourceMapSetting = undefined;
 
-    const sourcemaps = sentryOptions?.sourcemaps;
+    const sourcemaps = mytracelightOptions?.sourcemaps;
     const { injectDebugIds, upload, legacyDisable } = resolveSourceMapsFeatures(sourcemaps);
 
     // Astro fixes the setting of the client build before the bundler plugin can turn source maps on.
     // TODO(v12): Remove the `disable-upload` case along with `sourcemaps.disable`.
     if (
-      (upload && hasSourceMapUploadCredentials(sentryOptions)) ||
+      (upload && hasSourceMapUploadCredentials(mytracelightOptions)) ||
       legacyDisable === 'disable-upload' ||
       (sourcemaps?.delete === false && injectDebugIds)
     ) {
@@ -92,7 +92,7 @@ export function _getUpdatedSourceMapSettings(
         logger.info(
           sourcemaps?.delete === false
             ? `Enabled source map generation in the build options with \`${settingKey}: 'hidden'\`. The source maps stay in the build output.`
-            : `Enabled source map generation in the build options with \`${settingKey}: 'hidden'\`. The source maps will be deleted after they were uploaded to Sentry.`,
+            : `Enabled source map generation in the build options with \`${settingKey}: 'hidden'\`. The source maps will be deleted after they were uploaded to MyTraceLight.`,
         );
     }
   }

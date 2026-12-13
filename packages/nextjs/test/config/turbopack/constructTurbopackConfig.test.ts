@@ -34,7 +34,7 @@ describe('constructTurbopackConfig', () => {
     ],
   };
 
-  const mockSentryOptions = {};
+  const mockMyTraceLightOptions = {};
 
   describe('without existing turbopack config', () => {
     it('should create a basic turbopack config when no manifest is provided', () => {
@@ -42,7 +42,7 @@ describe('constructTurbopackConfig', () => {
 
       const result = constructTurbopackConfig({
         userNextConfig,
-        userSentryOptions: mockSentryOptions,
+        userMyTraceLightOptions: mockMyTraceLightOptions,
       });
 
       expect(result).toEqual({
@@ -69,7 +69,7 @@ describe('constructTurbopackConfig', () => {
 
       const result = constructTurbopackConfig({
         userNextConfig,
-        userSentryOptions: mockSentryOptions,
+        userMyTraceLightOptions: mockMyTraceLightOptions,
         releaseName: 'my-app@1.2.3',
       });
 
@@ -766,7 +766,7 @@ describe('constructTurbopackConfig', () => {
       testVersions.forEach(version => {
         const result = constructTurbopackConfig({
           userNextConfig,
-          userSentryOptions: mockSentryOptions,
+          userMyTraceLightOptions: mockMyTraceLightOptions,
           nextJsVersion: version,
         });
 
@@ -1012,7 +1012,7 @@ describe('moduleMetadataInjection with applicationKey', () => {
 
     const result = constructTurbopackConfig({
       userNextConfig,
-      userSentryOptions: { applicationKey: 'my-app' },
+      userMyTraceLightOptions: { applicationKey: 'my-app' },
       nextJsVersion: '16.0.0',
     });
 
@@ -1034,7 +1034,7 @@ describe('moduleMetadataInjection with applicationKey', () => {
 
     const result = constructTurbopackConfig({
       userNextConfig,
-      userSentryOptions: { applicationKey: 'my-top-level-key' },
+      userMyTraceLightOptions: { applicationKey: 'my-top-level-key' },
       nextJsVersion: '16.0.0',
     });
 
@@ -1051,7 +1051,7 @@ describe('moduleMetadataInjection with applicationKey', () => {
 
       const result = constructTurbopackConfig({
         userNextConfig,
-        userSentryOptions: { applicationKey: 'my-app', applicationKeyExcludeDependencies },
+        userMyTraceLightOptions: { applicationKey: 'my-app', applicationKeyExcludeDependencies },
         nextJsVersion: '16.0.0',
       });
 
@@ -1063,7 +1063,7 @@ describe('moduleMetadataInjection with applicationKey', () => {
   it('excludes dependencies from browser metadata injection when opted in', () => {
     const result = constructTurbopackConfig({
       userNextConfig: {},
-      userSentryOptions: { applicationKey: 'my-app', applicationKeyExcludeDependencies: true },
+      userMyTraceLightOptions: { applicationKey: 'my-app', applicationKeyExcludeDependencies: true },
       nextJsVersion: '16.0.0',
     });
 
@@ -1085,7 +1085,7 @@ describe('moduleMetadataInjection with applicationKey', () => {
 
     const result = constructTurbopackConfig({
       userNextConfig,
-      userSentryOptions: { applicationKey: 'my-app' },
+      userMyTraceLightOptions: { applicationKey: 'my-app' },
       nextJsVersion: '15.4.1',
     });
 
@@ -1099,7 +1099,7 @@ describe('moduleMetadataInjection with applicationKey', () => {
 
       const result = constructTurbopackConfig({
         userNextConfig,
-        userSentryOptions: { applicationKeyExcludeDependencies },
+        userMyTraceLightOptions: { applicationKeyExcludeDependencies },
         nextJsVersion: '16.0.0',
       });
 
@@ -1112,7 +1112,7 @@ describe('moduleMetadataInjection with applicationKey', () => {
 
     const result = constructTurbopackConfig({
       userNextConfig,
-      userSentryOptions: { applicationKey: 'my-app' },
+      userMyTraceLightOptions: { applicationKey: 'my-app' },
       nextJsVersion: undefined,
     });
 
@@ -1124,7 +1124,7 @@ describe('moduleMetadataInjection with applicationKey', () => {
 
     const result = constructTurbopackConfig({
       userNextConfig,
-      userSentryOptions: { applicationKey: 'custom-key-123' },
+      userMyTraceLightOptions: { applicationKey: 'custom-key-123' },
       nextJsVersion: '16.0.0',
     });
 
@@ -1143,7 +1143,7 @@ describe('moduleMetadataInjection with applicationKey', () => {
 
     const result = constructTurbopackConfig({
       userNextConfig,
-      userSentryOptions: { applicationKey: 'my-app' },
+      userMyTraceLightOptions: { applicationKey: 'my-app' },
       routeManifest: mockRouteManifest,
       nextJsVersion: '16.0.0',
     });
@@ -1169,7 +1169,7 @@ describe('moduleMetadataInjection with applicationKey', () => {
 
     const result = constructTurbopackConfig({
       userNextConfig,
-      userSentryOptions: { applicationKey: 'my-app' },
+      userMyTraceLightOptions: { applicationKey: 'my-app' },
       nextJsVersion: '17.0.0',
     });
 
@@ -1205,7 +1205,7 @@ describe('componentAnnotation with turbopackReactComponentAnnotation', () => {
 
     const result = constructTurbopackConfig({
       userNextConfig,
-      userSentryOptions: {
+      userMyTraceLightOptions: {
         _experimental: {
           turbopackReactComponentAnnotation: { enabled: true },
         },
@@ -1231,7 +1231,7 @@ describe('componentAnnotation with turbopackReactComponentAnnotation', () => {
 
     const result = constructTurbopackConfig({
       userNextConfig,
-      userSentryOptions: {
+      userMyTraceLightOptions: {
         _experimental: {
           turbopackReactComponentAnnotation: { enabled: false },
         },
@@ -1247,7 +1247,7 @@ describe('componentAnnotation with turbopackReactComponentAnnotation', () => {
 
     const result = constructTurbopackConfig({
       userNextConfig,
-      userSentryOptions: {},
+      userMyTraceLightOptions: {},
       nextJsVersion: '16.0.0',
     });
 
@@ -1259,7 +1259,7 @@ describe('componentAnnotation with turbopackReactComponentAnnotation', () => {
 
     const result = constructTurbopackConfig({
       userNextConfig,
-      userSentryOptions: {
+      userMyTraceLightOptions: {
         _experimental: {
           turbopackReactComponentAnnotation: { enabled: true },
         },
@@ -1275,7 +1275,7 @@ describe('componentAnnotation with turbopackReactComponentAnnotation', () => {
 
     const result = constructTurbopackConfig({
       userNextConfig,
-      userSentryOptions: {
+      userMyTraceLightOptions: {
         _experimental: {
           turbopackReactComponentAnnotation: { enabled: true },
         },
@@ -1303,7 +1303,7 @@ describe('componentAnnotation with turbopackReactComponentAnnotation', () => {
 
     const result = constructTurbopackConfig({
       userNextConfig,
-      userSentryOptions: {
+      userMyTraceLightOptions: {
         _experimental: {
           turbopackReactComponentAnnotation: {
             enabled: true,
@@ -1342,7 +1342,7 @@ describe('componentAnnotation with turbopackReactComponentAnnotation', () => {
 
     const result = constructTurbopackConfig({
       userNextConfig,
-      userSentryOptions: {
+      userMyTraceLightOptions: {
         applicationKey: 'my-app',
         _experimental: {
           turbopackReactComponentAnnotation: { enabled: true },
@@ -1389,7 +1389,7 @@ describe('componentAnnotation with top-level reactComponentAnnotation', () => {
 
     const result = constructTurbopackConfig({
       userNextConfig: {},
-      userSentryOptions: { reactComponentAnnotation: { enabled: true, ignoredComponents: ['Header'] } },
+      userMyTraceLightOptions: { reactComponentAnnotation: { enabled: true, ignoredComponents: ['Header'] } },
       nextJsVersion: '16.0.0',
     });
 
@@ -1409,7 +1409,7 @@ describe('componentAnnotation with top-level reactComponentAnnotation', () => {
   it('does not add the rule when enabled is false', () => {
     const result = constructTurbopackConfig({
       userNextConfig: {},
-      userSentryOptions: { reactComponentAnnotation: { enabled: false } },
+      userMyTraceLightOptions: { reactComponentAnnotation: { enabled: false } },
       nextJsVersion: '16.0.0',
     });
 
@@ -1421,7 +1421,7 @@ describe('componentAnnotation with top-level reactComponentAnnotation', () => {
 
     const result = constructTurbopackConfig({
       userNextConfig: {},
-      userSentryOptions: {
+      userMyTraceLightOptions: {
         reactComponentAnnotation: { enabled: true, ignoredComponents: ['TopLevel'] },
         _experimental: {
           turbopackReactComponentAnnotation: { enabled: true, ignoredComponents: ['Experimental'] },
@@ -1438,7 +1438,7 @@ describe('componentAnnotation with top-level reactComponentAnnotation', () => {
 
     const result = constructTurbopackConfig({
       userNextConfig: {},
-      userSentryOptions: {
+      userMyTraceLightOptions: {
         reactComponentAnnotation: { enabled: true, ignoredComponents: ['TopLevel'] },
         _experimental: {
           turbopackReactComponentAnnotation: { enabled: true },
@@ -1453,7 +1453,7 @@ describe('componentAnnotation with top-level reactComponentAnnotation', () => {
   it('lets the deprecated experimental option disable annotation enabled at the top level', () => {
     const result = constructTurbopackConfig({
       userNextConfig: {},
-      userSentryOptions: {
+      userMyTraceLightOptions: {
         reactComponentAnnotation: { enabled: true },
         _experimental: {
           turbopackReactComponentAnnotation: { enabled: false },
@@ -1479,7 +1479,7 @@ describe('componentAnnotation with top-level reactComponentAnnotation', () => {
     it('warns and skips the rule when the Next.js version is too old', () => {
       const result = constructTurbopackConfig({
         userNextConfig: {},
-        userSentryOptions: { reactComponentAnnotation: { enabled: true } },
+        userMyTraceLightOptions: { reactComponentAnnotation: { enabled: true } },
         nextJsVersion: '15.4.1',
       });
 
@@ -1491,7 +1491,7 @@ describe('componentAnnotation with top-level reactComponentAnnotation', () => {
     it('warns without a version when the Next.js version could not be detected', () => {
       const result = constructTurbopackConfig({
         userNextConfig: {},
-        userSentryOptions: { reactComponentAnnotation: { enabled: true } },
+        userMyTraceLightOptions: { reactComponentAnnotation: { enabled: true } },
         nextJsVersion: undefined,
       });
 
@@ -1503,7 +1503,7 @@ describe('componentAnnotation with top-level reactComponentAnnotation', () => {
     it('does not warn when annotation is not enabled', () => {
       constructTurbopackConfig({
         userNextConfig: {},
-        userSentryOptions: { reactComponentAnnotation: { enabled: false } },
+        userMyTraceLightOptions: { reactComponentAnnotation: { enabled: false } },
         nextJsVersion: '15.4.1',
       });
 
@@ -1515,7 +1515,7 @@ describe('componentAnnotation with top-level reactComponentAnnotation', () => {
 
       constructTurbopackConfig({
         userNextConfig: {},
-        userSentryOptions: { reactComponentAnnotation: { enabled: true } },
+        userMyTraceLightOptions: { reactComponentAnnotation: { enabled: true } },
         nextJsVersion: '16.0.0',
       });
 
@@ -1537,7 +1537,7 @@ describe('orchestrion build-time instrumentation', () => {
   it('serializes a RegExp filePath so it survives Turbopack JSON loader options', () => {
     const result = constructTurbopackConfig({
       userNextConfig: {},
-      userSentryOptions: {},
+      userMyTraceLightOptions: {},
       nextJsVersion: '16.0.0',
     });
 
@@ -1557,7 +1557,7 @@ describe('orchestrion build-time instrumentation', () => {
   it('passes the snippet module as an absolute importHelperPath', () => {
     const result = constructTurbopackConfig({
       userNextConfig: {},
-      userSentryOptions: {},
+      userMyTraceLightOptions: {},
       nextJsVersion: '16.0.0',
     });
 
@@ -1570,7 +1570,7 @@ describe('orchestrion build-time instrumentation', () => {
     // Turbopack rejects absolute-path imports, and a bare specifier doesn't
     // resolve from inside a transformed package under isolated installs (pnpm).
     // The snippet imports the helper and the subscriber factory from
-    // `@sentry/server-utils` (the main entry), not the orchestrion subpath.
+    // `@mytracelight/server-utils` (the main entry), not the orchestrion subpath.
     expect(importHelperPath).toBeDefined();
     expect(path.isAbsolute(importHelperPath!)).toBe(true);
     expect(importHelperPath).toContain('server-utils');
@@ -1587,7 +1587,7 @@ describe('orchestrion build-time instrumentation', () => {
   it('restricts the orchestrion rule to the node environment', () => {
     const result = constructTurbopackConfig({
       userNextConfig: {},
-      userSentryOptions: {},
+      userMyTraceLightOptions: {},
       nextJsVersion: '16.0.0',
     });
 
@@ -1599,7 +1599,7 @@ describe('orchestrion build-time instrumentation', () => {
   it('only sends target files of instrumented packages through the loader', () => {
     const result = constructTurbopackConfig({
       userNextConfig: {},
-      userSentryOptions: {},
+      userMyTraceLightOptions: {},
       nextJsVersion: '16.0.0',
     });
 
@@ -1631,7 +1631,7 @@ describe('orchestrion build-time instrumentation', () => {
   it('does not add the orchestrion rule when build-time instrumentation is turned off', () => {
     const result = constructTurbopackConfig({
       userNextConfig: {},
-      userSentryOptions: { buildTimeInstrumentation: false },
+      userMyTraceLightOptions: { buildTimeInstrumentation: false },
       nextJsVersion: '16.0.0',
     });
 
@@ -1641,7 +1641,7 @@ describe('orchestrion build-time instrumentation', () => {
   it('does not add the orchestrion rule below Next.js 16, where rule conditions are unsupported', () => {
     const result = constructTurbopackConfig({
       userNextConfig: {},
-      userSentryOptions: {},
+      userMyTraceLightOptions: {},
       nextJsVersion: '15.4.1',
     });
 
@@ -1919,14 +1919,14 @@ describe('safelyAddTurbopackRule', () => {
 });
 
 describe('defineIntegration loader', () => {
-  const matcher = '**/node_modules/**/@sentry/*/build/**/esm/**/*.js';
+  const matcher = '**/node_modules/**/@mytracelight/*/build/**/esm/**/*.js';
 
   it('rewrites the SDK integrations with `excludeTracing`', () => {
     vi.spyOn(path, 'resolve').mockImplementation((...args: string[]) => `/mocked/path/to/${args[args.length - 1]}`);
 
     const result = constructTurbopackConfig({
       userNextConfig: {},
-      userSentryOptions: { bundleSizeOptimizations: { excludeTracing: true } },
+      userMyTraceLightOptions: { bundleSizeOptimizations: { excludeTracing: true } },
       nextJsVersion: '16.0.0',
     });
 
@@ -1935,10 +1935,10 @@ describe('defineIntegration loader', () => {
     });
   });
 
-  it('rewrites the SDK integrations when the user defines `__SENTRY_TRACING__` as `false` themselves', () => {
+  it('rewrites the SDK integrations when the user defines `__MYTRACELIGHT_TRACING__` as `false` themselves', () => {
     const result = constructTurbopackConfig({
-      userNextConfig: { compiler: { define: { __SENTRY_TRACING__: false } } },
-      userSentryOptions: {},
+      userNextConfig: { compiler: { define: { __MYTRACELIGHT_TRACING__: false } } },
+      userMyTraceLightOptions: {},
       nextJsVersion: '16.0.0',
     });
 
@@ -1948,7 +1948,7 @@ describe('defineIntegration loader', () => {
   it('leaves the SDK integrations alone when tracing is included', () => {
     const result = constructTurbopackConfig({
       userNextConfig: {},
-      userSentryOptions: {},
+      userMyTraceLightOptions: {},
       nextJsVersion: '16.0.0',
     });
 

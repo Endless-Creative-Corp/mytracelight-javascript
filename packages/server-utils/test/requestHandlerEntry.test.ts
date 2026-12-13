@@ -48,6 +48,6 @@ describe('module graph of the `request-handler` entry', () => {
     expect(externals.filter(specifier => specifier.startsWith('node:') || builtinModules.includes(specifier))).toEqual(
       [],
     );
-    expect(externals.filter(specifier => /^@sentry\/(node|server-utils)(\/|$)/.test(specifier))).toEqual([]);
+    expect(externals.filter(specifier => /^@mytracelight\/(node|server-utils)(\/|$)/.test(specifier))).toEqual([]);
   });
 });

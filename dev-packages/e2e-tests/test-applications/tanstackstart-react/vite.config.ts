@@ -4,10 +4,10 @@ import tsConfigPaths from 'vite-tsconfig-paths';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import viteReact from '@vitejs/plugin-react-swc';
 import { nitro } from 'nitro/vite';
-import { sentryTanstackStart } from '@sentry/tanstackstart-react/vite';
+import { mytracelightTanstackStart } from '@mytracelight/tanstackstart-react/vite';
 
 // Rolldown emits no map for chunks without mappable source (e.g. Vite's preload helper), so their debug
-// IDs can't be uploaded. Recorded here because the Sentry plugin removes the maps from the bundle in its
+// IDs can't be uploaded. Recorded here because the MyTraceLight plugin removes the maps from the bundle in its
 // own `generateBundle` hook.
 function recordChunksWithoutSourceMap() {
   return {
@@ -44,8 +44,8 @@ export default defineConfig({
     nitro({ preset: nitroPreset }),
     // react's vite plugin must come after start's vite plugin
     viteReact(),
-    sentryTanstackStart({
-      sentryUrl: 'http://localhost:3032',
+    mytracelightTanstackStart({
+      mytracelightUrl: 'http://localhost:3032',
       authToken: 'fake-auth-token',
       org: 'test-org',
       project: 'test-project',

@@ -1,5 +1,5 @@
-import type { RequestEventData } from '@sentry/core';
-import { captureException, filterCollectedUrl, headersToDict, withScope } from '@sentry/core';
+import type { RequestEventData } from '@mytracelight/core';
+import { captureException, filterCollectedUrl, headersToDict, withScope } from '@mytracelight/core';
 import { isPrerenderControlFlowError } from './nextNavigationErrorUtils';
 import { flushSafelyWithTimeout, waitUntil } from './utils/responseEnd';
 

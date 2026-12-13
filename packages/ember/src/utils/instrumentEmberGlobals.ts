@@ -2,8 +2,8 @@ import { subscribe } from '@ember/instrumentation';
 import { scheduleOnce } from '@ember/runloop';
 import { SENTRY_DESCRIPTION, SENTRY_OP, UI_COMPONENT_NAME, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { UI_MOUNT, UI_RENDER, UI_RESOLVE, UI_TASK } from '@sentry/conventions/op';
-import { getActiveSpan, getClient, startInactiveSpan } from '@sentry/browser';
-import type { Span } from '@sentry/core';
+import { getActiveSpan, getClient, startInactiveSpan } from '@mytracelight/browser';
+import type { Span } from '@mytracelight/core';
 import {
   browserPerformanceTimeOrigin,
   hasSpanStreamingEnabled,
@@ -11,7 +11,7 @@ import {
   timestampInSeconds,
   UI_MOUNT_SPAN_NAME_FALLBACK,
   UI_TASK_SPAN_NAME_FALLBACK,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { getBackburner } from './utils.ts';
 
 // Ember runloop queue names
@@ -214,8 +214,8 @@ function _instrumentComponents(config: {
 }
 
 function _instrumentInitialLoad(): void {
-  const startName = '@sentry/ember:initial-load-start';
-  const endName = '@sentry/ember:initial-load-end';
+  const startName = '@mytracelight/ember:initial-load-start';
+  const endName = '@mytracelight/ember:initial-load-end';
 
   const { HAS_PERFORMANCE, HAS_PERFORMANCE_TIMING } = _hasPerformanceSupport();
 
@@ -229,7 +229,7 @@ function _instrumentInitialLoad(): void {
   if (!HAS_PERFORMANCE_TIMING || browserPerformanceTimeOrigin() === undefined) {
     return;
   }
-  const measureName = '@sentry/ember:initial-load';
+  const measureName = '@mytracelight/ember:initial-load';
 
   const startMarkExists = performance.getEntriesByName(startName).length > 0;
   const endMarkExists = performance.getEntriesByName(endName).length > 0;

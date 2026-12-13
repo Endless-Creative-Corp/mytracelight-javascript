@@ -1,7 +1,7 @@
 window._testLazyLoadIntegration = async function run() {
-  const integration = await window.Sentry.lazyLoadIntegration('feedbackIntegration');
+  const integration = await window.MyTraceLight.lazyLoadIntegration('feedbackIntegration');
 
-  window.Sentry.getClient()?.addIntegration(integration());
+  window.MyTraceLight.getClient()?.addIntegration(integration());
 
   window._integrationLoaded = true;
 };

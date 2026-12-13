@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getSpanOp } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp } from '@mytracelight-internal/test-utils';
 
 test('a real mysql query emits a db span with orchestrion-channel attributes', async ({ baseURL }) => {
-  // Each incoming request gets a Sentry http.server segment span; the mysql
+  // Each incoming request gets a MyTraceLight http.server segment span; the mysql
   // queries run inside it, so their db spans share its trace. The
   // `orchestrion:mysql:query` channel was injected into the bundled `mysql`
-  // package at build time by `@sentry/cloudflare/vite`, and the Cloudflare SDK
+  // package at build time by `@mytracelight/cloudflare/vite`, and the Cloudflare SDK
   // subscribes to it once it detects the injection.
   const spansPromise = collectStreamedSpans(
     'cloudflare-orchestrion-mysql',

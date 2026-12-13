@@ -7,4 +7,4 @@ console.assert(1 + 1 === 2, 'math works');
 // Failed assertions _should_ be captured
 console.assert(1 + 1 === 3, 'math broke');
 
-Sentry.captureException('test exception');
+MyTraceLight.captureException('test exception');

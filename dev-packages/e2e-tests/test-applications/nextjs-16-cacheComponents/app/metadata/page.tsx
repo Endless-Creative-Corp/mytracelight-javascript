@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/nextjs';
+import * as MyTraceLight from '@mytracelight/nextjs';
 
 /**
  * Tests generateMetadata function with cache components, this calls the propagation context to be set
@@ -22,7 +22,7 @@ export default function Page() {
 
 async function DynamicContent() {
   const getTodos = async () => {
-    return Sentry.startSpan({ name: 'getTodos', op: 'get.todos' }, async () => {
+    return MyTraceLight.startSpan({ name: 'getTodos', op: 'get.todos' }, async () => {
       'use cache';
       await new Promise(resolve => setTimeout(resolve, 100));
       return [1, 2, 3, 4, 5];

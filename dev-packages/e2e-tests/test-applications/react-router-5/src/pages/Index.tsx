@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/react';
+import * as MyTraceLight from '@mytracelight/react';
 import * as React from 'react';
 import { Link } from 'react-router-dom';
 
@@ -10,7 +10,7 @@ const Index = () => {
         value="Capture Exception"
         id="exception-button"
         onClick={() => {
-          const eventId = Sentry.captureException(new Error('I am an error!'));
+          const eventId = MyTraceLight.captureException(new Error('I am an error!'));
           window.capturedExceptionId = eventId;
         }}
       />

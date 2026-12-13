@@ -1,10 +1,10 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { createClient } from 'redis-5';
 
 async function run() {
   const redisClient = await createClient({ socket: { port: 6383 } }).connect();
 
-  await Sentry.startSpan(
+  await MyTraceLight.startSpan(
     {
       name: 'Test Span Redis 5',
       op: 'test-span-redis-5',

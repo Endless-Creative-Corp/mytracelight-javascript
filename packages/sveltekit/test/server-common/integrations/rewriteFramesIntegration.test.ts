@@ -1,9 +1,9 @@
-import { rewriteFramesIntegration } from '@sentry/browser';
-import type { Event, StackFrame } from '@sentry/core';
-import { basename } from '@sentry/core';
+import { rewriteFramesIntegration } from '@mytracelight/browser';
+import type { Event, StackFrame } from '@mytracelight/core';
+import { basename } from '@mytracelight/core';
 import { describe, expect, it } from 'vitest';
 import { rewriteFramesIteratee } from '../../../src/server-common/integrations/rewriteFramesIntegration';
-import type { GlobalWithSentryValues } from '../../../src/vite/injectGlobalValues';
+import type { GlobalWithMyTraceLightValues } from '../../../src/vite/injectGlobalValues';
 
 describe('rewriteFramesIteratee', () => {
   it('removes the module property from the frame', () => {
@@ -104,7 +104,7 @@ describe('rewriteFramesIteratee', () => {
   ])(
     'removes the absolut path to the server output dir, if the output dir is available (%s)',
     (_, outputDir, frameFilename, modifiedFilename) => {
-      (globalThis as unknown as GlobalWithSentryValues).__sentry_sveltekit_output_dir = outputDir;
+      (globalThis as unknown as GlobalWithMyTraceLightValues).__sentry_sveltekit_output_dir = outputDir;
 
       const frame: StackFrame = {
         filename: frameFilename,
@@ -121,7 +121,7 @@ describe('rewriteFramesIteratee', () => {
         colno: 1,
       });
 
-      delete (globalThis as unknown as GlobalWithSentryValues).__sentry_sveltekit_output_dir;
+      delete (globalThis as unknown as GlobalWithMyTraceLightValues).__sentry_sveltekit_output_dir;
     },
   );
 });

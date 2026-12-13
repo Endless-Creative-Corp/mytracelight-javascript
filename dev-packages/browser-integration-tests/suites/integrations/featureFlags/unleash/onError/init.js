@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
 window.UnleashClient = class {
   constructor() {
@@ -40,11 +40,11 @@ window.UnleashClient = class {
   }
 };
 
-window.Sentry = Sentry;
-window.sentryUnleashIntegration = Sentry.unleashIntegration({ featureFlagClientClass: window.UnleashClient });
+window.MyTraceLight = MyTraceLight;
+window.mytracelightUnleashIntegration = MyTraceLight.unleashIntegration({ featureFlagClientClass: window.UnleashClient });
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   sampleRate: 1.0,
-  integrations: [window.sentryUnleashIntegration],
+  integrations: [window.mytracelightUnleashIntegration],
 });

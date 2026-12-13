@@ -1,6 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 
-// The Sentry Vite plugin instruments this worker at build time, so the `@anthropic-ai/sdk` calls below
+// The MyTraceLight Vite plugin instruments this worker at build time, so the `@anthropic-ai/sdk` calls below
 // go through the diagnostics-channel integration (not `instrumentAnthropicAiClient`), the way an app
 // built with the plugin does.
 

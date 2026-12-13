@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 
-import { getCurrentScope, normalize, setNormalizeStringifier } from '@sentry/core';
+import { getCurrentScope, normalize, setNormalizeStringifier } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { init } from '../src/sdk';
 
@@ -12,7 +12,7 @@ const PUBLIC_DSN = 'https://username@domain/123';
 // via `setNormalizeStringifier`) with a SyntheticEvent check on top. These tests exercise
 // the composition end-to-end via `normalize()` (React-shaped values are collapsed here;
 // non-React values fall through to the browser variant and finally to core).
-describe('@sentry/react init() normalize stringifier', () => {
+describe('@mytracelight/react init() normalize stringifier', () => {
   beforeEach(() => {
     init({
       dsn: PUBLIC_DSN,

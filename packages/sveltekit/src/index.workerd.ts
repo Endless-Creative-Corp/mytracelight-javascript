@@ -1,18 +1,18 @@
-import type { CloudflareOptions } from '@sentry/cloudflare';
+import type { CloudflareOptions } from '@mytracelight/cloudflare';
 import * as cloudflareWorkers from 'cloudflare:workers';
 import type { Handle } from './server-common/handleTypes';
 import { setCloudflareExecutionContextFallback } from './server-common/utils';
-import { initCloudflareSentryHandle as initWorkerSentryHandle } from './worker/cloudflare';
+import { initCloudflareMyTraceLightHandle as initWorkerMyTraceLightHandle } from './worker/cloudflare';
 
 export * from './worker';
 
 /**
- *  Initializes Sentry SvelteKit Cloudflare SDK
- *  This should be before the sentryHandle() call.
+ *  Initializes MyTraceLight SvelteKit Cloudflare SDK
+ *  This should be before the mytracelightHandle() call.
  *
  *  In the Node export, this is a stub that does nothing.
  */
-export function initCloudflareSentryHandle(options: CloudflareOptions): Handle {
+export function initCloudflareMyTraceLightHandle(options: CloudflareOptions): Handle {
   // `cloudflare:workers` only resolves in Cloudflare's own bundlers (wrangler, `@cloudflare/vite-plugin`),
   // which all select the `workerd` export condition. Consumers of the generic `worker` condition keep
   // getting `index.worker`, which has no such import and would otherwise fail to bundle.
@@ -27,5 +27,5 @@ export function initCloudflareSentryHandle(options: CloudflareOptions): Handle {
     typeof cloudflareWorkers.waitUntil === 'function' ? { waitUntil: cloudflareWorkers.waitUntil } : undefined,
   );
 
-  return initWorkerSentryHandle(options);
+  return initWorkerMyTraceLightHandle(options);
 }

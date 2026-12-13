@@ -1,18 +1,18 @@
-import type { Client, Span } from '@sentry/core';
+import type { Client, Span } from '@mytracelight/core';
 import {
   hasSpanStreamingEnabled,
   NAVIGATION_SPAN_NAME_FALLBACK,
   PAGELOAD_SPAN_NAME_FALLBACK,
   ROUTER_SPAN_NAME_FALLBACK,
-} from '@sentry/core';
-import { _INTERNAL_withCacheOrigin } from '@sentry/core/browser';
+} from '@mytracelight/core';
+import { _INTERNAL_withCacheOrigin } from '@mytracelight/core/browser';
 import {
   getCurrentScope,
   startBrowserTracingNavigationSpan,
   startBrowserTracingPageLoadSpan,
   startInactiveSpan,
   WINDOW,
-} from '@sentry/svelte';
+} from '@mytracelight/svelte';
 import {
   SENTRY_SEGMENT_NAME_SOURCE,
   SENTRY_OP,
@@ -68,7 +68,7 @@ function _instrumentPageLoad(client: Client): void {
     return;
   }
 
-  // `page.route.id` isn't available synchronously when we set up (during `Sentry.init`), so we react
+  // `page.route.id` isn't available synchronously when we set up (during `MyTraceLight.init`), so we react
   // to it and upgrade the pageload span from `url` to the parameterized `route` once it resolves.
   onPageRouteChange(routeId => {
     if (routeId) {

@@ -18,8 +18,8 @@ import {
   SERVERLESS_FUNCTION_SPAN_NAME_FALLBACK,
   setHttpStatus,
   stripUrlQueryAndFragment,
-} from '@sentry/core';
-import { captureException, continueTrace, flush, getCurrentScope, startSpanManual } from '@sentry/node';
+} from '@mytracelight/core';
+import { captureException, continueTrace, flush, getCurrentScope, startSpanManual } from '@mytracelight/node';
 import { DEBUG_BUILD } from '../debug-build';
 import { domainify, getFunctionName, markEventUnhandled, proxyFunction } from '../utils';
 import type { HttpFunction, WrapperOptions } from './general';
@@ -52,10 +52,10 @@ function _wrapHttpFunction(fn: HttpFunction, options: Partial<WrapperOptions>): 
     const reqMethod = (req.method || '').toUpperCase();
     const reqUrl = stripUrlQueryAndFragment(req.originalUrl || req.url || '');
 
-    const sentryTrace = req.headers && isString(req.headers['sentry-trace']) ? req.headers['sentry-trace'] : undefined;
+    const mytracelightTrace = req.headers && isString(req.headers['sentry-trace']) ? req.headers['sentry-trace'] : undefined;
     const baggage = req.headers?.baggage;
 
-    return continueTrace({ sentryTrace, baggage }, () => {
+    return continueTrace({ mytracelightTrace, baggage }, () => {
       const normalizedRequest = httpRequestToRequestData(req);
       getCurrentScope().setSDKProcessingMetadata({ normalizedRequest });
 

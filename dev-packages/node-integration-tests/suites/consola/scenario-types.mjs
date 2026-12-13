@@ -1,15 +1,15 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { consola } from 'consola';
 
 async function run() {
   // Set consola level to capture all logs including debug, trace, and verbose
   consola.level = Number.POSITIVE_INFINITY;
 
-  // Create a Sentry reporter for consola
-  const sentryReporter = Sentry.createConsolaReporter();
+  // Create a MyTraceLight reporter for consola
+  const mytracelightReporter = MyTraceLight.createConsolaReporter();
 
   // Add the reporter to consola
-  consola.addReporter(sentryReporter);
+  consola.addReporter(mytracelightReporter);
 
   // Test basic logging with different types
   consola.info('Test info message');
@@ -26,7 +26,7 @@ async function run() {
   consola.debug('Test debug message');
   consola.trace('Test trace message');
 
-  await Sentry.flush();
+  await MyTraceLight.flush();
 }
 
 // eslint-disable-next-line @typescript-eslint/no-floating-promises

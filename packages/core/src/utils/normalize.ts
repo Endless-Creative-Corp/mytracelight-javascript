@@ -278,7 +278,7 @@ function jsonSize(value: any): number {
 }
 
 /**
- * Normalizes URLs in exceptions and stacktraces to a base path so Sentry can fingerprint
+ * Normalizes URLs in exceptions and stacktraces to a base path so MyTraceLight can fingerprint
  * across platforms and working directory.
  *
  * @param url The URL to be normalized.

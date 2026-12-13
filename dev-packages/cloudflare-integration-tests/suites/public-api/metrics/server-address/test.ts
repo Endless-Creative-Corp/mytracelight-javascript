@@ -1,4 +1,4 @@
-import type { SerializedMetricContainer } from '@sentry/core';
+import type { SerializedMetricContainer } from '@mytracelight/core';
 import { expect, it } from 'vitest';
 import { createRunner } from '../../../../runner';
 
@@ -29,7 +29,7 @@ it('should add server.address attribute to metrics when serverName is set', asyn
             },
             'sentry.sdk.name': {
               type: 'string',
-              value: 'sentry.javascript.cloudflare',
+              value: 'mytracelight.javascript.cloudflare',
             },
             'sentry.sdk.version': {
               type: 'string',

@@ -1,11 +1,11 @@
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../../../utils/fixtures';
-import { getFirstSentryEnvelopeRequest } from '../../../../../utils/helpers';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../../utils/fixtures';
+import { getFirstMyTraceLightEnvelopeRequest } from '../../../../../utils/helpers';
 
 // This test rarely flakes with timeouts. The reason might be:
 // https://github.com/microsoft/playwright/issues/10376
-sentryTest(
+mytracelightTest(
   'should assign request and response context from a failed 500 fetch request',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
@@ -24,7 +24,7 @@ sentryTest(
       });
     });
 
-    const eventData = await getFirstSentryEnvelopeRequest<Event>(page, url);
+    const eventData = await getFirstMyTraceLightEnvelopeRequest<Event>(page, url);
 
     expect(eventData.exception?.values).toHaveLength(1);
 
@@ -44,7 +44,7 @@ sentryTest(
             stacktrace: {
               frames: expect.arrayContaining([
                 expect.objectContaining({
-                  filename: 'http://sentry-test.io/subject.bundle.js',
+                  filename: 'http://mytracelight-test.io/subject.bundle.js',
                   function: '?',
                   in_app: true,
                 }),
@@ -54,7 +54,7 @@ sentryTest(
         ],
       },
       request: {
-        url: 'http://sentry-test.io/foo',
+        url: 'http://mytracelight-test.io/foo',
         method: 'GET',
         headers: {
           accept: 'application/json',

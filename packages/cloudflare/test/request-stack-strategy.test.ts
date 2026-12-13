@@ -1,8 +1,8 @@
 // This file sets no async context strategy, so the SDK uses the stack fallback, as on runtimes
 // without `AsyncLocalStorage` (for example Shopify Oxygen, or Workers without `nodejs_compat`).
 
-import type { Event } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import type { Event } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { expect, test, vi } from 'vitest';
 import { httpServerIntegration, wrapRequestHandler } from '../src/request';
 
@@ -13,7 +13,7 @@ test('attaches the request data and body to events captured in the handler witho
   await wrapRequestHandler(
     {
       options: {
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
         cacheClient: false,
         integrations: [httpServerIntegration({ maxRequestBodySize: 'small' })],
         beforeSend(captured) {
@@ -29,7 +29,7 @@ test('attaches the request data and body to events captured in the handler witho
       context: { waitUntil: vi.fn(), passThroughOnException: vi.fn() } as never,
     },
     () => {
-      SentryCore.captureException(new Error('Action Error'));
+      MyTraceLightCore.captureException(new Error('Action Error'));
       return new Response('error', { status: 500 });
     },
   );

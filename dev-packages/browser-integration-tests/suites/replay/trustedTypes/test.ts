@@ -1,11 +1,11 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { replayEnvelopeIsCompressed, shouldSkipReplayTest, waitForReplayRequest } from '../../../utils/replayHelpers';
 
-sentryTest(
+mytracelightTest(
   'compresses the recording on pages that enforce Trusted Types',
   async ({ getLocalTestUrl, page, forceFlushReplay }) => {
-    sentryTest.skip(shouldSkipReplayTest());
+    mytracelightTest.skip(shouldSkipReplayTest());
 
     await page.addInitScript(() => {
       (window as any)._violations = [];

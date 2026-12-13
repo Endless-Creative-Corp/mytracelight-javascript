@@ -1,5 +1,5 @@
 // A second Worker, so `EagerAssistant` runs in an isolate where no Worker handler has called
-// `Sentry.init()` before the Durable Object is constructed.
+// `MyTraceLight.init()` before the Durable Object is constructed.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "cloudflare-pi-durable-eager",

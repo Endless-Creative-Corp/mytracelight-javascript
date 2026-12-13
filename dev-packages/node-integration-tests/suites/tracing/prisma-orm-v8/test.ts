@@ -1,4 +1,4 @@
-import type { SerializedStreamedSpan, SerializedStreamedSpanContainer } from '@sentry/core';
+import type { SerializedStreamedSpan, SerializedStreamedSpanContainer } from '@mytracelight/core';
 import { afterAll, describe, expect } from 'vitest';
 import { supports } from '../../../utils';
 import { cleanupChildProcesses, createEsmAndCjsTests, describeWithDockerCompose } from '../../../utils/runner';

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
-// The `tracesSampler` in `sentry.edge.config.ts` only samples `Middleware.execute` spans when `normalizedRequest`
+// The `tracesSampler` in `mytracelight.edge.config.ts` only samples `Middleware.execute` spans when `normalizedRequest`
 // is available at sampling time, so this test times out if the request data does not reach the sampler.
 test('tracesSampler receives normalizedRequest for edge middleware', async ({ request }) => {
   const middlewareSpanPromise = waitForStreamedSpan('nextjs-15', span => {

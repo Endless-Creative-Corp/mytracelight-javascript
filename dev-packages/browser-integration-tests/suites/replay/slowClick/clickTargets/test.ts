@@ -1,8 +1,8 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { getCustomRecordingEvents, shouldSkipReplayTest, waitForReplayRequest } from '../../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
 [
   {
@@ -31,7 +31,7 @@ sentryTest.skip(shouldSkipReplayTest());
   },
 ].forEach(({ id, slowClick }) => {
   if (slowClick) {
-    sentryTest(`slow click is captured for ${id}`, async ({ getLocalTestUrl, page }) => {
+    mytracelightTest(`slow click is captured for ${id}`, async ({ getLocalTestUrl, page }) => {
       const url = await getLocalTestUrl({ testDir: __dirname });
 
       await Promise.all([waitForReplayRequest(page, 0), page.goto(url)]);
@@ -75,7 +75,7 @@ sentryTest.skip(shouldSkipReplayTest());
       ]);
     });
   } else {
-    sentryTest(`slow click is not captured for ${id}`, async ({ getLocalTestUrl, page }) => {
+    mytracelightTest(`slow click is not captured for ${id}`, async ({ getLocalTestUrl, page }) => {
       const url = await getLocalTestUrl({ testDir: __dirname });
 
       await Promise.all([waitForReplayRequest(page, 0), page.goto(url)]);

@@ -1,5 +1,5 @@
 import { All, Controller, Get, Param, ParseIntPipe, UseFilters, UseGuards, UseInterceptors } from '@nestjs/common';
-import { flush } from '@sentry/nestjs';
+import { flush } from '@mytracelight/nestjs';
 import { AppService } from './app.service';
 import { AsyncInterceptor } from './async-example.interceptor';
 import { ExampleInterceptor1 } from './example-1.interceptor';

@@ -1,5 +1,5 @@
 /**
- * Server-only utilities for Sentry SDKs.
+ * Server-only utilities for MyTraceLight SDKs.
  *
  * @module
  */
@@ -19,7 +19,7 @@ export { serveTunnelIntegration } from './integrations/serveTunnel';
 export { resetTunnelDefaults, setTunnelDefaults } from './utils/tunnelDefaults';
 export type { ServerRuntimeOptions } from './types/options';
 export { trpcMiddleware } from './trpc';
-export { wrapMcpServerWithSentry } from './integrations/mcp-server';
+export { wrapMcpServerWithMyTraceLight } from './integrations/mcp-server';
 export { isNodeEnv, loadModule } from './utils/node';
 export { filenameIsInApp, node, nodeStackLineParser } from './utils/node-stack-trace';
 export { vercelWaitUntil } from './utils/vercelWaitUntil';
@@ -27,7 +27,7 @@ export { getReleaseMetaTag as _INTERNAL_getReleaseMetaTag } from './utils/meta';
 export {
   _INTERNAL_getCacheOriginMetaTags,
   _INTERNAL_getRenderStart,
-  _INTERNAL_getRootSpanSentryTrace,
+  _INTERNAL_getRootSpanMyTraceLightTrace,
 } from './utils/cacheOrigin';
 export {
   getReleaseFromCommitEnv as _INTERNAL_getReleaseFromCommitEnv,

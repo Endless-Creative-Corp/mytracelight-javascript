@@ -1,8 +1,8 @@
 import { SENTRY_SEGMENT_NAME_SOURCE, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { context, trace, TraceFlags } from '@opentelemetry/api';
-import type { ErrorEvent, TransactionEvent } from '@sentry/core';
+import type { ErrorEvent, TransactionEvent } from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import * as Sentry from '../../src';
+import * as MyTraceLight from '../../src';
 import { cleanupOtel, mockSdkInit } from '../helpers/mockSdkInit';
 
 describe('Integration | Transactions', () => {
@@ -26,12 +26,12 @@ describe('Integration | Transactions', () => {
       enableOpenTelemetrySetup: true,
     });
 
-    const client = Sentry.getClient()!;
+    const client = MyTraceLight.getClient()!;
 
-    Sentry.addBreadcrumb({ message: 'test breadcrumb 1', timestamp: 123456 });
-    Sentry.setTag('outer.tag', 'test value');
+    MyTraceLight.addBreadcrumb({ message: 'test breadcrumb 1', timestamp: 123456 });
+    MyTraceLight.setTag('outer.tag', 'test value');
 
-    Sentry.startSpan(
+    MyTraceLight.startSpan(
       {
         op: 'test op',
         name: 'test name',
@@ -41,19 +41,19 @@ describe('Integration | Transactions', () => {
         },
       },
       span => {
-        Sentry.addBreadcrumb({ message: 'test breadcrumb 2', timestamp: 123456 });
+        MyTraceLight.addBreadcrumb({ message: 'test breadcrumb 2', timestamp: 123456 });
 
         span.setAttributes({
           'test.outer': 'test value',
         });
 
-        const subSpan = Sentry.startInactiveSpan({ name: 'inner span 1' });
+        const subSpan = MyTraceLight.startInactiveSpan({ name: 'inner span 1' });
         subSpan.end();
 
-        Sentry.setTag('test.tag', 'test value');
+        MyTraceLight.setTag('test.tag', 'test value');
 
-        Sentry.startSpan({ name: 'inner span 2' }, innerSpan => {
-          Sentry.addBreadcrumb({ message: 'test breadcrumb 3', timestamp: 123456 });
+        MyTraceLight.startSpan({ name: 'inner span 2' }, innerSpan => {
+          MyTraceLight.addBreadcrumb({ message: 'test breadcrumb 3', timestamp: 123456 });
 
           innerSpan.setAttributes({
             'test.inner': 'test value',
@@ -89,7 +89,7 @@ describe('Integration | Transactions', () => {
     });
 
     // The sample rate is carried by the dynamic sampling context (asserted below). The
-    // `SentryTracerProvider` builds transactions via core's span capture, which does not write the
+    // `MyTraceLightTracerProvider` builds transactions via core's span capture, which does not write the
     // (unused) `sdkProcessingMetadata.sampleRate` field the OpenTelemetry SDK exporter does.
     expect(transaction.sdkProcessingMetadata?.dynamicSamplingContext).toEqual({
       environment: 'production',
@@ -156,12 +156,12 @@ describe('Integration | Transactions', () => {
 
     mockSdkInit({ tracesSampleRate: 1, beforeSendTransaction });
 
-    const client = Sentry.getClient()!;
+    const client = MyTraceLight.getClient()!;
 
-    Sentry.addBreadcrumb({ message: 'test breadcrumb 1', timestamp: 123456 });
+    MyTraceLight.addBreadcrumb({ message: 'test breadcrumb 1', timestamp: 123456 });
 
-    Sentry.withIsolationScope(() => {
-      Sentry.startSpan(
+    MyTraceLight.withIsolationScope(() => {
+      MyTraceLight.startSpan(
         {
           op: 'test op',
           name: 'test name',
@@ -171,19 +171,19 @@ describe('Integration | Transactions', () => {
           },
         },
         span => {
-          Sentry.addBreadcrumb({ message: 'test breadcrumb 2', timestamp: 123456 });
+          MyTraceLight.addBreadcrumb({ message: 'test breadcrumb 2', timestamp: 123456 });
 
           span.setAttributes({
             'test.outer': 'test value',
           });
 
-          const subSpan = Sentry.startInactiveSpan({ name: 'inner span 1' });
+          const subSpan = MyTraceLight.startInactiveSpan({ name: 'inner span 1' });
           subSpan.end();
 
-          Sentry.setTag('test.tag', 'test value');
+          MyTraceLight.setTag('test.tag', 'test value');
 
-          Sentry.startSpan({ name: 'inner span 2' }, innerSpan => {
-            Sentry.addBreadcrumb({ message: 'test breadcrumb 3', timestamp: 123456 });
+          MyTraceLight.startSpan({ name: 'inner span 2' }, innerSpan => {
+            MyTraceLight.addBreadcrumb({ message: 'test breadcrumb 3', timestamp: 123456 });
 
             innerSpan.setAttributes({
               'test.inner': 'test value',
@@ -193,21 +193,21 @@ describe('Integration | Transactions', () => {
       );
     });
 
-    Sentry.withIsolationScope(() => {
-      Sentry.startSpan({ op: 'test op b', name: 'test name b' }, span => {
-        Sentry.addBreadcrumb({ message: 'test breadcrumb 2b', timestamp: 123456 });
+    MyTraceLight.withIsolationScope(() => {
+      MyTraceLight.startSpan({ op: 'test op b', name: 'test name b' }, span => {
+        MyTraceLight.addBreadcrumb({ message: 'test breadcrumb 2b', timestamp: 123456 });
 
         span.setAttributes({
           'test.outer': 'test value b',
         });
 
-        const subSpan = Sentry.startInactiveSpan({ name: 'inner span 1b' });
+        const subSpan = MyTraceLight.startInactiveSpan({ name: 'inner span 1b' });
         subSpan.end();
 
-        Sentry.setTag('test.tag', 'test value b');
+        MyTraceLight.setTag('test.tag', 'test value b');
 
-        Sentry.startSpan({ name: 'inner span 2b' }, innerSpan => {
-          Sentry.addBreadcrumb({ message: 'test breadcrumb 3b', timestamp: 123456 });
+        MyTraceLight.startSpan({ name: 'inner span 2b' }, innerSpan => {
+          MyTraceLight.addBreadcrumb({ message: 'test breadcrumb 3b', timestamp: 123456 });
 
           innerSpan.setAttributes({
             'test.inner': 'test value b',
@@ -301,25 +301,25 @@ describe('Integration | Transactions', () => {
 
     mockSdkInit({ tracesSampleRate: 1, beforeSendTransaction, enableOpenTelemetrySetup: true });
 
-    const client = Sentry.getClient<Sentry.NodeClient>();
+    const client = MyTraceLight.getClient<MyTraceLight.NodeClient>();
 
-    Sentry.addBreadcrumb({ message: 'test breadcrumb 1', timestamp: 123456 });
+    MyTraceLight.addBreadcrumb({ message: 'test breadcrumb 1', timestamp: 123456 });
 
-    Sentry.withIsolationScope(() => {
+    MyTraceLight.withIsolationScope(() => {
       client?.tracer.startActiveSpan('test name', span => {
-        Sentry.addBreadcrumb({ message: 'test breadcrumb 2', timestamp: 123456 });
+        MyTraceLight.addBreadcrumb({ message: 'test breadcrumb 2', timestamp: 123456 });
 
         span.setAttributes({
           'test.outer': 'test value',
         });
 
-        const subSpan = Sentry.startInactiveSpan({ name: 'inner span 1' });
+        const subSpan = MyTraceLight.startInactiveSpan({ name: 'inner span 1' });
         subSpan.end();
 
-        Sentry.setTag('test.tag', 'test value');
+        MyTraceLight.setTag('test.tag', 'test value');
 
         client.tracer.startActiveSpan('inner span 2', innerSpan => {
-          Sentry.addBreadcrumb({ message: 'test breadcrumb 3', timestamp: 123456 });
+          MyTraceLight.addBreadcrumb({ message: 'test breadcrumb 3', timestamp: 123456 });
 
           innerSpan.setAttributes({
             'test.inner': 'test value',
@@ -332,21 +332,21 @@ describe('Integration | Transactions', () => {
       });
     });
 
-    Sentry.withIsolationScope(() => {
+    MyTraceLight.withIsolationScope(() => {
       client?.tracer.startActiveSpan('test name b', span => {
-        Sentry.addBreadcrumb({ message: 'test breadcrumb 2b', timestamp: 123456 });
+        MyTraceLight.addBreadcrumb({ message: 'test breadcrumb 2b', timestamp: 123456 });
 
         span.setAttributes({
           'test.outer': 'test value b',
         });
 
-        const subSpan = Sentry.startInactiveSpan({ name: 'inner span 1b' });
+        const subSpan = MyTraceLight.startInactiveSpan({ name: 'inner span 1b' });
         subSpan.end();
 
-        Sentry.setTag('test.tag', 'test value b');
+        MyTraceLight.setTag('test.tag', 'test value b');
 
         client.tracer.startActiveSpan('inner span 2b', innerSpan => {
-          Sentry.addBreadcrumb({ message: 'test breadcrumb 3b', timestamp: 123456 });
+          MyTraceLight.addBreadcrumb({ message: 'test breadcrumb 3b', timestamp: 123456 });
 
           innerSpan.setAttributes({
             'test.inner': 'test value b',
@@ -449,11 +449,11 @@ describe('Integration | Transactions', () => {
 
     mockSdkInit({ tracesSampleRate: 1, beforeSendTransaction, enableOpenTelemetrySetup: true });
 
-    const client = Sentry.getClient()!;
+    const client = MyTraceLight.getClient()!;
 
-    // We simulate the correct context we'd normally get from the SentryPropagator
+    // We simulate the correct context we'd normally get from the MyTraceLightPropagator
     context.with(trace.setSpanContext(context.active(), spanContext), () => {
-      Sentry.startSpan(
+      MyTraceLight.startSpan(
         {
           op: 'test op',
           name: 'test name',
@@ -463,10 +463,10 @@ describe('Integration | Transactions', () => {
           },
         },
         () => {
-          const subSpan = Sentry.startInactiveSpan({ name: 'inner span 1' });
+          const subSpan = MyTraceLight.startInactiveSpan({ name: 'inner span 1' });
           subSpan.end();
 
-          Sentry.startSpan({ name: 'inner span 2' }, () => {});
+          MyTraceLight.startSpan({ name: 'inner span 2' }, () => {});
         },
       );
     });
@@ -560,21 +560,21 @@ describe('Integration | Transactions', () => {
       debug: true,
     });
 
-    const client = Sentry.getClient();
+    const client = MyTraceLight.getClient();
     const errorMessage = 'Error outside withMonitor';
 
-    Sentry.startSpan({ name: 'span outside error' }, () => {
-      Sentry.withMonitor('cron-job-1', () => Sentry.startSpan({ name: 'inner span 1' }, () => undefined));
+    MyTraceLight.startSpan({ name: 'span outside error' }, () => {
+      MyTraceLight.withMonitor('cron-job-1', () => MyTraceLight.startSpan({ name: 'inner span 1' }, () => undefined));
 
       try {
         throw new Error(errorMessage);
       } catch (e) {
-        Sentry.startSpan({ name: 'span inside error' }, () => undefined);
-        Sentry.captureException(e);
+        MyTraceLight.startSpan({ name: 'span inside error' }, () => undefined);
+        MyTraceLight.captureException(e);
       }
 
-      Sentry.withMonitor('cron-job-2', () => {
-        Sentry.startSpan({ name: 'inner span 2' }, () => undefined);
+      MyTraceLight.withMonitor('cron-job-2', () => {
+        MyTraceLight.startSpan({ name: 'inner span 2' }, () => undefined);
       });
     });
 

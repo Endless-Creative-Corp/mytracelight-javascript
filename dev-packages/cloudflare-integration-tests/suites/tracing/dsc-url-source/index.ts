@@ -1,15 +1,15 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
 // Tracing is enabled (not TwP), but the route is a raw, non-parametrized URL so the
 // http.server span source is `url`. The span name must therefore be omitted from the
 // DSC (raw URLs may contain PII), even though a real transaction is recorded.
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1.0,
   }),
   {

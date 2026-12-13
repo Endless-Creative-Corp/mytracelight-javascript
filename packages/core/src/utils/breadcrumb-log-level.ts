@@ -4,7 +4,7 @@ import type { SeverityLevel } from '../types/severity';
  * Determine a breadcrumb's log level (only `warning` or `error`) based on an HTTP status code.
  */
 export function getBreadcrumbLogLevelFromHttpStatusCode(statusCode: number | undefined): SeverityLevel | undefined {
-  // NOTE: undefined defaults to 'info' in Sentry
+  // NOTE: undefined defaults to 'info' in MyTraceLight
   if (statusCode === undefined) {
     return undefined;
   } else if (statusCode >= 400 && statusCode < 500) {

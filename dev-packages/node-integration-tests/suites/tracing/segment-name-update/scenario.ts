@@ -1,16 +1,16 @@
-import * as Sentry from '@sentry/node';
-import { loggingTransport } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { loggingTransport } from '@mytracelight-internal/node-integration-tests';
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   tracesSampleRate: 1.0,
   transport: loggingTransport,
 });
 
-Sentry.startSpan({ name: 'GET' }, root => {
-  Sentry.startSpan({ name: 'early child' }, () => {});
+MyTraceLight.startSpan({ name: 'GET' }, root => {
+  MyTraceLight.startSpan({ name: 'early child' }, () => {});
   root.updateName('GET /users/:id');
-  Sentry.startSpan({ name: 'late child' }, () => {});
+  MyTraceLight.startSpan({ name: 'late child' }, () => {});
 });
 
-void Sentry.flush();
+void MyTraceLight.flush();

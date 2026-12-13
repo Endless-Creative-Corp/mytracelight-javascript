@@ -1,5 +1,5 @@
 import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import type { Envelope } from '@sentry/core';
+import type { Envelope } from '@mytracelight/core';
 import { expect, it } from 'vitest';
 import { createRunner } from '../../../runner';
 import { getSpansFromEnvelope } from '../../../spanUtils';

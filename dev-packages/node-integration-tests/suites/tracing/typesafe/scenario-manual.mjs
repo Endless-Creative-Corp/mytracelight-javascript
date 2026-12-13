@@ -1,7 +1,7 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { choice, noul, score, TypeSafeClient } from '@typesafe-ai/sdk';
 import express from 'express';
-import { startMockServer } from '@sentry-internal/node-integration-tests';
+import { startMockServer } from '@mytracelight-internal/node-integration-tests';
 
 function startMockApi() {
   const app = express();
@@ -40,7 +40,7 @@ function startMockApi() {
 
 async function run() {
   const server = await startMockApi();
-  const client = Sentry.instrumentTypeSafeClient(
+  const client = MyTraceLight.instrumentTypeSafeClient(
     new TypeSafeClient({
       apiKey: 'mock-api-key',
       baseURL: server.url,
@@ -57,7 +57,7 @@ async function run() {
     urgency: score('How urgent is this ticket?', ['low', 'medium', 'high']),
   };
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     await client.systemOne({ state, questions });
 
     // The instrumentation must not read the body the caller gets from `asResponse()`.

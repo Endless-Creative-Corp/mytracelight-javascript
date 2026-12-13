@@ -5,11 +5,11 @@ import { runInNewContext } from 'node:vm';
 import { build, createBuilder } from 'vite';
 import type { InlineConfig } from 'vite';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { sentryVitePlugin } from '../../src/vite';
+import { mytracelightVitePlugin } from '../../src/vite';
 import type { Options } from '../../src/core';
 
-const RELEASE_SNIPPET = /SENTRY_RELEASE\s*=\s*\{\s*id:\s*"1\.2\.3"\s*\}/;
-const INLINE_SCRIPT = /<script(?<attributes>[^>]*)>(?<code>[^<]*SENTRY_RELEASE[^<]*)<\/script>/;
+const RELEASE_SNIPPET = /MYTRACELIGHT_RELEASE\s*=\s*\{\s*id:\s*"1\.2\.3"\s*\}/;
+const INLINE_SCRIPT = /<script(?<attributes>[^>]*)>(?<code>[^<]*MYTRACELIGHT_RELEASE[^<]*)<\/script>/;
 
 function listJsFiles(dir: string): string[] {
   return fs
@@ -23,7 +23,7 @@ describe('release injection (vite)', () => {
   let outDir: string;
 
   beforeEach(() => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-vite-release-injection-'));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-vite-release-injection-'));
     outDir = path.join(root, 'dist');
     fs.writeFileSync(
       path.join(root, 'index.html'),
@@ -50,7 +50,7 @@ describe('release injection (vite)', () => {
       configFile: false,
       logLevel: 'silent',
       root,
-      plugins: sentryVitePlugin({
+      plugins: mytracelightVitePlugin({
         telemetry: false,
         silent: true,
         ...pluginOptions,
@@ -74,14 +74,14 @@ describe('release injection (vite)', () => {
 
     const script = readHtml().match(INLINE_SCRIPT);
     expect(script).not.toBeNull();
-    const context: { SENTRY_RELEASE?: unknown } = {};
+    const context: { MYTRACELIGHT_RELEASE?: unknown } = {};
     runInNewContext(script?.groups?.code ?? '', context);
-    expect(context.SENTRY_RELEASE).toEqual({ id: '1.2.3' });
+    expect(context.MYTRACELIGHT_RELEASE).toEqual({ id: '1.2.3' });
 
     const chunks = readJs();
     expect(chunks.length).toBeGreaterThan(1);
     for (const chunk of chunks) {
-      expect(chunk).not.toContain('SENTRY_RELEASE');
+      expect(chunk).not.toContain('MYTRACELIGHT_RELEASE');
     }
   });
 
@@ -91,9 +91,9 @@ describe('release injection (vite)', () => {
       _experiments: { injectBuildInformation: true },
     });
 
-    expect(readHtml().match(INLINE_SCRIPT)?.groups?.code).toContain('SENTRY_BUILD_INFO');
+    expect(readHtml().match(INLINE_SCRIPT)?.groups?.code).toContain('MYTRACELIGHT_BUILD_INFO');
     for (const chunk of readJs()) {
-      expect(chunk).not.toContain('SENTRY_BUILD_INFO');
+      expect(chunk).not.toContain('MYTRACELIGHT_BUILD_INFO');
     }
   });
 
@@ -112,7 +112,7 @@ describe('release injection (vite)', () => {
     await buildApp({ release: { name: 'release-b' } });
 
     expect(listJsFiles(outDir)).not.toEqual(firstNames);
-    expect(readHtml()).not.toContain('SENTRY_RELEASE');
+    expect(readHtml()).not.toContain('MYTRACELIGHT_RELEASE');
   });
 
   it("with 'html', gives the script Vite's CSP nonce", async () => {
@@ -145,7 +145,7 @@ describe('release injection (vite)', () => {
       configFile: false,
       logLevel: 'silent',
       root,
-      plugins: sentryVitePlugin({
+      plugins: mytracelightVitePlugin({
         telemetry: false,
         silent: true,
         release: { name: '1.2.3', inject: 'html', create: false },
@@ -165,16 +165,16 @@ describe('release injection (vite)', () => {
     expect(readHtml()).toMatch(RELEASE_SNIPPET);
     expect(fs.readFileSync(path.join(serverOutDir, 'server.mjs'), 'utf8')).toMatch(RELEASE_SNIPPET);
     for (const chunk of readJs()) {
-      expect(chunk).not.toContain('SENTRY_RELEASE');
+      expect(chunk).not.toContain('MYTRACELIGHT_RELEASE');
     }
   });
 
   it('with false, injects the release nowhere', async () => {
     await buildApp({ release: { name: '1.2.3', inject: false } });
 
-    expect(readHtml()).not.toContain('SENTRY_RELEASE');
+    expect(readHtml()).not.toContain('MYTRACELIGHT_RELEASE');
     for (const chunk of readJs()) {
-      expect(chunk).not.toContain('SENTRY_RELEASE');
+      expect(chunk).not.toContain('MYTRACELIGHT_RELEASE');
     }
   });
 });

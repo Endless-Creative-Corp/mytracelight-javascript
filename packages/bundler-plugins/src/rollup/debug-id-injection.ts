@@ -1,6 +1,6 @@
 import { stringToUUID } from '../core';
 
-export const ROLLDOWN_DEBUG_ID_PLACEHOLDER = 'SENTRY_DEBUG_ID_PLACEHOLDER_00000000';
+export const ROLLDOWN_DEBUG_ID_PLACEHOLDER = 'MYTRACELIGHT_DEBUG_ID_PLACEHOLDER_00';
 
 type GeneratedChunk = {
   type: 'chunk';
@@ -15,14 +15,14 @@ type GeneratedAsset = {
 
 export type GeneratedBundle = Record<string, GeneratedChunk | GeneratedAsset>;
 
-const SENTRY_DEBUG_ID_IDENTIFIER = '_sentryDebugIdIdentifier';
-const SENTRY_DEBUG_ID_IDENTIFIER_PREFIX = 'sentry-dbid-';
+const MYTRACELIGHT_DEBUG_ID_IDENTIFIER = '_sentryDebugIdIdentifier';
+const MYTRACELIGHT_DEBUG_ID_IDENTIFIER_PREFIX = 'sentry-dbid-';
 
 export function hasExistingDebugID(code: string): boolean {
   const chunkStartSnippet = code.slice(0, 6000);
   const chunkEndSnippet = code.slice(-500);
 
-  return chunkStartSnippet.includes(SENTRY_DEBUG_ID_IDENTIFIER) || chunkEndSnippet.includes('//# debugId=');
+  return chunkStartSnippet.includes(MYTRACELIGHT_DEBUG_ID_IDENTIFIER) || chunkEndSnippet.includes('//# debugId=');
 }
 
 export function getDebugIdForChunk(code: string, isRolldown: boolean): string {
@@ -39,20 +39,20 @@ export function finalizeRolldownDebugIds(bundle: GeneratedBundle): void {
       continue;
     }
 
-    const identifier = `${SENTRY_DEBUG_ID_IDENTIFIER_PREFIX}${ROLLDOWN_DEBUG_ID_PLACEHOLDER}`;
-    const identifierPropertyStart = output.code.indexOf(SENTRY_DEBUG_ID_IDENTIFIER);
+    const identifier = `${MYTRACELIGHT_DEBUG_ID_IDENTIFIER_PREFIX}${ROLLDOWN_DEBUG_ID_PLACEHOLDER}`;
+    const identifierPropertyStart = output.code.indexOf(MYTRACELIGHT_DEBUG_ID_IDENTIFIER);
     const identifierStart = output.code.indexOf(
       identifier,
-      identifierPropertyStart + SENTRY_DEBUG_ID_IDENTIFIER.length,
+      identifierPropertyStart + MYTRACELIGHT_DEBUG_ID_IDENTIFIER.length,
     );
     if (identifierStart === -1) {
       continue;
     }
 
-    const identifierPlaceholderStart = identifierStart + SENTRY_DEBUG_ID_IDENTIFIER_PREFIX.length;
+    const identifierPlaceholderStart = identifierStart + MYTRACELIGHT_DEBUG_ID_IDENTIFIER_PREFIX.length;
     const debugIdsPlaceholderStart = output.code.lastIndexOf(ROLLDOWN_DEBUG_ID_PLACEHOLDER, identifierStart - 1);
     if (debugIdsPlaceholderStart === -1) {
-      throw new Error(`Failed to locate the Sentry debug ID placeholder for chunk \`${fileName}\`.`);
+      throw new Error(`Failed to locate the MyTraceLight debug ID placeholder for chunk \`${fileName}\`.`);
     }
 
     // The fixed-width replacement happens after Rolldown computes [hash], so the emitted file name

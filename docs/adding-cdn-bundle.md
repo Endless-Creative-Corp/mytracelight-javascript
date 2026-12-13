@@ -33,7 +33,7 @@ Given a feature combination, derive these variants:
 
 ```typescript
 // If bundle includes TRACING, add this at the top:
-import { registerSpanErrorInstrumentation } from '@sentry/core';
+import { registerSpanErrorInstrumentation } from '@mytracelight/core';
 registerSpanErrorInstrumentation();
 
 // Always export base bundle
@@ -43,7 +43,7 @@ export * from './index.bundle.base';
 **For LOGS (without tracing):**
 
 ```typescript
-export { logger, consoleLoggingIntegration } from '@sentry/core';
+export { logger, consoleLoggingIntegration } from '@mytracelight/core';
 ```
 
 **For TRACING:**
@@ -59,7 +59,7 @@ export {
   startSpan,
   startSpanManual,
   withActiveSpan,
-} from '@sentry/core';
+} from '@mytracelight/core';
 
 export {
   browserTracingIntegration,
@@ -73,14 +73,14 @@ export { setActiveSpanInBrowser } from './tracing/setActiveSpan';
 **For REPLAY:**
 
 ```typescript
-export { replayIntegration, getReplay } from '@sentry/replay';
+export { replayIntegration, getReplay } from '@mytracelight/replay';
 ```
 
 **For FEEDBACK:**
 
 ```typescript
 import { feedbackAsyncIntegration } from './feedbackAsync';
-export { getFeedback, sendFeedback } from '@sentry/feedback';
+export { getFeedback, sendFeedback } from '@mytracelight/feedback';
 export { feedbackAsyncIntegration as feedbackAsyncIntegration, feedbackAsyncIntegration as feedbackIntegration };
 ```
 
@@ -93,7 +93,7 @@ import {
   replayIntegrationShim, // if NO replay
   consoleLoggingIntegrationShim, // if NO logs
   loggerShim, // if NO logs
-} from '@sentry-internal/integration-shims';
+} from '@mytracelight-internal/integration-shims';
 
 // Then export them with proper names:
 export { browserTracingIntegrationShim as browserTracingIntegration };
@@ -105,7 +105,7 @@ export { consoleLoggingIntegrationShim as consoleLoggingIntegration, loggerShim 
 ### 2. Test File: `packages/browser/test/index.bundle.{FEATURE_COMBO}.test.ts`
 
 ```typescript
-import { logger as coreLogger, metrics as coreMetrics } from '@sentry/core';
+import { logger as coreLogger, metrics as coreMetrics } from '@mytracelight/core';
 import { describe, expect, it } from 'vitest';
 // Import real integrations for features included in the bundle
 import { browserTracingIntegration, feedbackAsyncIntegration, replayIntegration } from '../src';
@@ -133,7 +133,7 @@ Add bundle config before `builds.push(...)`:
 const {featureCombo}BaseBundleConfig = makeBaseBundleConfig({
   bundleType: 'standalone',
   entrypoints: ['src/index.bundle.{FEATURE_COMBO}.ts'],
-  licenseTitle: '@sentry/browser ({Human Readable Feature List})',
+  licenseTitle: '@mytracelight/browser ({Human Readable Feature List})',
   outputFileBase: () => 'bundles/bundle.{FEATURE_COMBO}',
 });
 ```

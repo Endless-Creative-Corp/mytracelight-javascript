@@ -1,8 +1,8 @@
 /*
  * Structural (type-only) subset of the `graphql` package, inlined so neither this integration nor the
  * node OTel graphql instrumentation takes a runtime or type dependency on `graphql`. This is the single
- * source of truth for these types: `@sentry/node`'s vendored `graphql-types.ts` re-exports from here
- * (via `@sentry/server-utils/orchestrion`). Only members the instrumentations touch are declared.
+ * source of truth for these types: `@mytracelight/node`'s vendored `graphql-types.ts` re-exports from here
+ * (via `@mytracelight/server-utils/orchestrion`). Only members the instrumentations touch are declared.
  */
 
 export type PromiseOrValue<T> = T | Promise<T>;

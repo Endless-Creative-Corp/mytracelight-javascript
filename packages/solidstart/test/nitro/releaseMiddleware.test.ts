@@ -8,7 +8,7 @@ afterEach(() => {
 
 describe('releaseMiddleware', () => {
   it('adds the release that the build defines to HTML responses', async () => {
-    vi.stubGlobal('__SENTRY_SOLIDSTART_RELEASE__', '1.0.0');
+    vi.stubGlobal('__MYTRACELIGHT_SOLIDSTART_RELEASE__', '1.0.0');
 
     const response = await releaseMiddleware(
       {},

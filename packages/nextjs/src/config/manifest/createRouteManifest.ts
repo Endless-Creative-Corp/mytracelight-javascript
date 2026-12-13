@@ -215,7 +215,7 @@ function scanAppDirectory(
       }
     }
   } catch (error) {
-    getBuildLogger(silent).warn('[@sentry/nextjs] Error building route manifest:', error);
+    getBuildLogger(silent).warn('[@mytracelight/nextjs] Error building route manifest:', error);
   }
 
   return { dynamicRoutes, staticRoutes };
@@ -279,7 +279,7 @@ function scanPagesDirectory(
       }
     }
   } catch (error) {
-    getBuildLogger(silent).warn('[@sentry/nextjs] Error building route manifest:', error);
+    getBuildLogger(silent).warn('[@mytracelight/nextjs] Error building route manifest:', error);
   }
 
   return { dynamicRoutes, staticRoutes };

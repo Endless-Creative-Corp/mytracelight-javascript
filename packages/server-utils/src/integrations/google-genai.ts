@@ -1,6 +1,6 @@
 import { GEN_AI_AGENT_NAME, GEN_AI_REQUEST_MODEL, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import * as diagnosticsChannel from '../utils/diagnosticsChannel';
-import type { IntegrationFn, Span } from '@sentry/core';
+import type { IntegrationFn, Span } from '@mytracelight/core';
 import {
   defineIntegration,
   getActiveSpan,
@@ -8,7 +8,7 @@ import {
   hasSpanStreamingEnabled,
   spanToJSON,
   startInactiveSpan,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { wrapApiPromiseResponse } from '../ai/core/apiPromise';
 import { getGenAiSpanOp, markCancelledIfAborted, resolveGenAiCallRecording } from '../ai/core/utils';
 import { type GenAiSpanResult, runGenAiSpanEnd, runGenAiSpanStart } from '../ai/core/span-hooks';
@@ -207,7 +207,7 @@ function wrapStreamResult(span: Span, data: GoogleGenAIChannelContext, operation
  * Diagnostics-channel-based Google GenAI integration. Subscribes to the
  * `orchestrion:@google/genai:*` diagnostics_channels injected into the SDK's `Models`
  * (`generateContent`/`generateContentStream`/`embedContent`), `Chat`
- * (`sendMessage`/`sendMessageStream`), decisions (`create`) and interactions (`create`) methods, so it requires the Sentry
+ * (`sendMessage`/`sendMessageStream`), decisions (`create`) and interactions (`create`) methods, so it requires the MyTraceLight
  * runtime hook or bundler plugin.
  */
 export const googleGenAIIntegration = /* @__PURE__ */ defineIntegration(_googleGenAIIntegration);

@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/node';
-import { openAiEmbeddings, startMockServer } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { openAiEmbeddings, startMockServer } from '@mytracelight-internal/node-integration-tests';
 import { boolean, choice, decide, embed } from '@tanstack/ai';
 import express from 'express';
 import OpenAI from 'openai';
@@ -51,7 +51,7 @@ const failingAdapter = {
   },
 };
 
-await Sentry.startSpan({ name: 'main' }, async () => {
+await MyTraceLight.startSpan({ name: 'main' }, async () => {
   await embed({
     adapter: embeddingAdapter,
     input: ['a red guitar', { type: 'image', source: { type: 'data', value: 'AAAA', mimeType: 'image/png' } }],

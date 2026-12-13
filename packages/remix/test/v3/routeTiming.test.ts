@@ -10,7 +10,7 @@ describe('route timing entry', () => {
   it('round trips a route with header-breaking characters', () => {
     const route = '/files/:name("a\\b")';
 
-    expect(formatRouteTiming(route)).toBe('sentry-route;desc="/files/:name(\\"a\\\\b\\")"');
+    expect(formatRouteTiming(route)).toBe('mytracelight-route;desc="/files/:name(\\"a\\\\b\\")"');
     expect(parseRouteTiming(formatRouteTiming(route))).toBe(route);
   });
 

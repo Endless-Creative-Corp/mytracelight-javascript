@@ -1,4 +1,4 @@
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, type MockInstance, test, vi } from 'vitest';
 import { cron } from '../src';
 import type { CronJob, CronJobParams } from '../src/cron/cron';
@@ -10,7 +10,7 @@ describe('cron check-ins', () => {
   let withMonitorSpy: MockInstance;
 
   beforeEach(() => {
-    withMonitorSpy = vi.spyOn(SentryCore, 'withMonitor');
+    withMonitorSpy = vi.spyOn(MyTraceLightCore, 'withMonitor');
   });
 
   afterEach(() => {
@@ -156,7 +156,7 @@ describe('cron check-ins', () => {
         );
       }));
 
-    test('sends no monitor config for a schedule Sentry would read differently', () =>
+    test('sends no monitor config for a schedule MyTraceLight would read differently', () =>
       new Promise<void>(done => {
         const nodeCron: NodeCron = {
           schedule: (_expression: string, callback: () => void): unknown => callback(),
@@ -225,7 +225,7 @@ describe('cron check-ins', () => {
         cronWithCheckIn.schedule('* * * * *', () => {
           //
         });
-      }).toThrowError('Missing "name" for scheduled job. A name is required for Sentry check-in monitoring.');
+      }).toThrowError('Missing "name" for scheduled job. A name is required for MyTraceLight check-in monitoring.');
     });
   });
 

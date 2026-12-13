@@ -1,17 +1,17 @@
-import { getMainCarrier } from '@sentry/core';
-import * as SentryNode from '@sentry/node';
+import { getMainCarrier } from '@mytracelight/core';
+import * as MyTraceLightNode from '@mytracelight/node';
 import { afterEach, describe, expect, it, type Mock, vi } from 'vitest';
 import { init } from '../src/index.server';
 
-vi.mock('@sentry/node', { spy: true });
+vi.mock('@mytracelight/node', { spy: true });
 
-const nodeInit = SentryNode.init as Mock;
+const nodeInit = MyTraceLightNode.init as Mock;
 
 describe('Server init()', () => {
   afterEach(() => {
     vi.clearAllMocks();
 
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   it('inits the Node SDK', () => {
@@ -23,15 +23,15 @@ describe('Server init()', () => {
         _metadata: {
           optionsSetByUser: [],
           sdk: {
-            name: 'sentry.javascript.remix',
+            name: 'mytracelight.javascript.remix',
             version: expect.any(String),
             packages: [
               {
-                name: 'npm:@sentry/remix',
+                name: 'npm:@mytracelight/remix',
                 version: expect.any(String),
               },
               {
-                name: 'npm:@sentry/node',
+                name: 'npm:@mytracelight/node',
                 version: expect.any(String),
               },
             ],

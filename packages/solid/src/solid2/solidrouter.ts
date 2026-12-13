@@ -7,7 +7,7 @@ import {
   URL_PATH_PARAMETER_KEY_BASE,
 } from '@sentry/conventions/attributes';
 import { HTTP_SERVER } from '@sentry/conventions/op';
-import type { Client, Span } from '@sentry/core';
+import type { Client, Span } from '@mytracelight/core';
 import {
   getActiveSpan,
   getClient,
@@ -16,7 +16,7 @@ import {
   getRootSpan,
   spanToJSON,
   updateSpanName,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import type { RouteDefinition, RouteSectionProps, RouterInstance, RouterProps } from '@solidjs/router';
 import { useBeforeLeave, useLocation, useRouteMatches } from '@solidjs/router';
 import { getRequestEvent, isServer } from '@solidjs/web';
@@ -129,7 +129,7 @@ function nameServerRequestOnRender(router: SolidRouter, url: string | undefined)
  *
  * The returned router keeps every property of the original instance (`match`, `paths`, ...).
  */
-export function withSentryRouterRouting<R extends RouterInstance<readonly RouteDefinition[]>>(Router: R): R {
+export function withMyTraceLightRouterRouting<R extends RouterInstance<readonly RouteDefinition[]>>(Router: R): R {
   if (isServer) {
     nameServerSpansOnStart(Router);
   }

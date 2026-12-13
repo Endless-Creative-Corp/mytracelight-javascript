@@ -1,5 +1,5 @@
-import type { Event, EventHint, StackFrame } from '@sentry/core';
-import { debug, getClient, GLOBAL_OBJ, parseSemver, suppressTracing, UNKNOWN_FUNCTION } from '@sentry/core';
+import type { Event, EventHint, StackFrame } from '@mytracelight/core';
+import { debug, getClient, GLOBAL_OBJ, parseSemver, suppressTracing, UNKNOWN_FUNCTION } from '@mytracelight/core';
 import { DEBUG_BUILD } from './debug-build';
 import { getInjectedBasePath } from './utils/basePath';
 import { URL_FULL } from '@sentry/conventions/attributes';

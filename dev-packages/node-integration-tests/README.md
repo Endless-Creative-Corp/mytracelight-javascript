@@ -1,4 +1,4 @@
-# Integration Tests for Sentry Node.JS SDK
+# Integration Tests for MyTraceLight Node.JS SDK
 
 ## Structure
 
@@ -7,7 +7,7 @@ suites/
 |---- public-api/
       |---- captureMessage/
             |---- test.ts [assertions]
-            |---- scenario.ts [Sentry initialization and test subject]
+            |---- scenario.ts [MyTraceLight initialization and test subject]
       |---- customTest/
             |---- tracing.test.ts [tracing assertions]
             |---- errors.test.ts [error assertions]
@@ -23,13 +23,13 @@ folders containing test scenarios and assertions.
 `scenario.ts` contains the initialization logic and the test subject. By default, `{TEST_DIR}/scenario.ts` is used, but
 `runServer` also accepts an optional `scenarioPath` argument for non-standard usage.
 
-`test.ts` and descriptive `*.test.ts` files contain the server runner logic, request interceptors for Sentry requests,
+`test.ts` and descriptive `*.test.ts` files contain the server runner logic, request interceptors for MyTraceLight requests,
 and assertions. A suite can use several named test files so Vitest can schedule them independently while sharing
 scenario files. Each test's server, interceptors and assertions run on the same Vitest thread.
 
 ### Utilities
 
-`utils/` contains helpers and Sentry-specific assertions for the test files.
+`utils/` contains helpers and MyTraceLight-specific assertions for the test files.
 
 Nock interceptors are internally used to capture envelope requests by `getEnvelopeRequest` and
 `getMultipleEnvelopeRequest` helpers. After capturing required requests, the interceptors are removed. Nock can manually

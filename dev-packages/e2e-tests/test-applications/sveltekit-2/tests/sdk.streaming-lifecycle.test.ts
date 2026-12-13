@@ -6,7 +6,7 @@ test.describe('SDK-internal behavior', () => {
     await waitForInitialPageload(page, { route: '/' });
 
     // @ts-expect-error this is defined
-    await page.waitForFunction(() => typeof window.__SENTRY__ === 'object');
+    await page.waitForFunction(() => typeof window.__MYTRACELIGHT__ === 'object');
 
     const proxyHandle = await page.evaluate('typeof window._sentryFetchProxy');
 

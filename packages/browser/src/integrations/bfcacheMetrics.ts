@@ -11,9 +11,9 @@ import {
   BROWSER_BFCACHE_NOT_RESTORED,
   BROWSER_BFCACHE_RELOAD_DURATION,
 } from '@sentry/conventions/metrics';
-import type { IntegrationFn, SpanAttributes } from '@sentry/core';
-import { debug, defineIntegration, getCurrentScope, metrics } from '@sentry/core';
-import { resolveCurrentRoute } from '@sentry/browser-utils';
+import type { IntegrationFn, SpanAttributes } from '@mytracelight/core';
+import { debug, defineIntegration, getCurrentScope, metrics } from '@mytracelight/core';
+import { resolveCurrentRoute } from '@mytracelight/browser-utils';
 import { DEBUG_BUILD } from '../debug-build';
 import { WINDOW } from '../helpers';
 

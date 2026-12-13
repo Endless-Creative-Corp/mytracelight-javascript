@@ -1,13 +1,13 @@
 <script lang="ts">
-  import * as Sentry from '@sentry/sveltekit';
+  import * as MyTraceLight from '@mytracelight/sveltekit';
 
-  async function getSentryData() {
-    Sentry.startSpan({
+  async function getMyTraceLightData() {
+    MyTraceLight.startSpan({
       name: 'Example Frontend Span',
     }, async () => {
-      const res = await fetch('/sentry-example');
+      const res = await fetch('/mytracelight-example');
       if (!res.ok) {
-        throw new Error('Sentry Example Frontend Error');
+        throw new Error('MyTraceLight Example Frontend Error');
       }
     })
   }

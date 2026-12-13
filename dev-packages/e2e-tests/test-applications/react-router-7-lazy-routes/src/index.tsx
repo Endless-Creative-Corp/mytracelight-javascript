@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/react';
+import * as MyTraceLight from '@mytracelight/react';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import {
@@ -77,11 +77,11 @@ const lazyRouteManifest = [
   '/lazy-gql-b/fetch',
 ];
 
-Sentry.init({
+MyTraceLight.init({
   environment: 'qa', // dynamic sampling bias to keep transactions
   dsn: process.env.REACT_APP_E2E_TEST_DSN,
   integrations: [
-    Sentry.reactRouterV7BrowserTracingIntegration({
+    MyTraceLight.reactRouterV7BrowserTracingIntegration({
       useEffect: React.useEffect,
       useLocation,
       useNavigationType,
@@ -104,9 +104,9 @@ Sentry.init({
   },
 });
 
-const sentryCreateBrowserRouter = Sentry.wrapCreateBrowserRouterV7(createBrowserRouter);
+const mytracelightCreateBrowserRouter = MyTraceLight.wrapCreateBrowserRouterV7(createBrowserRouter);
 
-const router = sentryCreateBrowserRouter(
+const router = mytracelightCreateBrowserRouter(
   [
     {
       path: '/',
@@ -201,23 +201,23 @@ const router = sentryCreateBrowserRouter(
 declare global {
   interface Window {
     __REACT_ROUTER__: typeof router;
-    __SENTRY_ACTIVE_SPAN_OP__: () => unknown;
-    __SENTRY_STARTED_NAVIGATION_SPANS__: number;
+    __MYTRACELIGHT_ACTIVE_SPAN_OP__: () => unknown;
+    __MYTRACELIGHT_STARTED_NAVIGATION_SPANS__: number;
   }
 }
 // Lets the canary tests in tests/react-router-manifest.test.ts check React Router's route exposure behavior.
 window.__REACT_ROUTER__ = router;
 // Spans are sent some time after they end, so these let tests check span state in the page directly
 // instead of waiting for (the absence of) a span at the proxy.
-const getSpanOp = (span: Sentry.Span): unknown => Sentry.spanToJSON(span).attributes['sentry.op'];
-window.__SENTRY_ACTIVE_SPAN_OP__ = () => {
-  const span = Sentry.getActiveSpan();
+const getSpanOp = (span: MyTraceLight.Span): unknown => MyTraceLight.spanToJSON(span).attributes['sentry.op'];
+window.__MYTRACELIGHT_ACTIVE_SPAN_OP__ = () => {
+  const span = MyTraceLight.getActiveSpan();
   return span && getSpanOp(span);
 };
-window.__SENTRY_STARTED_NAVIGATION_SPANS__ = 0;
-Sentry.getClient()?.on('spanStart', span => {
+window.__MYTRACELIGHT_STARTED_NAVIGATION_SPANS__ = 0;
+MyTraceLight.getClient()?.on('spanStart', span => {
   if (getSpanOp(span) === 'navigation') {
-    window.__SENTRY_STARTED_NAVIGATION_SPANS__++;
+    window.__MYTRACELIGHT_STARTED_NAVIGATION_SPANS__++;
   }
 });
 

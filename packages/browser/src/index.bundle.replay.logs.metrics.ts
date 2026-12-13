@@ -9,15 +9,15 @@ import {
   feedbackIntegrationShim,
   spanStreamingIntegrationShim,
   fetchStreamPerformanceIntegrationShim,
-} from '@sentry-internal/integration-shims';
+} from '@mytracelight-internal/integration-shims';
 
 export * from './index.bundle.base';
 
-export { logger, consoleLoggingIntegration, metrics } from '@sentry/core';
+export { logger, consoleLoggingIntegration, metrics } from '@mytracelight/core';
 
-export { replayIntegration, getReplay } from '@sentry/replay';
+export { replayIntegration, getReplay } from '@mytracelight/replay';
 
-export { elementTimingIntegration } from '@sentry/browser-utils';
+export { elementTimingIntegration } from '@mytracelight/browser-utils';
 
 export {
   browserTracingIntegrationShim as browserTracingIntegration,

@@ -1,6 +1,6 @@
 import { tracingChannel } from 'node:diagnostics_channel';
-import type { Client } from '@sentry/core';
-import { GLOBAL_OBJ } from '@sentry/core';
+import type { Client } from '@mytracelight/core';
+import { GLOBAL_OBJ } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mastraIntegration } from '../../../src/integrations/mastra';
 import { CHANNELS } from '../../../src/orchestrion/channels';
@@ -51,19 +51,19 @@ describe('mastraIntegration observability resolve', () => {
     observabilityFrom.parent = undefined;
     observabilityFrom.cache = {};
     observabilityFrom.failParents = [];
-    GLOBAL_OBJ.__SENTRY_ORCHESTRION__ = { runtime: ['@mastra/core'] };
+    GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ = { runtime: ['@mastra/core'] };
     mastraIntegration().setup?.({
       on: () => () => undefined,
     } as unknown as Client);
   });
 
   afterEach(() => {
-    delete GLOBAL_OBJ.__SENTRY_ORCHESTRION__;
+    delete GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__;
   });
 
   it('loads @mastra/observability from the runtime-injected @mastra/core file (ESM path)', () => {
     // No CJS cache entry — mirrors an ESM app, where the loaded module never reaches `require.cache`.
-    GLOBAL_OBJ.__SENTRY_ORCHESTRION__ = {
+    GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ = {
       runtime: ['@mastra/core'],
       runtimeFiles: { '@mastra/core': observabilityFrom.injectedCoreUrl },
     };
@@ -80,7 +80,7 @@ describe('mastraIntegration observability resolve', () => {
 
   it('prefers the runtime-injected file over the CJS-cached copy', () => {
     observabilityFrom.cache[observabilityFrom.loadedCore] = {} as NodeModule;
-    GLOBAL_OBJ.__SENTRY_ORCHESTRION__ = {
+    GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ = {
       runtime: ['@mastra/core'],
       runtimeFiles: { '@mastra/core': observabilityFrom.injectedCoreUrl },
     };

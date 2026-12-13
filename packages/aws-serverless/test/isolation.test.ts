@@ -1,5 +1,5 @@
-import type { Event } from '@sentry/core';
-import { addBreadcrumb, captureException, setUser } from '@sentry/node';
+import type { Event } from '@mytracelight/core';
+import { addBreadcrumb, captureException, setUser } from '@mytracelight/node';
 import type { Context, Handler, StreamifyHandler } from 'aws-lambda';
 import { PassThrough } from 'stream';
 import { beforeEach, describe, expect, test } from 'vitest';

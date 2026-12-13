@@ -10,7 +10,7 @@ import { addNitroBuildPlugin } from './utils';
 export function addMiddlewareImports(): void {
   addServerImports([
     {
-      name: 'wrapMiddlewareHandlerWithSentry',
+      name: 'wrapMiddlewareHandlerWithMyTraceLight',
       from: createResolver(import.meta.url).resolve('./runtime/hooks/wrapMiddlewareHandler'),
     },
   ]);
@@ -38,7 +38,7 @@ function middlewareInstrumentationPlugin(nitro: Nitro, isNitroV3: boolean): Inpu
   const wrapperModule = isNitroV3 ? '#imports/server' : '#imports';
 
   return {
-    name: 'sentry-nuxt-middleware-instrumentation',
+    name: 'mytracelight-nuxt-middleware-instrumentation',
     buildStart() {
       // Collect middleware files during build start
       nitro.scannedHandlers?.forEach(({ middleware, handler }) => {
@@ -66,7 +66,7 @@ function middlewareInstrumentationPlugin(nitro: Nitro, isNitroV3: boolean): Inpu
  *
  * @param originalCode The original user code of the middleware.
  * @param fileName The name of the middleware file, used for the span name and logging.
- * @param wrapperModule Import specifier resolving to `wrapMiddlewareHandlerWithSentry`.
+ * @param wrapperModule Import specifier resolving to `wrapMiddlewareHandlerWithMyTraceLight`.
  *
  * @returns The wrapped user code of the middleware.
  */
@@ -75,18 +75,18 @@ function wrapMiddlewareCode(originalCode: string, fileName: string, wrapperModul
   const cleanFileName = fileName.replace(/\.(ts|js|mjs|mts|cts)$/, '');
 
   return `
-import { wrapMiddlewareHandlerWithSentry } from '${wrapperModule}';
+import { wrapMiddlewareHandlerWithMyTraceLight } from '${wrapperModule}';
 
 function defineInstrumentedEventHandler(handlerOrObject) {
-  return defineEventHandler(wrapMiddlewareHandlerWithSentry(handlerOrObject, '${cleanFileName}'));
+  return defineEventHandler(wrapMiddlewareHandlerWithMyTraceLight(handlerOrObject, '${cleanFileName}'));
 }
 
 function instrumentedEventHandler(handlerOrObject) {
-  return eventHandler(wrapMiddlewareHandlerWithSentry(handlerOrObject, '${cleanFileName}'));
+  return eventHandler(wrapMiddlewareHandlerWithMyTraceLight(handlerOrObject, '${cleanFileName}'));
 }
 
 function defineInstrumentedHandler(handlerOrObject) {
-  return defineHandler(wrapMiddlewareHandlerWithSentry(handlerOrObject, '${cleanFileName}'));
+  return defineHandler(wrapMiddlewareHandlerWithMyTraceLight(handlerOrObject, '${cleanFileName}'));
 }
 
 ${originalCode

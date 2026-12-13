@@ -1,6 +1,6 @@
 import { setTestUser } from './helpers';
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test.beforeEach(setTestUser);
 

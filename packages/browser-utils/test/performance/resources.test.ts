@@ -1,7 +1,7 @@
 import { SENTRY_OP } from '@sentry/conventions/attributes';
 import { NAVIGATION, PAGELOAD, UI_ACTION_CLICK } from '@sentry/conventions/op';
-import type { Span } from '@sentry/core';
-import { getMainCarrier, SentrySpan, setCurrentClient, spanToJSON } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
+import { getMainCarrier, MyTraceLightSpan, setCurrentClient, spanToJSON } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resourcesIntegration } from '../../src/performance/resources';
 import { WINDOW } from '../../src/types';
@@ -12,7 +12,7 @@ describe('resourcesIntegration', () => {
   let endedSpans: Span[];
 
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
     client = new TestClient(getDefaultClientOptions({ tracesSampleRate: 1, integrations: [resourcesIntegration()] }));
     setCurrentClient(client);
     client.init();
@@ -45,7 +45,7 @@ describe('resourcesIntegration', () => {
     ['adds resource spans to navigation spans', NAVIGATION, 1],
     ['skips interaction idle spans', UI_ACTION_CLICK, 0],
   ])('%s', (_name, op, count) => {
-    const span = new SentrySpan({ op, name: '/', sampled: true, startTimestamp: 1 });
+    const span = new MyTraceLightSpan({ op, name: '/', sampled: true, startTimestamp: 1 });
 
     client.emit('beforeIdleSpanEnd', span);
 
@@ -59,7 +59,7 @@ describe('resourcesIntegration', () => {
     const botClient = new TestClient(getDefaultClientOptions({ tracesSampleRate: 1 }));
     resourcesIntegration().setup?.(botClient);
 
-    botClient.emit('beforeIdleSpanEnd', new SentrySpan({ op: PAGELOAD, name: '/', sampled: true, startTimestamp: 1 }));
+    botClient.emit('beforeIdleSpanEnd', new MyTraceLightSpan({ op: PAGELOAD, name: '/', sampled: true, startTimestamp: 1 }));
 
     expect(endedSpans).toHaveLength(0);
   });

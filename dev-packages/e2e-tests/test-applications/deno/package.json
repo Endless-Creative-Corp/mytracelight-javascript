@@ -3,14 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "start": "docker compose up -d --wait && deno run --allow-net --allow-env --allow-read --allow-sys --allow-write --preload=@sentry/deno/import src/app.ts",
+    "start": "docker compose up -d --wait && deno run --allow-net --allow-env --allow-read --allow-sys --allow-write --preload=@mytracelight/deno/import src/app.ts",
     "test": "playwright test",
     "clean": "npx rimraf node_modules pnpm-lock.yaml",
     "test:build": "pnpm install && docker compose pull --quiet",
     "test:assert": "pnpm test"
   },
   "dependencies": {
-    "@sentry/deno": "file:../../packed/sentry-deno-packed.tgz",
+    "@mytracelight/deno": "file:../../packed/mytracelight-deno-packed.tgz",
     "@opentelemetry/api": "^1.9.1",
     "ai": "^3.0.0",
     "ioredis": "^5.11.0",
@@ -21,10 +21,10 @@
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",
-    "@sentry-internal/test-utils": "file:../../packed/sentry-internal-test-utils-packed.tgz",
+    "@mytracelight-internal/test-utils": "file:../../packed/mytracelight-internal-test-utils-packed.tgz",
     "@sentry/conventions": "0.38.0"
   },
-  "sentryTest": {
+  "mytracelightTest": {
     "variants": [
       {
         "assert-command": "E2E_TEST_TRACE_LIFECYCLE=static pnpm test:assert",

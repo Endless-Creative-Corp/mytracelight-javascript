@@ -1,5 +1,5 @@
-import type { Span, SpanAttributes } from '@sentry/core';
-import { getActiveSpan, getRootSpan, isBrowser } from '@sentry/core';
+import type { Span, SpanAttributes } from '@mytracelight/core';
+import { getActiveSpan, getRootSpan, isBrowser } from '@mytracelight/core';
 import {
   BROWSER_WEB_VITAL_INP_INPUT_DELAY,
   BROWSER_WEB_VITAL_INP_PRESENTATION_DELAY,

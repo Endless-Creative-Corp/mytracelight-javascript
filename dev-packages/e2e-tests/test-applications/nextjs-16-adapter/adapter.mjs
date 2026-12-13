@@ -5,7 +5,7 @@ import { join } from 'node:path';
 // like Vercel does.
 /** @type {import('next').NextAdapter} */
 const adapter = {
-  name: 'sentry-e2e-adapter',
+  name: 'mytracelight-e2e-adapter',
   async onBuildComplete({ outputs, distDir }) {
     const appRoutes = Object.fromEntries(
       outputs.appRoutes.filter(route => route.runtime === 'nodejs').map(route => [route.pathname, route.filePath]),

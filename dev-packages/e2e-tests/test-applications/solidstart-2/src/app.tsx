@@ -1,14 +1,14 @@
-import { withSentryRouterRouting } from '@sentry/solidstart/solidrouter';
+import { withMyTraceLightRouterRouting } from '@mytracelight/solidstart/solidrouter';
 import { MetaProvider, Title } from '@solidjs/meta';
 import { Router } from '@solidjs/router';
 import { FileRoutes } from '@solidjs/start/router';
 import { Suspense } from 'solid-js';
 
-const SentryRouter = withSentryRouterRouting(Router);
+const MyTraceLightRouter = withMyTraceLightRouterRouting(Router);
 
 export default function App() {
   return (
-    <SentryRouter
+    <MyTraceLightRouter
       root={props => (
         <MetaProvider>
           <Title>SolidStart - with Vitest</Title>
@@ -17,6 +17,6 @@ export default function App() {
       )}
     >
       <FileRoutes />
-    </SentryRouter>
+    </MyTraceLightRouter>
   );
 }

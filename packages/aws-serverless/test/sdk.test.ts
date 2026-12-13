@@ -1,4 +1,4 @@
-import type { Event } from '@sentry/core';
+import type { Event } from '@mytracelight/core';
 import type { Callback, Handler } from 'aws-lambda';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { init } from '../src/init';
@@ -17,8 +17,8 @@ const mockScope = {
   setTransactionName: vi.fn(),
 };
 
-vi.mock('@sentry/node', async () => {
-  const original = await vi.importActual('@sentry/node');
+vi.mock('@mytracelight/node', async () => {
+  const original = await vi.importActual('@mytracelight/node');
   return {
     ...original,
     initWithoutDefaultIntegrations: (options: unknown) => {
@@ -608,7 +608,7 @@ describe('AWSLambda', () => {
   });
 
   describe('init()', () => {
-    test('calls Sentry.init with correct sdk info metadata', () => {
+    test('calls MyTraceLight.init with correct sdk info metadata', () => {
       init({});
 
       expect(mockInit).toBeCalledWith(
@@ -616,14 +616,14 @@ describe('AWSLambda', () => {
           _metadata: {
             optionsSetByUser: [],
             sdk: {
-              name: 'sentry.javascript.aws-serverless',
+              name: 'mytracelight.javascript.aws-serverless',
               packages: [
                 {
-                  name: 'npm:@sentry/aws-serverless',
+                  name: 'npm:@mytracelight/aws-serverless',
                   version: expect.any(String),
                 },
                 {
-                  name: 'npm:@sentry/node',
+                  name: 'npm:@mytracelight/node',
                   version: expect.any(String),
                 },
               ],

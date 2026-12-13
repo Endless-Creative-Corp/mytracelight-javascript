@@ -9,8 +9,8 @@ import {
   DB_SYSTEM_NAME,
 } from '@sentry/conventions/attributes';
 import { DB_QUERY } from '@sentry/conventions/op';
-import { getActiveSpan, getClient, hasSpansEnabled, spanIsSampled, startSpan } from '@sentry/core';
-import { getSqlQuerySummary, sanitizeSqlQuery } from '@sentry/server-utils';
+import { getActiveSpan, getClient, hasSpansEnabled, spanIsSampled, startSpan } from '@mytracelight/core';
+import { getSqlQuerySummary, sanitizeSqlQuery } from '@mytracelight/server-utils';
 import type { CloudflareClientOptions } from '../client';
 import { mayTargetCloudflareInternalTable, targetsCloudflareInternalTable } from '../utils/internalSqlQuery';
 
@@ -22,7 +22,7 @@ const SPAN_ATTRIBUTES = {
 };
 
 /**
- * Instruments the Durable Object SqlStorage `exec` method with Sentry spans.
+ * Instruments the Durable Object SqlStorage `exec` method with MyTraceLight spans.
  *
  * @param sql - The SqlStorage instance to instrument
  * @returns An instrumented SqlStorage instance
@@ -80,7 +80,7 @@ export function instrumentSqlStorage(sql: SqlStorage): SqlStorage {
 
 /**
  * Returns `true` when `startSpan` creates a non-recording span: spans are disabled, or the active span
- * is not sampled. Must agree with `createChildOrRootSpan` and `_startChildSpan` in `@sentry/core`.
+ * is not sampled. Must agree with `createChildOrRootSpan` and `_startChildSpan` in `@mytracelight/core`.
  */
 function childSpanWillNotBeRecorded(): boolean {
   if (!hasSpansEnabled()) {

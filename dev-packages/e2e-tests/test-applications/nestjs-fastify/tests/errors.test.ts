@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpansUntilSegment, waitForError } from '@sentry-internal/test-utils';
+import { collectStreamedSpansUntilSegment, waitForError } from '@mytracelight-internal/test-utils';
 
 const APP_NAME = 'nestjs-fastify';
 
-test('Sends exception to Sentry', async ({ baseURL }) => {
+test('Sends exception to MyTraceLight', async ({ baseURL }) => {
   const errorEventPromise = waitForError(APP_NAME, event => {
     return !event.type && event.exception?.values?.[0]?.value === 'This is an exception with id 123';
   });
@@ -36,7 +36,7 @@ test('Sends exception to Sentry', async ({ baseURL }) => {
   });
 });
 
-test('Does not send HttpExceptions to Sentry', async ({ baseURL }) => {
+test('Does not send HttpExceptions to MyTraceLight', async ({ baseURL }) => {
   let errorEventOccurred = false;
 
   waitForError(APP_NAME, event => {
@@ -74,7 +74,7 @@ test('Does not send HttpExceptions to Sentry', async ({ baseURL }) => {
   expect(errorEventOccurred).toBe(false);
 });
 
-test('Does not send RpcExceptions to Sentry', async ({ baseURL }) => {
+test('Does not send RpcExceptions to MyTraceLight', async ({ baseURL }) => {
   let errorEventOccurred = false;
 
   waitForError(APP_NAME, event => {
@@ -97,7 +97,7 @@ test('Does not send RpcExceptions to Sentry', async ({ baseURL }) => {
   expect(errorEventOccurred).toBe(false);
 });
 
-test('Global exception filter registered in main module is applied and exception is not sent to Sentry', async ({
+test('Global exception filter registered in main module is applied and exception is not sent to MyTraceLight', async ({
   baseURL,
 }) => {
   let errorEventOccurred = false;
@@ -130,7 +130,7 @@ test('Global exception filter registered in main module is applied and exception
   expect(errorEventOccurred).toBe(false);
 });
 
-test('Local exception filter registered in main module is applied and exception is not sent to Sentry', async ({
+test('Local exception filter registered in main module is applied and exception is not sent to MyTraceLight', async ({
   baseURL,
 }) => {
   let errorEventOccurred = false;

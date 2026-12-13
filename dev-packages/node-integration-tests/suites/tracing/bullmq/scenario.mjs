@@ -1,7 +1,7 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { Queue, Worker } from 'bullmq';
 
-const telemetry = new Sentry.BullMQTelemetry({ enableMetrics: true });
+const telemetry = new MyTraceLight.BullMQTelemetry({ enableMetrics: true });
 const connection = { host: '127.0.0.1', port: 6384 };
 
 async function run() {
@@ -25,7 +25,7 @@ async function run() {
     });
   });
 
-  await Sentry.startSpan({ name: 'enqueue test-jobs' }, async () => {
+  await MyTraceLight.startSpan({ name: 'enqueue test-jobs' }, async () => {
     await queue.add('test-job-1', { data: 'test-data' });
     await queue.add('test-job-2', { data: 'test-data' });
   });
@@ -33,7 +33,7 @@ async function run() {
   await jobsProcessed;
   await worker.close();
   await queue.close();
-  await Sentry.flush();
+  await MyTraceLight.flush();
 }
 
 run();

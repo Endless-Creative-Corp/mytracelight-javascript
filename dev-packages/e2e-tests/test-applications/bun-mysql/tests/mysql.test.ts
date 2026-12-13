@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getSpanOp } from '@sentry-internal/test-utils';
-import type { SerializedStreamedSpan } from '@sentry/core';
+import { collectStreamedSpans, getSpanOp } from '@mytracelight-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight/core';
 
 // `Bun.serve` without `routes` has no parameterized route, so with span streaming the
 // http.server segment is named after the method only; the path lives in `url.path`.
@@ -9,9 +9,9 @@ function isTestMysqlSegment(span: SerializedStreamedSpan): boolean {
 }
 
 test('mysql queries emit a db span with orchestrion-channel attributes', async ({ baseURL }) => {
-  // Each incoming request gets a Sentry http.server segment span; the mysql
+  // Each incoming request gets a MyTraceLight http.server segment span; the mysql
   // queries run inside it, so their db spans join that trace. The channels
-  // were injected at build time by `@sentry/bun/plugin`, and the Bun SDK
+  // were injected at build time by `@mytracelight/bun/plugin`, and the Bun SDK
   // subscribes to them by default.
   const spansPromise = collectStreamedSpans(
     'bun-mysql',

@@ -67,7 +67,7 @@ describe('require-define-integration', () => {
         // Bundler plugins share the `{ name, setup }` shape.
         {
           filename: '/repo/packages/bundler-plugins/src/esbuild/index.ts',
-          code: "export const plugin = () => ({ name: 'sentry-esbuild-plugin', setup(build) {} });",
+          code: "export const plugin = () => ({ name: 'mytracelight-esbuild-plugin', setup(build) {} });",
         },
       ],
       invalid: [

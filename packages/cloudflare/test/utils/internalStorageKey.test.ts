@@ -18,9 +18,9 @@ describe('targetsCloudflareInternalKey', () => {
   });
 
   it('matches MCP OAuth client-state keys', () => {
-    expect(targetsCloudflareInternalKey('/sentry/abc123/def456/token')).toBe(true);
+    expect(targetsCloudflareInternalKey('/mytracelight/abc123/def456/token')).toBe(true);
     expect(targetsCloudflareInternalKey('/github-inspector/abc123/state/nonce')).toBe(true);
-    expect(targetsCloudflareInternalKey('/sentry/abc123/def456/client_info/')).toBe(true);
+    expect(targetsCloudflareInternalKey('/mytracelight/abc123/def456/client_info/')).toBe(true);
   });
 
   it('does not match user keys', () => {

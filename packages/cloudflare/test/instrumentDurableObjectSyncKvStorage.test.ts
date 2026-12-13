@@ -1,5 +1,5 @@
 import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import * as sentryCore from '@sentry/core';
+import * as mytracelightCore from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { instrumentDurableObjectSyncKvStorage } from '../src/instrumentations/instrumentDurableObjectSyncKvStorage';
 
@@ -10,7 +10,7 @@ describe('instrumentDurableObjectSyncKvStorage', () => {
 
   describe('get', () => {
     it('instruments get with single key', () => {
-      const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
       const mockKv = createMockSyncKv();
       const instrumented = instrumentDurableObjectSyncKvStorage(mockKv);
 
@@ -53,7 +53,7 @@ describe('instrumentDurableObjectSyncKvStorage', () => {
 
   describe('put', () => {
     it('instruments put', () => {
-      const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
       const mockKv = createMockSyncKv();
       const instrumented = instrumentDurableObjectSyncKvStorage(mockKv);
 
@@ -85,7 +85,7 @@ describe('instrumentDurableObjectSyncKvStorage', () => {
 
   describe('delete', () => {
     it('instruments delete', () => {
-      const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
       const mockKv = createMockSyncKv();
       const instrumented = instrumentDurableObjectSyncKvStorage(mockKv);
 
@@ -118,7 +118,7 @@ describe('instrumentDurableObjectSyncKvStorage', () => {
 
   describe('list', () => {
     it('instruments list', () => {
-      const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
       const mockKv = createMockSyncKv();
       const instrumented = instrumentDurableObjectSyncKvStorage(mockKv);
 
@@ -164,7 +164,7 @@ describe('instrumentDurableObjectSyncKvStorage', () => {
 
   describe('non-instrumented properties', () => {
     it('passes through unknown properties without instrumentation', () => {
-      const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
       const mockKv = createMockSyncKv();
       (mockKv as any).customProp = 'custom-value';
       const instrumented = instrumentDurableObjectSyncKvStorage(mockKv);

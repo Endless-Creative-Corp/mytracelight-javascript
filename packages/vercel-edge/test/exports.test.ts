@@ -1,4 +1,4 @@
-import { SentrySpan } from '@sentry/core';
+import { MyTraceLightSpan } from '@mytracelight/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   getIsolationScope,
@@ -20,7 +20,7 @@ describe('portable exports', () => {
   });
 
   it('updates a span name through the public entry point', () => {
-    const span = new SentrySpan({ name: 'original' });
+    const span = new MyTraceLightSpan({ name: 'original' });
     updateSpanName(span, 'renamed');
     expect(span.getSpanJSON().name).toBe('renamed');
     span.end();

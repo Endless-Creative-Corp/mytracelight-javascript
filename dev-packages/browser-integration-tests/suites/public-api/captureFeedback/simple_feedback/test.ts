@@ -1,12 +1,12 @@
 import { expect } from '@playwright/test';
-import type { FeedbackEvent } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
-import { getFirstSentryEnvelopeRequest } from '../../../../utils/helpers';
+import type { FeedbackEvent } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
+import { getFirstMyTraceLightEnvelopeRequest } from '../../../../utils/helpers';
 
-sentryTest('should capture simple user feedback', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should capture simple user feedback', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
-  const eventData = await getFirstSentryEnvelopeRequest<FeedbackEvent>(page, url);
+  const eventData = await getFirstMyTraceLightEnvelopeRequest<FeedbackEvent>(page, url);
 
   expect(eventData.contexts).toMatchObject(
     expect.objectContaining({

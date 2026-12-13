@@ -1,4 +1,4 @@
-import * as SentryCore from '../../src';
+import * as MyTraceLightCore from '../../src';
 import { debug } from '../../src';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { spanStreamingIntegration } from '../../src/integrations/spanStreaming';
@@ -46,7 +46,7 @@ describe('spanStreamingIntegration (core)', () => {
       tracesSampleRate: 1,
     });
 
-    SentryCore.setCurrentClient(client);
+    MyTraceLightCore.setCurrentClient(client);
     client.init();
 
     expect(debugSpy).toHaveBeenCalledWith('[SpanStreaming] `traceLifecycle` is "static", skipping setup.');
@@ -55,7 +55,7 @@ describe('spanStreamingIntegration (core)', () => {
     expect(MockSpanBuffer).not.toHaveBeenCalled();
 
     // Without the hooks registered, ending a span must not enqueue anything
-    client.emit('afterSpanEnd', new SentryCore.SentrySpan({ name: 'test', sampled: true }));
+    client.emit('afterSpanEnd', new MyTraceLightCore.MyTraceLightSpan({ name: 'test', sampled: true }));
     expect(mockSpanBufferInstance.add).not.toHaveBeenCalled();
   });
 
@@ -70,7 +70,7 @@ describe('spanStreamingIntegration (core)', () => {
       traceLifecycle,
     });
 
-    SentryCore.setCurrentClient(client);
+    MyTraceLightCore.setCurrentClient(client);
     client.init();
 
     expect(MockSpanBuffer).toHaveBeenCalledWith(client);
@@ -83,10 +83,10 @@ describe('spanStreamingIntegration (core)', () => {
       dsn: 'https://username@domain/123',
       integrations: [spanStreamingIntegration()],
       traceLifecycle: 'stream',
-      beforeSendSpan: SentryCore.withStaticSpan(span => span),
+      beforeSendSpan: MyTraceLightCore.withStaticSpan(span => span),
     });
 
-    SentryCore.setCurrentClient(client);
+    MyTraceLightCore.setCurrentClient(client);
     client.init();
 
     expect(MockSpanBuffer).toHaveBeenCalledWith(client);
@@ -102,10 +102,10 @@ describe('spanStreamingIntegration (core)', () => {
       tracesSampleRate: 1,
     });
 
-    SentryCore.setCurrentClient(client);
+    MyTraceLightCore.setCurrentClient(client);
     client.init();
 
-    const span = new SentryCore.SentrySpan({ name: 'test', sampled: true });
+    const span = new MyTraceLightCore.MyTraceLightSpan({ name: 'test', sampled: true });
     client.emit('afterSpanEnd', span);
 
     expect(mockSpanBufferInstance.add).toHaveBeenCalledWith(
@@ -127,10 +127,10 @@ describe('spanStreamingIntegration (core)', () => {
       tracesSampleRate: 1,
     });
 
-    SentryCore.setCurrentClient(client);
+    MyTraceLightCore.setCurrentClient(client);
     client.init();
 
-    const span = new SentryCore.SentrySpan({ name: 'test', sampled: false });
+    const span = new MyTraceLightCore.MyTraceLightSpan({ name: 'test', sampled: false });
     client.emit('afterSpanEnd', span);
 
     expect(mockSpanBufferInstance.add).not.toHaveBeenCalled();
@@ -145,7 +145,7 @@ describe('spanStreamingIntegration (core)', () => {
       tracesSampleRate: 1,
     });
 
-    SentryCore.setCurrentClient(client);
+    MyTraceLightCore.setCurrentClient(client);
     client.init();
 
     client.emit('flushTraceSpans', 'trace-1');
@@ -164,10 +164,10 @@ describe('spanStreamingIntegration (core)', () => {
       traceLifecycle: 'stream',
     });
 
-    SentryCore.setCurrentClient(client);
+    MyTraceLightCore.setCurrentClient(client);
     client.init();
 
-    client.emit('afterSegmentSpanEnd', new SentryCore.SentrySpan({ name: 'test' }));
+    client.emit('afterSegmentSpanEnd', new MyTraceLightCore.MyTraceLightSpan({ name: 'test' }));
     vi.advanceTimersByTime(500);
 
     expect(mockSpanBufferInstance.flush).not.toHaveBeenCalled();
@@ -184,10 +184,10 @@ describe('spanStreamingIntegration (core)', () => {
       traceLifecycle: 'stream',
     });
 
-    SentryCore.setCurrentClient(client);
+    MyTraceLightCore.setCurrentClient(client);
     client.init();
 
-    const span = new SentryCore.SentrySpan({ name: 'test' });
+    const span = new MyTraceLightCore.MyTraceLightSpan({ name: 'test' });
     client.emit('afterSegmentSpanEnd', span);
 
     expect(mockSpanBufferInstance.flush).not.toHaveBeenCalled();

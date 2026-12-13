@@ -1,11 +1,11 @@
-import type { BrowserOptions } from '@sentry/browser';
+import type { BrowserOptions } from '@mytracelight/browser';
 import {
   init as browserInit,
   normalizeStringifyValue as browserNormalizeStringifyValue,
   setContext,
-} from '@sentry/browser';
-import type { Client } from '@sentry/core';
-import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata, setNormalizeStringifier } from '@sentry/core';
+} from '@mytracelight/browser';
+import type { Client } from '@mytracelight/core';
+import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata, setNormalizeStringifier } from '@mytracelight/core';
 import { version } from 'react';
 import { isSyntheticEvent } from './isSyntheticEvent';
 

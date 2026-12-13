@@ -29,7 +29,7 @@ export interface ServerRuntimeOptions {
    *
    * @example
    * ```js
-   * Sentry.init({
+   * MyTraceLight.init({
    *   tracePropagationTargets: ['api.site.com'],
    * });
    * ```
@@ -44,8 +44,8 @@ export interface ServerRuntimeOptions {
   serverName?: string;
 
   /**
-   * If you use Spotlight by Sentry during development, use
-   * this option to forward captured Sentry events to Spotlight.
+   * If you use Spotlight by MyTraceLight during development, use
+   * this option to forward captured MyTraceLight events to Spotlight.
    *
    * Either set it to true, or provide a specific Spotlight Sidecar URL.
    *
@@ -156,9 +156,9 @@ export interface ClientOptions<TO extends BaseTransportOptions = BaseTransportOp
   debug?: boolean;
 
   /**
-   * Specifies whether this SDK should send events to Sentry. Setting this to `enabled: false`
-   * doesn't prevent all overhead from Sentry instrumentation. To disable Sentry completely,
-   * depending on environment, call `Sentry.init conditionally.
+   * Specifies whether this SDK should send events to MyTraceLight. Setting this to `enabled: false`
+   * doesn't prevent all overhead from MyTraceLight instrumentation. To disable MyTraceLight completely,
+   * depending on environment, call `MyTraceLight.init conditionally.
    *
    * @default true
    */
@@ -166,10 +166,10 @@ export interface ClientOptions<TO extends BaseTransportOptions = BaseTransportOp
 
   /**
    * Stack traces are automatically attached to events that don't otherwise have one. This applies
-   * to events captured with `Sentry.captureMessage` and to non-Error values passed to
-   * `Sentry.captureException`. Set this to `false` to disable attaching these stack traces.
+   * to events captured with `MyTraceLight.captureMessage` and to non-Error values passed to
+   * `MyTraceLight.captureException`. Set this to `false` to disable attaching these stack traces.
    *
-   * Grouping in Sentry is different for events with stack traces and without. As a result, you will get
+   * Grouping in MyTraceLight is different for events with stack traces and without. As a result, you will get
    * new groups as you enable or disable this flag for certain events.
    *
    * @default true
@@ -185,17 +185,17 @@ export interface ClientOptions<TO extends BaseTransportOptions = BaseTransportOp
   sendClientReports?: boolean;
 
   /**
-   * The DSN tells the SDK where to send the events. If this is not set, the SDK will not send any events to Sentry.
+   * The DSN tells the SDK where to send the events. If this is not set, the SDK will not send any events to MyTraceLight.
    *
    * @default undefined
    */
   dsn?: string | undefined;
 
   /**
-   * Sets the release. Release names are strings, but some formats are detected by Sentry and might be
-   * rendered differently. Learn more about how to send release data so Sentry can tell you about
+   * Sets the release. Release names are strings, but some formats are detected by MyTraceLight and might be
+   * rendered differently. Learn more about how to send release data so MyTraceLight can tell you about
    * regressions between releases and identify the potential source in the
-   * [releases documentation](https://docs.sentry.io/product/releases/)
+   * [releases documentation](https://docs.mytracelight.my.id/product/releases/)
    *
    * @default undefined
    */
@@ -227,7 +227,7 @@ export interface ClientOptions<TO extends BaseTransportOptions = BaseTransportOp
   integrations: Integration[];
 
   /**
-   * A function that takes transport options and returns the Transport object which is used to send events to Sentry.
+   * A function that takes transport options and returns the Transport object which is used to send events to MyTraceLight.
    * The function is invoked internally when the client is initialized.
    */
   transport: (transportOptions: TO) => Transport;
@@ -277,7 +277,7 @@ export interface ClientOptions<TO extends BaseTransportOptions = BaseTransportOp
 
   /**
    * The maximum number of breadcrumbs sent with events.
-   * Sentry has a maximum payload size of 1MB and any events exceeding that payload size will be dropped.
+   * MyTraceLight has a maximum payload size of 1MB and any events exceeding that payload size will be dropped.
    *
    * @default 100
    */
@@ -323,10 +323,10 @@ export interface ClientOptions<TO extends BaseTransportOptions = BaseTransportOp
   normalizeMaxBreadth?: number;
 
   /**
-   * A pattern for error messages which should not be sent to Sentry.
+   * A pattern for error messages which should not be sent to MyTraceLight.
    * By default, all errors will be sent.
    *
-   * Behavior of the `ignoreErrors` option is controlled by the `Sentry.eventFiltersIntegration` integration. If the
+   * Behavior of the `ignoreErrors` option is controlled by the `MyTraceLight.eventFiltersIntegration` integration. If the
    * event filters integration is not installed, the `ignoreErrors` option will not have any effect.
    *
    * @default []
@@ -334,13 +334,13 @@ export interface ClientOptions<TO extends BaseTransportOptions = BaseTransportOp
   ignoreErrors?: Array<string | RegExp>;
 
   /**
-   * A pattern for transaction names which should not be sent to Sentry.
+   * A pattern for transaction names which should not be sent to MyTraceLight.
    * By default, all transactions will be sent.
    *
    * Important: This option is ignored by default! It only has an effect if {@link traceLifecycle} is set to `'static'`.
    * Use {@link ignoreSpans} instead, which works with both trace lifecycles.
    *
-   * Behavior of the `ignoreTransactions` option is controlled by the `Sentry.eventFiltersIntegration` integration.
+   * Behavior of the `ignoreTransactions` option is controlled by the `MyTraceLight.eventFiltersIntegration` integration.
    * If the event filters integration is not installed, the `ignoreTransactions` option will not have any effect.
    *
    * @default []
@@ -366,7 +366,7 @@ export interface ClientOptions<TO extends BaseTransportOptions = BaseTransportOp
 
   /**
    * A URL to an envelope tunnel endpoint. An envelope tunnel is an HTTP endpoint
-   * that accepts Sentry envelopes for forwarding. This can be used to force data
+   * that accepts MyTraceLight envelopes for forwarding. This can be used to force data
    * through a custom server independent of the type of data.
    *
    * @default undefined
@@ -381,7 +381,7 @@ export interface ClientOptions<TO extends BaseTransportOptions = BaseTransportOp
   _managedTunnel?: ServerTunnelOptions;
 
   /**
-   * Controls what data the SDK collects and sends to Sentry.
+   * Controls what data the SDK collects and sends to MyTraceLight.
    * All fields are optional — omitted fields use the documented defaults.
    *
    * Configure each category of collected data (user info, cookies, headers, query params, request/response
@@ -396,7 +396,7 @@ export interface ClientOptions<TO extends BaseTransportOptions = BaseTransportOp
    *
    * - `'always'` (default): Modifies the actual error message directly. This may break third-party packages
    *   that rely on exact message matching (e.g., is-network-error, p-retry).
-   * - `'report-only'`: Only enhances the message when sending to Sentry. The original error
+   * - `'report-only'`: Only enhances the message when sending to MyTraceLight. The original error
    *   message remains unchanged, preserving compatibility with third-party packages.
    * - `false`: Disables hostname enhancement completely.
    *
@@ -421,11 +421,11 @@ export interface ClientOptions<TO extends BaseTransportOptions = BaseTransportOp
   };
 
   /**
-   * A pattern for error URLs which should exclusively be sent to Sentry.
+   * A pattern for error URLs which should exclusively be sent to MyTraceLight.
    * This is the opposite of {@link CoreOptions.denyUrls}.
    * By default, all errors will be sent.
    *
-   * Behavior of the `allowUrls` option is controlled by the `Sentry.eventFiltersIntegration` integration.
+   * Behavior of the `allowUrls` option is controlled by the `MyTraceLight.eventFiltersIntegration` integration.
    * If the event filters integration is not installed, the `allowUrls` option will not have any effect.
    *
    * @default []
@@ -433,11 +433,11 @@ export interface ClientOptions<TO extends BaseTransportOptions = BaseTransportOp
   allowUrls?: Array<string | RegExp>;
 
   /**
-   * A pattern for error URLs which should not be sent to Sentry.
+   * A pattern for error URLs which should not be sent to MyTraceLight.
    * To allow certain errors instead, use {@link CoreOptions.allowUrls}.
    * By default, all errors will be sent.
    *
-   * Behavior of the `denyUrls` option is controlled by the `Sentry.eventFiltersIntegration` integration.
+   * Behavior of the `denyUrls` option is controlled by the `MyTraceLight.eventFiltersIntegration` integration.
    * If the event filters integration is not installed, the `denyUrls` option will not have any effect.
    *
    * @default []
@@ -490,7 +490,7 @@ export interface ClientOptions<TO extends BaseTransportOptions = BaseTransportOp
 
   /**
    * If set to `true`, the SDK will only continue a trace if the `organization ID` of the incoming trace found in the
-   * `baggage` header matches the `organization ID` of the current Sentry client.
+   * `baggage` header matches the `organization ID` of the current MyTraceLight client.
    *
    * The client's organization ID is extracted from the DSN or can be set with the `orgId` option.
    *
@@ -510,7 +510,7 @@ export interface ClientOptions<TO extends BaseTransportOptions = BaseTransportOp
   traceLifecycle?: 'static' | 'stream';
 
   /**
-   * The organization ID for your Sentry project.
+   * The organization ID for your MyTraceLight project.
    *
    * The SDK will try to extract the organization ID from the DSN. If it cannot be found, or if you need to override it,
    * you can provide the ID with this option. The organization ID is used for trace propagation and for features like `strictTraceContinuation`.
@@ -686,7 +686,7 @@ export interface ServerTunnelOptions extends TunnelOptions {
 }
 
 /**
- * The browser `tunnel` option, where to send envelopes instead of the Sentry ingest URL:
+ * The browser `tunnel` option, where to send envelopes instead of the MyTraceLight ingest URL:
  *
  * - A URL or a relative path, e.g. `/monitor`, sends envelopes to it as written, to a tunnel the app serves itself.
  * - `true` sends envelopes to the managed tunnel at a same-origin path derived from the DSN, which the server serves
@@ -701,7 +701,7 @@ export interface CoreOptions<TO extends BaseTransportOptions = BaseTransportOpti
   'integrations' | 'transport' | 'stackParser' | 'tunnel'
 > {
   /**
-   * Where to send envelopes instead of the Sentry ingest URL. The browser also takes `true` and options for the managed
+   * Where to send envelopes instead of the MyTraceLight ingest URL. The browser also takes `true` and options for the managed
    * tunnel, see {@link TunnelInit}. Server SDKs only take a URL.
    *
    * @default undefined
@@ -722,7 +722,7 @@ export interface CoreOptions<TO extends BaseTransportOptions = BaseTransportOpti
   integrations?: Integration[] | ((integrations: Integration[]) => Integration[]);
 
   /**
-   * A function that takes transport options and returns the Transport object which is used to send events to Sentry.
+   * A function that takes transport options and returns the Transport object which is used to send events to MyTraceLight.
    * The function is invoked internally during SDK initialization.
    * By default, the SDK initializes its default transports.
    */

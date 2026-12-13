@@ -1,12 +1,12 @@
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
-import { getMultipleSentryEnvelopeRequests } from '../../../../utils/helpers';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
+import { getMultipleMyTraceLightEnvelopeRequests } from '../../../../utils/helpers';
 
-sentryTest('should allow nested scoping', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should allow nested scoping', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
-  const eventData = await getMultipleSentryEnvelopeRequests<Event>(page, 5, { url });
+  const eventData = await getMultipleMyTraceLightEnvelopeRequests<Event>(page, 5, { url });
 
   expect(eventData[0].message).toBe('root_before');
   expect(eventData[0].user).toEqual({

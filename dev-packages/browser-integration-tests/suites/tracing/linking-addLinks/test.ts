@@ -1,12 +1,12 @@
 import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../utils/helpers';
 import { collectStreamedSpans, waitForStreamedSpan } from '../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('should link spans with addLinks() in trace context', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should link spans with addLinks() in trace context', async ({ getLocalTestUrl, page }) => {
   const rootSpan1Promise = waitForStreamedSpan(page, event => event.name === 'rootSpan1');
   const rootSpan2Promise = waitForStreamedSpan(page, event => event.name === 'rootSpan2');
   const rootSpan3Promise = waitForStreamedSpan(page, event => event.name === 'rootSpan3');
@@ -50,7 +50,7 @@ sentryTest('should link spans with addLinks() in trace context', async ({ getLoc
   ]);
 });
 
-sentryTest('should link spans with addLinks() in nested startSpan() calls', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should link spans with addLinks() in nested startSpan() calls', async ({ getLocalTestUrl, page }) => {
   const rootSpan2Promise = waitForStreamedSpan(page, event => event.name === 'rootSpan2');
   const rootSpan4Promise = waitForStreamedSpan(page, event => event.name === 'rootSpan4');
 

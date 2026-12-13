@@ -1,6 +1,6 @@
-import * as SentryCore from '@sentry/core';
-import type { Envelope, Integration } from '@sentry/core';
-import { getClient, startSpan } from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
+import type { Envelope, Integration } from '@mytracelight/core';
+import { getClient, startSpan } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { CloudflareOptions } from '../src/client';
 import { CloudflareClient } from '../src/client';
@@ -18,7 +18,7 @@ describe('init', () => {
   });
 
   test('should call initAndBind with the correct options', () => {
-    const initAndBindSpy = vi.spyOn(SentryCore, 'initAndBind');
+    const initAndBindSpy = vi.spyOn(MyTraceLightCore, 'initAndBind');
     const client = init({});
 
     expect(initAndBindSpy).toHaveBeenCalledWith(CloudflareClient, expect.any(Object));
@@ -28,9 +28,9 @@ describe('init', () => {
   });
 
   test('serves the managed tunnel with `serveTunnelIntegration`', () => {
-    const browserDsn = 'https://browser@o1.ingest.sentry.io/42';
+    const browserDsn = 'https://browser@o1.ingest.mytracelight.my.id/42';
     init({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       integrations: [serveTunnelIntegration({ allowedDsns: [browserDsn] })],
     });
 
@@ -41,7 +41,7 @@ describe('init', () => {
 
   test('installs SpanStreaming integration by default', () => {
     init({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
     });
     const client = getClient();
 
@@ -53,7 +53,7 @@ describe('init', () => {
   });
 
   test("does not install SpanStreaming integration when traceLifecycle is 'static'", () => {
-    init({ dsn: 'https://public@dsn.ingest.sentry.io/1337', traceLifecycle: 'static' });
+    init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', traceLifecycle: 'static' });
     const client = getClient();
 
     expect(client?.getOptions()).toEqual(
@@ -64,7 +64,7 @@ describe('init', () => {
   });
 
   test('installs Dedupe integration by default', () => {
-    init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+    init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
     const client = getClient();
 
     expect(client?.getOptions()).toEqual(
@@ -75,7 +75,7 @@ describe('init', () => {
   });
 
   test('does not install Dedupe integration when enableDedupe is false', () => {
-    init({ dsn: 'https://public@dsn.ingest.sentry.io/1337', enableDedupe: false });
+    init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', enableDedupe: false });
     const client = getClient();
 
     expect(client?.getOptions()).toEqual(
@@ -88,7 +88,7 @@ describe('init', () => {
   test('does not leave a timer pending when a segment span ends', () => {
     vi.useFakeTimers();
     try {
-      init({ dsn: 'https://public@dsn.ingest.sentry.io/1337', tracesSampleRate: 0 });
+      init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', tracesSampleRate: 0 });
 
       startSpan({ name: 'alarm' }, () => undefined);
 
@@ -100,9 +100,9 @@ describe('init', () => {
   });
 
   test("doesn't add spanStreamingIntegration when tracing is excluded from the bundle", () => {
-    vi.stubGlobal('__SENTRY_TRACING__', false);
+    vi.stubGlobal('__MYTRACELIGHT_TRACING__', false);
     try {
-      const client = init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+      const client = init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
       const integrations = client?.getOptions().integrations.filter(i => i.name === 'SpanStreaming');
 
       expect(integrations).toEqual([]);
@@ -141,7 +141,7 @@ describe('cacheClient', () => {
 
   test('returns the same client for repeated init with identical options', () => {
     const options = {
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
     } as const;
 
     const first = init({ ...options });
@@ -152,11 +152,11 @@ describe('cacheClient', () => {
 
   test('returns the isolate client when later init options differ', () => {
     const first = init({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       tracesSampleRate: 0.5,
     });
     const second = init({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       tracesSampleRate: 1,
     });
 
@@ -164,28 +164,28 @@ describe('cacheClient', () => {
   });
 
   test('warns when a later init passes a different DSN than the cached client', () => {
-    const warn = vi.spyOn(SentryCore.debug, 'warn').mockImplementation(() => undefined);
+    const warn = vi.spyOn(MyTraceLightCore.debug, 'warn').mockImplementation(() => undefined);
 
-    const first = init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+    const first = init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
     expect(warn).not.toHaveBeenCalled();
 
-    init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+    init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
     expect(warn).not.toHaveBeenCalled();
 
-    const second = init({ dsn: 'https://other@dsn.ingest.sentry.io/4242' });
+    const second = init({ dsn: 'https://other@dsn.ingest.mytracelight.my.id/4242' });
     expect(second).toBe(first);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('different DSN'));
   });
 
   test('re-binds the cached client to the current scope on repeated init', () => {
     const options = {
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
     } as const;
 
     const cached = init({ ...options });
 
     // Simulate a competing init leaving a different client bound to the scope
-    SentryCore.getCurrentScope().setClient(undefined);
+    MyTraceLightCore.getCurrentScope().setClient(undefined);
     expect(getClient()).toBeUndefined();
 
     const again = init({ ...options });
@@ -195,11 +195,11 @@ describe('cacheClient', () => {
 
   test('sets up a new cached client after close()', async () => {
     const options = {
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
     } as const;
 
     const first = init({ ...options });
-    await SentryCore.close();
+    await MyTraceLightCore.close();
     const second = init({ ...options });
 
     expect(second).not.toBe(first);
@@ -210,7 +210,7 @@ describe('cacheClient', () => {
 
   test('sets up a new cached client while the cached client is closing', async () => {
     const options = {
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
     } as const;
 
     const first = init({ ...options });
@@ -224,12 +224,12 @@ describe('cacheClient', () => {
   });
 
   test('keeps the cached client when a client that is not cached closes', async () => {
-    const cached = init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
-    const uncached = init({ dsn: 'https://public@dsn.ingest.sentry.io/1337', cacheClient: false });
+    const cached = init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
+    const uncached = init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', cacheClient: false });
 
     await uncached?.close();
 
-    expect(init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' })).toBe(cached);
+    expect(init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' })).toBe(cached);
   });
 
   test('caches a client without a DSN and reuses it', () => {
@@ -246,7 +246,7 @@ describe('cacheClient', () => {
     // First init wins for the isolate, so an isolate whose first init had no DSN (a missing env
     // var on one route) stays disabled. `cacheClient: false` is the escape hatch.
     const first = init({});
-    const second = init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+    const second = init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
     expect(second).toBe(first);
     expect(second?.getOptions().dsn).toBeUndefined();
@@ -258,7 +258,7 @@ describe('cacheClient', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('ok')));
 
     const client = init({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
     });
 
     const transport = client?.getTransport();
@@ -271,27 +271,27 @@ describe('cacheClient', () => {
   });
 
   test('does not warn about a repeated init when cacheClient is disabled', () => {
-    const originalWarn = SentryCore.originalConsoleMethods.warn;
+    const originalWarn = MyTraceLightCore.originalConsoleMethods.warn;
     const warn = vi.fn();
-    SentryCore.originalConsoleMethods.warn = warn;
+    MyTraceLightCore.originalConsoleMethods.warn = warn;
 
     try {
-      const first = init({ dsn: 'https://public@dsn.ingest.sentry.io/1337', cacheClient: false });
-      const second = init({ dsn: 'https://public@dsn.ingest.sentry.io/1337', cacheClient: false });
+      const first = init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', cacheClient: false });
+      const second = init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', cacheClient: false });
 
       expect(second).not.toBe(first);
       expect(warn).not.toHaveBeenCalled();
     } finally {
       if (originalWarn) {
-        SentryCore.originalConsoleMethods.warn = originalWarn;
+        MyTraceLightCore.originalConsoleMethods.warn = originalWarn;
       } else {
-        delete SentryCore.originalConsoleMethods.warn;
+        delete MyTraceLightCore.originalConsoleMethods.warn;
       }
     }
   });
 
   test('does not flush eagerly when cacheClient is disabled', async () => {
-    const client = init({ dsn: 'https://public@dsn.ingest.sentry.io/1337', cacheClient: false });
+    const client = init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', cacheClient: false });
 
     const transport = client?.getTransport();
     expect(transport).toBeDefined();
@@ -310,7 +310,7 @@ describe('cacheClient', () => {
     function initWithCapturingTransport(options: Partial<CloudflareOptions> = {}) {
       const envelopes: Envelope[] = [];
       const client = init({
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
         enableLogs: true,
         transport: () => ({
           send: (envelope: Envelope) => {
@@ -331,14 +331,14 @@ describe('cacheClient', () => {
     test('delivers a log captured on a cached client without an explicit flush', async () => {
       const { envelopes } = initWithCapturingTransport();
 
-      SentryCore.logger.info('detached log');
+      MyTraceLightCore.logger.info('detached log');
       await vi.waitFor(() => expect(itemTypes(envelopes)).toContain('log'));
     });
 
     test('delivers a metric captured on a cached client without an explicit flush', async () => {
       const { envelopes } = initWithCapturingTransport();
 
-      SentryCore.metrics.count('detached_metric', 1);
+      MyTraceLightCore.metrics.count('detached_metric', 1);
       await vi.waitFor(() => expect(itemTypes(envelopes)).toContain('trace_metric'));
     });
 
@@ -346,7 +346,7 @@ describe('cacheClient', () => {
       const { envelopes } = initWithCapturingTransport();
 
       for (let i = 0; i < 5; i++) {
-        SentryCore.logger.info(`burst ${i}`);
+        MyTraceLightCore.logger.info(`burst ${i}`);
       }
 
       await vi.waitFor(() => expect(itemTypes(envelopes)).toContain('log'));
@@ -356,7 +356,7 @@ describe('cacheClient', () => {
     test('keeps batching logs until flush for a non-cached client', async () => {
       const { client, envelopes } = initWithCapturingTransport({ cacheClient: false });
 
-      SentryCore.logger.info('batched log');
+      MyTraceLightCore.logger.info('batched log');
       await new Promise(resolve => setTimeout(resolve, 10));
       expect(envelopes).toHaveLength(0);
 
@@ -367,7 +367,7 @@ describe('cacheClient', () => {
     test('flush() delivers buffered logs on a cached client', async () => {
       const { client, envelopes } = initWithCapturingTransport();
 
-      SentryCore.logger.info('tail log');
+      MyTraceLightCore.logger.info('tail log');
       await client.flush(0);
 
       expect(itemTypes(envelopes)).toContain('log');
@@ -379,7 +379,7 @@ describe('cacheClient', () => {
     const context = { waitUntil, passThroughOnException: vi.fn() };
 
     init({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       ctx: context,
     });
 
@@ -390,7 +390,7 @@ describe('cacheClient', () => {
     const waitUntil = vi.fn();
     const context = { waitUntil, passThroughOnException: vi.fn() };
 
-    init({ dsn: 'https://public@dsn.ingest.sentry.io/1337', cacheClient: false, ctx: context });
+    init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', cacheClient: false, ctx: context });
 
     expect(context.waitUntil).not.toBe(waitUntil);
   });
@@ -398,11 +398,11 @@ describe('cacheClient', () => {
 
 describe('getDefaultIntegrations', () => {
   afterEach(() => {
-    delete globalThis.__SENTRY_ORCHESTRION__;
+    delete globalThis.__MYTRACELIGHT_ORCHESTRION__;
   });
 
   test('does not add orchestrion channel integrations when none were registered', () => {
-    delete globalThis.__SENTRY_ORCHESTRION__;
+    delete globalThis.__MYTRACELIGHT_ORCHESTRION__;
 
     const names = getDefaultIntegrations({}).map(i => i.name);
 
@@ -413,7 +413,7 @@ describe('getDefaultIntegrations', () => {
 
   test('does not add orchestrion channel integrations when only the bundler marker is set', () => {
     // The plugin's entry banner ran, but no instrumented module has loaded yet.
-    globalThis.__SENTRY_ORCHESTRION__ = { bundler: new Set() };
+    globalThis.__MYTRACELIGHT_ORCHESTRION__ = { bundler: new Set() };
 
     const names = getDefaultIntegrations({}).map(i => i.name);
 
@@ -426,8 +426,8 @@ describe('getDefaultIntegrations', () => {
     // Mirror what the snippet the vite plugin injects into each instrumented
     // module does at runtime: import its factory and `.set` it on the marker map,
     // keyed by module name (so a package split across files registers once).
-    const { mysqlIntegration, postgresIntegration, lruMemoizerIntegration } = await import('@sentry/server-utils');
-    globalThis.__SENTRY_ORCHESTRION__ = {
+    const { mysqlIntegration, postgresIntegration, lruMemoizerIntegration } = await import('@mytracelight/server-utils');
+    globalThis.__MYTRACELIGHT_ORCHESTRION__ = {
       bundler: new Set(['mysql', 'pg', 'lru-memoizer']),
       integrations: new Map([
         ['mysql', mysqlIntegration],
@@ -445,13 +445,13 @@ describe('getDefaultIntegrations', () => {
 
   test('installs an integration registered after init via the module-injected event', async () => {
     resetSdk();
-    const { mysqlIntegration } = await import('@sentry/server-utils');
+    const { mysqlIntegration } = await import('@mytracelight/server-utils');
     const client = init({});
     expect(client?.getIntegrationByName('Mysql')).toBeUndefined();
 
     // Mirror `orchestrionModuleInjected` for a driver that first evaluates
     // after init: store the factory on the marker, then emit the event.
-    globalThis.__SENTRY_ORCHESTRION__ = {
+    globalThis.__MYTRACELIGHT_ORCHESTRION__ = {
       bundler: new Set(['mysql']),
       integrations: new Map([['mysql', mysqlIntegration]]),
     };
@@ -462,24 +462,24 @@ describe('getDefaultIntegrations', () => {
 
   test('keeps a channel integration the user configured instead of the registered default', async () => {
     resetSdk();
-    const { mysqlIntegration } = await import('@sentry/server-utils');
-    globalThis.__SENTRY_ORCHESTRION__ = {
+    const { mysqlIntegration } = await import('@mytracelight/server-utils');
+    globalThis.__MYTRACELIGHT_ORCHESTRION__ = {
       bundler: new Set(['mysql']),
       integrations: new Map([['mysql', mysqlIntegration]]),
     };
     const userInstance = exportedMysqlIntegration();
 
-    const client = init({ dsn: 'https://public@dsn.ingest.sentry.io/1337', integrations: [userInstance] });
+    const client = init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', integrations: [userInstance] });
 
     expect(client?.getIntegrationByName('Mysql')).toBe(userInstance);
   });
 
   describe('when a channel integration module loads after init', () => {
-    const DSN = 'https://public@dsn.ingest.sentry.io/1337';
+    const DSN = 'https://public@dsn.ingest.mytracelight.my.id/1337';
 
     async function loadMysqlLate(client: CloudflareClient | undefined): Promise<void> {
-      const { mysqlIntegration } = await import('@sentry/server-utils');
-      globalThis.__SENTRY_ORCHESTRION__ = {
+      const { mysqlIntegration } = await import('@mytracelight/server-utils');
+      globalThis.__MYTRACELIGHT_ORCHESTRION__ = {
         bundler: new Set(['mysql']),
         integrations: new Map([['mysql', mysqlIntegration]]),
       };
@@ -578,11 +578,11 @@ describe('getDefaultIntegrations', () => {
 
   test('keeps a channel integration the user configured when its module loads after init', async () => {
     resetSdk();
-    const { mysqlIntegration } = await import('@sentry/server-utils');
+    const { mysqlIntegration } = await import('@mytracelight/server-utils');
     const userInstance = exportedMysqlIntegration();
-    const client = init({ dsn: 'https://public@dsn.ingest.sentry.io/1337', integrations: [userInstance] });
+    const client = init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', integrations: [userInstance] });
 
-    globalThis.__SENTRY_ORCHESTRION__ = {
+    globalThis.__MYTRACELIGHT_ORCHESTRION__ = {
       bundler: new Set(['mysql']),
       integrations: new Map([['mysql', mysqlIntegration]]),
     };

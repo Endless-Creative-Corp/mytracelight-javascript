@@ -8,13 +8,13 @@ import {
   SENTRY_SEGMENT_NAME_SOURCE,
 } from '@sentry/conventions/attributes';
 import { MIDDLEWARE } from '@sentry/conventions/op';
-import { GLOBAL_OBJ as SENTRY_GLOBAL_OBJ } from '@sentry/core';
+import { GLOBAL_OBJ as MYTRACELIGHT_GLOBAL_OBJ } from '@mytracelight/core';
 import { describe, expect, it } from 'vitest';
 import { ATTR_NEXT_ROUTE, ATTR_NEXT_SPAN_NAME, ATTR_NEXT_SPAN_TYPE } from '../../src/common/nextSpanAttributes';
-import { TRANSACTION_ATTR_SENTRY_ROUTE_BACKFILL } from '../../src/common/span-attributes-with-logic-attached';
+import { TRANSACTION_ATTR_MYTRACELIGHT_ROUTE_BACKFILL } from '../../src/common/span-attributes-with-logic-attached';
 import { enhanceHandleRequestRootSpan } from '../../src/server/enhanceHandleRequestRootSpan';
 
-const GLOBAL_OBJ = SENTRY_GLOBAL_OBJ as typeof SENTRY_GLOBAL_OBJ & {
+const GLOBAL_OBJ = MYTRACELIGHT_GLOBAL_OBJ as typeof MYTRACELIGHT_GLOBAL_OBJ & {
   _sentryRouteManifest?: string;
   _sentryBasePath?: string;
 };
@@ -143,7 +143,7 @@ describe('enhanceHandleRequestRootSpan', () => {
       {
         [ATTR_NEXT_SPAN_TYPE]: 'BaseServer.handleRequest',
         [HTTP_METHOD]: 'GET',
-        [TRANSACTION_ATTR_SENTRY_ROUTE_BACKFILL]: '/posts/[slug]',
+        [TRANSACTION_ATTR_MYTRACELIGHT_ROUTE_BACKFILL]: '/posts/[slug]',
       },
       'GET /posts/hello-world',
     );
@@ -160,7 +160,7 @@ describe('enhanceHandleRequestRootSpan', () => {
       {
         [ATTR_NEXT_SPAN_TYPE]: 'BaseServer.handleRequest',
         [HTTP_METHOD]: 'GET',
-        [TRANSACTION_ATTR_SENTRY_ROUTE_BACKFILL]: '/posts/[slug]',
+        [TRANSACTION_ATTR_MYTRACELIGHT_ROUTE_BACKFILL]: '/posts/[slug]',
       },
       'GET /_app',
     );

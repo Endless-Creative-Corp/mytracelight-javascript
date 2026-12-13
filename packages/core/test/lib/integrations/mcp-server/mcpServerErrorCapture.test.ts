@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as currentScopes from '../../../../src/currentScopes';
 import * as exports from '../../../../src/exports';
-import { wrapMcpServerWithSentry } from '../../../../src/integrations/mcp-server';
+import { wrapMcpServerWithMyTraceLight } from '../../../../src/integrations/mcp-server';
 import { captureError } from '../../../../src/integrations/mcp-server/errorCapture';
 import type { MCPHandler } from '../../../../src/integrations/mcp-server/types';
 import { createMockClient, createMockMcpServer } from './testUtils';
@@ -123,9 +123,9 @@ describe('MCP Server Error Capture', () => {
       expect(captureExceptionSpy).not.toHaveBeenCalled();
     });
 
-    it('should handle Sentry capture errors gracefully', () => {
+    it('should handle MyTraceLight capture errors gracefully', () => {
       captureExceptionSpy.mockImplementation(() => {
-        throw new Error('Sentry error');
+        throw new Error('MyTraceLight error');
       });
 
       const error = new Error('Test error');
@@ -155,7 +155,7 @@ describe('MCP Server Error Capture', () => {
       mockMcpServer.tool.mockImplementation((_name: string, handler: MCPHandler) => {
         registeredHandler = handler;
       });
-      wrappedMcpServer = wrapMcpServerWithSentry(mockMcpServer);
+      wrappedMcpServer = wrapMcpServerWithMyTraceLight(mockMcpServer);
     });
 
     it('should not retry a handler after a synchronous error', () => {
@@ -218,7 +218,7 @@ describe('MCP Server Error Capture', () => {
       const tool = { update };
       const mockMcpServer = createMockMcpServer();
       mockMcpServer.tool.mockReturnValue(tool);
-      wrapMcpServerWithSentry(mockMcpServer).tool('updated-tool', vi.fn());
+      wrapMcpServerWithMyTraceLight(mockMcpServer).tool('updated-tool', vi.fn());
 
       (tool.update as (updates: unknown) => void)({
         callback: () => {
@@ -237,9 +237,9 @@ describe('MCP Server Error Capture', () => {
       });
     });
 
-    it('should not retry a failing handler when Sentry capture also throws', () => {
+    it('should not retry a failing handler when MyTraceLight capture also throws', () => {
       captureExceptionSpy.mockImplementation(() => {
-        throw new Error('Sentry error');
+        throw new Error('MyTraceLight error');
       });
       const toolError = new Error('Tool execution failed');
       const mockToolHandler = vi.fn(() => {

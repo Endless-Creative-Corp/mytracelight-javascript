@@ -1,10 +1,10 @@
-const rootSpan1 = Sentry.startInactiveSpan({ name: 'rootSpan1' });
+const rootSpan1 = MyTraceLight.startInactiveSpan({ name: 'rootSpan1' });
 rootSpan1.end();
 
-const rootSpan2 = Sentry.startInactiveSpan({ name: 'rootSpan2' });
+const rootSpan2 = MyTraceLight.startInactiveSpan({ name: 'rootSpan2' });
 rootSpan2.end();
 
-Sentry.startSpan(
+MyTraceLight.startSpan(
   {
     name: 'rootSpan3',
     links: [
@@ -13,7 +13,7 @@ Sentry.startSpan(
     ],
   },
   async () => {
-    Sentry.startSpan({ name: 'childSpan3.1' }, async childSpan1 => {
+    MyTraceLight.startSpan({ name: 'childSpan3.1' }, async childSpan1 => {
       childSpan1.end();
     });
   },

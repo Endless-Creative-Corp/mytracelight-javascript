@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 
-// Mirrors `stringToUUID` and `getDebugIdSnippet` in `@sentry/bundler-plugins/core`. Importing that
-// entry at runtime would load the whole build plugin (a native parser, the Sentry CLI) into the server.
+// Mirrors `stringToUUID` and `getDebugIdSnippet` in `@mytracelight/bundler-plugins/core`. Importing that
+// entry at runtime would load the whole build plugin (a native parser, the MyTraceLight CLI) into the server.
 
 const BASE64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 

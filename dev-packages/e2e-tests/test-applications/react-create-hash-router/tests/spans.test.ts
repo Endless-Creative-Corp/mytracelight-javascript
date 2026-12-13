@@ -4,7 +4,7 @@ import {
   getSpanOp,
   waitForStreamedSpan,
   waitForStreamedSpans,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 
 const BROWSER_TIMING_SPANS: Array<[op: string, name: string]> = [
   ['browser.dom_content_loaded_event', 'DOMContentLoaded event'],

@@ -1,10 +1,10 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import { WorkflowEntrypoint } from 'cloudflare:workers';
 import type { WorkflowEvent, WorkflowStep } from 'cloudflare:workers';
 import { NonRetryableError } from 'cloudflare:workflows';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   STEP_CONTEXT_WORKFLOW: Workflow;
 }
 
@@ -28,14 +28,14 @@ class StepContextTestWorkflowBase extends WorkflowEntrypoint<Env, WorkflowParams
       },
       async ctx => {
         if (event.payload.captureManual) {
-          Sentry.captureException(new Error(`Manual capture on attempt ${ctx.attempt}`));
+          MyTraceLight.captureException(new Error(`Manual capture on attempt ${ctx.attempt}`));
         }
 
         // Both errors originate from the same line so they share a stack trace, which is what the
         // Dedupe integration keys on
         if (event.payload.captureManualTwice) {
-          Sentry.captureException(new Error('Manual capture'));
-          Sentry.captureException(new Error('Manual capture'));
+          MyTraceLight.captureException(new Error('Manual capture'));
+          MyTraceLight.captureException(new Error('Manual capture'));
         }
 
         if (event.payload.nonRetryable) {
@@ -53,16 +53,16 @@ class StepContextTestWorkflowBase extends WorkflowEntrypoint<Env, WorkflowParams
   }
 }
 
-export const StepContextTestWorkflow = Sentry.instrumentWorkflowWithSentry(
+export const StepContextTestWorkflow = MyTraceLight.instrumentWorkflowWithMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
   }),
   StepContextTestWorkflowBase,
 );
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
   }),
   {
     async fetch(request, env, _ctx) {
@@ -89,7 +89,7 @@ export default Sentry.withSentry(
       }
 
       if (url.pathname === '/flush-marker') {
-        Sentry.captureMessage('flush-marker');
+        MyTraceLight.captureMessage('flush-marker');
         return new Response(JSON.stringify({ ok: true }), { headers: { 'Content-Type': 'application/json' } });
       }
 

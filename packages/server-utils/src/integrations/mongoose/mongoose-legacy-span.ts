@@ -11,8 +11,8 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { DB } from '@sentry/conventions/op';
-import type { Span, SpanAttributes } from '@sentry/core';
-import { getClient, hasSpanStreamingEnabled, startInactiveSpan } from '@sentry/core';
+import type { Span, SpanAttributes } from '@mytracelight/core';
+import { getClient, hasSpanStreamingEnabled, startInactiveSpan } from '@mytracelight/core';
 
 const DB_SYSTEM_NAME_VALUE_MONGODB = 'mongodb';
 
@@ -36,7 +36,7 @@ export interface StartMongooseLegacySpanOptions {
  * conventions. `db.system.name` deliberately deviates from what the OTel
  * instrumentation emitted: mongoose is an ODM, the database system is mongodb.
  *
- * Shared by the vendored OTel/IITM instrumentation (`@sentry/node`) and the
+ * Shared by the vendored OTel/IITM instrumentation (`@mytracelight/node`) and the
  * orchestrion channel subscriber so the two emit an identical span shape,
  * differing only by `origin`.
  */

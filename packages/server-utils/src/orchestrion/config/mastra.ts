@@ -24,7 +24,7 @@ const mastraConstructorConfig: InstrumentationConfig[] = [
 
 // Mastra runs each operation's work inside `executeWithContext({ span, fn })` /
 // `executeWithContextSync` (its own async-context helper: `spanContextStorage.run(span, fn)`), passing
-// the operation's AISpan. Wrapping these lets us make the *exporter's* matching Sentry span active for
+// the operation's AISpan. Wrapping these lets us make the *exporter's* matching MyTraceLight span active for
 // the duration, so work Mastra does inside — an outgoing model `fetch`, a `dataloader.load` in a tool —
 // nests under it. Both live in the stable, unhashed `observability/context-storage` entry (a real
 // package export, not a content-hashed chunk), so an exact-ish path match is safe. `functionName`

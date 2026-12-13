@@ -1,7 +1,7 @@
-import { getTrustedScriptURL } from '@sentry/browser-utils';
-import type { Integration, IntegrationFn } from '@sentry/core';
-import { defineIntegration } from '@sentry/core';
-import type { CanvasManagerInterface, CanvasManagerOptions } from '@sentry/replay';
+import { getTrustedScriptURL } from '@mytracelight/browser-utils';
+import type { Integration, IntegrationFn } from '@mytracelight/core';
+import { defineIntegration } from '@mytracelight/core';
+import type { CanvasManagerInterface, CanvasManagerOptions } from '@mytracelight/replay';
 import { CanvasManager } from '@sentry/rrweb/canvas-manager';
 
 interface SnapshotOptions {

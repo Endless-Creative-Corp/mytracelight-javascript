@@ -1,6 +1,6 @@
-import { sentryOrchestrionPlugin } from '@sentry/server-utils/orchestrion/vite';
+import { mytracelightOrchestrionPlugin } from '@mytracelight/server-utils/orchestrion/vite';
 import type { ConfigEnv, Plugin, ResolvedConfig, UserConfig } from 'vite';
-import type { SentryRemixVitePluginOptions } from './types';
+import type { MyTraceLightRemixVitePluginOptions } from './types';
 
 type AnyHook = (this: unknown, ...args: never[]) => unknown;
 type ObjectHook<T> = T | { order?: 'pre' | 'post' | null; handler: T };
@@ -11,7 +11,7 @@ const WORKER_RESOLVE_CONDITIONS = ['workerd', 'worker'];
 
 /**
  * Cloudflare Pages and Hydrogen/Oxygen builds instrument through `instrumentBuild()` from
- * `@sentry/remix/cloudflare`, which wraps the build instead of subscribing to diagnostics
+ * `@mytracelight/remix/cloudflare`, which wraps the build instead of subscribing to diagnostics
  * channels. Transforming there would add a `node:diagnostics_channel` import and subscriber code
  * that nothing reads.
  *
@@ -52,8 +52,8 @@ function gateHook<T extends AnyHook>(
 }
 
 /** The orchestrion bundler plugin, wired to stay out of workerd builds. */
-export function makeOrchestrionPlugin(options: Pick<SentryRemixVitePluginOptions, 'buildTimeInstrumentation'>): Plugin {
-  const orchestrion = sentryOrchestrionPlugin({ buildTimeInstrumentation: options.buildTimeInstrumentation });
+export function makeOrchestrionPlugin(options: Pick<MyTraceLightRemixVitePluginOptions, 'buildTimeInstrumentation'>): Plugin {
+  const orchestrion = mytracelightOrchestrionPlugin({ buildTimeInstrumentation: options.buildTimeInstrumentation });
   const { renderChunk } = orchestrion as Plugin & { renderChunk?: ObjectHook<AnyHook> };
   const config = hookHandler(orchestrion.config as ObjectHook<ConfigHook> | undefined);
   const configResolved = hookHandler(orchestrion.configResolved as ObjectHook<ConfigResolvedHook> | undefined);

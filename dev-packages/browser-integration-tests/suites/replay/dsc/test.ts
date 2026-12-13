@@ -1,24 +1,24 @@
 import { expect } from '@playwright/test';
-import type * as Sentry from '@sentry/browser';
-import type { EventEnvelopeHeaders } from '@sentry/core';
-import { sentryTest } from '../../../utils/fixtures';
+import type * as MyTraceLight from '@mytracelight/browser';
+import type { EventEnvelopeHeaders } from '@mytracelight/core';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { envelopeRequestParser, shouldSkipTracingTest, waitForErrorRequest } from '../../../utils/helpers';
 import { getSpanOp, waitForStreamedSpanEnvelope } from '../../../utils/spanUtils';
 import { getReplaySnapshot, shouldSkipReplayTest, waitForReplayRunning } from '../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
 type TestWindow = Window & {
-  Sentry: typeof Sentry;
-  Replay: ReturnType<typeof Sentry.replayIntegration>;
+  MyTraceLight: typeof MyTraceLight;
+  Replay: ReturnType<typeof MyTraceLight.replayIntegration>;
 };
 
-sentryTest(
+mytracelightTest(
   'should add replay_id to dsc of streamed spans when in session mode',
   async ({ getLocalTestUrl, page, browserName }) => {
     // This is flaky on webkit, so skipping there...
     if (shouldSkipTracingTest() || browserName === 'webkit') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const url = await getLocalTestUrl({ testDir: __dirname });
@@ -38,7 +38,7 @@ sentryTest(
     await waitForReplayRunning(page);
 
     await page.evaluate(() => {
-      const scope = (window as unknown as TestWindow).Sentry.getCurrentScope();
+      const scope = (window as unknown as TestWindow).MyTraceLight.getCurrentScope();
       scope.setUser({ id: 'user123' });
     });
 
@@ -60,12 +60,12 @@ sentryTest(
   },
 );
 
-sentryTest(
+mytracelightTest(
   'should not add replay_id to dsc of streamed spans when in buffer mode',
   async ({ getLocalTestUrl, page, browserName }) => {
     // This is flaky on webkit, so skipping there...
     if (shouldSkipTracingTest() || browserName === 'webkit') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const url = await getLocalTestUrl({ testDir: __dirname });
@@ -82,7 +82,7 @@ sentryTest(
     await waitForReplayRunning(page);
 
     await page.evaluate(() => {
-      const scope = (window as unknown as TestWindow).Sentry.getCurrentScope();
+      const scope = (window as unknown as TestWindow).MyTraceLight.getCurrentScope();
       scope.setUser({ id: 'user123' });
     });
 
@@ -103,12 +103,12 @@ sentryTest(
   },
 );
 
-sentryTest(
+mytracelightTest(
   'should add replay_id to dsc of streamed spans when switching from buffer to session mode',
   async ({ getLocalTestUrl, page, browserName }) => {
     // This is flaky on webkit, so skipping there...
     if (shouldSkipTracingTest() || browserName === 'webkit') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const url = await getLocalTestUrl({ testDir: __dirname });
@@ -130,7 +130,7 @@ sentryTest(
     });
 
     await page.evaluate(() => {
-      const scope = (window as unknown as TestWindow).Sentry.getCurrentScope();
+      const scope = (window as unknown as TestWindow).MyTraceLight.getCurrentScope();
       scope.setUser({ id: 'user123' });
     });
 
@@ -153,12 +153,12 @@ sentryTest(
   },
 );
 
-sentryTest(
+mytracelightTest(
   'should not add replay_id to dsc of streamed spans if replay is not enabled',
   async ({ getLocalTestUrl, page, browserName }) => {
     // This is flaky on webkit, so skipping there...
     if (shouldSkipTracingTest() || browserName === 'webkit') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const url = await getLocalTestUrl({ testDir: __dirname });
@@ -169,7 +169,7 @@ sentryTest(
     );
 
     await page.evaluate(async () => {
-      const scope = (window as unknown as TestWindow).Sentry.getCurrentScope();
+      const scope = (window as unknown as TestWindow).MyTraceLight.getCurrentScope();
       scope.setUser({ id: 'user123' });
     });
 
@@ -191,7 +191,7 @@ sentryTest(
   },
 );
 
-sentryTest('should add replay_id to error DSC while replay is active', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should add replay_id to error DSC while replay is active', async ({ getLocalTestUrl, page }) => {
   const hasTracing = !shouldSkipTracingTest();
 
   const url = await getLocalTestUrl({ testDir: __dirname });

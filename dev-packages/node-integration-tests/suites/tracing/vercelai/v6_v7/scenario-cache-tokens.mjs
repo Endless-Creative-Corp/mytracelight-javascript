@@ -1,11 +1,11 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { generateText } from 'ai';
 import { MockLanguageModelV3 } from 'ai/test';
 
 // Calls routed through the Vercel AI Gateway carry a `gateway` key in `providerMetadata` instead of a
 // provider name, so cache counts can only be derived from the SDK's normalized usage object.
 async function run() {
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     await generateText({
       experimental_telemetry: { isEnabled: true, recordInputs: true, recordOutputs: true },
       model: new MockLanguageModelV3({

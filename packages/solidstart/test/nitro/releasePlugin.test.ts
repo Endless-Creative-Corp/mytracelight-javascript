@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { GLOBAL_OBJ } from '@sentry/core';
+import { GLOBAL_OBJ } from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import releasePlugin from '../../src/nitro/releasePlugin';
 

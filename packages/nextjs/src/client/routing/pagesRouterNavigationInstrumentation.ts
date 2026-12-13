@@ -1,6 +1,6 @@
-import type { Client, TransactionSource } from '@sentry/core';
-import { hasSpanStreamingEnabled, NAVIGATION_SPAN_NAME_FALLBACK, stripUrlQueryAndFragment } from '@sentry/core';
-import { getAbsoluteUrl, startBrowserTracingNavigationSpan } from '@sentry/react';
+import type { Client, TransactionSource } from '@mytracelight/core';
+import { hasSpanStreamingEnabled, NAVIGATION_SPAN_NAME_FALLBACK, stripUrlQueryAndFragment } from '@mytracelight/core';
+import { getAbsoluteUrl, startBrowserTracingNavigationSpan } from '@mytracelight/react';
 import RouterImport from 'next/router';
 import { SENTRY_OP, SENTRY_SEGMENT_NAME_SOURCE, URL_TEMPLATE, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { NAVIGATION } from '@sentry/conventions/op';

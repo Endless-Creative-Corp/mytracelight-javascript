@@ -1,11 +1,11 @@
 'use client';
-import * as Sentry from '@sentry/nextjs';
+import * as MyTraceLight from '@mytracelight/nextjs';
 import { useEffect, useState } from 'react';
 
 export default function ThemeSwitcher() {
-  const [feedback, setFeedback] = useState<ReturnType<typeof Sentry.getFeedback>>();
+  const [feedback, setFeedback] = useState<ReturnType<typeof MyTraceLight.getFeedback>>();
   useEffect(() => {
-    setFeedback(Sentry.getFeedback());
+    setFeedback(MyTraceLight.getFeedback());
   }, []);
 
   return (

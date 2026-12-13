@@ -8,7 +8,7 @@ const { setTunnelDefaults, useRuntimeConfig } = vi.hoisted(() => ({
   useRuntimeConfig: vi.fn(),
 }));
 
-vi.mock('@sentry/core/server', () => ({
+vi.mock('@mytracelight/core/server', () => ({
   setTunnelDefaults: setTunnelDefaults,
 }));
 

@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
 import { HTTP_SERVER } from '@sentry/conventions/op';
-import { collectStreamedSpans, getSpanOp } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp } from '@mytracelight-internal/test-utils';
 
 test('a real mysql query emits a db span with orchestrion-channel attributes', async ({ baseURL }) => {
   // The `orchestrion:mysql:query` channel is injected into the bundled `mysql` package at
-  // build time by `@sentry/sveltekit`, which — because this app uses the Cloudflare adapter —
-  // also registers the subscriber factory on the global marker that `@sentry/cloudflare` reads
+  // build time by `@mytracelight/sveltekit`, which — because this app uses the Cloudflare adapter —
+  // also registers the subscriber factory on the global marker that `@mytracelight/cloudflare` reads
   // in `wrapRequestHandler`. The query below therefore produces a `db` span on the request's
   // http.server trace, with no OTel require-hook (which wouldn't work in workerd).
   const traceSpansPromise = collectStreamedSpans('sveltekit-cloudflare-pages', spansOfTrace => {
@@ -20,7 +20,7 @@ test('a real mysql query emits a db span with orchestrion-channel attributes', a
   const serverSpan = traceSpans.find(span => getSpanOp(span) === HTTP_SERVER && span.is_segment);
   expect(serverSpan?.attributes['sentry.sdk.name']).toEqual({
     type: 'string',
-    value: 'sentry.javascript.sveltekit',
+    value: 'mytracelight.javascript.sveltekit',
   });
 
   const dbSpans = traceSpans.filter(span => getSpanOp(span) === 'db');

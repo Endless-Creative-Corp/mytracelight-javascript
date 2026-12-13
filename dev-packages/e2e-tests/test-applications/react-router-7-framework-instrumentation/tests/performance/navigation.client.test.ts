@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 import { APP_NAME } from '../constants';
 
 // When `useInstrumentationAPI: true` is set and the instrumentations array is passed to
@@ -90,9 +90,9 @@ test.describe('client - hybrid navigation (instrumentation API span + legacy par
       'sentry.segment.name.source': { value: 'route', type: 'string' },
       'sentry.origin': { value: 'auto.navigation.react_router.instrumentation_api', type: 'string' },
       'url.template': { value: '/performance/with/:param', type: 'string' },
-      'url.path': { value: '/performance/with/sentry', type: 'string' },
+      'url.path': { value: '/performance/with/mytracelight', type: 'string' },
       'url.full': {
-        value: expect.stringMatching(/^https?:\/\/localhost:\d+\/performance\/with\/sentry$/),
+        value: expect.stringMatching(/^https?:\/\/localhost:\d+\/performance\/with\/mytracelight$/),
         type: 'string',
       },
     });
@@ -222,7 +222,7 @@ test.describe('client - instrumentation API navigation (upstream limitation)', (
       'sentry.op': { value: 'navigation', type: 'string' },
       'sentry.origin': { value: 'auto.navigation.react_router.instrumentation_api', type: 'string' },
       'sentry.segment.name.source': { value: 'url', type: 'string' },
-      'url.path': { value: '/performance/with/sentry', type: 'string' },
+      'url.path': { value: '/performance/with/mytracelight', type: 'string' },
     });
   });
 });

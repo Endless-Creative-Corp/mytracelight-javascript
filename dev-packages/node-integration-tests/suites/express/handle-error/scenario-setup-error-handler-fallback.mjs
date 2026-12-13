@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/node';
-import { startExpressServerAndSendPortToRunner } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { startExpressServerAndSendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 import cors from 'cors';
 import express from 'express';
 
@@ -21,6 +21,6 @@ app.get('/test2', (_req, _res) => {
 // With `expressIntegration` disabled (see the instrument file), the deprecated middleware is the sole
 // capturer. It has no `shouldHandleError` of its own, so the default predicate applies: 5xx and
 // status-less errors are captured, 3xx/4xx are not.
-Sentry.setupExpressErrorHandler(app);
+MyTraceLight.setupExpressErrorHandler(app);
 
 startExpressServerAndSendPortToRunner(app);

@@ -1,8 +1,8 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { waitForSession } from '../../../utils/helpers';
 
-sentryTest('should update session when an error is thrown.', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should update session when an error is thrown.', async ({ getLocalTestUrl, page }) => {
   const pageloadSessionPromise = waitForSession(page, s => !!s.init && s.status === 'ok');
   const url = await getLocalTestUrl({ testDir: __dirname });
 
@@ -23,7 +23,7 @@ sentryTest('should update session when an error is thrown.', async ({ getLocalTe
   expect(pageloadSession.sid).toBe(updatedSession.sid);
 });
 
-sentryTest('should update session when an exception is captured.', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should update session when an exception is captured.', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const pageloadSessionPromise = waitForSession(page, s => !!s.init && s.status === 'ok');

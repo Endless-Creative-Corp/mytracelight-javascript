@@ -1,6 +1,6 @@
 import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { RPC } from '@sentry/conventions/op';
-import { debug, startSpan } from '@sentry/core';
+import { debug, startSpan } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../../debug-build';
 import { AGENT_SPAN_ORIGIN, type AgentInternals, getAgentAttributes, setAgentConversationId } from './types';
 
@@ -18,7 +18,7 @@ import { AGENT_SPAN_ORIGIN, type AgentInternals, getAgentAttributes, setAgentCon
 export function instrumentAgentCallableRpc(obj: AgentInternals): void {
   const original = obj.onMessage;
   if (typeof original !== 'function') {
-    DEBUG_BUILD && debug.log('[Sentry] Agent `onMessage` not found — callable RPC span instrumentation skipped.');
+    DEBUG_BUILD && debug.log('[MyTraceLight] Agent `onMessage` not found — callable RPC span instrumentation skipped.');
     return;
   }
 

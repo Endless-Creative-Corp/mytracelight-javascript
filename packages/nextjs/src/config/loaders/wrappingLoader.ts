@@ -1,5 +1,5 @@
 import commonjs from '@rollup/plugin-commonjs';
-import { stringifyForCodeInjection, stringMatchesSomePattern } from '@sentry/core';
+import { stringifyForCodeInjection, stringMatchesSomePattern } from '@mytracelight/core';
 import * as fs from 'fs';
 import * as path from 'path';
 import type { RollupBuild, RollupError } from 'rollup';
@@ -8,10 +8,10 @@ import type { ServerComponentContext, VercelCronsConfig } from '../../common/typ
 import type { LoaderThis } from './types';
 
 // Just a simple placeholder to make referencing module consistent
-const SENTRY_WRAPPER_MODULE_NAME = 'sentry-wrapper-module';
+const MYTRACELIGHT_WRAPPER_MODULE_NAME = 'mytracelight-wrapper-module';
 
 // Needs to end in .cjs in order for the `commonjs` plugin to pick it up
-const WRAPPING_TARGET_MODULE_NAME = '__SENTRY_WRAPPING_TARGET_FILE__.cjs';
+const WRAPPING_TARGET_MODULE_NAME = '__MYTRACELIGHT_WRAPPING_TARGET_FILE__.cjs';
 
 const apiWrapperTemplatePath = path.resolve(__dirname, '..', 'templates', 'apiWrapperTemplate.js');
 const apiWrapperTemplateCode = fs.readFileSync(apiWrapperTemplatePath, { encoding: 'utf8' });
@@ -166,25 +166,25 @@ export default function wrappingLoader(
     } else {
       // Added here rather than in the template because the SDK build rewrites `export { default } from` in it,
       // which would stop `wrapUserCode` from dropping the default for routes that don't have one.
-      templateCode = `${routeHandlerWrapperTemplateCode}\nexport { default } from '__SENTRY_WRAPPING_TARGET_FILE__';\n`;
+      templateCode = `${routeHandlerWrapperTemplateCode}\nexport { default } from '__MYTRACELIGHT_WRAPPING_TARGET_FILE__';\n`;
     }
 
     if (nextjsRequestAsyncStorageModulePath !== undefined) {
       templateCode = templateCode.replace(
-        /__SENTRY_NEXTJS_REQUEST_ASYNC_STORAGE_SHIM__/g,
+        /__MYTRACELIGHT_NEXTJS_REQUEST_ASYNC_STORAGE_SHIM__/g,
         nextjsRequestAsyncStorageModulePath,
       );
     } else {
       if (!showedMissingAsyncStorageModuleWarning && !silent) {
         // oxlint-disable-next-line sdk/no-unsandboxed-console -- build-time output
         console.warn(
-          "[@sentry/nextjs] The Sentry SDK could not access the 'RequestAsyncStorage' module. Certain features may not work. There is nothing you can do to fix this yourself, but future SDK updates may resolve this.",
+          "[@mytracelight/nextjs] The MyTraceLight SDK could not access the 'RequestAsyncStorage' module. Certain features may not work. There is nothing you can do to fix this yourself, but future SDK updates may resolve this.",
         );
         showedMissingAsyncStorageModuleWarning = true;
       }
       templateCode = templateCode.replace(
-        /__SENTRY_NEXTJS_REQUEST_ASYNC_STORAGE_SHIM__/g,
-        '@sentry/nextjs/async-storage-shim',
+        /__MYTRACELIGHT_NEXTJS_REQUEST_ASYNC_STORAGE_SHIM__/g,
+        '@mytracelight/nextjs/async-storage-shim',
       );
     }
 
@@ -230,7 +230,7 @@ export default function wrappingLoader(
   }
 
   // Replace the import path of the wrapping target in the template with a path that the `wrapUserCode` function will understand.
-  templateCode = templateCode.replace(/__SENTRY_WRAPPING_TARGET_FILE__/g, WRAPPING_TARGET_MODULE_NAME);
+  templateCode = templateCode.replace(/__MYTRACELIGHT_WRAPPING_TARGET_FILE__/g, WRAPPING_TARGET_MODULE_NAME);
 
   // Run the proxy module code through Rollup, in order to split the `export * from '<wrapped file>'` out into
   // individual exports (which nextjs seems to require).
@@ -242,7 +242,7 @@ export default function wrappingLoader(
       if (!silent) {
         // oxlint-disable-next-line sdk/no-unsandboxed-console -- build-time output
         console.warn(
-          `[@sentry/nextjs] Could not instrument ${this.resourcePath}. An error occurred while auto-wrapping:\n${err}`,
+          `[@mytracelight/nextjs] Could not instrument ${this.resourcePath}. An error occurred while auto-wrapping:\n${err}`,
         );
       }
       this.callback(null, userCode, userModuleSourceMap);
@@ -277,23 +277,23 @@ async function wrapUserCode(
 ): Promise<{ code: string; map?: any }> {
   const wrap = (withDefaultExport: boolean): Promise<RollupBuild> =>
     rollup({
-      input: SENTRY_WRAPPER_MODULE_NAME,
+      input: MYTRACELIGHT_WRAPPER_MODULE_NAME,
 
       plugins: [
         // We're using a simple custom plugin that virtualizes our wrapper module and the user module, so we don't have to
         // mess around with file paths and so that we can pass the original user module source map to rollup so that
         // rollup gives us a bundle with correct source mapping to the original file
         {
-          name: 'virtualize-sentry-wrapper-modules',
+          name: 'virtualize-mytracelight-wrapper-modules',
           resolveId: id => {
-            if (id === SENTRY_WRAPPER_MODULE_NAME || id === WRAPPING_TARGET_MODULE_NAME) {
+            if (id === MYTRACELIGHT_WRAPPER_MODULE_NAME || id === WRAPPING_TARGET_MODULE_NAME) {
               return id;
             }
 
             return null;
           },
           load(id) {
-            if (id === SENTRY_WRAPPER_MODULE_NAME) {
+            if (id === MYTRACELIGHT_WRAPPER_MODULE_NAME) {
               return withDefaultExport ? wrapperCode : wrapperCode.replace('export { default } from', 'export {} from');
             }
 
@@ -349,7 +349,7 @@ async function wrapUserCode(
       ],
 
       // We only want to bundle our wrapper module and the wrappee module into one, so we mark everything else as external.
-      external: sourceId => sourceId !== SENTRY_WRAPPER_MODULE_NAME && sourceId !== WRAPPING_TARGET_MODULE_NAME,
+      external: sourceId => sourceId !== MYTRACELIGHT_WRAPPER_MODULE_NAME && sourceId !== WRAPPING_TARGET_MODULE_NAME,
 
       // Prevent rollup from stressing out about TS's use of global `this` when polyfilling await. (TS will polyfill if the
       // user's tsconfig `target` is set to anything before `es2017`. See https://stackoverflow.com/a/72822340 and
@@ -405,14 +405,14 @@ async function wrapUserCode(
     sourcemap: isDev ? 'inline' : 'hidden',
     // In dev mode, preserve absolute paths in sourcemaps so debuggers can correctly resolve breakpoints.
     // By default, Rollup converts absolute paths to relative paths, which breaks debugging.
-    // We only do this in dev mode to avoid interfering with Sentry's sourcemap upload in production.
+    // We only do this in dev mode to avoid interfering with MyTraceLight's sourcemap upload in production.
     sourcemapPathTransform: isDev
       ? relativeSourcePath => {
           // If we have userModulePath and this relative path matches the end of it, use the absolute path
           if (userModulePath?.endsWith(relativeSourcePath)) {
             return userModulePath;
           }
-          // Keep other paths (like sentry-wrapper-module) as-is
+          // Keep other paths (like mytracelight-wrapper-module) as-is
           return relativeSourcePath;
         }
       : undefined,

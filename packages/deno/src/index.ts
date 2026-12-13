@@ -20,7 +20,7 @@ export type {
   Thread,
   User,
   ExhaustiveDataCollection,
-} from '@sentry/core';
+} from '@mytracelight/core';
 
 export type { DenoOptions } from './types';
 
@@ -89,10 +89,10 @@ export {
   instrumentSupabaseClient,
   zodErrorsIntegration,
   // oxlint-disable-next-line typescript/no-deprecated
-  SEMANTIC_ATTRIBUTE_SENTRY_OP,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_OP,
   // oxlint-disable-next-line typescript/no-deprecated
-  SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN,
-  SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE,
   startSession,
   captureSession,
   endSession,
@@ -111,17 +111,17 @@ export {
   logger,
   consoleLoggingIntegration,
   spanStreamingIntegration,
-} from '@sentry/core';
+} from '@mytracelight/core';
 export {
   handleTunnelRequestIfMatched,
   isTunnelRequest,
   trpcMiddleware,
-  wrapMcpServerWithSentry,
-} from '@sentry/core/server';
-export type { TunnelRequestLike } from '@sentry/core/server';
+  wrapMcpServerWithMyTraceLight,
+} from '@mytracelight/core/server';
+export type { TunnelRequestLike } from '@mytracelight/core/server';
 export { serveTunnelIntegration } from './integrations/serveTunnel';
-export { getTunnelPath, handleTunnelRequest } from '@sentry/core';
-export type { HandleTunnelRequestOptions, ServerTunnelOptions } from '@sentry/core';
+export { getTunnelPath, handleTunnelRequest } from '@mytracelight/core';
+export type { HandleTunnelRequestOptions, ServerTunnelOptions } from '@mytracelight/core';
 export {
   instrumentPostgresJsSql,
   prismaIntegration,
@@ -135,8 +135,8 @@ export {
   instrumentStateGraph,
   instrumentStateGraphCompile,
   instrumentCreateReactAgent,
-} from '@sentry/server-utils';
-export type { FlueOptions } from '@sentry/server-utils';
+} from '@mytracelight/server-utils';
+export type { FlueOptions } from '@mytracelight/server-utils';
 
 export { DenoClient } from './client';
 
@@ -149,12 +149,12 @@ export {
 export { denoServeIntegration } from './integrations/deno-serve';
 export type { DenoServeIntegrationOptions } from './integrations/deno-serve';
 export { fetchIntegration } from './integrations/fetch';
-export type { FetchIntegrationOptions } from '@sentry/core';
+export type { FetchIntegrationOptions } from '@mytracelight/core';
 export { denoHttpIntegration } from './integrations/http';
 export { modulesIntegration } from './integrations/modules';
 export type { DenoHttpIntegrationOptions } from './integrations/http';
 
-// The orchestrion channel integrations, re-exported from `@sentry/server-utils`.
+// The orchestrion channel integrations, re-exported from `@mytracelight/server-utils`.
 // Most are in the default set; `dataloader` and `knex` are opt-in (add them to
 // `integrations` to enable), matching Node. Re-export every one that `sdk.ts`
 // adds to the defaults, so users who customize `defaultIntegrations` can re-add it.
@@ -163,7 +163,7 @@ export {
   anthropicAIIntegration,
   awsIntegration,
   BullMQTelemetry,
-  createSentryWinstonTransport,
+  createMyTraceLightWinstonTransport,
   cron,
   dataloaderIntegration,
   redisIntegration,
@@ -185,7 +185,7 @@ export {
   piAiIntegration,
   piDurableIntegration,
   mcpServerIntegration,
-  SentryMastraExporter,
+  MyTraceLightMastraExporter,
   createFlueInstrumentation,
   lruMemoizerIntegration,
   mongoIntegration,
@@ -212,7 +212,7 @@ export {
   eveConversationHook,
   eveIntegration,
   getInstrumentedModuleNames,
-} from '@sentry/server-utils';
+} from '@mytracelight/server-utils';
 export {
   // oxlint-disable-next-line typescript/no-deprecated
   expressErrorHandler,
@@ -220,8 +220,8 @@ export {
   setupExpressErrorHandler,
   // oxlint-disable-next-line typescript/no-deprecated
   setupHapiErrorHandler,
-} from '@sentry/server-utils';
-export { openTelemetryIntegration, getOtlpTracesEndpoint } from '@sentry/server-utils/no-diagnostic-channels';
+} from '@mytracelight/server-utils';
+export { openTelemetryIntegration, getOtlpTracesEndpoint } from '@mytracelight/server-utils/no-diagnostic-channels';
 // Deprecated aliases kept for back-compat. Each forwards to the shared
 // integration above, so its name is the shared name (e.g. `Mysql`), not the old
 // `Deno*` name. See each alias's `@deprecated` note.

@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import { WorkerEntrypoint } from 'cloudflare:workers';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   SUB_WORKER: Fetcher;
 }
 
@@ -20,9 +20,9 @@ class MyWorkerEntrypointBase extends WorkerEntrypoint {
   }
 }
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1.0,
     rpcTracePropagationBindings: ['SUB_WORKER'],
   }),

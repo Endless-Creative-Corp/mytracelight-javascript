@@ -30,8 +30,8 @@ import {
   GEN_AI_GENERATE_CONTENT,
   GEN_AI_INVOKE_AGENT,
 } from '@sentry/conventions/op';
-import type { SerializedStreamedSpan } from '@sentry/core';
-import { SDK_VERSION } from '@sentry/core';
+import type { SerializedStreamedSpan } from '@mytracelight/core';
+import { SDK_VERSION } from '@mytracelight/core';
 import { EXPECTED_SDK_NAME, SUPPORTS_REQUIRE_OF_ESM } from '../../../../../../utils';
 import { cleanupChildProcesses, createEsmAndCjsTests, createEsmTests } from '../../../../../../utils/runner';
 import { registerVercelAiGenerationTests } from '../../suite';

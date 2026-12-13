@@ -199,13 +199,13 @@ importers:
 
   .:
     devDependencies:
-      '@sentry-internal/node-integration-tests':
+      '@mytracelight-internal/node-integration-tests':
         specifier: workspace:*
         version: link:dev-packages/node-integration-tests
-      '@sentry/eslint-plugin-sdk':
+      '@mytracelight/eslint-plugin-sdk':
         specifier: workspace:*
         version: link:packages/eslint-plugin-sdk
-      '@sentry/sveltekit':
+      '@mytracelight/sveltekit':
         specifier: workspace:*
         version: link:packages/sveltekit
       '@types/jsdom':
@@ -274,36 +274,36 @@ importers:
       '@babel/preset-typescript':
         specifier: ^7.16.7
         version: 7.28.5(@babel/core@7.29.7(supports-color@10.0.0))(supports-color@10.0.0)
+      '@mytracelight/browser':
+        specifier: 11.27.0
+        version: link:../../packages/browser
+      '@mytracelight/browser-utils':
+        specifier: 11.27.0
+        version: link:../../packages/browser-utils
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../../packages/core
+      '@mytracelight/replay':
+        specifier: 11.27.0
+        version: link:../../packages/replay-internal
+      '@mytracelight/replay-canvas':
+        specifier: 11.27.0
+        version: link:../../packages/replay-canvas
+      '@mytracelight/wasm':
+        specifier: 11.27.0
+        version: link:../../packages/wasm
       '@playwright/test':
         specifier: 1.64.1
         version: 1.64.1
-      '@sentry/browser':
-        specifier: 11.27.0
-        version: link:../../packages/browser
-      '@sentry/browser-utils':
-        specifier: 11.27.0
-        version: link:../../packages/browser-utils
       '@sentry/conventions':
         specifier: 0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../../packages/core
-      '@sentry/replay':
-        specifier: 11.27.0
-        version: link:../../packages/replay-internal
-      '@sentry/replay-canvas':
-        specifier: 11.27.0
-        version: link:../../packages/replay-canvas
       '@sentry/rrweb':
         specifier: 2.48.2
         version: 2.48.2
       '@sentry/rrweb-types':
         specifier: ^2.48.2
         version: 2.48.2
-      '@sentry/wasm':
-        specifier: 11.27.0
-        version: link:../../packages/wasm
       '@supabase/supabase-js':
         specifier: 2.109.0
         version: 2.109.0
@@ -331,27 +331,27 @@ importers:
 
   dev-packages/browser-min-version-tests:
     devDependencies:
-      '@sentry-internal/test-utils':
+      '@mytracelight-internal/test-utils':
         specifier: 11.27.0
         version: link:../test-utils
 
   dev-packages/bun-integration-tests:
     devDependencies:
-      '@sentry-internal/node-integration-tests':
+      '@mytracelight-internal/node-integration-tests':
         specifier: 11.27.0
         version: link:../node-integration-tests
-      '@sentry/bun':
+      '@mytracelight/bun':
         specifier: 11.27.0
         version: link:../../packages/bun
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../../packages/core
+      '@mytracelight/hono':
+        specifier: 11.27.0
+        version: link:../../packages/hono
       '@sentry/conventions':
         specifier: 0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../../packages/core
-      '@sentry/hono':
-        specifier: 11.27.0
-        version: link:../../packages/hono
       '@types/mysql':
         specifier: ^2.15.27
         version: 2.15.27
@@ -376,12 +376,9 @@ importers:
 
   dev-packages/bundler-plugin-integration-tests:
     devDependencies:
-      '@sentry/bundler-plugins':
+      '@mytracelight/bundler-plugins':
         specifier: 11.27.0
         version: link:../../packages/bundler-plugins
-      sentry:
-        specifier: ^0.50.0
-        version: 0.50.0
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -391,57 +388,57 @@ importers:
 
   dev-packages/bundler-tests:
     devDependencies:
+      '@mytracelight/astro':
+        specifier: 11.27.0
+        version: link:../../packages/astro
+      '@mytracelight/browser':
+        specifier: 11.27.0
+        version: link:../../packages/browser
+      '@mytracelight/bun':
+        specifier: 11.27.0
+        version: link:../../packages/bun
+      '@mytracelight/cloudflare':
+        specifier: 11.27.0
+        version: link:../../packages/cloudflare
+      '@mytracelight/deno':
+        specifier: 11.27.0
+        version: link:../../packages/deno
+      '@mytracelight/nextjs':
+        specifier: 11.27.0
+        version: link:../../packages/nextjs
+      '@mytracelight/nitro':
+        specifier: 11.27.0
+        version: link:../../packages/nitro
+      '@mytracelight/node':
+        specifier: 11.27.0
+        version: link:../../packages/node
+      '@mytracelight/nuxt':
+        specifier: 11.27.0
+        version: link:../../packages/nuxt
+      '@mytracelight/react-router':
+        specifier: 11.27.0
+        version: link:../../packages/react-router
+      '@mytracelight/remix':
+        specifier: 11.27.0
+        version: link:../../packages/remix
+      '@mytracelight/solid':
+        specifier: 11.27.0
+        version: link:../../packages/solid
+      '@mytracelight/solidstart':
+        specifier: 11.27.0
+        version: link:../../packages/solidstart
+      '@mytracelight/sveltekit':
+        specifier: 11.27.0
+        version: link:../../packages/sveltekit
+      '@mytracelight/tanstackstart-react':
+        specifier: 11.27.0
+        version: link:../../packages/tanstackstart-react
+      '@mytracelight/vercel-edge':
+        specifier: 11.27.0
+        version: link:../../packages/vercel-edge
       '@rollup/plugin-node-resolve':
         specifier: ^16.0.3
         version: 16.0.3(rollup@4.68.3)
-      '@sentry/astro':
-        specifier: 11.27.0
-        version: link:../../packages/astro
-      '@sentry/browser':
-        specifier: 11.27.0
-        version: link:../../packages/browser
-      '@sentry/bun':
-        specifier: 11.27.0
-        version: link:../../packages/bun
-      '@sentry/cloudflare':
-        specifier: 11.27.0
-        version: link:../../packages/cloudflare
-      '@sentry/deno':
-        specifier: 11.27.0
-        version: link:../../packages/deno
-      '@sentry/nextjs':
-        specifier: 11.27.0
-        version: link:../../packages/nextjs
-      '@sentry/nitro':
-        specifier: 11.27.0
-        version: link:../../packages/nitro
-      '@sentry/node':
-        specifier: 11.27.0
-        version: link:../../packages/node
-      '@sentry/nuxt':
-        specifier: 11.27.0
-        version: link:../../packages/nuxt
-      '@sentry/react-router':
-        specifier: 11.27.0
-        version: link:../../packages/react-router
-      '@sentry/remix':
-        specifier: 11.27.0
-        version: link:../../packages/remix
-      '@sentry/solid':
-        specifier: 11.27.0
-        version: link:../../packages/solid
-      '@sentry/solidstart':
-        specifier: 11.27.0
-        version: link:../../packages/solidstart
-      '@sentry/sveltekit':
-        specifier: 11.27.0
-        version: link:../../packages/sveltekit
-      '@sentry/tanstackstart-react':
-        specifier: 11.27.0
-        version: link:../../packages/tanstackstart-react
-      '@sentry/vercel-edge':
-        specifier: 11.27.0
-        version: link:../../packages/vercel-edge
       '@vercel/nft':
         specifier: ^1.11.16
         version: 1.11.16(encoding@0.1.13)(rollup@4.68.3)(supports-color@10.0.0)
@@ -457,15 +454,6 @@ importers:
       webpack:
         specifier: ^5.112.2
         version: 5.112.2(clean-css@5.2.2)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@20.19.43))(svgo@4.1.0)(uglify-js@3.13.3)
-
-  dev-packages/clear-cache-gh-action:
-    devDependencies:
-      '@actions/core':
-        specifier: 3.0.1
-        version: 3.0.1
-      '@actions/github':
-        specifier: ^9.1.1
-        version: 9.1.1
 
   dev-packages/cloudflare-integration-tests:
     devDependencies:
@@ -502,6 +490,21 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: 1.32.2
         version: 1.32.2(@cfworker/json-schema@4.1.1)(supports-color@10.0.0)(zod@4.6.7)
+      '@mytracelight-internal/test-utils':
+        specifier: 11.27.0
+        version: link:../test-utils
+      '@mytracelight/cloudflare':
+        specifier: 11.27.0
+        version: link:../../packages/cloudflare
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../../packages/core
+      '@mytracelight/hono':
+        specifier: 11.27.0
+        version: link:../../packages/hono
+      '@mytracelight/mcp':
+        specifier: 11.27.0
+        version: link:../../packages/mcp
       '@opentelemetry/api':
         specifier: ^1.9.1
         version: 1.10.0
@@ -514,24 +517,9 @@ importers:
       '@prisma/client':
         specifier: 6.15.0
         version: 6.15.0(prisma@6.15.0(magicast@0.3.5)(typescript@7.0.2))(typescript@7.0.2)
-      '@sentry-internal/test-utils':
-        specifier: 11.27.0
-        version: link:../test-utils
-      '@sentry/cloudflare':
-        specifier: 11.27.0
-        version: link:../../packages/cloudflare
       '@sentry/conventions':
         specifier: 0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../../packages/core
-      '@sentry/hono':
-        specifier: 11.27.0
-        version: link:../../packages/hono
-      '@sentry/mcp':
-        specifier: 11.27.0
-        version: link:../../packages/mcp
       ai:
         specifier: ^6.0.0
         version: 6.0.218(zod@4.6.7)
@@ -559,18 +547,18 @@ importers:
 
   dev-packages/deno-integration-tests:
     devDependencies:
-      '@sentry-internal/node-integration-tests':
+      '@mytracelight-internal/node-integration-tests':
         specifier: 11.27.0
         version: link:../node-integration-tests
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../../packages/core
+      '@mytracelight/deno':
+        specifier: 11.27.0
+        version: link:../../packages/deno
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../../packages/core
-      '@sentry/deno':
-        specifier: 11.27.0
-        version: link:../../packages/deno
       mysql:
         specifier: ^2.18.1
         version: 2.18.1
@@ -582,12 +570,6 @@ importers:
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(esbuild@0.28.1)(jiti@2.7.0)(jsdom@21.1.2(supports-color@10.0.0))(less@4.2.0(supports-color@10.0.0))(sass@1.72.0)(stylus@0.59.0(supports-color@10.0.0))(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.0)
 
   dev-packages/e2e-tests: {}
-
-  dev-packages/external-contributor-gh-action:
-    devDependencies:
-      '@actions/core':
-        specifier: 3.0.1
-        version: 3.0.1
 
   dev-packages/node-integration-tests:
     devDependencies:
@@ -681,6 +663,33 @@ importers:
       '@modelcontextprotocol/server':
         specifier: ^2.4.0
         version: 2.4.0
+      '@mytracelight-internal/rollup-utils':
+        specifier: 11.27.0
+        version: link:../rollup-utils
+      '@mytracelight-internal/test-utils':
+        specifier: 11.27.0
+        version: link:../test-utils
+      '@mytracelight/aws-serverless':
+        specifier: 11.27.0
+        version: link:../../packages/aws-serverless
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../../packages/core
+      '@mytracelight/hono':
+        specifier: 11.27.0
+        version: link:../../packages/hono
+      '@mytracelight/node':
+        specifier: 11.27.0
+        version: link:../../packages/node
+      '@mytracelight/node-native':
+        specifier: 11.27.0
+        version: link:../../packages/node-native
+      '@mytracelight/server-runtime-injection':
+        specifier: 11.27.0
+        version: link:../../packages/server-runtime-injection
+      '@mytracelight/server-utils':
+        specifier: 11.27.0
+        version: link:../../packages/server-utils
       '@neondatabase/serverless':
         specifier: 1.2.0
         version: 1.2.0
@@ -711,36 +720,9 @@ importers:
       '@prisma/orm-toolchain':
         specifier: 8.0.0-rc.28
         version: 8.0.0-rc.28(@prisma/orm-framework@8.0.0-rc.28(typescript@7.0.2))(magicast@0.3.5)(typescript@7.0.2)
-      '@sentry-internal/rollup-utils':
-        specifier: 11.27.0
-        version: link:../rollup-utils
-      '@sentry-internal/test-utils':
-        specifier: 11.27.0
-        version: link:../test-utils
-      '@sentry/aws-serverless':
-        specifier: 11.27.0
-        version: link:../../packages/aws-serverless
       '@sentry/conventions':
         specifier: 0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../../packages/core
-      '@sentry/hono':
-        specifier: 11.27.0
-        version: link:../../packages/hono
-      '@sentry/node':
-        specifier: 11.27.0
-        version: link:../../packages/node
-      '@sentry/node-native':
-        specifier: 11.27.0
-        version: link:../../packages/node-native
-      '@sentry/server-runtime-injection':
-        specifier: 11.27.0
-        version: link:../../packages/server-runtime-injection
-      '@sentry/server-utils':
-        specifier: 11.27.0
-        version: link:../../packages/server-utils
       '@smithy/core':
         specifier: 3.38.1
         version: 3.38.1
@@ -922,40 +904,7 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
 
-  dev-packages/optional-e2e-gh-action:
-    devDependencies:
-      '@actions/core':
-        specifier: 3.0.1
-        version: 3.0.1
-      '@actions/github':
-        specifier: ^9.1.1
-        version: 9.1.1
-      markdown-table:
-        specifier: 3.0.4
-        version: 3.0.4
-
   dev-packages/rollup-utils: {}
-
-  dev-packages/size-limit-gh-action:
-    devDependencies:
-      '@actions/artifact':
-        specifier: ^6.2.1
-        version: 6.2.1(supports-color@10.0.0)
-      '@actions/core':
-        specifier: 3.0.1
-        version: 3.0.1
-      '@actions/exec':
-        specifier: 1.1.1
-        version: 1.1.1
-      '@actions/github':
-        specifier: ^9.1.1
-        version: 9.1.1
-      bytes-iec:
-        specifier: 3.1.1
-        version: 3.1.1
-      markdown-table:
-        specifier: 3.0.4
-        version: 3.0.4
 
   dev-packages/size-limit-rolldown:
     dependencies:
@@ -978,15 +927,15 @@ importers:
         specifier: ^8.23.0
         version: 8.23.0
     devDependencies:
+      '@mytracelight-internal/rollup-utils':
+        specifier: 11.27.0
+        version: link:../rollup-utils
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../../packages/core
       '@playwright/test':
         specifier: 1.64.1
         version: 1.64.1
-      '@sentry-internal/rollup-utils':
-        specifier: 11.27.0
-        version: link:../rollup-utils
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../../packages/core
       '@types/express':
         specifier: ^4.17.21
         version: 4.17.21
@@ -996,15 +945,15 @@ importers:
 
   packages/angular:
     dependencies:
-      '@sentry/browser':
+      '@mytracelight/browser':
         specifier: 11.27.0
         version: link:../browser
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
       tslib:
         specifier: ^2.4.1
         version: 2.8.1
@@ -1054,38 +1003,38 @@ importers:
 
   packages/astro:
     dependencies:
-      '@sentry/browser':
+      '@mytracelight/browser':
         specifier: 11.27.0
         version: link:../browser
-      '@sentry/bundler-plugins':
+      '@mytracelight/bundler-plugins':
         specifier: 11.27.0
         version: link:../bundler-plugins
-      '@sentry/cloudflare':
+      '@mytracelight/cloudflare':
         specifier: 11.27.0
         version: link:../cloudflare
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
+      '@mytracelight/node':
+        specifier: 11.27.0
+        version: link:../node
+      '@mytracelight/server-runtime-injection':
+        specifier: 11.27.0
+        version: link:../server-runtime-injection
+      '@mytracelight/server-utils':
+        specifier: 11.27.0
+        version: link:../server-utils
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
-      '@sentry/node':
-        specifier: 11.27.0
-        version: link:../node
-      '@sentry/server-runtime-injection':
-        specifier: 11.27.0
-        version: link:../server-runtime-injection
-      '@sentry/server-utils':
-        specifier: 11.27.0
-        version: link:../server-utils
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
-      '@sentry/bun':
+      '@mytracelight/bun':
         specifier: 11.27.0
         version: link:../bun
-      '@sentry/deno':
+      '@mytracelight/deno':
         specifier: 11.27.0
         version: link:../deno
       astro:
@@ -1097,26 +1046,26 @@ importers:
 
   packages/aws-serverless:
     dependencies:
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
+      '@mytracelight/node':
+        specifier: 11.27.0
+        version: link:../node
+      '@mytracelight/server-runtime-injection':
+        specifier: 11.27.0
+        version: link:../server-runtime-injection
+      '@mytracelight/server-utils':
+        specifier: 11.27.0
+        version: link:../server-utils
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
-      '@sentry/node':
-        specifier: 11.27.0
-        version: link:../node
-      '@sentry/server-runtime-injection':
-        specifier: 11.27.0
-        version: link:../server-runtime-injection
-      '@sentry/server-utils':
-        specifier: 11.27.0
-        version: link:../server-utils
       '@types/aws-lambda':
         specifier: ^8.10.164
         version: 8.10.164
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
       '@types/node':
@@ -1128,29 +1077,29 @@ importers:
 
   packages/browser:
     dependencies:
-      '@sentry/browser-utils':
+      '@mytracelight/browser-utils':
         specifier: 11.27.0
         version: link:../browser-utils
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
+      '@mytracelight/feedback':
+        specifier: 11.27.0
+        version: link:../feedback
+      '@mytracelight/replay':
+        specifier: 11.27.0
+        version: link:../replay-internal
+      '@mytracelight/replay-canvas':
+        specifier: 11.27.0
+        version: link:../replay-canvas
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
-      '@sentry/feedback':
-        specifier: 11.27.0
-        version: link:../feedback
-      '@sentry/replay':
-        specifier: 11.27.0
-        version: link:../replay-internal
-      '@sentry/replay-canvas':
-        specifier: 11.27.0
-        version: link:../replay-canvas
     devDependencies:
-      '@sentry-internal/integration-shims':
+      '@mytracelight-internal/integration-shims':
         specifier: 11.27.0
         version: link:../integration-shims
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
       fake-indexeddb:
@@ -1159,42 +1108,42 @@ importers:
 
   packages/browser-utils:
     dependencies:
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
       web-vitals:
         specifier: ^6.2.3
         version: 6.2.3
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
 
   packages/bun:
     dependencies:
-      '@sentry/bundler-plugins':
+      '@mytracelight/bundler-plugins':
         specifier: 11.27.0
         version: link:../bundler-plugins
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
+      '@mytracelight/node':
+        specifier: 11.27.0
+        version: link:../node
+      '@mytracelight/server-runtime-injection':
+        specifier: 11.27.0
+        version: link:../server-runtime-injection
+      '@mytracelight/server-utils':
+        specifier: 11.27.0
+        version: link:../server-utils
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
-      '@sentry/node':
-        specifier: 11.27.0
-        version: link:../node
-      '@sentry/server-runtime-injection':
-        specifier: 11.27.0
-        version: link:../server-runtime-injection
-      '@sentry/server-utils':
-        specifier: 11.27.0
-        version: link:../server-utils
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
       bun-types:
@@ -1203,7 +1152,7 @@ importers:
 
   packages/bundler-plugins:
     dependencies:
-      '@sentry/core':
+      '@mytracelight/core':
         specifier: 11.27.0
         version: link:../core
       glob:
@@ -1215,9 +1164,6 @@ importers:
       oxc-parser:
         specifier: ^0.152.0
         version: 0.152.0
-      sentry:
-        specifier: ^0.50.0
-        version: 0.50.0
     devDependencies:
       '@babel/core':
         specifier: ^7.18.5
@@ -1228,10 +1174,10 @@ importers:
       '@babel/preset-react':
         specifier: ^7.23.3
         version: 7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1)
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
-      '@sentry-internal/test-utils':
+      '@mytracelight-internal/test-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/test-utils
       '@types/babel__core':
@@ -1255,24 +1201,24 @@ importers:
 
   packages/cloudflare:
     dependencies:
+      '@mytracelight/bundler-plugins':
+        specifier: 11.27.0
+        version: link:../bundler-plugins
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
+      '@mytracelight/opentelemetry':
+        specifier: 11.27.0
+        version: link:../opentelemetry
+      '@mytracelight/server-utils':
+        specifier: 11.27.0
+        version: link:../server-utils
       '@opentelemetry/api':
         specifier: ^1.9.1
         version: 1.10.0
-      '@sentry/bundler-plugins':
-        specifier: 11.27.0
-        version: link:../bundler-plugins
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
-      '@sentry/opentelemetry':
-        specifier: 11.27.0
-        version: link:../opentelemetry
-      '@sentry/server-utils':
-        specifier: 11.27.0
-        version: link:../server-utils
       magic-string:
         specifier: ~0.30.21
         version: 0.30.21
@@ -1283,7 +1229,7 @@ importers:
       '@cloudflare/workers-types':
         specifier: 5.20260710.1
         version: 5.20260710.1
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
       '@types/node':
@@ -1302,7 +1248,7 @@ importers:
         specifier: ^0.38.0
         version: 0.38.0
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
       zod:
@@ -1311,45 +1257,45 @@ importers:
 
   packages/deno:
     dependencies:
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
+      '@mytracelight/server-runtime-injection':
+        specifier: 11.27.0
+        version: link:../server-runtime-injection
+      '@mytracelight/server-utils':
+        specifier: 11.27.0
+        version: link:../server-utils
       '@opentelemetry/api':
         specifier: ^1.9.1
         version: 1.10.0
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
-      '@sentry/server-runtime-injection':
-        specifier: 11.27.0
-        version: link:../server-runtime-injection
-      '@sentry/server-utils':
-        specifier: 11.27.0
-        version: link:../server-utils
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
 
   packages/effect:
     dependencies:
-      '@sentry/browser':
+      '@mytracelight/browser':
         specifier: 11.27.0
         version: link:../browser
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
+      '@mytracelight/node':
+        specifier: 11.27.0
+        version: link:../node
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
-      '@sentry/node':
-        specifier: 11.27.0
-        version: link:../node
     devDependencies:
       '@effect/vitest':
         specifier: ^4.0.0
         version: 4.0.0(effect@4.1.4)(vitest@4.1.12)
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
       effect:
@@ -1358,17 +1304,17 @@ importers:
 
   packages/elysia:
     dependencies:
-      '@sentry/bun':
+      '@mytracelight/bun':
         specifier: 11.27.0
         version: link:../bun
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
       bun-types:
@@ -1386,15 +1332,15 @@ importers:
       '@embroider/macros':
         specifier: ^1.20.2
         version: 1.20.6(@babel/core@8.1.0)(@glint/template@1.8.0)(supports-color@10.0.0)
-      '@sentry/browser':
+      '@mytracelight/browser':
         specifier: 11.27.0
         version: link:../browser
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
     devDependencies:
       '@babel/core':
         specifier: ^8.1.0
@@ -1438,20 +1384,20 @@ importers:
 
   packages/esbuild-plugin:
     dependencies:
-      '@sentry/bundler-plugins':
+      '@mytracelight/bundler-plugins':
         specifier: 11.27.0
         version: link:../bundler-plugins
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
 
   packages/eslint-config-sdk:
     dependencies:
-      '@sentry/eslint-plugin-sdk':
+      '@mytracelight/eslint-plugin-sdk':
         specifier: 11.27.0
         version: link:../eslint-plugin-sdk
-      '@sentry/typescript':
+      '@mytracelight/typescript':
         specifier: 11.27.0
         version: link:../typescript
       '@typescript-eslint/eslint-plugin':
@@ -1491,11 +1437,11 @@ importers:
 
   packages/feedback:
     dependencies:
-      '@sentry/core':
+      '@mytracelight/core':
         specifier: 11.27.0
         version: link:../core
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
       preact:
@@ -1504,17 +1450,17 @@ importers:
 
   packages/gatsby:
     dependencies:
-      '@sentry/bundler-plugins':
+      '@mytracelight/bundler-plugins':
         specifier: 11.27.0
         version: link:../bundler-plugins
-      '@sentry/core':
+      '@mytracelight/core':
         specifier: 11.27.0
         version: link:../core
-      '@sentry/react':
+      '@mytracelight/react':
         specifier: 11.27.0
         version: link:../react
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
       react:
@@ -1529,18 +1475,18 @@ importers:
 
   packages/google-cloud-serverless:
     dependencies:
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
+      '@mytracelight/node':
+        specifier: 11.27.0
+        version: link:../node
+      '@mytracelight/server-runtime-injection':
+        specifier: 11.27.0
+        version: link:../server-runtime-injection
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
-      '@sentry/node':
-        specifier: 11.27.0
-        version: link:../node
-      '@sentry/server-runtime-injection':
-        specifier: 11.27.0
-        version: link:../server-runtime-injection
     devDependencies:
       '@google-cloud/bigquery':
         specifier: ^5.3.0
@@ -1548,7 +1494,7 @@ importers:
       '@google-cloud/common':
         specifier: ^3.4.1
         version: 3.6.0(encoding@0.1.13)(supports-color@10.0.0)
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
       '@types/express':
@@ -1563,34 +1509,34 @@ importers:
 
   packages/hono:
     dependencies:
-      '@sentry/core':
+      '@mytracelight/core':
         specifier: 11.27.0
         version: link:../core
-      '@sentry/server-utils':
+      '@mytracelight/server-utils':
         specifier: 11.27.0
         version: link:../server-utils
     devDependencies:
       '@cloudflare/workers-types':
         specifier: 4.20250922.0
         version: 4.20250922.0
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
-      '@sentry/bun':
+      '@mytracelight/bun':
         specifier: 11.27.0
         version: link:../bun
-      '@sentry/cloudflare':
+      '@mytracelight/cloudflare':
         specifier: 11.27.0
         version: link:../cloudflare
+      '@mytracelight/deno':
+        specifier: 11.27.0
+        version: link:../deno
+      '@mytracelight/node':
+        specifier: 11.27.0
+        version: link:../node
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/deno':
-        specifier: 11.27.0
-        version: link:../deno
-      '@sentry/node':
-        specifier: 11.27.0
-        version: link:../node
       '@types/node':
         specifier: ^20.19.0
         version: 20.19.43
@@ -1603,11 +1549,11 @@ importers:
 
   packages/integration-shims:
     dependencies:
-      '@sentry/core':
+      '@mytracelight/core':
         specifier: 11.27.0
         version: link:../core
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
 
@@ -1617,10 +1563,10 @@ importers:
         specifier: ^0.38.0
         version: 0.38.0
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
-      '@sentry/core':
+      '@mytracelight/core':
         specifier: 11.27.0
         version: link:../core
       zod:
@@ -1629,28 +1575,28 @@ importers:
 
   packages/nestjs:
     dependencies:
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
+      '@mytracelight/node':
+        specifier: 11.27.0
+        version: link:../node
+      '@mytracelight/server-utils':
+        specifier: 11.27.0
+        version: link:../server-utils
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
-      '@sentry/node':
-        specifier: 11.27.0
-        version: link:../node
-      '@sentry/server-utils':
-        specifier: 11.27.0
-        version: link:../server-utils
     devDependencies:
+      '@mytracelight-internal/rollup-utils':
+        specifier: 11.27.0
+        version: link:../../dev-packages/rollup-utils
       '@nestjs/common':
         specifier: ^10.4.22
         version: 10.4.22(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.0.0)
       '@nestjs/core':
         specifier: ^10.4.22
         version: 10.4.22(@nestjs/common@10.4.22(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.0.0))(encoding@0.1.13)(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@sentry-internal/rollup-utils':
-        specifier: 11.27.0
-        version: link:../../dev-packages/rollup-utils
       reflect-metadata:
         specifier: ^0.2.2
         version: 0.2.2
@@ -1660,56 +1606,56 @@ importers:
 
   packages/nextjs:
     dependencies:
+      '@mytracelight/browser-utils':
+        specifier: 11.27.0
+        version: link:../browser-utils
+      '@mytracelight/bundler-plugins':
+        specifier: 11.27.0
+        version: link:../bundler-plugins
+      '@mytracelight/cloudflare':
+        specifier: 11.27.0
+        version: link:../cloudflare
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
+      '@mytracelight/node':
+        specifier: 11.27.0
+        version: link:../node
+      '@mytracelight/opentelemetry':
+        specifier: 11.27.0
+        version: link:../opentelemetry
+      '@mytracelight/react':
+        specifier: 11.27.0
+        version: link:../react
+      '@mytracelight/server-runtime-injection':
+        specifier: 11.27.0
+        version: link:../server-runtime-injection
+      '@mytracelight/server-utils':
+        specifier: 11.27.0
+        version: link:../server-utils
+      '@mytracelight/vercel-edge':
+        specifier: 11.27.0
+        version: link:../vercel-edge
       '@opentelemetry/api':
         specifier: ^1.9.1
         version: 1.10.0
       '@rollup/plugin-commonjs':
         specifier: 28.0.1
         version: 28.0.1(rollup@4.68.3)
-      '@sentry/browser-utils':
-        specifier: 11.27.0
-        version: link:../browser-utils
-      '@sentry/bundler-plugins':
-        specifier: 11.27.0
-        version: link:../bundler-plugins
-      '@sentry/cloudflare':
-        specifier: 11.27.0
-        version: link:../cloudflare
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
-      '@sentry/node':
-        specifier: 11.27.0
-        version: link:../node
-      '@sentry/opentelemetry':
-        specifier: 11.27.0
-        version: link:../opentelemetry
-      '@sentry/react':
-        specifier: 11.27.0
-        version: link:../react
-      '@sentry/server-runtime-injection':
-        specifier: 11.27.0
-        version: link:../server-runtime-injection
-      '@sentry/server-utils':
-        specifier: 11.27.0
-        version: link:../server-utils
-      '@sentry/vercel-edge':
-        specifier: 11.27.0
-        version: link:../vercel-edge
       rollup:
         specifier: ^4.60.3
         version: 4.68.3
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
-      '@sentry/bun':
+      '@mytracelight/bun':
         specifier: 11.27.0
         version: link:../bun
-      '@sentry/deno':
+      '@mytracelight/deno':
         specifier: 11.27.0
         version: link:../deno
       cjs-module-lexer:
@@ -1727,23 +1673,23 @@ importers:
 
   packages/nitro:
     dependencies:
-      '@sentry/bundler-plugins':
+      '@mytracelight/bundler-plugins':
         specifier: 11.27.0
         version: link:../bundler-plugins
-      '@sentry/core':
+      '@mytracelight/core':
         specifier: 11.27.0
         version: link:../core
-      '@sentry/node':
+      '@mytracelight/node':
         specifier: 11.27.0
         version: link:../node
-      '@sentry/server-runtime-injection':
+      '@mytracelight/server-runtime-injection':
         specifier: 11.27.0
         version: link:../server-runtime-injection
-      '@sentry/server-utils':
+      '@mytracelight/server-utils':
         specifier: 11.27.0
         version: link:../server-utils
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
       h3:
@@ -1758,29 +1704,29 @@ importers:
 
   packages/node:
     dependencies:
+      '@mytracelight/bundler-plugins':
+        specifier: 11.27.0
+        version: link:../bundler-plugins
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
+      '@mytracelight/opentelemetry':
+        specifier: 11.27.0
+        version: link:../opentelemetry
+      '@mytracelight/server-runtime-injection':
+        specifier: 11.27.0
+        version: link:../server-runtime-injection
+      '@mytracelight/server-utils':
+        specifier: 11.27.0
+        version: link:../server-utils
       '@opentelemetry/api':
         specifier: ^1.9.1
         version: 1.10.0
-      '@sentry/bundler-plugins':
-        specifier: 11.27.0
-        version: link:../bundler-plugins
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
-      '@sentry/opentelemetry':
-        specifier: 11.27.0
-        version: link:../opentelemetry
-      '@sentry/server-runtime-injection':
-        specifier: 11.27.0
-        version: link:../server-runtime-injection
-      '@sentry/server-utils':
-        specifier: 11.27.0
-        version: link:../server-utils
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
       '@types/node':
@@ -1789,17 +1735,17 @@ importers:
 
   packages/node-native:
     dependencies:
-      '@sentry/core':
+      '@mytracelight/core':
         specifier: 11.27.0
         version: link:../core
-      '@sentry/node':
+      '@mytracelight/node':
         specifier: 11.27.0
         version: link:../node
       '@sentry/node-native-stacktrace':
         specifier: ^0.5.1
         version: 0.5.1
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
       '@types/node':
@@ -1808,49 +1754,49 @@ importers:
 
   packages/nuxt:
     dependencies:
+      '@mytracelight/browser':
+        specifier: 11.27.0
+        version: link:../browser
+      '@mytracelight/bundler-plugins':
+        specifier: 11.27.0
+        version: link:../bundler-plugins
+      '@mytracelight/cloudflare':
+        specifier: 11.27.0
+        version: link:../cloudflare
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
+      '@mytracelight/node':
+        specifier: 11.27.0
+        version: link:../node
+      '@mytracelight/server-runtime-injection':
+        specifier: 11.27.0
+        version: link:../server-runtime-injection
+      '@mytracelight/server-utils':
+        specifier: 11.27.0
+        version: link:../server-utils
+      '@mytracelight/vue':
+        specifier: 11.27.0
+        version: link:../vue
       '@nuxt/kit':
         specifier: ^4.6.0
         version: 4.6.4(@nuxt/schema@4.6.4)(confbox@0.2.4)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.152.0)(rolldown@1.5.0)(unplugin@3.7.0(esbuild@0.28.1)(rolldown@1.5.0)(rollup@4.68.3)(vite@8.4.1(@types/node@20.19.43)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0(supports-color@10.0.0))(sass@1.72.0)(stylus@0.59.0(supports-color@10.0.0))(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.0))(webpack@5.112.2(clean-css@5.2.2)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@20.19.43))(svgo@4.1.0)(uglify-js@3.13.3)))
-      '@sentry/browser':
-        specifier: 11.27.0
-        version: link:../browser
-      '@sentry/bundler-plugins':
-        specifier: 11.27.0
-        version: link:../bundler-plugins
-      '@sentry/cloudflare':
-        specifier: 11.27.0
-        version: link:../cloudflare
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
-      '@sentry/node':
-        specifier: 11.27.0
-        version: link:../node
-      '@sentry/server-runtime-injection':
-        specifier: 11.27.0
-        version: link:../server-runtime-injection
-      '@sentry/server-utils':
-        specifier: 11.27.0
-        version: link:../server-utils
-      '@sentry/vue':
-        specifier: 11.27.0
-        version: link:../vue
     devDependencies:
       '@cloudflare/workers-types':
         specifier: ^4.20260519.1
         version: 4.20260519.1
+      '@mytracelight-internal/rollup-utils':
+        specifier: 11.27.0
+        version: link:../../dev-packages/rollup-utils
       '@nuxt/nitro-server':
         specifier: ^4.6.4
         version: 4.6.4(a6423332b8d6568454303fa47cfe1cb0)
       '@nuxt/schema':
         specifier: ^4.6.4
         version: 4.6.4
-      '@sentry-internal/rollup-utils':
-        specifier: 11.27.0
-        version: link:../../dev-packages/rollup-utils
       db0:
         specifier: ^0.3.4
         version: 0.3.4(mysql2@3.23.3(@types/node@20.19.43))
@@ -1881,36 +1827,36 @@ importers:
 
   packages/opentelemetry:
     dependencies:
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
     devDependencies:
+      '@mytracelight-internal/rollup-utils':
+        specifier: 11.27.0
+        version: link:../../dev-packages/rollup-utils
       '@opentelemetry/api':
         specifier: ^1.9.1
         version: 1.10.0
-      '@sentry-internal/rollup-utils':
-        specifier: 11.27.0
-        version: link:../../dev-packages/rollup-utils
 
   packages/profiling-node:
     dependencies:
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
+      '@mytracelight/node':
+        specifier: 11.27.0
+        version: link:../node
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
-      '@sentry/node':
-        specifier: 11.27.0
-        version: link:../node
       '@sentry/node-cpu-profiler':
         specifier: ^2.4.6
         version: 2.4.6
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
       '@types/node':
@@ -1919,17 +1865,17 @@ importers:
 
   packages/react:
     dependencies:
-      '@sentry/browser':
+      '@mytracelight/browser':
         specifier: 11.27.0
         version: link:../browser
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
       '@testing-library/react':
@@ -1980,40 +1926,37 @@ importers:
 
   packages/react-router:
     dependencies:
-      '@sentry/browser':
+      '@mytracelight/browser':
         specifier: 11.27.0
         version: link:../browser
-      '@sentry/bundler-plugins':
+      '@mytracelight/bundler-plugins':
         specifier: 11.27.0
         version: link:../bundler-plugins
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
+      '@mytracelight/node':
+        specifier: 11.27.0
+        version: link:../node
+      '@mytracelight/react':
+        specifier: 11.27.0
+        version: link:../react
+      '@mytracelight/server-utils':
+        specifier: 11.27.0
+        version: link:../server-utils
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
-      '@sentry/node':
-        specifier: 11.27.0
-        version: link:../node
-      '@sentry/react':
-        specifier: 11.27.0
-        version: link:../react
-      '@sentry/server-utils':
-        specifier: 11.27.0
-        version: link:../server-utils
-      sentry:
-        specifier: ^0.50.0
-        version: 0.50.0
     devDependencies:
+      '@mytracelight-internal/rollup-utils':
+        specifier: 11.27.0
+        version: link:../../dev-packages/rollup-utils
       '@react-router/dev':
         specifier: ^7.18.7
         version: 7.18.7(@types/node@20.19.43)(jiti@2.7.0)(less@4.2.0(supports-color@10.0.0))(lightningcss@1.33.0)(react-router@7.18.7(@types/react@17.0.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(sass@1.72.0)(stylus@0.59.0(supports-color@10.0.0))(supports-color@10.0.0)(terser@5.51.2)(tsx@4.23.15)(typescript@6.0.3)(vite@8.4.1(@types/node@20.19.43)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0(supports-color@10.0.0))(sass@1.72.0)(stylus@0.59.0(supports-color@10.0.0))(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.0))(wrangler@4.156.0(@cloudflare/workers-types@5.20260710.1)(@types/node@20.19.43))(yaml@2.9.0)
       '@react-router/node':
         specifier: ^7.15.0
         version: 7.18.7(react-router@7.18.7(@types/react@17.0.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(typescript@6.0.3)
-      '@sentry-internal/rollup-utils':
-        specifier: 11.27.0
-        version: link:../../dev-packages/rollup-utils
       '@testing-library/react':
         specifier: ^15.0.5
         version: 15.0.5(@types/react@17.0.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -2035,37 +1978,37 @@ importers:
 
   packages/remix:
     dependencies:
+      '@mytracelight/browser':
+        specifier: 11.27.0
+        version: link:../browser
+      '@mytracelight/bundler-plugins':
+        specifier: 11.27.0
+        version: link:../bundler-plugins
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
+      '@mytracelight/node':
+        specifier: 11.27.0
+        version: link:../node
+      '@mytracelight/react':
+        specifier: 11.27.0
+        version: link:../react
+      '@mytracelight/server-runtime-injection':
+        specifier: 11.27.0
+        version: link:../server-runtime-injection
+      '@mytracelight/server-utils':
+        specifier: 11.27.0
+        version: link:../server-utils
       '@remix-run/router':
         specifier: ^1.23.4
         version: 1.23.4
-      '@sentry/browser':
-        specifier: 11.27.0
-        version: link:../browser
-      '@sentry/bundler-plugins':
-        specifier: 11.27.0
-        version: link:../bundler-plugins
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
-      '@sentry/node':
-        specifier: 11.27.0
-        version: link:../node
-      '@sentry/react':
-        specifier: 11.27.0
-        version: link:../react
-      '@sentry/server-runtime-injection':
-        specifier: 11.27.0
-        version: link:../server-runtime-injection
-      '@sentry/server-utils':
-        specifier: 11.27.0
-        version: link:../server-utils
-      sentry:
-        specifier: ^0.50.0
-        version: 0.50.0
     devDependencies:
+      '@mytracelight-internal/rollup-utils':
+        specifier: 11.27.0
+        version: link:../../dev-packages/rollup-utils
       '@remix-run/node':
         specifier: ^2.17.5
         version: 2.17.5(typescript@5.8.3)
@@ -2078,9 +2021,6 @@ importers:
       '@remix-run/server-runtime':
         specifier: ^2.17.4
         version: 2.17.5(typescript@5.8.3)
-      '@sentry-internal/rollup-utils':
-        specifier: 11.27.0
-        version: link:../../dev-packages/rollup-utils
       '@types/react':
         specifier: 17.0.3
         version: 17.0.3
@@ -2102,17 +2042,17 @@ importers:
 
   packages/replay-canvas:
     dependencies:
-      '@sentry/browser-utils':
+      '@mytracelight/browser-utils':
         specifier: 11.27.0
         version: link:../browser-utils
-      '@sentry/core':
+      '@mytracelight/core':
         specifier: 11.27.0
         version: link:../core
-      '@sentry/replay':
+      '@mytracelight/replay':
         specifier: 11.27.0
         version: link:../replay-internal
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
       '@sentry/rrweb':
@@ -2121,17 +2061,17 @@ importers:
 
   packages/replay-internal:
     dependencies:
-      '@sentry/browser-utils':
+      '@mytracelight/browser-utils':
         specifier: 11.27.0
         version: link:../browser-utils
-      '@sentry/core':
+      '@mytracelight/core':
         specifier: 11.27.0
         version: link:../core
     devDependencies:
-      '@sentry-internal/replay-worker':
+      '@mytracelight-internal/replay-worker':
         specifier: 11.27.0
         version: link:../replay-worker
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
       '@sentry/conventions':
@@ -2156,26 +2096,26 @@ importers:
         specifier: 0.8.3
         version: 0.8.3
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
 
   packages/rollup-plugin:
     dependencies:
-      '@sentry/bundler-plugins':
+      '@mytracelight/bundler-plugins':
         specifier: 11.27.0
         version: link:../bundler-plugins
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
 
   packages/server-runtime-injection:
     dependencies:
-      '@sentry/core':
+      '@mytracelight/core':
         specifier: 11.27.0
         version: link:../core
-      '@sentry/server-utils':
+      '@mytracelight/server-utils':
         specifier: 11.27.0
         version: link:../server-utils
     devDependencies:
@@ -2185,7 +2125,7 @@ importers:
       '@apm-js-collab/tracing-hooks':
         specifier: ^0.14.0
         version: 0.14.0(supports-color@7.2.0)
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
       '@types/node':
@@ -2203,25 +2143,25 @@ importers:
 
   packages/server-utils:
     dependencies:
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
       '@opentelemetry/api':
         specifier: ^1.9.1
         version: 1.10.0
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
     devDependencies:
       '@apm-js-collab/code-transformer-bundler-plugins':
         specifier: ^0.7.7
         version: 0.7.7(esbuild@0.28.1)(rollup@4.68.3)(vite@8.4.1(@types/node@20.19.43)(esbuild@0.28.1)(jiti@2.7.0)(less@4.2.0(supports-color@10.0.0))(sass@1.72.0)(stylus@0.59.0(supports-color@10.0.0))(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.0))(webpack@5.112.2(clean-css@5.2.2)(cssnano@9.9.0(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@20.19.43))(svgo@4.1.0)(uglify-js@3.13.3))
+      '@mytracelight-internal/rollup-utils':
+        specifier: 11.27.0
+        version: link:../../dev-packages/rollup-utils
       '@neondatabase/serverless':
         specifier: 1.2.0
         version: 1.2.0
-      '@sentry-internal/rollup-utils':
-        specifier: 11.27.0
-        version: link:../../dev-packages/rollup-utils
       '@types/node':
         specifier: ^20.19.0
         version: 20.19.43
@@ -2237,23 +2177,23 @@ importers:
 
   packages/solid:
     dependencies:
-      '@sentry/browser':
+      '@mytracelight/browser':
         specifier: 11.27.0
         version: link:../browser
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
+      '@mytracelight/node':
+        specifier: 11.27.0
+        version: link:../node
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
-      '@sentry/node':
-        specifier: 11.27.0
-        version: link:../node
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
-      '@sentry/cloudflare':
+      '@mytracelight/cloudflare':
         specifier: 11.27.0
         version: link:../cloudflare
       '@solidjs/router':
@@ -2295,32 +2235,32 @@ importers:
 
   packages/solidstart:
     dependencies:
-      '@sentry/bundler-plugins':
+      '@mytracelight/bundler-plugins':
         specifier: 11.27.0
         version: link:../bundler-plugins
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
+      '@mytracelight/nitro':
+        specifier: 11.27.0
+        version: link:../nitro
+      '@mytracelight/node':
+        specifier: 11.27.0
+        version: link:../node
+      '@mytracelight/server-utils':
+        specifier: 11.27.0
+        version: link:../server-utils
+      '@mytracelight/solid':
+        specifier: 11.27.0
+        version: link:../solid
       '@sentry/conventions':
         specifier: 0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
-      '@sentry/nitro':
-        specifier: 11.27.0
-        version: link:../nitro
-      '@sentry/node':
-        specifier: 11.27.0
-        version: link:../node
-      '@sentry/server-utils':
-        specifier: 11.27.0
-        version: link:../server-utils
-      '@sentry/solid':
-        specifier: 11.27.0
-        version: link:../solid
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
-      '@sentry/browser':
+      '@mytracelight/browser':
         specifier: 11.27.0
         version: link:../browser
       '@solidjs/router':
@@ -2359,20 +2299,20 @@ importers:
 
   packages/svelte:
     dependencies:
-      '@sentry/browser':
+      '@mytracelight/browser':
         specifier: 11.27.0
         version: link:../browser
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
       magic-string:
         specifier: ~0.30.0
         version: 0.30.21
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
       '@sveltejs/vite-plugin-svelte':
@@ -2390,30 +2330,30 @@ importers:
 
   packages/sveltekit:
     dependencies:
+      '@mytracelight/bundler-plugins':
+        specifier: 11.27.0
+        version: link:../bundler-plugins
+      '@mytracelight/cloudflare':
+        specifier: 11.27.0
+        version: link:../cloudflare
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
+      '@mytracelight/node':
+        specifier: 11.27.0
+        version: link:../node
+      '@mytracelight/server-utils':
+        specifier: 11.27.0
+        version: link:../server-utils
+      '@mytracelight/svelte':
+        specifier: 11.27.0
+        version: link:../svelte
       '@opentelemetry/api':
         specifier: ^1.9.1
         version: 1.10.0
-      '@sentry/bundler-plugins':
-        specifier: 11.27.0
-        version: link:../bundler-plugins
-      '@sentry/cloudflare':
-        specifier: 11.27.0
-        version: link:../cloudflare
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
-      '@sentry/node':
-        specifier: 11.27.0
-        version: link:../node
-      '@sentry/server-utils':
-        specifier: 11.27.0
-        version: link:../server-utils
-      '@sentry/svelte':
-        specifier: 11.27.0
-        version: link:../svelte
       magic-string:
         specifier: ~0.30.0
         version: 0.30.21
@@ -2421,10 +2361,10 @@ importers:
         specifier: 1.0.0
         version: 1.0.0
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
-      '@sentry/browser':
+      '@mytracelight/browser':
         specifier: 11.27.0
         version: link:../browser
       '@sveltejs/kit':
@@ -2445,29 +2385,29 @@ importers:
 
   packages/tanstackstart-react:
     dependencies:
-      '@sentry/bundler-plugins':
+      '@mytracelight/bundler-plugins':
         specifier: 11.27.0
         version: link:../bundler-plugins
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
+      '@mytracelight/node':
+        specifier: 11.27.0
+        version: link:../node
+      '@mytracelight/react':
+        specifier: 11.27.0
+        version: link:../react
+      '@mytracelight/server-runtime-injection':
+        specifier: 11.27.0
+        version: link:../server-runtime-injection
+      '@mytracelight/server-utils':
+        specifier: 11.27.0
+        version: link:../server-utils
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
-      '@sentry/node':
-        specifier: 11.27.0
-        version: link:../node
-      '@sentry/react':
-        specifier: 11.27.0
-        version: link:../react
-      '@sentry/server-runtime-injection':
-        specifier: 11.27.0
-        version: link:../server-runtime-injection
-      '@sentry/server-utils':
-        specifier: 11.27.0
-        version: link:../server-utils
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
       '@types/node':
@@ -2481,49 +2421,49 @@ importers:
 
   packages/vercel-edge:
     dependencies:
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
+      '@mytracelight/server-utils':
+        specifier: 11.27.0
+        version: link:../server-utils
       '@opentelemetry/api':
         specifier: ^1.9.1
         version: 1.10.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
-      '@sentry/server-utils':
-        specifier: 11.27.0
-        version: link:../server-utils
     devDependencies:
       '@edge-runtime/types':
         specifier: 4.0.0
         version: 4.0.0
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
-      '@sentry/opentelemetry':
+      '@mytracelight/opentelemetry':
         specifier: 11.27.0
         version: link:../opentelemetry
 
   packages/vite-plugin:
     dependencies:
-      '@sentry/bundler-plugins':
+      '@mytracelight/bundler-plugins':
         specifier: 11.27.0
         version: link:../bundler-plugins
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
 
   packages/vue:
     dependencies:
-      '@sentry/browser':
+      '@mytracelight/browser':
         specifier: 11.27.0
         version: link:../browser
+      '@mytracelight/core':
+        specifier: 11.27.0
+        version: link:../core
       '@sentry/conventions':
         specifier: ^0.38.0
         version: 0.38.0
-      '@sentry/core':
-        specifier: 11.27.0
-        version: link:../core
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
       '@tanstack/vue-router':
@@ -2535,52 +2475,25 @@ importers:
 
   packages/wasm:
     dependencies:
-      '@sentry/core':
+      '@mytracelight/core':
         specifier: 11.27.0
         version: link:../core
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
 
   packages/webpack-plugin:
     dependencies:
-      '@sentry/bundler-plugins':
+      '@mytracelight/bundler-plugins':
         specifier: 11.27.0
         version: link:../bundler-plugins
     devDependencies:
-      '@sentry-internal/rollup-utils':
+      '@mytracelight-internal/rollup-utils':
         specifier: 11.27.0
         version: link:../../dev-packages/rollup-utils
 
 packages:
-
-  '@actions/artifact@6.2.1':
-    resolution: {integrity: sha512-sJGH0mhEbEjBCw7o6SaLhUU66u27aFW8HTfkIb5Tk2/Wy0caUDc+oYQEgnuFN7a0HCpAbQyK0U6U7XUJDgDWrw==}
-
-  '@actions/core@3.0.1':
-    resolution: {integrity: sha512-a6d/Nwahm9fliVGRhdhofo40HjHQasUPusmc7vBfyky+7Z+P2A1J68zyFVaNcEclc/Se+eO595oAr5nwEIoIUA==}
-
-  '@actions/exec@1.1.1':
-    resolution: {integrity: sha512-+sCcHHbVdk93a0XT19ECtO/gIXoxvdsgQLzb2fE2/5sIZmWQuluYyjPQtrtTHdU1YzTZ7bAPN4sITq2xi1679w==}
-
-  '@actions/exec@3.0.0':
-    resolution: {integrity: sha512-6xH/puSoNBXb72VPlZVm7vQ+svQpFyA96qdDBvhB8eNZOE8LtPf9L4oAsfzK/crCL8YZ+19fKYVnM63Sl+Xzlw==}
-
-  '@actions/github@9.1.1':
-    resolution: {integrity: sha512-tL5JbYOBZHc0ngEnCsaDcryUizIUIlQyIMwy1Wkx93H5HzbBJ7TbiPx2PnFjBwZW0Vh05JmfFZhecE6gglYegA==}
-
-  '@actions/http-client@3.0.2':
-    resolution: {integrity: sha512-JP38FYYpyqvUsz+Igqlc/JG6YO9PaKuvqjM3iGvaLqFnJ7TFmcLyy2IDrY0bI0qCQug8E9K+elv5ZNfw62ZJzA==}
-
-  '@actions/http-client@4.0.0':
-    resolution: {integrity: sha512-QuwPsgVMsD6qaPD57GLZi9sqzAZCtiJT8kVBCDpLtxhL5MydQ4gS+DrejtZZPdIYyB1e95uCK9Luyds7ybHI3g==}
-
-  '@actions/io@1.1.3':
-    resolution: {integrity: sha512-wi9JjgKLYS7U/z8PPbco+PvTb/nRWjeoFlJ1Qer83k/3C5PHQi28hiVdeE2kHXmIL99mQFawx8qt/JPjZilJ8Q==}
-
-  '@actions/io@3.0.2':
-    resolution: {integrity: sha512-nRBchcMM+QK1pdjO7/idu86rbJI5YHUKCvKs0KxnSYbVe3F51UfGxuZX4Qy/fWlp6l7gWFwIkrOzN+oUK03kfw==}
 
   '@adobe/css-tools@4.4.3':
     resolution: {integrity: sha512-VQKMkwriZbaOgVCby1UDY/LDk5fIjhQicCvVPFqfe+69fWaPWydbWJ3wRt59/YzIwda1I81loas3oCoHxnqvdA==}
@@ -5681,10 +5594,6 @@ packages:
   '@ioredis/commands@2.0.0':
     resolution: {integrity: sha512-vrx0AE/T0h7cRZwfo1M39Cr+ZhZrkf0V8mQN75wucKCxCLD9l/VX6no3gFvrLqD1IlG/1LtzWovqEw3t0Vr9zg==}
 
-  '@isaacs/cliui@8.0.2':
-    resolution: {integrity: sha512-O8jcjabXaleOG9DQ0+ARXWZBTfnP4WNAqzuiJK7ll44AmxGKv/J2M4TPjxjY3znBCfvBXFzucm1twdyFybFqEA==}
-    engines: {node: '>=12'}
-
   '@isaacs/fs-minipass@4.0.1':
     resolution: {integrity: sha512-wgm9Ehl2jpeqP3zw/7mo3kRHFp5MEDhqAdwy1fTGkHAwnkGOVsgpvQhL8B5n1qlb01jV3n/bI0ZfZp5lWA1k4w==}
     engines: {node: '>=18.0.0'}
@@ -6311,60 +6220,6 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@octokit/auth-token@6.0.0':
-    resolution: {integrity: sha512-P4YJBPdPSpWTQ1NU4XYdvHvXJJDxM6YwpS0FZHRgP7YFkdVxsWcpWGy/NVqlAA7PcPCnMacXlRm1y2PFZRWL/w==}
-    engines: {node: '>= 20'}
-
-  '@octokit/core@7.0.6':
-    resolution: {integrity: sha512-DhGl4xMVFGVIyMwswXeyzdL4uXD5OGILGX5N8Y+f6W7LhC1Ze2poSNrkF/fedpVDHEEZ+PHFW0vL14I+mm8K3Q==}
-    engines: {node: '>= 20'}
-
-  '@octokit/endpoint@11.0.3':
-    resolution: {integrity: sha512-FWFlNxghg4HrXkD3ifYbS/IdL/mDHjh9QcsNyhQjN8dplUoZbejsdpmuqdA76nxj2xoWPs7p8uX2SNr9rYu0Ag==}
-    engines: {node: '>= 20'}
-
-  '@octokit/graphql@9.0.3':
-    resolution: {integrity: sha512-grAEuupr/C1rALFnXTv6ZQhFuL1D8G5y8CN04RgrO4FIPMrtm+mcZzFG7dcBm+nq+1ppNixu+Jd78aeJOYxlGA==}
-    engines: {node: '>= 20'}
-
-  '@octokit/openapi-types@27.0.0':
-    resolution: {integrity: sha512-whrdktVs1h6gtR+09+QsNk2+FO+49j6ga1c55YZudfEG+oKJVvJLQi3zkOm5JjiUXAagWK2tI2kTGKJ2Ys7MGA==}
-
-  '@octokit/plugin-paginate-rest@14.0.0':
-    resolution: {integrity: sha512-fNVRE7ufJiAA3XUrha2omTA39M6IXIc6GIZLvlbsm8QOQCYvpq/LkMNGyFlB1d8hTDzsAXa3OKtybdMAYsV/fw==}
-    engines: {node: '>= 20'}
-    peerDependencies:
-      '@octokit/core': '>=6'
-
-  '@octokit/plugin-request-log@6.0.0':
-    resolution: {integrity: sha512-UkOzeEN3W91/eBq9sPZNQ7sUBvYCqYbrrD8gTbBuGtHEuycE4/awMXcYvx6sVYo7LypPhmQwwpUe4Yyu4QZN5Q==}
-    engines: {node: '>= 20'}
-    peerDependencies:
-      '@octokit/core': '>=6'
-
-  '@octokit/plugin-rest-endpoint-methods@17.0.0':
-    resolution: {integrity: sha512-B5yCyIlOJFPqUUeiD0cnBJwWJO8lkJs5d8+ze9QDP6SvfiXSz1BF+91+0MeI1d2yxgOhU/O+CvtiZ9jSkHhFAw==}
-    engines: {node: '>= 20'}
-    peerDependencies:
-      '@octokit/core': '>=6'
-
-  '@octokit/plugin-retry@8.1.0':
-    resolution: {integrity: sha512-O1FZgXeiGb2sowEr/hYTr6YunGdSAFWnr2fyW39Ah85H8O33ELASQxcvOFF5LE6Tjekcyu2ms4qAzJVhSaJxTw==}
-    engines: {node: '>= 20'}
-    peerDependencies:
-      '@octokit/core': '>=7'
-
-  '@octokit/request-error@7.1.0':
-    resolution: {integrity: sha512-KMQIfq5sOPpkQYajXHwnhjCC0slzCNScLHs9JafXc4RAJI+9f+jNDlBNaIMTvazOPLgb4BnlhGJOTbnN0wIjPw==}
-    engines: {node: '>= 20'}
-
-  '@octokit/request@10.0.7':
-    resolution: {integrity: sha512-v93h0i1yu4idj8qFPZwjehoJx4j3Ntn+JhXsdJrG9pYaX6j/XRz2RmasMUHtNgQD39nrv/VwTWSqK0RNXR8upA==}
-    engines: {node: '>= 20'}
-
-  '@octokit/types@16.0.0':
-    resolution: {integrity: sha512-sKq+9r1Mm4efXW1FCk7hFSeJo4QKreL/tTbR0rz/qx/r1Oa2VV83LTA/H/MuCOX7uCIJmQVRKBcbmWoySjAnSg==}
-
   '@open-draft/deferred-promise@2.2.0':
     resolution: {integrity: sha512-CecwLWx3rhxVQF6V4bAgPS5t+So2sTbPgAzafKkVizyi7tlwpcFpdFqq+wqF2OwNBmqFuu6tOyouTuxgpMfzmA==}
 
@@ -6917,10 +6772,6 @@ packages:
   '@pinojs/redact@0.4.0':
     resolution: {integrity: sha512-k2ENnmBugE/rzQfEcdWHcCY+/FM3VLzH9cYEsbdsoqrvzAKRhUZeRNhAZvB8OitQJ1TBed3yqWtdjzS6wJKBwg==}
 
-  '@pkgjs/parseargs@0.11.0':
-    resolution: {integrity: sha512-+1VkjdD0QBLPodGrJUeqarH8VAIvQODIbwh9XpP5Syisf7YoQgsJKPNFoqqLQlu+VQ/tVSshMR6loPMn8U+dPg==}
-    engines: {node: '>=14'}
-
   '@playwright/test@1.64.1':
     resolution: {integrity: sha512-IaYGml/nSOiZWROfPtuIL7neuu9qDOZ3TNvNljUIrhDMxiGTgPjzj/g9p9RxpS2tSepPDRY+UwAaEeiKtUvIAg==}
     engines: {node: '>=20'}
@@ -7042,23 +6893,6 @@ packages:
     peerDependenciesMeta:
       typescript:
         optional: true
-
-  '@protobuf-ts/plugin-framework@2.9.4':
-    resolution: {integrity: sha512-9nuX1kjdMliv+Pes8dQCKyVhjKgNNfwxVHg+tx3fLXSfZZRcUHMc1PMwB9/vTvc6gBKt9QGz5ERqSqZc0++E9A==}
-
-  '@protobuf-ts/plugin@2.9.4':
-    resolution: {integrity: sha512-Db5Laq5T3mc6ERZvhIhkj1rn57/p8gbWiCKxQWbZBBl20wMuqKoHbRw4tuD7FyXi+IkwTToaNVXymv5CY3E8Rw==}
-    hasBin: true
-
-  '@protobuf-ts/protoc@2.9.4':
-    resolution: {integrity: sha512-hQX+nOhFtrA+YdAXsXEDrLoGJqXHpgv4+BueYF0S9hy/Jq0VRTVlJS1Etmf4qlMt/WdigEes5LOd/LDzui4GIQ==}
-    hasBin: true
-
-  '@protobuf-ts/runtime-rpc@2.9.4':
-    resolution: {integrity: sha512-y9L9JgnZxXFqH5vD4d7j9duWvIJ7AShyBRoNKJGhu9Q27qIbchfzli66H9RvrQNIFk5ER7z1Twe059WZGqERcA==}
-
-  '@protobuf-ts/runtime@2.9.4':
-    resolution: {integrity: sha512-vHRFWtJJB/SiogWDF0ypoKfRIZ41Kq+G9cEFj6Qm1eQaAhJ1LDFvgZ7Ja4tb3iLOQhz0PaoPnnOijF1qmEqTxg==}
 
   '@protobufjs/aspromise@1.1.2':
     resolution: {integrity: sha512-j+gKExEuLmKwvz3OgROXtrJ2UG2x8Ch2YZUxahh+s1F2HZ+wAceUNLkvy6zKCPVRkU++ZWQrdxsUeQXmcg4uoQ==}
@@ -9377,14 +9211,6 @@ packages:
   aproba@2.0.0:
     resolution: {integrity: sha512-lYe4Gx7QT+MKGbDsA+Z+he/Wtef0BiwDOlK/XkBrdfsh9J/jPPXbX0tE9x9cl27Tmu5gg3QUbUrQYa/y+KOHPQ==}
 
-  archiver-utils@5.0.2:
-    resolution: {integrity: sha512-wuLJMmIBQYCsGZgYLTy5FIB2pF6Lfb6cXMSF8Qywwk3t20zWnAi7zLcQFdKQmIB8wyZpY5ER38x08GbwtR2cLA==}
-    engines: {node: '>= 14'}
-
-  archiver@7.0.1:
-    resolution: {integrity: sha512-ZcbTaIqJOfCc03QwD468Unz/5Ir8ATtvAHsK+FdXbDIbGfihqh9mrvdcYunQzqn4HrvWWaFyaxJhGZagaJJpPQ==}
-    engines: {node: '>= 14'}
-
   archiver@8.0.0:
     resolution: {integrity: sha512-fV1orZfsnPn9BaSByR/qE67rJCLJEy2Ox5bq7nJh+jquWaNh6Sfec75kJ2T6PtdGUbPQlrVoSVCEOa5SdiTQ1g==}
     engines: {node: '>=18'}
@@ -9724,9 +9550,6 @@ packages:
   batch@0.6.1:
     resolution: {integrity: sha512-x+VAiMRL6UPkx+kudNvxTl6hB2XNNCG2r+7wixVfIYwu/2HKRXimwQyaumLjMveWvT2Hkd/cAJw+QBMfJ/EKVw==}
 
-  before-after-hook@4.0.0:
-    resolution: {integrity: sha512-q6tR3RPqIB1pMiTRMFcZwuG5T8vwp+vUvEG0vuI6B+Rikh5BfPp2fQ82c925FOs+b0lcFQ8CFrL+KbilfZFhOQ==}
-
   better-path-resolve@1.0.0:
     resolution: {integrity: sha512-pbnl5XzGBdrFU/wT4jqmJVPn2B6UHPBOhzMQkY/SPUPB6QtUXtmBHBIwCbXJol93mOpGMnQyP/+BB19q04xj7g==}
     engines: {node: '>=4'}
@@ -9746,9 +9569,6 @@ packages:
   binary-extensions@2.2.0:
     resolution: {integrity: sha512-jDctJ/IVQbZoJykoeHbhXpOlNBqGNcwXJKJog42E5HDPUwQTSdjCHdihjj0DlnheQ7blbT6dHOafNAiS8ooQKA==}
     engines: {node: '>=8'}
-
-  binary@0.3.0:
-    resolution: {integrity: sha512-D4H1y5KYwpJgK8wk1Cue5LLPgmwHKYSChkbspQg5JtVuR5ulGckxfR62H3AE9UDkdMC8yyXlqYihuz3Aqg2XZg==}
 
   binaryextensions@2.3.0:
     resolution: {integrity: sha512-nAihlQsYGyc5Bwq6+EsubvANYGExeJKHDO3RjnvwU042fawQTQfM3Kxn7IHUXQOz4bzfwsGYYHGSvXyW4zOGLg==}
@@ -9788,9 +9608,6 @@ packages:
 
   boolbase@1.0.0:
     resolution: {integrity: sha512-JZOSA7Mo9sNGB8+UjSgzdLtokWAky1zbztM3WRLCbZ70/3cTANmQmOdR7y2g+J0e2WXywy1yS468tY+IruqEww==}
-
-  bottleneck@2.19.5:
-    resolution: {integrity: sha512-VHiNCbI1lKdl44tGrhNfU3lup0Tj/ZBMJB5/2ZbNXRCPuRCO7ed2mgcK4r17y+KB2EfuYuRaVlwNbAeaWGSpbw==}
 
   bowser@2.11.0:
     resolution: {integrity: sha512-AlcaJBi/pqqJBIQ8U9Mcpc9i8Aqxn88Skv5d+xBX006BY5u8N3mGLHa5Lgppa7L/HfwgwLgZ6NYs+Ag6uUmJRA==}
@@ -9915,10 +9732,6 @@ packages:
   buffer@6.0.3:
     resolution: {integrity: sha512-FTiCpNxtwiZZHEZbcbTIcZjERVICn9yq/pDFkTl95/AxzD1naBctN7YO68riM/gLSDY7sdrMby8hofADYuuqOA==}
 
-  buffers@0.1.1:
-    resolution: {integrity: sha512-9q/rDEGSb/Qsvv2qvzIzdluL5k7AaJOTrw23z9reQthrbF7is4CtlT0DXyO1oei2DCp4uojjzQ7igaSHp1kAEQ==}
-    engines: {node: '>=0.2.0'}
-
   builtin-modules@3.3.0:
     resolution: {integrity: sha512-zhaCDicdLuWN5UbN5IMnFqNMhNfo919sH85y2/ea+5Yg9TsTkeZxpL+JLbp6cgYFS4sRLp3YV4S6yDuqVWHYOw==}
     engines: {node: '>=6'}
@@ -9941,10 +9754,6 @@ packages:
   bundle-name@4.1.0:
     resolution: {integrity: sha512-tjwM5exMg6BGRI+kNmTntNsvdZS1X8BFYS6tnJ2hdH0kVxM6/eVZ2xy+FqStSWvYmtfFMDLIxurorHwDKfDz5Q==}
     engines: {node: '>=18'}
-
-  bytes-iec@3.1.1:
-    resolution: {integrity: sha512-fey6+4jDK7TFtFg/klGSvNKJctyU7n2aQdnM+CO0ruLPbqqMOM8Tio0Pc+deqUeVKX1tL5DQep1zQ7+37aTAsA==}
-    engines: {node: '>= 0.8'}
 
   bytes@3.1.2:
     resolution: {integrity: sha512-/Nf7TyzTx6S3yRJObOAV7956r8cr2+Oj8AC5dt8wSP3BQAoeX58NoHyCU8P8zGkNXStjTSi6fzO6F0pBdcYbEg==}
@@ -10041,9 +9850,6 @@ packages:
   chai@6.2.2:
     resolution: {integrity: sha512-NUPRluOfOiTKBKvWPtSD4PhFvWCqOi0BGStNWs57X9js7XGTprSmFoz5F0tWhR4WPjNeR9jXqdC7/UpSJTnlRg==}
     engines: {node: '>=18'}
-
-  chainsaw@0.1.0:
-    resolution: {integrity: sha512-75kWfWt6MEKNC8xYXIdRpDehRYY/tNSgwKaJq+dbbDcxORuVrrQ+SEHoWsniVn9XPYfP4gmdWIeDk/4YNp1rNQ==}
 
   chalk@2.4.2:
     resolution: {integrity: sha512-Mti+f9lpJNcwF4tWV8/OrTTtF1gZi+f8FqlyAdouralcFWFQWF2+NgCHShjkCb+IFBLq9buZwE1xckQU4peSuQ==}
@@ -10292,10 +10098,6 @@ packages:
   compatx@0.2.0:
     resolution: {integrity: sha512-6gLRNt4ygsi5NyMVhceOCFv14CIdDFN7fQjX1U4+47qVE/+kjPoXMK65KWK+dWxmFzMTuKazoQ9sch6pM0p5oA==}
 
-  compress-commons@6.0.2:
-    resolution: {integrity: sha512-6FqVXeETqWPoGcfzrXb37E50NP0LXT8kAMu5ooZayhWWdgEY4lBEEcbQNXtkuKQsGduxiIcI4gOTsxTmuq/bSg==}
-    engines: {node: '>= 14'}
-
   compress-commons@7.0.1:
     resolution: {integrity: sha512-g0S8KAD8qf4+V//pr3BfB1aBnARLXNz2Gx+jmHU0LEriUuoQUOPOulVquHKTJ8+EAIIO7fhseNDr9wK5Q9FKBQ==}
     engines: {node: '>=18'}
@@ -10429,10 +10231,6 @@ packages:
     resolution: {integrity: sha512-ROmzCKrTnOwybPcJApAA6WBWij23HVfGVNKqqrZpuyZOHqK2CwHSvpGuyt/UNNvaIjEd8X5IFGp4Mh+Ie1IHJQ==}
     engines: {node: '>=0.8'}
     hasBin: true
-
-  crc32-stream@6.0.0:
-    resolution: {integrity: sha512-piICUB6ei4IlTv1+653yq5+KoqfBYmj9bw6LqXoOneTMDXk5nM1qt12mFW1caG3LlJXEKW1Bp0WggEmIfQB34g==}
-    engines: {node: '>= 14'}
 
   crc32-stream@7.0.1:
     resolution: {integrity: sha512-IBWsY8xznyQrcHn8h4bC8/4ErNke5elzgG8GcqF4RFPw6aHkWWRc7Tgw6upjaTX/CT/yQgqYENkxYsTYN+hW2g==}
@@ -10904,9 +10702,6 @@ packages:
   duplexify@4.1.1:
     resolution: {integrity: sha512-DY3xVEmVHTv1wSzKNbwoU6nVjzI369Y6sPoqfYr0/xlx3IdX2n94xIszTcjPO8W8ZIv0Wb0PXNcjuZyT4wiICA==}
 
-  eastasianwidth@0.2.0:
-    resolution: {integrity: sha512-I88TYZWc9XiYHRQ4/3c5rjjfgkjhLyW2luGIheGERbNQ6OY7yTybanSpDXZa8y7VUP9YmDcYa+eyq4ca7iLqWA==}
-
   ecdsa-sig-formatter@1.0.11:
     resolution: {integrity: sha512-nagl3RYrbNv6kQkeJIpt6NJZy8twLB/2vtz6yN9Z4vRKHN4/QZJIEbqohALSgwKdnksuY3k5Addp5lg8sVoVcQ==}
 
@@ -11002,9 +10797,6 @@ packages:
 
   emoji-regex@8.0.0:
     resolution: {integrity: sha512-MSjYzcWNOA0ewAHpz0MxpYFvwg6yjy1NG3xteoqz644VCo/RPgnr1/GGt+ic3iJTzQ8Eu3TdM14SawnVUmGE6A==}
-
-  emoji-regex@9.2.2:
-    resolution: {integrity: sha512-L18DaJsXSUk2+42pv8mLs5jJT2hqFkFE4j21wOmgbUqsZ2hL72NsUU785g9RXgo3s0ZNgVl42TiHp3ZtOv/Vyg==}
 
   emojis-list@3.0.0:
     resolution: {integrity: sha512-/kyM18EfinwXZbno9FyUGeFh87KC8HRQBQGildHZbEuRyWFOmv1U10o9BBp8XVZDVNNuQKyIGIu5ZYAAXJ0V2Q==}
@@ -11662,9 +11454,6 @@ packages:
     resolution: {integrity: sha512-h5+1OzzfCC3Ef7VbtKdcv7zsstUQwUDlYpUTvjeUsJAssPgLn7QzbboPtL5ro04Mq0rPOsMzl7q5hIbRs2wD1A==}
     engines: {node: '>=8.0.0'}
 
-  fast-content-type-parse@3.0.0:
-    resolution: {integrity: sha512-ZvLdcY8P+N8mGQJahJV5G4U88CSvT1rP8ApL6uETe88MBXrBHAkZlSEySdUlyztF7ccb+Znos3TFqaepHxdhBg==}
-
   fast-decode-uri-component@1.0.1:
     resolution: {integrity: sha512-WKgKWg5eUxvRZGwW8FvfbaH7AXSh2cL+3j5fMGzUMCxWBJ3dV3a7Wz8y2f/uQ0e3B6WmodD3oS54jTQ9HVTIIg==}
 
@@ -11868,10 +11657,6 @@ packages:
     resolution: {integrity: sha512-dKx12eRCVIzqCxFGplyFKJMPvLEWgmNtUrpTiJIR5u97zEhRG8ySrtboPHZXx7daLxQVrl643cTzbab2tkQjxg==}
     engines: {node: '>= 0.4'}
 
-  foreground-child@3.3.1:
-    resolution: {integrity: sha512-gIXjKqtFuWEgzFRJA9WCQeSJLZDjgJUOMCMzxtvFq/37KojM1BFGufqsCy0r4qSQmYLsZYMeyRqzIWOMup03sw==}
-    engines: {node: '>=14'}
-
   form-data@4.0.6:
     resolution: {integrity: sha512-vKatAh4SlVfgbv+YtmhiRjhEMJsYpsG1Y2rMQtR+SVSbytsSD1YGzDIcrAJmdFec88u/+VoGmxnl+80gL1tRCQ==}
     engines: {node: '>= 6'}
@@ -12057,11 +11842,6 @@ packages:
 
   glob-to-regexp@0.4.1:
     resolution: {integrity: sha512-lkX1HJXwyMcprw/5YUZc2s7DrpAiHB21/V+E1rHUrVNokkvB6bqMzT0VfV6/86ZNabt1k14YOIaT7nDvOX3Iiw==}
-
-  glob@10.5.0:
-    resolution: {integrity: sha512-DfXN8DfhJ7NH3Oe7cFmu3NCu1wKbkReJ8TorzSAFbSKrlNaQSKfIzqYqVY8zlbs2NLBbWpRiU52GX2PbaBVNkg==}
-    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
-    hasBin: true
 
   glob@14.0.6:
     resolution: {integrity: sha512-OwXjVP2svY5EyLY75Vek96C8qK43gqrt4xsZ+qSILdnaEiJPXkd62mcfUSNx/TQErQRdu5uM5kF67sfONragKw==}
@@ -12921,10 +12701,6 @@ packages:
     resolution: {integrity: sha512-RKYVTCjAnRthyJes037NX/IiqeidgN1xc3j1RjFfECFp28A1GVwK9nA+i0rJPaHqSZwygLzRnFlzUuHFoWWy+Q==}
     engines: {node: '>=6'}
 
-  jackspeak@3.1.2:
-    resolution: {integrity: sha512-kWmLKn2tRtfYMF/BakihVVRzBKOxz4gJMiL2Rj91WnAB5TPZumSH99R/Yf1qE1u4uRimvCSJfm6hnxohXeEXjQ==}
-    engines: {node: '>=14'}
-
   jest-worker@27.5.1:
     resolution: {integrity: sha512-7vuh85V5cdDofPyxn58nrPjBktZo0u9x1g8WtjQol+jZDaE+fhN+cIvTj11GndBnMnyfrUOG1sZQxCdjKh+DKg==}
     engines: {node: '>= 10.13.0'}
@@ -13085,10 +12861,6 @@ packages:
 
   jws@4.0.1:
     resolution: {integrity: sha512-EKI/M/yqPncGUUh44xz0PxSidXFr/+r0pA70+gIYhjv+et7yxM+s29Y+VGDkovRofQem0fs7Uvf4+YmAdyRduA==}
-
-  jwt-decode@4.0.0:
-    resolution: {integrity: sha512-+KJGIyHgkGuIq3IEBNftfhW/LfWhXUIY6OmyVWjliu5KH1y0fw7VQ8YndE2O4qZdMSd9SqbnC8GOcZEy0Om7sA==}
-    engines: {node: '>=18'}
 
   kafkajs@2.2.4:
     resolution: {integrity: sha512-j/YeapB1vfPT2iOIUn/vxdyKEuhuY2PxMBvf5JWux6iSaukAccrMtXEY/Lb7OvavDhOWME589bpLrEdnVHjfjA==}
@@ -14769,9 +14541,6 @@ packages:
     resolution: {integrity: sha512-R4nPAVTAU0B9D35/Gk3uJf/7XYbQcyohSKdvAxIRSNghFl4e71hVoGnBNQz9cWaXxO2I10KTC+3jMdvvoKw6dQ==}
     engines: {node: '>=6'}
 
-  package-json-from-dist@1.0.1:
-    resolution: {integrity: sha512-UEZIS3/by4OC8vL3P2dTXRETpebLI2NiI5vIrjaD/5UtrkFX/tNbwjTSRAGC/+7CAo2pIcBaRgWmcBBHcsaCIw==}
-
   package-manager-detector@1.9.0:
     resolution: {integrity: sha512-zAMfbta9nPA8AKkA4WdmNAT8R8s6Dk0/xwPsqNnRidMFcLo1YkLuPDTgs2f64XdzS8vbLNnoJ+uUIkgbz7oRHA==}
 
@@ -15625,9 +15394,6 @@ packages:
     resolution: {integrity: sha512-yjavECdqeZ3GLXNgRXgeQEdz9fvDDkNKyHnbHRFtOr7/LcfgBcmct7t/ET+HaCTqfh06OzoAxrkN/IfjJBVe+g==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
 
-  readdir-glob@1.1.3:
-    resolution: {integrity: sha512-v05I2k7xN8zXvPD9N+z/uhXPaj0sUFCe2rcWZIpBsqxfP7xXFQ0tipAd/wjj1YxWyWtUS5IDJpOG82JKt2EAVA==}
-
   readdir-glob@3.0.0:
     resolution: {integrity: sha512-AhNB2KgKeVJr16nK9LLZbJNWnYoT23ZrumNKFDebHBdkC8KHSqWo871JAUhoWC/RtjEVdqNMFpM6qrwRbaUqpw==}
     engines: {node: '>=18'}
@@ -16155,11 +15921,6 @@ packages:
     resolution: {integrity: sha512-1gnZf7DFcoIcajTjTwjwuDjzuz4PPcY2StKPlsGAQ1+YH20IRVrBaXSWmdjowTJ6u8Rc01PoYOGHXfP1mYcZNQ==}
     engines: {node: '>= 18'}
 
-  sentry@0.50.0:
-    resolution: {integrity: sha512-2BCdoK4xO3mN4c0QTXaMtJBJ9rjL5v1VawaV7Wd605hVWVrpZTipLbjGHEFavS8IliI0W68TGi8CuScbHALPjA==}
-    engines: {node: '>=20.0'}
-    hasBin: true
-
   serialize-javascript@6.0.2:
     resolution: {integrity: sha512-Saa1xPByTTq2gdeFZYLLo+RFE35NHZkAbqZeWNd3BpzppeVisAqpDjcp8dyf6uIvEqJRd46jemmyA4iFIeVk8g==}
 
@@ -16564,10 +16325,6 @@ packages:
   string-width@4.2.3:
     resolution: {integrity: sha512-wKyQRQpjJ0sIp62ErSZdGsjMJWsap5oRNihHhu6G7JVO/9jIB6UyevL+tXuOqrng8j/cxKTWyWUwvSTriiZz/g==}
     engines: {node: '>=8'}
-
-  string-width@5.1.2:
-    resolution: {integrity: sha512-HnLOCR3vjcY8beoNLtcjZ5/nxn2afmME6lhrDrebokqMap+XbeW8n9TXpPDOqdGK5qcI3oT0GKTW6wC7EMiVqA==}
-    engines: {node: '>=12'}
 
   string-width@7.2.0:
     resolution: {integrity: sha512-tsaTIkKW9b4N+AEj+SVA+WhJzV7/zMhcSu78mLKWSk7cXMOSHsBKFWUs0fWwq8QyK3MgJBQRX6Gbi4kYbdvGkQ==}
@@ -16989,9 +16746,6 @@ packages:
     resolution: {integrity: sha512-hdF5ZgjTqgAntKkklYw0R03MG2x/bSzTtkxmIRw/sTNV8YXsCJ1tfLAX23lhxhHJlEf3CRCOCGGWw3vI3GaSPw==}
     engines: {node: '>=18'}
 
-  traverse@0.3.9:
-    resolution: {integrity: sha512-iawgk0hLP3SxGKDfnDJf8wTz4p2qImnyihM5Hh/sGvQ3K37dPi/w8sRhdNIxYA1TwFwc5mDhIJq+O0RsvXBKdQ==}
-
   tree-kill@1.2.2:
     resolution: {integrity: sha512-L0Orpi8qGpRG//Nd+H90vFB+3iHnue1zSSGmNOOCh1GLJ7rUKVwV2HvijphGQS2UmhUZewS9VgvxYIdgr+fG1A==}
     hasBin: true
@@ -17063,10 +16817,6 @@ packages:
     engines: {node: '>=18.0.0'}
     hasBin: true
 
-  tunnel@0.0.6:
-    resolution: {integrity: sha512-1h/Lnq9yajKY2PEbBadPXj3VxsDDu844OnaAo52UVmIzIvwwtBPIuNvkjuzBlTWpfJyUbG3ez0KSBibQkj4ojg==}
-    engines: {node: '>=0.6.11 <=0.7.0 || >=0.7.3'}
-
   turbo-stream@2.4.1:
     resolution: {integrity: sha512-v8kOJXpG3WoTN/+at8vK7erSzo6nW6CIaeOvNOkHQVDajfz1ZVeSxCbc6tOH4hrGZW7VUCV0TOXd8CPzYnYkrw==}
 
@@ -17131,11 +16881,6 @@ packages:
 
   typescript-memoize@1.0.1:
     resolution: {integrity: sha512-oJNge1qUrOK37d5Y6Ly2txKeuelYVsFtNF6U9kXIN7juudcQaHJQg2MxLOy0CqtkW65rVDYuTCOjnSIVPd8z3w==}
-
-  typescript@3.9.10:
-    resolution: {integrity: sha512-w6fIxVE/H1PkLKcCPsFqKE7Kv7QUwhU8qQY2MueZXWx5cPZdwFupLgKK3vntcK98BtNHZtAF4LA/yl2a7k8R6Q==}
-    engines: {node: '>=4.2.0'}
-    hasBin: true
 
   typescript@4.6.4:
     resolution: {integrity: sha512-9ia/jWHIEbo49HfjrLGfKbZSuWo9iTMwXO+Ca3pRsSpbsMbc7/IU8NKdCZVRRBafVPGnoJeFL76ZOAA84I9fEg==}
@@ -17343,9 +17088,6 @@ packages:
 
   unist-util-visit@5.0.0:
     resolution: {integrity: sha512-MR04uvD+07cwl/yhVuVWAtw+3GOR/knlL55Nd/wAdblk27GCVt3lqpTivy/tkJcZoNPzTwS1Y+KMojlLDhoTzg==}
-
-  universal-user-agent@7.0.3:
-    resolution: {integrity: sha512-TmnEAEAsBJVZM/AADELsK76llnwcf9vMKuPz8JflO1frO8Lchitr0fNaN9d+Ap0BjKtqWqd/J17qeDnXh8CL2A==}
 
   universalify@0.1.2:
     resolution: {integrity: sha512-rBJeI5CXAlmy1pV+617WB9J63U6XcazHHF2f2dbJix4XzpUF0RS3Zbj0FGIOCAva5P/d/GBOYaACQ1w+0azUkg==}
@@ -17563,9 +17305,6 @@ packages:
 
   unwasm@0.5.3:
     resolution: {integrity: sha512-keBgTSfp3r6+s9ZcSma+0chwxQdmLbB5+dAD9vjtB21UTMYuKAxHXCU1K2CbCtnP09EaWeRvACnXk0EJtUx+hw==}
-
-  unzip-stream@0.3.4:
-    resolution: {integrity: sha512-PyofABPVv+d7fL7GOpusx7eRT9YETY2X04PhwbSipdj6bMxVCFJrr+nm0Mxqbf9hUiTin/UsnuFWBXlDZFy0Cw==}
 
   update-browserslist-db@1.3.4:
     resolution: {integrity: sha512-t8wonIOdQyOjtPd2VktlBu6QjTVTks6v8bSi7kd0r2Vll8TK1JYDZtRRdbmCHOAMphkZgrzK+L+vXK4pyZ8t4A==}
@@ -18320,10 +18059,6 @@ packages:
     resolution: {integrity: sha512-YVGIj2kamLSTxw6NsZjoBxfSwsn0ycdesmc4p+Q21c5zPuZ1pl+NfxVdxPtdHvmNVOQ6XSYG4AUtyt/Fi7D16Q==}
     engines: {node: '>=10'}
 
-  wrap-ansi@8.1.0:
-    resolution: {integrity: sha512-si7QWI6zUMq56bESFvagtmzMdGOtoxfR+Sez11Mobfc7tm+VkUckk9bW2UeffTGVUbOksxmSw0AA2gs8g71NCQ==}
-    engines: {node: '>=12'}
-
   wrap-ansi@9.0.2:
     resolution: {integrity: sha512-42AtmgqjV+X1VpdOfyTGOYRi0/zsoLqtXQckTmqTeybT+BDIbM/Guxo7x3pE2vtpr1ok6xRqM9OpBe+Jyoqyww==}
     engines: {node: '>=18'}
@@ -18468,10 +18203,6 @@ packages:
   youch@4.1.1:
     resolution: {integrity: sha512-mxW3qiSnl+GRxXsaUMzv2Mbada1Y8CDltET9UxejDQe6DBYlSekghl5U5K0ReAikcHDi0G1vKZEmmo/NWAGKLA==}
 
-  zip-stream@6.0.1:
-    resolution: {integrity: sha512-zK7YHHz4ZXpW89AHXUPbQVGKI7uvkd3hzusTdotCg1UxyaVtg0zFJSTfW/Dq5f7OBBVnq6cZIaC8Ti4hb6dtCA==}
-    engines: {node: '>= 14'}
-
   zip-stream@7.0.5:
     resolution: {integrity: sha512-dSvYKdvLsAHCDqPOhIwk/q5CvuWtTB3Dgpoe0uVEFjTzIOAmsQpprX25InCvrvJsirEbu1OHyy67n/kAj1Sw/w==}
     engines: {node: '>=18'}
@@ -18503,62 +18234,6 @@ packages:
     resolution: {integrity: sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A==}
 
 snapshots:
-
-  '@actions/artifact@6.2.1(supports-color@10.0.0)':
-    dependencies:
-      '@actions/core': 3.0.1
-      '@actions/github': 9.1.1
-      '@actions/http-client': 4.0.0
-      '@azure/storage-blob': 12.31.0(supports-color@10.0.0)
-      '@octokit/core': 7.0.6
-      '@octokit/plugin-request-log': 6.0.0(@octokit/core@7.0.6)
-      '@octokit/plugin-retry': 8.1.0(@octokit/core@7.0.6)
-      '@octokit/request': 10.0.7
-      '@octokit/request-error': 7.1.0
-      '@protobuf-ts/plugin': 2.9.4
-      '@protobuf-ts/runtime': 2.9.4
-      archiver: 7.0.1
-      jwt-decode: 4.0.0
-      unzip-stream: 0.3.4
-    transitivePeerDependencies:
-      - supports-color
-
-  '@actions/core@3.0.1':
-    dependencies:
-      '@actions/exec': 3.0.0
-      '@actions/http-client': 4.0.0
-
-  '@actions/exec@1.1.1':
-    dependencies:
-      '@actions/io': 1.1.3
-
-  '@actions/exec@3.0.0':
-    dependencies:
-      '@actions/io': 3.0.2
-
-  '@actions/github@9.1.1':
-    dependencies:
-      '@actions/http-client': 3.0.2
-      '@octokit/core': 7.0.6
-      '@octokit/plugin-paginate-rest': 14.0.0(@octokit/core@7.0.6)
-      '@octokit/plugin-rest-endpoint-methods': 17.0.0(@octokit/core@7.0.6)
-      '@octokit/request': 10.0.7
-      '@octokit/request-error': 7.1.0
-      undici: 6.29.1
-
-  '@actions/http-client@3.0.2':
-    dependencies:
-      tunnel: 0.0.6
-      undici: 6.29.1
-
-  '@actions/http-client@4.0.0':
-    dependencies:
-      tunnel: 0.0.6
-      undici: 6.29.1
-
-  '@actions/io@1.1.3': {}
-
-  '@actions/io@3.0.2': {}
 
   '@adobe/css-tools@4.4.3': {}
 
@@ -19768,6 +19443,7 @@ snapshots:
     dependencies:
       fast-xml-parser: 5.12.1
       tslib: 2.8.1
+    optional: true
 
   '@azure/identity@4.4.1(supports-color@10.0.0)':
     dependencies:
@@ -19841,6 +19517,7 @@ snapshots:
       tslib: 2.8.1
     transitivePeerDependencies:
       - supports-color
+    optional: true
 
   '@azure/storage-common@12.3.0(supports-color@10.0.0)':
     dependencies:
@@ -19855,6 +19532,7 @@ snapshots:
       tslib: 2.8.1
     transitivePeerDependencies:
       - supports-color
+    optional: true
 
   '@babel/code-frame@7.26.2':
     dependencies:
@@ -23509,15 +23187,6 @@ snapshots:
 
   '@ioredis/commands@2.0.0': {}
 
-  '@isaacs/cliui@8.0.2':
-    dependencies:
-      string-width: 5.1.2
-      string-width-cjs: string-width@4.2.3
-      strip-ansi: 7.2.0
-      strip-ansi-cjs: strip-ansi@6.0.1
-      wrap-ansi: 8.1.0
-      wrap-ansi-cjs: wrap-ansi@7.0.0
-
   '@isaacs/fs-minipass@4.0.1':
     dependencies:
       minipass: 7.1.3
@@ -23936,7 +23605,8 @@ snapshots:
 
   '@noble/hashes@2.4.0': {}
 
-  '@nodable/entities@3.1.0': {}
+  '@nodable/entities@3.1.0':
+    optional: true
 
   '@nodelib/fs.scandir@2.1.5':
     dependencies:
@@ -24413,68 +24083,6 @@ snapshots:
   '@nx/nx-win32-x64-msvc@24.0.3':
     optional: true
 
-  '@octokit/auth-token@6.0.0': {}
-
-  '@octokit/core@7.0.6':
-    dependencies:
-      '@octokit/auth-token': 6.0.0
-      '@octokit/graphql': 9.0.3
-      '@octokit/request': 10.0.7
-      '@octokit/request-error': 7.1.0
-      '@octokit/types': 16.0.0
-      before-after-hook: 4.0.0
-      universal-user-agent: 7.0.3
-
-  '@octokit/endpoint@11.0.3':
-    dependencies:
-      '@octokit/types': 16.0.0
-      universal-user-agent: 7.0.3
-
-  '@octokit/graphql@9.0.3':
-    dependencies:
-      '@octokit/request': 10.0.7
-      '@octokit/types': 16.0.0
-      universal-user-agent: 7.0.3
-
-  '@octokit/openapi-types@27.0.0': {}
-
-  '@octokit/plugin-paginate-rest@14.0.0(@octokit/core@7.0.6)':
-    dependencies:
-      '@octokit/core': 7.0.6
-      '@octokit/types': 16.0.0
-
-  '@octokit/plugin-request-log@6.0.0(@octokit/core@7.0.6)':
-    dependencies:
-      '@octokit/core': 7.0.6
-
-  '@octokit/plugin-rest-endpoint-methods@17.0.0(@octokit/core@7.0.6)':
-    dependencies:
-      '@octokit/core': 7.0.6
-      '@octokit/types': 16.0.0
-
-  '@octokit/plugin-retry@8.1.0(@octokit/core@7.0.6)':
-    dependencies:
-      '@octokit/core': 7.0.6
-      '@octokit/request-error': 7.1.0
-      '@octokit/types': 16.0.0
-      bottleneck: 2.19.5
-
-  '@octokit/request-error@7.1.0':
-    dependencies:
-      '@octokit/types': 16.0.0
-
-  '@octokit/request@10.0.7':
-    dependencies:
-      '@octokit/endpoint': 11.0.3
-      '@octokit/request-error': 7.1.0
-      '@octokit/types': 16.0.0
-      fast-content-type-parse: 3.0.0
-      universal-user-agent: 7.0.3
-
-  '@octokit/types@16.0.0':
-    dependencies:
-      '@octokit/openapi-types': 27.0.0
-
   '@open-draft/deferred-promise@2.2.0': {}
 
   '@open-draft/logger@0.3.0':
@@ -24809,9 +24417,6 @@ snapshots:
 
   '@pinojs/redact@0.4.0': {}
 
-  '@pkgjs/parseargs@0.11.0':
-    optional: true
-
   '@playwright/test@1.64.1':
     dependencies:
       playwright: 1.64.1
@@ -24980,27 +24585,6 @@ snapshots:
       typescript: 7.0.2
     transitivePeerDependencies:
       - magicast
-
-  '@protobuf-ts/plugin-framework@2.9.4':
-    dependencies:
-      '@protobuf-ts/runtime': 2.9.4
-      typescript: 3.9.10
-
-  '@protobuf-ts/plugin@2.9.4':
-    dependencies:
-      '@protobuf-ts/plugin-framework': 2.9.4
-      '@protobuf-ts/protoc': 2.9.4
-      '@protobuf-ts/runtime': 2.9.4
-      '@protobuf-ts/runtime-rpc': 2.9.4
-      typescript: 3.9.10
-
-  '@protobuf-ts/protoc@2.9.4': {}
-
-  '@protobuf-ts/runtime-rpc@2.9.4':
-    dependencies:
-      '@protobuf-ts/runtime': 2.9.4
-
-  '@protobuf-ts/runtime@2.9.4': {}
 
   '@protobufjs/aspromise@1.1.2': {}
 
@@ -27654,29 +27238,10 @@ snapshots:
       normalize-path: 3.0.0
       picomatch: 2.3.2
 
-  anynum@1.0.1: {}
+  anynum@1.0.1:
+    optional: true
 
   aproba@2.0.0: {}
-
-  archiver-utils@5.0.2:
-    dependencies:
-      glob: 10.5.0
-      graceful-fs: 4.2.11
-      is-stream: 2.0.1
-      lazystream: 1.0.1
-      lodash: 4.18.1
-      normalize-path: 3.0.0
-      readable-stream: 4.5.2
-
-  archiver@7.0.1:
-    dependencies:
-      archiver-utils: 5.0.2
-      async: 3.2.6
-      buffer-crc32: 1.0.0
-      readable-stream: 4.5.2
-      readdir-glob: 1.1.3
-      tar-stream: 3.1.7
-      zip-stream: 6.0.1
 
   archiver@8.0.0:
     dependencies:
@@ -28211,8 +27776,6 @@ snapshots:
 
   batch@0.6.1: {}
 
-  before-after-hook@4.0.0: {}
-
   better-path-resolve@1.0.0:
     dependencies:
       is-windows: 1.0.2
@@ -28226,11 +27789,6 @@ snapshots:
   bignumber.js@9.0.1: {}
 
   binary-extensions@2.2.0: {}
-
-  binary@0.3.0:
-    dependencies:
-      buffers: 0.1.1
-      chainsaw: 0.1.0
 
   binaryextensions@2.3.0: {}
 
@@ -28299,8 +27857,6 @@ snapshots:
       multicast-dns: 7.2.5
 
   boolbase@1.0.0: {}
-
-  bottleneck@2.19.5: {}
 
   bowser@2.11.0: {}
 
@@ -28517,8 +28073,6 @@ snapshots:
       base64-js: 1.5.1
       ieee754: 1.2.1
 
-  buffers@0.1.1: {}
-
   builtin-modules@3.3.0: {}
 
   builtins@5.0.1:
@@ -28546,8 +28100,6 @@ snapshots:
   bundle-name@4.1.0:
     dependencies:
       run-applescript: 7.0.0
-
-  bytes-iec@3.1.1: {}
 
   bytes@3.1.2: {}
 
@@ -28707,10 +28259,6 @@ snapshots:
   ccount@2.0.1: {}
 
   chai@6.2.2: {}
-
-  chainsaw@0.1.0:
-    dependencies:
-      traverse: 0.3.9
 
   chalk@2.4.2:
     dependencies:
@@ -28931,14 +28479,6 @@ snapshots:
 
   compatx@0.2.0: {}
 
-  compress-commons@6.0.2:
-    dependencies:
-      crc-32: 1.2.2
-      crc32-stream: 6.0.0
-      is-stream: 2.0.1
-      normalize-path: 3.0.0
-      readable-stream: 4.5.2
-
   compress-commons@7.0.1:
     dependencies:
       crc-32: 1.2.2
@@ -29061,11 +28601,6 @@ snapshots:
       yaml: 1.10.3
 
   crc-32@1.2.2: {}
-
-  crc32-stream@6.0.0:
-    dependencies:
-      crc-32: 1.2.2
-      readable-stream: 4.5.2
 
   crc32-stream@7.0.1:
     dependencies:
@@ -29543,8 +29078,6 @@ snapshots:
       readable-stream: 3.6.2
       stream-shift: 1.0.1
 
-  eastasianwidth@0.2.0: {}
-
   ecdsa-sig-formatter@1.0.11:
     dependencies:
       safe-buffer: 5.2.1
@@ -29723,8 +29256,6 @@ snapshots:
   emoji-regex@10.6.0: {}
 
   emoji-regex@8.0.0: {}
-
-  emoji-regex@9.2.2: {}
 
   emojis-list@3.0.0: {}
 
@@ -30530,8 +30061,6 @@ snapshots:
     dependencies:
       pure-rand: 6.1.0
 
-  fast-content-type-parse@3.0.0: {}
-
   fast-decode-uri-component@1.0.1: {}
 
   fast-deep-equal@3.1.3: {}
@@ -30618,6 +30147,7 @@ snapshots:
     dependencies:
       path-expression-matcher: 1.6.2
       xml-naming: 0.3.0
+    optional: true
 
   fast-xml-parser@4.5.7:
     dependencies:
@@ -30631,6 +30161,7 @@ snapshots:
       path-expression-matcher: 1.6.2
       strnum: 2.5.1
       xml-naming: 0.3.0
+    optional: true
 
   fastify@5.12.7:
     dependencies:
@@ -30781,11 +30312,6 @@ snapshots:
   for-each@0.3.5:
     dependencies:
       is-callable: 1.2.7
-
-  foreground-child@3.3.1:
-    dependencies:
-      cross-spawn: 7.1.2
-      signal-exit: 4.1.0
 
   form-data@4.0.6:
     dependencies:
@@ -31025,15 +30551,6 @@ snapshots:
       is-glob: 4.0.3
 
   glob-to-regexp@0.4.1: {}
-
-  glob@10.5.0:
-    dependencies:
-      foreground-child: 3.3.1
-      jackspeak: 3.1.2
-      minimatch: 9.0.9
-      minipass: 7.1.3
-      package-json-from-dist: 1.0.1
-      path-scurry: 1.11.1
 
   glob@14.0.6:
     dependencies:
@@ -31994,7 +31511,8 @@ snapshots:
 
   is-unicode-supported@2.1.0: {}
 
-  is-unsafe@2.0.3: {}
+  is-unsafe@2.0.3:
+    optional: true
 
   is-weakmap@2.0.2: {}
 
@@ -32079,12 +31597,6 @@ snapshots:
       textextensions: 2.6.0
 
   iterare@1.2.1: {}
-
-  jackspeak@3.1.2:
-    dependencies:
-      '@isaacs/cliui': 8.0.2
-    optionalDependencies:
-      '@pkgjs/parseargs': 0.11.0
 
   jest-worker@27.5.1:
     dependencies:
@@ -32316,8 +31828,6 @@ snapshots:
     dependencies:
       jwa: 2.0.1
       safe-buffer: 5.2.1
-
-  jwt-decode@4.0.0: {}
 
   kafkajs@2.2.4: {}
 
@@ -34715,8 +34225,6 @@ snapshots:
 
   p-try@2.2.0: {}
 
-  package-json-from-dist@1.0.1: {}
-
   package-manager-detector@1.9.0: {}
 
   package-name-regex@2.0.6: {}
@@ -34821,7 +34329,8 @@ snapshots:
 
   path-exists@4.0.0: {}
 
-  path-expression-matcher@1.6.2: {}
+  path-expression-matcher@1.6.2:
+    optional: true
 
   path-is-absolute@1.0.1: {}
 
@@ -35802,10 +35311,6 @@ snapshots:
       process: 0.11.10
       string_decoder: 1.3.0
 
-  readdir-glob@1.1.3:
-    dependencies:
-      minimatch: 5.1.9
-
   readdir-glob@3.0.0:
     dependencies:
       minimatch: 10.2.5
@@ -36491,8 +35996,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  sentry@0.50.0: {}
-
   serialize-javascript@6.0.2:
     dependencies:
       randombytes: 2.1.0
@@ -37003,12 +36506,6 @@ snapshots:
       is-fullwidth-code-point: 3.0.0
       strip-ansi: 6.0.1
 
-  string-width@5.1.2:
-    dependencies:
-      eastasianwidth: 0.2.0
-      emoji-regex: 9.2.2
-      strip-ansi: 7.2.0
-
   string-width@7.2.0:
     dependencies:
       emoji-regex: 10.6.0
@@ -37089,6 +36586,7 @@ snapshots:
   strnum@2.5.1:
     dependencies:
       anynum: 1.0.1
+    optional: true
 
   strtok3@10.3.4:
     dependencies:
@@ -37437,8 +36935,6 @@ snapshots:
     dependencies:
       punycode: 2.3.1
 
-  traverse@0.3.9: {}
-
   tree-kill@1.2.2: {}
 
   tree-sync@1.4.0(supports-color@10.0.0):
@@ -37500,8 +36996,6 @@ snapshots:
       esbuild: 0.28.1
     optionalDependencies:
       fsevents: 2.3.3
-
-  tunnel@0.0.6: {}
 
   turbo-stream@2.4.1: {}
 
@@ -37576,8 +37070,6 @@ snapshots:
       semver: 7.8.5
 
   typescript-memoize@1.0.1: {}
-
-  typescript@3.9.10: {}
 
   typescript@4.6.4: {}
 
@@ -37871,8 +37363,6 @@ snapshots:
       unist-util-is: 6.0.0
       unist-util-visit-parents: 6.0.2
 
-  universal-user-agent@7.0.3: {}
-
   universalify@0.1.2: {}
 
   universalify@0.2.0: {}
@@ -37988,11 +37478,6 @@ snapshots:
       mlly: 1.8.2
       pathe: 2.0.3
       pkg-types: 2.4.0
-
-  unzip-stream@0.3.4:
-    dependencies:
-      binary: 0.3.0
-      mkdirp: 0.5.6
 
   update-browserslist-db@1.3.4(browserslist@4.29.5):
     dependencies:
@@ -39022,12 +38507,6 @@ snapshots:
       string-width: 4.2.3
       strip-ansi: 6.0.1
 
-  wrap-ansi@8.1.0:
-    dependencies:
-      ansi-styles: 6.2.3
-      string-width: 5.1.2
-      strip-ansi: 7.2.0
-
   wrap-ansi@9.0.2:
     dependencies:
       ansi-styles: 6.2.3
@@ -39051,7 +38530,8 @@ snapshots:
 
   xml-name-validator@5.0.0: {}
 
-  xml-naming@0.3.0: {}
+  xml-naming@0.3.0:
+    optional: true
 
   xmlchars@2.2.0: {}
 
@@ -39149,12 +38629,6 @@ snapshots:
       '@speed-highlight/core': 1.2.15
       cookie-es: 3.1.1
       youch-core: 0.3.3
-
-  zip-stream@6.0.1:
-    dependencies:
-      archiver-utils: 5.0.2
-      compress-commons: 6.0.2
-      readable-stream: 4.5.2
 
   zip-stream@7.0.5:
     dependencies:

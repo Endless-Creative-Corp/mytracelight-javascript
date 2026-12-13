@@ -1,15 +1,15 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import * as Sentry from '@sentry/nextjs';
+import * as MyTraceLight from '@mytracelight/nextjs';
 
-type FeedbackIntegration = ReturnType<typeof Sentry.getFeedback>;
+type FeedbackIntegration = ReturnType<typeof MyTraceLight.getFeedback>;
 
 export default function CreateFeedbackFormButton() {
   const [feedback, setFeedback] = useState<FeedbackIntegration>();
   // Read `getFeedback` on the client only, to avoid hydration errors when server rendering
   useEffect(() => {
-    setFeedback(Sentry.getFeedback());
+    setFeedback(MyTraceLight.getFeedback());
   }, []);
 
   // Don't render custom feedback button if Feedback integration isn't installed

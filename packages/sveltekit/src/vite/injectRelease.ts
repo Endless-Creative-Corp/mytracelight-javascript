@@ -15,18 +15,18 @@ type ReleaseInjectionOptions = {
 };
 
 type ReleaseInjectionSetup = {
-  /** `sentryHandle` adds the release to every page it renders, so the client build doesn't need it. */
-  usesSentryHandle: boolean;
+  /** `mytracelightHandle` adds the release to every page it renders, so the client build doesn't need it. */
+  usesMyTraceLightHandle: boolean;
   isServerEntryFile: (id: string) => boolean;
   isClientHooksFile: (id: string) => boolean;
 };
 
 /**
  * Gives the release to the SDKs without putting it into content-hashed client chunks: the server gets
- * it via its hooks files, and `sentryHandle` writes it into the `<head>` of each page it renders, where
+ * it via its hooks files, and `mytracelightHandle` writes it into the `<head>` of each page it renders, where
  * the client SDK reads it.
  *
- * If the server hooks don't use `sentryHandle`, no page would carry the release, so the client hooks
+ * If the server hooks don't use `mytracelightHandle`, no page would carry the release, so the client hooks
  * file gets it at build time instead, as the bundler plugin would.
  */
 export function makeReleaseInjectionPlugin(options: ReleaseInjectionOptions): Plugin {
@@ -36,23 +36,23 @@ export function makeReleaseInjectionPlugin(options: ReleaseInjectionOptions): Pl
   const getSetup = (): Promise<ReleaseInjectionSetup> =>
     (setupPromise ??= getKitConfig().then(kitConfig => {
       const serverHooksFile = getHooksFileName(kitConfig, 'server');
-      const usesSentryHandle = /\bsentryHandle\b/.test(readEntryFile(kitConfig, serverHooksFile) ?? '');
+      const usesMyTraceLightHandle = /\bmytracelightHandle\b/.test(readEntryFile(kitConfig, serverHooksFile) ?? '');
 
-      if (debug && !usesSentryHandle) {
+      if (debug && !usesMyTraceLightHandle) {
         console.log(
-          `[Sentry SvelteKit] \`sentryHandle\` not found in ${serverHooksFile}. Injecting the release into the client build.`,
+          `[MyTraceLight SvelteKit] \`mytracelightHandle\` not found in ${serverHooksFile}. Injecting the release into the client build.`,
         );
       }
 
       return {
-        usesSentryHandle,
+        usesMyTraceLightHandle,
         isServerEntryFile: makeEntryFileMatcher(kitConfig, [serverHooksFile, 'src/instrumentation.server']),
         isClientHooksFile: makeEntryFileMatcher(kitConfig, [getHooksFileName(kitConfig, 'client')]),
       };
     }));
 
   return {
-    name: 'sentry-sveltekit-release-injection-plugin',
+    name: 'mytracelight-sveltekit-release-injection-plugin',
     apply: 'build',
 
     resolveId: id => (id === VIRTUAL_RELEASE_FILE ? { id, external: false, moduleSideEffects: true } : null),
@@ -63,21 +63,21 @@ export function makeReleaseInjectionPlugin(options: ReleaseInjectionOptions): Pl
       }
       return getGlobalValueInjectionCode(
         loadOptions?.ssr
-          ? { SENTRY_RELEASE: { id: release }, __sentry_sveltekit_release: release }
-          : { SENTRY_RELEASE: { id: release } },
+          ? { MYTRACELIGHT_RELEASE: { id: release }, __sentry_sveltekit_release: release }
+          : { MYTRACELIGHT_RELEASE: { id: release } },
       );
     },
 
     transform: async (code, id, transformOptions) => {
-      const { usesSentryHandle, isServerEntryFile, isClientHooksFile } = await getSetup();
+      const { usesMyTraceLightHandle, isServerEntryFile, isClientHooksFile } = await getSetup();
 
-      const shouldInject = transformOptions?.ssr ? isServerEntryFile(id) : !usesSentryHandle && isClientHooksFile(id);
+      const shouldInject = transformOptions?.ssr ? isServerEntryFile(id) : !usesMyTraceLightHandle && isClientHooksFile(id);
 
       if (!shouldInject) {
         return null;
       }
 
-      // Prepended, so it runs before any import that could call `Sentry.init`
+      // Prepended, so it runs before any import that could call `MyTraceLight.init`
       const ms = new MagicString(code);
       ms.prepend(`import "${VIRTUAL_RELEASE_FILE}";\n`);
       return { code: ms.toString(), map: ms.generateMap({ hires: true }) };

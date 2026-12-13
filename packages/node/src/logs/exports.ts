@@ -1,5 +1,5 @@
 import { captureLog, type CaptureLogArgs } from './capture';
-import { fmt } from '@sentry/core';
+import { fmt } from '@mytracelight/core';
 
 /**
  * @summary Capture a log with the `trace` level.
@@ -9,7 +9,7 @@ import { fmt } from '@sentry/core';
  * @example
  *
  * ```
- * Sentry.logger.trace('Starting database connection', {
+ * MyTraceLight.logger.trace('Starting database connection', {
  *   database: 'users',
  *   connectionId: 'conn_123'
  * });
@@ -18,7 +18,7 @@ import { fmt } from '@sentry/core';
  * @example With template strings
  *
  * ```
- * Sentry.logger.trace('Database connection %s established for %s',
+ * MyTraceLight.logger.trace('Database connection %s established for %s',
  *   ['successful', 'users'],
  *   { connectionId: 'conn_123' }
  * );
@@ -36,7 +36,7 @@ export function trace(...args: CaptureLogArgs): void {
  * @example
  *
  * ```
- * Sentry.logger.debug('Cache miss for user profile', {
+ * MyTraceLight.logger.debug('Cache miss for user profile', {
  *   userId: 'user_123',
  *   cacheKey: 'profile:user_123'
  * });
@@ -45,7 +45,7 @@ export function trace(...args: CaptureLogArgs): void {
  * @example With template strings
  *
  * ```
- * Sentry.logger.debug('Cache %s for %s: %s',
+ * MyTraceLight.logger.debug('Cache %s for %s: %s',
  *   ['miss', 'user profile', 'key not found'],
  *   { userId: 'user_123' }
  * );
@@ -63,7 +63,7 @@ export function debug(...args: CaptureLogArgs): void {
  * @example
  *
  * ```
- * Sentry.logger.info('User profile updated', {
+ * MyTraceLight.logger.info('User profile updated', {
  *   userId: 'user_123',
  *   updatedFields: ['email', 'preferences']
  * });
@@ -72,7 +72,7 @@ export function debug(...args: CaptureLogArgs): void {
  * @example With template strings
  *
  * ```
- * Sentry.logger.info('User %s updated their %s',
+ * MyTraceLight.logger.info('User %s updated their %s',
  *   ['John Doe', 'profile settings'],
  *   { userId: 'user_123' }
  * );
@@ -90,7 +90,7 @@ export function info(...args: CaptureLogArgs): void {
  * @example
  *
  * ```
- * Sentry.logger.warn('Rate limit approaching', {
+ * MyTraceLight.logger.warn('Rate limit approaching', {
  *   endpoint: '/api/users',
  *   currentRate: '95/100',
  *   resetTime: '2024-03-20T10:00:00Z'
@@ -100,7 +100,7 @@ export function info(...args: CaptureLogArgs): void {
  * @example With template strings
  *
  * ```
- * Sentry.logger.warn('Rate limit %s for %s: %s',
+ * MyTraceLight.logger.warn('Rate limit %s for %s: %s',
  *   ['approaching', '/api/users', '95/100 requests'],
  *   { resetTime: '2024-03-20T10:00:00Z' }
  * );
@@ -118,7 +118,7 @@ export function warn(...args: CaptureLogArgs): void {
  * @example
  *
  * ```
- * Sentry.logger.error('Failed to process payment', {
+ * MyTraceLight.logger.error('Failed to process payment', {
  *   orderId: 'order_123',
  *   errorCode: 'PAYMENT_FAILED',
  *   amount: 99.99
@@ -128,7 +128,7 @@ export function warn(...args: CaptureLogArgs): void {
  * @example With template strings
  *
  * ```
- * Sentry.logger.error('Payment processing failed for order %s: %s',
+ * MyTraceLight.logger.error('Payment processing failed for order %s: %s',
  *   ['order_123', 'insufficient funds'],
  *   { amount: 99.99 }
  * );
@@ -146,7 +146,7 @@ export function error(...args: CaptureLogArgs): void {
  * @example
  *
  * ```
- * Sentry.logger.fatal('Database connection pool exhausted', {
+ * MyTraceLight.logger.fatal('Database connection pool exhausted', {
  *   database: 'users',
  *   activeConnections: 100,
  *   maxConnections: 100
@@ -156,7 +156,7 @@ export function error(...args: CaptureLogArgs): void {
  * @example With template strings
  *
  * ```
- * Sentry.logger.fatal('Database %s: %s connections active',
+ * MyTraceLight.logger.fatal('Database %s: %s connections active',
  *   ['connection pool exhausted', '100/100'],
  *   { database: 'users' }
  * );

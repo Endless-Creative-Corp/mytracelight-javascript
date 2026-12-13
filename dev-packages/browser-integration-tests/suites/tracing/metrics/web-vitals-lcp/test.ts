@@ -17,25 +17,25 @@ import {
 } from '@sentry/conventions/attributes';
 import type { Route } from '@playwright/test';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest, waitForLcpCandidate } from '../../../../utils/helpers';
 import { getSpanOp, waitForStreamedSpan } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest.beforeEach(async ({ browserName, page }) => {
+mytracelightTest.beforeEach(async ({ browserName, page }) => {
   if (browserName !== 'chromium') {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
   await page.setViewportSize({ width: 800, height: 1200 });
 });
 
-sentryTest('captures LCP as a streamed span with element attributes', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('captures LCP as a streamed span with element attributes', async ({ getLocalTestUrl, page }) => {
   page.route('**', route => route.continue());
   page.route('**/my/image.png', async (route: Route) => {
     return route.fulfill({
-      path: `${__dirname}/assets/sentry-logo-600x179.png`,
+      path: `${__dirname}/assets/mytracelight-logo-600x179.png`,
     });
   });
 
@@ -66,7 +66,7 @@ sentryTest('captures LCP as a streamed span with element attributes', async ({ g
 
   // Check browser.web_vital.lcp.* attributes
   expect(lcpSpan.attributes[BROWSER_WEB_VITAL_LCP_ELEMENT]?.value).toEqual(expect.stringContaining('body > img'));
-  expect(lcpSpan.attributes[BROWSER_WEB_VITAL_LCP_URL]?.value).toBe('https://sentry-test-site.example/my/image.png');
+  expect(lcpSpan.attributes[BROWSER_WEB_VITAL_LCP_URL]?.value).toBe('https://mytracelight-test-site.example/my/image.png');
   expect(lcpSpan.attributes[BROWSER_WEB_VITAL_LCP_SIZE]?.value).toEqual(expect.any(Number));
 
   // Check web vital value attribute

@@ -1,6 +1,6 @@
-import type { Integration } from '@sentry/core';
-import { captureException, debug, getClient, isAlreadyCaptured, parseUrl } from '@sentry/core';
-import { flushIfServerless } from '@sentry/core/server';
+import type { Integration } from '@mytracelight/core';
+import { captureException, debug, getClient, isAlreadyCaptured, parseUrl } from '@mytracelight/core';
+import { flushIfServerless } from '@mytracelight/core/server';
 import { DEBUG_BUILD } from '../../debug-build';
 import type {
   NitroCapturedErrorContext,
@@ -36,7 +36,7 @@ function extractErrorContext(errorContext: NitroCapturedErrorContext | undefined
 }
 
 /**
- * Captures an error passed to Nitro's `error` hook and sends it to Sentry, unless the `shouldHandleError` option of
+ * Captures an error passed to Nitro's `error` hook and sends it to MyTraceLight, unless the `shouldHandleError` option of
  * `nitroIntegration` skips it.
  */
 export async function captureNitroRequestError(
@@ -66,7 +66,7 @@ export async function captureNitroRequestError(
 }
 
 /**
- * Captures an error thrown by a Nitro task and sends it to Sentry, unless the `shouldHandleTaskError` option of
+ * Captures an error thrown by a Nitro task and sends it to MyTraceLight, unless the `shouldHandleTaskError` option of
  * `nitroIntegration` skips it.
  */
 export async function captureNitroTaskError(error: unknown, task: NitroTaskEvent): Promise<void> {

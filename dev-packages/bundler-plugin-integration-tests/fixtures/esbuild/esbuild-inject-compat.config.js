@@ -1,6 +1,6 @@
 import * as esbuild from "esbuild";
 import * as path from "path";
-import { sentryEsbuildPlugin } from "@sentry/bundler-plugins/esbuild";
+import { mytracelightEsbuildPlugin } from "@mytracelight/bundler-plugins/esbuild";
 
 await esbuild.build({
   entryPoints: ["./src/inject-compat-index.ts"],
@@ -10,7 +10,7 @@ await esbuild.build({
   minify: false,
   format: "iife",
   plugins: [
-    sentryEsbuildPlugin({
+    mytracelightEsbuildPlugin({
       telemetry: false,
     }),
   ],

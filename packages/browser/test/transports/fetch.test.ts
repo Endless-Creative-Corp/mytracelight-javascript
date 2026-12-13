@@ -1,12 +1,12 @@
-import type { EventEnvelope, EventItem } from '@sentry/core';
-import { createEnvelope, serializeEnvelope } from '@sentry/core';
+import type { EventEnvelope, EventItem } from '@mytracelight/core';
+import { createEnvelope, serializeEnvelope } from '@mytracelight/core';
 import type { Mock } from 'vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { makeFetchTransport } from '../../src/transports/fetch';
 import type { BrowserTransportOptions } from '../../src/transports/types';
 
 const DEFAULT_FETCH_TRANSPORT_OPTIONS: BrowserTransportOptions = {
-  url: 'https://sentry.io/api/42/store/?sentry_key=123&sentry_version=7',
+  url: 'https://mytracelight.my.id/api/42/store/?sentry_key=123&sentry_version=7',
   recordDroppedEvent: () => undefined,
 };
 
@@ -118,7 +118,7 @@ describe('fetchTransport', () => {
   });
 
   it('handles when native fetch implementation is undefined', async () => {
-    vi.mock('@sentry/browser-utils', async importOriginal => ({
+    vi.mock('@mytracelight/browser-utils', async importOriginal => ({
       ...(await importOriginal()),
       getNativeImplementation: () => undefined,
     }));

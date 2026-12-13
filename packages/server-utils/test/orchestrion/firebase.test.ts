@@ -1,5 +1,5 @@
-import type { Client, Span } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import type { Client, Span } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 import { getPortAndAddress, startFirestoreSpan } from '../../src/integrations/firebase/firestore';
 import type { FirestoreReference } from '../../src/integrations/firebase/firestore-types';
@@ -15,7 +15,7 @@ function makeReference(path: string, type: string, host = 'localhost:8080'): Fir
     app: {
       name: '[DEFAULT]',
       options: {
-        projectId: 'sentry-15d85',
+        projectId: 'mytracelight-15d85',
         appId: 'app-id',
         messagingSenderId: 'sender-id',
         storageBucket: 'bucket',
@@ -30,7 +30,7 @@ describe('startFirestoreSpan', () => {
   let startInactiveSpanSpy: MockInstance;
 
   beforeEach(() => {
-    startInactiveSpanSpy = vi.spyOn(SentryCore, 'startInactiveSpan').mockReturnValue(makeSpan());
+    startInactiveSpanSpy = vi.spyOn(MyTraceLightCore, 'startInactiveSpan').mockReturnValue(makeSpan());
   });
 
   afterEach(() => {
@@ -51,7 +51,7 @@ describe('startFirestoreSpan', () => {
           'db.namespace': '[DEFAULT]',
           'db.system.name': 'firebase.firestore',
           'firebase.firestore.type': 'collection',
-          'firebase.firestore.options.projectId': 'sentry-15d85',
+          'firebase.firestore.options.projectId': 'mytracelight-15d85',
           'server.address': 'localhost',
           'server.port': 8080,
         }),
@@ -80,10 +80,10 @@ describe('wrapFunctionsRegistration', () => {
     span = makeSpan();
     // Drive the callback with a fake span so we can assert the span lifecycle.
     startSpanManualSpy = vi
-      .spyOn(SentryCore, 'startSpanManual')
+      .spyOn(MyTraceLightCore, 'startSpanManual')
       .mockImplementation((_options: unknown, callback: unknown) => (callback as (s: Span) => unknown)(span));
-    captureExceptionSpy = vi.spyOn(SentryCore, 'captureException').mockImplementation(() => 'id');
-    vi.spyOn(SentryCore, 'flush').mockResolvedValue(true);
+    captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException').mockImplementation(() => 'id');
+    vi.spyOn(MyTraceLightCore, 'flush').mockResolvedValue(true);
   });
 
   afterEach(() => {
@@ -158,7 +158,7 @@ describe('wrapFunctionsRegistration', () => {
 
   describe('with span streaming enabled', () => {
     beforeEach(() => {
-      vi.spyOn(SentryCore, 'getClient').mockReturnValue({
+      vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue({
         getOptions: () => ({ traceLifecycle: 'stream' }),
       } as unknown as Client);
     });
@@ -213,7 +213,7 @@ describe('wrapFunctionsRegistration', () => {
 
       expect(startSpanManualSpy).toHaveBeenCalledWith(
         expect.objectContaining({
-          name: SentryCore.SERVERLESS_FUNCTION_SPAN_NAME_FALLBACK,
+          name: MyTraceLightCore.SERVERLESS_FUNCTION_SPAN_NAME_FALLBACK,
           attributes: expect.objectContaining({ 'faas.name': undefined }),
         }),
         expect.any(Function),
@@ -222,7 +222,7 @@ describe('wrapFunctionsRegistration', () => {
 
     it('keeps naming the span after the trigger type when span streaming is disabled', async () => {
       vi.stubEnv('FUNCTION_TARGET', 'onDocumentCreate');
-      vi.spyOn(SentryCore, 'getClient').mockReturnValue({
+      vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue({
         getOptions: () => ({ traceLifecycle: 'static' }),
       } as unknown as Client);
 

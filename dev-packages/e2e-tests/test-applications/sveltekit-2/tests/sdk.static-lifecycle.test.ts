@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForTransaction } from '@mytracelight-internal/test-utils';
 import { PAGE_SERVER_RENDERING_AGE, PAGE_SERVER_RENDERING_TYPE } from '@sentry/conventions/attributes';
 import { PAGELOAD } from '@sentry/conventions/op';
 import { waitForInitialPageload } from './utils.static-lifecycle';
 
-function sentryMetaTagNames(html: string): string[] {
+function mytracelightMetaTagNames(html: string): string[] {
   return [...html.matchAll(/<meta name="(sentry-[\w-]+|baggage)"/g)].map(match => match[1] ?? '');
 }
 
@@ -13,7 +13,7 @@ test.describe('SDK-internal behavior', () => {
     await waitForInitialPageload(page, { route: '/' });
 
     // @ts-expect-error this is defined
-    await page.waitForFunction(() => typeof window.__SENTRY__ === 'object');
+    await page.waitForFunction(() => typeof window.__MYTRACELIGHT__ === 'object');
 
     const proxyHandle = await page.evaluate('typeof window._sentryFetchProxy');
 
@@ -22,14 +22,14 @@ test.describe('SDK-internal behavior', () => {
   });
 
   [
-    { path: '/prerendered', kind: 'a prerendered page', expected: ['sentry-cache-origin', 'sentry-render-start'] },
+    { path: '/prerendered', kind: 'a prerendered page', expected: ['mytracelight-cache-origin', 'mytracelight-render-start'] },
     { path: '/prerendered-shell', kind: 'a prerendered client-side shell', expected: [] },
     { path: '/', kind: 'a server-rendered page', expected: ['sentry-trace', 'baggage'] },
   ].forEach(({ path, kind, expected }) => {
-    test(`Writes the expected Sentry meta tags into ${kind} (${path})`, async ({ request }) => {
+    test(`Writes the expected MyTraceLight meta tags into ${kind} (${path})`, async ({ request }) => {
       const html = await (await request.get(path)).text();
 
-      expect(sentryMetaTagNames(html)).toEqual(expected);
+      expect(mytracelightMetaTagNames(html)).toEqual(expected);
     });
   });
 
@@ -39,7 +39,7 @@ test.describe('SDK-internal behavior', () => {
     });
 
     await page.goto('/prerendered');
-    const renderStart = Number(await page.locator('meta[name="sentry-render-start"]').getAttribute('content'));
+    const renderStart = Number(await page.locator('meta[name="mytracelight-render-start"]').getAttribute('content'));
     const pageloadTxn = await pageloadTxnPromise;
 
     expect(pageloadTxn.contexts?.trace?.data?.[PAGE_SERVER_RENDERING_TYPE]).toBe('static');

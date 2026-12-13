@@ -4,4 +4,4 @@ export {
   shapeFromAst,
   shapeFromSource,
   type SuperRef,
-} from '@sentry/bundler-plugins/rewriter';
+} from '@mytracelight/bundler-plugins/rewriter';

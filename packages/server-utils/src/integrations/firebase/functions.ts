@@ -9,7 +9,7 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { FUNCTION_GCP } from '@sentry/conventions/op';
-import type { SpanAttributes } from '@sentry/core';
+import type { SpanAttributes } from '@mytracelight/core';
 import {
   captureException,
   flush,
@@ -18,7 +18,7 @@ import {
   SERVERLESS_FUNCTION_SPAN_NAME_FALLBACK,
   SPAN_STATUS_ERROR,
   startSpanManual,
-} from '@sentry/core';
+} from '@mytracelight/core';
 
 const FUNCTIONS_ORIGIN = 'auto.function.firebase';
 
@@ -120,7 +120,7 @@ function wrapHandler(handler: Handler, triggerType: string): Handler {
 /**
  * Resolves the name of the currently executing cloud function.
  *
- * Mirrors `getFunctionName` in `@sentry/google-cloud-serverless`: both feed `faas.name` for
+ * Mirrors `getFunctionName` in `@mytracelight/google-cloud-serverless`: both feed `faas.name` for
  * `function.gcp` spans, so the resolution order has to stay the same in the two places.
  */
 function getFunctionName(): string | undefined {

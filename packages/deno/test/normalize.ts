@@ -1,6 +1,6 @@
 /* eslint-disable complexity */
-import type { Envelope, Event, Session } from '@sentry/core';
-import { forEachEnvelopeItem } from '@sentry/core';
+import type { Envelope, Event, Session } from '@mytracelight/core';
+import { forEachEnvelopeItem } from '@mytracelight/core';
 
 type EventOrSession = Event | Session;
 

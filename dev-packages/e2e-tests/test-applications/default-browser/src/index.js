@@ -1,9 +1,9 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-Sentry.init({
+MyTraceLight.init({
   traceLifecycle: process.env.E2E_TEST_TRACE_LIFECYCLE === 'static' ? 'static' : undefined,
   dsn: process.env.E2E_TEST_DSN,
-  integrations: [Sentry.browserTracingIntegration()],
+  integrations: [MyTraceLight.browserTracingIntegration()],
   tracesSampleRate: 1.0,
   release: 'e2e-test',
   environment: 'qa',

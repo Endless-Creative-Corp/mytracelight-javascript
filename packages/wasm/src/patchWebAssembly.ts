@@ -119,7 +119,7 @@ function patchNonStreamingWebAssembly(registerModule: RegisterModuleCallback): v
  * Patches the web assembly runtime.
  *
  * Every patch is guarded on its own: a missing or frozen global must neither throw out of
- * `Sentry.init()` / `registerWebWorkerWasm()` nor keep the remaining patches from installing.
+ * `MyTraceLight.init()` / `registerWebWorkerWasm()` nor keep the remaining patches from installing.
  */
 export function patchWebAssembly(registerModule: RegisterModuleCallback): void {
   tryPatch(() => patchWasmResponseBodyReaders());

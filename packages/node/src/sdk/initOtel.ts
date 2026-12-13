@@ -1,9 +1,9 @@
 import type { TracerProvider } from '@opentelemetry/api';
 import { propagation, trace } from '@opentelemetry/api';
-import { debug as coreDebug } from '@sentry/core';
+import { debug as coreDebug } from '@mytracelight/core';
 import { setupOpenTelemetryLogger } from '../otel/logger';
 import type { NodeClient } from './client';
-import { SentryPropagator, SentryTracerProvider } from '@sentry/opentelemetry';
+import { MyTraceLightPropagator, MyTraceLightTracerProvider } from '@mytracelight/opentelemetry';
 import { DEBUG_BUILD } from '../debug-build';
 
 // The global registry of @opentelemetry/api 1.x, shared across all copies of the package
@@ -20,12 +20,12 @@ const OTEL_API_GLOBAL_KEY = Symbol.for('opentelemetry.js.api.1');
  * failed registration with an empty `trace` slot: `registerGlobal` checks the slot before the
  * version, so an empty slot means the version gate rejected us and recreating the registry
  * clobbers no other tracer provider. If the slot is occupied (another provider registered first,
- * e.g. a second `Sentry.init()` call), the registry is left untouched and registration fails.
+ * e.g. a second `MyTraceLight.init()` call), the registry is left untouched and registration fails.
  *
- * Slots Sentry does not claim itself (e.g. `diag`, `metrics`) are carried over into the recreated
+ * Slots MyTraceLight does not claim itself (e.g. `diag`, `metrics`) are carried over into the recreated
  * registry: reads resolve via a semver-compatibility check rather than the exact-match write gate,
  * so they keep working for the copy that registered them. `propagation` and `context` are not
- * carried over because Sentry registers its own right after this.
+ * carried over because MyTraceLight registers its own right after this.
  */
 function registerGlobalTracerProvider(provider: TracerProvider): boolean {
   if (trace.setGlobalTracerProvider(provider)) {
@@ -39,7 +39,7 @@ function registerGlobalTracerProvider(provider: TracerProvider): boolean {
   if (registry && !registry.trace) {
     DEBUG_BUILD &&
       coreDebug.warn(
-        'Replaced a pre-existing OpenTelemetry API registry that was created by a different @opentelemetry/api version and would have blocked tracing. If you want to manage OpenTelemetry yourself, set `enableOpenTelemetrySetup: false` in `Sentry.init()`.',
+        'Replaced a pre-existing OpenTelemetry API registry that was created by a different @opentelemetry/api version and would have blocked tracing. If you want to manage OpenTelemetry yourself, set `enableOpenTelemetrySetup: false` in `MyTraceLight.init()`.',
       );
     otelGlobal[OTEL_API_GLOBAL_KEY] = undefined;
 
@@ -74,18 +74,18 @@ export function initOpenTelemetry(client: NodeClient): void {
 }
 
 /** Just exported for tests. */
-export function setupOtel(): SentryTracerProvider | undefined {
-  const provider = new SentryTracerProvider();
+export function setupOtel(): MyTraceLightTracerProvider | undefined {
+  const provider = new MyTraceLightTracerProvider();
 
   if (!registerGlobalTracerProvider(provider)) {
     DEBUG_BUILD &&
       coreDebug.warn(
-        'Could not register SentryTracerProvider because another OpenTelemetry tracer provider is already registered.',
+        'Could not register MyTraceLightTracerProvider because another OpenTelemetry tracer provider is already registered.',
       );
     return undefined;
   }
 
-  propagation.setGlobalPropagator(new SentryPropagator());
+  propagation.setGlobalPropagator(new MyTraceLightPropagator());
 
   return provider;
 }

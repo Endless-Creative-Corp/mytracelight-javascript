@@ -1,5 +1,5 @@
-import { type CloudflareOptions, getDefaultIntegrations } from '@sentry/cloudflare';
-import { getIntegrationsToSetup } from '@sentry/core';
+import { type CloudflareOptions, getDefaultIntegrations } from '@mytracelight/cloudflare';
+import { getIntegrationsToSetup } from '@mytracelight/core';
 import { describe, expect, it } from 'vitest';
 import { defineCloudflareOptions } from '../../../src/solid2/cloudflare';
 import { solidServerErrorsIntegration } from '../../../src/solid2/server/errors';
@@ -15,7 +15,7 @@ function setupIntegrationNames(options: CloudflareOptions | undefined): string[]
 
 describe('defineCloudflareOptions', () => {
   it('adds the Solid server integrations to the Cloudflare default integrations', () => {
-    const options = defineCloudflareOptions({ dsn: 'https://public@dsn.ingest.sentry.io/1337' })({});
+    const options = defineCloudflareOptions({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' })({});
 
     expect(options?.defaultIntegrations).toBeUndefined();
     expect(setupIntegrationNames(options)).toEqual(
@@ -31,7 +31,7 @@ describe('defineCloudflareOptions', () => {
   it('builds the defaults from options changed after the options are defined', () => {
     const options = defineCloudflareOptions({})({});
 
-    // `instrumentWorkflowWithSentry` turns off Dedupe right before `init`.
+    // `instrumentWorkflowWithMyTraceLight` turns off Dedupe right before `init`.
     const names = setupIntegrationNames({ ...options, enableDedupe: false });
 
     expect(names).not.toContain('Dedupe');
@@ -76,11 +76,11 @@ describe('defineCloudflareOptions', () => {
   });
 
   it('passes the env to an options callback', () => {
-    const options = defineCloudflareOptions((env: { SENTRY_DSN: string }) => ({ dsn: env.SENTRY_DSN }))({
-      SENTRY_DSN: 'https://public@dsn.ingest.sentry.io/1337',
+    const options = defineCloudflareOptions((env: { MYTRACELIGHT_DSN: string }) => ({ dsn: env.MYTRACELIGHT_DSN }))({
+      MYTRACELIGHT_DSN: 'https://public@dsn.ingest.mytracelight.my.id/1337',
     });
 
-    expect(options?.dsn).toBe('https://public@dsn.ingest.sentry.io/1337');
+    expect(options?.dsn).toBe('https://public@dsn.ingest.mytracelight.my.id/1337');
   });
 
   it('returns no options when the callback returns none', () => {
@@ -90,10 +90,10 @@ describe('defineCloudflareOptions', () => {
   it('sets the Solid SDK metadata', () => {
     const options = defineCloudflareOptions({})({});
 
-    expect(options?._metadata?.sdk?.name).toBe('sentry.javascript.solid');
+    expect(options?._metadata?.sdk?.name).toBe('mytracelight.javascript.solid');
     expect(options?._metadata?.sdk?.packages).toEqual([
-      { name: 'npm:@sentry/solid', version: expect.any(String) },
-      { name: 'npm:@sentry/cloudflare', version: expect.any(String) },
+      { name: 'npm:@mytracelight/solid', version: expect.any(String) },
+      { name: 'npm:@mytracelight/cloudflare', version: expect.any(String) },
     ]);
   });
 });

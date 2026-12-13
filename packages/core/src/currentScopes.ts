@@ -1,5 +1,5 @@
 import { getAsyncContextStrategy } from './asyncContext';
-import { getGlobalSingleton, getMainCarrier, getSentryCarrier } from './carrier';
+import { getGlobalSingleton, getMainCarrier, getMyTraceLightCarrier } from './carrier';
 import type { Client } from './client';
 import { Scope } from './scope';
 import type { TraceContext } from './types/context';
@@ -8,27 +8,27 @@ import { generateSpanId } from './utils/propagationContext';
 /**
  * Register an external propagation context provider function.
  * When registered, trace context will be read from the external source (e.g. OpenTelemetry)
- * instead of from the Sentry scope's propagation context.
+ * instead of from the MyTraceLight scope's propagation context.
  */
 export function registerExternalPropagationContext(fn: () => { traceId: string; spanId: string } | undefined): void {
   // Kept on the carrier rather than in module state: bundlers routinely emit more than one copy of
-  // `@sentry/core` (e.g. one per Next.js server chunk), and the copy the integration registers on is
+  // `@mytracelight/core` (e.g. one per Next.js server chunk), and the copy the integration registers on is
   // usually not the copy that reads it back when an event is assembled.
-  getSentryCarrier(getMainCarrier()).externalPropagationContextProvider = fn;
+  getMyTraceLightCarrier(getMainCarrier()).externalPropagationContextProvider = fn;
 }
 
 /**
  * Get the external propagation context, if a provider has been registered.
  */
 export function getExternalPropagationContext(): { traceId: string; spanId: string } | undefined {
-  return getSentryCarrier(getMainCarrier()).externalPropagationContextProvider?.();
+  return getMyTraceLightCarrier(getMainCarrier()).externalPropagationContextProvider?.();
 }
 
 /**
  * Check if an external propagation context provider has been registered.
  */
 export function hasExternalPropagationContext(): boolean {
-  return getSentryCarrier(getMainCarrier()).externalPropagationContextProvider !== undefined;
+  return getMyTraceLightCarrier(getMainCarrier()).externalPropagationContextProvider !== undefined;
 }
 
 /**
@@ -98,7 +98,7 @@ export function withScope<T>(
  *
  * Usage of this function in environments without async context strategy is discouraged and may lead to unexpected behaviour.
  *
- * This function is intended for Sentry SDK and SDK integration development. It is not recommended to be used in "normal"
+ * This function is intended for MyTraceLight SDK and SDK integration development. It is not recommended to be used in "normal"
  * applications directly because it comes with pitfalls. Use at your own risk!
  */
 export function withIsolationScope<T>(callback: (isolationScope: Scope) => T): T;
@@ -109,7 +109,7 @@ export function withIsolationScope<T>(callback: (isolationScope: Scope) => T): T
  *
  * Usage of this function in environments without async context strategy is discouraged and may lead to unexpected behaviour.
  *
- * This function is intended for Sentry SDK and SDK integration development. It is not recommended to be used in "normal"
+ * This function is intended for MyTraceLight SDK and SDK integration development. It is not recommended to be used in "normal"
  * applications directly because it comes with pitfalls. Use at your own risk!
  *
  * If you pass in `undefined` as a scope, it will fork a new isolation scope, the same as if no scope is passed.

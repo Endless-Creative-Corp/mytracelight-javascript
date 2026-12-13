@@ -14,7 +14,7 @@ import {
   SERVER_PORT,
 } from '@sentry/conventions/attributes';
 import { DB } from '@sentry/conventions/op';
-import type { Scope, Span } from '@sentry/core';
+import type { Scope, Span } from '@mytracelight/core';
 import {
   _INTERNAL_setSpanForScope,
   addNonEnumerableProperty,
@@ -31,7 +31,7 @@ import {
   setAsyncContextStrategy,
   spanToJSON,
   startSpan,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   getPostgresJsConnectionContext,
@@ -234,7 +234,7 @@ describe('postgresjs diagnostics-channel subscriber', () => {
 
     afterEach(() => {
       const acs = getAsyncContextStrategy(getMainCarrier());
-      getMainCarrier().__SENTRY__ = undefined;
+      getMainCarrier().__MYTRACELIGHT__ = undefined;
       setAsyncContextStrategy(acs);
       vi.clearAllMocks();
     });

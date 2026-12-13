@@ -10,8 +10,8 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { DB } from '@sentry/conventions/op';
-import type { IntegrationFn, Span, SpanAttributes } from '@sentry/core';
-import { defineIntegration, getActiveSpan, startInactiveSpan } from '@sentry/core';
+import type { IntegrationFn, Span, SpanAttributes } from '@mytracelight/core';
+import { defineIntegration, getActiveSpan, startInactiveSpan } from '@mytracelight/core';
 import { getLowCardinalitySqlSpanName, getSqlQueryAttributes } from '../utils/sql';
 import { CHANNELS } from '../orchestrion/channels';
 import { neonModuleNames } from '../orchestrion/config/neon';
@@ -174,9 +174,9 @@ function getQueryText(data: NeonQueryData | undefined): string | undefined {
 /**
  * Diagnostics-channel-based `@neondatabase/serverless` integration.
  *
- * Subscribes to the channels Sentry's code transform injects into the package's bundled pg
+ * Subscribes to the channels MyTraceLight's code transform injects into the package's bundled pg
  * `Client.prototype.query` (WebSocket driver) and into the HTTP executor behind `neon()`, so both
- * drivers emit `db` spans with the same shape as the `pg` integration. Requires the Sentry runtime
+ * drivers emit `db` spans with the same shape as the `pg` integration. Requires the MyTraceLight runtime
  * hook or bundler plugin to be active.
  */
 export const neonIntegration = /* @__PURE__ */ defineIntegration(_neonIntegration);

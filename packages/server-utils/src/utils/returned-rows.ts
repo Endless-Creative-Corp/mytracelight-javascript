@@ -1,6 +1,6 @@
 import { DB_RESPONSE_RETURNED_ROWS } from '@sentry/conventions/attributes';
-import type { Span } from '@sentry/core';
-import { isObjectLike, isPlainObject } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
+import { isObjectLike, isPlainObject } from '@mytracelight/core';
 
 /**
  * Sets `db.response.returned_rows` from a pg-style result (`{ rowCount, rows, fields }`), or an array of

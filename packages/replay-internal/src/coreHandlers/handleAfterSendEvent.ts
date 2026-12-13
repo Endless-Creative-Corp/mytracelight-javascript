@@ -1,5 +1,5 @@
-import type { ErrorEvent, Event, TransactionEvent, TransportMakeRequestResponse } from '@sentry/core';
-import { setTimeout } from '@sentry/browser-utils';
+import type { ErrorEvent, Event, TransactionEvent, TransportMakeRequestResponse } from '@mytracelight/core';
+import { setTimeout } from '@mytracelight/browser-utils';
 import type { ReplayContainer } from '../types';
 import { isErrorEvent, isTransactionEvent } from '../util/eventUtils';
 import { addSegmentDetailsToContext } from './util/addSegmentDetailsToContext';
@@ -42,7 +42,7 @@ function handleErrorEvent(replay: ReplayContainer, event: ErrorEvent): void {
   // Add error to list of errorIds of replay. This is ok to do even if not
   // sampled because context will get reset at next checkout.
   // XXX: There is also a race condition where it's possible to capture an
-  // error to Sentry before Replay SDK has loaded, but response returns after
+  // error to MyTraceLight before Replay SDK has loaded, but response returns after
   // it was loaded, and this gets called.
   // We limit to max. 100 errors linked
   if (event.event_id && replayContext.errorIds.size < 100) {

@@ -6,24 +6,24 @@ import {
   NETWORK_TRANSPORT,
   NETWORK_TYPE,
 } from '@sentry/conventions/attributes';
-import * as SentryCore from '@sentry/core';
-import { SDK_VERSION } from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
+import { SDK_VERSION } from '@mytracelight/core';
 import { Hono } from 'hono';
 import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
-import { sentry, type HonoBunOptions } from '../../src/bun/middleware';
+import { mytracelight, type HonoBunOptions } from '../../src/bun/middleware';
 import { init } from '../../src/bun/sdk';
 import { LOW_QUALITY_TRANSACTION_PATTERNS } from '../../src/shared/lowQualityTransactionPatterns';
 import { requestConnInfoAttributes } from '../shared/requestConnInfoAttributes';
 
-vi.mock('@sentry/bun', () => ({
+vi.mock('@mytracelight/bun', () => ({
   init: vi.fn(),
 }));
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
-const { init: initBunMock } = await vi.importMock<typeof import('@sentry/bun')>('@sentry/bun');
+const { init: initBunMock } = await vi.importMock<typeof import('@mytracelight/bun')>('@mytracelight/bun');
 
-vi.mock('@sentry/core', async () => {
-  const actual = await vi.importActual('@sentry/core');
+vi.mock('@mytracelight/core', async () => {
+  const actual = await vi.importActual('@mytracelight/core');
   return {
     ...actual,
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -35,20 +35,20 @@ vi.mock('@sentry/core', async () => {
   };
 });
 
-const applySdkMetadataMock = SentryCore.applySdkMetadata as Mock;
-const getClientMock = SentryCore.getClient as Mock;
+const applySdkMetadataMock = MyTraceLightCore.applySdkMetadata as Mock;
+const getClientMock = MyTraceLightCore.getClient as Mock;
 
 describe('Hono Bun Middleware', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  describe('sentry middleware', () => {
+  describe('mytracelight middleware', () => {
     it('accepts Hono with custom env types without requiring a cast', () => {
       type CustomEnv = { Bindings: { DATABASE_URL: string }; Variables: { userId: string } };
       const app = new Hono<CustomEnv>();
 
-      const middleware = sentry(app, { dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+      const middleware = mytracelight(app, { dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
       expect(typeof middleware).toBe('function');
       expect(middleware).toHaveLength(2);
@@ -57,28 +57,28 @@ describe('Hono Bun Middleware', () => {
     it('calls applySdkMetadata with "hono" and "bun"', () => {
       const app = new Hono();
       const options = {
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       };
 
-      sentry(app, options);
+      mytracelight(app, options);
 
       expect(applySdkMetadataMock).toHaveBeenCalledTimes(1);
       expect(applySdkMetadataMock).toHaveBeenCalledWith(options, 'hono', ['hono', 'bun']);
     });
 
-    it('calls init from @sentry/bun when no client exists yet', () => {
+    it('calls init from @mytracelight/bun when no client exists yet', () => {
       getClientMock.mockReturnValue(undefined);
       const app = new Hono();
       const options = {
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       };
 
-      sentry(app, options);
+      mytracelight(app, options);
 
       expect(initBunMock).toHaveBeenCalledTimes(1);
       expect(initBunMock).toHaveBeenCalledWith(
         expect.objectContaining({
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
         }),
       );
     });
@@ -86,10 +86,10 @@ describe('Hono Bun Middleware', () => {
     it('sets SDK metadata before calling Bun init', () => {
       const app = new Hono();
       const options = {
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       };
 
-      sentry(app, options);
+      mytracelight(app, options);
 
       const applySdkMetadataCallOrder = applySdkMetadataMock.mock.invocationCallOrder[0];
       const initBunCallOrder = (initBunMock as Mock).mock.invocationCallOrder[0];
@@ -100,7 +100,7 @@ describe('Hono Bun Middleware', () => {
     it('preserves all user options', () => {
       const app = new Hono();
       const options = {
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
         environment: 'production',
         sampleRate: 0.5,
         tracesSampleRate: 1.0,
@@ -108,11 +108,11 @@ describe('Hono Bun Middleware', () => {
         enableOpenTelemetrySetup: true,
       } satisfies HonoBunOptions;
 
-      sentry(app, options);
+      mytracelight(app, options);
 
       expect(initBunMock).toHaveBeenCalledWith(
         expect.objectContaining({
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
           environment: 'production',
           sampleRate: 0.5,
           tracesSampleRate: 1.0,
@@ -125,10 +125,10 @@ describe('Hono Bun Middleware', () => {
     it('returns a middleware handler function', () => {
       const app = new Hono();
       const options = {
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       };
 
-      const middleware = sentry(app, options);
+      const middleware = mytracelight(app, options);
 
       expect(middleware).toBeDefined();
       expect(typeof middleware).toBe('function');
@@ -137,14 +137,14 @@ describe('Hono Bun Middleware', () => {
 
     it('returns an async middleware handler', () => {
       const app = new Hono();
-      const middleware = sentry(app, {});
+      const middleware = mytracelight(app, {});
 
       expect(middleware.constructor.name).toBe('AsyncFunction');
     });
 
     it('passes an integrations function to initBun (never a raw array)', () => {
       const app = new Hono();
-      sentry(app, { dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+      mytracelight(app, { dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
       const callArgs = (initBunMock as Mock).mock.calls[0]?.[0];
       expect(typeof callArgs.integrations).toBe('function');
@@ -153,20 +153,20 @@ describe('Hono Bun Middleware', () => {
     it('includes hono SDK metadata', () => {
       const app = new Hono();
       const options = {
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       };
 
-      sentry(app, options);
+      mytracelight(app, options);
 
       expect(initBunMock).toHaveBeenCalledWith(
         expect.objectContaining({
           _metadata: expect.objectContaining({
             sdk: expect.objectContaining({
-              name: 'sentry.javascript.hono',
+              name: 'mytracelight.javascript.hono',
               version: SDK_VERSION,
               packages: [
-                { name: 'npm:@sentry/hono', version: SDK_VERSION },
-                { name: 'npm:@sentry/bun', version: SDK_VERSION },
+                { name: 'npm:@mytracelight/hono', version: SDK_VERSION },
+                { name: 'npm:@mytracelight/bun', version: SDK_VERSION },
               ],
             }),
           }),
@@ -176,35 +176,35 @@ describe('Hono Bun Middleware', () => {
   });
 
   describe('double-init guard', () => {
-    it('does not re-initialize when Sentry is already initialized', () => {
+    it('does not re-initialize when MyTraceLight is already initialized', () => {
       const fakeClient = { getOptions: () => ({}) };
-      getClientMock.mockReturnValue(fakeClient as unknown as SentryCore.Client);
+      getClientMock.mockReturnValue(fakeClient as unknown as MyTraceLightCore.Client);
 
       const app = new Hono();
-      sentry(app, { dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+      mytracelight(app, { dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
       expect(initBunMock).not.toHaveBeenCalled();
     });
 
-    it('returns the existing client when Sentry is already initialized', () => {
+    it('returns the existing client when MyTraceLight is already initialized', () => {
       const fakeClient = { getOptions: () => ({}) };
-      getClientMock.mockReturnValue(fakeClient as unknown as SentryCore.Client);
+      getClientMock.mockReturnValue(fakeClient as unknown as MyTraceLightCore.Client);
 
-      expect(init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' })).toBe(fakeClient);
+      expect(init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' })).toBe(fakeClient);
       expect(initBunMock).not.toHaveBeenCalled();
     });
 
-    it('emits a console.warn directing to remove the duplicate init call when Sentry is already initialized', () => {
+    it('emits a console.warn directing to remove the duplicate init call when MyTraceLight is already initialized', () => {
       const warnSpy = vi.spyOn(console, 'warn');
       const fakeClient = { getOptions: () => ({}) };
-      getClientMock.mockReturnValue(fakeClient as unknown as SentryCore.Client);
+      getClientMock.mockReturnValue(fakeClient as unknown as MyTraceLightCore.Client);
 
       const app = new Hono();
-      sentry(app, { dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+      mytracelight(app, { dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
       expect(warnSpy).toHaveBeenCalledTimes(1);
-      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('Sentry is already initialized'));
-      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('Remove the `Sentry.init()` call'));
+      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('MyTraceLight is already initialized'));
+      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('Remove the `MyTraceLight.init()` call'));
     });
 
     it('does not emit a console.warn when no client exists yet', () => {
@@ -212,7 +212,7 @@ describe('Hono Bun Middleware', () => {
       getClientMock.mockReturnValue(undefined);
 
       const app = new Hono();
-      sentry(app, { dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+      mytracelight(app, { dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
       expect(warnSpy).not.toHaveBeenCalled();
     });
@@ -220,7 +220,7 @@ describe('Hono Bun Middleware', () => {
     it('always calls init regardless of whether a client already exists', () => {
       getClientMock.mockReturnValue(undefined);
 
-      init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+      init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
       expect(initBunMock).toHaveBeenCalledTimes(1);
     });
@@ -229,7 +229,7 @@ describe('Hono Bun Middleware', () => {
   describe('ignoreSpans (low-quality transaction filtering)', () => {
     it('adds default low-quality transaction patterns to ignoreSpans', () => {
       const app = new Hono();
-      sentry(app, { dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+      mytracelight(app, { dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
       const callArgs = (initBunMock as Mock).mock.calls[0]?.[0];
       expect(callArgs.ignoreSpans).toEqual(expect.arrayContaining(LOW_QUALITY_TRANSACTION_PATTERNS));
@@ -238,8 +238,8 @@ describe('Hono Bun Middleware', () => {
     it('preserves user-supplied ignoreSpans and appends defaults', () => {
       const app = new Hono();
       const userPattern = /^GET \/health$/;
-      sentry(app, {
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      mytracelight(app, {
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
         ignoreSpans: [userPattern],
       });
 
@@ -250,7 +250,7 @@ describe('Hono Bun Middleware', () => {
 
     it('handles undefined ignoreSpans gracefully', () => {
       const app = new Hono();
-      sentry(app, { dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+      mytracelight(app, { dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
       const callArgs = (initBunMock as Mock).mock.calls[0]?.[0];
       expect(callArgs.ignoreSpans).toHaveLength(LOW_QUALITY_TRANSACTION_PATTERNS.length);
@@ -260,7 +260,7 @@ describe('Hono Bun Middleware', () => {
 
 describe('Hono Bun Middleware — connection info', () => {
   it('reads the client address from `requestIP` of the server', async () => {
-    const middleware = sentry(new Hono(), { dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+    const middleware = mytracelight(new Hono(), { dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
     // `Bun.serve` passes the server to `app.fetch` as `env`.
     const env = { requestIP: () => ({ address: '::1', port: 54321, family: 'IPv6' }) };
 

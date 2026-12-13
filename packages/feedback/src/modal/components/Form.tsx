@@ -3,8 +3,8 @@ import type {
   FeedbackInternalOptions,
   FeedbackScreenshotIntegration,
   SendFeedback,
-} from '@sentry/core';
-import { debug } from '@sentry/core';
+} from '@mytracelight/core';
+import { debug } from '@mytracelight/core';
 import type { TargetedSubmitEvent, VNode } from 'preact';
 import { h } from 'preact'; // eslint-disable-line @typescript-eslint/no-unused-vars
 import { useCallback, useState } from 'preact/hooks';
@@ -148,7 +148,7 @@ export function Form({
         <ScreenshotInputComponent onError={onScreenshotError} />
       ) : null}
 
-      <fieldset class="form__right" data-sentry-feedback={true} disabled={isSubmitting}>
+      <fieldset class="form__right" data-mytracelight-feedback={true} disabled={isSubmitting}>
         <div class="form__top">
           {error ? <div class="form__error-container">{error}</div> : null}
 

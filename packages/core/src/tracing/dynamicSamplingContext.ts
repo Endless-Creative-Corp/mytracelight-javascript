@@ -4,17 +4,17 @@ import { getClient, getExternalPropagationContext } from '../currentScopes';
 import type { Scope } from '../scope';
 import { SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
 import {
-  SEMANTIC_ATTRIBUTE_SENTRY_PREVIOUS_TRACE_SAMPLE_RATE,
-  SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_PREVIOUS_TRACE_SAMPLE_RATE,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE,
 } from '../semanticAttributes';
 import type { DynamicSamplingContext } from '../types/envelope';
 import type { Span } from '../types/span';
-import { baggageHeaderToDynamicSamplingContext, dynamicSamplingContextToSentryBaggageHeader } from '../utils/baggage';
+import { baggageHeaderToDynamicSamplingContext, dynamicSamplingContextToMyTraceLightBaggageHeader } from '../utils/baggage';
 import { extractOrgIdFromClient } from '../utils/dsn';
 import { hasSpansEnabled } from '../utils/hasSpansEnabled';
 import { addNonEnumerableProperty } from '../utils/object';
 import { getRootSpan, spanIsSampled, spanToStaticSpanJSON } from '../utils/spanUtils';
-import { spanIsNonRecordingSpan } from './sentryNonRecordingSpan';
+import { spanIsNonRecordingSpan } from './mytracelightNonRecordingSpan';
 import { getCapturedScopesOnSpan } from './utils';
 
 /**
@@ -70,7 +70,7 @@ export function getDynamicSamplingContextFromScope(
   // While an external propagation context is active (e.g. the OTLP integration riding along on an
   // OpenTelemetry span), the SDK lacks most of the DSC information, like sampled, sample_rate,
   // sample_rand and transaction. The scope's own DSC would also name a different trace than the one
-  // stamped on the event, so send none at all. Matches sentry-python.
+  // stamped on the event, so send none at all. Matches mytracelight-python.
   if (getExternalPropagationContext()) {
     return undefined;
   }
@@ -101,8 +101,8 @@ export function getDynamicSamplingContextFromSpan(span: Span): Readonly<Partial<
   // This is so that the downstream traces/services can use parentSampleRate in their `tracesSampler` to make consistent sampling decisions across the entire trace.
   const rootSpanSampleRate =
     traceState?.get('sentry.sample_rate') ??
-    rootSpanAttributes[SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE] ??
-    rootSpanAttributes[SEMANTIC_ATTRIBUTE_SENTRY_PREVIOUS_TRACE_SAMPLE_RATE];
+    rootSpanAttributes[SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE] ??
+    rootSpanAttributes[SEMANTIC_ATTRIBUTE_MYTRACELIGHT_PREVIOUS_TRACE_SAMPLE_RATE];
 
   function applyLocalSampleRateToDsc(dsc: Partial<DynamicSamplingContext>): Partial<DynamicSamplingContext> {
     if (typeof rootSpanSampleRate === 'number' || typeof rootSpanSampleRate === 'string') {
@@ -131,7 +131,7 @@ export function getDynamicSamplingContextFromSpan(span: Span): Readonly<Partial<
   const isIgnoredRoot = isNonRecordingRoot && rootSpan.dropReason === 'ignored';
   if (isNonRecordingRoot && (!hasSpansEnabled(client.getOptions()) || isIgnoredRoot)) {
     const capturedScope = getCapturedScopesOnSpan(rootSpan).scope;
-    // The scope yields no DSC while an external propagation context is active. We do have a Sentry
+    // The scope yields no DSC while an external propagation context is active. We do have a MyTraceLight
     // span here though, so we are head of *its* trace: fall through and derive the DSC from the span
     // rather than emitting an empty one.
     const scopeDsc = capturedScope && getDynamicSamplingContextFromScope(client, capturedScope);
@@ -176,7 +176,7 @@ export function getDynamicSamplingContextFromSpan(span: Span): Readonly<Partial<
     dsc.sampled = String(sampled);
     dsc.sample_rand =
       // In OTEL we store the sample rand on the trace state because we cannot access scopes for NonRecordingSpans
-      // The Sentry OTEL SpanSampler takes care of writing the sample rand on the root span
+      // The MyTraceLight OTEL SpanSampler takes care of writing the sample rand on the root span
       traceState?.get('sentry.sample_rand') ??
       // On all other platforms we can actually get the scopes from a root span (we use this as a fallback)
       propagationContext?.sampleRand.toString();
@@ -200,5 +200,5 @@ export function getDynamicSamplingContextFromSpan(span: Span): Readonly<Partial<
  */
 export function spanToBaggageHeader(span: Span): string | undefined {
   const dsc = getDynamicSamplingContextFromSpan(span);
-  return dynamicSamplingContextToSentryBaggageHeader(dsc);
+  return dynamicSamplingContextToMyTraceLightBaggageHeader(dsc);
 }

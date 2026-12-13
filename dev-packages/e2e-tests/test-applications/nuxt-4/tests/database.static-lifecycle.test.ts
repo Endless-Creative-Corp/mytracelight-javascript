@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError, waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForError, waitForTransaction } from '@mytracelight-internal/test-utils';
 
 test.describe('database integration', () => {
   test('captures db.prepare().get() span', async ({ request }) => {

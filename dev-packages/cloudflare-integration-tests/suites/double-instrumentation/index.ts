@@ -1,7 +1,7 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
 const handler = {
@@ -13,9 +13,9 @@ const handler = {
   },
 };
 
-// Deliberately call withSentry twice on the same handler object.
+// Deliberately call withMyTraceLight twice on the same handler object.
 // This simulates scenarios where the module is re-evaluated or the handler
 // is wrapped multiple times. The SDK should handle this gracefully
 // without double-wrapping (which would cause duplicate error reports).
-const once = Sentry.withSentry((env: Env) => ({ dsn: env.SENTRY_DSN }), handler);
-export default Sentry.withSentry((env: Env) => ({ dsn: env.SENTRY_DSN }), once);
+const once = MyTraceLight.withMyTraceLight((env: Env) => ({ dsn: env.MYTRACELIGHT_DSN }), handler);
+export default MyTraceLight.withMyTraceLight((env: Env) => ({ dsn: env.MYTRACELIGHT_DSN }), once);

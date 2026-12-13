@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequest } from '../../../../utils/helpers';
 
 /**
@@ -7,7 +7,7 @@ import { envelopeRequestParser, waitForErrorRequest } from '../../../../utils/he
  * stack parsers. This is necessary because we don't always get an `error` object passed to `window.onerror`.
  * @see `globalhandlers.ts#_enhanceEventWithInitialFrame`
  */
-sentryTest('detects and handles data urls on first stack frame', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('detects and handles data urls on first stack frame', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const errorEventPromise = waitForErrorRequest(page, e => {

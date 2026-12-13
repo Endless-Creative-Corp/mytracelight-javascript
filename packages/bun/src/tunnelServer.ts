@@ -1,8 +1,8 @@
 import * as http from 'node:http';
 import * as https from 'node:https';
-import { normalizeTunnelBasePath, debug } from '@sentry/core';
-import { getServedTunnel, handleServedTunnelRequest } from '@sentry/core/server';
-import { instrumentTunnelServer } from '@sentry/server-utils';
+import { normalizeTunnelBasePath, debug } from '@mytracelight/core';
+import { getServedTunnel, handleServedTunnelRequest } from '@mytracelight/core/server';
+import { instrumentTunnelServer } from '@mytracelight/server-utils';
 import type { Server } from 'bun';
 
 type BunServeOptions = Parameters<typeof Bun.serve>[0] & { routes?: Record<string, unknown> };
@@ -38,14 +38,14 @@ function patchBunServe(): void {
         const originalReload = server.reload.bind(server);
         server.reload = (reloadOptions: BunServeOptions) => originalReload(withTunnel(reloadOptions));
       } catch (error) {
-        debug.warn('Sentry tunnel: could not wrap server.reload', error);
+        debug.warn('MyTraceLight tunnel: could not wrap server.reload', error);
       }
 
       return server;
     };
     hasPatchedBunServe = true;
   } catch (error) {
-    debug.warn('Sentry tunnel: could not patch Bun.serve', error);
+    debug.warn('MyTraceLight tunnel: could not patch Bun.serve', error);
   }
 }
 
@@ -87,7 +87,7 @@ function withTunnel(serveOptions: BunServeOptions): BunServeOptions {
 
     return patchedOptions;
   } catch (error) {
-    debug.warn('Sentry tunnel: could not add the tunnel to Bun.serve', error);
+    debug.warn('MyTraceLight tunnel: could not add the tunnel to Bun.serve', error);
 
     return serveOptions;
   }
@@ -193,7 +193,7 @@ function patchHttpServer(): void {
         return originalEmit.call(this, event, ...args) as boolean;
       } as typeof originalEmit;
     } catch (error) {
-      debug.warn('Sentry tunnel: could not patch the node:http server', error);
+      debug.warn('MyTraceLight tunnel: could not patch the node:http server', error);
     }
   }
 }

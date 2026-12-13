@@ -4,9 +4,9 @@ import {
   getSpanOp,
   waitForError,
   waitForStreamedSpan,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 
-test('Sends thrown error to Sentry', async ({ baseURL }) => {
+test('Sends thrown error to MyTraceLight', async ({ baseURL }) => {
   const errorEventPromise = waitForError('hapi-21', errorEvent => {
     return errorEvent?.exception?.values?.[0]?.value === 'This is an error';
   });
@@ -77,7 +77,7 @@ test('Sends an error thrown in a parameterized route with the trace of its reque
   expect(errorEvent.contexts?.trace?.trace_id).toBe(segmentSpan?.trace_id);
 });
 
-test('Does not send errors to Sentry if boom throws in "onPreResponse" after JS error in route handler', async ({
+test('Does not send errors to MyTraceLight if boom throws in "onPreResponse" after JS error in route handler', async ({
   baseURL,
 }) => {
   let errorEventOccurred = false;
@@ -113,7 +113,7 @@ test('Does not send errors to Sentry if boom throws in "onPreResponse" after JS 
   expect(segmentEvent5xx.name).toBe('GET /test-failure-boom-5xx');
 });
 
-test('Does not send error to Sentry if error response is overwritten with 2xx in "onPreResponse"', async ({
+test('Does not send error to MyTraceLight if error response is overwritten with 2xx in "onPreResponse"', async ({
   baseURL,
 }) => {
   let errorEventOccurred = false;
@@ -139,7 +139,7 @@ test('Does not send error to Sentry if error response is overwritten with 2xx in
   expect(segmentEvent.name).toBe('GET /test-failure-2xx-override-onPreResponse');
 });
 
-test('Only sends onPreResponse error to Sentry if JS error is thrown in route handler AND onPreResponse', async ({
+test('Only sends onPreResponse error to MyTraceLight if JS error is thrown in route handler AND onPreResponse', async ({
   baseURL,
 }) => {
   const errorEventPromise = waitForError('hapi-21', errorEvent => {

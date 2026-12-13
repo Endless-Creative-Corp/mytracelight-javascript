@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getSpanOp, SerializedStreamedSpan } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp, SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
 import { runAgentTurn } from './utils';
 
 const APP = 'node-mastra';
 
 const attrValue = (span: SerializedStreamedSpan, key: string): unknown => span.attributes?.[key]?.value;
 
-// `dataloader` is instrumented by Sentry through orchestrion — the same runtime
+// `dataloader` is instrumented by MyTraceLight through orchestrion — the same runtime
 // module transform that instruments `@mastra/core`. This exercises a non-Mastra
 // orchestrion package to confirm the runtime injection works broadly, not just for
 // the Mastra agent. Runs unconditionally in both the prod (`mastra start`) and dev
@@ -21,7 +21,7 @@ const isDataloaderLoadSpan = (span: SerializedStreamedSpan): boolean =>
   attrValue(span, 'db.operation.name') === 'load';
 
 // The `count_items` tool (unique to this test) uses `dataloader` internally. No explicit
-// `Sentry.startSpan` in the tool: the Mastra integration makes the exporter's `execute_tool` span
+// `MyTraceLight.startSpan` in the tool: the Mastra integration makes the exporter's `execute_tool` span
 // active while the tool runs (via Mastra's `executeWithContext`), so `dataloader.load`'s `cache.get`
 // span nests under the tool span. This proves orchestrion instrumentation reaches code run through the
 // agent's tool-call flow AND that the active-context bridge parents it correctly.

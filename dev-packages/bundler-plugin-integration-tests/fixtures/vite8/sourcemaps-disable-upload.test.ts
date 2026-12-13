@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { expect } from "vitest";
 import { test } from "./utils";
 
-// Vite rewrites the source map of chunks with dynamic imports after the Sentry plugin stamps it.
+// Vite rewrites the source map of chunks with dynamic imports after the MyTraceLight plugin stamps it.
 // The debug ID must survive that for every chunk. Files are read raw here because
 // `readOutputFiles` zeroes debug IDs, which would hide a mismatch between chunk and map.
 test(import.meta.url, ({ runBundler, outDir }) => {

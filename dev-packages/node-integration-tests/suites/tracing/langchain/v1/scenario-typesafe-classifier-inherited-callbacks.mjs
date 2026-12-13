@@ -3,9 +3,9 @@ import { RunnableLambda } from '@langchain/core/runnables';
 import { TypeSafeClassifier } from '@langchain/typesafe';
 // Sets up the AsyncLocalStorage that passes a parent run's config to its children, as it is inside `createAgent`.
 import '@langchain/langgraph';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
-import { startMockServer } from '@sentry-internal/node-integration-tests';
+import { startMockServer } from '@mytracelight-internal/node-integration-tests';
 
 function startMockTypeSafeServer() {
   const app = express();
@@ -36,7 +36,7 @@ async function run() {
   const server = await startMockTypeSafeServer();
   const baseUrl = server.url;
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async span => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async span => {
     const classifier = new TypeSafeClassifier({
       apiKey: 'mock-api-key',
       baseUrl,
@@ -51,7 +51,7 @@ async function run() {
     span.setAttribute('test.recorded_runs', recorder.runs.join(','));
   });
 
-  await Sentry.flush(2000);
+  await MyTraceLight.flush(2000);
   server.close();
 }
 

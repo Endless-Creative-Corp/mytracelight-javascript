@@ -1,19 +1,19 @@
-const Sentry = require('@sentry/node');
+const MyTraceLight = require('@mytracelight/node');
 
 setTimeout(() => {
   process.exit();
 }, 10000);
 
-const anr = Sentry.anrIntegration({ captureStackTrace: true, anrThreshold: 100 });
+const anr = MyTraceLight.anrIntegration({ captureStackTrace: true, anrThreshold: 100 });
 
-Sentry.init({
-  dsn: process.env.SENTRY_DSN,
+MyTraceLight.init({
+  dsn: process.env.MYTRACELIGHT_DSN,
   release: '1.0',
   integrations: [anr],
 });
 
-Sentry.setUser({ email: 'person@home.com' });
-Sentry.addBreadcrumb({ message: 'important message!' });
+MyTraceLight.setUser({ email: 'person@home.com' });
+MyTraceLight.addBreadcrumb({ message: 'important message!' });
 
 function longWorkIgnored() {
   // Busy-block the event loop with pure-JS work. The ANR worker samples the main thread via the

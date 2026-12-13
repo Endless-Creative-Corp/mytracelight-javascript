@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getRuntime, waitForError } from '@sentry-internal/test-utils';
+import { getRuntime, waitForError } from '@mytracelight-internal/test-utils';
 
 test('keeps the body of a request that is not a tunnel request off its error event', async ({ request }) => {
   test.skip(getRuntime() !== 'cloudflare', 'Only the Cloudflare plugin decides which request bodies it passes on');

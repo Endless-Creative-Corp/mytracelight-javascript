@@ -1,4 +1,4 @@
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { eveInstrumentation } from '../src/eve';
 
@@ -15,7 +15,7 @@ describe('eveInstrumentation', () => {
   });
 
   test('sets the session id as the conversation id from turn.started (event.sessionId)', () => {
-    const setConversationId = vi.spyOn(SentryCore, 'setConversationId').mockImplementation(() => undefined);
+    const setConversationId = vi.spyOn(MyTraceLightCore, 'setConversationId').mockImplementation(() => undefined);
 
     eveInstrumentation().events['turn.started']({ sessionId: 'sess_abc' });
 
@@ -23,7 +23,7 @@ describe('eveInstrumentation', () => {
   });
 
   test('sets it from step.attempt.started (event.scope.sessionId) too', () => {
-    const setConversationId = vi.spyOn(SentryCore, 'setConversationId').mockImplementation(() => undefined);
+    const setConversationId = vi.spyOn(MyTraceLightCore, 'setConversationId').mockImplementation(() => undefined);
 
     eveInstrumentation().events['step.attempt.started']({ scope: { sessionId: 'sess_resumed' } });
 
@@ -31,7 +31,7 @@ describe('eveInstrumentation', () => {
   });
 
   test('sets it from model.started (event.scope.sessionId), which replaced step.attempt.started in eve 0.84', () => {
-    const setConversationId = vi.spyOn(SentryCore, 'setConversationId').mockImplementation(() => undefined);
+    const setConversationId = vi.spyOn(MyTraceLightCore, 'setConversationId').mockImplementation(() => undefined);
 
     eveInstrumentation().events['model.started']({ scope: { sessionId: 'sess_model' } });
 
@@ -39,7 +39,7 @@ describe('eveInstrumentation', () => {
   });
 
   test('honors a custom getConversationId', () => {
-    const setConversationId = vi.spyOn(SentryCore, 'setConversationId').mockImplementation(() => undefined);
+    const setConversationId = vi.spyOn(MyTraceLightCore, 'setConversationId').mockImplementation(() => undefined);
 
     eveInstrumentation({ getConversationId: context => `conv-${context.session.id}` }).events['turn.started']({
       sessionId: 'xyz',

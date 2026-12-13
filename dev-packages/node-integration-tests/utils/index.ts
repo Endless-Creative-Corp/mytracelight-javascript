@@ -1,5 +1,5 @@
-import type { EnvelopeItemType } from '@sentry/core';
-import { parseSemver } from '@sentry/core';
+import type { EnvelopeItemType } from '@mytracelight/core';
+import { parseSemver } from '@mytracelight/core';
 import { execFileSync } from 'child_process';
 import type * as http from 'http';
 
@@ -15,17 +15,17 @@ const RUNTIME = (process.env.RUNTIME || 'node') as Runtime;
 const BUN_VERSION = RUNTIME === 'bun' ? execFileSync('bun', ['--version'], { encoding: 'utf8' }).trim() : undefined;
 
 /**
- * The `sdk.name` the scenarios send. It is `sentry.javascript.node`, unless a runtime package
- * maps `@sentry/node` to its own SDK and sets the `EXPECTED_SDK_NAME` env var to that SDK's name.
+ * The `sdk.name` the scenarios send. It is `mytracelight.javascript.node`, unless a runtime package
+ * maps `@mytracelight/node` to its own SDK and sets the `EXPECTED_SDK_NAME` env var to that SDK's name.
  */
-export const EXPECTED_SDK_NAME = process.env.EXPECTED_SDK_NAME || 'sentry.javascript.node';
+export const EXPECTED_SDK_NAME = process.env.EXPECTED_SDK_NAME || 'mytracelight.javascript.node';
 
 /**
- * Whether the scenarios run `@sentry/node`, which instruments `fetch` through undici's diagnostics
+ * Whether the scenarios run `@mytracelight/node`, which instruments `fetch` through undici's diagnostics
  * channels. The SDKs of the other runtimes patch the global `fetch` instead: their spans have another
  * origin and no connection data (`network.peer.*`), and their breadcrumbs have another category.
  */
-export const INSTRUMENTS_UNDICI_FETCH = EXPECTED_SDK_NAME === 'sentry.javascript.node';
+export const INSTRUMENTS_UNDICI_FETCH = EXPECTED_SDK_NAME === 'mytracelight.javascript.node';
 
 /** The `sentry.origin` of outgoing `fetch` spans. */
 export const EXPECTED_FETCH_SPAN_ORIGIN = INSTRUMENTS_UNDICI_FETCH ? 'auto.http.node_fetch' : 'auto.http.fetch';

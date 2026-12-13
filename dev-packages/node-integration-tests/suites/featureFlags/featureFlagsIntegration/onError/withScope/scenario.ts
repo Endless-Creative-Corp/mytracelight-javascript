@@ -1,11 +1,11 @@
-import * as Sentry from '@sentry/node';
-import { loggingTransport } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { loggingTransport } from '@mytracelight-internal/node-integration-tests';
 
-const flagsIntegration = Sentry.featureFlagsIntegration();
+const flagsIntegration = MyTraceLight.featureFlagsIntegration();
 
-Sentry.init({
+MyTraceLight.init({
   traceLifecycle: 'static',
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   sampleRate: 1.0,
   transport: loggingTransport,
   integrations: [flagsIntegration],
@@ -14,13 +14,13 @@ Sentry.init({
 async function run(): Promise<void> {
   flagsIntegration.addFeatureFlag('shared', true);
 
-  Sentry.withScope(() => {
+  MyTraceLight.withScope(() => {
     flagsIntegration.addFeatureFlag('forked', true);
     flagsIntegration.addFeatureFlag('shared', false);
-    Sentry.captureException(new Error('Error in forked scope'));
+    MyTraceLight.captureException(new Error('Error in forked scope'));
   });
 
-  await Sentry.flush();
+  await MyTraceLight.flush();
 
   flagsIntegration.addFeatureFlag('main', true);
 

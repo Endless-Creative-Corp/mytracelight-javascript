@@ -1,4 +1,4 @@
-import { sendPortToRunner } from '@sentry-internal/node-integration-tests';
+import { sendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 import { H3, serve } from 'h3';
 import { tracingPlugin as h3TracingPlugin } from 'h3/tracing';
 import { tracingPlugin as srvxTracingPlugin } from 'srvx/tracing';

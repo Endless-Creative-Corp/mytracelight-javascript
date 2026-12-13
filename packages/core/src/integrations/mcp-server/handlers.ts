@@ -76,7 +76,7 @@ function createWrappedHandler(originalHandler: MCPHandler, methodName: keyof MCP
       throw error;
     }
   };
-  // The MCP SDK stores this wrapper as the tool's handler, so `@sentry/mcp` unwraps it to find the feedback tool.
+  // The MCP SDK stores this wrapper as the tool's handler, so `@mytracelight/mcp` unwraps it to find the feedback tool.
   markFunctionWrapped(wrappedHandler, originalHandler);
 
   return wrappedHandler;
@@ -84,7 +84,7 @@ function createWrappedHandler(originalHandler: MCPHandler, methodName: keyof MCP
 
 /**
  * Records on the request's `mcpRequest` that a tool's own callback ran, and later what it threw, as `toolCall`.
- * `@sentry/mcp` reads it to tell tool errors from errors the MCP SDK returns before the callback, for unknown or disabled
+ * `@mytracelight/mcp` reads it to tell tool errors from errors the MCP SDK returns before the callback, for unknown or disabled
  * tools and invalid arguments.
  */
 function startToolCall(): { thrown?: unknown } | undefined {
@@ -210,7 +210,7 @@ export function wrapAllMCPHandlers(serverInstance: MCPServerInstance): void {
 
 /**
  * Retroactively wraps handlers on tools, resources, and prompts that were registered
- * before `wrapMcpServerWithSentry` was called.
+ * before `wrapMcpServerWithMyTraceLight` was called.
  *
  * The MCP SDK stores registered entries in private maps and invokes them via the entry's
  * own property at call time — `executor` for tools, `readCallback` for resources, and

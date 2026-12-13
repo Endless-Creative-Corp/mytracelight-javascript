@@ -1,8 +1,8 @@
-// This worker manually replicates what Sentry.registerWebWorker() does
-// (In real code with a bundler, you'd import and call Sentry.registerWebWorker({ self }))
+// This worker manually replicates what MyTraceLight.registerWebWorker() does
+// (In real code with a bundler, you'd import and call MyTraceLight.registerWebWorker({ self }))
 
 self._sentryDebugIds = {
-  'Error at http://sentry-test.io/worker.js': 'worker-debug-id-789',
+  'Error at http://mytracelight-test.io/worker.js': 'worker-debug-id-789',
 };
 
 // Send debug IDs

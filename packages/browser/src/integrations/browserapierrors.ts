@@ -1,5 +1,5 @@
-import type { IntegrationFn, WrappedFunction } from '@sentry/core';
-import { defineIntegration, fill, getFunctionName, getOriginalFunction } from '@sentry/core';
+import type { IntegrationFn, WrappedFunction } from '@mytracelight/core';
+import { defineIntegration, fill, getFunctionName, getOriginalFunction } from '@mytracelight/core';
 import { WINDOW, wrap } from '../helpers';
 
 // Using a comma-separated string and split for smaller bundle size vs an array literal
@@ -204,11 +204,11 @@ function _wrapEventTarget(target: string, integrationOptions: BrowserApiErrorsOp
       /**
        * There are 2 possible scenarios here:
        *
-       * 1. Someone passes a callback, which was attached prior to Sentry initialization, or by using unmodified
+       * 1. Someone passes a callback, which was attached prior to MyTraceLight initialization, or by using unmodified
        * method, eg. `document.addEventListener.call(el, name, handler). In this case, we treat this function
        * as a pass-through, and call original `removeEventListener` with it.
        *
-       * 2. Someone passes a callback, which was attached after Sentry was initialized, which means that it was using
+       * 2. Someone passes a callback, which was attached after MyTraceLight was initialized, which means that it was using
        * our wrapped version of `addEventListener`, which internally calls `wrap` helper.
        * This helper "wraps" whole callback inside a try/catch statement, and attached appropriate metadata to it,
        * in order for us to make a distinction between wrapped/non-wrapped functions possible.

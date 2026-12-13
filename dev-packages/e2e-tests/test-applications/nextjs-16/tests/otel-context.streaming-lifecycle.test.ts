@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpansUntilSegment } from '@sentry-internal/test-utils';
+import { collectStreamedSpansUntilSegment } from '@mytracelight-internal/test-utils';
 
 test('Keeps OpenTelemetry context values and parents', async ({ request }) => {
   const spansPromise = collectStreamedSpansUntilSegment('nextjs-16', 'GET /api/otel-context');

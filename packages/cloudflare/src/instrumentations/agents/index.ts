@@ -5,7 +5,7 @@ import type { AgentInternals } from './types';
 
 /**
  * Instruments an instance of a Cloudflare [`agents`](https://www.npmjs.com/package/agents) `Agent`
- * with Sentry, adding telemetry that is specific to the Agent's runtime behavior:
+ * with MyTraceLight, adding telemetry that is specific to the Agent's runtime behavior:
  *
  * - **Callable RPC spans** — a span (op `rpc`) for each `@callable()` method invoked over WebSocket.
  * - **Conversation correlation** — sets the conversation id on the scope for each unit of agent
@@ -14,8 +14,8 @@ import type { AgentInternals } from './types';
  *   rotated when the chat is cleared (the `message:clear` observability event); it is persisted to
  *   Durable Object storage so it survives hibernation.
  *
- * It only hooks the `agents` package internals and uses Sentry's tracing primitives. On Cloudflare
- * Workers, prefer `instrumentAgentWithSentry`, which additionally instruments the Durable Object
+ * It only hooks the `agents` package internals and uses MyTraceLight's tracing primitives. On Cloudflare
+ * Workers, prefer `instrumentAgentWithMyTraceLight`, which additionally instruments the Durable Object
  * handlers and initializes the SDK; that function calls this one internally.
  *
  * The hooks replace own-properties on the instance and defer to the original implementation, so
@@ -24,7 +24,7 @@ import type { AgentInternals } from './types';
  * @param agent The `agents` `Agent` instance to instrument.
  * @returns The same instance, instrumented.
  *
- * @internal Use `instrumentAgentWithSentry` instead — this is called internally by it.
+ * @internal Use `instrumentAgentWithMyTraceLight` instead — this is called internally by it.
  */
 export function instrumentCloudflareAgent<T extends object>(agent: T): T {
   const internals = agent as T & AgentInternals;

@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 
-import type * as Sentry from '@sentry/core';
+import type * as MyTraceLight from '@mytracelight/core';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { WINDOW } from '../../../src/constants';
 import { createSession } from '../../../src/session/createSession';
@@ -10,15 +10,15 @@ import { saveSession } from '../../../src/session/saveSession';
 
 vi.mock('./../../../src/session/saveSession');
 
-vi.mock('@sentry/core', async () => {
+vi.mock('@mytracelight/core', async () => {
   return {
-    ...(await vi.importActual('@sentry/core')),
+    ...(await vi.importActual('@mytracelight/core')),
     uuid4: vi.fn(() => 'test_session_id'),
   };
 });
 
 describe('Unit | session | createSession', () => {
-  const captureEventMock = vi.fn<typeof Sentry.captureEvent>();
+  const captureEventMock = vi.fn<typeof MyTraceLight.captureEvent>();
 
   beforeAll(() => {
     WINDOW.sessionStorage.clear();

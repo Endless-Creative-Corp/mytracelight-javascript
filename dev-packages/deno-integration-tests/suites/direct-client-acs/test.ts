@@ -3,7 +3,7 @@
 import { assert } from 'https://deno.land/std@0.212.0/assert/assert.ts';
 import { assertEquals } from 'https://deno.land/std@0.212.0/assert/assert_equals.ts';
 
-// A directly-constructed `DenoClient` (no `Sentry.init()`) is a supported path.
+// A directly-constructed `DenoClient` (no `MyTraceLight.init()`) is a supported path.
 // The SDK's own tests use it. It must still install the AsyncLocalStorage
 // context strategy, which the channel integrations depend on. We run it in a
 // fresh process so no prior `init()` has installed the strategy already, then
@@ -12,7 +12,7 @@ import { assertEquals } from 'https://deno.land/std@0.212.0/assert/assert_equals
 Deno.test('DenoClient.init installs the AsyncLocalStorage strategy on the direct-construction path', async () => {
   const scenario = new URL('./scenario.mjs', import.meta.url);
 
-  // The package root — where `node_modules` (and thus `@sentry/deno`) resolves
+  // The package root — where `node_modules` (and thus `@mytracelight/deno`) resolves
   // for the spawned `deno run`.
   const cwd = new URL('../../', import.meta.url);
 

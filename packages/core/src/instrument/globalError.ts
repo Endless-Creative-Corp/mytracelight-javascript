@@ -46,5 +46,5 @@ function instrumentError(): void {
     return false;
   };
 
-  GLOBAL_OBJ.onerror.__SENTRY_INSTRUMENTED__ = true;
+  GLOBAL_OBJ.onerror.__MYTRACELIGHT_INSTRUMENTED__ = true;
 }

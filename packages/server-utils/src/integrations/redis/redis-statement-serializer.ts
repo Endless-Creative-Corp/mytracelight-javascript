@@ -2,7 +2,7 @@
  * Copyright The OpenTelemetry Authors
  * SPDX-License-Identifier: Apache-2.0
  *
- * NOTICE from the Sentry authors:
+ * NOTICE from the MyTraceLight authors:
  * - Vendored from: https://github.com/open-telemetry/opentelemetry-js-contrib/tree/instrumentation-redis-v0.62.0/packages/redis-common
  * - Upstream version: @opentelemetry/redis-common@0.38.2
  *

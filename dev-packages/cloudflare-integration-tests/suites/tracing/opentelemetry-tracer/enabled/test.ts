@@ -1,10 +1,10 @@
 import { SENTRY_KIND, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import type { SerializedStreamedSpan } from '@sentry/core';
+import type { SerializedStreamedSpan } from '@mytracelight/core';
 import { expect, it } from 'vitest';
 import { createRunner } from '../../../../runner';
 import { getSpansFromEnvelope } from '../../../../spanUtils';
 
-it('captures spans emitted through @opentelemetry/api and nests them with Sentry spans', async ({ signal }) => {
+it('captures spans emitted through @opentelemetry/api and nests them with MyTraceLight spans', async ({ signal }) => {
   let spans: SerializedStreamedSpan[] = [];
 
   const runner = createRunner(__dirname)
@@ -26,10 +26,10 @@ it('captures spans emitted through @opentelemetry/api and nests them with Sentry
 
   const otelInactive = spans.find(span => span.name === 'otel inactive');
   const otelParent = spans.find(span => span.name === 'otel parent');
-  const sentryChild = spans.find(span => span.name === 'sentry child');
+  const mytracelightChild = spans.find(span => span.name === 'mytracelight child');
   const otelGrandchild = spans.find(span => span.name === 'otel grandchild');
   const otelAfterActive = spans.find(span => span.name === 'otel after active');
-  const sentryAfterActive = spans.find(span => span.name === 'sentry after active');
+  const mytracelightAfterActive = spans.find(span => span.name === 'mytracelight after active');
 
   for (const span of spans.filter(span => !span.is_segment)) {
     expect(span.trace_id).toBe(segmentSpan?.trace_id);
@@ -38,7 +38,7 @@ it('captures spans emitted through @opentelemetry/api and nests them with Sentry
   }
 
   // Cloudflare installs no OTel context manager, so `context.active()` never carries a span.
-  // Neither tracer API passes an explicit context here, so both fall back to the Sentry active
+  // Neither tracer API passes an explicit context here, so both fall back to the MyTraceLight active
   // span, the incoming request span, and everything stays under the segment.
   expect(otelInactive?.parent_span_id).toBe(segmentSpan?.span_id);
   expect(otelInactive?.attributes['test.attribute']).toEqual({ type: 'string', value: 'inactive' });
@@ -48,10 +48,10 @@ it('captures spans emitted through @opentelemetry/api and nests them with Sentry
   expect(otelParent?.attributes[SENTRY_KIND]).toEqual({ type: 'string', value: 'client' });
 
   // Below the OTel parent the two APIs interleave correctly: the tracer publishes its active span
-  // on the Sentry scope, so the Sentry span picks it up as parent and the next OTel span picks up
-  // the Sentry one in turn.
-  expect(sentryChild?.parent_span_id).toBe(otelParent?.span_id);
-  expect(otelGrandchild?.parent_span_id).toBe(sentryChild?.span_id);
+  // on the MyTraceLight scope, so the MyTraceLight span picks it up as parent and the next OTel span picks up
+  // the MyTraceLight one in turn.
+  expect(mytracelightChild?.parent_span_id).toBe(otelParent?.span_id);
+  expect(otelGrandchild?.parent_span_id).toBe(mytracelightChild?.span_id);
   expect(otelGrandchild?.attributes['test.attribute']).toEqual({ type: 'string', value: 'grandchild' });
 
   // Without an OTel context manager `context.with` cannot restore anything, so the tracer has to
@@ -59,5 +59,5 @@ it('captures spans emitted through @opentelemetry/api and nests them with Sentry
   // would hang off it instead of the segment span.
   expect(otelAfterActive?.parent_span_id).toBe(segmentSpan?.span_id);
   expect(otelAfterActive?.attributes['test.attribute']).toEqual({ type: 'string', value: 'after' });
-  expect(sentryAfterActive?.parent_span_id).toBe(segmentSpan?.span_id);
+  expect(mytracelightAfterActive?.parent_span_id).toBe(segmentSpan?.span_id);
 });

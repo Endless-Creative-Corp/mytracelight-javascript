@@ -1,19 +1,19 @@
-import * as Sentry from '@sentry/node';
-import { loggingTransport, MAX_FLAGS_PER_SPAN } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { loggingTransport, MAX_FLAGS_PER_SPAN } from '@mytracelight-internal/node-integration-tests';
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   sampleRate: 1.0,
   tracesSampleRate: 1.0,
   transport: loggingTransport,
-  integrations: [Sentry.featureFlagsIntegration()],
+  integrations: [MyTraceLight.featureFlagsIntegration()],
 });
 
-const flagsIntegration = Sentry.getClient()?.getIntegrationByName<Sentry.FeatureFlagsIntegration>('FeatureFlags');
+const flagsIntegration = MyTraceLight.getClient()?.getIntegrationByName<MyTraceLight.FeatureFlagsIntegration>('FeatureFlags');
 
-Sentry.startSpan({ name: 'test-root-span' }, () => {
-  Sentry.startSpan({ name: 'test-span' }, () => {
-    Sentry.startSpan({ name: 'test-nested-span' }, () => {
+MyTraceLight.startSpan({ name: 'test-root-span' }, () => {
+  MyTraceLight.startSpan({ name: 'test-span' }, () => {
+    MyTraceLight.startSpan({ name: 'test-nested-span' }, () => {
       for (let i = 1; i <= MAX_FLAGS_PER_SPAN; i++) {
         flagsIntegration?.addFeatureFlag(`feat${i}`, false);
       }

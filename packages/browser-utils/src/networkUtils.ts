@@ -1,4 +1,4 @@
-import { debug } from '@sentry/core';
+import { debug } from '@mytracelight/core';
 import { DEBUG_BUILD } from './debug-build';
 import type { NetworkMetaWarning } from './types';
 
@@ -48,7 +48,7 @@ export function getBodyString(body: unknown, _debug: typeof debug = debug): [str
 /**
  * Parses the fetch arguments to extract the request payload.
  *
- * In case of a Request object, this function attempts to retrieve the original body by looking for a Sentry-patched symbol.
+ * In case of a Request object, this function attempts to retrieve the original body by looking for a MyTraceLight-patched symbol.
  */
 export function getFetchRequestArgBody(fetchArgs: unknown[] = []): RequestInit['body'] | undefined {
   // Second argument with body options takes precedence

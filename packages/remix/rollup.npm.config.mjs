@@ -1,5 +1,5 @@
 import { defineConfig } from 'rolldown';
-import { makeBaseNPMConfig, makeNPMConfigVariants, makeOrchestrionLoader } from '@sentry-internal/rollup-utils';
+import { makeBaseNPMConfig, makeNPMConfigVariants, makeOrchestrionLoader } from '@mytracelight-internal/rollup-utils';
 
 // `external: /.*/` keeps the `remix` import a runtime resolution against the installed package.
 const v3NodeEntry = defineConfig({
@@ -13,7 +13,7 @@ const v3NodeEntry = defineConfig({
  *
  * Remix 3 has no bundler. Its asset server serves one HTTP request per module and never drops dead
  * code, because it only ever looks at one module at a time. The ordinary `preserveModules` output
- * therefore costs an app 255 requests and about 364 KB gzipped of `@sentry/*`; bundled here it is 2
+ * therefore costs an app 255 requests and about 364 KB gzipped of `@mytracelight/*`; bundled here it is 2
  * requests and 54 KB. Publish time is the only place that reduction can happen.
  *
  * Runs over `build/esm/v3/index.client.js` rather than the TypeScript source, to reuse the transpilation

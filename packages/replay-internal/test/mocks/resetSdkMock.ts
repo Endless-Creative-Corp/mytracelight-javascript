@@ -1,4 +1,4 @@
-import { resetInstrumentationHandlers } from '@sentry/core';
+import { resetInstrumentationHandlers } from '@mytracelight/core';
 import { vi } from 'vitest';
 import type { Replay as ReplayIntegration } from '../../src/integration';
 import type { ReplayContainer } from '../../src/replay';
@@ -8,7 +8,7 @@ import type { DomHandler } from './../types';
 import type { MockSdkParams } from './mockSdk';
 import { mockSdk } from './mockSdk';
 
-export async function resetSdkMock({ replayOptions, sentryOptions, autoStart }: MockSdkParams): Promise<{
+export async function resetSdkMock({ replayOptions, mytracelightOptions, autoStart }: MockSdkParams): Promise<{
   domHandler: DomHandler;
   mockRecord: RecordMock;
   replay: ReplayContainer;
@@ -23,8 +23,8 @@ export async function resetSdkMock({ replayOptions, sentryOptions, autoStart }: 
   // Clear all handlers that have been registered
   resetInstrumentationHandlers();
 
-  const SentryBrowserUtils = await import('@sentry/browser-utils');
-  vi.spyOn(SentryBrowserUtils, 'addClickKeypressInstrumentationHandler').mockImplementation(handler => {
+  const MyTraceLightBrowserUtils = await import('@mytracelight/browser-utils');
+  vi.spyOn(MyTraceLightBrowserUtils, 'addClickKeypressInstrumentationHandler').mockImplementation(handler => {
     domHandler = handler;
   });
   const { mockRrweb } = await import('./mockRrweb');
@@ -32,7 +32,7 @@ export async function resetSdkMock({ replayOptions, sentryOptions, autoStart }: 
 
   const { replay, integration } = await mockSdk({
     replayOptions,
-    sentryOptions,
+    mytracelightOptions,
     autoStart,
   });
 

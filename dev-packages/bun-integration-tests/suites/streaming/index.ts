@@ -1,7 +1,7 @@
-import { sendPortToRunner } from '@sentry-internal/node-integration-tests';
-import * as Sentry from '@sentry/bun';
+import { sendPortToRunner } from '@mytracelight-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/bun';
 
-Sentry.init({ dsn: process.env.SENTRY_DSN, tracesSampleRate: 1 });
+MyTraceLight.init({ dsn: process.env.MYTRACELIGHT_DSN, tracesSampleRate: 1 });
 
 const server = Bun.serve({
   port: 0,
@@ -10,7 +10,7 @@ const server = Bun.serve({
     if (path === '/error') {
       throw new Error('handler failed');
     }
-    const span = Sentry.getActiveSpan();
+    const span = MyTraceLight.getActiveSpan();
     const body = new ReadableStream({
       async start(controller) {
         controller.enqueue(new TextEncoder().encode('data: first\n\n'));

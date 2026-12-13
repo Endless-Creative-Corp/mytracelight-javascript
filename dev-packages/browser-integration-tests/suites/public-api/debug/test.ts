@@ -1,9 +1,9 @@
 /* eslint-disable no-console */
 import type { ConsoleMessage } from '@playwright/test';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 
-sentryTest('logs debug messages correctly', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('logs debug messages correctly', async ({ getLocalTestUrl, page }) => {
   const bundleKey = process.env.PW_BUNDLE || '';
   const hasDebug = !bundleKey.includes('_min');
 
@@ -23,7 +23,7 @@ sentryTest('logs debug messages correctly', async ({ getLocalTestUrl, page }) =>
     // logging so the console message order stays deterministic.
     await expect
       .poll(() => consoleMessages)
-      .toContain('Sentry Logger [warn]: Discarded session because of missing or non-string release');
+      .toContain('MyTraceLight Logger [warn]: Discarded session because of missing or non-string release');
   }
 
   await page.evaluate(() => console.log('test log'));
@@ -31,23 +31,23 @@ sentryTest('logs debug messages correctly', async ({ getLocalTestUrl, page }) =>
   expect(consoleMessages).toEqual(
     hasDebug
       ? [
-          'Sentry Logger [log]: Integration installed: EventFilters',
-          'Sentry Logger [log]: Integration installed: FunctionToString',
-          'Sentry Logger [log]: Integration installed: ConversationId',
-          'Sentry Logger [log]: Integration installed: BrowserApiErrors',
-          'Sentry Logger [log]: Integration installed: Breadcrumbs',
-          'Sentry Logger [log]: Integration installed: Console',
-          'Sentry Logger [log]: Global Handler attached: onerror',
-          'Sentry Logger [log]: Global Handler attached: onunhandledrejection',
-          'Sentry Logger [log]: Integration installed: GlobalHandlers',
-          'Sentry Logger [log]: Integration installed: LinkedErrors',
-          'Sentry Logger [log]: Integration installed: Dedupe',
-          'Sentry Logger [log]: Integration installed: HttpContext',
-          'Sentry Logger [log]: Integration installed: CultureContext',
-          'Sentry Logger [log]: Integration installed: BrowserSession',
-          'Sentry Logger [warn]: Discarded session because of missing or non-string release',
+          'MyTraceLight Logger [log]: Integration installed: EventFilters',
+          'MyTraceLight Logger [log]: Integration installed: FunctionToString',
+          'MyTraceLight Logger [log]: Integration installed: ConversationId',
+          'MyTraceLight Logger [log]: Integration installed: BrowserApiErrors',
+          'MyTraceLight Logger [log]: Integration installed: Breadcrumbs',
+          'MyTraceLight Logger [log]: Integration installed: Console',
+          'MyTraceLight Logger [log]: Global Handler attached: onerror',
+          'MyTraceLight Logger [log]: Global Handler attached: onunhandledrejection',
+          'MyTraceLight Logger [log]: Integration installed: GlobalHandlers',
+          'MyTraceLight Logger [log]: Integration installed: LinkedErrors',
+          'MyTraceLight Logger [log]: Integration installed: Dedupe',
+          'MyTraceLight Logger [log]: Integration installed: HttpContext',
+          'MyTraceLight Logger [log]: Integration installed: CultureContext',
+          'MyTraceLight Logger [log]: Integration installed: BrowserSession',
+          'MyTraceLight Logger [warn]: Discarded session because of missing or non-string release',
           'test log',
         ]
-      : ['[Sentry] Cannot initialize SDK with `debug` option using a non-debug bundle.', 'test log'],
+      : ['[MyTraceLight] Cannot initialize SDK with `debug` option using a non-debug bundle.', 'test log'],
   );
 });

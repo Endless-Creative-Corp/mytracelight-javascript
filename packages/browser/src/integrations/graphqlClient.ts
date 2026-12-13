@@ -1,4 +1,4 @@
-import type { Client, IntegrationFn } from '@sentry/core';
+import type { Client, IntegrationFn } from '@mytracelight/core';
 import {
   defineIntegration,
   hasSpanStreamingEnabled,
@@ -6,9 +6,9 @@ import {
   isString,
   spanToJSON,
   stringMatchesSomePattern,
-} from '@sentry/core';
-import type { FetchHint, XhrHint } from '@sentry/browser-utils';
-import { getBodyString, getFetchRequestArgBody, SENTRY_XHR_DATA_KEY } from '@sentry/browser-utils';
+} from '@mytracelight/core';
+import type { FetchHint, XhrHint } from '@mytracelight/browser-utils';
+import { getBodyString, getFetchRequestArgBody, MYTRACELIGHT_XHR_DATA_KEY } from '@mytracelight/browser-utils';
 import {
   GRAPHQL_DOCUMENT,
   GRAPHQL_OPERATION_NAME,
@@ -202,11 +202,11 @@ export function getRequestPayloadXhrOrFetch(hint: XhrHint | FetchHint): string |
   let body: string | undefined;
 
   if (isXhr) {
-    const sentryXhrData = hint.xhr[SENTRY_XHR_DATA_KEY];
-    body = sentryXhrData && getBodyString(sentryXhrData.body)[0];
+    const mytracelightXhrData = hint.xhr[MYTRACELIGHT_XHR_DATA_KEY];
+    body = mytracelightXhrData && getBodyString(mytracelightXhrData.body)[0];
   } else {
-    const sentryFetchData = getFetchRequestArgBody(hint.input);
-    body = getBodyString(sentryFetchData)[0];
+    const mytracelightFetchData = getFetchRequestArgBody(hint.input);
+    body = getBodyString(mytracelightFetchData)[0];
   }
 
   return body;

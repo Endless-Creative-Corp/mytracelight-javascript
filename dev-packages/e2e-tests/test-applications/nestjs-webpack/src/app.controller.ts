@@ -1,5 +1,5 @@
 import { Controller, Get, Param } from '@nestjs/common';
-import { flush } from '@sentry/nestjs';
+import { flush } from '@mytracelight/nestjs';
 import { AppService } from './app.service';
 
 @Controller()

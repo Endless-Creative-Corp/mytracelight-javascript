@@ -19,7 +19,7 @@ const defaultLoaderThis = {
 
 const clientConfigLoaderThis = {
   ...defaultLoaderThis,
-  resourcePath: './sentry.client.config.ts',
+  resourcePath: './mytracelight.client.config.ts',
 } satisfies LoaderThis<ValueInjectionLoaderOptions>;
 
 const instrumentationLoaderThis = {
@@ -30,8 +30,8 @@ const instrumentationLoaderThis = {
 describe.each([[clientConfigLoaderThis], [instrumentationLoaderThis]])('valueInjectionLoader', loaderThis => {
   it('should correctly insert values for basic config', () => {
     const userCode = `
-      import * as Sentry from '@sentry/nextjs';
-      Sentry.init();
+      import * as MyTraceLight from '@mytracelight/nextjs';
+      MyTraceLight.init();
     `;
 
     const result = valueInjectionLoader.call(loaderThis, userCode);
@@ -43,8 +43,8 @@ describe.each([[clientConfigLoaderThis], [instrumentationLoaderThis]])('valueInj
   it('should correctly insert values with directive', () => {
     const userCode = `
       "use client"
-      import * as Sentry from '@sentry/nextjs';
-      Sentry.init();
+      import * as MyTraceLight from '@mytracelight/nextjs';
+      MyTraceLight.init();
     `;
 
     const result = valueInjectionLoader.call(loaderThis, userCode);
@@ -56,8 +56,8 @@ describe.each([[clientConfigLoaderThis], [instrumentationLoaderThis]])('valueInj
   it('should correctly insert values with directive and semicolon', () => {
     const userCode = `
       "use client";
-      import * as Sentry from '@sentry/nextjs';
-      Sentry.init();
+      import * as MyTraceLight from '@mytracelight/nextjs';
+      MyTraceLight.init();
     `;
 
     const result = valueInjectionLoader.call(loaderThis, userCode);
@@ -69,15 +69,15 @@ describe.each([[clientConfigLoaderThis], [instrumentationLoaderThis]])('valueInj
   it('should correctly insert values with a single-quoted directive', () => {
     const userCode = `
       'use client';
-      import * as Sentry from '@sentry/nextjs';
-      Sentry.init();
+      import * as MyTraceLight from '@mytracelight/nextjs';
+      MyTraceLight.init();
     `;
 
     const result = valueInjectionLoader.call(loaderThis, userCode);
 
     const injectionIndex = result.indexOf(';globalThis["foo"] = "bar";');
     const clientDirectiveIndex = result.indexOf("'use client'");
-    const importIndex = result.indexOf("import * as Sentry from '@sentry/nextjs';");
+    const importIndex = result.indexOf("import * as MyTraceLight from '@mytracelight/nextjs';");
 
     expect(injectionIndex).toBeGreaterThan(clientDirectiveIndex);
     expect(injectionIndex).toBeLessThan(importIndex);
@@ -87,8 +87,8 @@ describe.each([[clientConfigLoaderThis], [instrumentationLoaderThis]])('valueInj
     const userCode = `
       // test
       "use client";
-      import * as Sentry from '@sentry/nextjs';
-      Sentry.init();
+      import * as MyTraceLight from '@mytracelight/nextjs';
+      MyTraceLight.init();
     `;
 
     const result = valueInjectionLoader.call(loaderThis, userCode);
@@ -101,8 +101,8 @@ describe.each([[clientConfigLoaderThis], [instrumentationLoaderThis]])('valueInj
     const userCode = `
       /* test */
       "use client";
-      import * as Sentry from '@sentry/nextjs';
-      Sentry.init();
+      import * as MyTraceLight from '@mytracelight/nextjs';
+      MyTraceLight.init();
     `;
 
     const result = valueInjectionLoader.call(loaderThis, userCode);
@@ -117,8 +117,8 @@ describe.each([[clientConfigLoaderThis], [instrumentationLoaderThis]])('valueInj
         test
       */
       "use client";
-      import * as Sentry from '@sentry/nextjs';
-      Sentry.init();
+      import * as MyTraceLight from '@mytracelight/nextjs';
+      MyTraceLight.init();
     `;
 
     const result = valueInjectionLoader.call(loaderThis, userCode);
@@ -140,8 +140,8 @@ describe.each([[clientConfigLoaderThis], [instrumentationLoaderThis]])('valueInj
 
 
 
-      import * as Sentry from '@sentry/nextjs';
-      Sentry.init();
+      import * as MyTraceLight from '@mytracelight/nextjs';
+      MyTraceLight.init();
     `;
 
     const result = valueInjectionLoader.call(loaderThis, userCode);
@@ -157,8 +157,8 @@ describe.each([[clientConfigLoaderThis], [instrumentationLoaderThis]])('valueInj
 
 
 
-      import * as Sentry from '@sentry/nextjs';
-      Sentry.init();
+      import * as MyTraceLight from '@mytracelight/nextjs';
+      MyTraceLight.init();
     `;
 
     const result = valueInjectionLoader.call(loaderThis, userCode);
@@ -171,15 +171,15 @@ describe.each([[clientConfigLoaderThis], [instrumentationLoaderThis]])('valueInj
     const userCode = `
       "use strict";
       "use client";
-      import * as Sentry from '@sentry/nextjs';
-      Sentry.init();
+      import * as MyTraceLight from '@mytracelight/nextjs';
+      MyTraceLight.init();
     `;
 
     const result = valueInjectionLoader.call(loaderThis, userCode);
 
     const injectionIndex = result.indexOf(';globalThis["foo"] = "bar";');
     const clientDirectiveIndex = result.indexOf('"use client"');
-    const importIndex = result.indexOf("import * as Sentry from '@sentry/nextjs';");
+    const importIndex = result.indexOf("import * as MyTraceLight from '@mytracelight/nextjs';");
 
     expect(injectionIndex).toBeGreaterThan(clientDirectiveIndex);
     expect(injectionIndex).toBeLessThan(importIndex);
@@ -190,8 +190,8 @@ describe.each([[clientConfigLoaderThis], [instrumentationLoaderThis]])('valueInj
       "use strict";
       /* keep */
       "use client";
-      import * as Sentry from '@sentry/nextjs';
-      Sentry.init();
+      import * as MyTraceLight from '@mytracelight/nextjs';
+      MyTraceLight.init();
     `;
 
     const result = valueInjectionLoader.call(loaderThis, userCode);
@@ -206,8 +206,8 @@ describe.each([[clientConfigLoaderThis], [instrumentationLoaderThis]])('valueInj
     const userCode = `
       "use strict"
       "use client"
-      import * as Sentry from '@sentry/nextjs';
-      Sentry.init();
+      import * as MyTraceLight from '@mytracelight/nextjs';
+      MyTraceLight.init();
     `;
 
     const result = valueInjectionLoader.call(loaderThis, userCode);

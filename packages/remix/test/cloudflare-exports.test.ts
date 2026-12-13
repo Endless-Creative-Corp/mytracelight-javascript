@@ -14,13 +14,13 @@ function resolveRoot(conditions: string[]): string {
       ...conditions.map(condition => `--conditions=${condition}`),
       '--input-type=module',
       '-e',
-      "console.log(import.meta.resolve('@sentry/remix'))",
+      "console.log(import.meta.resolve('@mytracelight/remix'))",
     ],
     { cwd: packageRoot, encoding: 'utf8' },
   ).trim();
 }
 
-// Cloudflare resolves a bare `@sentry/remix` to the `workerd` entry, where
+// Cloudflare resolves a bare `@mytracelight/remix` to the `workerd` entry, where
 // it used to get the client build. A name only the client exports would
 // break the build of an app that imports it in Worker code.
 describe('Cloudflare entry', () => {

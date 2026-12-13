@@ -1,9 +1,9 @@
-import { getTunnelPath } from '@sentry/core';
-import { serveTunnelIntegration } from '@sentry/core/server';
-import { wrapRequestHandler } from '@sentry/cloudflare/request';
+import { getTunnelPath } from '@mytracelight/core';
+import { serveTunnelIntegration } from '@mytracelight/core/server';
+import { wrapRequestHandler } from '@mytracelight/cloudflare/request';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
 export default {
@@ -11,7 +11,7 @@ export default {
     return wrapRequestHandler(
       {
         options: {
-          dsn: env.SENTRY_DSN,
+          dsn: env.MYTRACELIGHT_DSN,
           // The app answers the tunnel requests itself.
           integrations: [serveTunnelIntegration({ intercept: false })],
         },
@@ -20,7 +20,7 @@ export default {
       },
       () => {
         if (new URL(request.url).pathname === '/tunnel-path') {
-          return new Response(getTunnelPath(env.SENTRY_DSN));
+          return new Response(getTunnelPath(env.MYTRACELIGHT_DSN));
         }
 
         throw new Error('The app failed to answer a tunnel request');

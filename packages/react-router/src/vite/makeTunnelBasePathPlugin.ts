@@ -7,7 +7,7 @@ import { SERVER_BUILD_MODULE_ID } from './makeServerBuildCapturePlugin';
  */
 export function makeTunnelBasePathPlugin(): Plugin {
   return {
-    name: 'sentry-react-router-tunnel-base-path',
+    name: 'mytracelight-react-router-tunnel-base-path',
     enforce: 'post',
 
     transform(code, id, options) {
@@ -17,7 +17,7 @@ export function makeTunnelBasePathPlugin(): Plugin {
 
       return {
         code: `${code}
-import { setTunnelBasePath as __sentrySetTunnelBasePath } from '@sentry/react-router';
+import { setTunnelBasePath as __sentrySetTunnelBasePath } from '@mytracelight/react-router';
 __sentrySetTunnelBasePath(typeof basename === 'string' ? basename : undefined);
 `,
         map: null,

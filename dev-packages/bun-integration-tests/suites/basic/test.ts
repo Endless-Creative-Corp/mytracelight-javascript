@@ -1,4 +1,4 @@
-import { SDK_VERSION } from '@sentry/core';
+import { SDK_VERSION } from '@mytracelight/core';
 import { afterAll, expect, test } from 'vitest';
 import { cleanupChildProcesses, createRunner } from '../../../node-integration-tests/utils/runner';
 
@@ -8,7 +8,7 @@ afterAll(() => {
 
 test('captures an error thrown in Bun.serve fetch handler', async () => {
   const runner = createRunner(__dirname, 'index.ts')
-    .withMockSentryServer()
+    .withMockMyTraceLightServer()
     .ignore('span')
     .expect({
       event: {
@@ -31,8 +31,8 @@ test('captures an error thrown in Bun.serve fetch handler', async () => {
           url: expect.stringContaining('/error'),
         }),
         sdk: expect.objectContaining({
-          name: 'sentry.javascript.bun',
-          packages: [{ name: 'npm:@sentry/bun', version: SDK_VERSION }],
+          name: 'mytracelight.javascript.bun',
+          packages: [{ name: 'npm:@mytracelight/bun', version: SDK_VERSION }],
         }),
         contexts: expect.objectContaining({
           runtime: { name: 'bun', version: expect.any(String) },
@@ -47,11 +47,11 @@ test('captures an error thrown in Bun.serve fetch handler', async () => {
 
 test('sends the error with a sampled trace envelope header', async () => {
   const runner = createRunner(__dirname, 'index.ts')
-    .withMockSentryServer()
+    .withMockMyTraceLightServer()
     .ignore('span')
     .expectHeader({
       event: {
-        sdk: { name: 'sentry.javascript.bun', version: SDK_VERSION },
+        sdk: { name: 'mytracelight.javascript.bun', version: SDK_VERSION },
         trace: expect.objectContaining({
           environment: 'production',
           public_key: 'public',

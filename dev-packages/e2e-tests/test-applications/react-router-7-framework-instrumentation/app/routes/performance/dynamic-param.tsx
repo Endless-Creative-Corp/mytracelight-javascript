@@ -1,6 +1,6 @@
 import type { Route } from './+types/dynamic-param';
 
-// Minimal loader to trigger Sentry's route instrumentation
+// Minimal loader to trigger MyTraceLight's route instrumentation
 export function loader() {
   return null;
 }

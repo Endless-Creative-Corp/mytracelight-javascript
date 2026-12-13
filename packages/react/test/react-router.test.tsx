@@ -1,11 +1,11 @@
 /**
  * @vitest-environment jsdom
  *
- * Tests for the `@sentry/react/react-router` entry point, which pulls the required React Router hooks
+ * Tests for the `@mytracelight/react/react-router` entry point, which pulls the required React Router hooks
  * directly from `react` / `react-router` so `reactRouterBrowserTracingIntegration()` can be used
  * without passing them in.
  */
-import { createTransport, getCurrentScope, setCurrentClient } from '@sentry/core';
+import { createTransport, getCurrentScope, setCurrentClient } from '@mytracelight/core';
 import { SENTRY_SEGMENT_NAME_SOURCE, URL_TEMPLATE, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { fireEvent, render } from '@testing-library/react';
 import * as React from 'react';
@@ -18,7 +18,7 @@ import { reactRouterBrowserTracingIntegration, wrapReactRouterRouting } from '..
 const mockStartBrowserTracingPageLoadSpan = vi.fn();
 const mockStartBrowserTracingNavigationSpan = vi.fn();
 
-vi.mock('@sentry/browser', async requireActual => {
+vi.mock('@mytracelight/browser', async requireActual => {
   const actual = (await requireActual()) as any;
   return {
     ...actual,
@@ -42,7 +42,7 @@ function createMockBrowserClient(): BrowserClient {
   });
 }
 
-describe('@sentry/react/react-router', () => {
+describe('@mytracelight/react/react-router', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     getCurrentScope().setClient(undefined);
@@ -56,14 +56,14 @@ describe('@sentry/react/react-router', () => {
     // No arguments - the hooks are pulled from `react` / `react-router` by the entry point.
     client.addIntegration(reactRouterBrowserTracingIntegration());
 
-    const SentryRoutes = wrapReactRouterRouting(Routes);
+    const MyTraceLightRoutes = wrapReactRouterRouting(Routes);
 
     render(
       <MemoryRouter initialEntries={['/about']}>
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path="/" element={<div>Home</div>} />
           <Route path="/about" element={<div>About</div>} />
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       </MemoryRouter>,
     );
 
@@ -90,14 +90,14 @@ describe('@sentry/react/react-router', () => {
 
     client.addIntegration(reactRouterBrowserTracingIntegration());
 
-    const SentryRoutes = wrapReactRouterRouting(Routes);
+    const MyTraceLightRoutes = wrapReactRouterRouting(Routes);
 
     render(
       <MemoryRouter initialEntries={[pathname]}>
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path="/" element={<div>Home</div>} />
           <Route path="/clubs/:clubId" element={<div>Club</div>} />
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       </MemoryRouter>,
     );
 
@@ -111,7 +111,7 @@ describe('@sentry/react/react-router', () => {
 
     client.addIntegration(reactRouterBrowserTracingIntegration());
 
-    const SentryRoutes = wrapReactRouterRouting(Routes);
+    const MyTraceLightRoutes = wrapReactRouterRouting(Routes);
 
     function Home(): React.ReactElement {
       const navigate = useNavigate();
@@ -124,10 +124,10 @@ describe('@sentry/react/react-router', () => {
 
     const { getByText } = render(
       <MemoryRouter initialEntries={['/']}>
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path="/" element={<Home />} />
           <Route path="/clubs/:clubId" element={<div>Club</div>} />
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       </MemoryRouter>,
     );
 
@@ -151,7 +151,7 @@ describe('@sentry/react/react-router', () => {
 
     client.addIntegration(reactRouterBrowserTracingIntegration());
 
-    const SentryRoutes = wrapReactRouterRouting(Routes);
+    const MyTraceLightRoutes = wrapReactRouterRouting(Routes);
 
     function Home(): React.ReactElement {
       const navigate = useNavigate();
@@ -164,10 +164,10 @@ describe('@sentry/react/react-router', () => {
 
     const { getByText } = render(
       <MemoryRouter initialEntries={['/']}>
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<div>About</div>} />
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       </MemoryRouter>,
     );
 
@@ -191,13 +191,13 @@ describe('@sentry/react/react-router', () => {
 
     client.addIntegration(reactRouterBrowserTracingIntegration({ instrumentPageLoad: false }));
 
-    const SentryRoutes = wrapReactRouterRouting(Routes);
+    const MyTraceLightRoutes = wrapReactRouterRouting(Routes);
 
     render(
       <MemoryRouter initialEntries={['/']}>
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path="/" element={<div>Home</div>} />
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       </MemoryRouter>,
     );
 
@@ -207,13 +207,13 @@ describe('@sentry/react/react-router', () => {
   it('renders uninstrumented (no spans, no crash) when the integration is not set up', () => {
     // No client / integration - the wrapper has no client config to read, so it must fall back to
     // rendering the plain routes without instrumenting.
-    const SentryRoutes = wrapReactRouterRouting(Routes);
+    const MyTraceLightRoutes = wrapReactRouterRouting(Routes);
 
     const { getByText } = render(
       <MemoryRouter initialEntries={['/']}>
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path="/" element={<div>Home</div>} />
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       </MemoryRouter>,
     );
 

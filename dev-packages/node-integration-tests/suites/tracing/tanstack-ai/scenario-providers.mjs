@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/node';
-import { openAiChatCompletion, startMockServer } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { openAiChatCompletion, startMockServer } from '@mytracelight-internal/node-integration-tests';
 import { chat, toolDefinition } from '@tanstack/ai';
 import { FakeTextAdapter } from '@tanstack/ai/testing';
 import express from 'express';
@@ -48,7 +48,7 @@ const getWeather = toolDefinition({
   description: 'Get the current weather for a city.',
   inputSchema: { type: 'object', properties: { city: { type: 'string' } } },
 }).server(async ({ city }) => {
-  await Sentry.startSpan({ name: 'weather-lookup' }, async () => {
+  await MyTraceLight.startSpan({ name: 'weather-lookup' }, async () => {
     await client.chat.completions.create({ model: 'tool-model', messages: [{ role: 'user', content: city }] });
   });
   return { city, temperature: 21 };
@@ -60,7 +60,7 @@ adapter.setResponses([
   { text: 'It is 21 degrees in Kyoto.' },
 ]);
 
-await Sentry.startSpan({ name: 'main' }, async () => {
+await MyTraceLight.startSpan({ name: 'main' }, async () => {
   await chat({
     adapter,
     threadId: 'thread-providers',

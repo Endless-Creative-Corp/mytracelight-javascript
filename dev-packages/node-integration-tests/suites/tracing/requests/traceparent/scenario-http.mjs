@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import * as http from 'http';
 
 function makeHttpRequest(url) {
@@ -16,6 +16,6 @@ function makeHttpRequest(url) {
   });
 }
 
-Sentry.startSpan({ name: 'outer' }, async () => {
+MyTraceLight.startSpan({ name: 'outer' }, async () => {
   await makeHttpRequest(`${process.env.SERVER_URL}/api/v1`);
 });

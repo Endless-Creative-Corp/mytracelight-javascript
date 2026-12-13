@@ -1,14 +1,14 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import { generateText } from 'ai';
 import { MockLanguageModelV3 } from 'ai/test';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1,
   }),
   {

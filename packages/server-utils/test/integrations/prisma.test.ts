@@ -6,8 +6,8 @@ import {
   DB_SYSTEM,
   DB_SYSTEM_NAME,
 } from '@sentry/conventions/attributes';
-import type { Span } from '@sentry/core';
-import { Client, createTransport, getCurrentScope, initAndBind, resolvedSyncPromise, spanToJSON } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
+import { Client, createTransport, getCurrentScope, initAndBind, resolvedSyncPromise, spanToJSON } from '@mytracelight/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { instrumentPrisma } from '../../src/integrations/prisma';
 import type { TracingHelper } from '../../src/integrations/prisma/types';

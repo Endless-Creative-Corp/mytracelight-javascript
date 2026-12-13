@@ -1,13 +1,13 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
-import type { SerializedMetric } from '@sentry/core';
+import type { SerializedMetric } from '@mytracelight/core';
 import {
   collectStreamedSpans,
   getSpanOp,
   hidePage,
   waitForMetric,
   waitForStreamedSpan,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 
 const PROXY_SERVER_NAME = 'browser-bfcache';
 const BFCACHE_ORIGIN = 'auto.browser.bfcache';
@@ -283,8 +283,8 @@ test('a hit carries the parameterized route that was on the scope before the fre
   // Stand in for a routing integration stamping a parameterized route on the scope.
   await page.evaluate(() => {
     (
-      window as unknown as { Sentry: { getCurrentScope(): { setTransactionName(n: string): void } } }
-    ).Sentry.getCurrentScope().setTransactionName('/users/:id');
+      window as unknown as { MyTraceLight: { getCurrentScope(): { setTransactionName(n: string): void } } }
+    ).MyTraceLight.getCurrentScope().setTransactionName('/users/:id');
   });
 
   await page.click('#to-page-2');
@@ -309,9 +309,9 @@ test('a hit carries the route resolved by a registered route provider', async ({
   await page.waitForFunction(() => document.title === 'BFCache E2E - Page 1');
 
   await page.evaluate(() => {
-    const { Sentry } = window as unknown as { Sentry: typeof import('@sentry/browser') };
-    Sentry.getCurrentScope().setTransactionName('/from-scope');
-    Sentry.setRouteProvider({ resolveRoute: () => '/users/:id', resolveCurrentRoute: () => '/users/:id' });
+    const { MyTraceLight } = window as unknown as { MyTraceLight: typeof import('@mytracelight/browser') };
+    MyTraceLight.getCurrentScope().setTransactionName('/from-scope');
+    MyTraceLight.setRouteProvider({ resolveRoute: () => '/users/:id', resolveCurrentRoute: () => '/users/:id' });
   });
 
   await page.click('#to-page-2');
@@ -358,8 +358,8 @@ test('a miss reload does not carry a pre-freeze route', async ({ page }, testInf
 
   await page.evaluate(() => {
     (
-      window as unknown as { Sentry: { getCurrentScope(): { setTransactionName(n: string): void } } }
-    ).Sentry.getCurrentScope().setTransactionName('/users/:id');
+      window as unknown as { MyTraceLight: { getCurrentScope(): { setTransactionName(n: string): void } } }
+    ).MyTraceLight.getCurrentScope().setTransactionName('/users/:id');
   });
 
   await page.click('#to-page-2');

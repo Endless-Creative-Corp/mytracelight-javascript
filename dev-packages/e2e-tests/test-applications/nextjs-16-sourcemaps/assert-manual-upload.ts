@@ -6,16 +6,16 @@ import {
   findSubresourceIntegrityMismatches,
   getChunkUploadPosts,
   loadMockServerResults,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 
 const STATIC_DIR = '.next/static';
 
-// `upload: false` with `delete: false`: nothing reaches Sentry, and the client source maps Sentry turned on
+// `upload: false` with `delete: false`: nothing reaches MyTraceLight, and the client source maps MyTraceLight turned on
 // stay with their debug IDs, ready for an upload with the CLI.
 assert.deepEqual(getChunkUploadPosts(loadMockServerResults()), [], 'Expected no source map upload');
 
 const sourceMaps = findSourceMapFiles({ outputDir: STATIC_DIR }).filter(file => /\.[cm]?js\.map$/.test(file));
-assert.ok(sourceMaps.length > 0, `Expected Sentry to turn on and keep the source maps in ${STATIC_DIR}`);
+assert.ok(sourceMaps.length > 0, `Expected MyTraceLight to turn on and keep the source maps in ${STATIC_DIR}`);
 
 const mapsWithDebugId = sourceMaps.filter(file => {
   const map = JSON.parse(fs.readFileSync(file, 'utf8')) as { debug_id?: string; debugId?: string };
@@ -27,7 +27,7 @@ console.log(`  ${STATIC_DIR}: ${sourceMaps.length} kept source map(s), ${mapsWit
 const integrityManifest = JSON.parse(
   fs.readFileSync('.next/server/subresource-integrity-manifest.json', 'utf8'),
 ) as Record<string, string>;
-// Next.js hashes `_ssgManifest.js` before it writes the final file, also without Sentry.
+// Next.js hashes `_ssgManifest.js` before it writes the final file, also without MyTraceLight.
 const integrities = Object.fromEntries(
   Object.entries(integrityManifest).filter(([file]) => /\.(js|css)$/.test(file) && !file.endsWith('/_ssgManifest.js')),
 );

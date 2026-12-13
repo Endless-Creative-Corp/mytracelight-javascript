@@ -1,28 +1,28 @@
 /**
- * Sentry plugin for Bun's bundler (`bun build`).
+ * MyTraceLight plugin for Bun's bundler (`bun build`).
  *
  * Usage:
  *
  * ```ts
- * import { sentryBunPlugin } from '@sentry/bun/plugin';
+ * import { mytracelightBunPlugin } from '@mytracelight/bun/plugin';
  * await Bun.build({
  *   entrypoints: ['./app.ts'],
  *   outdir: './dist',
  *   sourcemap: 'external',
- *   plugins: [sentryBunPlugin({ org: '…', project: '…', authToken: process.env.SENTRY_AUTH_TOKEN })],
+ *   plugins: [mytracelightBunPlugin({ org: '…', project: '…', authToken: process.env.MYTRACELIGHT_AUTH_TOKEN })],
  * });
  * ```
  *
- * For `bun run` on Bun 1.4.6 or later, preload `@sentry/bun/import` instead.
+ * For `bun run` on Bun 1.4.6 or later, preload `@mytracelight/bun/import` instead.
  *
  * @module
  */
-import { sentryBunPlugin as sentryBunBundlerPlugin } from '@sentry/bundler-plugins/bun';
-import type { SentryBunPluginOptions as SentryBunPluginOptionsBase } from '@sentry/bundler-plugins/bun';
-import type { InstrumentationConfig } from '@sentry/server-utils';
-import { sentryOrchestrionPlugin } from '@sentry/server-utils/orchestrion/bun';
+import { mytracelightBunPlugin as mytracelightBunBundlerPlugin } from '@mytracelight/bundler-plugins/bun';
+import type { MyTraceLightBunPluginOptions as MyTraceLightBunPluginOptionsBase } from '@mytracelight/bundler-plugins/bun';
+import type { InstrumentationConfig } from '@mytracelight/server-utils';
+import { mytracelightOrchestrionPlugin } from '@mytracelight/server-utils/orchestrion/bun';
 
-export type SentryBunPluginOptions = SentryBunPluginOptionsBase & {
+export type MyTraceLightBunPluginOptions = MyTraceLightBunPluginOptionsBase & {
   /**
    * @ignore This is for internal use only when this plugin is consumed by a framework SDK
    */
@@ -39,17 +39,17 @@ export type SentryBunPluginOptions = SentryBunPluginOptionsBase & {
 };
 
 /**
- * Bun plugin that combines the Sentry bundler plugin (source maps, release
+ * Bun plugin that combines the MyTraceLight bundler plugin (source maps, release
  * injection, …) with the code transformer (build-time `diagnostics_channel`
  * instrumentation for server libraries).
  */
 // oxlint-disable-next-line typescript/no-explicit-any
-export function sentryBunPlugin(options?: SentryBunPluginOptions): any {
-  const bundlerPlugin = sentryBunBundlerPlugin(options);
-  const orchestrionPlugin: { setup: (build: unknown) => void } = sentryOrchestrionPlugin(options);
+export function mytracelightBunPlugin(options?: MyTraceLightBunPluginOptions): any {
+  const bundlerPlugin = mytracelightBunBundlerPlugin(options);
+  const orchestrionPlugin: { setup: (build: unknown) => void } = mytracelightOrchestrionPlugin(options);
 
   return {
-    name: 'sentry-bun',
+    name: 'mytracelight-bun',
     setup(build: Parameters<typeof bundlerPlugin.setup>[0]): void {
       bundlerPlugin.setup(build);
       orchestrionPlugin.setup(build);

@@ -69,10 +69,10 @@ export function isContinuingTrace(propagationContext: PropagationContext): boole
  * creates a minimal new one if the headers are undefined.
  */
 export function propagationContextFromHeaders(
-  sentryTrace: string | undefined,
+  mytracelightTrace: string | undefined,
   baggage: string | number | boolean | string[] | null | undefined,
 ): PropagationContext {
-  const traceparentData = extractTraceparentData(sentryTrace);
+  const traceparentData = extractTraceparentData(mytracelightTrace);
   const dynamicSamplingContext = baggageHeaderToDynamicSamplingContext(baggage);
 
   if (!traceparentData?.traceId) {
@@ -106,7 +106,7 @@ export function propagationContextFromHeaders(
  * Converts a W3C `traceparent` value to the `sentry-trace` format, so carriers that only hold W3C
  * Trace Context can be passed to `continueTrace`.
  */
-export function sentryTraceFromTraceparent(traceparent: string): string | undefined {
+export function mytracelightTraceFromTraceparent(traceparent: string): string | undefined {
   const [version, traceId, spanId, flags] = traceparent.split('-');
   if (version !== '00' || !traceId || !spanId || !flags) {
     return undefined;
@@ -118,7 +118,7 @@ export function sentryTraceFromTraceparent(traceparent: string): string | undefi
 /**
  * Create sentry-trace header from span context values.
  */
-export function generateSentryTraceHeader(
+export function generateMyTraceLightTraceHeader(
   traceId: string | undefined = generateTraceId(),
   spanId: string | undefined = generateSpanId(),
   sampled?: boolean,
@@ -198,7 +198,7 @@ export function shouldContinueTrace(client: Client, baggageOrgId?: string): bool
     if ((baggageOrgId && !clientOrgId) || (!baggageOrgId && clientOrgId)) {
       DEBUG_BUILD &&
         debug.log(
-          `Starting a new trace because strict trace continuation is enabled but one org ID is missing (incoming baggage: ${baggageOrgId}, Sentry client: ${clientOrgId})`,
+          `Starting a new trace because strict trace continuation is enabled but one org ID is missing (incoming baggage: ${baggageOrgId}, MyTraceLight client: ${clientOrgId})`,
         );
       return false;
     }

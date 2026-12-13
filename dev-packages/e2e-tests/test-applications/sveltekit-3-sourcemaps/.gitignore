@@ -3,6 +3,6 @@ node_modules
 /build
 /.svelte-kit
 
-# Mock Sentry server artifacts
+# Mock MyTraceLight server artifacts
 .tmp_*
 /tmp_mock_chunks

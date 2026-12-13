@@ -1,6 +1,6 @@
 import * as diagnosticsChannel from '../../utils/diagnosticsChannel';
-import type { Span } from '@sentry/core';
-import { getActiveSpan, startInactiveSpan, withActiveSpan } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
+import { getActiveSpan, startInactiveSpan, withActiveSpan } from '@mytracelight/core';
 import { DB_COLLECTION_NAME, DB_OPERATION_NAME, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { DB } from '@sentry/conventions/op';
 import type { OrchestrionChannelContext } from '../../orchestrion/types';

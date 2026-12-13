@@ -1,7 +1,7 @@
 import type { Route } from './+types/with-middleware';
 import type { User } from '../../context';
 import { userContext } from '../../context';
-import * as Sentry from '@sentry/react-router';
+import * as MyTraceLight from '@mytracelight/react-router';
 
 async function getUser() {
   await new Promise(resolve => setTimeout(resolve, 500));
@@ -12,7 +12,7 @@ async function getUser() {
 }
 
 const authMiddleware: Route.MiddlewareFunction = async ({ request, context }, next) => {
-  Sentry.startSpan({ name: 'authMiddleware', op: 'middleware.auth' }, async () => {
+  MyTraceLight.startSpan({ name: 'authMiddleware', op: 'middleware.auth' }, async () => {
     const user: User = await getUser();
     context.set(userContext, user);
     await next();

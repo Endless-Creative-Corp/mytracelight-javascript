@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpansUntilSegment, getSpanOp } from '@sentry-internal/test-utils';
+import { collectStreamedSpansUntilSegment, getSpanOp } from '@mytracelight-internal/test-utils';
 
 // Next.js emits these spans itself. The SDK attaches no op, description or function name to
 // them, so asserting `undefined` pins that they stay untouched.

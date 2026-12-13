@@ -1,16 +1,16 @@
-const Sentry = require('@sentry/node');
+const MyTraceLight = require('@mytracelight/node');
 
-function configureSentry() {
-  Sentry.init({
-    dsn: 'https://public@dsn.ingest.sentry.io/1337',
+function configureMyTraceLight() {
+  MyTraceLight.init({
+    dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
     release: '1.0',
     debug: true,
-    integrations: [Sentry.anrIntegration({ captureStackTrace: true })],
+    integrations: [MyTraceLight.anrIntegration({ captureStackTrace: true })],
   });
 }
 
 async function main() {
-  configureSentry();
+  configureMyTraceLight();
   await new Promise(resolve => setTimeout(resolve, 1000));
 }
 

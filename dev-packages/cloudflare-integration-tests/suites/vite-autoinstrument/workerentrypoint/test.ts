@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { createRunner } from '../../../runner';
 import { getSpanOp } from '../../../spanUtils';
 
-// The worker is built by the Sentry Vite plugin (auto-instrumentation on). The
+// The worker is built by the MyTraceLight Vite plugin (auto-instrumentation on). The
 // runner detects `vite.config.mts`, runs `vite build`, and serves the generated
 // output — so these spans only arrive if the build-time transform wrapped both
 // the default handler and the self-bound `GreeterEntrypoint`.
@@ -23,7 +23,7 @@ it('auto-instruments the default handler and a self-bound WorkerEntrypoint', asy
   const workerSpan = segmentSpans.find(span => span.attributes['url.path']?.value === '/call-entrypoint');
   const entrypointSpan = segmentSpans.find(span => span.attributes['url.path']?.value === '/greet');
 
-  // Main worker span — proves `withSentry` wrapped the unwrapped default export.
+  // Main worker span — proves `withMyTraceLight` wrapped the unwrapped default export.
   expect(workerSpan?.name).toBe('GET');
   expect(getSpanOp(workerSpan!)).toBe('http.server');
 

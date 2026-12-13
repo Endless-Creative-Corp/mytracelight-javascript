@@ -1,30 +1,22 @@
-<p align="center">
-  <a href="https://sentry.io/?utm_source=github&utm_medium=logo" target="_blank">
-    <picture>
-      <source srcset="https://sentry-brand.storage.googleapis.com/sentry-logo-white.png" media="(prefers-color-scheme: dark)" />
-      <source srcset="https://sentry-brand.storage.googleapis.com/sentry-wordmark-dark-280x84.png" media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)" />
-      <img src="https://sentry-brand.storage.googleapis.com/sentry-wordmark-dark-280x84.png" alt="Sentry" width="280">
-    </picture>
-  </a>
-</p>
+<p align="center"><strong>MyTraceLight</strong></p>
 
-# Official Sentry SDK for Deno (Beta)
+# Official MyTraceLight SDK for Deno (Beta)
 
-[![npm version](https://img.shields.io/npm/v/@sentry/deno.svg)](https://www.npmjs.com/package/@sentry/deno)
-[![npm dm](https://img.shields.io/npm/dm/@sentry/deno.svg)](https://www.npmjs.com/package/@sentry/deno)
-[![npm dt](https://img.shields.io/npm/dt/@sentry/deno.svg)](https://www.npmjs.com/package/@sentry/deno)
+[![npm version](https://img.shields.io/npm/v/@mytracelight/deno.svg)](https://www.npmjs.com/package/@mytracelight/deno)
+[![npm dm](https://img.shields.io/npm/dm/@mytracelight/deno.svg)](https://www.npmjs.com/package/@mytracelight/deno)
+[![npm dt](https://img.shields.io/npm/dt/@mytracelight/deno.svg)](https://www.npmjs.com/package/@mytracelight/deno)
 
-The official Sentry SDK for monitoring Deno applications.
+The official MyTraceLight SDK for monitoring Deno applications.
 
-The Sentry Deno SDK is in beta. Please help us improve the SDK by
-[reporting any issues or giving us feedback](https://github.com/getsentry/sentry-javascript/issues).
+The MyTraceLight Deno SDK is in beta. Please help us improve the SDK by
+[reporting any issues or giving us feedback](https://github.com/enrichoalkalas01/mytracelight-javascript/issues).
 
 ## Documentation
 
-- [Getting started](https://docs.sentry.io/platforms/javascript/guides/deno/)
-- [Configuration](https://docs.sentry.io/platforms/javascript/guides/deno/configuration/)
+- [Getting started](https://docs.mytracelight.my.id/platforms/javascript/guides/deno/)
+- [Configuration](https://docs.mytracelight.my.id/platforms/javascript/guides/deno/configuration/)
 
 ## Support
 
-- [Report a bug](https://github.com/getsentry/sentry-javascript/issues/new/choose)
-- [Contributing](https://github.com/getsentry/sentry-javascript/blob/develop/CONTRIBUTING.md)
+- [Report a bug](https://github.com/enrichoalkalas01/mytracelight-javascript/issues/new/choose)
+- [Contributing](https://github.com/enrichoalkalas01/mytracelight-javascript/blob/main/CONTRIBUTING.md)

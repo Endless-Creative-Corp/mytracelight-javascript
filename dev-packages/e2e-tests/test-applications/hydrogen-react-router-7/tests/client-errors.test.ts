@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
-test('Sends a client-side exception to Sentry', async ({ page }) => {
+test('Sends a client-side exception to MyTraceLight', async ({ page }) => {
   const requestStart = Number(process.hrtime.bigint());
   await page.goto('/');
   const traceId = (await page.locator('meta[name="sentry-trace"]').getAttribute('content'))?.split('-')[0];
@@ -31,7 +31,7 @@ test('Sends a client-side exception to Sentry', async ({ page }) => {
   expect(errorEvent).toBeDefined();
 });
 
-test('Sends a client-side ErrorBoundary exception to Sentry', async ({ page }) => {
+test('Sends a client-side ErrorBoundary exception to MyTraceLight', async ({ page }) => {
   const requestStart = Number(process.hrtime.bigint());
   await page.goto('/client-error');
   const traceId = (await page.locator('meta[name="sentry-trace"]').getAttribute('content'))?.split('-')[0];
@@ -48,7 +48,7 @@ test('Sends a client-side ErrorBoundary exception to Sentry', async ({ page }) =
   );
 
   const errorPromise = waitForError('hydrogen-react-router-7', errorEvent => {
-    return errorEvent.exception?.values?.[0].value === 'Sentry React Component Error';
+    return errorEvent.exception?.values?.[0].value === 'MyTraceLight React Component Error';
   });
 
   await pageloadSpanPromise;

@@ -35,7 +35,7 @@ import { DEBUG_BUILD } from '../../debug-build';
 import { LOG_PREFIX, HTTP_ON_CLIENT_REQUEST } from './constants';
 import type { ClientSubscriptionName } from './constants';
 import { getClient } from '../../currentScopes';
-import { isSentryRequestUrl } from '../../utils/isSentryRequestUrl';
+import { isMyTraceLightRequestUrl } from '../../utils/isMyTraceLightRequestUrl';
 import { hasSpansEnabled } from '../../utils/hasSpansEnabled';
 import { doubleWrapWarning } from './double-wrap-warning';
 
@@ -49,7 +49,7 @@ export function getHttpClientSubscriptions(options: HttpInstrumentationOptions):
 
   const onHttpClientRequestCreated: ChannelListener = (data: unknown): void => {
     // Skip all instrumentation if tracing is suppressed
-    // (e.g., Sentry's own transport uses this to avoid self-instrumentation)
+    // (e.g., MyTraceLight's own transport uses this to avoid self-instrumentation)
     if (isTracingSuppressed()) {
       return;
     }
@@ -67,10 +67,10 @@ export function getHttpClientSubscriptions(options: HttpInstrumentationOptions):
 
     const { request } = data as { request: HttpClientRequest };
 
-    // check if request is ignored or goes to Sentry. if so, we do nothing at all.
+    // check if request is ignored or goes to MyTraceLight. if so, we do nothing at all.
     // Our own transport suppresses tracing, but another SDK in this process (e.g. the Next.js Edge Runtime SDK) may not.
     const url = getRequestUrlFromClientRequest(request);
-    if (isSentryRequestUrl(url, getClient()) || options.ignoreOutgoingRequests?.(url, request)) {
+    if (isMyTraceLightRequestUrl(url, getClient()) || options.ignoreOutgoingRequests?.(url, request)) {
       return;
     }
 

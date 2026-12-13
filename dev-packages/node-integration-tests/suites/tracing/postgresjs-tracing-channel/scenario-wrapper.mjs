@@ -1,15 +1,15 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import postgres from 'postgres';
-import { waitForConnection } from '@sentry-internal/node-integration-tests';
+import { waitForConnection } from '@mytracelight-internal/node-integration-tests';
 
-const sql = Sentry.instrumentPostgresJsSql(
+const sql = MyTraceLight.instrumentPostgresJsSql(
   postgres({ port: 5445, user: 'test', password: 'test', database: 'test_db' }),
 );
 
 async function run() {
   await waitForConnection(() => sql`SELECT 1`);
 
-  await Sentry.startSpan(
+  await MyTraceLight.startSpan(
     {
       name: 'Test Transaction',
       op: 'transaction',

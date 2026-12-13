@@ -1,11 +1,11 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
 // So we can use this in subject.js
-// We specifically DO NOT set this on window.Sentry as we want to test a non-CDN bundle environment,
-// where window.Sentry is usually not available
-window._testSentry = { ...Sentry };
+// We specifically DO NOT set this on window.MyTraceLight as we want to test a non-CDN bundle environment,
+// where window.MyTraceLight is usually not available
+window._testMyTraceLight = { ...MyTraceLight };
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   integrations: [],
 });

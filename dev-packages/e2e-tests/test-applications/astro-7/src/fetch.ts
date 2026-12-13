@@ -2,15 +2,15 @@ import type { Fetchable } from 'astro';
 import { astro, FetchState } from 'astro/fetch';
 
 // Astro 7 "advanced routing": `src/fetch.ts` lets the app own the request
-// pipeline. We use it to verify that Sentry instrumentation still works when
+// pipeline. We use it to verify that MyTraceLight instrumentation still works when
 // the user composes the pipeline themselves instead of relying on Astro's
 // built-in handler.
 //
 // - `/fetch-custom` is handled entirely here, bypassing Astro's pipeline.
 //   The OTel HTTP instrumentation still creates an `http.server` span, but
-//   Sentry's auto-injected Astro middleware does NOT run (no route enhancement).
+//   MyTraceLight's auto-injected Astro middleware does NOT run (no route enhancement).
 // - Every other request flows through Astro's full pipeline via `astro(state)`,
-//   which still runs Sentry's auto-injected middleware (route parametrization,
+//   which still runs MyTraceLight's auto-injected middleware (route parametrization,
 //   trace meta tag injection, error capture, etc.).
 export default {
   async fetch(request: Request) {

@@ -1,1 +1,1 @@
-export { vercelAIIntegration } from '@sentry/server-utils';
+export { vercelAIIntegration } from '@mytracelight/server-utils';

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { defaultShouldHandleError } from '../../../src/integrations/hono/defaultShouldHandleError';
 
 // Minimal stand-in for hono's `HTTPException` (which carries a numeric `status`), so this unit test
-// stays free of a `hono` dependency in `@sentry/server-utils`.
+// stays free of a `hono` dependency in `@mytracelight/server-utils`.
 class HTTPException extends Error {
   public status: number;
   public constructor(status: number, options?: { message?: string }) {

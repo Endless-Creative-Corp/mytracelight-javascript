@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getRuntime, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getRuntime, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 import { isTurbopackDevMode } from './isDevMode';
 
 // Unhandled rejections don't change the span status on the server, on Node.js and on Edge alike. The response status

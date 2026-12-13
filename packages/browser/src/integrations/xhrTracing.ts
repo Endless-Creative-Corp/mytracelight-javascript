@@ -1,6 +1,6 @@
-import { isBotUserAgent } from '@sentry/browser-utils';
-import type { IntegrationFn } from '@sentry/core';
-import { defineIntegration } from '@sentry/core';
+import { isBotUserAgent } from '@mytracelight/browser-utils';
+import type { IntegrationFn } from '@mytracelight/core';
+import { defineIntegration } from '@mytracelight/core';
 import type { RequestInstrumentationOptions } from '../tracing/request';
 import { instrumentXhrRequests } from '../tracing/request';
 

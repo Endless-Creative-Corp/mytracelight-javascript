@@ -1,4 +1,4 @@
-import type { AsyncContextStrategy, Span } from '@sentry/core';
+import type { AsyncContextStrategy, Span } from '@mytracelight/core';
 import {
   debug,
   fill,
@@ -8,8 +8,8 @@ import {
   getMainCarrier,
   GLOBAL_OBJ,
   setHttpStatus,
-} from '@sentry/core';
-import { vercelWaitUntil } from '@sentry/core/server';
+} from '@mytracelight/core';
+import { vercelWaitUntil } from '@mytracelight/core/server';
 import type { ServerResponse } from 'http';
 import { DEBUG_BUILD } from '../debug-build';
 import type { ResponseEndMethod, WrappedResponseEndMethod } from '../types';
@@ -33,7 +33,7 @@ import type { ResponseEndMethod, WrappedResponseEndMethod } from '../types';
  */
 export function autoEndSpanOnResponseEnd(span: Span, res: ServerResponse): void {
   const wrapEndMethod = (origEnd: ResponseEndMethod): WrappedResponseEndMethod => {
-    return function sentryWrappedEnd(this: ServerResponse, ...args: unknown[]) {
+    return function mytracelightWrappedEnd(this: ServerResponse, ...args: unknown[]) {
       finishSpan(span, this);
       return origEnd.call(this, ...args);
     };
@@ -53,7 +53,7 @@ export function finishSpan(span: Span, res: ServerResponse): void {
 }
 
 /**
- * Flushes pending Sentry events with a 2 second timeout and in a way that cannot create unhandled promise rejections.
+ * Flushes pending MyTraceLight events with a 2 second timeout and in a way that cannot create unhandled promise rejections.
  */
 export async function flushSafelyWithTimeout(): Promise<void> {
   try {
@@ -118,16 +118,16 @@ export function isCloudflareWaitUntilAvailable(): boolean {
 type MarkedAsyncContextStrategy = AsyncContextStrategy & { _sentryNextjsCloudflare?: boolean };
 
 /**
- * Marks the async context strategy that `withSentry` of `@sentry/nextjs/cloudflare` installed. The mark is on the
+ * Marks the async context strategy that `withMyTraceLight` of `@mytracelight/nextjs/cloudflare` installed. The mark is on the
  * strategy in the global carrier, because the Worker entry and the server build of Next.js each bundle their own copy
- * of `@sentry/nextjs`.
+ * of `@mytracelight/nextjs`.
  */
 export function markAsyncContextOwnedByNextjsCloudflare(): void {
   (getAsyncContextStrategy(getMainCarrier()) as MarkedAsyncContextStrategy)._sentryNextjsCloudflare = true;
 }
 
 /**
- * Whether `withSentry` of `@sentry/nextjs/cloudflare` set up the async context of this Worker, also outside a request.
+ * Whether `withMyTraceLight` of `@mytracelight/nextjs/cloudflare` set up the async context of this Worker, also outside a request.
  */
 export function isAsyncContextOwnedByNextjsCloudflare(): boolean {
   const strategy: MarkedAsyncContextStrategy = getAsyncContextStrategy(getMainCarrier());
@@ -135,13 +135,13 @@ export function isAsyncContextOwnedByNextjsCloudflare(): boolean {
 }
 
 /**
- * Whether `withSentry` of `@sentry/nextjs/cloudflare` set up the async context of this Worker, or a request of
- * `withSentry` from `@sentry/cloudflare` runs. A client of `init` would then replace its async context strategy while
+ * Whether `withMyTraceLight` of `@mytracelight/nextjs/cloudflare` set up the async context of this Worker, or a request of
+ * `withMyTraceLight` from `@mytracelight/cloudflare` runs. A client of `init` would then replace its async context strategy while
  * a request runs (#24603).
  */
 export function isAsyncContextOwnedByCloudflare(): boolean {
   const strategy = getAsyncContextStrategy(getMainCarrier());
-  // The AsyncLocalStorage strategy of `@sentry/cloudflare` has no `withActiveSpan`.
+  // The AsyncLocalStorage strategy of `@mytracelight/cloudflare` has no `withActiveSpan`.
   const asyncLocalStorage = strategy.getTracingChannelBinding?.()?.asyncLocalStorage as
     | { getStore(): unknown }
     | undefined;
@@ -154,8 +154,8 @@ export function isAsyncContextOwnedByCloudflare(): boolean {
 }
 
 /**
- * Sets the build release of `withSentryConfig` on the current client if it has none, and stores it for the clients
- * that `withSentry` of `@sentry/nextjs/cloudflare` creates later. Only code that Next.js compiles can read it.
+ * Sets the build release of `withMyTraceLightConfig` on the current client if it has none, and stores it for the clients
+ * that `withMyTraceLight` of `@mytracelight/nextjs/cloudflare` creates later. Only code that Next.js compiles can read it.
  */
 export function setCloudflareWorkerRelease(release: string | undefined): void {
   (GLOBAL_OBJ as { _sentryRelease?: string })._sentryRelease ??= release;

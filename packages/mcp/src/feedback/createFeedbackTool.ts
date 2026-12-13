@@ -1,5 +1,5 @@
 import { MCP_CLIENT_NAME } from '@sentry/conventions/attributes';
-import { getActiveSpan, isObjectLike, spanToJSON } from '@sentry/core';
+import { getActiveSpan, isObjectLike, spanToJSON } from '@mytracelight/core';
 import type { ErrorHintFilter } from './errorHints';
 import { addErrorHints } from './errorHints';
 import type { AgentFeedback } from './captureFeedback';
@@ -98,7 +98,7 @@ const CLIENT_INFO_META_KEY = 'io.modelcontextprotocol/clientInfo';
 
 /**
  * Creates a tool that lets agents report friction with an MCP server's tools, for servers that register tools
- * themselves, such as through a catalog. Reports are sent to Sentry as User Feedback, tagged with `feedback.kind`,
+ * themselves, such as through a catalog. Reports are sent to MyTraceLight as User Feedback, tagged with `feedback.kind`,
  * `feedback.impact` and `feedback.tool`. `feedbackHint` and `withFeedbackHint` then use its name and `serverName`.
  *
  * It only builds the tool: register it yourself, and add hints to your errors with `feedbackHint`. For an MCP SDK
@@ -152,7 +152,7 @@ export function createFeedbackTool(options: CreateFeedbackToolOptions = {}): Fee
 }
 
 // MCP SDK v2 deprecates `getClientVersion()` in favor of the per-request envelope, which 2026-07-28 requests carry.
-// The span from `wrapMcpServerWithSentry` covers catalogs that call the handler with their own context, when sampled.
+// The span from `wrapMcpServerWithMyTraceLight` covers catalogs that call the handler with their own context, when sampled.
 function getClientName(server: McpServerWithClient | undefined, context: unknown): string | undefined {
   const envelope = isObjectLike(context) && isObjectLike(context['mcpReq']) ? context['mcpReq']['envelope'] : undefined;
   const clientInfo = isObjectLike(envelope) ? envelope[CLIENT_INFO_META_KEY] : undefined;

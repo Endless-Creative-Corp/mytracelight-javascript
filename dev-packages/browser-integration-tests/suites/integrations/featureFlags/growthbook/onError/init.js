@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
 // Minimal mock GrowthBook class for tests
 window.GrowthBook = class {
@@ -27,11 +27,11 @@ window.GrowthBook = class {
   }
 };
 
-window.Sentry = Sentry;
-window.sentryGrowthBookIntegration = Sentry.growthbookIntegration({ growthbookClass: window.GrowthBook });
+window.MyTraceLight = MyTraceLight;
+window.mytracelightGrowthBookIntegration = MyTraceLight.growthbookIntegration({ growthbookClass: window.GrowthBook });
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   sampleRate: 1.0,
-  integrations: [window.sentryGrowthBookIntegration],
+  integrations: [window.mytracelightGrowthBookIntegration],
 });

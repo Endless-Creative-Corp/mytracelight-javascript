@@ -5,7 +5,7 @@ afterAll(() => {
   cleanupChildProcesses();
 });
 
-const REPEATED_INIT_WARNING = '`Sentry.init()` was called more than once';
+const REPEATED_INIT_WARNING = '`MyTraceLight.init()` was called more than once';
 
 test('warns on a repeated init and sends events with the new client', async () => {
   const runner = createRunner(__dirname, 'scenario-repeated.ts')

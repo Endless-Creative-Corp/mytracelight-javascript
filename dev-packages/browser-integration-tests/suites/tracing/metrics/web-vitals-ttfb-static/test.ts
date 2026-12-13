@@ -1,13 +1,13 @@
 import { PAGELOAD } from '@sentry/conventions/op';
 import { TTFB_REQUESTTIME } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { envelopeRequestParser, shouldSkipTracingTest, waitForTransactionRequest } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('should capture TTFB vital.', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should capture TTFB vital.', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
   const pageloadPromise = waitForTransactionRequest(page, event => event.contexts?.trace?.op === PAGELOAD);
   await page.goto(url);

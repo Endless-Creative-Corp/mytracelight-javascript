@@ -92,7 +92,7 @@ describe('captureMetricEvent', () => {
 
     vi.spyOn(client, 'getSdkMetadata').mockReturnValue({
       sdk: {
-        name: 'sentry.javascript.node',
+        name: 'mytracelight.javascript.node',
         version: '10.0.0',
       },
     });
@@ -103,7 +103,7 @@ describe('captureMetricEvent', () => {
     expect(metricAttributes).toEqual({
       ...SEQUENCE_ATTR,
       'sentry.sdk.name': {
-        value: 'sentry.javascript.node',
+        value: 'mytracelight.javascript.node',
         type: 'string',
       },
       'sentry.sdk.version': {
@@ -1104,7 +1104,7 @@ describe('captureMetricEvent', () => {
     const client = new TestClient(options);
     vi.spyOn(client, 'getSdkMetadata').mockReturnValue({
       sdk: {
-        name: 'sentry.javascript.node',
+        name: 'mytracelight.javascript.node',
         version: '10.0.0',
       },
     });
@@ -1144,7 +1144,7 @@ describe('captureMetricEvent', () => {
         type: 'string',
       },
       'sentry.sdk.name': {
-        value: 'sentry.javascript.node',
+        value: 'mytracelight.javascript.node',
         type: 'string',
       },
       'sentry.sdk.version': {

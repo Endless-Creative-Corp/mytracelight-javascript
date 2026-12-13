@@ -1,4 +1,4 @@
-import { parseBaggageHeader } from '@sentry/core';
+import { parseBaggageHeader } from '@mytracelight/core';
 import { afterAll, describe, expect, test } from 'vitest';
 import { cleanupChildProcesses, createRunner } from '../../../utils/runner';
 
@@ -19,7 +19,7 @@ describe('sample_rand propagation', () => {
     });
   });
 
-  test('propagates a sample rand when there is a sentry-trace header and incoming sentry baggage', async () => {
+  test('propagates a sample rand when there is a sentry-trace header and incoming mytracelight baggage', async () => {
     const runner = createRunner(__dirname, 'server.js').start();
     const response = await runner.makeRequest('get', '/check', {
       headers: {

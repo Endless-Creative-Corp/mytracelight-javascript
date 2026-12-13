@@ -2,10 +2,10 @@
  * @vitest-environment jsdom
  */
 
-import * as SentryBrowser from '@sentry/browser';
+import * as MyTraceLightBrowser from '@mytracelight/browser';
 import { PAGE_SERVER_RENDERING_TYPE, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import type { Span } from '@sentry/core';
-import { _INTERNAL_CACHE_ORIGIN_META_TAG_NAME } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
+import { _INTERNAL_CACHE_ORIGIN_META_TAG_NAME } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { browserTracingIntegration } from '../../src/client/browserTracingIntegration';
 
@@ -20,7 +20,7 @@ function addCacheOriginMetaTag(content: string): void {
 
 describe('browserTracingIntegration', () => {
   const startBrowserTracingPageLoadSpanSpy = vi
-    .spyOn(SentryBrowser, 'startBrowserTracingPageLoadSpan')
+    .spyOn(MyTraceLightBrowser, 'startBrowserTracingPageLoadSpan')
     .mockImplementation(() => ({}) as Span);
 
   beforeEach(() => {

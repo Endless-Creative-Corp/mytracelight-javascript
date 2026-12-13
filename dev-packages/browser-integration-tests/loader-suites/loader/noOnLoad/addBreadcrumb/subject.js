@@ -1,6 +1,6 @@
-Sentry.addBreadcrumb({
+MyTraceLight.addBreadcrumb({
   category: 'auth',
   message: 'testing loader',
   level: 'error',
 });
-Sentry.captureMessage('test');
+MyTraceLight.captureMessage('test');

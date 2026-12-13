@@ -1,8 +1,8 @@
 import { env } from '$env/dynamic/public';
-import * as Sentry from '@sentry/sveltekit';
+import * as MyTraceLight from '@mytracelight/sveltekit';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: env.PUBLIC_E2E_TEST_DSN,
 });
 
-export const handleError = Sentry.handleErrorWithSentry();
+export const handleError = MyTraceLight.handleErrorWithMyTraceLight();

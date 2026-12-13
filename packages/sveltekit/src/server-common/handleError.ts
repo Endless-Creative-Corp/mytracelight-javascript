@@ -1,23 +1,23 @@
-import { captureException, consoleSandbox } from '@sentry/core';
-import { flushIfServerless } from '@sentry/core/server';
-import type { AnyErrorHandler, SentryHandleServerErrorInput } from '../common/handleErrorTypes';
+import { captureException, consoleSandbox } from '@mytracelight/core';
+import { flushIfServerless } from '@mytracelight/core/server';
+import type { AnyErrorHandler, MyTraceLightHandleServerErrorInput } from '../common/handleErrorTypes';
 import { shouldCaptureError } from '../common/handleErrorTypes';
 import { getCloudflareExecutionContext } from './utils';
 
-type ServerErrorHandler = (input: SentryHandleServerErrorInput) => unknown;
+type ServerErrorHandler = (input: MyTraceLightHandleServerErrorInput) => unknown;
 
 /**
  * The default shape of the wrapped hook: structurally compatible with SvelteKit's
  * `HandleServerError` on every supported major.
  */
-type SentryHandleServerError = (input: SentryHandleServerErrorInput) => Promise<void | App.Error>;
+type MyTraceLightHandleServerError = (input: MyTraceLightHandleServerErrorInput) => Promise<void | App.Error>;
 
 // Mirrors SvelteKit's own default error handler, which differs by major version:
 // - SvelteKit 1.x/2.x log the error's stack trace
 // - SvelteKit 3 only logs unexpected errors (walking the `cause` chain), and logs the issues of
 //   remote function validation errors
 // see: https://github.com/sveltejs/kit/blob/49f0808f3e983d0cb5a4d586cf0d1678467431ed/packages/kit/src/runtime/server/index.js#L132-L156
-function defaultErrorHandler(input: SentryHandleServerErrorInput): void {
+function defaultErrorHandler(input: MyTraceLightHandleServerErrorInput): void {
   if (input.kind === 'validation') {
     consoleSandbox(() => {
       console.error('Remote function schema validation failed:', input.issues);
@@ -55,14 +55,14 @@ function defaultErrorHandler(input: SentryHandleServerErrorInput): void {
 }
 
 /**
- * Wrapper for the SvelteKit error handler that sends the error to Sentry.
+ * Wrapper for the SvelteKit error handler that sends the error to MyTraceLight.
  *
  * @param handleError The original SvelteKit error handler.
  */
-export function handleErrorWithSentry<T extends AnyErrorHandler = SentryHandleServerError>(handleError?: T): T {
+export function handleErrorWithMyTraceLight<T extends AnyErrorHandler = MyTraceLightHandleServerError>(handleError?: T): T {
   const errorHandler = (handleError ?? defaultErrorHandler) as ServerErrorHandler;
 
-  const sentryErrorHandler = async (input: SentryHandleServerErrorInput): Promise<unknown> => {
+  const mytracelightErrorHandler = async (input: MyTraceLightHandleServerErrorInput): Promise<unknown> => {
     if (!shouldCaptureError(input, () => isExpectedLegacyError(input))) {
       return errorHandler(input);
     }
@@ -77,7 +77,7 @@ export function handleErrorWithSentry<T extends AnyErrorHandler = SentryHandleSe
     const cloudflareCtx = getCloudflareExecutionContext(input.event?.platform);
 
     // Cloudflare workers have a `waitUntil` method on `ctx` that we can use to flush the event queue
-    // We already call this in `wrapRequestHandler` from `sentryHandleInitCloudflare`
+    // We already call this in `wrapRequestHandler` from `mytracelightHandleInitCloudflare`
     // However, `handleError` can be invoked when wrapRequestHandler already finished
     // (e.g. when responses are streamed / returning promises from load functions)
     if (typeof cloudflareCtx?.waitUntil === 'function') {
@@ -93,7 +93,7 @@ export function handleErrorWithSentry<T extends AnyErrorHandler = SentryHandleSe
   // `HandleServerError` on both SvelteKit 2 and 3. The wrapper itself is written against our
   // structural input type, which TS can't prove is identical to `T`, so it can't be narrowed
   // without the double cast.
-  return sentryErrorHandler as unknown as T;
+  return mytracelightErrorHandler as unknown as T;
 }
 
 /**
@@ -102,7 +102,7 @@ export function handleErrorWithSentry<T extends AnyErrorHandler = SentryHandleSe
  *
  * SvelteKit 3 errors are classified by `shouldCaptureError` instead.
  */
-function isExpectedLegacyError(input: SentryHandleServerErrorInput): boolean {
+function isExpectedLegacyError(input: MyTraceLightHandleServerErrorInput): boolean {
   if (input.kind) {
     // Not a SvelteKit 1.x/2.x input - narrows the union so `status` below is readable
     return false;

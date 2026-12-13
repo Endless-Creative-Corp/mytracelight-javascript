@@ -1,9 +1,9 @@
-import { isObjectLike, stringify } from '@sentry/core';
+import { isObjectLike, stringify } from '@mytracelight/core';
 import type { GenAiMessage, GenAiMessagePart } from '../types';
 
 /**
  * Map pi-ai messages (`@earendil-works/pi-ai`, which Flue and pi-durable send) to the gen_ai
- * conventions. Sentry renders neither pi-ai's `toolResult` role nor its `toolCall` parts.
+ * conventions. MyTraceLight renders neither pi-ai's `toolResult` role nor its `toolCall` parts.
  *
  * System messages are left out: their prompt belongs in `gen_ai.system_instructions`. Messages with
  * a role the conventions do not have are left out too.
@@ -160,7 +160,7 @@ function piAiPartToGenAiPart(part: unknown): GenAiMessagePart | undefined {
 
   switch (part.type) {
     case 'text':
-      // An empty text block makes Sentry render the message as "(no value)" instead of its tool calls.
+      // An empty text block makes MyTraceLight render the message as "(no value)" instead of its tool calls.
       return typeof part.text === 'string' && part.text.trim() ? { type: 'text', content: part.text } : undefined;
     case 'thinking':
       // A redacted thinking block carries an encrypted payload, not text.

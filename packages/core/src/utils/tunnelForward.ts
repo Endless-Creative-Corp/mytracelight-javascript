@@ -50,10 +50,10 @@ interface NodeTunnelResponse {
 }
 
 /**
- * Forwards a tunnel request to Sentry, if its envelope's DSN is the active client's or one of `allowedDsns`.
+ * Forwards a tunnel request to MyTraceLight, if its envelope's DSN is the active client's or one of `allowedDsns`.
  * It doesn't check the path: route the tunnel requests to it, e.g. on `getTunnelPath(dsn)`.
  *
- * @returns Sentry's response, or the response rejecting the request.
+ * @returns MyTraceLight's response, or the response rejecting the request.
  */
 export function handleTunnelRequest(request: Request, options?: TunnelForwardOptions): Promise<Response>;
 /**
@@ -154,7 +154,7 @@ export function handleServedNodeTunnelRequest(request: NodeTunnelRequest, respon
     const fetchRequest = toFetchRequest(request);
     forward = () => servedTunnel.forward(fetchRequest, servedTunnel.allowedDsns);
   } catch (error) {
-    DEBUG_BUILD && debug.error('Sentry tunnel: failed to match a request', error);
+    DEBUG_BUILD && debug.error('MyTraceLight tunnel: failed to match a request', error);
 
     return false;
   }
@@ -164,7 +164,7 @@ export function handleServedNodeTunnelRequest(request: NodeTunnelRequest, respon
     .then(forward)
     .then(fetchResponse => writeNodeResponse(response, fetchResponse))
     .catch(error => {
-      DEBUG_BUILD && debug.error('Sentry tunnel: failed to forward a request', error);
+      DEBUG_BUILD && debug.error('MyTraceLight tunnel: failed to forward a request', error);
       try {
         if (!response.headersSent) {
           response.writeHead(500);
@@ -189,13 +189,13 @@ function getAllowedDsns(options: TunnelForwardOptions | undefined): string[] {
 }
 
 /**
- * The headers of Sentry's answer the browser SDK reads. The rest describe the connection to Sentry, which HTTP/2
+ * The headers of MyTraceLight's answer the browser SDK reads. The rest describe the connection to MyTraceLight, which HTTP/2
  * rejects.
  */
 const FORWARDED_RESPONSE_HEADERS = ['content-type', 'retry-after', 'x-sentry-rate-limits'];
 
 /**
- * The headers of Sentry's answer to pass on to the browser, see `FORWARDED_RESPONSE_HEADERS`.
+ * The headers of MyTraceLight's answer to pass on to the browser, see `FORWARDED_RESPONSE_HEADERS`.
  */
 export function pickForwardedHeaders(response: Response): Record<string, string> {
   const headers: Record<string, string> = {};
@@ -255,7 +255,7 @@ function toFetchRequest(request: NodeTunnelRequest): Request {
 }
 
 async function writeNodeResponse(response: NodeTunnelResponse, fetchResponse: Response): Promise<void> {
-  // Read before writing, so an answer from Sentry that breaks off still ends the browser's request.
+  // Read before writing, so an answer from MyTraceLight that breaks off still ends the browser's request.
   const body = await fetchResponse.arrayBuffer().catch(() => undefined);
   if (!body) {
     response.writeHead(502);
@@ -277,14 +277,14 @@ function withDecodedBodyHeaders(response: Response): Response {
 }
 
 /**
- * Forwards an envelope to Sentry if its DSN is one of `allowedDsns`, otherwise answers with the rejecting response.
+ * Forwards an envelope to MyTraceLight if its DSN is one of `allowedDsns`, otherwise answers with the rejecting response.
  */
 export async function forwardTunnelRequest(request: Request, allowedDsns: Array<string>): Promise<Response> {
   return withDecodedBodyHeaders(await forwardEnvelope(request, allowedDsns));
 }
 
 /**
- * How long a forward waits on Sentry, so a hanging Sentry doesn't hold the browser's connection open.
+ * How long a forward waits on MyTraceLight, so a hanging MyTraceLight doesn't hold the browser's connection open.
  */
 const FORWARD_TIMEOUT_MS = 30_000;
 
@@ -306,28 +306,28 @@ async function forwardEnvelope(request: Request, allowedDsns: Array<string>): Pr
     return new Response('Invalid envelope', { status: 400 });
   }
 
-  const sentryIngestUrl = resolveIngestUrl(head.line, allowedDsns);
-  if (typeof sentryIngestUrl !== 'string') {
+  const mytracelightIngestUrl = resolveIngestUrl(head.line, allowedDsns);
+  if (typeof mytracelightIngestUrl !== 'string') {
     reader.cancel().catch(() => undefined);
 
-    return sentryIngestUrl;
+    return mytracelightIngestUrl;
   }
 
   try {
     return await suppressTracing(() =>
-      fetch(sentryIngestUrl, {
+      fetch(mytracelightIngestUrl, {
         method: 'POST',
         headers: forwardHeaders(request),
         body: prependToStream(head.read, reader),
         duplex: 'half',
-        // Not the browser's signal: once the envelope is here, it still goes to Sentry after the browser leaves. A
+        // Not the browser's signal: once the envelope is here, it still goes to MyTraceLight after the browser leaves. A
         // browser that leaves mid-upload breaks the body, which fails the forward on its own.
         signal: AbortSignal.timeout(FORWARD_TIMEOUT_MS),
       } as RequestInit),
     );
   } catch (error) {
-    debug.error('Sentry tunnel: failed to forward envelope', error);
-    return new Response('Failed to forward envelope to Sentry', { status: 502 });
+    debug.error('MyTraceLight tunnel: failed to forward envelope', error);
+    return new Response('Failed to forward envelope to MyTraceLight', { status: 502 });
   }
 }
 
@@ -357,7 +357,7 @@ function resolveIngestUrl(headerLine: Uint8Array, allowedDsns: Array<string>): s
   const isAllowed = allowedDsns.some(allowed => allowed === dsn);
 
   if (!isAllowed) {
-    debug.warn(`Sentry tunnel: rejected request with unauthorized DSN (${dsn})`);
+    debug.warn(`MyTraceLight tunnel: rejected request with unauthorized DSN (${dsn})`);
     return new Response('DSN not allowed', { status: 403 });
   }
 
@@ -390,7 +390,7 @@ const FORWARDED_CLIENT_HEADERS = [
 ];
 
 /**
- * Sentry SaaS replaces `X-Sentry-Forwarded-For` with the connecting IP, which is the tunnel server, but keeps these
+ * MyTraceLight SaaS replaces `X-Sentry-Forwarded-For` with the connecting IP, which is the tunnel server, but keeps these
  * and prefers them. Passing them through keeps the client IP, as a rewrite proxy does.
  */
 const FORWARDED_CLIENT_IP_HEADERS = ['cf-connecting-ip', 'x-vercel-forwarded-for', 'x-forwarded-for'];

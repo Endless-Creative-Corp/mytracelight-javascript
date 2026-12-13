@@ -15,8 +15,8 @@ import {
   SERVER_PORT,
 } from '@sentry/conventions/attributes';
 import { DB } from '@sentry/conventions/op';
-import type { Client, Scope, Span } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import type { Client, Scope, Span } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import {
   _INTERNAL_setSpanForScope,
   getDefaultCurrentScope,
@@ -24,7 +24,7 @@ import {
   GLOBAL_OBJ,
   setAsyncContextStrategy,
   SPAN_STATUS_ERROR,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 import { clickhouseIntegration } from '../../src/integrations/clickhouse';
 import { CHANNELS } from '../../src/orchestrion/channels';
@@ -113,7 +113,7 @@ describe('clickhouseIntegration', () => {
 
   beforeAll(() => {
     installTestAsyncContextStrategy();
-    GLOBAL_OBJ.__SENTRY_ORCHESTRION__ = {
+    GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ = {
       runtime: ['@clickhouse/client', '@clickhouse/client-common', '@clickhouse/client-web'],
     };
     clickhouseIntegration().setup?.({ on: () => () => undefined } as unknown as Client);
@@ -121,13 +121,13 @@ describe('clickhouseIntegration', () => {
 
   afterAll(() => {
     setAsyncContextStrategy(undefined);
-    delete GLOBAL_OBJ.__SENTRY_ORCHESTRION__;
+    delete GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__;
   });
 
   beforeEach(() => {
     span = makeSpan();
-    startInactiveSpanSpy = vi.spyOn(SentryCore, 'startInactiveSpan').mockReturnValue(span);
-    captureExceptionSpy = vi.spyOn(SentryCore, 'captureException');
+    startInactiveSpanSpy = vi.spyOn(MyTraceLightCore, 'startInactiveSpan').mockReturnValue(span);
+    captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException');
   });
 
   afterEach(() => {

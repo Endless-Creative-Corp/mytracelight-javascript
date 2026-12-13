@@ -1,6 +1,6 @@
 // @ts-ignore -- subpath export resolved by Bun at runtime; the package
 // tsconfig's node module resolution can't see `exports` subpaths.
-import { sentryBunPlugin } from '@sentry/bun/plugin';
+import { mytracelightBunPlugin } from '@mytracelight/bun/plugin';
 import { join } from 'path';
 
 void (async () => {
@@ -8,8 +8,8 @@ void (async () => {
     entrypoints: [join(__dirname, 'src/app.ts')],
     target: 'bun',
     outdir: join(__dirname, 'dist'),
-    external: ['@sentry/bun', 'express'],
-    plugins: [sentryBunPlugin()],
+    external: ['@mytracelight/bun', 'express'],
+    plugins: [mytracelightBunPlugin()],
   });
 
   if (!result.success) {

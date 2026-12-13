@@ -9,7 +9,7 @@ import { isAbsolute, join } from 'node:path';
 // and doesn't couple us to a build tool that consumes the TypeScript compiler API.
 
 // Anything that isn't a relative path is provided by the consuming app or Node at runtime
-// (this covers `@sentry/*`, `nuxt/app`, `#imports`, node builtins), so it stays external.
+// (this covers `@mytracelight/*`, `nuxt/app`, `#imports`, node builtins), so it stays external.
 const isExternal = id => !id.startsWith('.') && !isAbsolute(id) && !id.startsWith('\0');
 
 function runtimeEntrypoints(dir = 'src/runtime', acc = []) {

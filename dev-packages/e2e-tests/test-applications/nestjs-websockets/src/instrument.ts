@@ -1,6 +1,6 @@
-import * as Sentry from '@sentry/nestjs';
+import * as MyTraceLight from '@mytracelight/nestjs';
 
-Sentry.init({
+MyTraceLight.init({
   environment: 'qa',
   dsn: process.env.E2E_TEST_DSN,
   tunnel: `http://localhost:3031/`,

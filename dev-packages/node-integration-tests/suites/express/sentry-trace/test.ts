@@ -1,4 +1,4 @@
-import { extractTraceparentData, parseBaggageHeader, TRACEPARENT_REGEXP } from '@sentry/core';
+import { extractTraceparentData, parseBaggageHeader, TRACEPARENT_REGEXP } from '@mytracelight/core';
 import { afterAll, describe, expect } from 'vitest';
 import { cleanupChildProcesses, createCjsTests } from '../../../utils/runner';
 
@@ -13,7 +13,7 @@ describe('express sentry-trace', () => {
 
   createCjsTests(__dirname, 'scenario.mjs', 'instrument.mjs', (createRunner, test) => {
     describe('baggage header assignment', () => {
-      test('Should overwrite baggage if the incoming request already has Sentry baggage data but no sentry-trace', async () => {
+      test('Should overwrite baggage if the incoming request already has MyTraceLight baggage data but no sentry-trace', async () => {
         const runner = createRunner().start();
 
         const response = await runner.makeRequest<TestAPIResponse>('get', '/test/express', {
@@ -25,13 +25,13 @@ describe('express sentry-trace', () => {
         expect(response).toBeDefined();
         expect(response).not.toMatchObject({
           test_data: {
-            host: 'somewhere.not.sentry',
+            host: 'somewhere.not.mytracelight',
             baggage: 'sentry-release=2.0.0,sentry-environment=myEnv',
           },
         });
       });
 
-      test('Should propagate sentry trace baggage data from an incoming to an outgoing request.', async () => {
+      test('Should propagate mytracelight trace baggage data from an incoming to an outgoing request.', async () => {
         const runner = createRunner().start();
 
         const response = await runner.makeRequest<TestAPIResponse>('get', '/test/express', {
@@ -44,7 +44,7 @@ describe('express sentry-trace', () => {
         expect(response).toBeDefined();
         expect(response).toMatchObject({
           test_data: {
-            host: 'somewhere.not.sentry',
+            host: 'somewhere.not.mytracelight',
             baggage: 'sentry-release=2.0.0,sentry-environment=myEnv,sentry-sample_rand=0.42',
           },
         });
@@ -63,14 +63,14 @@ describe('express sentry-trace', () => {
         expect(response).toBeDefined();
         expect(response).not.toMatchObject({
           test_data: {
-            host: 'somewhere.not.sentry',
+            host: 'somewhere.not.mytracelight',
             baggage: 'sentry-release=2.0.0,sentry-environment=myEnv',
           },
         });
       });
 
       test.each(LIFECYCLES)(
-        'Should populate and propagate sentry baggage if sentry-trace header is present in incoming request but no baggage header (traceLifecycle: %s)',
+        'Should populate and propagate mytracelight baggage if sentry-trace header is present in incoming request but no baggage header (traceLifecycle: %s)',
         async lifecycle => {
           const runner = createRunner().withEnv({ TRACE_LIFECYCLE: lifecycle }).start();
 
@@ -80,7 +80,7 @@ describe('express sentry-trace', () => {
             },
           });
 
-          expect(response?.test_data.host).toBe('somewhere.not.sentry');
+          expect(response?.test_data.host).toBe('somewhere.not.mytracelight');
           expect(response?.test_data['sentry-trace']).toMatch(/^12312012123120121231201212312012-[a-f0-9]{16}-1$/);
           expect(parseBaggageHeader(response?.test_data.baggage)).toStrictEqual({
             'sentry-environment': 'prod',
@@ -96,7 +96,7 @@ describe('express sentry-trace', () => {
       );
 
       test.each(LIFECYCLES)(
-        'Should populate sentry baggage and ignore original 3rd party baggage entries if sentry-trace header is present (traceLifecycle: %s)',
+        'Should populate mytracelight baggage and ignore original 3rd party baggage entries if sentry-trace header is present (traceLifecycle: %s)',
         async lifecycle => {
           const runner = createRunner().withEnv({ TRACE_LIFECYCLE: lifecycle }).start();
 
@@ -107,7 +107,7 @@ describe('express sentry-trace', () => {
             },
           });
 
-          expect(response?.test_data.host).toBe('somewhere.not.sentry');
+          expect(response?.test_data.host).toBe('somewhere.not.mytracelight');
           expect(response?.test_data['sentry-trace']).toMatch(/^12312012123120121231201212312012-[a-f0-9]{16}-1$/);
           expect(parseBaggageHeader(response?.test_data.baggage)).toStrictEqual({
             'sentry-environment': 'prod',
@@ -122,7 +122,7 @@ describe('express sentry-trace', () => {
         },
       );
 
-      test('Should populate and propagate sentry baggage if sentry-trace header does not exist', async () => {
+      test('Should populate and propagate mytracelight baggage if sentry-trace header does not exist', async () => {
         const runner = createRunner().start();
 
         const response = await runner.makeRequest<TestAPIResponse>('get', '/test/express');
@@ -131,7 +131,7 @@ describe('express sentry-trace', () => {
 
         const parsedBaggage = parseBaggageHeader(response?.test_data.baggage);
 
-        expect(response?.test_data.host).toBe('somewhere.not.sentry');
+        expect(response?.test_data.host).toBe('somewhere.not.mytracelight');
         expect(parsedBaggage).toStrictEqual({
           'sentry-environment': 'prod',
           'sentry-release': '1.0',
@@ -145,7 +145,7 @@ describe('express sentry-trace', () => {
         });
       });
 
-      test('Should populate Sentry and ignore 3rd party content if sentry-trace header does not exist', async () => {
+      test('Should populate MyTraceLight and ignore 3rd party content if sentry-trace header does not exist', async () => {
         const runner = createRunner().start();
 
         const response = await runner.makeRequest<TestAPIResponse>('get', '/test/express', {
@@ -155,7 +155,7 @@ describe('express sentry-trace', () => {
         });
 
         expect(response).toBeDefined();
-        expect(response?.test_data.host).toBe('somewhere.not.sentry');
+        expect(response?.test_data.host).toBe('somewhere.not.mytracelight');
 
         const parsedBaggage = parseBaggageHeader(response?.test_data.baggage);
         expect(parsedBaggage).toStrictEqual({
@@ -187,7 +187,7 @@ describe('express sentry-trace', () => {
         'sentry-release=1.0',
         'sentry-sample_rate=1',
         'sentry-sampled=true',
-        'sentry-trace_id=__SENTRY_TRACE_ID__',
+        'sentry-trace_id=__MYTRACELIGHT_TRACE_ID__',
         'sentry-transaction=GET%20%2Ftest%2Fexpress-replace-trace-id',
         expect.stringMatching(/sentry-sample_rand=0\.\d+/),
       ].forEach(item => {
@@ -196,12 +196,12 @@ describe('express sentry-trace', () => {
 
       expect(response).toMatchObject({
         test_data: {
-          host: 'somewhere.not.sentry',
+          host: 'somewhere.not.mytracelight',
         },
       });
     });
 
-    test('should merge `baggage` header of a third party vendor with the Sentry DSC baggage items', async () => {
+    test('should merge `baggage` header of a third party vendor with the MyTraceLight DSC baggage items', async () => {
       const runner = createRunner().start();
 
       const response = await runner.makeRequest<TestAPIResponse>('get', '/test/express-third-party-baggage', {
@@ -214,20 +214,20 @@ describe('express sentry-trace', () => {
       expect(response).toBeDefined();
       expect(response).toMatchObject({
         test_data: {
-          host: 'somewhere.not.sentry',
+          host: 'somewhere.not.mytracelight',
           baggage:
             'other=vendor,foo=bar,third=party,sentry-release=2.0.0,sentry-environment=myEnv,sentry-sample_rand=0.42',
         },
       });
     });
 
-    describe('third party baggage with sentry entries', () => {
-      test('should ignore sentry-values in `baggage` header of a third party vendor and overwrite them with incoming DSC', async () => {
+    describe('third party baggage with mytracelight entries', () => {
+      test('should ignore mytracelight-values in `baggage` header of a third party vendor and overwrite them with incoming DSC', async () => {
         const runner = createRunner().start();
 
         const response = await runner.makeRequest<TestAPIResponse>(
           'get',
-          '/test/express-third-party-baggage-with-sentry',
+          '/test/express-third-party-baggage-with-mytracelight',
           {
             headers: {
               'sentry-trace': '12312012123120121231201212312012-1121201211212012-1',
@@ -242,7 +242,7 @@ describe('express sentry-trace', () => {
 
         expect(response).toMatchObject({
           test_data: {
-            host: 'somewhere.not.sentry',
+            host: 'somewhere.not.mytracelight',
           },
         });
 
@@ -257,26 +257,26 @@ describe('express sentry-trace', () => {
         ]);
       });
 
-      test('should ignore sentry-values in `baggage` header of a third party vendor and overwrite them with new DSC', async () => {
+      test('should ignore mytracelight-values in `baggage` header of a third party vendor and overwrite them with new DSC', async () => {
         const runner = createRunner().start();
 
         const response = await runner.makeRequest<TestAPIResponse>(
           'get',
-          '/test/express-third-party-baggage-with-sentry',
+          '/test/express-third-party-baggage-with-mytracelight',
         );
 
         expect(response).toBeDefined();
 
         const baggage = response?.test_data.baggage?.split(',').sort();
-        const sentryTraceHeader = response?.test_data['sentry-trace'];
+        const mytracelightTraceHeader = response?.test_data['sentry-trace'];
 
-        const sentryTrace = extractTraceparentData(sentryTraceHeader);
+        const mytracelightTrace = extractTraceparentData(mytracelightTraceHeader);
 
-        expect(sentryTrace?.traceId).toMatch(/^[0-9a-f]{32}$/);
+        expect(mytracelightTrace?.traceId).toMatch(/^[0-9a-f]{32}$/);
 
         expect(response).toMatchObject({
           test_data: {
-            host: 'somewhere.not.sentry',
+            host: 'somewhere.not.mytracelight',
           },
         });
 
@@ -290,8 +290,8 @@ describe('express sentry-trace', () => {
           expect.stringMatching(/sentry-sample_rand=\d+/),
           'sentry-sample_rate=1',
           'sentry-sampled=true',
-          `sentry-trace_id=${sentryTrace?.traceId}`,
-          'sentry-transaction=GET%20%2Ftest%2Fexpress-third-party-baggage-with-sentry',
+          `sentry-trace_id=${mytracelightTrace?.traceId}`,
+          'sentry-transaction=GET%20%2Ftest%2Fexpress-third-party-baggage-with-mytracelight',
           'third=party',
         ]);
       });
@@ -326,7 +326,7 @@ describe('express sentry-trace', () => {
       expect(response).toBeDefined();
       expect(response).toMatchObject({
         test_data: {
-          host: 'somewhere.not.sentry',
+          host: 'somewhere.not.mytracelight',
           baggage: expect.stringContaining('sentry-transaction=GET%20%2Ftest%2Fexpress'),
         },
       });
@@ -343,7 +343,7 @@ describe('express sentry-trace', () => {
           },
         });
 
-        expect(response?.test_data.host).toBe('somewhere.not.sentry');
+        expect(response?.test_data.host).toBe('somewhere.not.mytracelight');
         expect(response?.test_data['sentry-trace']).toMatch(/^12312012123120121231201212312012-[a-f0-9]{16}-0$/);
         expect(TRACEPARENT_REGEXP.test(response?.test_data['sentry-trace'] || '')).toBe(true);
         expect(parseBaggageHeader(response?.test_data.baggage)).toStrictEqual({
@@ -367,7 +367,7 @@ describe('express sentry-trace', () => {
       expect(response).toBeDefined();
       expect(response).toMatchObject({
         test_data: {
-          host: 'somewhere.not.sentry',
+          host: 'somewhere.not.mytracelight',
           'sentry-trace': expect.any(String),
         },
       });

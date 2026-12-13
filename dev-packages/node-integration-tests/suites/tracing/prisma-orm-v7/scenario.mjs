@@ -1,12 +1,12 @@
 import { PrismaPg } from '@prisma/adapter-pg';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { randomBytes } from 'crypto';
 import { PrismaClient } from './prisma/generated/prisma/client.js';
 
 const connectionString = 'postgresql://prisma:prisma@localhost:5435/tests';
 
 async function run() {
-  await Sentry.startSpan(
+  await MyTraceLight.startSpan(
     {
       name: 'Test Transaction',
       op: 'transaction',
@@ -18,7 +18,7 @@ async function run() {
       await client.user.create({
         data: {
           name: 'Tilda',
-          email: `tilda_${randomBytes(4).toString('hex')}@sentry.io`,
+          email: `tilda_${randomBytes(4).toString('hex')}@mytracelight.my.id`,
         },
       });
 
@@ -27,7 +27,7 @@ async function run() {
       await client.user.deleteMany({
         where: {
           email: {
-            contains: 'sentry.io',
+            contains: 'mytracelight.my.id',
           },
         },
       });

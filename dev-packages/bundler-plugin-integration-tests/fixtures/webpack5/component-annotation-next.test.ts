@@ -10,7 +10,7 @@ test(import.meta.url, ({ runBundler, readOutputFiles, ctx }) => {
   runBundler();
   expect(readOutputFiles()).toMatchInlineSnapshot(`
     {
-      "app.js": "/******/ !function(){try{var e="undefined"!=typeof globalThis?globalThis:"undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof self?self:{};e.SENTRY_RELEASE={id:"CURRENT_SHA"};var n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="00000000-0000-0000-0000-000000000000",e._sentryDebugIdIdentifier="sentry-dbid-00000000-0000-0000-0000-000000000000");}catch(e){}}();(() => { // webpackBootstrap
+      "app.js": "/******/ !function(){try{var e="undefined"!=typeof globalThis?globalThis:"undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof self?self:{};e.MYTRACELIGHT_RELEASE={id:"CURRENT_SHA"};var n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="00000000-0000-0000-0000-000000000000",e._sentryDebugIdIdentifier="sentry-dbid-00000000-0000-0000-0000-000000000000");}catch(e){}}();(() => { // webpackBootstrap
     /******/ 	"use strict";
 
     // UNUSED EXPORTS: default
@@ -22,7 +22,7 @@ test(import.meta.url, ({ runBundler, readOutputFiles, ctx }) => {
 
     function ComponentA() {
       return /*#__PURE__*/_jsx("span", {
-        "data-sentry-component": "ComponentA",
+        "data-mytracelight-component": "ComponentA",
         children: "Component A"
       });
     }
@@ -34,7 +34,7 @@ test(import.meta.url, ({ runBundler, readOutputFiles, ctx }) => {
 
     function App() {
       return /*#__PURE__*/_jsxs("span", {
-        "data-sentry-component": "App",
+        "data-mytracelight-component": "App",
         children: [/*#__PURE__*/app_jsx(app_ComponentA, {}), ";"]
       });
     }

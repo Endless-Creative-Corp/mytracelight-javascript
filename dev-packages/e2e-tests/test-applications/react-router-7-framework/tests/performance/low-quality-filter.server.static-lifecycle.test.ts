@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForTransaction } from '@mytracelight-internal/test-utils';
 import { APP_NAME } from '../constants';
 
 test.describe('low-quality transaction filter', () => {

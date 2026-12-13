@@ -1,7 +1,7 @@
-import { wrapRequestHandler } from '@sentry/cloudflare/request';
+import { wrapRequestHandler } from '@mytracelight/cloudflare/request';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
 // Mirrors how Hydrogen (Remix) uses the SDK: only `wrapRequestHandler` from the
@@ -12,7 +12,7 @@ export default {
     return wrapRequestHandler(
       {
         options: {
-          dsn: env.SENTRY_DSN,
+          dsn: env.MYTRACELIGHT_DSN,
           traceLifecycle: 'static',
           tracesSampleRate: 1,
         },

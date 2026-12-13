@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getSpanOp } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp } from '@mytracelight-internal/test-utils';
 
 function hasUrlPath(span: { attributes: Record<string, { value: unknown }> }, path: string): boolean {
   return `${span.attributes['url.full']?.value}`.includes(path);

@@ -1,4 +1,4 @@
-import { runManagedTunnelSuite } from '@sentry-internal/test-utils/tunnel-suite';
+import { runManagedTunnelSuite } from '@mytracelight-internal/test-utils/tunnel-suite';
 
 runManagedTunnelSuite({
   appName: 'tanstackstart-react-tunnel',

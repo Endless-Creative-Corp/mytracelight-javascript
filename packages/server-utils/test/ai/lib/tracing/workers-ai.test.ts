@@ -19,12 +19,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   getCurrentScope,
   getMainCarrier,
-  SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE,
   setCurrentClient,
   spanToStaticSpanJSON,
   withScope,
-} from '@sentry/core';
-import type { DataCollection, Span } from '@sentry/core';
+} from '@mytracelight/core';
+import type { DataCollection, Span } from '@mytracelight/core';
 import { setAsyncLocalStorageAsyncContextStrategy } from '../../../../src/async-context';
 import { instrumentWorkersAiClient } from '../../../../src/ai/workers-ai';
 import type { WorkersAiCallInfo } from '../../../../src/ai/workers-ai/types';
@@ -34,11 +34,11 @@ const MODEL = '@cf/meta/llama-3.1-8b-instruct';
 
 describe('instrumentWorkersAiClient', () => {
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   afterEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   it('passes through non-run methods bound to the original client', () => {
@@ -76,7 +76,7 @@ describe('instrumentWorkersAiClient', () => {
     const ALWAYS_RECORDED = {
       [SENTRY_ORIGIN]: 'auto.ai.cloudflare.workers_ai',
       [SENTRY_OP]: 'gen_ai.chat',
-      [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: 1,
+      [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
       [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
       [GEN_AI_PROVIDER_NAME]: 'cloudflare.workers_ai',
       [GEN_AI_OPERATION_NAME]: 'chat',
@@ -98,7 +98,7 @@ describe('instrumentWorkersAiClient', () => {
     function setupClient(dataCollection?: DataCollection): Span[] {
       const client = new TestClient(
         getDefaultTestClientOptions({
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
           tracesSampleRate: 1,
           dataCollection,
         }),
@@ -111,8 +111,8 @@ describe('instrumentWorkersAiClient', () => {
       return endedSpans;
     }
 
-    // `@sentry/cloudflare` instruments the `env.AI` binding on first property access, which happens
-    // inside the request — after `withSentry` has initialized the SDK. These cases wrap in that same
+    // `@mytracelight/cloudflare` instruments the `env.AI` binding on first property access, which happens
+    // inside the request — after `withMyTraceLight` has initialized the SDK. These cases wrap in that same
     // order so `dataCollection.genAI` is readable when recording options are resolved.
     it.each([
       {
@@ -261,7 +261,7 @@ describe('instrumentWorkersAiClient', () => {
 
   it('creates one span that follows the options when an instrumented client is wrapped again', async () => {
     const testClient = new TestClient(
-      getDefaultTestClientOptions({ dsn: 'https://public@dsn.ingest.sentry.io/1337', tracesSampleRate: 1 }),
+      getDefaultTestClientOptions({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', tracesSampleRate: 1 }),
     );
     setCurrentClient(testClient);
     testClient.init();
@@ -280,7 +280,7 @@ describe('instrumentWorkersAiClient', () => {
 
   it('records TypeSafe models as decide spans, like the TypeSafe integration', async () => {
     const client = new TestClient(
-      getDefaultTestClientOptions({ dsn: 'https://public@dsn.ingest.sentry.io/1337', tracesSampleRate: 1 }),
+      getDefaultTestClientOptions({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', tracesSampleRate: 1 }),
     );
     setCurrentClient(client);
     client.init();
@@ -303,7 +303,7 @@ describe('instrumentWorkersAiClient', () => {
     expect(span.data).toEqual({
       [SENTRY_ORIGIN]: 'auto.ai.cloudflare.workers_ai',
       [SENTRY_OP]: GEN_AI_DECIDE,
-      [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: 1,
+      [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
       [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
       [GEN_AI_PROVIDER_NAME]: 'cloudflare.workers_ai',
       [GEN_AI_OPERATION_NAME]: 'decide',
@@ -321,7 +321,7 @@ describe('instrumentWorkersAiClient', () => {
     function setupClient(traceLifecycle: 'static' | 'stream'): Span[] {
       const client = new TestClient(
         getDefaultTestClientOptions({
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
           tracesSampleRate: 1,
           traceLifecycle,
         }),

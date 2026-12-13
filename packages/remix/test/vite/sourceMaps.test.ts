@@ -1,36 +1,36 @@
-import type { SentryVitePluginInternalOptions } from '@sentry/bundler-plugins/vite';
+import type { MyTraceLightVitePluginInternalOptions } from '@mytracelight/bundler-plugins/vite';
 import type { UserConfig } from 'vite';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SourceMapState } from '../../src/vite/sourceMaps';
 import {
   getUpdatedSourceMapSettings,
-  makeAddSentryVitePlugin,
+  makeAddMyTraceLightVitePlugin,
   makeEnableSourceMapsPlugin,
 } from '../../src/vite/sourceMaps';
 
-let capturedOptions: SentryVitePluginInternalOptions | undefined;
+let capturedOptions: MyTraceLightVitePluginInternalOptions | undefined;
 
-const sentryVitePluginSpy = vi.fn((options: SentryVitePluginInternalOptions) => {
+const mytracelightVitePluginSpy = vi.fn((options: MyTraceLightVitePluginInternalOptions) => {
   capturedOptions = options;
-  return [{ name: 'sentry-vite-plugin' }];
+  return [{ name: 'mytracelight-vite-plugin' }];
 });
 
-vi.mock('@sentry/bundler-plugins/vite', () => ({
-  sentryVitePlugin: (options: SentryVitePluginInternalOptions) => sentryVitePluginSpy(options),
+vi.mock('@mytracelight/bundler-plugins/vite', () => ({
+  mytracelightVitePlugin: (options: MyTraceLightVitePluginInternalOptions) => mytracelightVitePluginSpy(options),
 }));
 
 beforeEach(() => {
   vi.clearAllMocks();
   capturedOptions = undefined;
-  delete process.env.SENTRY_ORG;
-  delete process.env.SENTRY_PROJECT;
-  delete process.env.SENTRY_AUTH_TOKEN;
+  delete process.env.MYTRACELIGHT_ORG;
+  delete process.env.MYTRACELIGHT_PROJECT;
+  delete process.env.MYTRACELIGHT_AUTH_TOKEN;
 });
 
 function stubUploadCredentials(): void {
-  vi.stubEnv('SENTRY_AUTH_TOKEN', 'token');
-  vi.stubEnv('SENTRY_ORG', 'org');
-  vi.stubEnv('SENTRY_PROJECT', 'project');
+  vi.stubEnv('MYTRACELIGHT_AUTH_TOKEN', 'token');
+  vi.stubEnv('MYTRACELIGHT_ORG', 'org');
+  vi.stubEnv('MYTRACELIGHT_PROJECT', 'project');
 }
 
 afterEach(() => {
@@ -45,7 +45,7 @@ describe('makeEnableSourceMapsPlugin', () => {
   it('returns a build-time plugin that updates the source map setting', () => {
     const plugin = makeEnableSourceMapsPlugin({});
 
-    expect(plugin.name).toBe('sentry-remix-update-source-map-setting');
+    expect(plugin.name).toBe('mytracelight-remix-update-source-map-setting');
     expect(plugin.apply).toBe('build');
     expect(plugin.enforce).toBe('post');
   });
@@ -118,7 +118,7 @@ describe('getUpdatedSourceMapSettings', () => {
     [{ disable: 'disable-upload' }, 'hidden'],
     [{ delete: false }, 'hidden'],
   ] as const)('without upload credentials, with an unset setting and %j it returns %s', (sourcemaps, expected) => {
-    vi.stubEnv('SENTRY_AUTH_TOKEN', '');
+    vi.stubEnv('MYTRACELIGHT_AUTH_TOKEN', '');
 
     expect(getUpdatedSourceMapSettings({}, { sourcemaps })).toBe(expected);
   });
@@ -132,15 +132,15 @@ describe('getUpdatedSourceMapSettings', () => {
   });
 });
 
-describe('makeAddSentryVitePlugin', () => {
+describe('makeAddMyTraceLightVitePlugin', () => {
   it('forwards the user-specified options to the bundler plugin', () => {
     const errorHandler = vi.fn();
 
-    makeAddSentryVitePlugin({
+    makeAddMyTraceLightVitePlugin({
       org: 'my-org',
       project: 'my-project',
       authToken: 'my-token',
-      sentryUrl: 'https://custom.sentry.io',
+      mytracelightUrl: 'https://custom.mytracelight.my.id',
       headers: { 'X-Custom-Header': 'value' },
       silent: true,
       errorHandler,
@@ -148,12 +148,12 @@ describe('makeAddSentryVitePlugin', () => {
       bundleSizeOptimizations: { excludeTracing: true },
     });
 
-    expect(sentryVitePluginSpy).toHaveBeenCalledWith(
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         org: 'my-org',
         project: 'my-project',
         authToken: 'my-token',
-        url: 'https://custom.sentry.io',
+        url: 'https://custom.mytracelight.my.id',
         headers: { 'X-Custom-Header': 'value' },
         silent: true,
         errorHandler,
@@ -163,31 +163,31 @@ describe('makeAddSentryVitePlugin', () => {
     );
   });
 
-  it('falls back to the Sentry environment variables', () => {
-    process.env.SENTRY_ORG = 'env-org';
-    process.env.SENTRY_PROJECT = 'env-project';
-    process.env.SENTRY_AUTH_TOKEN = 'env-token';
+  it('falls back to the MyTraceLight environment variables', () => {
+    process.env.MYTRACELIGHT_ORG = 'env-org';
+    process.env.MYTRACELIGHT_PROJECT = 'env-project';
+    process.env.MYTRACELIGHT_AUTH_TOKEN = 'env-token';
 
-    makeAddSentryVitePlugin({});
+    makeAddMyTraceLightVitePlugin({});
 
-    expect(sentryVitePluginSpy).toHaveBeenCalledWith(
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledWith(
       expect.objectContaining({ org: 'env-org', project: 'env-project', authToken: 'env-token' }),
     );
   });
 
   it('reports remix as the metaFramework', () => {
-    makeAddSentryVitePlugin({});
+    makeAddMyTraceLightVitePlugin({});
 
-    expect(sentryVitePluginSpy).toHaveBeenCalledWith(
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledWith(
       expect.objectContaining({ _metaOptions: { telemetry: { metaFramework: 'remix' } } }),
     );
   });
 
-  // Unlike React Router - which uploads from `sentryOnBuildEnd` and therefore has to keep the
+  // Unlike React Router - which uploads from `mytracelightOnBuildEnd` and therefore has to keep the
   // bundler plugin's own upload switched off - this plugin *is* the uploader, so `disable` must
   // stay whatever the user chose.
   it('leaves the source map upload enabled', () => {
-    makeAddSentryVitePlugin({});
+    makeAddMyTraceLightVitePlugin({});
 
     expect(capturedOptions?.sourcemaps?.disable).toBeUndefined();
   });
@@ -199,7 +199,7 @@ describe('makeAddSentryVitePlugin', () => {
 
   it('asks for deletion once the SDK enabled the source maps', () => {
     const state: SourceMapState = { sdkEnabledSourceMaps: false };
-    makeAddSentryVitePlugin({}, state);
+    makeAddMyTraceLightVitePlugin({}, state);
 
     expect(getDeleteOption()).toBeUndefined();
     state.sdkEnabledSourceMaps = true;
@@ -208,21 +208,21 @@ describe('makeAddSentryVitePlugin', () => {
 
   // With `disable: 'disable-upload'` the user uploads the maps by hand.
   it('keeps the source maps when only the upload is disabled', () => {
-    makeAddSentryVitePlugin({ sourcemaps: { disable: 'disable-upload' } }, { sdkEnabledSourceMaps: true });
+    makeAddMyTraceLightVitePlugin({ sourcemaps: { disable: 'disable-upload' } }, { sdkEnabledSourceMaps: true });
 
     expect(getDeleteOption()).toBeUndefined();
   });
 
   it('keeps the source maps with `upload: false`', () => {
-    makeAddSentryVitePlugin({ sourcemaps: { upload: false } }, { sdkEnabledSourceMaps: true });
+    makeAddMyTraceLightVitePlugin({ sourcemaps: { upload: false } }, { sdkEnabledSourceMaps: true });
 
     expect(getDeleteOption()).toBeUndefined();
   });
 
   it('passes the new source map options through', () => {
-    makeAddSentryVitePlugin({ sourcemaps: { upload: false, injectDebugIds: true, delete: false } });
+    makeAddMyTraceLightVitePlugin({ sourcemaps: { upload: false, injectDebugIds: true, delete: false } });
 
-    expect(sentryVitePluginSpy).toHaveBeenCalledWith(
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         sourcemaps: expect.objectContaining({ upload: false, injectDebugIds: true, delete: false }),
       }),
@@ -232,7 +232,7 @@ describe('makeAddSentryVitePlugin', () => {
   it.each([{ delete: true }, { delete: false, deleteSourcemapsAfterUpload: true }] as const)(
     'passes no `deleteSourcemapsAfterUpload` and no `sdkDeleteSourceMaps` with %j',
     sourcemaps => {
-      makeAddSentryVitePlugin({ sourcemaps }, { sdkEnabledSourceMaps: true });
+      makeAddMyTraceLightVitePlugin({ sourcemaps }, { sdkEnabledSourceMaps: true });
 
       expect(capturedOptions?.sourcemaps?.deleteSourcemapsAfterUpload).toBeUndefined();
       expect(capturedOptions?.sourcemaps?.sdkDeleteSourceMaps).toBeUndefined();
@@ -245,7 +245,7 @@ describe('makeAddSentryVitePlugin', () => {
   ])(
     'ignores a user-set `deleteSourcemapsAfterUpload: %s` (SDK enabled the maps: %s)',
     (value, sdkEnabledSourceMaps, expected) => {
-      makeAddSentryVitePlugin({ sourcemaps: { deleteSourcemapsAfterUpload: value } }, { sdkEnabledSourceMaps });
+      makeAddMyTraceLightVitePlugin({ sourcemaps: { deleteSourcemapsAfterUpload: value } }, { sdkEnabledSourceMaps });
 
       expect(capturedOptions?.sourcemaps?.deleteSourcemapsAfterUpload).toBeUndefined();
       expect(getDeleteOption()).toBe(expected);
@@ -255,7 +255,7 @@ describe('makeAddSentryVitePlugin', () => {
   it.each([[['./dist/**/*.map']], [[]]])(
     'lets a user-set `filesToDeleteAfterUpload: %j` replace the deletion',
     files => {
-      makeAddSentryVitePlugin({ sourcemaps: { filesToDeleteAfterUpload: files } }, { sdkEnabledSourceMaps: true });
+      makeAddMyTraceLightVitePlugin({ sourcemaps: { filesToDeleteAfterUpload: files } }, { sdkEnabledSourceMaps: true });
 
       expect(capturedOptions?.sourcemaps?.filesToDeleteAfterUpload).toEqual(files);
       expect(getDeleteOption()).toBeUndefined();

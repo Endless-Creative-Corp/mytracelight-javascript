@@ -1,5 +1,5 @@
-import { logger as coreLogger, metrics as coreMetrics } from '@sentry/core';
-import { feedbackIntegrationShim } from '@sentry-internal/integration-shims';
+import { logger as coreLogger, metrics as coreMetrics } from '@mytracelight/core';
+import { feedbackIntegrationShim } from '@mytracelight-internal/integration-shims';
 import { describe, expect, it } from 'vitest';
 import {
   browserTracingCoreIntegration,

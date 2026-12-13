@@ -5,23 +5,23 @@ import type {
   Envelope,
   EnvelopeItem,
   EnvelopeItemType,
-  Event as SentryEvent,
+  Event as MyTraceLightEvent,
   EventEnvelope,
   EventEnvelopeHeaders,
   SerializedMetric,
   SerializedMetricContainer,
   SerializedSession,
   TransactionEvent,
-} from '@sentry/core';
-import { parseEnvelope } from '@sentry/core';
+} from '@mytracelight/core';
+import { parseEnvelope } from '@mytracelight/core';
 
 /**
- * Mirror the feature flag limits in `@sentry/core`.
+ * Mirror the feature flag limits in `@mytracelight/core`.
  */
 export const FLAG_BUFFER_SIZE = 100;
 export const MAX_FLAGS_PER_SPAN = 10;
 
-export const envelopeUrlRegex = /\.sentry\.io\/api\/\d+\/envelope\//;
+export const envelopeUrlRegex = /\.mytracelight\.io\/api\/\d+\/envelope\//;
 
 export const envelopeParser = (request: Request | null): unknown[] => {
   // https://develop.sentry.dev/sdk/envelopes/
@@ -38,7 +38,7 @@ export const envelopeParser = (request: Request | null): unknown[] => {
 };
 
 // Rather use the `properEnvelopeRequestParser`, as the `envelopeParser` does not follow the envelope spec.
-export const envelopeRequestParser = <T = SentryEvent>(request: Request | null, envelopeIndex = 2): T => {
+export const envelopeRequestParser = <T = MyTraceLightEvent>(request: Request | null, envelopeIndex = 2): T => {
   return envelopeParser(request)[envelopeIndex] as T;
 };
 
@@ -59,7 +59,7 @@ export const properEnvelopeParser = (request: Request | null): EnvelopeItem[] =>
   return items;
 };
 
-export type EventAndTraceHeader = [SentryEvent, EventEnvelopeHeaders['trace']];
+export type EventAndTraceHeader = [MyTraceLightEvent, EventEnvelopeHeaders['trace']];
 
 /**
  * Returns the first event item and `trace` envelope header from an envelope.
@@ -78,7 +78,7 @@ export const properFullEnvelopeParser = <T extends Envelope>(request: Request | 
 };
 
 function getEventAndTraceHeader(envelope: EventEnvelope): EventAndTraceHeader {
-  const event = envelope[1][0]?.[1] as SentryEvent | undefined;
+  const event = envelope[1][0]?.[1] as MyTraceLightEvent | undefined;
   const trace = envelope[0]?.trace;
 
   if (!event || !trace) {
@@ -88,7 +88,7 @@ function getEventAndTraceHeader(envelope: EventEnvelope): EventAndTraceHeader {
   return [event, trace];
 }
 
-export const properEnvelopeRequestParser = <T = SentryEvent>(
+export const properEnvelopeRequestParser = <T = MyTraceLightEvent>(
   request: Request | null,
   envelopeItemIndex: number,
   envelopeIndex = 1, // 1 is usually the payload of the envelope (0 is the header)
@@ -167,7 +167,7 @@ export const countEnvelopes = async (
  * Run script inside the test environment.
  * This is useful for throwing errors in the test environment.
  *
- * Errors thrown from this function are not guaranteed to be captured by Sentry, especially in Webkit.
+ * Errors thrown from this function are not guaranteed to be captured by MyTraceLight, especially in Webkit.
  *
  * @param {Page} page
  * @param {{ path?: string; content?: string }} impl
@@ -188,17 +188,17 @@ export async function runScriptInSandbox(
 }
 
 /**
- * Get Sentry events at the given URL, or the current page.
+ * Get MyTraceLight events at the given URL, or the current page.
  *
  * @param {Page} page
  * @param {string} [url]
- * @return {*}  {Promise<Array<SentryEvent>>}
+ * @return {*}  {Promise<Array<MyTraceLightEvent>>}
  */
-export async function getSentryEvents(page: Page, url?: string): Promise<Array<SentryEvent>> {
+export async function getMyTraceLightEvents(page: Page, url?: string): Promise<Array<MyTraceLightEvent>> {
   if (url) {
     await page.goto(url);
   }
-  const eventsHandle = await page.evaluateHandle<Array<SentryEvent>>('window.events');
+  const eventsHandle = await page.evaluateHandle<Array<MyTraceLightEvent>>('window.events');
 
   return eventsHandle.jsonValue();
 }
@@ -213,7 +213,7 @@ export async function waitForTransactionRequestOnUrl(page: Page, url: string): P
   return req;
 }
 
-export function waitForErrorRequest(page: Page, callback?: (event: SentryEvent) => boolean): Promise<Request> {
+export function waitForErrorRequest(page: Page, callback?: (event: MyTraceLightEvent) => boolean): Promise<Request> {
   return page.waitForRequest(req => {
     const postData = req.postData();
     if (!postData) {
@@ -510,7 +510,7 @@ async function getMultipleRequests<T>(
 /**
  * Wait and get multiple envelope requests at the given URL, or the current page
  */
-export async function getMultipleSentryEnvelopeRequests<T>(
+export async function getMultipleMyTraceLightEnvelopeRequests<T>(
   page: Page,
   count: number,
   options?: {
@@ -531,12 +531,12 @@ export async function getMultipleSentryEnvelopeRequests<T>(
  * @param {string} [url]
  * @return {*}  {Promise<T>}
  */
-export async function getFirstSentryEnvelopeRequest<T>(
+export async function getFirstMyTraceLightEnvelopeRequest<T>(
   page: Page,
   url?: string,
   requestParser: (req: Request) => T = envelopeRequestParser,
 ): Promise<T> {
-  const reqs = await getMultipleSentryEnvelopeRequests<T>(page, 1, { url }, requestParser);
+  const reqs = await getMultipleMyTraceLightEnvelopeRequests<T>(page, 1, { url }, requestParser);
 
   const req = reqs[0];
   if (!req) {
@@ -660,13 +660,13 @@ export async function hidePage(page: Page, interactionSelector?: string): Promis
 export async function waitForTracingHeadersOnUrl(
   page: Page,
   url: string,
-): Promise<{ baggage: string; sentryTrace: string }> {
-  return new Promise<{ baggage: string; sentryTrace: string }>(resolve => {
+): Promise<{ baggage: string; mytracelightTrace: string }> {
+  return new Promise<{ baggage: string; mytracelightTrace: string }>(resolve => {
     page
       .route(url, (route, req) => {
         const baggage = req.headers()['baggage'];
-        const sentryTrace = req.headers()['sentry-trace'];
-        resolve({ baggage, sentryTrace });
+        const mytracelightTrace = req.headers()['sentry-trace'];
+        resolve({ baggage, mytracelightTrace });
         return route.fulfill({ status: 200, body: 'ok' });
       })
       .catch(error => {

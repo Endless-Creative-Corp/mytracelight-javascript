@@ -1,4 +1,4 @@
-import type { Event, SerializedStreamedSpanContainer } from '@sentry/core';
+import type { Event, SerializedStreamedSpanContainer } from '@mytracelight/core';
 import {
   GEN_AI_CONVERSATION_ID,
   GEN_AI_PROVIDER_NAME,
@@ -32,7 +32,7 @@ function spanForCall(spans: SerializedSpan[], id: string): SerializedSpan {
   return callSpans[0]!;
 }
 
-function expectOneSentrySpanPerCall(container: SerializedStreamedSpanContainer): void {
+function expectOneMyTraceLightSpanPerCall(container: SerializedStreamedSpanContainer): void {
   const spans = container.items;
   expect(spans.filter(span => span.name.startsWith('anthropic.'))).toEqual([]);
 
@@ -51,14 +51,14 @@ describe('Anthropic integration (1.x)', () => {
 
   createEsmAndCjsTests(__dirname, 'scenario.mjs', 'instrument.mjs', (createRunner, test) => {
     test('emits one span per call', async () => {
-      await createRunner().unordered().expect({ span: expectOneSentrySpanPerCall }).start().completed();
+      await createRunner().unordered().expect({ span: expectOneMyTraceLightSpanPerCall }).start().completed();
     });
 
-    test('emits one span per call when Sentry is the global tracer provider', async () => {
+    test('emits one span per call when MyTraceLight is the global tracer provider', async () => {
       await createRunner()
         .withEnv({ OTEL_SETUP: 'true' })
         .unordered()
-        .expect({ span: expectOneSentrySpanPerCall })
+        .expect({ span: expectOneMyTraceLightSpanPerCall })
         .start()
         .completed();
     });

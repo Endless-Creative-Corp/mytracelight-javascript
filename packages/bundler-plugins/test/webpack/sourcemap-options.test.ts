@@ -4,13 +4,13 @@ import * as path from 'path';
 import { webpack } from 'webpack';
 import type { Configuration, Stats } from 'webpack';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { sentryWebpackPlugin } from '../../src/webpack/index';
+import { mytracelightWebpackPlugin } from '../../src/webpack/index';
 import type { Options } from '../../src/core';
 
 const { mockSourcemapUpload } = vi.hoisted(() => ({ mockSourcemapUpload: vi.fn() }));
 
-vi.mock('sentry', () => ({
-  createSentrySDK: () => ({
+vi.mock('../../src/core/mytracelight-cli', () => ({
+  createMyTraceLightSDK: () => ({
     release: { create: vi.fn(), finalize: vi.fn(), 'set-commits': vi.fn(), deploy: vi.fn() },
     sourcemap: { upload: mockSourcemapUpload, inject: vi.fn() },
     run: vi.fn(),
@@ -47,8 +47,8 @@ describe('sourcemaps.upload, sourcemaps.injectDebugIds and sourcemaps.delete (we
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubEnv('SENTRY_AUTH_TOKEN', '');
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-webpack-sourcemap-options-'));
+    vi.stubEnv('MYTRACELIGHT_AUTH_TOKEN', '');
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-webpack-sourcemap-options-'));
     outDir = path.join(tmpDir, 'dist');
     fs.writeFileSync(path.join(tmpDir, 'entry.js'), 'export const answer = 42;\nconsole.log(answer);\n');
   });
@@ -67,7 +67,7 @@ describe('sourcemaps.upload, sourcemaps.injectDebugIds and sourcemaps.delete (we
       context: tmpDir,
       entry: './entry.js',
       output: { path: outDir, filename: 'bundle.js' },
-      plugins: [sentryWebpackPlugin(options)],
+      plugins: [mytracelightWebpackPlugin(options)],
       ...(devtool === undefined ? {} : { devtool }),
     });
     return {

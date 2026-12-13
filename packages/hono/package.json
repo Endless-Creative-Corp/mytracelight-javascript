@@ -1,10 +1,10 @@
 {
-  "name": "@sentry/hono",
+  "name": "@mytracelight/hono",
   "version": "11.27.0",
-  "description": "Official Sentry SDK for Hono",
-  "repository": "git://github.com/getsentry/sentry-javascript.git",
-  "homepage": "https://github.com/getsentry/sentry-javascript/tree/master/packages/hono",
-  "author": "Sentry",
+  "description": "Official MyTraceLight SDK for Hono",
+  "repository": "git://github.com/enrichoalkalas01/mytracelight-javascript.git",
+  "homepage": "https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/hono",
+  "author": "MyTraceLight",
   "license": "MIT",
   "engines": {
     "node": ">=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0"
@@ -72,42 +72,42 @@
     "access": "public"
   },
   "dependencies": {
-    "@sentry/core": "11.27.0",
-    "@sentry/server-utils": "11.27.0"
+    "@mytracelight/core": "11.27.0",
+    "@mytracelight/server-utils": "11.27.0"
   },
   "peerDependencies": {
     "@cloudflare/workers-types": "^4.x || ^5.x",
-    "@sentry/bun": "11.27.0",
-    "@sentry/cloudflare": "11.27.0",
-    "@sentry/deno": "11.27.0",
-    "@sentry/node": "11.27.0",
+    "@mytracelight/bun": "11.27.0",
+    "@mytracelight/cloudflare": "11.27.0",
+    "@mytracelight/deno": "11.27.0",
+    "@mytracelight/node": "11.27.0",
     "hono": "^4.x || ^5.0.0-0"
   },
   "peerDependenciesMeta": {
     "@cloudflare/workers-types": {
       "optional": true
     },
-    "@sentry/bun": {
+    "@mytracelight/bun": {
       "optional": true
     },
-    "@sentry/cloudflare": {
+    "@mytracelight/cloudflare": {
       "optional": true
     },
-    "@sentry/deno": {
+    "@mytracelight/deno": {
       "optional": true
     },
-    "@sentry/node": {
+    "@mytracelight/node": {
       "optional": true
     }
   },
   "devDependencies": {
     "@cloudflare/workers-types": "4.20250922.0",
-    "@sentry-internal/rollup-utils": "11.27.0",
-    "@sentry/bun": "11.27.0",
-    "@sentry/cloudflare": "11.27.0",
+    "@mytracelight-internal/rollup-utils": "11.27.0",
+    "@mytracelight/bun": "11.27.0",
+    "@mytracelight/cloudflare": "11.27.0",
     "@sentry/conventions": "^0.38.0",
-    "@sentry/deno": "11.27.0",
-    "@sentry/node": "11.27.0",
+    "@mytracelight/deno": "11.27.0",
+    "@mytracelight/node": "11.27.0",
     "@types/node": "^20.19.0",
     "hono": "4.13.16",
     "hono-5": "npm:hono@5.0.0-rc.1"
@@ -118,7 +118,7 @@
     "build:transpile": "rolldown -c rollup.npm.config.mjs",
     "build:types": "tsc -p tsconfig.types.json",
     "build:tarball": "pnpm pack",
-    "clean": "node ../../scripts/rm.mjs build coverage sentry-hono-*.tgz",
+    "clean": "node ../../scripts/rm.mjs build coverage mytracelight-hono-*.tgz",
     "lint:fix": "oxlint . --fix --type-aware",
     "lint": "oxlint . --type-aware",
     "lint:types": "oxlint src --type-aware --type-check",

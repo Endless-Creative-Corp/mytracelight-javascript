@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { BACKGROUND_CONTEXT } from '@earendil-works/chord/context';
 import { Type } from '@earendil-works/pi-ai';
 import { createModels } from '@earendil-works/pi-ai/models';
@@ -42,4 +42,4 @@ const conversation = await harness.createConversation({ ownership: { kind: 'owne
 await (await conversation.submit({ type: 'input', content: 'What is the weather in Berlin?' }, context)).wait(context);
 await harness.close(context);
 
-await Sentry.flush(2000);
+await MyTraceLight.flush(2000);

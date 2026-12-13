@@ -7,18 +7,18 @@ body:
       label: Is there an existing issue for this?
       description: Please search to see if an issue already exists for the bug you encountered.
       options:
-        - label: I have checked for existing issues https://github.com/getsentry/sentry-javascript/issues
+        - label: I have checked for existing issues https://github.com/enrichoalkalas01/mytracelight-javascript/issues
           required: true
-        - label: I have reviewed the documentation https://docs.sentry.io/
+        - label: I have reviewed the documentation https://docs.mytracelight.my.id/
           required: true
-        - label: I am using the latest SDK release https://github.com/getsentry/sentry-javascript/releases
+        - label: I am using the latest SDK release https://github.com/enrichoalkalas01/mytracelight-javascript/releases
           required: true
   - type: dropdown
     id: type
     attributes:
-      label: How do you use Sentry?
+      label: How do you use MyTraceLight?
       options:
-        - Sentry Saas (sentry.io)
+        - MyTraceLight Saas (mytracelight.my.id)
         - Self-hosted/on-premise
     validations:
       required: true
@@ -30,47 +30,47 @@ body:
         If you're using the CDN bundles, please specify the exact bundle (e.g. `bundle.tracing.min.js`) in your SDK
         setup.
       options:
-        - '@sentry/browser'
-        - '@sentry/node'
-        - '@sentry/node - express'
-        - '@sentry/node - fastify'
-        - '@sentry/node - koa'
-        - '@sentry/node - hapi'
-        - '@sentry/node - connect'
-        - '@sentry/node-native'
-        - '@sentry/angular'
-        - '@sentry/astro'
-        - '@sentry/aws-serverless'
-        - '@sentry/bun'
-        - '@sentry/cloudflare'
-        - '@sentry/cloudflare - hono'
-        - '@sentry/deno'
-        - '@sentry/effect'
-        - '@sentry/elysia'
-        - '@sentry/ember'
-        - '@sentry/gatsby'
-        - '@sentry/google-cloud-serverless'
-        - '@sentry/mcp'
-        - '@sentry/nestjs'
-        - '@sentry/nextjs'
-        - '@sentry/nitro'
-        - '@sentry/nuxt'
-        - '@sentry/react'
-        - '@sentry/react-router'
-        - '@sentry/remix'
-        - '@sentry/solid'
-        - '@sentry/solidstart'
-        - '@sentry/svelte'
-        - '@sentry/sveltekit'
-        - '@sentry/tanstackstart-react'
-        - '@sentry/vue'
-        - '@sentry/wasm'
-        - '@sentry/esbuild-plugin'
-        - '@sentry/rollup-plugin'
-        - '@sentry/vite-plugin'
-        - '@sentry/webpack-plugin'
-        - Sentry Browser Loader
-        - Sentry Browser CDN bundle
+        - '@mytracelight/browser'
+        - '@mytracelight/node'
+        - '@mytracelight/node - express'
+        - '@mytracelight/node - fastify'
+        - '@mytracelight/node - koa'
+        - '@mytracelight/node - hapi'
+        - '@mytracelight/node - connect'
+        - '@mytracelight/node-native'
+        - '@mytracelight/angular'
+        - '@mytracelight/astro'
+        - '@mytracelight/aws-serverless'
+        - '@mytracelight/bun'
+        - '@mytracelight/cloudflare'
+        - '@mytracelight/cloudflare - hono'
+        - '@mytracelight/deno'
+        - '@mytracelight/effect'
+        - '@mytracelight/elysia'
+        - '@mytracelight/ember'
+        - '@mytracelight/gatsby'
+        - '@mytracelight/google-cloud-serverless'
+        - '@mytracelight/mcp'
+        - '@mytracelight/nestjs'
+        - '@mytracelight/nextjs'
+        - '@mytracelight/nitro'
+        - '@mytracelight/nuxt'
+        - '@mytracelight/react'
+        - '@mytracelight/react-router'
+        - '@mytracelight/remix'
+        - '@mytracelight/solid'
+        - '@mytracelight/solidstart'
+        - '@mytracelight/svelte'
+        - '@mytracelight/sveltekit'
+        - '@mytracelight/tanstackstart-react'
+        - '@mytracelight/vue'
+        - '@mytracelight/wasm'
+        - '@mytracelight/esbuild-plugin'
+        - '@mytracelight/rollup-plugin'
+        - '@mytracelight/vite-plugin'
+        - '@mytracelight/webpack-plugin'
+        - MyTraceLight Browser Loader
+        - MyTraceLight Browser CDN bundle
     validations:
       required: true
   - type: input
@@ -86,17 +86,17 @@ body:
     attributes:
       label: Framework Version
       description:
-        If you're using one of our framework-specific SDKs (`@sentry/react`, for example), what version of the
+        If you're using one of our framework-specific SDKs (`@mytracelight/react`, for example), what version of the
         _framework_ are you using?
       placeholder: ex. React 18.3.0 or Next 14.0.0
   - type: input
-    id: link-to-sentry
+    id: link-to-mytracelight
     attributes:
-      label: Link to Sentry event
+      label: Link to MyTraceLight event
       description:
-        If applicable, please provide a link to the affected event from your Sentry account. The event will only be
-        viewable by Sentry staff; however, the event URL will still appear on your public GitHub issue.
-      placeholder: https://sentry.io/organizations/<org-slug>/issues/<issue-id>/events/<event-id>/?project=<project-id>
+        If applicable, please provide a link to the affected event from your MyTraceLight account. The event will only be
+        viewable by MyTraceLight staff; however, the event URL will still appear on your public GitHub issue.
+      placeholder: https://mytracelight.my.id/organizations/<org-slug>/issues/<issue-id>/events/<event-id>/?project=<project-id>
   - type: textarea
     id: sdk-setup
     attributes:
@@ -104,12 +104,12 @@ body:
       description:
         To ensure that we can help you as fast as possible, please share a link to a reproduction example (GitHub repo
         or online code editor). This enables us to quickly understand and address your issue. If you do not post a link,
-        kindly paste your `Sentry.init` code, so we can see how you set up Sentry.
+        kindly paste your `MyTraceLight.init` code, so we can see how you set up MyTraceLight.
       placeholder: |-
         https://some-JS-online-code-editor.com/my-example
 
         ```javascript
-        Sentry.init({
+        MyTraceLight.init({
           dsn: __YOUR_DSN__
           ...
         });

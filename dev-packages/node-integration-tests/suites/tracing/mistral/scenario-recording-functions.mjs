@@ -1,12 +1,12 @@
 import { Mistral } from '@mistralai/mistralai';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
 import {
   openAiChatCompletion,
   openAiChatCompletionChunks,
   startMockServer,
   streamSseEvents,
-} from '@sentry-internal/node-integration-tests';
+} from '@mytracelight-internal/node-integration-tests';
 
 function startMockApi() {
   const app = express();
@@ -29,25 +29,25 @@ function startMockApi() {
 async function run() {
   const server = await startMockApi();
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     const client = new Mistral({
       apiKey: 'mock-api-key',
       serverURL: server.url,
     });
     const messages = privacy => [{ role: 'user', content: `${privacy}: capital of France?` }];
 
-    await Sentry.withScope(async scope => {
+    await MyTraceLight.withScope(async scope => {
       scope.setTag('privacy', 'public');
       await client.chat.complete({ model: 'mistral-public', messages: messages('Public') });
     });
 
-    await Sentry.withScope(async scope => {
+    await MyTraceLight.withScope(async scope => {
       scope.setTag('privacy', 'private');
       await client.chat.complete({ model: 'mistral-private', messages: messages('Private') });
 
       // Changing the tag after a call started must not change its outputs decision.
       const stream = await client.chat.stream({ model: 'mistral-public-stream', messages: messages('Public') });
-      Sentry.getCurrentScope().setTag('privacy', 'public');
+      MyTraceLight.getCurrentScope().setTag('privacy', 'public');
       for await (const event of stream) {
         void event;
       }

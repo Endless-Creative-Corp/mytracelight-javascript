@@ -70,7 +70,7 @@ describe('warnOnIgnoredAutoInstrumentOption', () => {
     warnOnIgnoredAutoInstrumentOption('autoInstrumentHandler', 'autoInstrument.handler');
 
     expect(warnSpy).toHaveBeenCalledWith(
-      '[Sentry] `autoInstrumentHandler` is ignored because `autoInstrument` is set. Use `autoInstrument.handler` instead.',
+      '[MyTraceLight] `autoInstrumentHandler` is ignored because `autoInstrument` is set. Use `autoInstrument.handler` instead.',
     );
     warnSpy.mockRestore();
   });

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import type { Event, SerializedStreamedSpan } from '@sentry/core';
+import type { Event, SerializedStreamedSpan } from '@mytracelight/core';
 import { createRunner } from '../../../../runner';
 import { getSpanOp, getSpansFromEnvelope } from '../../../../spanUtils';
 
@@ -162,7 +162,7 @@ it('captures errors thrown by custom WorkerEntrypoint RPC methods', async ({ sig
 });
 
 // Regression test for https://github.com/getsentry/sentry-javascript/issues/23233: a receiver that
-// is not instrumented never strips Sentry's trailing metadata argument, so a caller must only
+// is not instrumented never strips MyTraceLight's trailing metadata argument, so a caller must only
 // propagate to bindings it was explicitly told about.
 it('does not change RPC method arguments for a binding left off the allowlist', async ({ signal }) => {
   const runner = createRunner(__dirname)

@@ -2,7 +2,7 @@ import type { Client } from '../../client';
 import { getClient } from '../../currentScopes';
 
 /**
- * Servers wrapped at module scope, before `Sentry.init()`, such as on Cloudflare where `init` runs in the first
+ * Servers wrapped at module scope, before `MyTraceLight.init()`, such as on Cloudflare where `init` runs in the first
  * request.
  */
 const serversWrappedBeforeInit = new Set<object>();

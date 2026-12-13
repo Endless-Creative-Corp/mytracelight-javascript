@@ -1,12 +1,12 @@
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
-import { getMultipleSentryEnvelopeRequests } from '../../../../utils/helpers';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
+import { getMultipleMyTraceLightEnvelopeRequests } from '../../../../utils/helpers';
 
-sentryTest('should reject duplicate, back-to-back errors from captureException', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should reject duplicate, back-to-back errors from captureException', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
-  const eventData = await getMultipleSentryEnvelopeRequests<Event>(page, 7, { url });
+  const eventData = await getMultipleMyTraceLightEnvelopeRequests<Event>(page, 7, { url });
 
   // NOTE: regex because exact error message differs per-browser
   expect(eventData[0].exception?.values?.[0].value).toMatch(/Exception no \d+/);

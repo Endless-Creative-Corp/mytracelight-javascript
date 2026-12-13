@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import { DurableObject, WorkerEntrypoint } from 'cloudflare:workers';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   SELF: Fetcher;
   COUNTER: DurableObjectNamespace;
 }
@@ -28,11 +28,11 @@ class CounterImpl extends DurableObject<Env> {
 }
 
 // The Durable Object is already wrapped manually. The transform must detect the
-// existing `Sentry.instrumentDurableObjectWithSentry` call and leave it
+// existing `MyTraceLight.instrumentDurableObjectWithMyTraceLight` call and leave it
 // untouched (no double-wrap) while still auto-wrapping the plain entrypoint and
 // default export in the same file.
-export const Counter = Sentry.instrumentDurableObjectWithSentry(
-  (env: Env) => ({ dsn: env.SENTRY_DSN, tracesSampleRate: 1.0 }),
+export const Counter = MyTraceLight.instrumentDurableObjectWithMyTraceLight(
+  (env: Env) => ({ dsn: env.MYTRACELIGHT_DSN, tracesSampleRate: 1.0 }),
   CounterImpl,
 );
 

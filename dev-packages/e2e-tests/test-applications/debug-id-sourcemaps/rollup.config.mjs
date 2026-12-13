@@ -1,13 +1,13 @@
-import { sentryRollupPlugin } from '@sentry/rollup-plugin';
+import { mytracelightRollupPlugin } from '@mytracelight/rollup-plugin';
 import { defineConfig } from 'rollup';
 
 export default defineConfig({
   input: './src/app.js',
-  external: ['@sentry/node'],
+  external: ['@mytracelight/node'],
   plugins: [
-    sentryRollupPlugin({
-      org: process.env.E2E_TEST_SENTRY_ORG_SLUG,
-      project: process.env.E2E_TEST_SENTRY_PROJECT,
+    mytracelightRollupPlugin({
+      org: process.env.E2E_TEST_MYTRACELIGHT_ORG_SLUG,
+      project: process.env.E2E_TEST_MYTRACELIGHT_PROJECT,
       authToken: process.env.E2E_TEST_AUTH_TOKEN,
     }),
   ],

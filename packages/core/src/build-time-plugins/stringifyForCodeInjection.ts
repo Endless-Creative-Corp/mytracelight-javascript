@@ -17,7 +17,7 @@ const ESCAPED_CHARS: Record<string, string> = {
  *
  * Use this every time `JSON.stringify` output is put into code, for example in a bundler plugin.
  *
- * @internal Only meant for Sentry-internal SDK usage.
+ * @internal Only meant for MyTraceLight-internal SDK usage.
  * @hidden
  */
 export function stringifyForCodeInjection(

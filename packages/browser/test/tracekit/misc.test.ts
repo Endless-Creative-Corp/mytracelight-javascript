@@ -31,10 +31,10 @@ describe('Tracekit - Misc Tests', () => {
   it('should parse SecurityError', () => {
     const SECURITY_ERROR = {
       name: 'SecurityError',
-      message: 'Blocked a frame with origin "https://SENTRY_URL.sentry.io" from accessing a cross-origin frame.',
+      message: 'Blocked a frame with origin "https://MYTRACELIGHT_URL.mytracelight.my.id" from accessing a cross-origin frame.',
       stack:
-        'SecurityError: Blocked a frame with origin "https://SENTRY_URL.sentry.io" from accessing a cross-origin frame.\n' +
-        '   at Error: Blocked a frame with origin "(https://SENTRY_URL.sentry.io" from accessing a cross-origin frame.)\n' +
+        'SecurityError: Blocked a frame with origin "https://MYTRACELIGHT_URL.mytracelight.my.id" from accessing a cross-origin frame.\n' +
+        '   at Error: Blocked a frame with origin "(https://MYTRACELIGHT_URL.mytracelight.my.id" from accessing a cross-origin frame.)\n' +
         '   at castFn(../node_modules/@sentry/rrweb/es/rrweb/packages/rrweb/src/replay/index.js:368:76)\n' +
         '   at castFn(../node_modules/@sentry/rrweb/es/rrweb/packages/rrweb/src/replay/index.js:409:17)\n' +
         '   at Replayer.applyEventsSynchronously(../node_modules/@sentry/rrweb/es/rrweb/packages/rrweb/src/replay/index.js:325:13)\n' +
@@ -46,13 +46,13 @@ describe('Tracekit - Misc Tests', () => {
         '   at Replayer.play(../node_modules/@sentry/rrweb/es/rrweb/packages/rrweb/src/replay/index.js:220:26)\n' +
         '   at Replayer.pause(../node_modules/@sentry/rrweb/es/rrweb/packages/rrweb/src/replay/index.js:235:18)\n' +
         '   at playTimer.current(./app/components/replays/replayContext.tsx:397:62)\n' +
-        '   at sentryWrapped(../node_modules/@sentry/browser/esm/helpers.js:90:17)',
+        '   at mytracelightWrapped(../node_modules/@mytracelight/browser/esm/helpers.js:90:17)',
     };
     const ex = exceptionFromError(parser, SECURITY_ERROR);
 
     expect(ex).toEqual({
       type: 'SecurityError',
-      value: 'Blocked a frame with origin "https://SENTRY_URL.sentry.io" from accessing a cross-origin frame.',
+      value: 'Blocked a frame with origin "https://MYTRACELIGHT_URL.mytracelight.my.id" from accessing a cross-origin frame.',
       stacktrace: {
         frames: [
           {

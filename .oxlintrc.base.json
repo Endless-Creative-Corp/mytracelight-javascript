@@ -2,7 +2,7 @@
   "jsPlugins": [
     {
       "name": "sdk",
-      "specifier": "@sentry/eslint-plugin-sdk"
+      "specifier": "@mytracelight/eslint-plugin-sdk"
     }
   ],
   "$schema": "./node_modules/oxlint/configuration_schema.json",
@@ -284,7 +284,7 @@
     {
       // Intentionally comment-only: a grep marker for the release-injection file, and a
       // resolvable-but-empty module used to mock `$app/stores` in sveltekit tests.
-      "files": ["**/sentry-release-injection-file.js", "**/.empty.js"],
+      "files": ["**/mytracelight-release-injection-file.js", "**/.empty.js"],
       "rules": {
         "unicorn/no-empty-file": "off"
       }

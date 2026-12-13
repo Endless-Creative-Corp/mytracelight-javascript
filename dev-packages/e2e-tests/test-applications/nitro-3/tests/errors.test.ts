@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
-test('Sends an error event to Sentry', async ({ request }) => {
+test('Sends an error event to MyTraceLight', async ({ request }) => {
   const errorEventPromise = waitForError('nitro-3', event => {
     return !!event.exception?.values?.some(
       v => v.value === 'This is a test error' && v.mechanism?.type === 'auto.function.nitro.captureErrorHook',
@@ -30,13 +30,13 @@ test('Sends an error event to Sentry', async ({ request }) => {
   ]);
 });
 
-test('Sends a thrown error with a 4xx status to Sentry', async ({ request }) => {
+test('Sends a thrown error with a 4xx status to MyTraceLight', async ({ request }) => {
   const errorEventPromise = waitForError('nitro-3', event => {
     return !!event.exception?.values?.some(v => v.value === 'Upstream 401 test error');
   });
 
   const response = await request.get('/api/test-error-upstream-401');
-  // Nitro answers 500 for an unhandled error, but the error that reaches the Sentry hook keeps the 401
+  // Nitro answers 500 for an unhandled error, but the error that reaches the MyTraceLight hook keeps the 401
   expect(response.status()).toBe(500);
 
   const errorEvent = await errorEventPromise;
@@ -57,7 +57,7 @@ test('Sends a thrown error with a 4xx status to Sentry', async ({ request }) => 
   ]);
 });
 
-test('Does not send an explicitly thrown 400 error to Sentry', async ({ request }) => {
+test('Does not send an explicitly thrown 400 error to MyTraceLight', async ({ request }) => {
   let errorReceived = false;
 
   void waitForError('nitro-3', event => {
@@ -82,7 +82,7 @@ test('Does not send an explicitly thrown 400 error to Sentry', async ({ request 
   expect(errorReceived).toBe(false);
 });
 
-test('Does not send 404 errors to Sentry', async ({ request }) => {
+test('Does not send 404 errors to MyTraceLight', async ({ request }) => {
   let errorReceived = false;
 
   void waitForError('nitro-3', event => {

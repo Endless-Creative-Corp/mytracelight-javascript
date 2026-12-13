@@ -5,13 +5,13 @@ import type {
   SendFeedback,
   SendFeedbackParams,
   TransportMakeRequestResponse,
-} from '@sentry/core';
-import { captureFeedback, getClient, getCurrentScope } from '@sentry/core';
+} from '@mytracelight/core';
+import { captureFeedback, getClient, getCurrentScope } from '@mytracelight/core';
 import { FEEDBACK_API_SOURCE, WINDOW } from '../constants';
 import { createFeedbackError } from '../util/createFeedbackError';
 
 /**
- * Public API to send a Feedback item to Sentry
+ * Public API to send a Feedback item to MyTraceLight
  */
 export const sendFeedback: SendFeedback = (
   params: SendFeedbackParams,

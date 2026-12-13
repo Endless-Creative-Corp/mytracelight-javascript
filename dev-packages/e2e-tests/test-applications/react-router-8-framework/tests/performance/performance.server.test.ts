@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 import { APP_NAME, RUNTIME } from '../constants';
 
 test.describe('server - performance', () => {
@@ -27,7 +27,7 @@ test.describe('server - performance', () => {
       'sentry.segment.name.source': { value: 'route', type: 'string' },
       'sentry.environment': { value: 'qa', type: 'string' },
       'sentry.sdk.name': {
-        value: RUNTIME === 'node' ? 'sentry.javascript.react-router' : `sentry.javascript.${RUNTIME}`,
+        value: RUNTIME === 'node' ? 'mytracelight.javascript.react-router' : `mytracelight.javascript.${RUNTIME}`,
         type: 'string',
       },
       'sentry.sdk.version': { value: expect.any(String), type: 'string' },
@@ -64,7 +64,7 @@ test.describe('server - performance', () => {
       'sentry.segment.name.source': { value: 'route', type: 'string' },
       'sentry.environment': { value: 'qa', type: 'string' },
       'sentry.sdk.name': {
-        value: RUNTIME === 'node' ? 'sentry.javascript.react-router' : `sentry.javascript.${RUNTIME}`,
+        value: RUNTIME === 'node' ? 'mytracelight.javascript.react-router' : `mytracelight.javascript.${RUNTIME}`,
         type: 'string',
       },
       'sentry.sdk.version': { value: expect.any(String), type: 'string' },

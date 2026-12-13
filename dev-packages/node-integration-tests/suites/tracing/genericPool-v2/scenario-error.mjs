@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import genericPool from 'generic-pool';
 
 // v2 uses the callback API; a `create` error reaches the `acquire` callback and the span is errored.
@@ -19,7 +19,7 @@ function acquire() {
 }
 
 async function run() {
-  await Sentry.startSpan(
+  await MyTraceLight.startSpan(
     {
       op: 'transaction',
       name: 'Test Transaction',

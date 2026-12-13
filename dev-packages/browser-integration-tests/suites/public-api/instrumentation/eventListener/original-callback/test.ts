@@ -1,8 +1,8 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../../utils/fixtures';
 
-sentryTest(
-  'should remove the original callback if it was registered before Sentry initialized (w. original method)',
+mytracelightTest(
+  'should remove the original callback if it was registered before MyTraceLight initialized (w. original method)',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
 

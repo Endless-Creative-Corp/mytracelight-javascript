@@ -3,13 +3,13 @@ import { injectTracePropagationHeaders } from '../../../../src/integrations/http
 import type { HttpClientRequest } from '../../../../src/integrations/http/types';
 import { LRUMap } from '../../../../src/utils/lru';
 
-const DEFAULT_SENTRY_TRACE = 'aabbccdd-aabbccdd-1';
+const DEFAULT_MYTRACELIGHT_TRACE = 'aabbccdd-aabbccdd-1';
 const DEFAULT_TRACEPARENT = '00-aabbccdd-aabbccdd-01';
 const DEFAULT_BAGGAGE = 'sentry-trace_id=aabbccdd,sentry-sampled=true';
 
 vi.mock('../../../../src/utils/traceData', () => ({
   getTraceData: vi.fn(() => ({
-    'sentry-trace': DEFAULT_SENTRY_TRACE,
+    'sentry-trace': DEFAULT_MYTRACELIGHT_TRACE,
     traceparent: DEFAULT_TRACEPARENT,
     baggage: DEFAULT_BAGGAGE,
   })),
@@ -63,7 +63,7 @@ describe('injectTracePropagationHeaders', () => {
 
     injectTracePropagationHeaders(request, propagationDecisionMap);
 
-    expect(request.setHeader).toHaveBeenCalledWith('sentry-trace', DEFAULT_SENTRY_TRACE);
+    expect(request.setHeader).toHaveBeenCalledWith('sentry-trace', DEFAULT_MYTRACELIGHT_TRACE);
     expect(request.setHeader).toHaveBeenCalledWith('traceparent', DEFAULT_TRACEPARENT);
     expect(request.setHeader).toHaveBeenCalledWith('baggage', DEFAULT_BAGGAGE);
   });
@@ -96,7 +96,7 @@ describe('injectTracePropagationHeaders', () => {
     expect(merged).toContain(DEFAULT_BAGGAGE);
     expect(request.getHeaders()).toStrictEqual({
       baggage: `custom=value,${DEFAULT_BAGGAGE}`,
-      'sentry-trace': DEFAULT_SENTRY_TRACE,
+      'sentry-trace': DEFAULT_MYTRACELIGHT_TRACE,
       traceparent: DEFAULT_TRACEPARENT,
     });
   });
@@ -155,7 +155,7 @@ describe('injectTracePropagationHeaders', () => {
     // So headers should still be injected
     injectTracePropagationHeaders(request, propagationDecisionMap);
 
-    expect(request.setHeader).toHaveBeenCalledWith('sentry-trace', DEFAULT_SENTRY_TRACE);
+    expect(request.setHeader).toHaveBeenCalledWith('sentry-trace', DEFAULT_MYTRACELIGHT_TRACE);
   });
 
   it('caches propagation decisions in the decision map', async () => {
@@ -174,8 +174,8 @@ describe('injectTracePropagationHeaders', () => {
     injectTracePropagationHeaders(request2, propagationDecisionMap);
 
     // Both requests should have had headers injected (URL matches the target)
-    expect(request1.setHeader).toHaveBeenCalledWith('sentry-trace', DEFAULT_SENTRY_TRACE);
-    expect(request2.setHeader).toHaveBeenCalledWith('sentry-trace', DEFAULT_SENTRY_TRACE);
+    expect(request1.setHeader).toHaveBeenCalledWith('sentry-trace', DEFAULT_MYTRACELIGHT_TRACE);
+    expect(request2.setHeader).toHaveBeenCalledWith('sentry-trace', DEFAULT_MYTRACELIGHT_TRACE);
 
     // The decision map should contain a cached entry for the URL
     expect(propagationDecisionMap.size).toBe(1);

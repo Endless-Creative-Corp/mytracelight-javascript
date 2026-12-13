@@ -2,15 +2,15 @@ import 'reflect-metadata';
 import { tracingChannel } from 'node:diagnostics_channel';
 import { SetMetadata } from '@nestjs/common';
 import { CODE_FUNCTION_NAME, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import * as core from '@sentry/core';
-import type { OrchestrionChannelContext } from '@sentry/server-utils';
-import { nestjsChannels as CHANNELS } from '@sentry/server-utils/orchestrion/config';
+import * as core from '@mytracelight/core';
+import type { OrchestrionChannelContext } from '@mytracelight/server-utils';
+import { nestjsChannels as CHANNELS } from '@mytracelight/server-utils/orchestrion/config';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SentryCron, SentryExceptionCaptured, SentryTraced } from '../src/decorators';
+import { MyTraceLightCron, MyTraceLightExceptionCaptured, MyTraceLightTraced } from '../src/decorators';
 import * as helpers from '../src/helpers';
 import { subscribeToNestChannels } from '../src/integrations/orchestrion-subscriber';
 
-describe('SentryTraced decorator', () => {
+describe('MyTraceLightTraced decorator', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -29,7 +29,7 @@ describe('SentryTraced decorator', () => {
       configurable: true,
     };
 
-    const decoratedDescriptor = SentryTraced('test-operation')(
+    const decoratedDescriptor = MyTraceLightTraced('test-operation')(
       {}, // target
       'testMethod',
       descriptor,
@@ -68,7 +68,7 @@ describe('SentryTraced decorator', () => {
       configurable: true,
     };
 
-    const decoratedDescriptor = SentryTraced()({}, 'testDefaultOp', descriptor);
+    const decoratedDescriptor = MyTraceLightTraced()({}, 'testDefaultOp', descriptor);
     const decoratedMethod = decoratedDescriptor.value as typeof originalMethod;
     const result = await decoratedMethod();
 
@@ -102,7 +102,7 @@ describe('SentryTraced decorator', () => {
       configurable: true,
     };
 
-    const decoratedDescriptor = SentryTraced('sync-operation')({}, 'syncMethod', descriptor);
+    const decoratedDescriptor = MyTraceLightTraced('sync-operation')({}, 'syncMethod', descriptor);
     const decoratedMethod = decoratedDescriptor.value as typeof originalMethod;
     const result = decoratedMethod(5);
 
@@ -136,7 +136,7 @@ describe('SentryTraced decorator', () => {
       configurable: true,
     };
 
-    const decoratedDescriptor = SentryTraced('data-processing')({}, 'processData', descriptor);
+    const decoratedDescriptor = MyTraceLightTraced('data-processing')({}, 'processData', descriptor);
     const decoratedMethod = decoratedDescriptor.value as typeof originalMethod;
     const complexData = { id: 123, items: ['a', 'b', 'c'] };
     const result = decoratedMethod(complexData);
@@ -158,7 +158,7 @@ describe('SentryTraced decorator', () => {
       enumerable: true,
     };
 
-    const decoratedDescriptor = SentryTraced()({}, 'metadataMethod', descriptor);
+    const decoratedDescriptor = MyTraceLightTraced()({}, 'metadataMethod', descriptor);
     decoratedDescriptor.value();
 
     expect(getMetadataKeysSpy).toHaveBeenCalled();
@@ -171,7 +171,7 @@ describe('SentryTraced decorator', () => {
   });
 });
 
-describe('SentryCron decorator', () => {
+describe('MyTraceLightCron decorator', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -193,7 +193,7 @@ describe('SentryCron decorator', () => {
     const monitorSlug = 'test-monitor';
     const monitorConfig: core.MonitorConfig = { schedule: { value: '10 * * * *', type: 'crontab' } };
 
-    const decoratedDescriptor = SentryCron(monitorSlug, monitorConfig)(
+    const decoratedDescriptor = MyTraceLightCron(monitorSlug, monitorConfig)(
       {}, // target
       'cronMethod',
       descriptor,
@@ -223,7 +223,7 @@ describe('SentryCron decorator', () => {
 
     const monitorSlug = 'test-monitor';
 
-    const decoratedDescriptor = SentryCron(monitorSlug)(
+    const decoratedDescriptor = MyTraceLightCron(monitorSlug)(
       {}, // target
       'cronMethod',
       descriptor,
@@ -250,7 +250,7 @@ describe('SentryCron decorator', () => {
       enumerable: true,
     };
 
-    const decoratedDescriptor = SentryCron('monitor-slug')({}, 'cronMethod', descriptor);
+    const decoratedDescriptor = MyTraceLightCron('monitor-slug')({}, 'cronMethod', descriptor);
     typeof decoratedDescriptor?.value === 'function' && decoratedDescriptor.value();
 
     expect(getMetadataKeysSpy).toHaveBeenCalled();
@@ -263,7 +263,7 @@ describe('SentryCron decorator', () => {
   });
 });
 
-describe('SentryCron decorator with @Cron', () => {
+describe('MyTraceLightCron decorator with @Cron', () => {
   // Mirrors `@Cron()` of `@nestjs/schedule`, which stores its options under this metadata key.
   const Cron = (cronTime: unknown, options: Record<string, unknown> = {}): MethodDecorator =>
     SetMetadata('SCHEDULE_CRON_OPTIONS', { ...options, cronTime });
@@ -318,9 +318,9 @@ describe('SentryCron decorator with @Cron', () => {
     vi.restoreAllMocks();
   });
 
-  it('derives the monitor config when @SentryCron is above @Cron', async () => {
+  it('derives the monitor config when @MyTraceLightCron is above @Cron', async () => {
     const withMonitorSpy = vi.spyOn(core, 'withMonitor');
-    const service = decorate(SentryCron('my-job'), Cron('0 * * * *'));
+    const service = decorate(MyTraceLightCron('my-job'), Cron('0 * * * *'));
 
     expect(await service.job()).toBe('done');
     expect(withMonitorSpy).toHaveBeenCalledWith('my-job', expect.any(Function), {
@@ -329,9 +329,9 @@ describe('SentryCron decorator with @Cron', () => {
     });
   });
 
-  it('derives the monitor config when @Cron is above @SentryCron', async () => {
+  it('derives the monitor config when @Cron is above @MyTraceLightCron', async () => {
     const withMonitorSpy = vi.spyOn(core, 'withMonitor');
-    const service = decorate(Cron('0 * * * *'), SentryCron('my-job'));
+    const service = decorate(Cron('0 * * * *'), MyTraceLightCron('my-job'));
 
     await service.job();
     expect(withMonitorSpy).toHaveBeenCalledWith('my-job', expect.any(Function), {
@@ -342,7 +342,7 @@ describe('SentryCron decorator with @Cron', () => {
 
   it('derives the monitor config when @Cron replaces the method', async () => {
     const withMonitorSpy = vi.spyOn(core, 'withMonitor');
-    const service = decorate(WrappingCron('0 * * * *'), SentryCron('my-job'));
+    const service = decorate(WrappingCron('0 * * * *'), MyTraceLightCron('my-job'));
 
     await service.job();
     expect(withMonitorSpy).toHaveBeenCalledWith('my-job', expect.any(Function), {
@@ -353,7 +353,7 @@ describe('SentryCron decorator with @Cron', () => {
 
   it('drops a fixed seconds field and passes the time zone', async () => {
     const withMonitorSpy = vi.spyOn(core, 'withMonitor');
-    const service = decorate(SentryCron('my-job'), Cron('0 30 9 * * 1-5', { timeZone: 'Europe/Vienna' }));
+    const service = decorate(MyTraceLightCron('my-job'), Cron('0 30 9 * * 1-5', { timeZone: 'Europe/Vienna' }));
 
     await service.job();
     expect(withMonitorSpy).toHaveBeenCalledWith('my-job', expect.any(Function), {
@@ -364,7 +364,7 @@ describe('SentryCron decorator with @Cron', () => {
 
   it('sends the canonical time zone name', async () => {
     const withMonitorSpy = vi.spyOn(core, 'withMonitor');
-    const service = decorate(SentryCron('my-job'), Cron('0 * * * *', { timeZone: 'europe/vienna' }));
+    const service = decorate(MyTraceLightCron('my-job'), Cron('0 * * * *', { timeZone: 'europe/vienna' }));
 
     await service.job();
     expect(withMonitorSpy).toHaveBeenCalledWith('my-job', expect.any(Function), {
@@ -391,7 +391,7 @@ describe('SentryCron decorator with @Cron', () => {
     ['a fixed-offset time zone', Cron('0 * * * *', { timeZone: 'UTC+3' })],
   ])('sends no monitor config for %s', async (_, cronDecorator) => {
     const withMonitorSpy = vi.spyOn(core, 'withMonitor');
-    const service = decorate(SentryCron('my-job'), cronDecorator);
+    const service = decorate(MyTraceLightCron('my-job'), cronDecorator);
 
     await service.job();
     expect(withMonitorSpy).toHaveBeenCalledWith('my-job', expect.any(Function), undefined);
@@ -408,7 +408,7 @@ describe('SentryCron decorator with @Cron', () => {
     ['a preset', '@WEEKLY', '0 0 * * 0'],
   ])('sends a crontab with %s', async (_, cronTime, crontab) => {
     const withMonitorSpy = vi.spyOn(core, 'withMonitor');
-    const service = decorate(SentryCron('my-job'), Cron(cronTime));
+    const service = decorate(MyTraceLightCron('my-job'), Cron(cronTime));
 
     await service.job();
     expect(withMonitorSpy).toHaveBeenCalledWith('my-job', expect.any(Function), {
@@ -423,7 +423,7 @@ describe('SentryCron decorator with @Cron', () => {
     ['CronExpression.EVERY_YEAR', '0 0 1 1 *'],
   ])('sends a crontab with %s from @nestjs/schedule 4 or later', async (_, crontab) => {
     const withMonitorSpy = vi.spyOn(core, 'withMonitor');
-    const service = decorate(SentryCron('my-job'), VersionedCron(crontab, '4.1.2'));
+    const service = decorate(MyTraceLightCron('my-job'), VersionedCron(crontab, '4.1.2'));
 
     await service.job();
     expect(withMonitorSpy).toHaveBeenCalledWith('my-job', expect.any(Function), {
@@ -437,7 +437,7 @@ describe('SentryCron decorator with @Cron', () => {
       return { resolvedOptions: () => ({ timeZone: 'Etc/Unknown' }) };
     } as unknown as typeof Intl.DateTimeFormat);
     const withMonitorSpy = vi.spyOn(core, 'withMonitor');
-    const service = decorate(SentryCron('my-job'), Cron('0 * * * *'));
+    const service = decorate(MyTraceLightCron('my-job'), Cron('0 * * * *'));
 
     await service.job();
     expect(withMonitorSpy).toHaveBeenCalledWith('my-job', expect.any(Function), undefined);
@@ -446,7 +446,7 @@ describe('SentryCron decorator with @Cron', () => {
   it('warns when monitor settings are passed but no schedule can be derived', async () => {
     const warnSpy = vi.spyOn(core.debug, 'warn').mockImplementation(() => undefined);
     const withMonitorSpy = vi.spyOn(core, 'withMonitor').mockImplementation((_, callback) => callback());
-    const service = decorate(SentryCron('my-job', { checkinMargin: 2 }), Cron('*/5 * * * * *'));
+    const service = decorate(MyTraceLightCron('my-job', { checkinMargin: 2 }), Cron('*/5 * * * * *'));
 
     await service.job();
     await service.job();
@@ -458,7 +458,7 @@ describe('SentryCron decorator with @Cron', () => {
   it('does not warn when no monitor settings are passed', async () => {
     const warnSpy = vi.spyOn(core.debug, 'warn').mockImplementation(() => undefined);
     vi.spyOn(core, 'withMonitor').mockImplementation((_, callback) => callback());
-    const service = decorate(SentryCron('my-job'), Cron('*/5 * * * * *'));
+    const service = decorate(MyTraceLightCron('my-job'), Cron('*/5 * * * * *'));
 
     await service.job();
     expect(warnSpy).not.toHaveBeenCalled();
@@ -467,7 +467,7 @@ describe('SentryCron decorator with @Cron', () => {
   it('sends no monitor config with fromCronDecorator: false', async () => {
     const warnSpy = vi.spyOn(core.debug, 'warn').mockImplementation(() => undefined);
     const withMonitorSpy = vi.spyOn(core, 'withMonitor');
-    const service = decorate(SentryCron('my-job', { fromCronDecorator: false, checkinMargin: 2 }), Cron('0 * * * *'));
+    const service = decorate(MyTraceLightCron('my-job', { fromCronDecorator: false, checkinMargin: 2 }), Cron('0 * * * *'));
 
     await service.job();
     expect(withMonitorSpy).toHaveBeenCalledWith('my-job', expect.any(Function), undefined);
@@ -481,7 +481,7 @@ describe('SentryCron decorator with @Cron', () => {
       traceIds.push(core.getCurrentScope().getPropagationContext().traceId);
       return callback();
     });
-    const service = decorate(SentryCron('my-job', { isolateTrace: true }), Cron('*/5 * * * * *'));
+    const service = decorate(MyTraceLightCron('my-job', { isolateTrace: true }), Cron('*/5 * * * * *'));
     const parentTraceId = core.getCurrentScope().getPropagationContext().traceId;
 
     await service.job();
@@ -493,7 +493,7 @@ describe('SentryCron decorator with @Cron', () => {
 
   it('keeps the other monitor settings', async () => {
     const withMonitorSpy = vi.spyOn(core, 'withMonitor');
-    const service = decorate(SentryCron('my-job', { checkinMargin: 2, maxRuntime: 10 }), Cron('0 * * * *'));
+    const service = decorate(MyTraceLightCron('my-job', { checkinMargin: 2, maxRuntime: 10 }), Cron('0 * * * *'));
 
     await service.job();
     expect(withMonitorSpy).toHaveBeenCalledWith('my-job', expect.any(Function), {
@@ -508,7 +508,7 @@ describe('SentryCron decorator with @Cron', () => {
     'sends only the checkinMargin passed for a dropped seconds value, given %s',
     async checkinMargin => {
       const withMonitorSpy = vi.spyOn(core, 'withMonitor');
-      const service = decorate(SentryCron('my-job', { checkinMargin }), Cron('59 0 9 * * *'));
+      const service = decorate(MyTraceLightCron('my-job', { checkinMargin }), Cron('59 0 9 * * *'));
 
       await service.job();
       expect(withMonitorSpy).toHaveBeenCalledWith('my-job', expect.any(Function), {
@@ -522,7 +522,7 @@ describe('SentryCron decorator with @Cron', () => {
   it('uses an explicit monitor config as is', async () => {
     const withMonitorSpy = vi.spyOn(core, 'withMonitor');
     const monitorConfig: core.MonitorConfig = { schedule: { type: 'interval', value: 1, unit: 'hour' } };
-    const service = decorate(SentryCron('my-job', monitorConfig), Cron('0 * * * *'));
+    const service = decorate(MyTraceLightCron('my-job', monitorConfig), Cron('0 * * * *'));
 
     await service.job();
     expect(withMonitorSpy).toHaveBeenCalledWith('my-job', expect.any(Function), monitorConfig);
@@ -530,13 +530,13 @@ describe('SentryCron decorator with @Cron', () => {
 
   it('does not accept a schedule or time zone together with fromCronDecorator', () => {
     // @ts-expect-error - `fromCronDecorator` only applies to settings without a schedule
-    SentryCron('my-job', { schedule: { type: 'crontab', value: '0 * * * *' }, fromCronDecorator: false });
+    MyTraceLightCron('my-job', { schedule: { type: 'crontab', value: '0 * * * *' }, fromCronDecorator: false });
     // @ts-expect-error - the time zone comes from `@Cron()`
-    SentryCron('my-job', { timezone: 'Europe/Vienna', checkinMargin: 2 });
+    MyTraceLightCron('my-job', { timezone: 'Europe/Vienna', checkinMargin: 2 });
   });
 });
 
-describe('SentryExceptionCaptured decorator', () => {
+describe('MyTraceLightExceptionCaptured decorator', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -556,7 +556,7 @@ describe('SentryExceptionCaptured decorator', () => {
       configurable: true,
     };
 
-    const decoratedDescriptor = SentryExceptionCaptured()(
+    const decoratedDescriptor = MyTraceLightExceptionCaptured()(
       {}, // target
       'catch',
       descriptor,
@@ -595,7 +595,7 @@ describe('SentryExceptionCaptured decorator', () => {
       configurable: true,
     };
 
-    const decoratedDescriptor = SentryExceptionCaptured()(
+    const decoratedDescriptor = MyTraceLightExceptionCaptured()(
       {}, // target
       'catch',
       descriptor,
@@ -626,7 +626,7 @@ describe('SentryExceptionCaptured decorator', () => {
       enumerable: true,
     };
 
-    const decoratedDescriptor = SentryExceptionCaptured()({}, 'catch', descriptor);
+    const decoratedDescriptor = MyTraceLightExceptionCaptured()({}, 'catch', descriptor);
     vi.spyOn(helpers, 'isExpectedError').mockReturnValue(true);
 
     decoratedDescriptor.value(new Error(), {});
@@ -655,7 +655,7 @@ describe('SentryExceptionCaptured decorator', () => {
       configurable: true,
     };
 
-    const decoratedDescriptor = SentryExceptionCaptured()(
+    const decoratedDescriptor = MyTraceLightExceptionCaptured()(
       {}, // target
       'catch',
       descriptor,

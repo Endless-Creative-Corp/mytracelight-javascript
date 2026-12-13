@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getRuntime, waitForError } from '@sentry-internal/test-utils';
+import { getRuntime, waitForError } from '@mytracelight-internal/test-utils';
 import { isTurbopackDevMode } from './isDevMode';
 
 test.skip(getRuntime() === 'cloudflare', 'OpenNext runs no edge runtime routes on Workers');

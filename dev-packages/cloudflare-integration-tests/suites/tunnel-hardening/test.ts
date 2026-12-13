@@ -1,10 +1,10 @@
-import { getTunnelPath } from '@sentry/core';
-import type { FakeIngests } from '@sentry-internal/test-utils';
-import { EXPECTED_TUNNEL_OUTCOMES, runTunnelHardeningCases, startFakeIngests } from '@sentry-internal/test-utils';
+import { getTunnelPath } from '@mytracelight/core';
+import type { FakeIngests } from '@mytracelight-internal/test-utils';
+import { EXPECTED_TUNNEL_OUTCOMES, runTunnelHardeningCases, startFakeIngests } from '@mytracelight-internal/test-utils';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { createRunner } from '../../runner';
 
-// `wrangler dev` stalls the next request after any worker answers before reading a large body, Sentry or not.
+// `wrangler dev` stalls the next request after any worker answers before reading a large body, MyTraceLight or not.
 const WRANGLER_DEV_STALLS = ['70KB header line', 'binary garbage', 'rejected tunnel with a big unread body, then app'];
 
 let ingests: FakeIngests;

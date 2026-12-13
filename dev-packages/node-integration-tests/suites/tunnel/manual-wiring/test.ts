@@ -1,4 +1,4 @@
-import { createEnvelope, getTunnelPath, serializeEnvelope, uuid4 } from '@sentry/core';
+import { createEnvelope, getTunnelPath, serializeEnvelope, uuid4 } from '@mytracelight/core';
 import * as http from 'node:http';
 import * as http2 from 'node:http2';
 import { afterAll, describe, expect, test } from 'vitest';
@@ -91,7 +91,7 @@ describe('wiring the managed tunnel by hand', () => {
 
   test('forwards from node:http with handleTunnelRequestIfMatched and leaves the rest to the app', async () => {
     const runner = createRunner(__dirname, 'http.mjs')
-      .withMockSentryServer()
+      .withMockMyTraceLightServer()
       .expect({ event: { message: 'via node:http' } })
       .expect({ event: { message: 'done' } })
       .start();
@@ -106,7 +106,7 @@ describe('wiring the managed tunnel by hand', () => {
 
   test('rejects a chunked upload without Content-Length with a 411 and forwards nothing', async () => {
     const runner = createRunner(__dirname, 'http.mjs')
-      .withMockSentryServer()
+      .withMockMyTraceLightServer()
       .expect({ event: { message: 'after the chunked upload' } })
       .expect({ event: { message: 'done' } })
       .start();
@@ -122,7 +122,7 @@ describe('wiring the managed tunnel by hand', () => {
 
   test('forwards from node:http2, whose requests carry pseudo-headers', async () => {
     const runner = createRunner(__dirname, 'http2.mjs')
-      .withMockSentryServer()
+      .withMockMyTraceLightServer()
       .expect({ event: { message: 'via node:http2' } })
       .expect({ event: { message: 'done' } })
       .start();
@@ -146,7 +146,7 @@ describe('wiring the managed tunnel by hand', () => {
 
   test('forwards from Express as middleware and as a route, and gets nothing to forward behind a catch-all parser', async () => {
     const runner = createRunner(__dirname, 'express.mjs')
-      .withMockSentryServer()
+      .withMockMyTraceLightServer()
       .expect({ event: { message: 'via express middleware' } })
       .expect({ event: { message: 'via express route' } })
       .expect({ event: { message: 'done' } })
@@ -166,7 +166,7 @@ describe('wiring the managed tunnel by hand', () => {
 
   test('forwards from a Fastify onRequest hook', async () => {
     const runner = createRunner(__dirname, 'fastify.mjs')
-      .withMockSentryServer()
+      .withMockMyTraceLightServer()
       .expect({ event: { message: 'via fastify' } })
       .expect({ event: { message: 'done' } })
       .start();
@@ -180,7 +180,7 @@ describe('wiring the managed tunnel by hand', () => {
 
   test('forwards from a Koa middleware', async () => {
     const runner = createRunner(__dirname, 'koa.mjs')
-      .withMockSentryServer()
+      .withMockMyTraceLightServer()
       .expect({ event: { message: 'via koa' } })
       .expect({ event: { message: 'done' } })
       .start();

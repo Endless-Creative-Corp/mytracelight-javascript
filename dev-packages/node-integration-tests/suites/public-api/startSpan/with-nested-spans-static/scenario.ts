@@ -1,16 +1,16 @@
-import * as Sentry from '@sentry/node';
-import { loggingTransport } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { loggingTransport } from '@mytracelight-internal/node-integration-tests';
 
-Sentry.init({
+MyTraceLight.init({
   traceLifecycle: 'static',
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   release: '1.0',
   tracesSampleRate: 1.0,
   transport: loggingTransport,
 });
 
-Sentry.startSpan({ name: 'root_span' }, () => {
-  Sentry.startSpan(
+MyTraceLight.startSpan({ name: 'root_span' }, () => {
+  MyTraceLight.startSpan(
     {
       name: 'span_1',
       attributes: {
@@ -22,13 +22,13 @@ Sentry.startSpan({ name: 'root_span' }, () => {
   );
 
   // span_2 doesn't finish
-  Sentry.startInactiveSpan({ name: 'span_2' });
+  MyTraceLight.startInactiveSpan({ name: 'span_2' });
 
-  Sentry.startSpan({ name: 'span_3' }, () => {
+  MyTraceLight.startSpan({ name: 'span_3' }, () => {
     // span_4 is the child of span_3 but doesn't finish.
-    Sentry.startInactiveSpan({ name: 'span_4', attributes: { qux: 'quux' } });
+    MyTraceLight.startInactiveSpan({ name: 'span_4', attributes: { qux: 'quux' } });
 
     // span_5 is another child of span_3 but finishes.
-    Sentry.startSpan({ name: 'span_5' }, () => undefined);
+    MyTraceLight.startSpan({ name: 'span_5' }, () => undefined);
   });
 });

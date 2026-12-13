@@ -1,24 +1,24 @@
-import type { Transport } from '@sentry/core';
-import { debug } from '@sentry/core';
-import * as Sentry from '@sentry/node';
-import type { NodeClientOptions } from '@sentry/node/build/types/types';
+import type { Transport } from '@mytracelight/core';
+import { debug } from '@mytracelight/core';
+import * as MyTraceLight from '@mytracelight/node';
+import type { NodeClientOptions } from '@mytracelight/node/build/types/types';
 import { CpuProfilerBindings } from '@sentry/node-cpu-profiler';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { _nodeProfilingIntegration } from '../src/integration';
 import { NODE_VERSION } from '../src/nodeVersion';
 
-function makeSpanProfilingClient(options: Partial<NodeClientOptions> = {}): [Sentry.NodeClient, Transport] {
+function makeSpanProfilingClient(options: Partial<NodeClientOptions> = {}): [MyTraceLight.NodeClient, Transport] {
   const integration = _nodeProfilingIntegration();
-  const client = new Sentry.NodeClient({
-    stackParser: Sentry.defaultStackParser,
+  const client = new MyTraceLight.NodeClient({
+    stackParser: MyTraceLight.defaultStackParser,
     tracesSampleRate: 1,
     debug: true,
     environment: 'test-environment',
-    dsn: 'https://7fa19397baaf433f919fbe02228d5470@o1137848.ingest.sentry.io/6625302',
+    dsn: 'https://7fa19397baaf433f919fbe02228d5470@o1137848.ingest.mytracelight.my.id/6625302',
     integrations: [integration],
     transport: _opts =>
-      Sentry.makeNodeTransport({
-        url: 'https://7fa19397baaf433f919fbe02228d5470@o1137848.ingest.sentry.io/6625302',
+      MyTraceLight.makeNodeTransport({
+        url: 'https://7fa19397baaf433f919fbe02228d5470@o1137848.ingest.mytracelight.my.id/6625302',
         recordDroppedEvent: () => {
           return undefined;
         },
@@ -42,14 +42,14 @@ describe('ProfilingIntegration', () => {
         profileLifecycle: 'manual',
         profileSessionSampleRate: 1,
       });
-      Sentry.setCurrentClient(client);
+      MyTraceLight.setCurrentClient(client);
       client.init();
 
       const startProfilingSpy = vi.spyOn(CpuProfilerBindings, 'startProfiling');
       const stopProfilingSpy = vi.spyOn(CpuProfilerBindings, 'stopProfiling');
 
-      Sentry.profiler.startProfiler();
-      Sentry.profiler.stopProfiler();
+      MyTraceLight.profiler.startProfiler();
+      MyTraceLight.profiler.stopProfiler();
 
       expect(startProfilingSpy).toHaveBeenCalled();
       expect(stopProfilingSpy).toHaveBeenCalled();
@@ -60,12 +60,12 @@ describe('ProfilingIntegration', () => {
         profileLifecycle: 'manual',
         profileSessionSampleRate: 1,
       });
-      Sentry.setCurrentClient(client);
+      MyTraceLight.setCurrentClient(client);
       client.init();
 
       const debugLogSpy = vi.spyOn(debug, 'log');
 
-      Sentry.profiler.stopProfiler();
+      MyTraceLight.profiler.stopProfiler();
 
       expect(debugLogSpy).toHaveBeenCalledWith('[Profiling] No profile session running, no-op.');
     });
@@ -75,19 +75,19 @@ describe('ProfilingIntegration', () => {
         profileLifecycle: 'manual',
         profileSessionSampleRate: 1,
       });
-      Sentry.setCurrentClient(client);
+      MyTraceLight.setCurrentClient(client);
       client.init();
 
       const startProfilingSpy = vi.spyOn(CpuProfilerBindings, 'startProfiling');
       const stopProfilingSpy = vi.spyOn(CpuProfilerBindings, 'stopProfiling');
 
-      Sentry.profiler.startProfiler();
-      Sentry.profiler.startProfiler();
+      MyTraceLight.profiler.startProfiler();
+      MyTraceLight.profiler.startProfiler();
 
       expect(startProfilingSpy).toHaveBeenCalledTimes(1);
 
-      Sentry.profiler.stopProfiler();
-      Sentry.profiler.stopProfiler();
+      MyTraceLight.profiler.stopProfiler();
+      MyTraceLight.profiler.stopProfiler();
 
       expect(stopProfilingSpy).toHaveBeenCalledTimes(1);
     });
@@ -96,14 +96,14 @@ describe('ProfilingIntegration', () => {
       const [client] = makeSpanProfilingClient({
         profileLifecycle: 'manual',
       });
-      Sentry.setCurrentClient(client);
+      MyTraceLight.setCurrentClient(client);
       client.init();
 
       const startProfilingSpy = vi.spyOn(CpuProfilerBindings, 'startProfiling');
       const stopProfilingSpy = vi.spyOn(CpuProfilerBindings, 'stopProfiling');
 
-      Sentry.profiler.startProfiler();
-      Sentry.profiler.stopProfiler();
+      MyTraceLight.profiler.startProfiler();
+      MyTraceLight.profiler.stopProfiler();
 
       expect(startProfilingSpy).not.toHaveBeenCalled();
       expect(stopProfilingSpy).not.toHaveBeenCalled();
@@ -114,14 +114,14 @@ describe('ProfilingIntegration', () => {
         profileSessionSampleRate: 0,
         profileLifecycle: 'manual',
       });
-      Sentry.setCurrentClient(client);
+      MyTraceLight.setCurrentClient(client);
       client.init();
 
       const startProfilingSpy = vi.spyOn(CpuProfilerBindings, 'startProfiling');
       const stopProfilingSpy = vi.spyOn(CpuProfilerBindings, 'stopProfiling');
 
-      Sentry.profiler.startProfiler();
-      Sentry.profiler.stopProfiler();
+      MyTraceLight.profiler.startProfiler();
+      MyTraceLight.profiler.stopProfiler();
 
       expect(startProfilingSpy).not.toHaveBeenCalled();
       expect(stopProfilingSpy).not.toHaveBeenCalled();
@@ -138,16 +138,16 @@ describe('ProfilingIntegration', () => {
           profileSessionSampleRate: 1,
         });
 
-        Sentry.setCurrentClient(client);
+        MyTraceLight.setCurrentClient(client);
         client.init();
 
         const transportSpy = vi.spyOn(transport, 'send').mockReturnValue(Promise.resolve({}));
 
-        Sentry.profiler.startProfiler();
+        MyTraceLight.profiler.startProfiler();
         await wait(1000);
-        Sentry.profiler.stopProfiler();
+        MyTraceLight.profiler.stopProfiler();
 
-        await Sentry.flush(1000);
+        await MyTraceLight.flush(1000);
 
         expect(transportSpy.mock.calls?.[0]?.[0]?.[1]?.[0]?.[0]).toMatchObject({
           type: 'profile_chunk',
@@ -168,7 +168,7 @@ describe('ProfilingIntegration', () => {
           profileSessionSampleRate: 1,
         });
 
-        Sentry.setCurrentClient(client);
+        MyTraceLight.setCurrentClient(client);
         client.init();
 
         vi.spyOn(transport, 'send').mockReturnValue(Promise.resolve({}));
@@ -176,11 +176,11 @@ describe('ProfilingIntegration', () => {
         const beforeEnvelope = vi.fn();
         client.on('beforeEnvelope', beforeEnvelope);
 
-        Sentry.profiler.startProfiler();
+        MyTraceLight.profiler.startProfiler();
         await wait(1000);
-        Sentry.profiler.stopProfiler();
+        MyTraceLight.profiler.stopProfiler();
 
-        await Sentry.flush(1000);
+        await MyTraceLight.flush(1000);
 
         expect(beforeEnvelope).toHaveBeenCalledTimes(1);
         expect(beforeEnvelope.mock.calls[0]?.[0]?.[1]?.[0]?.[0]).toMatchObject({
@@ -196,14 +196,14 @@ describe('ProfilingIntegration', () => {
         profileLifecycle: 'trace',
       });
 
-      Sentry.setCurrentClient(client);
+      MyTraceLight.setCurrentClient(client);
       client.init();
 
       const startProfilingSpy = vi.spyOn(CpuProfilerBindings, 'startProfiling');
       const stopProfilingSpy = vi.spyOn(CpuProfilerBindings, 'stopProfiling');
 
-      Sentry.profiler.startProfiler();
-      Sentry.profiler.stopProfiler();
+      MyTraceLight.profiler.startProfiler();
+      MyTraceLight.profiler.stopProfiler();
 
       expect(startProfilingSpy).not.toHaveBeenCalled();
       expect(stopProfilingSpy).not.toHaveBeenCalled();
@@ -215,12 +215,12 @@ describe('ProfilingIntegration', () => {
         profileSessionSampleRate: 0,
       });
 
-      Sentry.setCurrentClient(client);
+      MyTraceLight.setCurrentClient(client);
       client.init();
 
       const startProfilingSpy = vi.spyOn(CpuProfilerBindings, 'startProfiling');
 
-      const span = Sentry.startInactiveSpan({ forceTransaction: true, name: 'test' });
+      const span = MyTraceLight.startInactiveSpan({ forceTransaction: true, name: 'test' });
 
       expect(startProfilingSpy).not.toHaveBeenCalled();
 
@@ -233,13 +233,13 @@ describe('ProfilingIntegration', () => {
         profileSessionSampleRate: 1,
       });
 
-      Sentry.setCurrentClient(client);
+      MyTraceLight.setCurrentClient(client);
       client.init();
 
       const startProfilingSpy = vi.spyOn(CpuProfilerBindings, 'startProfiling');
       const stopProfilingSpy = vi.spyOn(CpuProfilerBindings, 'stopProfiling');
 
-      const span = Sentry.startInactiveSpan({ forceTransaction: true, name: 'test' });
+      const span = MyTraceLight.startInactiveSpan({ forceTransaction: true, name: 'test' });
 
       expect(startProfilingSpy).toHaveBeenCalled();
       expect(stopProfilingSpy).not.toHaveBeenCalled();
@@ -254,14 +254,14 @@ describe('ProfilingIntegration', () => {
         profileSessionSampleRate: 1,
       });
 
-      Sentry.setCurrentClient(client);
+      MyTraceLight.setCurrentClient(client);
       client.init();
 
       const startProfilingSpy = vi.spyOn(CpuProfilerBindings, 'startProfiling');
       const stopProfilingSpy = vi.spyOn(CpuProfilerBindings, 'stopProfiling');
 
-      const first = Sentry.startInactiveSpan({ forceTransaction: true, name: 'test' });
-      const second = Sentry.startInactiveSpan({ forceTransaction: true, name: 'child' });
+      const first = MyTraceLight.startInactiveSpan({ forceTransaction: true, name: 'test' });
+      const second = MyTraceLight.startInactiveSpan({ forceTransaction: true, name: 'child' });
 
       expect(startProfilingSpy).toHaveBeenCalled();
       expect(stopProfilingSpy).not.toHaveBeenCalled();
@@ -279,14 +279,14 @@ describe('ProfilingIntegration', () => {
         profileSessionSampleRate: 1,
       });
 
-      Sentry.setCurrentClient(client);
+      MyTraceLight.setCurrentClient(client);
       client.init();
 
       const startProfilingSpy = vi.spyOn(CpuProfilerBindings, 'startProfiling');
       const stopProfilingSpy = vi.spyOn(CpuProfilerBindings, 'stopProfiling');
 
-      const first = Sentry.startInactiveSpan({ forceTransaction: true, name: 'test' });
-      const second = Sentry.startInactiveSpan({ forceTransaction: true, name: 'child' });
+      const first = MyTraceLight.startInactiveSpan({ forceTransaction: true, name: 'test' });
+      const second = MyTraceLight.startInactiveSpan({ forceTransaction: true, name: 'child' });
 
       expect(startProfilingSpy).toHaveBeenCalled();
 
@@ -302,14 +302,14 @@ describe('ProfilingIntegration', () => {
         profileSessionSampleRate: 1,
       });
 
-      Sentry.setCurrentClient(client);
+      MyTraceLight.setCurrentClient(client);
       client.init();
 
       const startProfilingSpy = vi.spyOn(CpuProfilerBindings, 'startProfiling');
       const stopProfilingSpy = vi.spyOn(CpuProfilerBindings, 'stopProfiling');
 
-      const first = Sentry.startInactiveSpan({ forceTransaction: true, name: 'test' });
-      const second = Sentry.startInactiveSpan({ forceTransaction: true, name: 'child' });
+      const first = MyTraceLight.startInactiveSpan({ forceTransaction: true, name: 'test' });
+      const second = MyTraceLight.startInactiveSpan({ forceTransaction: true, name: 'child' });
 
       expect(startProfilingSpy).toHaveBeenCalled();
 
@@ -328,12 +328,12 @@ describe('ProfilingIntegration', () => {
         tracesSampleRate: 0,
       });
 
-      Sentry.setCurrentClient(client);
+      MyTraceLight.setCurrentClient(client);
       client.init();
 
       const debugLogSpy = vi.spyOn(debug, 'log');
 
-      Sentry.startInactiveSpan({ name: 'GET /users/:id' });
+      MyTraceLight.startInactiveSpan({ name: 'GET /users/:id' });
 
       expect(debugLogSpy).toHaveBeenCalledWith(
         '[Profiling] Not profiling trace because its root span was not sampled.',
@@ -347,13 +347,13 @@ describe('ProfilingIntegration', () => {
         tracesSampleRate: 0,
       });
 
-      Sentry.setCurrentClient(client);
+      MyTraceLight.setCurrentClient(client);
       client.init();
 
-      const rootSpan = Sentry.startInactiveSpan({ name: 'GET /users/:id' });
+      const rootSpan = MyTraceLight.startInactiveSpan({ name: 'GET /users/:id' });
       const debugLogSpy = vi.spyOn(debug, 'log');
 
-      Sentry.startInactiveSpan({ name: 'SELECT * FROM users', parentSpan: rootSpan });
+      MyTraceLight.startInactiveSpan({ name: 'SELECT * FROM users', parentSpan: rootSpan });
 
       expect(debugLogSpy).not.toHaveBeenCalledWith(
         '[Profiling] Not profiling trace because its root span was not sampled.',
@@ -367,13 +367,13 @@ describe('ProfilingIntegration', () => {
         tracesSampleRate: 0,
       });
 
-      Sentry.setCurrentClient(client);
+      MyTraceLight.setCurrentClient(client);
       client.init();
 
       const startProfilingSpy = vi.spyOn(CpuProfilerBindings, 'startProfiling');
 
-      Sentry.startSpan({ name: 'root' }, () => {
-        Sentry.startSpan({ name: 'child' }, () => {});
+      MyTraceLight.startSpan({ name: 'root' }, () => {
+        MyTraceLight.startSpan({ name: 'child' }, () => {});
       });
 
       expect(startProfilingSpy).not.toHaveBeenCalled();
@@ -386,18 +386,18 @@ describe('ProfilingIntegration', () => {
         tracesSampler: ({ name }) => (name === 'sampled' ? 1 : 0),
       });
 
-      Sentry.setCurrentClient(client);
+      MyTraceLight.setCurrentClient(client);
       client.init();
 
       const startProfilingSpy = vi.spyOn(CpuProfilerBindings, 'startProfiling');
       const stopProfilingSpy = vi.spyOn(CpuProfilerBindings, 'stopProfiling');
 
-      Sentry.startSpan({ name: 'unsampled' }, () => {
-        Sentry.startSpan({ name: 'unsampled-child' }, () => {});
+      MyTraceLight.startSpan({ name: 'unsampled' }, () => {
+        MyTraceLight.startSpan({ name: 'unsampled-child' }, () => {});
       });
 
-      Sentry.startSpan({ name: 'sampled' }, () => {
-        Sentry.startSpan({ name: 'sampled-child' }, () => {});
+      MyTraceLight.startSpan({ name: 'sampled' }, () => {
+        MyTraceLight.startSpan({ name: 'sampled-child' }, () => {});
         expect(startProfilingSpy).toHaveBeenCalledTimes(1);
         expect(stopProfilingSpy).not.toHaveBeenCalled();
       });
@@ -417,16 +417,16 @@ describe('ProfilingIntegration', () => {
           profileSessionSampleRate: 1,
         });
 
-        Sentry.setCurrentClient(client);
+        MyTraceLight.setCurrentClient(client);
         client.init();
 
         const transportSpy = vi.spyOn(transport, 'send').mockReturnValue(Promise.resolve({}));
 
-        const span = Sentry.startInactiveSpan({ forceTransaction: true, name: 'test' });
+        const span = MyTraceLight.startInactiveSpan({ forceTransaction: true, name: 'test' });
         await wait(1000);
         span.end();
 
-        await Sentry.flush(1000);
+        await MyTraceLight.flush(1000);
 
         expect(transportSpy.mock.calls?.[1]?.[0]?.[1]?.[0]?.[0]).toMatchObject({
           type: 'transaction',
@@ -451,14 +451,14 @@ describe('ProfilingIntegration', () => {
       {
         profileLifecycle: 'manual',
         startProfiling: () => {
-          Sentry.profiler.startProfiler();
-          return () => Sentry.profiler.stopProfiler();
+          MyTraceLight.profiler.startProfiler();
+          return () => MyTraceLight.profiler.stopProfiler();
         },
       },
       {
         profileLifecycle: 'trace',
         startProfiling: () => {
-          const span = Sentry.startInactiveSpan({ name: 'GET /users/:id' });
+          const span = MyTraceLight.startInactiveSpan({ name: 'GET /users/:id' });
           return () => span.end();
         },
       },
@@ -476,7 +476,7 @@ describe('ProfilingIntegration', () => {
       'does not start a new chunk when $profileLifecycle profiling stops before the scheduled restart',
       ({ profileLifecycle, startProfiling }) => {
         const [client] = makeSpanProfilingClient({ profileLifecycle, profileSessionSampleRate: 1 });
-        Sentry.setCurrentClient(client);
+        MyTraceLight.setCurrentClient(client);
         client.init();
 
         const startProfilingSpy = vi.spyOn(CpuProfilerBindings, 'startProfiling');
@@ -498,15 +498,15 @@ describe('ProfilingIntegration', () => {
 
     it('does not start a second chunk when manual profiling starts between two chunks', () => {
       const [client] = makeSpanProfilingClient({ profileLifecycle: 'manual', profileSessionSampleRate: 1 });
-      Sentry.setCurrentClient(client);
+      MyTraceLight.setCurrentClient(client);
       client.init();
 
       const startProfilingSpy = vi.spyOn(CpuProfilerBindings, 'startProfiling');
       const stopProfilingSpy = vi.spyOn(CpuProfilerBindings, 'stopProfiling');
-      Sentry.profiler.startProfiler();
+      MyTraceLight.profiler.startProfiler();
       vi.advanceTimersToNextTimer();
 
-      Sentry.profiler.startProfiler();
+      MyTraceLight.profiler.startProfiler();
       vi.runOnlyPendingTimers();
 
       expect(startProfilingSpy).toHaveBeenCalledTimes(2);
@@ -517,7 +517,7 @@ describe('ProfilingIntegration', () => {
       'does not report a cancelled chunk when $profileLifecycle profiling stops after the restart',
       ({ profileLifecycle, startProfiling }) => {
         const [client] = makeSpanProfilingClient({ profileLifecycle, profileSessionSampleRate: 1 });
-        Sentry.setCurrentClient(client);
+        MyTraceLight.setCurrentClient(client);
         client.init();
 
         const startProfilingSpy = vi.spyOn(CpuProfilerBindings, 'startProfiling');

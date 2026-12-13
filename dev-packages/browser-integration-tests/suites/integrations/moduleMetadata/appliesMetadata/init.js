@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/browser';
-import { moduleMetadataIntegration } from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
+import { moduleMetadataIntegration } from '@mytracelight/browser';
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   integrations: [moduleMetadataIntegration()],
   beforeSend(event) {
     const moduleMetadataEntries = [];

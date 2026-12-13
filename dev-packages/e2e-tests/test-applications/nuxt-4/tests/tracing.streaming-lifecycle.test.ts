@@ -1,6 +1,6 @@
 import type { APIRequestContext } from '@playwright/test';
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 import { IMPORT_SURFACES } from './importSurfaces';
 import { isViteServer, NITRO_ONLY } from './isViteServer';
 import { SERVER_ORIGIN } from './runtime';
@@ -58,8 +58,8 @@ test.describe('distributed tracing', () => {
     expect(baggageMetaTagContent).toContain('sentry-sampled=true');
     expect(baggageMetaTagContent).toContain('sentry-sample_rate=1');
 
-    const sentryTraceMetaTagContent = await page.locator('meta[name="sentry-trace"]').getAttribute('content');
-    const [metaTraceId, metaParentSpanId, metaSampled] = sentryTraceMetaTagContent?.split('-') || [];
+    const mytracelightTraceMetaTagContent = await page.locator('meta[name="sentry-trace"]').getAttribute('content');
+    const [metaTraceId, metaParentSpanId, metaSampled] = mytracelightTraceMetaTagContent?.split('-') || [];
 
     expect(metaSampled).toBe('1');
 

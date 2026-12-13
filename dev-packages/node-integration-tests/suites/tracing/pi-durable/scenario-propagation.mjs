@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -32,16 +32,16 @@ const open = async () => Harness.open(await openNodeJsonlStorage(directory, cont
 
 const first = await open();
 const root = await first.root(context, { agent: { model: { provider: 'faux', modelId: 'faux-model' } } });
-const submission = await Sentry.startNewTrace(() =>
-  Sentry.startSpan({ name: 'submit-request', op: 'http.server' }, () =>
+const submission = await MyTraceLight.startNewTrace(() =>
+  MyTraceLight.startSpan({ name: 'submit-request', op: 'http.server' }, () =>
     root.submit({ type: 'input', content: 'Answer slowly.' }, context),
   ),
 );
 await requestInFlight;
 await first.close(context);
 
-await Sentry.startNewTrace(() =>
-  Sentry.startSpan({ name: 'restart-request', op: 'http.server' }, async () => {
+await MyTraceLight.startNewTrace(() =>
+  MyTraceLight.startSpan({ name: 'restart-request', op: 'http.server' }, async () => {
     const second = await open();
     await (await second.submission(submission.id, context)).wait(context);
     await second.close(context);

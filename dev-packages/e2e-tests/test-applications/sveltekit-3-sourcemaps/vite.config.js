@@ -1,5 +1,5 @@
 import adapter from '@sveltejs/adapter-node';
-import { sentrySvelteKit } from '@sentry/sveltekit/vite';
+import { mytracelightSvelteKit } from '@mytracelight/sveltekit/vite';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import * as fs from 'node:fs';
@@ -25,15 +25,15 @@ function recordChunksWithoutSourceMap() {
   };
 }
 
-// `manual-upload`: Sentry uploads nothing and keeps the maps it turned on, for an upload with the CLI.
-// `delete-all`: the app turns source maps on itself, and Sentry removes them.
+// `manual-upload`: MyTraceLight uploads nothing and keeps the maps it turned on, for an upload with the CLI.
+// `delete-all`: the app turns source maps on itself, and MyTraceLight removes them.
 const variant = process.env.E2E_VARIANT;
 
 export default defineConfig({
   build: variant === 'delete-all' ? { sourcemap: true } : undefined,
   plugins: [
-    sentrySvelteKit({
-      sentryUrl: 'http://localhost:3032',
+    mytracelightSvelteKit({
+      mytracelightUrl: 'http://localhost:3032',
       authToken: 'fake-auth-token',
       org: 'test-org',
       project: 'test-project',

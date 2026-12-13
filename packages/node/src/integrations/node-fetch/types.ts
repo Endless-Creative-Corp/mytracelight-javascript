@@ -2,15 +2,15 @@
  * Copyright The OpenTelemetry Authors
  * SPDX-License-Identifier: Apache-2.0
  *
- * NOTICE from the Sentry authors:
+ * NOTICE from the MyTraceLight authors:
  * - Vendored from: https://github.com/open-telemetry/opentelemetry-js-contrib/tree/ed97091c9890dd18e52759f2ea98e9d7593b3ae4/packages/instrumentation-undici
  * - Upstream version: @opentelemetry/instrumentation-undici@0.24.0
  * - Tracking issue: https://github.com/getsentry/sentry-javascript/issues/20165
  * - Dropped the `@opentelemetry/instrumentation` `InstrumentationConfig` base (its only field used
- *   here, `enabled`, is unused by the Sentry integration)
+ *   here, `enabled`, is unused by the MyTraceLight integration)
  */
 
-import type { Span } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
 
 export interface UndiciRequest {
   origin: string;

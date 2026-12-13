@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpansUntilSegment, getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { collectStreamedSpansUntilSegment, getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 import { isDevMode } from './isDevMode';
 
 test('Sends a pageload span', async ({ page, baseURL }) => {

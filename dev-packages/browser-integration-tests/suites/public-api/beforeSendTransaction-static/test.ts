@@ -1,18 +1,18 @@
 import { SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
 
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../utils/fixtures';
-import { getFirstSentryEnvelopeRequest, shouldSkipTracingTest } from '../../../utils/helpers';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../utils/fixtures';
+import { getFirstMyTraceLightEnvelopeRequest, shouldSkipTracingTest } from '../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   'allows modification of the transaction name and source but overwrites source to custom',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
 
-    const eventData = await getFirstSentryEnvelopeRequest<Event>(page, url);
+    const eventData = await getFirstMyTraceLightEnvelopeRequest<Event>(page, url);
 
     expect(eventData.type).toBe('transaction');
 

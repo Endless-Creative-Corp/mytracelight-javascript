@@ -8,7 +8,7 @@ const { getTraceDataMock } = vi.hoisted(() => ({
 
 /**
  * `_INTERNAL_getTracingHeadersForFetchRequest` imports `getTraceData` from this module, not from the
- * `@sentry/core` barrel — spying on `SentryCore.getTraceData` does not affect it.
+ * `@mytracelight/core` barrel — spying on `MyTraceLightCore.getTraceData` does not affect it.
  */
 vi.mock('../../../core/build/esm/utils/traceData.js', () => ({
   getTraceData: getTraceDataMock,
@@ -70,7 +70,7 @@ describe('instrumentFetcher', () => {
     expect(headers.get('sentry-trace')).toBe('manual-trace');
   });
 
-  it('preserves existing custom headers when adding sentry headers', async () => {
+  it('preserves existing custom headers when adding mytracelight headers', async () => {
     getTraceDataMock.mockReturnValue({
       'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
       baggage: 'sentry-environment=production',
@@ -214,7 +214,7 @@ describe('instrumentFetcher', () => {
     expect(headers.get('baggage')).toBe('sentry-environment=production');
   });
 
-  it('preserves baggage from Request object and appends sentry baggage', async () => {
+  it('preserves baggage from Request object and appends mytracelight baggage', async () => {
     getTraceDataMock.mockReturnValue({
       'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
       baggage: 'sentry-environment=production',
@@ -312,7 +312,7 @@ describe('instrumentFetcher', () => {
     expect(await forwarded.text()).toBe('{"a":1}');
   });
 
-  it('appends baggage to existing non-sentry baggage', async () => {
+  it('appends baggage to existing non-mytracelight baggage', async () => {
     getTraceDataMock.mockReturnValue({
       'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
       baggage: 'sentry-environment=production',
@@ -330,7 +330,7 @@ describe('instrumentFetcher', () => {
     expect(headers.get('baggage')).toBe('custom-key=custom-value,sentry-environment=production');
   });
 
-  it('does not duplicate sentry baggage values', async () => {
+  it('does not duplicate mytracelight baggage values', async () => {
     getTraceDataMock.mockReturnValue({
       'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
       baggage: 'sentry-environment=production',

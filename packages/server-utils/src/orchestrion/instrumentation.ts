@@ -1,6 +1,6 @@
 import * as diagnosticsChannel from '../utils/diagnosticsChannel';
-import type { Client } from '@sentry/core';
-import { addNonEnumerableProperty, debug, GLOBAL_OBJ, waitForTracingChannelBinding } from '@sentry/core';
+import type { Client } from '@mytracelight/core';
+import { addNonEnumerableProperty, debug, GLOBAL_OBJ, waitForTracingChannelBinding } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../debug-build';
 import { isBun, isCloudflareWorkers, isDeno } from '../utils/runtime';
 import { getOrchestrionInjectedModules } from './detect';
@@ -8,7 +8,7 @@ import { getOrchestrionInjectedModules } from './detect';
 // Marks an instrumentation callback as already run, so it subscribes at most once
 // even when reached through several integration names (e.g. Deno wraps a shared
 // integration under `DenoMysql`) or several clients.
-const INSTRUMENTED = Symbol.for('SentryOrchestrionInstrumented');
+const INSTRUMENTED = Symbol.for('MyTraceLightOrchestrionInstrumented');
 
 // generic function arguments can only be `any`
 // oxlint-disable-next-line typescript/no-explicit-any
@@ -21,7 +21,7 @@ const warnedMissingCloudflarePlugin = new Set<string>();
  * Run an integration's channel-subscription callback once one of its modules is
  * orchestrion-injected, and never more than once.
  *
- * Channel integrations must NOT subscribe eagerly at `Sentry.init()`: Node caps
+ * Channel integrations must NOT subscribe eagerly at `MyTraceLight.init()`: Node caps
  * the number of `diagnostics_channel` channels in use at 1024, and every default
  * channel integration binding several channels up front would burn that budget
  * for modules the app never loads. So we defer:
@@ -55,7 +55,7 @@ export function invokeOrchestrionInstrumentation<Callback extends Instrumentatio
   // they pass `false` so a missing binding never blocks their subscription.
   { requiresTracingChannelBinding = true }: { requiresTracingChannelBinding?: boolean } = {},
 ): void {
-  (GLOBAL_OBJ.__SENTRY_ORCHESTRION__ ??= {}).channelIntegrations = true;
+  (GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ ??= {}).channelIntegrations = true;
 
   const label = moduleNames.join(', ');
 
@@ -115,18 +115,18 @@ export function invokeOrchestrionInstrumentation<Callback extends Instrumentatio
     return;
   }
 
-  // On Cloudflare, only the `@sentry/cloudflare/vite` plugin injects the channels. An entry banner
+  // On Cloudflare, only the `@mytracelight/cloudflare/vite` plugin injects the channels. An entry banner
   // from the plugin defines `bundler` at boot, so without it the channels never fire.
   if (
     DEBUG_BUILD &&
     isCloudflareWorkers() &&
-    !GLOBAL_OBJ.__SENTRY_ORCHESTRION__?.bundler &&
+    !GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__?.bundler &&
     !warnedMissingCloudflarePlugin.has(label)
   ) {
     warnedMissingCloudflarePlugin.add(label);
     debug.warn(
       `[instrumentation:${label}] The integration for "${label}" records nothing, because the ` +
-        '`@sentry/cloudflare/vite` plugin did not run. Add `sentryCloudflareVitePlugin()` to your Vite config.',
+        '`@mytracelight/cloudflare/vite` plugin did not run. Add `mytracelightCloudflareVitePlugin()` to your Vite config.',
     );
   }
 

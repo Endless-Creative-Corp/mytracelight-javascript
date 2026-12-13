@@ -1,5 +1,5 @@
 import * as path from 'node:path';
-import type { SentryBuildPluginManager, SourceMapDecision, SourceMapKind } from '../core';
+import type { MyTraceLightBuildPluginManager, SourceMapDecision, SourceMapKind } from '../core';
 import { getDeleteOption, getSdkDeleteSourceMaps } from '../core';
 import type { OutputMatch, RollupSourceMapSetting, SourceMapHandling } from '../rollup/source-map-handling';
 import { getOutputMatch, sourceMapKindFromRollupSetting } from '../rollup/source-map-handling';
@@ -70,7 +70,7 @@ function getOutputs(root: string, build: ViteBuildOptions): EnvironmentOutput[] 
  * directories are only known in `configResolved`, which then records the decision for each of them.
  */
 export function createViteSourceMapHooks(
-  sentryBuildPluginManager: SentryBuildPluginManager,
+  mytracelightBuildPluginManager: MyTraceLightBuildPluginManager,
   sourceMapHandling: SourceMapHandling,
 ): ViteSourceMapHooks {
   // `'*'` for the top-level setting, otherwise the name of an environment with its own.
@@ -87,7 +87,7 @@ export function createViteSourceMapHooks(
 
       const kind = sourceMapKindFromRollupSetting(userConfig.build?.sourcemap);
       // Logged in `generateBundle`, which knows whether the output is written.
-      const decision = sentryBuildPluginManager.sourceMaps.decide(kind, { log: false });
+      const decision = mytracelightBuildPluginManager.sourceMaps.decide(kind, { log: false });
       decisions.set('*', { kind, decision });
 
       const result: ViteUserConfig = decision.enableHidden ? { build: { sourcemap: 'hidden' } } : {};
@@ -99,7 +99,7 @@ export function createViteSourceMapHooks(
         }
 
         const environmentKind = sourceMapKindFromRollupSetting(setting);
-        const environmentDecision = sentryBuildPluginManager.sourceMaps.decide(environmentKind, {
+        const environmentDecision = mytracelightBuildPluginManager.sourceMaps.decide(environmentKind, {
           log: false,
           environment: name,
         });
@@ -119,7 +119,7 @@ export function createViteSourceMapHooks(
       for (const [name, environment] of Object.entries(environments)) {
         const { kind, decision } = decisions.get(name) ?? decisions.get('*') ?? { kind: 'unset', decision: NO_CHANGE };
         const environmentName = decisions.has(name) ? name : undefined;
-        const { normalizedOptions } = sentryBuildPluginManager;
+        const { normalizedOptions } = mytracelightBuildPluginManager;
         const deleteOption = getDeleteOption(normalizedOptions, environmentName);
         // `sourcemaps.delete: true` removes every source map, like for maps the SDK turned on.
         const removeAll =
@@ -149,7 +149,7 @@ export function createViteSourceMapHooks(
 
           // A plugin that ran after ours may have changed the setting again.
           if (decision.deleteAfterUpload && output.sourcemap !== 'hidden') {
-            sentryBuildPluginManager.logger.debug(
+            mytracelightBuildPluginManager.logger.debug(
               `Source maps of the "${name}" environment are set to ${JSON.stringify(output.sourcemap)}. Not removing them after upload.`,
             );
             sourceMapHandling.setDecision(output.destination, { match: output.match, kind, decision: NO_CHANGE });

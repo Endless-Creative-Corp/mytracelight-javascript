@@ -3,7 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { runInNewContext } from 'node:vm';
 
-/** What `__SENTRY_SERVER_MODULES__` holds for the project from `createModuleVersionsProject`. */
+/** What `__MYTRACELIGHT_SERVER_MODULES__` holds for the project from `createModuleVersionsProject`. */
 export const INJECTED_MODULES = { 'declared-only': '^2.0.0', installed: '1.2.3' };
 
 /**
@@ -11,7 +11,7 @@ export const INJECTED_MODULES = { 'declared-only': '^2.0.0', installed: '1.2.3' 
  * build. The entry reads the modules like the Node SDK's `modulesIntegration`.
  */
 export function createModuleVersionsProject(): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-module-versions-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-module-versions-'));
   fs.writeFileSync(
     path.join(root, 'package.json'),
     JSON.stringify({ name: 'app', dependencies: { 'declared-only': '^2.0.0', installed: '^1.0.0' } }),
@@ -24,7 +24,7 @@ export function createModuleVersionsProject(): string {
   fs.writeFileSync(
     path.join(root, 'entry.js'),
     [
-      "globalThis.modules = typeof __SENTRY_SERVER_MODULES__ !== 'undefined' ? __SENTRY_SERVER_MODULES__ : undefined;",
+      "globalThis.modules = typeof __MYTRACELIGHT_SERVER_MODULES__ !== 'undefined' ? __MYTRACELIGHT_SERVER_MODULES__ : undefined;",
       '',
     ].join('\n'),
   );

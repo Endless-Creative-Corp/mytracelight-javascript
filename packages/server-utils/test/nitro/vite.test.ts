@@ -1,34 +1,34 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { sentryNitroVitePlugins } from '../../src/nitro/vite';
+import { mytracelightNitroVitePlugins } from '../../src/nitro/vite';
 
-const sentryNitroModule = { name: 'sentry', setup: vi.fn() };
-const createSentryNitroModule = vi.fn((_options: unknown, _createOptions: unknown) => sentryNitroModule);
+const mytracelightNitroModule = { name: 'mytracelight', setup: vi.fn() };
+const createMyTraceLightNitroModule = vi.fn((_options: unknown, _createOptions: unknown) => mytracelightNitroModule);
 
 vi.mock('../../src/nitro/module', () => ({
-  createSentryNitroModule: (options: unknown, createOptions: unknown) =>
-    createSentryNitroModule(options, createOptions),
+  createMyTraceLightNitroModule: (options: unknown, createOptions: unknown) =>
+    createMyTraceLightNitroModule(options, createOptions),
 }));
 
-describe('sentryNitroVitePlugins', () => {
+describe('mytracelightNitroVitePlugins', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('installs the Sentry Nitro module through its `nitro` property', () => {
-    const nitroPlugin = sentryNitroVitePlugins({ serverConfigFile: 'server/sentry.ts' }).find(
-      p => p.name === 'sentry-nitro',
+  it('installs the MyTraceLight Nitro module through its `nitro` property', () => {
+    const nitroPlugin = mytracelightNitroVitePlugins({ serverConfigFile: 'server/mytracelight.ts' }).find(
+      p => p.name === 'mytracelight-nitro',
     );
 
-    expect(createSentryNitroModule).toHaveBeenCalledWith(
-      { serverConfigFile: 'server/sentry.ts' },
+    expect(createMyTraceLightNitroModule).toHaveBeenCalledWith(
+      { serverConfigFile: 'server/mytracelight.ts' },
       { installedBy: 'vite' },
     );
-    expect(nitroPlugin).toHaveProperty('nitro', sentryNitroModule);
+    expect(nitroPlugin).toHaveProperty('nitro', mytracelightNitroModule);
   });
 
   describe('source maps', () => {
     function setupNitroSourceMaps(layers: { config?: Record<string, unknown> | null }[] | undefined) {
-      const plugin = sentryNitroVitePlugins().find(p => p.name === 'sentry-nitro-source-maps') as unknown as {
+      const plugin = mytracelightNitroVitePlugins().find(p => p.name === 'mytracelight-nitro-source-maps') as unknown as {
         nitro: { setup: (nitro: unknown) => void };
       };
       const options = { sourcemap: false as boolean | undefined, experimental: {}, _c12: layers && { layers } };

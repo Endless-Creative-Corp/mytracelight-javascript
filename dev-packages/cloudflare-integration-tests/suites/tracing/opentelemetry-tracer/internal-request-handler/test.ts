@@ -11,7 +11,7 @@ it('captures spans emitted through @opentelemetry/api inside _INTERNAL_wrapReque
   // the three children by name rather than for the segment keeps the assertions below reliable.
   const spansPromise = runner.collectStreamedSpans(
     spansOfTrace =>
-      ['sveltekit.handle.root', 'sentry child', 'sveltekit.resolve'].every(name =>
+      ['sveltekit.handle.root', 'mytracelight child', 'sveltekit.resolve'].every(name =>
         spansOfTrace.some(span => span.name === name),
       ) && spansOfTrace.some(span => span.is_segment),
   );
@@ -23,7 +23,7 @@ it('captures spans emitted through @opentelemetry/api inside _INTERNAL_wrapReque
   expect(getSpanOp(segmentSpan!)).toBe('http.server');
 
   const handleSpan = spans.find(span => span.name === 'sveltekit.handle.root');
-  const sentryChild = spans.find(span => span.name === 'sentry child');
+  const mytracelightChild = spans.find(span => span.name === 'mytracelight child');
   const resolveSpan = spans.find(span => span.name === 'sveltekit.resolve');
 
   for (const span of spans.filter(span => !span.is_segment)) {
@@ -33,7 +33,7 @@ it('captures spans emitted through @opentelemetry/api inside _INTERNAL_wrapReque
   }
 
   expect(handleSpan?.parent_span_id).toBe(segmentSpan?.span_id);
-  expect(sentryChild?.parent_span_id).toBe(handleSpan?.span_id);
-  expect(resolveSpan?.parent_span_id).toBe(sentryChild?.span_id);
+  expect(mytracelightChild?.parent_span_id).toBe(handleSpan?.span_id);
+  expect(resolveSpan?.parent_span_id).toBe(mytracelightChild?.span_id);
   expect(resolveSpan?.attributes['http.route']).toEqual({ type: 'string', value: '/' });
 });

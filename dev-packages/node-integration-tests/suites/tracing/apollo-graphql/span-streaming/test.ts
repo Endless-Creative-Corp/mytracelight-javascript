@@ -1,4 +1,4 @@
-import type { SerializedStreamedSpan } from '@sentry/core';
+import type { SerializedStreamedSpan } from '@mytracelight/core';
 import { afterAll, describe, expect } from 'vitest';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../../utils/runner';
 

@@ -3,9 +3,9 @@
  */
 
 import '../../utils/mock-internal-setTimeout';
-import type { Breadcrumb, BreadcrumbHint, FetchBreadcrumbHint, XhrBreadcrumbHint } from '@sentry/core';
-import type { SentryWrappedXMLHttpRequest } from '@sentry/browser-utils';
-import { SENTRY_XHR_DATA_KEY } from '@sentry/browser-utils';
+import type { Breadcrumb, BreadcrumbHint, FetchBreadcrumbHint, XhrBreadcrumbHint } from '@mytracelight/core';
+import type { MyTraceLightWrappedXMLHttpRequest } from '@mytracelight/browser-utils';
+import { MYTRACELIGHT_XHR_DATA_KEY } from '@mytracelight/browser-utils';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NETWORK_BODY_MAX_SIZE } from '../../../src/constants';
 import { beforeAddNetworkBreadcrumb } from '../../../src/coreHandlers/handleNetworkBreadcrumbs';
@@ -112,11 +112,11 @@ describe('Unit | coreHandlers | handleNetworkBreadcrumbs', () => {
           status_code: 200,
         },
       };
-      const xhr = new XMLHttpRequest() as XMLHttpRequest & SentryWrappedXMLHttpRequest;
+      const xhr = new XMLHttpRequest() as XMLHttpRequest & MyTraceLightWrappedXMLHttpRequest;
       Object.defineProperty(xhr, 'response', {
         value: 'test response',
       });
-      xhr[SENTRY_XHR_DATA_KEY] = {
+      xhr[MYTRACELIGHT_XHR_DATA_KEY] = {
         method: 'GET',
         url: 'https://example.com',
         request_headers: {

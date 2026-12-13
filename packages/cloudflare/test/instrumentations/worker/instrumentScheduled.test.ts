@@ -2,8 +2,8 @@
 // Although this is not ideal, this is the best we can do until we have a better way to test cloudflare workers.
 
 import type { ExecutionContext, ScheduledController } from '@cloudflare/workers-types';
-import type { Event, Integration, SerializedCheckIn } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import type { Event, Integration, SerializedCheckIn } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { CloudflareClient } from '../../../src/client';
 import {
@@ -11,16 +11,16 @@ import {
   type WorkerEntrypointConstructor,
 } from '../../../src/instrumentations/instrumentWorkerEntrypoint';
 import { cronTriggersIntegration } from '../../../src/integrations/cronTriggers';
-import { withSentry } from '../../../src/withSentry';
+import { withMyTraceLight } from '../../../src/withMyTraceLight';
 import { resetSdk } from '../../testUtils';
 
 const MOCK_ENV = {
-  SENTRY_DSN: 'https://public@dsn.ingest.sentry.io/1337',
-  SENTRY_RELEASE: '1.1.1',
+  MYTRACELIGHT_DSN: 'https://public@dsn.ingest.mytracelight.my.id/1337',
+  MYTRACELIGHT_RELEASE: '1.1.1',
 };
 
 const MOCK_ENV_WITHOUT_DSN = {
-  SENTRY_RELEASE: '1.1.1',
+  MYTRACELIGHT_RELEASE: '1.1.1',
 };
 
 function createMockExecutionContext(): ExecutionContext {
@@ -48,18 +48,18 @@ describe('instrumentScheduled', () => {
     resetSdk();
   });
 
-  test('does not double-wrap when withSentry is called twice', async () => {
+  test('does not double-wrap when withMyTraceLight is called twice', async () => {
     const originalScheduled = vi.fn();
     const handler = {
       scheduled: originalScheduled,
     } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-    const optionsCallback = vi.fn().mockReturnValue({ dsn: MOCK_ENV.SENTRY_DSN });
+    const optionsCallback = vi.fn().mockReturnValue({ dsn: MOCK_ENV.MYTRACELIGHT_DSN });
 
-    const wrappedHandler1 = withSentry(optionsCallback, handler);
+    const wrappedHandler1 = withMyTraceLight(optionsCallback, handler);
     const firstScheduled = wrappedHandler1.scheduled;
 
-    const wrappedHandler2 = withSentry(optionsCallback, handler);
+    const wrappedHandler2 = withMyTraceLight(optionsCallback, handler);
     const secondScheduled = wrappedHandler2.scheduled;
 
     expect(firstScheduled).toBe(secondScheduled);
@@ -74,7 +74,7 @@ describe('instrumentScheduled', () => {
 
     const optionsCallback = vi.fn().mockReturnValue({});
 
-    const wrappedHandler = withSentry(optionsCallback, handler);
+    const wrappedHandler = withMyTraceLight(optionsCallback, handler);
     await wrappedHandler.scheduled?.(createMockScheduledController(), MOCK_ENV, createMockExecutionContext());
 
     expect(optionsCallback).toHaveBeenCalledTimes(1);
@@ -84,17 +84,17 @@ describe('instrumentScheduled', () => {
   test('merges options from env and callback', async () => {
     const handler = {
       scheduled(_controller, _env, _context) {
-        SentryCore.captureMessage('cloud_resource');
+        MyTraceLightCore.captureMessage('cloud_resource');
         return;
       },
     } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-    let sentryEvent: Event = {};
-    const wrappedHandler = withSentry(
+    let mytracelightEvent: Event = {};
+    const wrappedHandler = withMyTraceLight(
       env => ({
-        dsn: env.SENTRY_DSN,
+        dsn: env.MYTRACELIGHT_DSN,
         beforeSend(event) {
-          sentryEvent = event;
+          mytracelightEvent = event;
           return null;
         },
       }),
@@ -102,24 +102,24 @@ describe('instrumentScheduled', () => {
     );
     await wrappedHandler.scheduled?.(createMockScheduledController(), MOCK_ENV, createMockExecutionContext());
 
-    expect(sentryEvent.release).toBe('1.1.1');
+    expect(mytracelightEvent.release).toBe('1.1.1');
   });
 
   test('callback options take precedence over env options', async () => {
     const handler = {
       scheduled(_controller, _env, _context) {
-        SentryCore.captureMessage('cloud_resource');
+        MyTraceLightCore.captureMessage('cloud_resource');
         return;
       },
     } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-    let sentryEvent: Event = {};
-    const wrappedHandler = withSentry(
+    let mytracelightEvent: Event = {};
+    const wrappedHandler = withMyTraceLight(
       env => ({
-        dsn: env.SENTRY_DSN,
+        dsn: env.MYTRACELIGHT_DSN,
         release: '2.0.0',
         beforeSend(event) {
-          sentryEvent = event;
+          mytracelightEvent = event;
           return null;
         },
       }),
@@ -127,7 +127,7 @@ describe('instrumentScheduled', () => {
     );
     await wrappedHandler.scheduled?.(createMockScheduledController(), MOCK_ENV, createMockExecutionContext());
 
-    expect(sentryEvent.release).toEqual('2.0.0');
+    expect(mytracelightEvent.release).toEqual('2.0.0');
   });
 
   test('flushes the event after the handler is done using the cloudflare context.waitUntil', async () => {
@@ -139,7 +139,7 @@ describe('instrumentScheduled', () => {
 
     const context = createMockExecutionContext();
     const waitUntilSpy = vi.spyOn(context, 'waitUntil');
-    const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN }), handler);
+    const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN }), handler);
     await wrappedHandler.scheduled?.(createMockScheduledController(), MOCK_ENV, context);
 
     expect(waitUntilSpy).toHaveBeenCalledTimes(1);
@@ -147,14 +147,14 @@ describe('instrumentScheduled', () => {
   });
 
   test('creates a cloudflare client and sets it on the handler', async () => {
-    const initAndBindSpy = vi.spyOn(SentryCore, 'initAndBind');
+    const initAndBindSpy = vi.spyOn(MyTraceLightCore, 'initAndBind');
     const handler = {
       scheduled(_controller, _env, _context) {
         return;
       },
     } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-    const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN }), handler);
+    const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN }), handler);
     await wrappedHandler.scheduled?.(createMockScheduledController(), MOCK_ENV, createMockExecutionContext());
 
     expect(initAndBindSpy).toHaveBeenCalledTimes(1);
@@ -165,17 +165,17 @@ describe('instrumentScheduled', () => {
     test('adds cloud resource context', async () => {
       const handler = {
         scheduled(_controller, _env, _context) {
-          SentryCore.captureMessage('cloud_resource');
+          MyTraceLightCore.captureMessage('cloud_resource');
           return;
         },
       } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-      let sentryEvent: Event = {};
-      const wrappedHandler = withSentry(
+      let mytracelightEvent: Event = {};
+      const wrappedHandler = withMyTraceLight(
         env => ({
-          dsn: env.SENTRY_DSN,
+          dsn: env.MYTRACELIGHT_DSN,
           beforeSend(event) {
-            sentryEvent = event;
+            mytracelightEvent = event;
             return null;
           },
         }),
@@ -183,13 +183,13 @@ describe('instrumentScheduled', () => {
       );
       await wrappedHandler.scheduled?.(createMockScheduledController(), MOCK_ENV, createMockExecutionContext());
 
-      expect(sentryEvent.contexts?.cloud_resource).toEqual({ 'cloud.provider': 'cloudflare' });
+      expect(mytracelightEvent.contexts?.cloud_resource).toEqual({ 'cloud.provider': 'cloudflare' });
     });
   });
 
   describe('error instrumentation', () => {
     test('captures errors thrown by the handler', async () => {
-      const captureExceptionSpy = vi.spyOn(SentryCore, 'captureException');
+      const captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException');
       const error = new Error('test');
 
       expect(captureExceptionSpy).not.toHaveBeenCalled();
@@ -200,7 +200,7 @@ describe('instrumentScheduled', () => {
         },
       } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-      const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN }), handler);
+      const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN }), handler);
       try {
         await wrappedHandler.scheduled?.(createMockScheduledController(), MOCK_ENV, createMockExecutionContext());
       } catch {
@@ -221,7 +221,7 @@ describe('instrumentScheduled', () => {
         },
       } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-      const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN }), handler);
+      const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN }), handler);
 
       let thrownError: Error | undefined;
       try {
@@ -242,14 +242,14 @@ describe('instrumentScheduled', () => {
         },
       } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-      let sentryEvent: Event = {};
-      const wrappedHandler = withSentry(
+      let mytracelightEvent: Event = {};
+      const wrappedHandler = withMyTraceLight(
         env => ({
-          dsn: env.SENTRY_DSN,
+          dsn: env.MYTRACELIGHT_DSN,
           tracesSampleRate: 1,
           traceLifecycle: 'static',
           beforeSendTransaction(event) {
-            sentryEvent = event;
+            mytracelightEvent = event;
             return null;
           },
         }),
@@ -258,9 +258,9 @@ describe('instrumentScheduled', () => {
 
       await wrappedHandler.scheduled?.(createMockScheduledController(), MOCK_ENV, createMockExecutionContext());
 
-      expect(sentryEvent.transaction).toEqual('Scheduled Cron 0 0 0 * * *');
-      expect(sentryEvent.spans).toHaveLength(0);
-      expect(sentryEvent.contexts?.trace).toEqual({
+      expect(mytracelightEvent.transaction).toEqual('Scheduled Cron 0 0 0 * * *');
+      expect(mytracelightEvent.spans).toHaveLength(0);
+      expect(mytracelightEvent.contexts?.trace).toEqual({
         data: {
           'sentry.origin': 'auto.faas.cloudflare.scheduled',
           'sentry.op': 'function',
@@ -286,12 +286,12 @@ describe('instrumentScheduled', () => {
       const handler = {
         scheduled(_controller, _env, _context) {
           // Read the name while the handler is in flight: the gate applies at span start.
-          const activeSpan = SentryCore.getActiveSpan();
-          spanName = activeSpan ? SentryCore.spanToJSON(SentryCore.getRootSpan(activeSpan)).name : undefined;
+          const activeSpan = MyTraceLightCore.getActiveSpan();
+          spanName = activeSpan ? MyTraceLightCore.spanToJSON(MyTraceLightCore.getRootSpan(activeSpan)).name : undefined;
         },
       } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-      const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN, tracesSampleRate: 1, traceLifecycle }), handler);
+      const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN, tracesSampleRate: 1, traceLifecycle }), handler);
 
       await wrappedHandler.scheduled?.(createMockScheduledController(), MOCK_ENV, createMockExecutionContext());
 
@@ -322,14 +322,14 @@ describe('instrumentScheduled', () => {
       } as unknown as ExecutionContext;
 
       test('continues the Cloudflare trace when tracing is not set up', async () => {
-        let propagationContext: ReturnType<SentryCore.Scope['getPropagationContext']> | undefined;
+        let propagationContext: ReturnType<MyTraceLightCore.Scope['getPropagationContext']> | undefined;
         const handler = {
           scheduled(_arg, _env, _context) {
-            propagationContext = SentryCore.getCurrentScope().getPropagationContext();
+            propagationContext = MyTraceLightCore.getCurrentScope().getPropagationContext();
           },
         } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-        const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN }), handler);
+        const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN }), handler);
         await wrappedHandler.scheduled?.(createMockScheduledController(), MOCK_ENV, context);
 
         expect(propagationContext?.traceId).toBe('a1b2c3d4e5f60718293a4b5c6d7e8f90');
@@ -337,14 +337,14 @@ describe('instrumentScheduled', () => {
       });
 
       test('does not make the scheduled span a child of the Cloudflare span when tracing is set up', async () => {
-        let rootSpan: ReturnType<typeof SentryCore.spanToJSON> | undefined;
+        let rootSpan: ReturnType<typeof MyTraceLightCore.spanToJSON> | undefined;
         const handler = {
           scheduled(_arg, _env, _context) {
-            rootSpan = SentryCore.spanToJSON(SentryCore.getRootSpan(SentryCore.getActiveSpan()!));
+            rootSpan = MyTraceLightCore.spanToJSON(MyTraceLightCore.getRootSpan(MyTraceLightCore.getActiveSpan()!));
           },
         } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-        const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN, tracesSampleRate: 1 }), handler);
+        const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN, tracesSampleRate: 1 }), handler);
         await wrappedHandler.scheduled?.(createMockScheduledController(), MOCK_ENV, context);
 
         expect(rootSpan?.trace_id).not.toBe('a1b2c3d4e5f60718293a4b5c6d7e8f90');
@@ -362,12 +362,12 @@ describe('instrumentScheduled', () => {
       integrations: Integration[],
       scheduled: ExportedHandler<typeof MOCK_ENV>['scheduled'] = () => {},
     ): Promise<void> {
-      const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN, integrations }), { scheduled });
+      const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN, integrations }), { scheduled });
       await wrappedHandler.scheduled?.(controllerFor('30 9 * * 1-5'), MOCK_ENV, createMockExecutionContext());
     }
 
     test('sends no check-ins without the integration', async () => {
-      const captureCheckInSpy = vi.spyOn(SentryCore, 'captureCheckIn');
+      const captureCheckInSpy = vi.spyOn(MyTraceLightCore, 'captureCheckIn');
 
       await runScheduled([]);
 
@@ -375,7 +375,7 @@ describe('instrumentScheduled', () => {
     });
 
     test('sends check-ins with the cron schedule with the integration', async () => {
-      const captureCheckInSpy = vi.spyOn(SentryCore, 'captureCheckIn');
+      const captureCheckInSpy = vi.spyOn(MyTraceLightCore, 'captureCheckIn');
 
       await runScheduled([cronTriggersIntegration()]);
 
@@ -394,8 +394,8 @@ describe('instrumentScheduled', () => {
     });
 
     test('marks the check-in as failed when the handler throws', async () => {
-      const captureCheckInSpy = vi.spyOn(SentryCore, 'captureCheckIn');
-      const captureExceptionSpy = vi.spyOn(SentryCore, 'captureException');
+      const captureCheckInSpy = vi.spyOn(MyTraceLightCore, 'captureCheckIn');
+      const captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException');
       const error = new Error('test');
 
       await expect(
@@ -413,7 +413,7 @@ describe('instrumentScheduled', () => {
     });
 
     test('marks the check-in as failed when the handler rejects', async () => {
-      const captureCheckInSpy = vi.spyOn(SentryCore, 'captureCheckIn');
+      const captureCheckInSpy = vi.spyOn(MyTraceLightCore, 'captureCheckIn');
 
       await expect(
         runScheduled([cronTriggersIntegration()], () => Promise.reject(new Error('rejected'))),
@@ -426,13 +426,13 @@ describe('instrumentScheduled', () => {
     });
 
     test('runs the handler without check-ins when the in_progress check-in throws', async () => {
-      const captureCheckInSpy = vi.spyOn(SentryCore, 'captureCheckIn').mockImplementation(() => {
+      const captureCheckInSpy = vi.spyOn(MyTraceLightCore, 'captureCheckIn').mockImplementation(() => {
         throw new Error('check-in error');
       });
       onTestFinished(() => captureCheckInSpy.mockRestore());
-      const captureExceptionSpy = vi.spyOn(SentryCore, 'captureException');
+      const captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException');
       const scheduled = vi.fn().mockResolvedValue('result');
-      const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN, integrations: [cronTriggersIntegration()] }), {
+      const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN, integrations: [cronTriggersIntegration()] }), {
         scheduled,
       } as ExportedHandler<typeof MOCK_ENV>);
 
@@ -450,14 +450,14 @@ describe('instrumentScheduled', () => {
 
     test('returns the handler result when the ok check-in throws', async () => {
       const captureCheckInSpy = vi
-        .spyOn(SentryCore, 'captureCheckIn')
+        .spyOn(MyTraceLightCore, 'captureCheckIn')
         .mockReturnValueOnce('check-in-id')
         .mockImplementationOnce(() => {
           throw new Error('check-in error');
         });
       onTestFinished(() => captureCheckInSpy.mockRestore());
-      const captureExceptionSpy = vi.spyOn(SentryCore, 'captureException');
-      const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN, integrations: [cronTriggersIntegration()] }), {
+      const captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException');
+      const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN, integrations: [cronTriggersIntegration()] }), {
         scheduled: () => Promise.resolve('result'),
       } as unknown as ExportedHandler<typeof MOCK_ENV>);
 
@@ -472,12 +472,12 @@ describe('instrumentScheduled', () => {
     });
 
     test('sends check-ins for the scheduled method of a WorkerEntrypoint', async () => {
-      const captureCheckInSpy = vi.spyOn(SentryCore, 'captureCheckIn');
+      const captureCheckInSpy = vi.spyOn(MyTraceLightCore, 'captureCheckIn');
       const TestEntrypoint = class {
         scheduled() {}
       };
       const instrumented = instrumentWorkerEntrypoint(
-        () => ({ dsn: MOCK_ENV.SENTRY_DSN, integrations: [cronTriggersIntegration()] }),
+        () => ({ dsn: MOCK_ENV.MYTRACELIGHT_DSN, integrations: [cronTriggersIntegration()] }),
         TestEntrypoint as unknown as WorkerEntrypointConstructor,
       );
       const entrypoint = Reflect.construct(instrumented, [createMockExecutionContext(), MOCK_ENV]);
@@ -498,9 +498,9 @@ describe('instrumentScheduled', () => {
       const handler = {
         scheduled() {},
       } satisfies ExportedHandler<typeof MOCK_ENV>;
-      const wrappedHandler = withSentry(
+      const wrappedHandler = withMyTraceLight(
         env => ({
-          dsn: env.SENTRY_DSN,
+          dsn: env.MYTRACELIGHT_DSN,
           cacheClient: false,
           integrations: [cronTriggersIntegration()],
           transport: () => ({
@@ -533,9 +533,9 @@ describe('instrumentScheduled', () => {
       const queued: string[] = [];
       const delivered: string[] = [];
       const waits: Promise<unknown>[] = [];
-      const wrappedHandler = withSentry(
+      const wrappedHandler = withMyTraceLight(
         env => ({
-          dsn: env.SENTRY_DSN,
+          dsn: env.MYTRACELIGHT_DSN,
           transport: () => ({
             send: async envelope => {
               for (const [itemHeader, item] of envelope[1]) {
@@ -553,7 +553,7 @@ describe('instrumentScheduled', () => {
         }),
         {
           async scheduled() {
-            await SentryCore.withMonitor('foo', () => new Promise(resolve => setTimeout(resolve, 5 * 60_000)), {
+            await MyTraceLightCore.withMonitor('foo', () => new Promise(resolve => setTimeout(resolve, 5 * 60_000)), {
               schedule: { type: 'crontab', value: '30 9 * * *' },
               checkinMargin: 1,
             });
@@ -580,9 +580,9 @@ describe('instrumentScheduled', () => {
     test('drains the transport for the in_progress check-in while the handler runs', async () => {
       const transportFlush = vi.fn(async () => true);
       let finishHandler: () => void = () => undefined;
-      const wrappedHandler = withSentry(
+      const wrappedHandler = withMyTraceLight(
         env => ({
-          dsn: env.SENTRY_DSN,
+          dsn: env.MYTRACELIGHT_DSN,
           integrations: [cronTriggersIntegration()],
           transport: () => ({ send: async () => ({}), flush: transportFlush }),
         }),
@@ -604,7 +604,7 @@ describe('instrumentScheduled', () => {
   });
 
   test('flush must be called when all waitUntil are done', async () => {
-    const flush = vi.spyOn(SentryCore.Client.prototype, 'flush');
+    const flush = vi.spyOn(MyTraceLightCore.Client.prototype, 'flush');
     vi.useFakeTimers();
     onTestFinished(() => {
       vi.useRealTimers();
@@ -616,7 +616,7 @@ describe('instrumentScheduled', () => {
       },
     } satisfies ExportedHandler<typeof MOCK_ENV_WITHOUT_DSN>;
 
-    const wrappedHandler = withSentry(() => ({ cacheClient: false }), handler);
+    const wrappedHandler = withMyTraceLight(() => ({ cacheClient: false }), handler);
     const waits: Promise<unknown>[] = [];
     const waitUntil = vi.fn(promise => waits.push(promise));
     await wrappedHandler.scheduled?.(createMockScheduledController(), MOCK_ENV_WITHOUT_DSN, {

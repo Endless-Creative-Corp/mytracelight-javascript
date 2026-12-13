@@ -1,8 +1,8 @@
 import { HumanMessage } from '@langchain/core/messages';
 import { TypeSafeClassifier } from '@langchain/typesafe';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
-import { startMockServer } from '@sentry-internal/node-integration-tests';
+import { startMockServer } from '@mytracelight-internal/node-integration-tests';
 
 function startMockTypeSafeServer() {
   const app = express();
@@ -23,7 +23,7 @@ async function run() {
   const server = await startMockTypeSafeServer();
   const baseUrl = server.url;
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     const classifier = new TypeSafeClassifier({
       apiKey: 'mock-api-key',
       baseUrl,

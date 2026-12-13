@@ -1,10 +1,10 @@
-import { GLOBAL_OBJ } from '@sentry/core';
+import { GLOBAL_OBJ } from '@mytracelight/core';
 import type { MockInstance } from 'vitest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const MODEL_OP = { type: 'model' };
 const NOT_TRACED =
-  '[Sentry] Flue model calls are not being traced: `@earendil-works/pi-ai` was not instrumented, so ' +
+  '[MyTraceLight] Flue model calls are not being traced: `@earendil-works/pi-ai` was not instrumented, so ' +
   'Flue agents record agent and tool spans but no `gen_ai.chat` spans. ';
 
 /** A fresh module per test: the check runs once per process. */
@@ -25,13 +25,13 @@ describe('Flue warning about uninstrumented pi-ai', () => {
   });
 
   afterEach(() => {
-    delete GLOBAL_OBJ.__SENTRY_ORCHESTRION__;
+    delete GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__;
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
   it('warns once when pi-ai was not instrumented', async () => {
-    GLOBAL_OBJ.__SENTRY_ORCHESTRION__ = { runtime: ['@flue/runtime'] };
+    GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ = { runtime: ['@flue/runtime'] };
 
     await runModelCalls(2);
 
@@ -40,20 +40,20 @@ describe('Flue warning about uninstrumented pi-ai', () => {
   });
 
   it.each([
-    ['Node', {}, 'Load Sentry with `--import`, for example `node --import ./instrument.mjs app.mjs`.'],
+    ['Node', {}, 'Load MyTraceLight with `--import`, for example `node --import ./instrument.mjs app.mjs`.'],
     [
       'Bun',
       { Bun: {} },
-      'On Bun 1.4.6 or later, run your app with `bun --preload @sentry/bun/import app.ts`. Or build it with `sentryBunPlugin()` from `@sentry/bun/plugin`.',
+      'On Bun 1.4.6 or later, run your app with `bun --preload @mytracelight/bun/import app.ts`. Or build it with `mytracelightBunPlugin()` from `@mytracelight/bun/plugin`.',
     ],
-    ['Deno', { Deno: {} }, 'Run your app with `deno run --preload=npm:@sentry/deno/import app.ts`.'],
+    ['Deno', { Deno: {} }, 'Run your app with `deno run --preload=npm:@mytracelight/deno/import app.ts`.'],
     [
       'Cloudflare',
       { navigator: { userAgent: 'Cloudflare-Workers' } },
-      'Add `sentryCloudflareVitePlugin()` from `@sentry/cloudflare/vite` to your Vite config.',
+      'Add `mytracelightCloudflareVitePlugin()` from `@mytracelight/cloudflare/vite` to your Vite config.',
     ],
   ])('gives only the fix for %s', async (_runtime, globals, fix) => {
-    GLOBAL_OBJ.__SENTRY_ORCHESTRION__ = { runtime: ['@flue/runtime'] };
+    GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ = { runtime: ['@flue/runtime'] };
     Object.entries(globals).forEach(([name, value]) => vi.stubGlobal(name, value));
 
     await runModelCalls(1);
@@ -65,7 +65,7 @@ describe('Flue warning about uninstrumented pi-ai', () => {
     ['the runtime hook', { runtime: ['@earendil-works/pi-ai'] }],
     ['a bundler plugin', { bundler: new Set(['@earendil-works/pi-ai']) }],
   ])('stays quiet when %s instrumented pi-ai', async (_label, injected) => {
-    GLOBAL_OBJ.__SENTRY_ORCHESTRION__ = injected;
+    GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ = injected;
 
     await runModelCalls(1);
 

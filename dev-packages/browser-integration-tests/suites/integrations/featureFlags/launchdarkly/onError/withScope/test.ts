@@ -1,16 +1,16 @@
 import { expect } from '@playwright/test';
-import type { Scope } from '@sentry/browser';
-import { sentryTest } from '../../../../../../utils/fixtures';
+import type { Scope } from '@mytracelight/browser';
+import { mytracelightTest } from '../../../../../../utils/fixtures';
 import {
   envelopeRequestParser,
   shouldSkipFeatureFlagsTest,
   waitForErrorRequest,
 } from '../../../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipFeatureFlagsTest());
+mytracelightTest.skip(shouldSkipFeatureFlagsTest());
 
-sentryTest('Flag evaluations in forked scopes are stored separately.', async ({ getLocalTestUrl, page }) => {
-  await page.route(/^https:\/\/dsn\.ingest\.sentry\.io\//, route => {
+mytracelightTest('Flag evaluations in forked scopes are stored separately.', async ({ getLocalTestUrl, page }) => {
+  await page.route(/^https:\/\/dsn\.ingest\.mytracelight\.io\//, route => {
     return route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -25,13 +25,13 @@ sentryTest('Flag evaluations in forked scopes are stored separately.', async ({ 
   const mainReqPromise = waitForErrorRequest(page, event => !!event.tags?.isForked === false);
 
   await page.evaluate(() => {
-    const Sentry = (window as any).Sentry;
+    const MyTraceLight = (window as any).MyTraceLight;
     const errorButton = document.querySelector('#error') as HTMLButtonElement;
     const ldClient = (window as any).initializeLD();
 
     ldClient.variation('shared', true);
 
-    Sentry.withScope((scope: Scope) => {
+    MyTraceLight.withScope((scope: Scope) => {
       ldClient.variation('forked', true);
       ldClient.variation('shared', false);
       scope.setTag('isForked', true);
@@ -41,7 +41,7 @@ sentryTest('Flag evaluations in forked scopes are stored separately.', async ({ 
     });
 
     ldClient.variation('main', true);
-    Sentry.getCurrentScope().setTag('isForked', false);
+    MyTraceLight.getCurrentScope().setTag('isForked', false);
     errorButton.click();
     return true;
   });

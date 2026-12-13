@@ -1,10 +1,10 @@
 import { expect, it } from 'vitest';
 import { createRunner } from '../../../runner';
-import type { SerializedStreamedSpan } from '@sentry/core';
+import type { SerializedStreamedSpan } from '@mytracelight/core';
 import { getSpanOp, getSpansFromEnvelope } from '../../../spanUtils';
 
 type EchoedHeaders = {
-  sentryTrace: string | null;
+  mytracelightTrace: string | null;
   baggage: string | null;
   authorization: string | null;
   xFromInit: string | null;
@@ -12,7 +12,7 @@ type EchoedHeaders = {
   xMergeProbe: string | null;
 };
 
-const SENTRY_TRACE_HEADER_RE = /^[0-9a-f]{32}-[0-9a-f]{16}-[01]$/;
+const MYTRACELIGHT_TRACE_HEADER_RE = /^[0-9a-f]{32}-[0-9a-f]{16}-[01]$/;
 
 function startStubFetchScenario(signal: AbortSignal) {
   let mainSpan: SerializedStreamedSpan | undefined;
@@ -59,7 +59,7 @@ it('stub.fetch: headers in init (URL string + init)', async ({ signal }) => {
   const body = await makeRequest<EchoedHeaders>('get', '/via-init');
   await completedWithTraceCheck();
 
-  expect(body?.sentryTrace).toEqual(expect.stringMatching(SENTRY_TRACE_HEADER_RE));
+  expect(body?.mytracelightTrace).toEqual(expect.stringMatching(MYTRACELIGHT_TRACE_HEADER_RE));
   expect(body?.baggage).toContain('sentry-environment=production,sentry-public_key=public,sentry-trace_id=');
   expect(body?.authorization).toBe('Bearer from-init');
   expect(body?.xExtra).toBe('init-extra');
@@ -72,7 +72,7 @@ it('stub.fetch: headers on Request (URL from incoming request)', async ({ signal
   const body = await makeRequest<EchoedHeaders>('get', '/via-request');
   await completedWithTraceCheck();
 
-  expect(body?.sentryTrace).toEqual(expect.stringMatching(SENTRY_TRACE_HEADER_RE));
+  expect(body?.mytracelightTrace).toEqual(expect.stringMatching(MYTRACELIGHT_TRACE_HEADER_RE));
   expect(body?.baggage).toContain('sentry-environment=production,sentry-public_key=public,sentry-trace_id=');
   expect(body?.authorization).toBe('Bearer from-request');
   expect(body?.xExtra).toBe('request-extra');
@@ -85,7 +85,7 @@ it('stub.fetch: Request + init — only init headers are sent', async ({ signal 
   const body = await makeRequest<EchoedHeaders>('get', '/via-request-and-init');
   await completedWithTraceCheck();
 
-  expect(body?.sentryTrace).toEqual(expect.stringMatching(SENTRY_TRACE_HEADER_RE));
+  expect(body?.mytracelightTrace).toEqual(expect.stringMatching(MYTRACELIGHT_TRACE_HEADER_RE));
   expect(body?.baggage).toContain('sentry-environment=production,sentry-public_key=public,sentry-trace_id=');
   expect(body?.authorization).toBeNull();
   expect(body?.xExtra).toBeNull();
@@ -93,12 +93,12 @@ it('stub.fetch: Request + init — only init headers are sent', async ({ signal 
   expect(body?.xFromInit).toBe('1');
 });
 
-it('stub.fetch: does not append SDK baggage when the Request already includes Sentry baggage', async ({ signal }) => {
+it('stub.fetch: does not append SDK baggage when the Request already includes MyTraceLight baggage', async ({ signal }) => {
   const { makeRequest, completedWithTraceCheck } = startStubFetchScenario(signal);
   const body = await makeRequest<EchoedHeaders>('get', '/with-preset-sentry-baggage');
   await completedWithTraceCheck();
 
-  expect(body?.sentryTrace).toEqual(expect.stringMatching(SENTRY_TRACE_HEADER_RE));
+  expect(body?.mytracelightTrace).toEqual(expect.stringMatching(MYTRACELIGHT_TRACE_HEADER_RE));
   // Dynamic SDK baggage includes `sentry-trace_id=…`; appending it again would change this string.
   expect(body?.baggage).toBe('sentry-environment=preset,acme=vendor');
 });

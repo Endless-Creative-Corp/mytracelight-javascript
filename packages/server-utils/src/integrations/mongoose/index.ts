@@ -1,13 +1,13 @@
 import * as diagnosticsChannel from '../../utils/diagnosticsChannel';
-import type { IntegrationFn, Span } from '@sentry/core';
-import { defineIntegration, getActiveSpan, waitForTracingChannelBinding } from '@sentry/core';
+import type { IntegrationFn, Span } from '@mytracelight/core';
+import { defineIntegration, getActiveSpan, waitForTracingChannelBinding } from '@mytracelight/core';
 import { subscribeMongooseDiagnosticChannels } from './mongoose-dc-subscriber';
 import type { MongooseLegacyCollection } from './mongoose-legacy-span';
 import { startMongooseLegacySpan } from './mongoose-legacy-span';
 import type { OrchestrionChannelContext } from '../../orchestrion/types';
 import { CHANNELS } from '../../orchestrion/channels';
 import { MONGOOSE_CONTEXT_CAPTURE_CHANNELS } from '../../orchestrion/config/mongoose';
-import type { SentryTracingChannel } from '../../tracing-channel';
+import type { MyTraceLightTracingChannel } from '../../tracing-channel';
 import { bindTracingChannelToSpan } from '../../tracing-channel';
 import { mongooseModuleNames } from '../../orchestrion/config/mongoose';
 import { invokeOrchestrionInstrumentation } from '../../orchestrion/instrumentation';
@@ -150,10 +150,10 @@ function startSpan(
   return startMongooseLegacySpan({ collection, modelName, operation, origin: ORIGIN, parentSpan });
 }
 
-// `SentryTracingChannel` relaxes Node's subscriber type to a `Partial`, so a
+// `MyTraceLightTracingChannel` relaxes Node's subscriber type to a `Partial`, so a
 // `start`-only (or `end`-only) subscriber for the context-capture channels
 // is accepted.
-function channel(channelName: string): SentryTracingChannel<MongooseChannelContext> {
+function channel(channelName: string): MyTraceLightTracingChannel<MongooseChannelContext> {
   return diagnosticsChannel.tracingChannel<MongooseChannelContext>(channelName);
 }
 
@@ -183,7 +183,7 @@ function stashParentSpan(self: object | undefined): void {
  * Reproduces the vendored `@opentelemetry/instrumentation-mongoose` span
  * shape (legacy db/net semantic conventions, `mongoose.<Model>.<op>` names,
  * build-time span parenting) via the `orchestrion:mongoose:*`
- * diagnostics_channels injected into mongoose `< 9.7` by Sentry's
+ * diagnostics_channels injected into mongoose `< 9.7` by MyTraceLight's
  * code transform. For mongoose `>= 9.7` it also drives the native
  * diagnostics_channel subscription, so this single integration covers every
  * supported version once it replaces the OTel one.

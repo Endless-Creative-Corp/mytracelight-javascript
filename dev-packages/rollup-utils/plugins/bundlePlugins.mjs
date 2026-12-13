@@ -18,11 +18,11 @@ import { replacePlugin } from 'rolldown/plugins';
 export function makeBannerOptions(title, version) {
   const commitHash = childProcess.execSync('git rev-parse --short HEAD', { encoding: 'utf-8' }).trim();
 
-  return `/*! ${title} ${version} (${commitHash}) | https://github.com/getsentry/sentry-javascript */`;
+  return `/*! ${title} ${version} (${commitHash}) | https://github.com/enrichoalkalas01/mytracelight-javascript */`;
 }
 
 /**
- * Create a plugin to set the value of the `__SENTRY_DEBUG__` magic string.
+ * Create a plugin to set the value of the `__MYTRACELIGHT_DEBUG__` magic string.
  *
  * @param includeDebugging Whether or not the resulting build should include log statements
  * @returns A `rolldown` replace plugin instance to do the replacement of the magic string with `true` or `false`
@@ -33,18 +33,18 @@ export function makeIsDebugBuildPlugin(includeDebugging) {
       // Flags in current package
       __DEBUG_BUILD__: JSON.stringify(includeDebugging),
       // Flags in built monorepo dependencies, from which the bundle pulls
-      __SENTRY_DEBUG__: JSON.stringify(includeDebugging),
+      __MYTRACELIGHT_DEBUG__: JSON.stringify(includeDebugging),
     },
     {
       // It makes no difference in this case whether it's true or false, since we never assign to
-      // `__SENTRY_DEBUG__`, but if we don't give it a value, it will spam with warnings.
+      // `__MYTRACELIGHT_DEBUG__`, but if we don't give it a value, it will spam with warnings.
       preventAssignment: true,
     },
   );
 }
 
 /**
- * Replaces the comment marker `/*! __SENTRY_SDK_SOURCE__ *\/` in core's `getSDKSource()` with a
+ * Replaces the comment marker `/*! __MYTRACELIGHT_SDK_SOURCE__ *\/` in core's `getSDKSource()` with a
  * `return '<source>';` statement so the bundle reports the correct distribution channel.
  *
  * The marker uses the `/*! ... *\/` legal-comment syntax so it survives rolldown's transpile
@@ -53,7 +53,7 @@ export function makeIsDebugBuildPlugin(includeDebugging) {
 export function makeSetSDKSourcePlugin(sdkSource) {
   return replacePlugin(
     {
-      '/*! __SENTRY_SDK_SOURCE__ */': `return ${JSON.stringify(sdkSource)};`,
+      '/*! __MYTRACELIGHT_SDK_SOURCE__ */': `return ${JSON.stringify(sdkSource)};`,
     },
     {
       preventAssignment: false,
@@ -63,7 +63,7 @@ export function makeSetSDKSourcePlugin(sdkSource) {
 }
 
 /**
- * Create a plugin to set the value of the `__SENTRY_BROWSER_BUNDLE__` magic string.
+ * Create a plugin to set the value of the `__MYTRACELIGHT_BROWSER_BUNDLE__` magic string.
  *
  * @param isBrowserBuild Whether or not the resulting build will be run in the browser
  * @returns A `rolldown` replace plugin instance to do the replacement of the magic string with `true` or `false`
@@ -71,7 +71,7 @@ export function makeSetSDKSourcePlugin(sdkSource) {
 export function makeBrowserBuildPlugin(isBrowserBuild) {
   return replacePlugin(
     {
-      __SENTRY_BROWSER_BUNDLE__: JSON.stringify(!!isBrowserBuild),
+      __MYTRACELIGHT_BROWSER_BUNDLE__: JSON.stringify(!!isBrowserBuild),
       // Bundled dependencies (e.g. Preact in the feedback bundles) branch on this, and there is no
       // CommonJS plugin left to fold it away for us.
       'process.env.NODE_ENV': JSON.stringify('production'),
@@ -97,10 +97,10 @@ export function makeMinifierOptions() {
   return {
     mangle: {
       // `captureException` and `captureMessage` are public API methods and they don't need to be listed here, as the
-      // mangler won't touch user-facing things, but `sentryWrapped` is not user-facing, and would be mangled during
+      // mangler won't touch user-facing things, but `mytracelightWrapped` is not user-facing, and would be mangled during
       // minification. (We need it in its original form to correctly detect our internal frames for stripping.) All three
       // are all listed here just for the clarity's sake, as they are all used in the frames manipulation process.
-      reserved: ['captureException', 'captureMessage', 'sentryWrapped'],
+      reserved: ['captureException', 'captureMessage', 'mytracelightWrapped'],
     },
     mangleProps: {
       // allow mangling of private field names...
@@ -124,7 +124,7 @@ export function makeMinifierOptions() {
         // These are used by instrument.ts in utils for identifying HTML elements & events
         '_sentryCaptured',
         '_sentryId',
-        // Keeps the frozen DSC on a Sentry Span
+        // Keeps the frozen DSC on a MyTraceLight Span
         '_frozenDsc',
         // These are used to keep span & scope relationships
         '_sentryRootSpan',

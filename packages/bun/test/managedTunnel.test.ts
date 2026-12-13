@@ -1,5 +1,5 @@
-import type { TransactionEvent } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import type { TransactionEvent } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { afterEach, describe, expect, test } from 'bun:test';
 import { init, serveTunnelIntegration } from '../src';
 
@@ -7,7 +7,7 @@ const DSN = 'https://username@domain/123';
 
 describe('managed tunnel', () => {
   afterEach(() => {
-    SentryCore.getCurrentScope().setClient(undefined);
+    MyTraceLightCore.getCurrentScope().setClient(undefined);
   });
 
   test('Bun.serve answers tunnel requests before the app, without a server span', async () => {
@@ -22,20 +22,20 @@ describe('managed tunnel', () => {
         return null;
       },
       transport: () =>
-        SentryCore.createTransport({ recordDroppedEvent: () => undefined }, () => SentryCore.resolvedSyncPromise({})),
+        MyTraceLightCore.createTransport({ recordDroppedEvent: () => undefined }, () => MyTraceLightCore.resolvedSyncPromise({})),
     });
 
     const server = Bun.serve({ port: 0, fetch: () => new Response('app') });
     const baseUrl = `http://localhost:${server.port}`;
 
-    const tunnelResponse = await fetch(`${baseUrl}${SentryCore.getTunnelPath(DSN)}`, {
+    const tunnelResponse = await fetch(`${baseUrl}${MyTraceLightCore.getTunnelPath(DSN)}`, {
       method: 'POST',
       body: 'envelope',
     });
     // Answered by the tunnel, which rejects the body as an envelope, not by the app.
     expect(await tunnelResponse.text()).toBe('Invalid envelope');
     await (await fetch(`${baseUrl}/after-tunnel`)).text();
-    await SentryCore.flush();
+    await MyTraceLightCore.flush();
     server.stop();
 
     expect(transactions).toHaveLength(1);
@@ -90,7 +90,7 @@ function initWithTunnel(): void {
     dsn: DSN,
     integrations: [serveTunnelIntegration()],
     transport: () =>
-      SentryCore.createTransport({ recordDroppedEvent: () => undefined }, () => SentryCore.resolvedSyncPromise({})),
+      MyTraceLightCore.createTransport({ recordDroppedEvent: () => undefined }, () => MyTraceLightCore.resolvedSyncPromise({})),
   });
 }
 
@@ -98,7 +98,7 @@ function initWithTunnel(): void {
  * Posts a non-envelope to the tunnel path. The tunnel rejects it, the app would answer `app`.
  */
 async function tunnelAnswer(baseUrl: string): Promise<string> {
-  const response = await fetch(`${baseUrl}${SentryCore.getTunnelPath(DSN)}`, { method: 'POST', body: 'envelope' });
+  const response = await fetch(`${baseUrl}${MyTraceLightCore.getTunnelPath(DSN)}`, { method: 'POST', body: 'envelope' });
 
   return response.text();
 }

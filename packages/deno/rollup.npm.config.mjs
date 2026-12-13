@@ -1,5 +1,5 @@
 import { defineConfig } from 'rolldown';
-import { makeBaseNPMConfig, makeNPMConfigVariants } from '@sentry-internal/rollup-utils';
+import { makeBaseNPMConfig, makeNPMConfigVariants } from '@mytracelight-internal/rollup-utils';
 
 const orchestrionRuntimeHooks = [
   defineConfig({

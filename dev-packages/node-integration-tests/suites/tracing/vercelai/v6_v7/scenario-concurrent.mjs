@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { generateText } from 'ai';
 import { MockLanguageModelV3 } from 'ai/test';
 
@@ -24,7 +24,7 @@ async function run() {
   // invoke_agent, and both invoke_agents under `main`.
   const sharedModel = makeModel('shared!');
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     await Promise.all([
       generateText({
         experimental_telemetry: { isEnabled: true },

@@ -1,6 +1,6 @@
-// Bundles the `nest build` output with `@sentry/bun/plugin`. Under `bun run` the SDK cannot inject
+// Bundles the `nest build` output with `@mytracelight/bun/plugin`. Under `bun run` the SDK cannot inject
 // diagnostics channels into packages, so only a bundled app gets the Nest and Express spans.
-import { sentryBunPlugin } from '@sentry/bun/plugin';
+import { mytracelightBunPlugin } from '@mytracelight/bun/plugin';
 import { join } from 'node:path';
 
 await Bun.build({
@@ -19,5 +19,5 @@ await Bun.build({
     'class-validator',
     'cache-manager',
   ],
-  plugins: [sentryBunPlugin({ telemetry: false })],
+  plugins: [mytracelightBunPlugin({ telemetry: false })],
 });

@@ -10,7 +10,7 @@ export interface CustomSamplingContext {
 }
 
 /**
- * Auxiliary data for various sampling mechanisms in the Sentry SDK.
+ * Auxiliary data for various sampling mechanisms in the MyTraceLight SDK.
  */
 export interface SamplingContext extends CustomSamplingContext {
   /**

@@ -1,9 +1,9 @@
 import { expect } from '@playwright/test';
-import { SDK_VERSION } from '@sentry/browser';
-import { sentryTest } from '../../../../utils/fixtures';
+import { SDK_VERSION } from '@mytracelight/browser';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequestOnUrl } from '../../../../utils/helpers';
 
-sentryTest('should capture a simple error with message', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should capture a simple error with message', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
   const req = await waitForErrorRequestOnUrl(page, url);
   const eventData = envelopeRequestParser(req);
@@ -22,7 +22,7 @@ sentryTest('should capture a simple error with message', async ({ getLocalTestUr
   });
 });
 
-sentryTest('should capture correct SDK metadata', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should capture correct SDK metadata', async ({ getLocalTestUrl, page }) => {
   const isCdn = (process.env.PW_BUNDLE || '').startsWith('bundle');
 
   const url = await getLocalTestUrl({ testDir: __dirname });
@@ -30,12 +30,12 @@ sentryTest('should capture correct SDK metadata', async ({ getLocalTestUrl, page
   const eventData = envelopeRequestParser(req);
 
   expect(eventData.sdk).toEqual({
-    name: 'sentry.javascript.browser',
+    name: 'mytracelight.javascript.browser',
     version: SDK_VERSION,
     integrations: expect.any(Object),
     packages: [
       {
-        name: `${isCdn ? 'cdn' : 'npm'}:@sentry/browser`,
+        name: `${isCdn ? 'cdn' : 'npm'}:@mytracelight/browser`,
         version: SDK_VERSION,
       },
     ],

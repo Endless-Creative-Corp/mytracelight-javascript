@@ -1,10 +1,10 @@
-const { withSentryConfig } = require('@sentry/nextjs/config');
+const { withMyTraceLightConfig } = require('@mytracelight/nextjs/config');
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   basePath: '/my-app',
 };
 
-module.exports = withSentryConfig(nextConfig, {
+module.exports = withMyTraceLightConfig(nextConfig, {
   silent: true,
 });

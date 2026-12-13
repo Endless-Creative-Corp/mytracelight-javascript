@@ -1,1 +1,1 @@
-setTimeout(() => fetch('http://sentry-test-external.io'));
+setTimeout(() => fetch('http://mytracelight-test-external.io'));

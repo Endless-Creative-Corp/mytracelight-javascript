@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["src/mytracelightTypes.ts"],
+  "compilerOptions": {
+    "noEmit": true
+  }
+}

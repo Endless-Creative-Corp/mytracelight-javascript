@@ -1,4 +1,4 @@
-import { getDefaultIsolationScope, setTag } from '@sentry/core';
+import { getDefaultIsolationScope, setTag } from '@mytracelight/core';
 import { defineHandler } from 'nitro/h3';
 
 export default defineHandler(() => {

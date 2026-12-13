@@ -1,4 +1,4 @@
-import type { SerializedLog } from '@sentry/core';
+import type { SerializedLog } from '@mytracelight/core';
 import { afterAll, describe, expect, test } from 'vitest';
 import { cleanupChildProcesses, createRunner } from '../../../utils/runner';
 import { EXPECTED_SDK_NAME } from '../../../utils';

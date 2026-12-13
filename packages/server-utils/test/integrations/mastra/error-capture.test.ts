@@ -1,6 +1,6 @@
 import type { OrchestrionChannelContext } from '../../../src/orchestrion/types';
 import { tracingChannel } from 'node:diagnostics_channel';
-import { GLOBAL_OBJ, setCurrentClient } from '@sentry/core';
+import { GLOBAL_OBJ, setCurrentClient } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mastraIntegration } from '../../../src/integrations/mastra';
 import { CHANNELS } from '../../../src/orchestrion/channels';
@@ -13,9 +13,9 @@ describe('mastraIntegration error capture', () => {
 
   beforeEach(() => {
     // Treat `@mastra/core` as already injected so the channel subscription activates synchronously.
-    GLOBAL_OBJ.__SENTRY_ORCHESTRION__ = { runtime: ['@mastra/core'] };
+    GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ = { runtime: ['@mastra/core'] };
     client = new TestClient(
-      getDefaultTestClientOptions({ dsn: 'https://public@dsn.ingest.sentry.io/1337', tracesSampleRate: 1 }),
+      getDefaultTestClientOptions({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', tracesSampleRate: 1 }),
     );
     setCurrentClient(client);
     client.init();
@@ -23,7 +23,7 @@ describe('mastraIntegration error capture', () => {
   });
 
   afterEach(() => {
-    delete GLOBAL_OBJ.__SENTRY_ORCHESTRION__;
+    delete GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__;
     vi.restoreAllMocks();
   });
 

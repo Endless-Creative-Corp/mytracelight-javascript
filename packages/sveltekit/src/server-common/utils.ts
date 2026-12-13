@@ -1,4 +1,4 @@
-import { captureException, objectify } from '@sentry/core';
+import { captureException, objectify } from '@mytracelight/core';
 import type { RequestEvent } from '@sveltejs/kit';
 import { isHttpError, isRedirect } from '../common/utils';
 
@@ -55,11 +55,11 @@ export function getCloudflareExecutionContext(platform: unknown): MinimalCloudfl
  *
  * Sets propagation context as a side effect.
  */
-export function getTracePropagationData(event: RequestEvent): { sentryTrace: string; baggage: string | null } {
-  const sentryTrace = event.request.headers.get('sentry-trace') || '';
+export function getTracePropagationData(event: RequestEvent): { mytracelightTrace: string; baggage: string | null } {
+  const mytracelightTrace = event.request.headers.get('sentry-trace') || '';
   const baggage = event.request.headers.get('baggage');
 
-  return { sentryTrace, baggage };
+  return { mytracelightTrace, baggage };
 }
 
 /**
@@ -70,7 +70,7 @@ export function getTracePropagationData(event: RequestEvent): { sentryTrace: str
  *
  * @returns an objectified version of @param e
  */
-export function sendErrorToSentry(e: unknown, handlerFn: 'handle' | 'load' | 'server_route'): object {
+export function sendErrorToMyTraceLight(e: unknown, handlerFn: 'handle' | 'load' | 'server_route'): object {
   // In case we have a primitive, wrap it in the equivalent wrapper class (string -> String, etc.) so that we can
   // store a seen flag on it.
   const objectifiedErr = objectify(e);

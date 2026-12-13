@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import genericPool from 'generic-pool';
 
 // generic-pool v2 uses the callback-based API: `new Pool(factory)` with `factory.create(callback)`
@@ -27,7 +27,7 @@ function acquire() {
 }
 
 async function run() {
-  await Sentry.startSpan(
+  await MyTraceLight.startSpan(
     {
       op: 'transaction',
       name: 'Test Transaction',

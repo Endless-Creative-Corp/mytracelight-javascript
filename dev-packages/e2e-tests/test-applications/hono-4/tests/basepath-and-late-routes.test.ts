@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForStreamedSpan, getSpanOp, collectStreamedSpansUntilSegment } from '@sentry-internal/test-utils';
+import { waitForStreamedSpan, getSpanOp, collectStreamedSpansUntilSegment } from '@mytracelight-internal/test-utils';
 import { APP_NAME } from './constants';
 
 test.describe('basePath with sub-app routes', () => {

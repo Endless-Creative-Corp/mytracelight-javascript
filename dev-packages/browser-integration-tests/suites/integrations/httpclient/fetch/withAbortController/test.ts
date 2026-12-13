@@ -1,11 +1,11 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../../utils/fixtures';
 import { envelopeRequestParser, shouldSkipTracingTest, waitForErrorRequest } from '../../../../../utils/helpers';
 import { waitForStreamedSpan } from '../../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('should handle aborted fetch calls', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should handle aborted fetch calls', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   await page.route('**/foo', async () => {
@@ -29,7 +29,7 @@ sentryTest('should handle aborted fetch calls', async ({ getLocalTestUrl, page }
 
   await spanPromise;
   const eventPromise = waitForErrorRequest(page);
-  await page.evaluate(() => (window as any).Sentry.captureMessage('After aborted fetch'));
+  await page.evaluate(() => (window as any).MyTraceLight.captureMessage('After aborted fetch'));
   const event = envelopeRequestParser(await eventPromise);
 
   // assert that fetch calls do not return undefined

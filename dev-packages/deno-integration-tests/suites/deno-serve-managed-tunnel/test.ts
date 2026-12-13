@@ -1,7 +1,7 @@
 // <reference lib="deno.ns" />
 
-import { getTunnelPath } from '@sentry/core';
-import { flush, init, serveTunnelIntegration } from '@sentry/deno';
+import { getTunnelPath } from '@mytracelight/core';
+import { flush, init, serveTunnelIntegration } from '@mytracelight/deno';
 import { assertEquals } from 'https://deno.land/std@0.212.0/assert/assert_equals.ts';
 import { getSpanOp, resetGlobals, spanSink, withTimeout } from '../../src/index.ts';
 

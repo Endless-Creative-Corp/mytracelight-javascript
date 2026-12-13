@@ -3,8 +3,8 @@
  */
 
 import '../utils/mock-internal-setTimeout';
-import * as SentryUtils from '@sentry/core';
-import * as SentryBrowserUtils from '@sentry/browser-utils';
+import * as MyTraceLightUtils from '@mytracelight/core';
+import * as MyTraceLightBrowserUtils from '@mytracelight/browser-utils';
 import type { MockedFunction } from 'vitest';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_FLUSH_MIN_DELAY, MAX_REPLAY_DURATION, WINDOW } from '../../src/constants';
@@ -27,7 +27,7 @@ type MockFlush = MockedFunction<ReplayContainer['_flush']>;
 type MockRunFlush = MockedFunction<ReplayContainer['_runFlush']>;
 
 const prevLocation = WINDOW.location;
-const prevBrowserPerformanceTimeOrigin = SentryUtils.browserPerformanceTimeOrigin;
+const prevBrowserPerformanceTimeOrigin = MyTraceLightUtils.browserPerformanceTimeOrigin;
 
 describe('Integration | flush', () => {
   let domHandler: DomHandler;
@@ -44,7 +44,7 @@ describe('Integration | flush', () => {
 
   beforeAll(async () => {
     vi.useFakeTimers();
-    vi.spyOn(SentryBrowserUtils, 'addClickKeypressInstrumentationHandler').mockImplementation(handler => {
+    vi.spyOn(MyTraceLightBrowserUtils, 'addClickKeypressInstrumentationHandler').mockImplementation(handler => {
       domHandler = handler;
     });
 
@@ -88,7 +88,7 @@ describe('Integration | flush', () => {
     mockEventBufferFinish = replay.eventBuffer?.finish as MockEventBufferFinish;
     mockEventBufferFinish.mockClear();
 
-    Object.defineProperty(SentryUtils, 'browserPerformanceTimeOrigin', {
+    Object.defineProperty(MyTraceLightUtils, 'browserPerformanceTimeOrigin', {
       value: () => BASE_TIMESTAMP,
       writable: true,
     });
@@ -102,7 +102,7 @@ describe('Integration | flush', () => {
       value: prevLocation,
       writable: true,
     });
-    Object.defineProperty(SentryUtils, 'browserPerformanceTimeOrigin', {
+    Object.defineProperty(MyTraceLightUtils, 'browserPerformanceTimeOrigin', {
       value: () => prevBrowserPerformanceTimeOrigin,
       writable: true,
     });
@@ -195,7 +195,7 @@ describe('Integration | flush', () => {
           replay,
           createPerformanceEntries([
             {
-              name: 'https://sentry.io/foo.js',
+              name: 'https://mytracelight.my.id/foo.js',
               entryType: 'resource',
               startTime: 176.59999990463257,
               duration: 5.600000023841858,
@@ -356,7 +356,7 @@ describe('Integration | flush', () => {
     expect(mockFlush).toHaveBeenCalledTimes(1);
     expect(mockSendReplay).toHaveBeenCalledTimes(1);
 
-    const replayData = mockSendReplay.mock.calls?.[0]?.[0] as SentryUtils.ReplayRecordingData;
+    const replayData = mockSendReplay.mock.calls?.[0]?.[0] as MyTraceLightUtils.ReplayRecordingData;
 
     expect(JSON.parse(replayData.recordingData)).toEqual([
       {
@@ -411,7 +411,7 @@ describe('Integration | flush', () => {
   it('logs warning if adding event that is after maxReplayDuration', async () => {
     debug.setConfig({ traceInternals: true });
 
-    const spyDebugLogger = vi.spyOn(SentryUtils.debug, 'log');
+    const spyDebugLogger = vi.spyOn(MyTraceLightUtils.debug, 'log');
 
     sessionStorage.clear();
     clearSession(replay);
@@ -495,7 +495,7 @@ describe('Integration | flush', () => {
    * to distinguish it from actual send errors.
    */
   it('records dropped event with invalid reason when session exceeds maxReplayDuration', async () => {
-    const client = SentryUtils.getClient()!;
+    const client = MyTraceLightUtils.getClient()!;
     const recordDroppedEventSpy = vi.spyOn(client, 'recordDroppedEvent');
 
     replay.getOptions().maxReplayDuration = 100_000;

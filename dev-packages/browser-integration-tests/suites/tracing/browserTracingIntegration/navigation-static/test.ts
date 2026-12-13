@@ -6,14 +6,14 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
+import type { Event } from '@mytracelight/core';
+import { SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { envelopeRequestParser, shouldSkipTracingTest, waitForTransactionRequest } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('should create a navigation transaction on page navigation', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should create a navigation transaction on page navigation', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const pageloadRequestPromise = waitForTransactionRequest(page, event => event.contexts?.trace?.op === PAGELOAD);
@@ -42,14 +42,14 @@ sentryTest('should create a navigation transaction on page navigation', async ({
 
   expect(pageloadRequest.contexts?.trace?.data).toMatchObject({
     [SENTRY_ORIGIN]: 'auto.pageload.browser',
-    [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: 1,
+    [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
     [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
     [SENTRY_OP]: PAGELOAD,
     [SENTRY_IDLE_SPAN_FINISH_REASON]: 'idleTimeout',
   });
   expect(navigationRequest.contexts?.trace?.data).toMatchObject({
     [SENTRY_ORIGIN]: 'auto.navigation.browser',
-    [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: 1,
+    [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
     [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
     [SENTRY_OP]: NAVIGATION,
     [SENTRY_IDLE_SPAN_FINISH_REASON]: 'idleTimeout',
@@ -58,13 +58,13 @@ sentryTest('should create a navigation transaction on page navigation', async ({
     headers: {
       'User-Agent': expect.any(String),
     },
-    url: 'http://sentry-test.io/index.html',
+    url: 'http://mytracelight-test.io/index.html',
   });
   expect(navigationRequest.request).toEqual({
     headers: {
       'User-Agent': expect.any(String),
     },
-    url: 'http://sentry-test.io/index.html#foo',
+    url: 'http://mytracelight-test.io/index.html#foo',
   });
 
   const pageloadSpans = pageloadRequest.spans;
@@ -92,7 +92,7 @@ sentryTest('should create a navigation transaction on page navigation', async ({
 });
 
 //
-sentryTest('should handle pushState with full URL', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should handle pushState with full URL', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const pageloadRequestPromise = waitForTransactionRequest(page, event => event.contexts?.trace?.op === PAGELOAD);
@@ -116,7 +116,7 @@ sentryTest('should handle pushState with full URL', async ({ getLocalTestUrl, pa
 
   expect(navigationRequest.contexts?.trace?.data).toMatchObject({
     [SENTRY_ORIGIN]: 'auto.navigation.browser',
-    [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: 1,
+    [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
     [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
     [SENTRY_OP]: NAVIGATION,
     [SENTRY_IDLE_SPAN_FINISH_REASON]: 'idleTimeout',
@@ -125,7 +125,7 @@ sentryTest('should handle pushState with full URL', async ({ getLocalTestUrl, pa
     headers: {
       'User-Agent': expect.any(String),
     },
-    url: 'http://sentry-test.io/sub-page',
+    url: 'http://mytracelight-test.io/sub-page',
   });
 
   await page.evaluate("window.history.pushState({}, '', `${window.location.origin}/sub-page-2`);");
@@ -136,7 +136,7 @@ sentryTest('should handle pushState with full URL', async ({ getLocalTestUrl, pa
 
   expect(navigationRequest2.contexts?.trace?.data).toMatchObject({
     [SENTRY_ORIGIN]: 'auto.navigation.browser',
-    [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: 1,
+    [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
     [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
     [SENTRY_OP]: NAVIGATION,
     [SENTRY_IDLE_SPAN_FINISH_REASON]: 'idleTimeout',
@@ -145,6 +145,6 @@ sentryTest('should handle pushState with full URL', async ({ getLocalTestUrl, pa
     headers: {
       'User-Agent': expect.any(String),
     },
-    url: 'http://sentry-test.io/sub-page-2',
+    url: 'http://mytracelight-test.io/sub-page-2',
   });
 });

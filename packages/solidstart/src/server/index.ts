@@ -2,8 +2,8 @@
 // can be removed once following issue is fixed: https://github.com/import-js/eslint-plugin-import/issues/703
 /* eslint-disable import/export */
 // Node SDK exports
-// Unfortunately, we cannot `export * from '@sentry/node'` because in prod builds,
-// Vite puts these exports into a `default` property (Sentry.default) rather than
+// Unfortunately, we cannot `export * from '@mytracelight/node'` because in prod builds,
+// Vite puts these exports into a `default` property (MyTraceLight.default) rather than
 // on the top - level namespace.
 // Hence, we export everything from the Node SDK explicitly:
 export {
@@ -51,7 +51,7 @@ export {
   getGlobalScope,
   getIsolationScope,
   getRootSpan,
-  getSentryRelease,
+  getMyTraceLightRelease,
   getSpanDescendants,
   getSpanStatusFromHttpCode,
   graphqlIntegration,
@@ -96,10 +96,10 @@ export {
   Scope,
   SDK_VERSION,
   // oxlint-disable-next-line typescript/no-deprecated
-  SEMANTIC_ATTRIBUTE_SENTRY_OP,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_OP,
   // oxlint-disable-next-line typescript/no-deprecated
-  SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN,
-  SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE,
   setContext,
   setCurrentClient,
   setExtra,
@@ -147,17 +147,17 @@ export {
   logger,
   consoleLoggingIntegration,
   createConsolaReporter,
-  createSentryWinstonTransport,
+  createMyTraceLightWinstonTransport,
   spanStreamingIntegration,
   withStaticSpan,
   // oxlint-disable-next-line typescript/no-deprecated
   withStreamedSpan,
-} from '@sentry/node';
+} from '@mytracelight/node';
 
 // We can still leave this for the carrier init and type exports
-export * from '@sentry/node';
+export * from '@mytracelight/node';
 
-export { withSentryErrorBoundary } from '@sentry/solid';
+export { withMyTraceLightErrorBoundary } from '@mytracelight/solid';
 
 // -------------------------
 // Solid Start SDK exports:

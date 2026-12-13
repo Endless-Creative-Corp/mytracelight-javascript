@@ -1,15 +1,15 @@
 import { cssBundleHref } from '@remix-run/css-bundle';
 import { LinksFunction, LoaderFunction, MetaFunction, defer, json, redirect } from '@remix-run/node';
 import { Links, LiveReload, Meta, Outlet, Scripts, ScrollRestoration, useRouteError } from '@remix-run/react';
-import { captureRemixErrorBoundaryError, withSentry } from '@sentry/remix';
-import type { SentryMetaArgs } from '@sentry/remix';
+import { captureRemixErrorBoundaryError, withMyTraceLight } from '@mytracelight/remix';
+import type { MyTraceLightMetaArgs } from '@mytracelight/remix';
 
 export const links: LinksFunction = () => [...(cssBundleHref ? [{ rel: 'stylesheet', href: cssBundleHref }] : [])];
 
 // This module also runs in the browser. A production build replaces `process.env` there, the Vite
 // dev server does not, so the dev variant would throw on hydration without the guard.
 const ENV = {
-  SENTRY_DSN: typeof process === 'undefined' ? undefined : process.env.E2E_TEST_DSN,
+  MYTRACELIGHT_DSN: typeof process === 'undefined' ? undefined : process.env.E2E_TEST_DSN,
 };
 
 export const loader: LoaderFunction = async ({ request }) => {
@@ -34,26 +34,26 @@ export const loader: LoaderFunction = async ({ request }) => {
     case 'returnRedirect':
       return redirect('/?type=plain');
     case 'throwRedirectToExternal':
-      throw redirect('https://docs.sentry.io');
+      throw redirect('https://docs.mytracelight.my.id');
     case 'returnRedirectToExternal':
-      return redirect('https://docs.sentry.io');
+      return redirect('https://docs.mytracelight.my.id');
     default:
       return json({ ENV });
   }
 };
 
-export const meta = ({ data }: SentryMetaArgs<MetaFunction<typeof loader>>) => {
+export const meta = ({ data }: MyTraceLightMetaArgs<MetaFunction<typeof loader>>) => {
   return [
     {
       env: data?.ENV,
     },
     {
       name: 'sentry-trace',
-      content: data?.sentryTrace,
+      content: data?.mytracelightTrace,
     },
     {
       name: 'baggage',
-      content: data?.sentryBaggage,
+      content: data?.mytracelightBaggage,
     },
   ];
 };
@@ -96,4 +96,4 @@ function App() {
   );
 }
 
-export default withSentry(App);
+export default withMyTraceLight(App);

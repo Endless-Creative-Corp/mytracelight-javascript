@@ -1,7 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   TEST_DURABLE_OBJECT: DurableObjectNamespace<TestDurableObject>;
   TAIL: Fetcher;
 }

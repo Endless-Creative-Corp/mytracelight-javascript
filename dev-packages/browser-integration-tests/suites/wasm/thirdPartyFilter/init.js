@@ -1,6 +1,6 @@
-import * as Sentry from '@sentry/browser';
-import { thirdPartyErrorFilterIntegration } from '@sentry/browser';
-import { wasmIntegration } from '@sentry/wasm';
+import * as MyTraceLight from '@mytracelight/browser';
+import { thirdPartyErrorFilterIntegration } from '@mytracelight/browser';
+import { wasmIntegration } from '@mytracelight/wasm';
 
 // Simulate what the bundler plugin would inject to mark JS code as first-party
 var _sentryModuleMetadataGlobal =
@@ -22,10 +22,10 @@ _sentryModuleMetadataGlobal._sentryModuleMetadata[new Error().stack] = Object.as
   },
 );
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   integrations: [
     wasmIntegration({ applicationKey: 'wasm-test-app' }),
     thirdPartyErrorFilterIntegration({

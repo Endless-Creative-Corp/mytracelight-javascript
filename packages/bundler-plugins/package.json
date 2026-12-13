@@ -1,18 +1,18 @@
 {
-  "name": "@sentry/bundler-plugins",
+  "name": "@mytracelight/bundler-plugins",
   "version": "11.27.0",
-  "description": "Sentry Bundler Plugins",
-  "repository": "git://github.com/getsentry/sentry-javascript.git",
-  "homepage": "https://github.com/getsentry/sentry-javascript/tree/main/packages/bundler-plugins",
-  "author": "Sentry",
+  "description": "MyTraceLight Bundler Plugins",
+  "repository": "git://github.com/enrichoalkalas01/mytracelight-javascript.git",
+  "homepage": "https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/bundler-plugins",
+  "author": "MyTraceLight",
   "license": "MIT",
   "publishConfig": {
     "access": "public"
   },
   "files": [
     "/build",
-    "sentry-release-injection-file.js",
-    "sentry-esbuild-debugid-injection-file.js"
+    "mytracelight-release-injection-file.js",
+    "mytracelight-esbuild-debugid-injection-file.js"
   ],
   "main": "build/cjs/core/index.js",
   "module": "build/esm/core/index.js",
@@ -64,13 +64,13 @@
       "import": "./build/esm/rewriter/index.js",
       "require": "./build/cjs/rewriter/index.js"
     },
-    "./sentry-release-injection-file": {
-      "import": "./sentry-release-injection-file.js",
-      "require": "./sentry-release-injection-file.js"
+    "./mytracelight-release-injection-file": {
+      "import": "./mytracelight-release-injection-file.js",
+      "require": "./mytracelight-release-injection-file.js"
     },
-    "./sentry-esbuild-debugid-injection-file": {
-      "import": "./sentry-esbuild-debugid-injection-file.js",
-      "require": "./sentry-esbuild-debugid-injection-file.js"
+    "./mytracelight-esbuild-debugid-injection-file": {
+      "import": "./mytracelight-esbuild-debugid-injection-file.js",
+      "require": "./mytracelight-esbuild-debugid-injection-file.js"
     },
     "./webpack-loader": {
       "require": "./build/cjs/webpack/transform-loader.js"
@@ -87,7 +87,7 @@
     "prelint:types": "pnpm run build:version",
     "pretest": "pnpm run build:version",
     "pretest:unit": "pnpm run build:version",
-    "clean": "node ../../scripts/rm.mjs build dist coverage sentry-bundler-plugins-*.tgz",
+    "clean": "node ../../scripts/rm.mjs build dist coverage mytracelight-bundler-plugins-*.tgz",
     "clean:all": "pnpm run \"/^(clean|clean:deps)$/\"",
     "clean:deps": "node ../../scripts/rm.mjs node_modules",
     "lint": "oxlint . --type-aware",
@@ -113,11 +113,10 @@
     }
   },
   "dependencies": {
-    "@sentry/core": "11.27.0",
+    "@mytracelight/core": "11.27.0",
     "glob": "^14.0.6",
     "magic-string": "~0.30.8 || ^1.0.0",
-    "oxc-parser": "^0.152.0",
-    "sentry": "^0.50.0"
+    "oxc-parser": "^0.152.0"
   },
   "peerDependencies": {
     "rollup": ">=3.2.0",
@@ -135,8 +134,8 @@
     "@babel/core": "^7.18.5",
     "@babel/parser": "^8.0.10",
     "@babel/preset-react": "^7.23.3",
-    "@sentry-internal/rollup-utils": "11.27.0",
-    "@sentry-internal/test-utils": "11.27.0",
+    "@mytracelight-internal/rollup-utils": "11.27.0",
+    "@mytracelight-internal/test-utils": "11.27.0",
     "@types/babel__core": "^7.20.5",
     "@types/node": "^20.19.0",
     "rolldown": "^1.0.0",
@@ -148,7 +147,7 @@
     "node": ">=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0"
   },
   "sideEffects": [
-    "./sentry-release-injection-file.js",
-    "./sentry-esbuild-debugid-injection-file.js"
+    "./mytracelight-release-injection-file.js",
+    "./mytracelight-esbuild-debugid-injection-file.js"
   ]
 }

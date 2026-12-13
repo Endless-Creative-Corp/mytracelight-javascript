@@ -1,12 +1,12 @@
 import Anthropic from '@anthropic-ai/sdk';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
 import {
   anthropicMessage,
   anthropicMessageStream,
   startMockServer,
   streamSseEvents,
-} from '@sentry-internal/node-integration-tests';
+} from '@mytracelight-internal/node-integration-tests';
 
 const MODEL = 'claude-3-haiku-20240307';
 
@@ -187,15 +187,15 @@ async function run() {
   const server = await startMockAnthropicServer();
   const baseURL = `${server.url}/anthropic`;
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     for (const [mode, call] of Object.entries(MODES)) {
-      await Sentry.startSpan({ name: mode }, () =>
+      await MyTraceLight.startSpan({ name: mode }, () =>
         call(new Anthropic({ apiKey: 'mock-api-key', baseURL, maxRetries: 0, defaultHeaders: { 'x-mode': mode } })),
       );
     }
   });
 
-  await Sentry.flush(2000);
+  await MyTraceLight.flush(2000);
 
   server.close();
 }

@@ -1,20 +1,20 @@
 # Supporting a New Node.js Version
 
-_These steps are only relevant to Sentry employees when adding support for a Node.js verison._
+_These steps are only relevant to MyTraceLight employees when adding support for a Node.js verison._
 
 Adding support for a new Node version touches three repos.
 Because native modules ship precompiled binaries that must be rebuilt for the new Node ABI, the native module repos must be released first, then we bump to the new versions of those in this repo and add the new Node version to the CI matrix.
 
 The order is:
 
-1. [sentry-javascript-profiling-node-binaries](https://github.com/getsentry/sentry-javascript-profiling-node-binaries)
-2. [sentry-javascript-node-native-stacktrace](https://github.com/getsentry/sentry-javascript-node-native-stacktrace)
-3. [sentry-javascript](https://github.com/getsentry/sentry-javascript)
+1. [mytracelight-javascript-profiling-node-binaries](https://github.com/enrichoalkalas01/mytracelight-javascript-profiling-node-binaries)
+2. [mytracelight-javascript-node-native-stacktrace](https://github.com/enrichoalkalas01/mytracelight-javascript-node-native-stacktrace)
+3. [mytracelight-javascript](https://github.com/enrichoalkalas01/mytracelight-javascript)
 
 The Node.js 26 rollout is a good reference:
 
-- Profiling binaries [#32](https://github.com/getsentry/sentry-javascript-profiling-node-binaries/pull/32)
-- Native stacktrace [#38](https://github.com/getsentry/sentry-javascript-node-native-stacktrace/pull/38)
+- Profiling binaries [#32](https://github.com/enrichoalkalas01/mytracelight-javascript-profiling-node-binaries/pull/32)
+- Native stacktrace [#38](https://github.com/enrichoalkalas01/mytracelight-javascript-node-native-stacktrace/pull/38)
 - SDKs [#20710](https://github.com/getsentry/sentry-javascript/pull/20710)
 
 ## Background: ABI versions
@@ -38,9 +38,9 @@ You'll need this number throughout, binaries are named after it
 
 ## Step 1: Native CPU profiler binaries
 
-Repo: [sentry-javascript-profiling-node-binaries](https://github.com/getsentry/sentry-javascript-profiling-node-binaries)
+Repo: [mytracelight-javascript-profiling-node-binaries](https://github.com/enrichoalkalas01/mytracelight-javascript-profiling-node-binaries)
 
-Reference PR: [#32](https://github.com/getsentry/sentry-javascript-profiling-node-binaries/pull/32)
+Reference PR: [#32](https://github.com/enrichoalkalas01/mytracelight-javascript-profiling-node-binaries/pull/32)
 
 1. **Add the build matrix entries.** In `.github/workflows/build.yml`, add a new matrix entry for
    the new Node version + ABI for every target platform:
@@ -67,9 +67,9 @@ Reference PR: [#32](https://github.com/getsentry/sentry-javascript-profiling-nod
 
 ## Step 2: Native stack trace module
 
-Repo: [sentry-javascript-node-native-stacktrace](https://github.com/getsentry/sentry-javascript-node-native-stacktrace)
+Repo: [mytracelight-javascript-node-native-stacktrace](https://github.com/enrichoalkalas01/mytracelight-javascript-node-native-stacktrace)
 
-Reference PR: [#38](https://github.com/getsentry/sentry-javascript-node-native-stacktrace/pull/38)
+Reference PR: [#38](https://github.com/enrichoalkalas01/mytracelight-javascript-node-native-stacktrace/pull/38)
 
 This mirrors Step 1 exactly — same matrix additions, same compiler caveat, same `src/index.ts` ABI
 branches (here the binaries are named `stack-trace-<platform>-<abi>.node`).
@@ -80,9 +80,9 @@ branches (here the binaries are named `stack-trace-<platform>-<abi>.node`).
 3. Add the `if (abi === '<new-abi>')` resolution branches in `src/index.ts`.
 4. Release a new version via Craft and note the version number for Step 3.
 
-## Step 3: Bump versions in sentry-javascript
+## Step 3: Bump versions in mytracelight-javascript
 
-Repo: [sentry-javascript](https://github.com/getsentry/sentry-javascript)
+Repo: [mytracelight-javascript](https://github.com/enrichoalkalas01/mytracelight-javascript)
 
 Reference: [#20710](https://github.com/getsentry/sentry-javascript/pull/20710)
 

@@ -1,23 +1,15 @@
-<p align="center">
-  <a href="https://sentry.io/?utm_source=github&utm_medium=logo" target="_blank">
-    <picture>
-      <source srcset="https://sentry-brand.storage.googleapis.com/sentry-logo-white.png" media="(prefers-color-scheme: dark)" />
-      <source srcset="https://sentry-brand.storage.googleapis.com/sentry-wordmark-dark-280x84.png" media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)" />
-      <img src="https://sentry-brand.storage.googleapis.com/sentry-wordmark-dark-280x84.png" alt="Sentry" width="280">
-    </picture>
-  </a>
-</p>
+<p align="center"><strong>MyTraceLight</strong></p>
 
-# Sentry esbuild Plugin
+# MyTraceLight esbuild Plugin
 
-A esbuild plugin that uploads source maps to Sentry and injects release and Debug ID information into your bundles.
+A esbuild plugin that uploads source maps to MyTraceLight and injects release and Debug ID information into your bundles.
 
-This package re-exports `@sentry/bundler-plugins/esbuild`.
+This package re-exports `@mytracelight/bundler-plugins/esbuild`.
 
 ## Installation
 
 ```bash
-npm install @sentry/esbuild-plugin --save-dev
+npm install @mytracelight/esbuild-plugin --save-dev
 ```
 
 ## Usage
@@ -25,25 +17,31 @@ npm install @sentry/esbuild-plugin --save-dev
 ```js
 // build.js
 import * as esbuild from 'esbuild';
-import { sentryEsbuildPlugin } from '@sentry/esbuild-plugin';
+import { mytracelightEsbuildPlugin } from '@mytracelight/esbuild-plugin';
 
 await esbuild.build({
   sourcemap: true,
   plugins: [
-    sentryEsbuildPlugin({
-      org: process.env.SENTRY_ORG,
-      project: process.env.SENTRY_PROJECT,
-      authToken: process.env.SENTRY_AUTH_TOKEN,
+    mytracelightEsbuildPlugin({
+      org: process.env.MYTRACELIGHT_ORG,
+      project: process.env.MYTRACELIGHT_PROJECT,
+      authToken: process.env.MYTRACELIGHT_AUTH_TOKEN,
     }),
   ],
 });
 ```
 
+## MyTraceLight CLI
+
+Release creation, Debug ID injection and source map uploads run the external `mytracelight-cli` executable
+(`releases new|finalize|set-commits`, `sourcemaps inject|upload`, `deploys new`). Set its path with the `cliPath`
+option or the `MYTRACELIGHT_CLI_PATH` environment variable; by default it is looked up on `PATH`.
+
 ## Documentation
 
-- [Uploading source maps](https://docs.sentry.io/platforms/javascript/sourcemaps/uploading/)
+- [Uploading source maps](https://docs.mytracelight.my.id/platforms/javascript/sourcemaps/uploading/)
 
 ## Support
 
-- [Report a bug](https://github.com/getsentry/sentry-javascript/issues/new/choose)
-- [Contributing](https://github.com/getsentry/sentry-javascript/blob/develop/CONTRIBUTING.md)
+- [Report a bug](https://github.com/enrichoalkalas01/mytracelight-javascript/issues/new/choose)
+- [Contributing](https://github.com/enrichoalkalas01/mytracelight-javascript/blob/main/CONTRIBUTING.md)

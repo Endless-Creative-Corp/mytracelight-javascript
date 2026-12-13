@@ -16,7 +16,7 @@ export function createWeatherAgent(apiKey: string): Agent {
   // `InMemoryStore` is a pure-JS store (no libsql/native) so it runs in workerd,
   // unlike the `@mastra/libsql` store the Node app uses. Mastra requires a storage
   // provider before `generate(..., { memory: { thread, resource } })` is accepted,
-  // and that thread id is what the Sentry exporter maps to `gen_ai.conversation.id`.
+  // and that thread id is what the MyTraceLight exporter maps to `gen_ai.conversation.id`.
   const memory = new Memory({ storage: new InMemoryStore() });
 
   return new Agent({

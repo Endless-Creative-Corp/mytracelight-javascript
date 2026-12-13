@@ -4,7 +4,7 @@ export const assets = createAssetServer({
   basePath: '/assets',
   rootDir: process.cwd(),
   allowFiles: ['app/routes.ts', 'app/**/public/**'],
-  allowPackages: ['remix', '@sentry/remix'],
+  allowPackages: ['remix', '@mytracelight/remix'],
   minify: true,
   watch: false,
   scripts: {

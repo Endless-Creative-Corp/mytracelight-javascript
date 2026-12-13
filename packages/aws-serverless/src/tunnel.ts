@@ -1,5 +1,5 @@
-import { debug } from '@sentry/core';
-import { handleServedTunnelRequest, isServedTunnelRequest, pickForwardedHeaders } from '@sentry/core/server';
+import { debug } from '@mytracelight/core';
+import { handleServedTunnelRequest, isServedTunnelRequest, pickForwardedHeaders } from '@mytracelight/core/server';
 import { DEBUG_BUILD } from './debug-build';
 
 /**
@@ -50,7 +50,7 @@ declare const awslambda:
  * so `wrapHandler` answers it from the handler invocation. Returns `undefined` for every other event.
  *
  * It never throws. Until a request is claimed, a failure hands the event to the handler. Once claimed, it ends in a
- * 500 instead, or a 502 when Sentry's answer breaks off.
+ * 500 instead, or a 502 when MyTraceLight's answer breaks off.
  */
 export function handleTunnelEvent(event: unknown): Promise<HttpResult> | undefined {
   const request = toTunnelRequest(event);
@@ -107,7 +107,7 @@ export function handleStreamingTunnelEvent(event: unknown, responseStream: unkno
       stream.end(new Uint8Array(body));
     })
     .catch(error => {
-      DEBUG_BUILD && debug.error('Sentry tunnel: failed to answer a streaming tunnel request', error);
+      DEBUG_BUILD && debug.error('MyTraceLight tunnel: failed to answer a streaming tunnel request', error);
       // Lambda holds an unended stream until the function timeout.
       try {
         awslambda?.HttpResponseStream.from(responseStream, { statusCode: 500, headers: {} }).end();
@@ -165,7 +165,7 @@ function toTunnelRequest(event: unknown): Request | undefined {
 
     return new Request(`https://${headers.get('host') || 'localhost'}${path}`, { method, headers, body });
   } catch (error) {
-    DEBUG_BUILD && debug.error('Sentry tunnel: failed to read a Lambda event', error);
+    DEBUG_BUILD && debug.error('MyTraceLight tunnel: failed to read a Lambda event', error);
 
     return undefined;
   }

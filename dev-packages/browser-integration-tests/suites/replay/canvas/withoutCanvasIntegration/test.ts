@@ -1,10 +1,10 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { getReplaySnapshot, shouldSkipReplayTest } from '../../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest('does not setup up canvas without ReplayCanvas integration', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('does not setup up canvas without ReplayCanvas integration', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   await page.goto(url);

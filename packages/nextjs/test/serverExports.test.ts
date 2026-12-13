@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 /**
  * Node-only exports must be statically resolvable from the server AND edge builds, since Next.js compiles
- * instrumentation modules for the edge runtime too. Otherwise named imports from `@sentry/nextjs` fail to compile
+ * instrumentation modules for the edge runtime too. Otherwise named imports from `@mytracelight/nextjs` fail to compile
  * under Turbopack/webpack. Exports that are Node-only get a no-op shim on the edge build (e.g. `vercelAIIntegration`).
  *
  *
@@ -37,15 +37,15 @@ describe('Node-only integrations are statically detectable exports from every ru
 });
 
 /**
- * Node loads this CJS file for ESM imports too, and must see that it re-exports everything from `@sentry/node`.
+ * Node loads this CJS file for ESM imports too, and must see that it re-exports everything from `@mytracelight/node`.
  *
  * Regression test for https://github.com/getsentry/sentry-javascript/issues/22791
  */
 describe('CJS server build re-exports are detectable by Node', () => {
-  it('detects the `@sentry/node` re-export', async () => {
+  it('detects the `@mytracelight/node` re-export', async () => {
     await init();
     const { reexports } = parse(readFileSync(resolve(__dirname, '../build/cjs/index.server.js'), 'utf8'));
 
-    expect(reexports).toContain('@sentry/node');
+    expect(reexports).toContain('@mytracelight/node');
   });
 });

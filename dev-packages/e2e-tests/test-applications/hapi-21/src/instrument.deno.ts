@@ -1,6 +1,6 @@
-import * as Sentry from '@sentry/deno';
+import * as MyTraceLight from '@mytracelight/deno';
 
-Sentry.init({
+MyTraceLight.init({
   environment: 'qa', // dynamic sampling bias to keep transactions
   dsn: process.env.E2E_TEST_DSN,
   debug: !!process.env.DEBUG,

@@ -7,14 +7,14 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { MIDDLEWARE } from '@sentry/conventions/op';
-import type { Client, Options, Span } from '@sentry/core';
+import type { Client, Options, Span } from '@mytracelight/core';
 import {
   getIsolationScope,
   getRootSpan,
   hasSpanStreamingEnabled,
   HTTP_SPAN_NAME_FALLBACK,
   spanToJSON,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { enhanceMiddlewareRootSpan } from '../common/enhanceMiddlewareRootSpan';
 import { getMiddlewareSegmentName } from '../common/utils/middlewareSegmentName';
 import { ATTR_NEXT_ROUTE, ATTR_NEXT_SPAN_NAME, ATTR_NEXT_SPAN_TYPE } from '../common/nextSpanAttributes';
@@ -141,8 +141,8 @@ function handleMiddlewareSpanStart(
   const middlewareName = spanAttributes?.[ATTR_NEXT_SPAN_NAME];
   span.setAttribute(SENTRY_OP, MIDDLEWARE);
   if (rootSpanAttributes?.[ATTR_NEXT_SPAN_TYPE] === undefined) {
-    // The middleware runs inside a request span that Next.js did not start, e.g. the one of `withSentry` from
-    // `@sentry/cloudflare`. That span gets the middleware name until a route span hoists its route, so a request
+    // The middleware runs inside a request span that Next.js did not start, e.g. the one of `withMyTraceLight` from
+    // `@mytracelight/cloudflare`. That span gets the middleware name until a route span hoists its route, so a request
     // that the middleware answers is named like the middleware segment on Node.js.
     if (typeof middlewareName === 'string' && !rootSpanAttributes?.[HTTP_ROUTE]) {
       rootSpan.updateName(getMiddlewareSegmentName(spanAttributes) ?? middlewareName);

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpansUntilSegment } from '@sentry-internal/test-utils';
+import { collectStreamedSpansUntilSegment } from '@mytracelight-internal/test-utils';
 
 test('Sends a span for a request to app router with URL', async ({ page }) => {
   const spansPromise = collectStreamedSpansUntilSegment(

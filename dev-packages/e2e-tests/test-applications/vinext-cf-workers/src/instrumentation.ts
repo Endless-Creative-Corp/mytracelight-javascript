@@ -1,9 +1,9 @@
-import * as Sentry from '@sentry/nextjs';
+import * as MyTraceLight from '@mytracelight/nextjs';
 
 export async function register() {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
-    await import('../sentry.server.config');
+    await import('../mytracelight.server.config');
   }
 }
 
-export const onRequestError = Sentry.captureRequestError;
+export const onRequestError = MyTraceLight.captureRequestError;

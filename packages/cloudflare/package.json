@@ -1,10 +1,10 @@
 {
-  "name": "@sentry/cloudflare",
+  "name": "@mytracelight/cloudflare",
   "version": "11.27.0",
-  "description": "Official Sentry SDK for Cloudflare Workers and Pages",
-  "repository": "git://github.com/getsentry/sentry-javascript.git",
-  "homepage": "https://github.com/getsentry/sentry-javascript/tree/master/packages/cloudflare",
-  "author": "Sentry",
+  "description": "Official MyTraceLight SDK for Cloudflare Workers and Pages",
+  "repository": "git://github.com/enrichoalkalas01/mytracelight-javascript.git",
+  "homepage": "https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/cloudflare",
+  "author": "MyTraceLight",
   "license": "MIT",
   "engines": {
     "node": ">=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0"
@@ -53,11 +53,11 @@
   },
   "dependencies": {
     "@opentelemetry/api": "^1.9.1",
-    "@sentry/bundler-plugins": "11.27.0",
+    "@mytracelight/bundler-plugins": "11.27.0",
     "@sentry/conventions": "^0.38.0",
-    "@sentry/core": "11.27.0",
-    "@sentry/opentelemetry": "11.27.0",
-    "@sentry/server-utils": "11.27.0",
+    "@mytracelight/core": "11.27.0",
+    "@mytracelight/opentelemetry": "11.27.0",
+    "@mytracelight/server-utils": "11.27.0",
     "magic-string": "~0.30.21"
   },
   "peerDependencies": {
@@ -83,7 +83,7 @@
   "devDependencies": {
     "@cloudflare/config": "^1.0.0",
     "@cloudflare/workers-types": "5.20260710.1",
-    "@sentry-internal/rollup-utils": "11.27.0",
+    "@mytracelight-internal/rollup-utils": "11.27.0",
     "@types/node": "^20.19.0",
     "vite": "^8.4.1",
     "wrangler": "4.156.0"
@@ -94,7 +94,7 @@
     "build:transpile": "rolldown -c rollup.npm.config.mjs",
     "build:types": "tsc -p tsconfig.types.json",
     "build:tarball": "pnpm pack",
-    "clean": "node ../../scripts/rm.mjs build coverage sentry-cloudflare-*.tgz",
+    "clean": "node ../../scripts/rm.mjs build coverage mytracelight-cloudflare-*.tgz",
     "lint:fix": "oxlint . --fix --type-aware",
     "lint": "oxlint . --type-aware",
     "lint:types": "oxlint src --type-aware --type-check",

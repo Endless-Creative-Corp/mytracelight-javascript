@@ -7,7 +7,7 @@ iframe.srcdoc = `
         cause: new Error('iframe cause error'),
       });
     } catch (error) {
-      parent.Sentry.captureException(error);
+      parent.MyTraceLight.captureException(error);
     }
   <\/script>
 `;

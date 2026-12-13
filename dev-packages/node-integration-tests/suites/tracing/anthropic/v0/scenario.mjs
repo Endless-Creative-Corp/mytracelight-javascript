@@ -1,12 +1,12 @@
 import Anthropic from '@anthropic-ai/sdk';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
 import {
   anthropicMessage,
   anthropicMessageStream,
   startMockServer,
   streamSseEvents,
-} from '@sentry-internal/node-integration-tests';
+} from '@mytracelight-internal/node-integration-tests';
 
 function startMockAnthropicServer() {
   const app = express();
@@ -40,7 +40,7 @@ function startMockAnthropicServer() {
 async function run() {
   const server = await startMockAnthropicServer();
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     const client = new Anthropic({
       apiKey: 'mock-api-key',
       baseURL: `${server.url}/anthropic`,
@@ -79,7 +79,7 @@ async function run() {
     await response.json();
   });
 
-  await Sentry.flush(2000);
+  await MyTraceLight.flush(2000);
 
   server.close();
 }

@@ -1,17 +1,17 @@
-import type { InternalOptions as SentryBuildPluginOptions } from '@sentry/bundler-plugins/core';
-import { hasSourceMapUploadCredentials } from '@sentry/bundler-plugins/core';
-import { resolveSourceMapsFeatures } from '@sentry/core';
-import type { SentryBuildOptions } from './types';
+import type { InternalOptions as MyTraceLightBuildPluginOptions } from '@mytracelight/bundler-plugins/core';
+import { hasSourceMapUploadCredentials } from '@mytracelight/bundler-plugins/core';
+import { resolveSourceMapsFeatures } from '@mytracelight/core';
+import type { MyTraceLightBuildOptions } from './types';
 
-type SourceMapsOptions = SentryBuildOptions['sourcemaps'];
+type SourceMapsOptions = MyTraceLightBuildOptions['sourcemaps'];
 
 /**
- * Whether Sentry turns source maps on that the user did not set: when it can upload them, or when
+ * Whether MyTraceLight turns source maps on that the user did not set: when it can upload them, or when
  * `sourcemaps.delete: false` keeps them for a manual upload.
  *
  * @param uploadStepRuns Whether a build step runs that uploads and deletes the source maps.
  */
-export function sentryEnablesSourceMaps(options: SentryBuildOptions, uploadStepRuns: boolean): boolean {
+export function mytracelightEnablesSourceMaps(options: MyTraceLightBuildOptions, uploadStepRuns: boolean): boolean {
   const { sourcemaps } = options;
   const { injectDebugIds, upload } = resolveSourceMapsFeatures(sourcemaps);
   return (
@@ -21,16 +21,16 @@ export function sentryEnablesSourceMaps(options: SentryBuildOptions, uploadStepR
 }
 
 export const SDK_DELETES_SOURCE_MAPS_MESSAGE =
-  '[@sentry/nextjs] Source maps will be deleted after the upload to Sentry. To keep them, set `sourcemaps.delete: false` in `withSentryConfig()`. To neither generate nor upload source maps, set `sourcemaps.upload: false`.';
+  '[@mytracelight/nextjs] Source maps will be deleted after the upload to MyTraceLight. To keep them, set `sourcemaps.delete: false` in `withMyTraceLightConfig()`. To neither generate nor upload source maps, set `sourcemaps.upload: false`.';
 
 // Every build phase that runs in this process gets the same options object.
-const sdkDeletesSourceMaps = new WeakSet<SentryBuildOptions>();
+const sdkDeletesSourceMaps = new WeakSet<MyTraceLightBuildOptions>();
 
 /**
  * Makes the SDK delete the source maps after the upload when the user set neither `sourcemaps.delete`
  * nor `sourcemaps.deleteSourcemapsAfterUpload`.
  */
-export function setSdkDeletesSourceMaps(options: SentryBuildOptions): void {
+export function setSdkDeletesSourceMaps(options: MyTraceLightBuildOptions): void {
   sdkDeletesSourceMaps.add(options);
 }
 
@@ -38,7 +38,7 @@ export function setSdkDeletesSourceMaps(options: SentryBuildOptions): void {
  * Reads `sourcemaps.delete`. When it is unset, `sourcemaps.deleteSourcemapsAfterUpload` decides, and
  * then `setSdkDeletesSourceMaps`.
  */
-export function getDeleteSourceMapsOption(options: SentryBuildOptions): boolean | undefined {
+export function getDeleteSourceMapsOption(options: MyTraceLightBuildOptions): boolean | undefined {
   const { sourcemaps } = options;
   return (
     // oxlint-disable-next-line typescript/no-deprecated
@@ -69,7 +69,7 @@ export function mergeFilesToDeleteAfterUpload(
 export function getSourceMapFeatureOptions(
   userSourcemaps: SourceMapsOptions,
   skipSourcemapsUpload: boolean,
-): Pick<NonNullable<SentryBuildPluginOptions['sourcemaps']>, 'disable' | 'upload' | 'injectDebugIds'> {
+): Pick<NonNullable<MyTraceLightBuildPluginOptions['sourcemaps']>, 'disable' | 'upload' | 'injectDebugIds'> {
   // The upload runs after the compile, but Next.js computes the Subresource Integrity hashes during
   // it, so the plugin still injects the debug IDs.
   if (skipSourcemapsUpload) {

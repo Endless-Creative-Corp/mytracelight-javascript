@@ -1,6 +1,6 @@
 /* eslint-disable max-lines */
 import { THREAD_ID, THREAD_NAME } from '@sentry/conventions/attributes';
-import type { Event, IntegrationFn, ProfileChunk, ProfilingIntegration } from '@sentry/core';
+import type { Event, IntegrationFn, ProfileChunk, ProfilingIntegration } from '@mytracelight/core';
 import {
   consoleSandbox,
   debug,
@@ -10,8 +10,8 @@ import {
   getRootSpan,
   spanIsSampled,
   uuid4,
-} from '@sentry/core';
-import type { NodeClient } from '@sentry/node';
+} from '@mytracelight/core';
+import type { NodeClient } from '@mytracelight/node';
 import { CpuProfilerBindings, ProfileFormat } from '@sentry/node-cpu-profiler';
 import { isMainThread } from 'worker_threads';
 import { DEBUG_BUILD } from './debug-build';
@@ -91,7 +91,7 @@ class ContinuousProfiler {
    */
   public start(): void {
     if (!this._client) {
-      DEBUG_BUILD && debug.log('[Profiling] Failed to start, Sentry client was never attached to the profiler.');
+      DEBUG_BUILD && debug.log('[Profiling] Failed to start, MyTraceLight client was never attached to the profiler.');
       return;
     }
 
@@ -99,7 +99,7 @@ class ContinuousProfiler {
   }
 
   /**
-   * Stops the current chunk and flushes the profile to Sentry.
+   * Stops the current chunk and flushes the profile to MyTraceLight.
    */
   public stop(): void {
     this._stopProfiler();
@@ -157,7 +157,7 @@ class ContinuousProfiler {
     if (!this._client) {
       DEBUG_BUILD &&
         debug.log(
-          '[Profiling] Failed to start trace lifecycle profiling, sentry client was never attached to the profiler.',
+          '[Profiling] Failed to start trace lifecycle profiling, mytracelight client was never attached to the profiler.',
         );
       return;
     }
@@ -213,7 +213,7 @@ class ContinuousProfiler {
   }
 
   /**
-   * Stops profiling of the current chunks and flushes the profile to Sentry
+   * Stops profiling of the current chunks and flushes the profile to MyTraceLight
    */
   private _stopChunkProfiling(): void {
     // The chunk timer stops the current chunk before it schedules the next one, so a stop that lands
@@ -233,7 +233,7 @@ class ContinuousProfiler {
 
     if (!this._client) {
       DEBUG_BUILD &&
-        debug.log('[Profiling] Failed to collect profile, sentry client was never attached to the profiler.');
+        debug.log('[Profiling] Failed to collect profile, mytracelight client was never attached to the profiler.');
       this._resetChunkData();
       return;
     }
@@ -263,7 +263,7 @@ class ContinuousProfiler {
       DEBUG_BUILD && debug.log(`[Profiling] Sending profile chunk ${this._chunkData.id}.`);
     }
 
-    DEBUG_BUILD && debug.log(`[Profiling] Profile chunk ${this._chunkData.id} sent to Sentry.`);
+    DEBUG_BUILD && debug.log(`[Profiling] Profile chunk ${this._chunkData.id} sent to MyTraceLight.`);
     const chunk = createProfilingChunkEvent(
       this._client,
       this._client.getOptions(),
@@ -287,13 +287,13 @@ class ContinuousProfiler {
   }
 
   /**
-   * Flushes the profile chunk to Sentry.
+   * Flushes the profile chunk to MyTraceLight.
    * @param chunk
    */
   private _flush(chunk: ProfileChunk): void {
     if (!this._client) {
       DEBUG_BUILD &&
-        debug.log('[Profiling] Failed to collect profile, sentry client was never attached to the profiler.');
+        debug.log('[Profiling] Failed to collect profile, mytracelight client was never attached to the profiler.');
       return;
     }
 
@@ -368,7 +368,7 @@ class ContinuousProfiler {
   private _setupSpanChunkInstrumentation(): void {
     if (!this._client) {
       DEBUG_BUILD &&
-        debug.log('[Profiling] Failed to initialize span profiling, sentry client was never attached to the profiler.');
+        debug.log('[Profiling] Failed to initialize span profiling, mytracelight client was never attached to the profiler.');
       return;
     }
 
@@ -444,10 +444,10 @@ export const _nodeProfilingIntegration = ((): ProfilingIntegration<NodeClient> =
   if (![16, 18, 20, 22, 24, 26].includes(NODE_MAJOR)) {
     consoleSandbox(() => {
       console.warn(
-        `[Sentry Profiling] You are using a Node.js version that does not have prebuilt binaries (${NODE_MAJOR}).`,
-        'The @sentry/profiling-node package only has prebuilt support for the following LTS versions of Node.js: 16, 18, 20, 22, 24, 26.',
-        'To use the @sentry/profiling-node package with this version of Node.js, you will need to compile the native addon from source.',
-        'See: https://github.com/getsentry/sentry-javascript/tree/develop/packages/profiling-node#building-the-package-from-source',
+        `[MyTraceLight Profiling] You are using a Node.js version that does not have prebuilt binaries (${NODE_MAJOR}).`,
+        'The @mytracelight/profiling-node package only has prebuilt support for the following LTS versions of Node.js: 16, 18, 20, 22, 24, 26.',
+        'To use the @mytracelight/profiling-node package with this version of Node.js, you will need to compile the native addon from source.',
+        'See: https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/profiling-node#building-the-package-from-source',
       );
     });
   }

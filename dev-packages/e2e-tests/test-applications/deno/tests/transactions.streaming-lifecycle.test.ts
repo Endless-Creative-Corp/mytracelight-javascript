@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { SENTRY_KIND } from '@sentry/conventions/attributes';
-import { getSpanOp } from '@sentry-internal/test-utils';
+import { getSpanOp } from '@mytracelight-internal/test-utils';
 
 import { collectRequestSpans } from './utils';
 
@@ -109,7 +109,7 @@ const SEGMENT_SPAN = {
     },
     'sentry.sdk.name': {
       type: 'string',
-      value: 'sentry.javascript.deno',
+      value: 'mytracelight.javascript.deno',
     },
     'sentry.sdk.version': {
       type: 'string',
@@ -137,11 +137,11 @@ const SEGMENT_SPAN = {
     },
     'url.full': {
       type: 'string',
-      value: expect.stringMatching(/^http:\/\/localhost:\d+\/test-sentry-span$/),
+      value: expect.stringMatching(/^http:\/\/localhost:\d+\/test-mytracelight-span$/),
     },
     'url.path': {
       type: 'string',
-      value: '/test-sentry-span',
+      value: '/test-mytracelight-span',
     },
     'url.port': {
       type: 'integer',
@@ -196,7 +196,7 @@ const CHILD_SPAN_ATTRIBUTES = {
   },
   'sentry.sdk.name': {
     type: 'string',
-    value: 'sentry.javascript.deno',
+    value: 'mytracelight.javascript.deno',
   },
   'sentry.sdk.version': {
     type: 'string',
@@ -212,10 +212,10 @@ const CHILD_SPAN_ATTRIBUTES = {
   },
 };
 
-test('Sends streamed spans (http.server and manual with Sentry.startSpan)', async ({ baseURL }) => {
-  const spansPromise = collectRequestSpans('/test-sentry-span');
+test('Sends streamed spans (http.server and manual with MyTraceLight.startSpan)', async ({ baseURL }) => {
+  const spansPromise = collectRequestSpans('/test-mytracelight-span');
 
-  await fetch(`${baseURL}/test-sentry-span`);
+  await fetch(`${baseURL}/test-mytracelight-span`);
 
   const spans = await spansPromise;
   expect(spans).toHaveLength(2);
@@ -223,12 +223,12 @@ test('Sends streamed spans (http.server and manual with Sentry.startSpan)', asyn
   const httpServerSpan = spans.find(span => span.is_segment);
   expect(httpServerSpan).toEqual(SEGMENT_SPAN);
 
-  const sentrySpan = spans.find(span => span.name === 'test-sentry-span');
-  expect(sentrySpan).toEqual({
+  const mytracelightSpan = spans.find(span => span.name === 'test-mytracelight-span');
+  expect(mytracelightSpan).toEqual({
     attributes: CHILD_SPAN_ATTRIBUTES,
     end_timestamp: expect.any(Number),
     is_segment: false,
-    name: 'test-sentry-span',
+    name: 'test-mytracelight-span',
     parent_span_id: httpServerSpan!.span_id,
     span_id: expect.stringMatching(/^[\da-f]{16}$/),
     start_timestamp: expect.any(Number),
@@ -276,7 +276,7 @@ test('Sends streamed span with OTel tracer.startActiveSpan', async ({ baseURL })
   expect(getSpanOp(otelSpan!)).toBeUndefined();
 });
 
-test('OTel span appears as child of Sentry span (interop)', async ({ baseURL }) => {
+test('OTel span appears as child of MyTraceLight span (interop)', async ({ baseURL }) => {
   const spansPromise = collectRequestSpans('/test-interop');
 
   await fetch(`${baseURL}/test-interop`);
@@ -295,14 +295,14 @@ test('OTel span appears as child of Sentry span (interop)', async ({ baseURL }) 
     },
   });
 
-  const sentrySpan = spans.find(span => span.name === 'sentry-parent');
+  const mytracelightSpan = spans.find(span => span.name === 'mytracelight-parent');
   const otelSpan = spans.find(span => span.name === 'otel-child');
 
-  expect(sentrySpan).toEqual({
+  expect(mytracelightSpan).toEqual({
     attributes: CHILD_SPAN_ATTRIBUTES,
     end_timestamp: expect.any(Number),
     is_segment: false,
-    name: 'sentry-parent',
+    name: 'mytracelight-parent',
     parent_span_id: httpServerSpan!.span_id,
     span_id: expect.stringMatching(/^[\da-f]{16}$/),
     start_timestamp: expect.any(Number),
@@ -310,7 +310,7 @@ test('OTel span appears as child of Sentry span (interop)', async ({ baseURL }) 
     trace_id: httpServerSpan!.trace_id,
   });
 
-  // The OTel span is a child of the Sentry span
+  // The OTel span is a child of the MyTraceLight span
   expect(otelSpan).toEqual({
     attributes: {
       ...CHILD_SPAN_ATTRIBUTES,
@@ -322,7 +322,7 @@ test('OTel span appears as child of Sentry span (interop)', async ({ baseURL }) 
     end_timestamp: expect.any(Number),
     is_segment: false,
     name: 'otel-child',
-    parent_span_id: sentrySpan!.span_id,
+    parent_span_id: mytracelightSpan!.span_id,
     span_id: expect.stringMatching(/^[\da-f]{16}$/),
     start_timestamp: expect.any(Number),
     status: 'ok',

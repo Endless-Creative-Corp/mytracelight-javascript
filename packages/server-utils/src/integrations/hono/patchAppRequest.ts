@@ -1,10 +1,10 @@
 import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { HTTP_SERVER } from '@sentry/conventions/op';
-import { debug, getActiveSpan, getOriginalFunction, startSpan, type WrappedFunction } from '@sentry/core';
+import { debug, getActiveSpan, getOriginalFunction, startSpan, type WrappedFunction } from '@mytracelight/core';
 import { INTERNAL_REQUEST_ORIGIN } from './constants';
 import type { Env, Hono } from './honoTypes';
 import { DEBUG_BUILD } from '../../debug-build';
-import { sentryOriginalTraps } from './sentryOriginalTraps';
+import { mytracelightOriginalTraps } from './mytracelightOriginalTraps';
 
 const INTERNAL_REQUEST_OP = HTTP_SERVER;
 
@@ -14,7 +14,7 @@ const INTERNAL_REQUEST_OP = HTTP_SERVER;
 // instrumented and publishes to the request channel. Without this guard the two stack a second,
 // identical internal-request span inside the first. The Proxy owns the span; the channel subscriber
 // reads this flag and opts out. `Symbol.for` on `globalThis` keeps it shared across copies of
-// `@sentry/server-utils`, matching the request-handling dedup markers.
+// `@mytracelight/server-utils`, matching the request-handling dedup markers.
 const INTERNAL_REQUEST_SPAN_ACTIVE = Symbol.for('sentry.hono.internalRequestSpanActive');
 type GuardCarrier = { [INTERNAL_REQUEST_SPAN_ACTIVE]?: boolean };
 
@@ -114,7 +114,7 @@ export function patchAppRequest<E extends Env>(app: Hono<E>): void {
         },
       );
     },
-    ...sentryOriginalTraps(originalRequest),
+    ...mytracelightOriginalTraps(originalRequest),
   });
 
   DEBUG_BUILD && debug.log('[hono] Patched app.request for internal dispatch tracing.');

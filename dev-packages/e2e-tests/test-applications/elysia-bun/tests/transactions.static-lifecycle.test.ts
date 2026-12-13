@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
 test('Sends a transaction for a successful route', async ({ baseURL, request }) => {
   const transactionEventPromise = waitForTransaction('elysia-bun', transactionEvent => {
@@ -124,7 +124,7 @@ test('Creates lifecycle spans for Elysia hooks', async ({ baseURL, request }) =>
   const transactionEvent = await transactionEventPromise;
   const spans = transactionEvent.spans || [];
 
-  // Elysia should produce lifecycle spans enriched with sentry attributes
+  // Elysia should produce lifecycle spans enriched with mytracelight attributes
   const elysiaSpans = spans.filter(span => span.origin === 'auto.http.elysia');
   expect(elysiaSpans.length).toBeGreaterThan(0);
 

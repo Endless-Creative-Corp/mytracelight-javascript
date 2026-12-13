@@ -1,9 +1,9 @@
 /* eslint-disable complexity */
 /* eslint-disable max-lines */
 
-import { resolveAutoInstrument } from '@sentry/bundler-plugins/core';
-import { debug, escapeStringForRegex, parseSemver } from '@sentry/core';
-import { loadModule } from '@sentry/core/server';
+import { resolveAutoInstrument } from '@mytracelight/bundler-plugins/core';
+import { debug, escapeStringForRegex, parseSemver } from '@mytracelight/core';
+import { loadModule } from '@mytracelight/core/server';
 import * as fs from 'fs';
 import { createRequire } from 'module';
 import * as path from 'path';
@@ -14,7 +14,7 @@ import { getBuildPluginOptions, normalizePathForGlob } from './getBuildPluginOpt
 import {
   getDeleteSourceMapsOption,
   SDK_DELETES_SOURCE_MAPS_MESSAGE,
-  sentryEnablesSourceMaps,
+  mytracelightEnablesSourceMaps,
   setSdkDeletesSourceMaps,
 } from './sourceMapOptions';
 import { getClientRouteManifest } from './manifest/createRouteManifest';
@@ -24,18 +24,18 @@ import type {
   EntryPropertyObject,
   IgnoreWarningsOption,
   NextConfigObject,
-  SentryBuildOptions,
+  MyTraceLightBuildOptions,
   WebpackConfigFunction,
   WebpackConfigObject,
   WebpackConfigObjectWithModuleRules,
   WebpackEntryProperty,
   WebpackPluginInstance,
 } from './types';
-import { sentryOrchestrionWebpackPlugin } from '@sentry/server-utils/orchestrion/webpack';
+import { mytracelightOrchestrionWebpackPlugin } from '@mytracelight/server-utils/orchestrion/webpack';
 import { DEFAULT_PAGE_EXTENSIONS, getNextjsVersion } from './util';
-import type { VercelCronsConfigResult } from './withSentryConfig/getFinalConfigObjectUtils';
-import { shouldInjectReleaseIntoClient } from './withSentryConfig/release';
-import { getTunnelRouteInjectedValues } from './withSentryConfig/tunnel';
+import type { VercelCronsConfigResult } from './withMyTraceLightConfig/getFinalConfigObjectUtils';
+import { shouldInjectReleaseIntoClient } from './withMyTraceLightConfig/release';
+import { getTunnelRouteInjectedValues } from './withMyTraceLightConfig/tunnel';
 
 // Next.js runs webpack 3 times, once for the client, the server, and for edge. Because we don't want to print certain
 // warnings 3 times, we keep track of them here.
@@ -46,16 +46,16 @@ let showedMissingGlobalErrorWarningMsg = false;
  *
  * Sets:
  *   - `devtool`, to ensure high-quality sourcemaps are generated
- *   - `entry`, to include user's sentry config files (where `Sentry.init` is called) in the build
- *   - `plugins`, to add SentryWebpackPlugin
+ *   - `entry`, to include user's mytracelight config files (where `MyTraceLight.init` is called) in the build
+ *   - `plugins`, to add MyTraceLightWebpackPlugin
  *
- * @param userNextConfig The user's existing nextjs config, as passed to `withSentryConfig`
- * @param userSentryOptions The user's SentryWebpackPlugin config, as passed to `withSentryConfig`
+ * @param userNextConfig The user's existing nextjs config, as passed to `withMyTraceLightConfig`
+ * @param userMyTraceLightOptions The user's MyTraceLightWebpackPlugin config, as passed to `withMyTraceLightConfig`
  * @returns The function to set as the nextjs config's `webpack` value
  */
 export function constructWebpackConfigFunction({
   userNextConfig = {},
-  userSentryOptions = {},
+  userMyTraceLightOptions = {},
   releaseName,
   routeManifest,
   nextJsVersion,
@@ -64,12 +64,12 @@ export function constructWebpackConfigFunction({
   vercelCronsConfigResult,
 }: {
   userNextConfig: NextConfigObject;
-  userSentryOptions: SentryBuildOptions;
+  userMyTraceLightOptions: MyTraceLightBuildOptions;
   releaseName: string | undefined;
   routeManifest: RouteManifest | undefined;
   nextJsVersion: string | undefined;
   useRunAfterProductionCompileHook: boolean | undefined;
-  /** Whether a build step uploads and deletes the source maps. Without one, Sentry turns none on. */
+  /** Whether a build step uploads and deletes the source maps. Without one, MyTraceLight turns none on. */
   sourceMapUploadStepRuns: boolean;
   vercelCronsConfigResult: VercelCronsConfigResult;
 }): WebpackConfigFunction {
@@ -81,7 +81,7 @@ export function constructWebpackConfigFunction({
     buildContext: BuildContext,
   ): WebpackConfigObject {
     const { isServer, dev: isDev, dir: projectDir } = buildContext;
-    const logger = getBuildLogger(userSentryOptions.silent);
+    const logger = getBuildLogger(userMyTraceLightOptions.silent);
     const runtime = isServer ? (buildContext.nextRuntime === 'edge' ? 'edge' : 'server') : 'client';
     const pageExtensions = userNextConfig.pageExtensions || DEFAULT_PAGE_EXTENSIONS;
     const dotPrefixedPageExtensions = pageExtensions.map(ext => `.${ext}`);
@@ -95,12 +95,12 @@ export function constructWebpackConfigFunction({
     const instrumentationFile = getInstrumentationFile(projectDir, dotPrefixedPageExtensions.concat(['.ts', '.js']));
 
     if (runtime !== 'client') {
-      warnAboutDeprecatedConfigFiles(projectDir, instrumentationFile, runtime, userSentryOptions.silent);
+      warnAboutDeprecatedConfigFiles(projectDir, instrumentationFile, runtime, userMyTraceLightOptions.silent);
     }
     if (runtime === 'server') {
       // was added in v15 (https://github.com/vercel/next.js/pull/67539)
       if (major && major >= 15) {
-        warnAboutMissingOnRequestErrorHandler(instrumentationFile, userSentryOptions.silent);
+        warnAboutMissingOnRequestErrorHandler(instrumentationFile, userMyTraceLightOptions.silent);
       }
     }
 
@@ -127,7 +127,7 @@ export function constructWebpackConfigFunction({
     addValueInjectionLoader({
       newConfig,
       userNextConfig,
-      userSentryOptions,
+      userMyTraceLightOptions,
       buildContext,
       releaseName,
       routeManifest,
@@ -167,13 +167,13 @@ export function constructWebpackConfigFunction({
       appDir: appDirPath,
       pagesDir: pagesDirPath,
       pageExtensionRegex,
-      excludeServerRoutes: userSentryOptions.webpack?.excludeServerRoutes,
+      excludeServerRoutes: userMyTraceLightOptions.webpack?.excludeServerRoutes,
       nextjsRequestAsyncStorageModulePath: getRequestAsyncStorageModuleLocation(
         projectDir,
         rawNewConfig.resolve?.modules,
       ),
       isDev,
-      silent: userSentryOptions.silent,
+      silent: userMyTraceLightOptions.silent,
     };
 
     const normalizeLoaderResourcePath = (resourcePath: string): string => {
@@ -246,16 +246,16 @@ export function constructWebpackConfigFunction({
 
     // TODO(v12): remove the deprecated `webpack.autoInstrument*` options
     /* oxlint-disable typescript/no-deprecated */
-    const deprecatedServerFunctions = userSentryOptions.webpack?.autoInstrumentServerFunctions ?? true;
+    const deprecatedServerFunctions = userMyTraceLightOptions.webpack?.autoInstrumentServerFunctions ?? true;
     const autoInstrument =
-      userSentryOptions.autoInstrument === undefined
+      userMyTraceLightOptions.autoInstrument === undefined
         ? {
             serverFunctions: deprecatedServerFunctions,
             // `webpack.autoInstrumentServerFunctions: false` also turns off the middleware.
-            middleware: deprecatedServerFunctions && (userSentryOptions.webpack?.autoInstrumentMiddleware ?? true),
-            appDirectory: userSentryOptions.webpack?.autoInstrumentAppDirectory ?? true,
+            middleware: deprecatedServerFunctions && (userMyTraceLightOptions.webpack?.autoInstrumentMiddleware ?? true),
+            appDirectory: userMyTraceLightOptions.webpack?.autoInstrumentAppDirectory ?? true,
           }
-        : resolveAutoInstrument(userSentryOptions.autoInstrument, {
+        : resolveAutoInstrument(userMyTraceLightOptions.autoInstrument, {
             serverFunctions: true,
             middleware: true,
             appDirectory: true,
@@ -349,17 +349,17 @@ export function constructWebpackConfigFunction({
       if (
         !hasGlobalErrorFile &&
         !showedMissingGlobalErrorWarningMsg &&
-        !process.env.SENTRY_SUPPRESS_GLOBAL_ERROR_HANDLER_FILE_WARNING
+        !process.env.MYTRACELIGHT_SUPPRESS_GLOBAL_ERROR_HANDLER_FILE_WARNING
       ) {
         logger.log(
-          "[@sentry/nextjs] It seems like you don't have a global error handler set up. It is recommended that you add a 'global-error.js' file with Sentry instrumentation so that React rendering errors are reported to Sentry. Read more: https://docs.sentry.io/platforms/javascript/guides/nextjs/manual-setup/#react-render-errors-in-app-router (you can suppress this warning by setting SENTRY_SUPPRESS_GLOBAL_ERROR_HANDLER_FILE_WARNING=1 as environment variable)",
+          "[@mytracelight/nextjs] It seems like you don't have a global error handler set up. It is recommended that you add a 'global-error.js' file with MyTraceLight instrumentation so that React rendering errors are reported to MyTraceLight. Read more: https://docs.mytracelight.my.id/platforms/javascript/guides/nextjs/manual-setup/#react-render-errors-in-app-router (you can suppress this warning by setting MYTRACELIGHT_SUPPRESS_GLOBAL_ERROR_HANDLER_FILE_WARNING=1 as environment variable)",
         );
         showedMissingGlobalErrorWarningMsg = true;
       }
     }
 
     if (!isServer) {
-      // Tell webpack to inject the client config files (containing the client-side `Sentry.init()` call) into the appropriate output
+      // Tell webpack to inject the client config files (containing the client-side `MyTraceLight.init()` call) into the appropriate output
       // bundles. Store a separate reference to the original `entry` value to avoid an infinite loop. (If we don't do
       // this, we'll have a statement of the form `x.y = () => f(x.y)`, where one of the things `f` does is call `x.y`.
       // Since we're setting `x.y` to be a callback (which, by definition, won't run until some time later), by the time
@@ -369,12 +369,12 @@ export function constructWebpackConfigFunction({
       // be fixed by using `bind`, but this is way simpler.)
       const origEntryProperty = newConfig.entry;
       newConfig.entry = async () =>
-        addSentryToClientEntryProperty(origEntryProperty, buildContext, userSentryOptions.silent);
+        addMyTraceLightToClientEntryProperty(origEntryProperty, buildContext, userMyTraceLightOptions.silent);
 
-      const clientSentryConfigFileName = getClientSentryConfigFile(projectDir);
-      if (clientSentryConfigFileName) {
+      const clientMyTraceLightConfigFileName = getClientMyTraceLightConfigFile(projectDir);
+      if (clientMyTraceLightConfigFileName) {
         logger.warn(
-          `[@sentry/nextjs] DEPRECATION WARNING: It is recommended renaming your \`${clientSentryConfigFileName}\` file, or moving its content to \`instrumentation-client.ts\`. When using Turbopack \`${clientSentryConfigFileName}\` will no longer work. Read more about the \`instrumentation-client.ts\` file: https://nextjs.org/docs/app/api-reference/file-conventions/instrumentation-client`,
+          `[@mytracelight/nextjs] DEPRECATION WARNING: It is recommended renaming your \`${clientMyTraceLightConfigFileName}\` file, or moving its content to \`instrumentation-client.ts\`. When using Turbopack \`${clientMyTraceLightConfigFileName}\` will no longer work. Read more about the \`instrumentation-client.ts\` file: https://nextjs.org/docs/app/api-reference/file-conventions/instrumentation-client`,
         );
       }
     }
@@ -384,12 +384,12 @@ export function constructWebpackConfigFunction({
     // We don't want to do any webpack plugin stuff OR any source maps stuff in dev mode or for the server on static-only builds.
     // Symbolication for dev-mode errors is done elsewhere.
     if (!(isDev || (isStaticExport && isServer))) {
-      const { sentryWebpackPlugin } =
+      const { mytracelightWebpackPlugin } =
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        loadModule<{ sentryWebpackPlugin: any }>('@sentry/bundler-plugins/webpack', module) ?? {};
+        loadModule<{ mytracelightWebpackPlugin: any }>('@mytracelight/bundler-plugins/webpack', module) ?? {};
 
-      if (sentryWebpackPlugin) {
-        if (sentryEnablesSourceMaps(userSentryOptions, sourceMapUploadStepRuns)) {
+      if (mytracelightWebpackPlugin) {
+        if (mytracelightEnablesSourceMaps(userMyTraceLightOptions, sourceMapUploadStepRuns)) {
           // Source maps can be configured in 3 ways:
           // 1. (next config): productionBrowserSourceMaps
           // 2. (next config): experimental.serverSourceMaps
@@ -398,11 +398,11 @@ export function constructWebpackConfigFunction({
           // We only update this if no explicit value is set
           // (Next.js defaults to `false`: https://github.com/vercel/next.js/blob/5f4f96c133bd6b10954812cc2fef6af085b82aa5/packages/next/src/build/webpack/config/blocks/base.ts#L61)
           if (!newConfig.devtool) {
-            debug.log(`[@sentry/nextjs] Automatically enabling source map generation for ${runtime} build.`);
+            debug.log(`[@mytracelight/nextjs] Automatically enabling source map generation for ${runtime} build.`);
             // `hidden-source-map` produces the same sourcemaps as `source-map`, but doesn't include the `sourceMappingURL`
             // comment at the bottom. For folks who aren't publicly hosting their sourcemaps, this is helpful because then
             // the browser won't look for them and throw errors into the console when it can't find them. Because this is a
-            // front-end-only problem, and because `sentry-cli` handles sourcemaps more reliably with the comment than
+            // front-end-only problem, and because `mytracelight-cli` handles sourcemaps more reliably with the comment than
             // without, the option to use `hidden-source-map` only applies to the client-side build.
             if (isServer) {
               newConfig.devtool = 'source-map';
@@ -412,9 +412,9 @@ export function constructWebpackConfigFunction({
           }
 
           // enable source map deletion if not explicitly disabled
-          if (!isServer && getDeleteSourceMapsOption(userSentryOptions) === undefined) {
+          if (!isServer && getDeleteSourceMapsOption(userMyTraceLightOptions) === undefined) {
             debug.warn(SDK_DELETES_SOURCE_MAPS_MESSAGE);
-            setSdkDeletesSourceMaps(userSentryOptions);
+            setSdkDeletesSourceMaps(userMyTraceLightOptions);
           }
         }
 
@@ -425,9 +425,9 @@ export function constructWebpackConfigFunction({
         const distDir = normalizePathForGlob((userNextConfig as NextConfigObject).distDir ?? '.next');
         const distDirAbsPath = path.posix.join(projectDir, distDir);
 
-        const sentryWebpackPluginInstance = sentryWebpackPlugin(
+        const mytracelightWebpackPluginInstance = mytracelightWebpackPlugin(
           getBuildPluginOptions({
-            sentryBuildOptions: userSentryOptions,
+            mytracelightBuildOptions: userMyTraceLightOptions,
             releaseName,
             distDirAbsPath,
             buildTool,
@@ -436,17 +436,17 @@ export function constructWebpackConfigFunction({
         );
 
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-        sentryWebpackPluginInstance._name = 'sentry-webpack-plugin'; // For tests and debugging. Serves no other purpose.
-        newConfig.plugins.push(sentryWebpackPluginInstance);
+        mytracelightWebpackPluginInstance._name = 'mytracelight-webpack-plugin'; // For tests and debugging. Serves no other purpose.
+        newConfig.plugins.push(mytracelightWebpackPluginInstance);
       }
     }
 
-    setupTreeshakingFromConfig(userSentryOptions, newConfig, buildContext);
+    setupTreeshakingFromConfig(userMyTraceLightOptions, newConfig, buildContext);
 
     // Orchestrion code-transform loader — Node server runtime only, never the edge compilation
-    if (runtime === 'server' && userSentryOptions.buildTimeInstrumentation !== false) {
+    if (runtime === 'server' && userMyTraceLightOptions.buildTimeInstrumentation !== false) {
       newConfig.plugins = newConfig.plugins || [];
-      newConfig.plugins.push(sentryOrchestrionWebpackPlugin() as unknown as WebpackPluginInstance);
+      newConfig.plugins.push(mytracelightOrchestrionWebpackPlugin() as unknown as WebpackPluginInstance);
       prependOrchestrionRuntimeExternals(newConfig);
     }
 
@@ -455,15 +455,15 @@ export function constructWebpackConfigFunction({
 }
 
 /**
- * Modify the webpack `entry` property so that the code in `sentry.client.config.js` is
+ * Modify the webpack `entry` property so that the code in `mytracelight.client.config.js` is
  * included in the the necessary bundles.
  *
- * @param currentEntryProperty The value of the property before Sentry code has been injected
+ * @param currentEntryProperty The value of the property before MyTraceLight code has been injected
  * @param buildContext Object passed by nextjs containing metadata about the build
  * @returns The value which the new `entry` property (which will be a function) will return (TODO: this should return
  * the function, rather than the function's return value)
  */
-async function addSentryToClientEntryProperty(
+async function addMyTraceLightToClientEntryProperty(
   currentEntryProperty: WebpackEntryProperty,
   buildContext: BuildContext,
   silent?: boolean,
@@ -479,13 +479,13 @@ async function addSentryToClientEntryProperty(
   const newEntryProperty =
     typeof currentEntryProperty === 'function' ? await currentEntryProperty() : { ...currentEntryProperty };
 
-  const clientSentryConfigFileName = getClientSentryConfigFile(projectDir);
+  const clientMyTraceLightConfigFileName = getClientMyTraceLightConfigFile(projectDir);
   const instrumentationClientFileName = getInstrumentationClientFile(projectDir);
 
   const filesToInject = [];
-  if (clientSentryConfigFileName) {
+  if (clientMyTraceLightConfigFileName) {
     // we need to turn the filename into a path so webpack can find it
-    filesToInject.push(`./${clientSentryConfigFileName}`);
+    filesToInject.push(`./${clientMyTraceLightConfigFileName}`);
   }
   if (instrumentationClientFileName) {
     // we need to turn the filename into a path so webpack can find it
@@ -532,13 +532,13 @@ function getInstrumentationFile(projectDir: string, dotPrefixedExtensions: strin
 function warnAboutMissingOnRequestErrorHandler(instrumentationFile: string | null, silent?: boolean): void {
   if (instrumentationFile && !instrumentationFile.includes('onRequestError')) {
     getBuildLogger(silent).warn(
-      '[@sentry/nextjs] Could not find `onRequestError` hook in instrumentation file. This indicates outdated configuration of the Sentry SDK. Use `Sentry.captureRequestError` to instrument the `onRequestError` hook: https://docs.sentry.io/platforms/javascript/guides/nextjs/manual-setup/#errors-from-nested-react-server-components',
+      '[@mytracelight/nextjs] Could not find `onRequestError` hook in instrumentation file. This indicates outdated configuration of the MyTraceLight SDK. Use `MyTraceLight.captureRequestError` to instrument the `onRequestError` hook: https://docs.mytracelight.my.id/platforms/javascript/guides/nextjs/manual-setup/#errors-from-nested-react-server-components',
     );
   }
 }
 
 /**
- * Searches for old `sentry.(server|edge).config.ts` files and Next.js instrumentation hooks and warns if there are "old"
+ * Searches for old `mytracelight.(server|edge).config.ts` files and Next.js instrumentation hooks and warns if there are "old"
  * config files and no signs of them inside the instrumentation hook.
  *
  * @param projectDir The root directory of the project, where config files would be located
@@ -550,31 +550,31 @@ function warnAboutDeprecatedConfigFiles(
   platform: 'server' | 'edge',
   silent?: boolean,
 ): void {
-  const hasInstrumentationHookWithIndicationsOfSentry =
+  const hasInstrumentationHookWithIndicationsOfMyTraceLight =
     instrumentationFile &&
-    (instrumentationFile.includes('@sentry/') ||
-      instrumentationFile.match(/sentry\.(server|edge)\.config(\.(ts|js))?/));
+    (instrumentationFile.includes('@mytracelight/') ||
+      instrumentationFile.match(/mytracelight\.(server|edge)\.config(\.(ts|js))?/));
 
-  if (hasInstrumentationHookWithIndicationsOfSentry) {
+  if (hasInstrumentationHookWithIndicationsOfMyTraceLight) {
     return;
   }
 
-  for (const filename of [`sentry.${platform}.config.ts`, `sentry.${platform}.config.js`]) {
+  for (const filename of [`mytracelight.${platform}.config.ts`, `mytracelight.${platform}.config.js`]) {
     if (fs.existsSync(path.resolve(projectDir, filename))) {
       getBuildLogger(silent).warn(
-        `[@sentry/nextjs] It appears you've configured a \`${filename}\` file. Please ensure to put this file's content into the \`register()\` function of a Next.js instrumentation file instead. To ensure correct functionality of the SDK, \`Sentry.init\` must be called inside of an instrumentation file. Learn more about setting up an instrumentation file in Next.js: https://nextjs.org/docs/app/building-your-application/optimizing/instrumentation. You can safely delete the \`${filename}\` file afterward.`,
+        `[@mytracelight/nextjs] It appears you've configured a \`${filename}\` file. Please ensure to put this file's content into the \`register()\` function of a Next.js instrumentation file instead. To ensure correct functionality of the SDK, \`MyTraceLight.init\` must be called inside of an instrumentation file. Learn more about setting up an instrumentation file in Next.js: https://nextjs.org/docs/app/building-your-application/optimizing/instrumentation. You can safely delete the \`${filename}\` file afterward.`,
       );
     }
   }
 }
 
 /**
- * Searches for a `sentry.client.config.ts|js` file and returns its file name if it finds one. (ts being prioritized)
+ * Searches for a `mytracelight.client.config.ts|js` file and returns its file name if it finds one. (ts being prioritized)
  *
  * @param projectDir The root directory of the project, where config files would be located
  */
-function getClientSentryConfigFile(projectDir: string): string | void {
-  const possibilities = ['sentry.client.config.ts', 'sentry.client.config.js'];
+function getClientMyTraceLightConfigFile(projectDir: string): string | void {
+  const possibilities = ['mytracelight.client.config.ts', 'mytracelight.client.config.js'];
 
   for (const filename of possibilities) {
     if (fs.existsSync(path.resolve(projectDir, filename))) {
@@ -663,7 +663,7 @@ function addFilesToWebpackEntryPoint(
   // malformed entry point (printed regardless of `debug`, since it means SDK init was not injected at all)
   else {
     getBuildLogger(silent).error(
-      'Sentry Logger [Error]:',
+      'MyTraceLight Logger [Error]:',
       `Could not inject SDK initialization code into entry point ${entryPointName}, as its current value is not in a recognized format.\n`,
       'Expected: string | Array<string> | { [key:string]: any, import: string | Array<string> }\n',
       `Got: ${currentEntryPoint}`,
@@ -700,7 +700,7 @@ function setUpModuleRules(newConfig: WebpackConfigObject): WebpackConfigObjectWi
 function addValueInjectionLoader({
   newConfig,
   userNextConfig,
-  userSentryOptions,
+  userMyTraceLightOptions,
   buildContext,
   releaseName,
   routeManifest,
@@ -709,7 +709,7 @@ function addValueInjectionLoader({
 }: {
   newConfig: WebpackConfigObjectWithModuleRules;
   userNextConfig: NextConfigObject;
-  userSentryOptions: SentryBuildOptions;
+  userMyTraceLightOptions: MyTraceLightBuildOptions;
   buildContext: BuildContext;
   releaseName: string | undefined;
   routeManifest: RouteManifest | undefined;
@@ -719,16 +719,16 @@ function addValueInjectionLoader({
   const assetPrefix = userNextConfig.assetPrefix || userNextConfig.basePath || '';
 
   // Check if release creation is disabled to prevent injection that breaks build determinism
-  const shouldCreateRelease = userSentryOptions.release?.create !== false;
+  const shouldCreateRelease = userMyTraceLightOptions.release?.create !== false;
   const releaseToInject = releaseName && shouldCreateRelease ? releaseName : undefined;
 
   const isomorphicValues = {
-    ...getTunnelRouteInjectedValues(userNextConfig, userSentryOptions),
+    ...getTunnelRouteInjectedValues(userNextConfig, userMyTraceLightOptions),
 
     // The webpack plugin's release injection breaks the `app` directory so we inject the release manually here instead.
-    // Having a release defined in dev-mode spams releases in Sentry so we only set one in non-dev mode
+    // Having a release defined in dev-mode spams releases in MyTraceLight so we only set one in non-dev mode
     // Only inject if release creation is not explicitly disabled (to maintain build determinism)
-    SENTRY_RELEASE: releaseToInject && !buildContext.dev ? { id: releaseToInject } : undefined,
+    MYTRACELIGHT_RELEASE: releaseToInject && !buildContext.dev ? { id: releaseToInject } : undefined,
     // The server reads it to serve the managed tunnel under the base path, dev symbolication to reach the dev server.
     _sentryBasePath: userNextConfig.basePath,
     // This is used to determine version-based dev-symbolication behavior
@@ -746,13 +746,13 @@ function addValueInjectionLoader({
     _sentryRewriteFramesDistDir: userNextConfig.distDir?.replace(/\\/g, '\\\\') || '.next',
     // Inject Vercel crons config for server-side cron auto-instrumentation
     _sentryVercelCronsConfig: vercelCronsConfig ? JSON.stringify(vercelCronsConfig) : undefined,
-    _sentryDeterministicPrerenders: userSentryOptions.deterministicPrerenders ? 'true' : undefined,
+    _sentryDeterministicPrerenders: userMyTraceLightOptions.deterministicPrerenders ? 'true' : undefined,
   };
 
   const clientValues = {
     ...isomorphicValues,
-    SENTRY_RELEASE: shouldInjectReleaseIntoClient(userNextConfig, userSentryOptions)
-      ? isomorphicValues.SENTRY_RELEASE
+    MYTRACELIGHT_RELEASE: shouldInjectReleaseIntoClient(userNextConfig, userMyTraceLightOptions)
+      ? isomorphicValues.MYTRACELIGHT_RELEASE
       : undefined,
     // Get the path part of `assetPrefix`, minus any trailing slash. (We use a placeholder for the origin if
     // `assetPrefix` doesn't include one. Since we only care about the path, it doesn't matter what it is.)
@@ -760,7 +760,7 @@ function addValueInjectionLoader({
       ? new URL(assetPrefix, 'http://dogs.are.great').pathname.replace(/\/$/, '')
       : '',
     _sentryAssetPrefix: userNextConfig.assetPrefix,
-    _sentryExperimentalThirdPartyOriginStackFrames: userSentryOptions._experimental?.thirdPartyOriginStackFrames
+    _sentryExperimentalThirdPartyOriginStackFrames: userMyTraceLightOptions._experimental?.thirdPartyOriginStackFrames
       ? 'true'
       : undefined,
     _sentryRouteManifest: JSON.stringify(routeManifest && getClientRouteManifest(routeManifest)),
@@ -781,7 +781,7 @@ function addValueInjectionLoader({
     });
   } else {
     newConfig.module.rules.push({
-      test: /(?:sentry\.client\.config\.(jsx?|tsx?)|(?:src[\\/])?instrumentation-client\.(js|ts))$/,
+      test: /(?:mytracelight\.client\.config\.(jsx?|tsx?)|(?:src[\\/])?instrumentation-client\.(js|ts))$/,
       use: [
         {
           loader: path.resolve(__dirname, 'loaders/valueInjectionLoader.js'),
@@ -893,34 +893,34 @@ function prependOrchestrionRuntimeExternals(newConfig: WebpackConfigObjectWithMo
 }
 
 /**
- * Returns whether the build replaces `__SENTRY_TRACING__` with `false`, through `excludeTracing` or a define the user
+ * Returns whether the build replaces `__MYTRACELIGHT_TRACING__` with `false`, through `excludeTracing` or a define the user
  * set themselves.
  */
 export function isTracingExcludedAtBuildTime(
   userNextConfig: NextConfigObject,
-  userSentryOptions: SentryBuildOptions = {},
+  userMyTraceLightOptions: MyTraceLightBuildOptions = {},
 ): boolean {
   return (
-    getTreeshakeDefines(userSentryOptions).__SENTRY_TRACING__ === false ||
-    userNextConfig.compiler?.define?.__SENTRY_TRACING__ === false
+    getTreeshakeDefines(userMyTraceLightOptions).__MYTRACELIGHT_TRACING__ === false ||
+    userNextConfig.compiler?.define?.__MYTRACELIGHT_TRACING__ === false
   );
 }
 
 /**
  * Returns the tree-shaking flags to define, based on the user's configuration.
- * https://docs.sentry.io/platforms/javascript/guides/nextjs/configuration/tree-shaking/
+ * https://docs.mytracelight.my.id/platforms/javascript/guides/nextjs/configuration/tree-shaking/
  */
-export function getTreeshakeDefines(userSentryOptions: SentryBuildOptions): Record<string, boolean> {
+export function getTreeshakeDefines(userMyTraceLightOptions: MyTraceLightBuildOptions): Record<string, boolean> {
   const defines: Record<string, boolean> = {};
-  const bundleSizeOptimizations = userSentryOptions.bundleSizeOptimizations;
-  const treeshake = userSentryOptions.webpack?.treeshake;
+  const bundleSizeOptimizations = userMyTraceLightOptions.bundleSizeOptimizations;
+  const treeshake = userMyTraceLightOptions.webpack?.treeshake;
 
   if (bundleSizeOptimizations?.excludeDebugStatements ?? treeshake?.removeDebugLogging) {
-    defines.__SENTRY_DEBUG__ = false;
+    defines.__MYTRACELIGHT_DEBUG__ = false;
   }
 
   if (bundleSizeOptimizations?.excludeTracing ?? treeshake?.removeTracing) {
-    defines.__SENTRY_TRACING__ = false;
+    defines.__MYTRACELIGHT_TRACING__ = false;
   }
 
   if (bundleSizeOptimizations?.excludeReplayIframe ?? treeshake?.excludeReplayIframe) {
@@ -932,7 +932,7 @@ export function getTreeshakeDefines(userSentryOptions: SentryBuildOptions): Reco
   }
 
   if (bundleSizeOptimizations?.excludeReplayWorker ?? treeshake?.excludeReplayCompressionWorker) {
-    defines.__SENTRY_EXCLUDE_REPLAY_WORKER__ = true;
+    defines.__MYTRACELIGHT_EXCLUDE_REPLAY_WORKER__ = true;
   }
 
   return defines;
@@ -942,11 +942,11 @@ export function getTreeshakeDefines(userSentryOptions: SentryBuildOptions): Reco
  * Sets up the tree-shaking flags based on the user's configuration.
  */
 function setupTreeshakingFromConfig(
-  userSentryOptions: SentryBuildOptions,
+  userMyTraceLightOptions: MyTraceLightBuildOptions,
   newConfig: WebpackConfigObjectWithModuleRules,
   buildContext: BuildContext,
 ): void {
-  const defines = getTreeshakeDefines(userSentryOptions);
+  const defines = getTreeshakeDefines(userMyTraceLightOptions);
 
   newConfig.plugins = newConfig.plugins || [];
 

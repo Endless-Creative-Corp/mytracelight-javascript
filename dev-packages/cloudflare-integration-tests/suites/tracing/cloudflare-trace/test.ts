@@ -1,4 +1,4 @@
-import type { Event, SerializedStreamedSpanContainer } from '@sentry/core';
+import type { Event, SerializedStreamedSpanContainer } from '@mytracelight/core';
 import { expect, it } from 'vitest';
 import { SHORT_UUID_MATCHER, UUID_MATCHER } from '../../../expect';
 import { createRunner } from '../../../runner';
@@ -83,7 +83,7 @@ it.skipIf(supports({ minWorkerd: '1.20261009.1' }))(
   },
 );
 
-it('continues an incoming Sentry trace instead of the Cloudflare trace', async ({ signal }) => {
+it('continues an incoming MyTraceLight trace instead of the Cloudflare trace', async ({ signal }) => {
   const errorEvents: Event[] = [];
 
   const runner = createRunner(__dirname)

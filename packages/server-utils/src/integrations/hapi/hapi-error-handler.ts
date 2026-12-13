@@ -4,13 +4,13 @@ import {
   debug,
   getDefaultIsolationScope,
   getIsolationScope,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { DEBUG_BUILD } from '../../debug-build';
 import type { HapiRequest, HapiRequestEvent, HapiServer, HapiServerEvents, HapiShouldHandleError } from './hapi-types';
 import { defaultShouldHandleError } from './hapi-utils';
 
-// Holds the Sentry error-handling state on a server's shared event emitter. Its
-// presence means the single Sentry error listener is already attached, so repeat
+// Holds the MyTraceLight error-handling state on a server's shared event emitter. Its
+// presence means the single MyTraceLight error listener is already attached, so repeat
 // attachments only ever register one listener — whether reached via the `start`
 // and `initialize` channels, a plugin clone that shares the same emitter, or a
 // manual `setupHapiErrorHandler` call.
@@ -20,7 +20,7 @@ import { defaultShouldHandleError } from './hapi-utils';
 // predicate can upgrade it in place: the integration's configured
 // `shouldHandleError` must win even when a default-valued attach (e.g. the
 // deprecated `setupHapiErrorHandler`, which precedes `server.start()`) ran first.
-const ERROR_HANDLER_STATE = '__SENTRY_HAPI_ERROR_HANDLER_STATE__';
+const ERROR_HANDLER_STATE = '__MYTRACELIGHT_HAPI_ERROR_HANDLER_STATE__';
 
 interface HapiErrorHandlerState {
   shouldHandleError: HapiShouldHandleError;
@@ -33,7 +33,7 @@ function isErrorEvent(event: HapiRequestEvent): boolean {
 }
 
 /**
- * Attach a Sentry error listener to a Hapi server's shared event emitter.
+ * Attach a MyTraceLight error listener to a Hapi server's shared event emitter.
  *
  * The listener sets the isolation scope's transaction name from the errored
  * route and captures the error. It is attached once per server: hapi shares one

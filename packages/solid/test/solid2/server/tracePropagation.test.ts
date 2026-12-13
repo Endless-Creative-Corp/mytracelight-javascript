@@ -1,5 +1,5 @@
-import { createTransport, setCurrentClient, startSpan } from '@sentry/core';
-import { NodeClient } from '@sentry/node';
+import { createTransport, setCurrentClient, startSpan } from '@mytracelight/core';
+import { NodeClient } from '@mytracelight/node';
 import type { TraceProvider } from '@solidjs/web';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { solidServerTracePropagationIntegration } from '../../../src/solid2/server';
@@ -16,7 +16,7 @@ describe('solidServerTracePropagationIntegration', () => {
   beforeEach(() => {
     provide.mockClear();
     const client = new NodeClient({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       tracesSampleRate: 1,
       integrations: [],
       transport: () => createTransport({ recordDroppedEvent: () => undefined }, _ => Promise.resolve({})),

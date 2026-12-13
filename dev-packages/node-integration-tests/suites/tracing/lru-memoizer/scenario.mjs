@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import memoizer from 'lru-memoizer';
 
 const run = async () => {
@@ -28,14 +28,14 @@ const run = async () => {
 
   // Keep the span open until the memoized callback fires, recording on the transaction whether the
   // callback ran in the originating span's context.
-  const spanFinished = Sentry.startSpan(
+  const spanFinished = MyTraceLight.startSpan(
     { name: 'test-name', op: 'run' },
     span =>
       new Promise(resolve => {
         memoizedFoo({ foo: 'bar' }, () => {
           span.setAttribute(
             'memoized.context_preserved',
-            Sentry.getActiveSpan()?.spanContext().spanId === span.spanContext().spanId,
+            MyTraceLight.getActiveSpan()?.spanContext().spanId === span.spanContext().spanId,
           );
           resolve();
         });

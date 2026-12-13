@@ -7,7 +7,7 @@ const SERVER_BUILD_CODE = 'const routes = {}; export { routes, entry, future };'
 describe('makeServerBuildCapturePlugin', () => {
   it('should create a plugin with the correct name and enforce post', () => {
     const plugin = makeServerBuildCapturePlugin();
-    expect(plugin.name).toBe('sentry-react-router-server-build-capture');
+    expect(plugin.name).toBe('mytracelight-react-router-server-build-capture');
     expect(plugin.enforce).toBe('post');
   });
 

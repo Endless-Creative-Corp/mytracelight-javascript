@@ -1,7 +1,7 @@
 import { MyWorkflow } from './workflow';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   MY_WORKFLOW: Workflow;
 }
 

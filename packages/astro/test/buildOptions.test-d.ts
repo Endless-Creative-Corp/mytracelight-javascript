@@ -1,14 +1,14 @@
 import { describe, expectTypeOf, it } from 'vitest';
-import type { SentryOptions } from '../src/integration/types';
+import type { MyTraceLightOptions } from '../src/integration/types';
 
-describe('Sentry Astro build-time options type', () => {
+describe('MyTraceLight Astro build-time options type', () => {
   it('includes all options based on type BuildTimeOptionsBase', () => {
-    const completeOptions: SentryOptions = {
+    const completeOptions: MyTraceLightOptions = {
       // --- BuildTimeOptionsBase options ---
       org: 'test-org',
       project: ['test-project', 'other-project'],
       authToken: 'test-auth-token',
-      sentryUrl: 'https://sentry.io',
+      mytracelightUrl: 'https://mytracelight.my.id',
       headers: { Authorization: ' Bearer test-auth-token' },
       telemetry: true,
       silent: false,
@@ -52,40 +52,40 @@ describe('Sentry Astro build-time options type', () => {
         excludeReplayWorker: true,
       },
 
-      // --- SentryOptions specific options ---
+      // --- MyTraceLightOptions specific options ---
       enabled: true,
-      clientInitPath: './src/sentry.client.config.ts',
-      serverInitPath: './src/sentry.server.config.ts',
+      clientInitPath: './src/mytracelight.client.config.ts',
+      serverInitPath: './src/mytracelight.server.config.ts',
       autoInstrumentation: {
         requestHandler: true,
       },
     };
 
-    expectTypeOf(completeOptions).toEqualTypeOf<SentryOptions>();
+    expectTypeOf(completeOptions).toEqualTypeOf<MyTraceLightOptions>();
   });
 
   it('allows partial configuration', () => {
-    const minimalOptions: SentryOptions = { enabled: true };
+    const minimalOptions: MyTraceLightOptions = { enabled: true };
 
-    expectTypeOf(minimalOptions).toEqualTypeOf<SentryOptions>();
+    expectTypeOf(minimalOptions).toEqualTypeOf<MyTraceLightOptions>();
 
-    const partialOptions: SentryOptions = {
+    const partialOptions: MyTraceLightOptions = {
       enabled: true,
       debug: false,
       org: 'my-org',
       project: 'my-project',
     };
 
-    expectTypeOf(partialOptions).toEqualTypeOf<SentryOptions>();
+    expectTypeOf(partialOptions).toEqualTypeOf<MyTraceLightOptions>();
   });
 
   it('supports BuildTimeOptionsBase options at top level', () => {
-    const baseOptions: SentryOptions = {
+    const baseOptions: MyTraceLightOptions = {
       // Test that all BuildTimeOptionsBase options are available at top level
       org: 'test-org',
       project: 'test-project',
       authToken: 'test-token',
-      sentryUrl: 'https://custom.sentry.io',
+      mytracelightUrl: 'https://custom.mytracelight.my.id',
       headers: { 'Custom-Header': 'value' },
       telemetry: false,
       silent: true,
@@ -107,22 +107,22 @@ describe('Sentry Astro build-time options type', () => {
       },
     };
 
-    expectTypeOf(baseOptions).toEqualTypeOf<SentryOptions>();
+    expectTypeOf(baseOptions).toEqualTypeOf<MyTraceLightOptions>();
   });
 
   it('rejects the removed `unstable_sentryVitePluginOptions`', () => {
-    const options: SentryOptions = {
+    const options: MyTraceLightOptions = {
       // @ts-expect-error - removed in v11, use the top-level build options instead
       unstable_sentryVitePluginOptions: {
         sourcemaps: { assets: './dist/**/*' },
       },
     };
 
-    expectTypeOf(options).toEqualTypeOf<SentryOptions>();
+    expectTypeOf(options).toEqualTypeOf<MyTraceLightOptions>();
   });
 
   it('rejects the removed `sourceMapsUploadOptions`', () => {
-    const options: SentryOptions = {
+    const options: MyTraceLightOptions = {
       // @ts-expect-error - removed in v11, use the top-level build options instead
       sourceMapsUploadOptions: {
         org: 'my-org',
@@ -130,6 +130,6 @@ describe('Sentry Astro build-time options type', () => {
       },
     };
 
-    expectTypeOf(options).toEqualTypeOf<SentryOptions>();
+    expectTypeOf(options).toEqualTypeOf<MyTraceLightOptions>();
   });
 });

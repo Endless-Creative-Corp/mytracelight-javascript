@@ -12,7 +12,7 @@ import type {
   RequestHandler,
   ServerBuild,
 } from '@remix-run/server-runtime';
-import type { RequestEventData, Span, TransactionSource, WrappedFunction } from '@sentry/core';
+import type { RequestEventData, Span, TransactionSource, WrappedFunction } from '@mytracelight/core';
 import {
   continueTrace,
   debug,
@@ -32,13 +32,13 @@ import {
   winterCGRequestToRequestData,
   withIsolationScope,
   filterCollectedUrl,
-} from '@sentry/core';
-import { isNodeEnv, loadModule } from '@sentry/core/server';
+} from '@mytracelight/core';
+import { isNodeEnv, loadModule } from '@mytracelight/core/server';
 import { DEBUG_BUILD } from '../utils/debug-build';
 import { createRoutes, getTransactionName, isCloudflareEnv } from '../utils/utils';
 import { extractData, isResponse, json } from '../utils/vendor/response';
 import { captureRemixServerException, errorHandleDataFunction } from './errors';
-import { generateSentryServerTimingHeader, injectServerTimingHeaderValue } from './serverTimingTracePropagation';
+import { generateMyTraceLightServerTimingHeader, injectServerTimingHeaderValue } from './serverTimingTracePropagation';
 import {
   CODE_FUNCTION_NAME,
   ROUTER_NAVIGATION_ROUTE_ID,
@@ -68,14 +68,14 @@ function isCatchResponse(response: Response): boolean {
 }
 
 /**
- * Sentry utility to be used in place of `handleError` function of Remix v2
+ * MyTraceLight utility to be used in place of `handleError` function of Remix v2
  * Remix Docs: https://remix.run/docs/en/main/file-conventions/entry.server#handleerror
  *
  * Should be used in `entry.server` like:
  *
- * export const handleError = Sentry.sentryHandleError
+ * export const handleError = MyTraceLight.mytracelightHandleError
  */
-export function sentryHandleError(err: unknown, { request }: DataFunctionArgs): void {
+export function mytracelightHandleError(err: unknown, { request }: DataFunctionArgs): void {
   // We are skipping thrown responses here as they are handled by
   // `captureRemixServerException` at loader / action level
   // We don't want to capture them twice.
@@ -91,32 +91,32 @@ export function sentryHandleError(err: unknown, { request }: DataFunctionArgs): 
 }
 
 /**
- * Sentry wrapper for Remix's `handleError` function.
+ * MyTraceLight wrapper for Remix's `handleError` function.
  * Remix Docs: https://remix.run/docs/en/main/file-conventions/entry.server#handleerror
  */
-export function wrapHandleErrorWithSentry(
+export function wrapHandleErrorWithMyTraceLight(
   origHandleError: (err: unknown, args: { request: unknown }) => void,
 ): (err: unknown, args: { request: unknown }) => void {
   return function (this: unknown, err: unknown, args: { request: unknown }): void {
     // This is expected to be void but just in case it changes in the future.
     const res = origHandleError.call(this, err, args);
 
-    sentryHandleError(err, args as DataFunctionArgs);
+    mytracelightHandleError(err, args as DataFunctionArgs);
 
     return res;
   };
 }
 
 function getTraceAndBaggage(): {
-  sentryTrace?: string;
-  sentryBaggage?: string;
+  mytracelightTrace?: string;
+  mytracelightBaggage?: string;
 } {
   if (isNodeEnv() || isCloudflareEnv()) {
     const traceData = getTraceData();
 
     return {
-      sentryTrace: traceData['sentry-trace'],
-      sentryBaggage: traceData.baggage,
+      mytracelightTrace: traceData['sentry-trace'],
+      mytracelightBaggage: traceData.baggage,
     };
   }
 
@@ -126,7 +126,7 @@ function getTraceAndBaggage(): {
 function makeWrappedDocumentRequestFunction(instrumentTracing?: boolean) {
   return function (origDocumentRequestFunction: HandleDocumentRequestFunction): HandleDocumentRequestFunction {
     return async function (this: unknown, request: Request, ...args: unknown[]): Promise<Response> {
-      const serverTimingHeader = generateSentryServerTimingHeader();
+      const serverTimingHeader = generateMyTraceLightServerTimingHeader();
 
       let response: Response;
 
@@ -248,7 +248,7 @@ function makeWrappedDataFunction(
 
     // Redirects bypass makeWrappedDocumentRequestFunction, so we inject Server-Timing here.
     if (isResponse(res) && isRedirectResponse(res)) {
-      const serverTimingHeader = generateSentryServerTimingHeader();
+      const serverTimingHeader = generateMyTraceLightServerTimingHeader();
       if (serverTimingHeader) {
         return injectServerTimingHeaderValue(res, serverTimingHeader);
       }
@@ -283,8 +283,8 @@ function makeWrappedRootLoader(instrumentTracing?: boolean, build?: ServerBuild)
       const traceAndBaggage = getTraceAndBaggage();
 
       if (isDeferredData(res)) {
-        res.data['sentryTrace'] = traceAndBaggage.sentryTrace;
-        res.data['sentryBaggage'] = traceAndBaggage.sentryBaggage;
+        res.data['mytracelightTrace'] = traceAndBaggage.mytracelightTrace;
+        res.data['mytracelightBaggage'] = traceAndBaggage.mytracelightBaggage;
 
         return res;
       }
@@ -402,7 +402,7 @@ function wrapRequestHandler<T extends ServerBuild | (() => ServerBuild | Promise
 
       return continueTrace(
         {
-          sentryTrace: request.headers.get('sentry-trace') || '',
+          mytracelightTrace: request.headers.get('sentry-trace') || '',
           baggage: request.headers.get('baggage') || '',
         },
         async () => {
@@ -472,7 +472,7 @@ function instrumentBuildCallback(
     const wrappedRoute = { ...route, module: { ...route.module } };
 
     // Entry module should have a loader function to provide `sentry-trace` and `baggage`
-    // They will be available for the root `meta` function as `data.sentryTrace` and `data.sentryBaggage`
+    // They will be available for the root `meta` function as `data.mytracelightTrace` and `data.mytracelightBaggage`
     if (!wrappedRoute.parentId) {
       if (!wrappedRoute.module.loader) {
         wrappedRoute.module.loader = () => ({});

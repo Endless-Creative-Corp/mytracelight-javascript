@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { SDK_VERSION, SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE } from '@sentry/core';
+import { SDK_VERSION, SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '@mytracelight/core';
 import {
   SENTRY_IS_LOCALHOST,
   CULTURE_CALENDAR,
@@ -28,7 +28,7 @@ import {
   SENTRY_OP,
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 import {
   collectStreamedSpans,
@@ -37,9 +37,9 @@ import {
   waitForStreamedSpanEnvelope,
 } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   'creates a pageload streamed span envelope with url as pageload span name source',
   async ({ browserName, getLocalTestUrl, page }) => {
     const collectedSpans = collectStreamedSpans(page);
@@ -61,7 +61,7 @@ sentryTest(
 
     expect(envelopeHeader).toEqual({
       sdk: {
-        name: 'sentry.javascript.browser',
+        name: 'mytracelight.javascript.browser',
         version: SDK_VERSION,
       },
       sent_at: expect.any(String),
@@ -81,7 +81,7 @@ sentryTest(
     expect(Number.isNaN(numericSampleRand)).toBe(false);
 
     expect(envelopeItem[0][0].item_count).toBe(spans.length);
-    await page.evaluate(() => (window as any).Sentry.flush());
+    await page.evaluate(() => (window as any).MyTraceLight.flush());
     expect(collectedSpans.filter(span => !span.is_segment)).not.toHaveLength(0);
 
     expect(pageloadSpan?.start_timestamp).toBeCloseTo(timeOrigin, 1);
@@ -107,7 +107,7 @@ sentryTest(
         },
         [URL_FULL]: {
           type: 'string',
-          value: 'http://sentry-test.io/index.html',
+          value: 'http://mytracelight-test.io/index.html',
         },
         [URL_PATH]: {
           type: 'string',
@@ -159,13 +159,13 @@ sentryTest(
           type: 'string',
           value: 'auto.pageload.browser',
         },
-        [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: {
+        [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: {
           type: 'integer',
           value: 1,
         },
         [SENTRY_SDK_NAME]: {
           type: 'string',
-          value: 'sentry.javascript.browser',
+          value: 'mytracelight.javascript.browser',
         },
         [SENTRY_SDK_VERSION]: {
           type: 'string',

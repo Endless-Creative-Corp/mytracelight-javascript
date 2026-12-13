@@ -1,9 +1,9 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { embed, embedMany } from 'ai';
 import { MockEmbeddingModelV1 } from 'ai/test';
 
 async function run() {
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     // Single embedding
     await embed({
       model: new MockEmbeddingModelV1({

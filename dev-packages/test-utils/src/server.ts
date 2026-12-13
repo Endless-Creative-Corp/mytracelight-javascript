@@ -1,15 +1,15 @@
-import type { Envelope } from '@sentry/core';
-import { parseEnvelope } from '@sentry/core';
+import type { Envelope } from '@mytracelight/core';
+import { parseEnvelope } from '@mytracelight/core';
 import express from 'express';
 import type { AddressInfo } from 'net';
 
 /**
- * Creates a basic Sentry server that accepts POST to the envelope endpoint
+ * Creates a basic MyTraceLight server that accepts POST to the envelope endpoint
  *
  * This does no checks on the envelope, it just calls the callback if it managed to parse an envelope from the raw POST
  * body data.
  */
-export function createBasicSentryServer(onEnvelope: (env: Envelope) => void): Promise<[number, () => void]> {
+export function createBasicMyTraceLightServer(onEnvelope: (env: Envelope) => void): Promise<[number, () => void]> {
   const app = express();
 
   app.use(express.raw({ type: () => true, inflate: true, limit: '100mb' }));
@@ -22,7 +22,7 @@ export function createBasicSentryServer(onEnvelope: (env: Envelope) => void): Pr
       console.error(e);
     }
 
-    // Browsers send envelopes cross-origin, as they do to sentry.io, and reject the response without this.
+    // Browsers send envelopes cross-origin, as they do to mytracelight.my.id, and reject the response without this.
     res.set('Access-Control-Allow-Origin', '*');
     res.status(200).send();
   });

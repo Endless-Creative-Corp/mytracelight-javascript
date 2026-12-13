@@ -1,6 +1,6 @@
 import { types } from 'node:util';
 import { Worker } from 'node:worker_threads';
-import type { Contexts, Event, EventHint, Integration, IntegrationFn, ScopeData } from '@sentry/core';
+import type { Contexts, Event, EventHint, Integration, IntegrationFn, ScopeData } from '@mytracelight/core';
 import {
   debug,
   defineIntegration,
@@ -10,7 +10,7 @@ import {
   getFilenameToDebugIdMap,
   getIsolationScope,
   GLOBAL_OBJ,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import type { NodeClient } from '../../sdk/client';
 import { isDebuggerEnabled } from '../../utils/debug';
 import type { AnrIntegrationOptions, WorkerStartData } from './common';
@@ -25,7 +25,7 @@ function log(message: string, ...args: unknown[]): void {
   debug.log(`[ANR] ${message}`, ...args);
 }
 
-function globalWithScopeFetchFn(): typeof GLOBAL_OBJ & { __SENTRY_GET_SCOPES__?: () => ScopeData } {
+function globalWithScopeFetchFn(): typeof GLOBAL_OBJ & { __MYTRACELIGHT_GET_SCOPES__?: () => ScopeData } {
   return GLOBAL_OBJ;
 }
 
@@ -75,7 +75,7 @@ const _anrIntegration = ((options: Partial<AnrIntegrationOptions> = {}) => {
   // Hookup the scope fetch function to the global object so that it can be called from the worker thread via the
   // debugger when it pauses
   const gbl = globalWithScopeFetchFn();
-  gbl.__SENTRY_GET_SCOPES__ = getScopeData;
+  gbl.__MYTRACELIGHT_GET_SCOPES__ = getScopeData;
 
   return {
     name: INTEGRATION_NAME,
@@ -123,10 +123,10 @@ type AnrReturn = (options?: Partial<AnrIntegrationOptions>) => Integration & Anr
 /**
  * Application Not Responding (ANR) integration for Node.js applications.
  *
- * @deprecated The ANR integration has been deprecated. Use `eventLoopBlockIntegration` from `@sentry/node-native` instead.
+ * @deprecated The ANR integration has been deprecated. Use `eventLoopBlockIntegration` from `@mytracelight/node-native` instead.
  *
  * Detects when the Node.js main thread event loop is blocked for more than the configured
- * threshold (5 seconds by default) and reports these as Sentry events.
+ * threshold (5 seconds by default) and reports these as MyTraceLight events.
  *
  * ANR detection uses a worker thread to monitor the event loop in the main app thread.
  * The main app thread sends a heartbeat message to the ANR worker thread every 50ms by default.
@@ -144,10 +144,10 @@ type AnrReturn = (options?: Partial<AnrIntegrationOptions>) => Integration & Anr
  *
  * @example
  * ```javascript
- * Sentry.init({
- *   dsn: "https://examplePublicKey@o0.ingest.sentry.io/0",
+ * MyTraceLight.init({
+ *   dsn: "https://examplePublicKey@o0.ingest.mytracelight.my.id/0",
  *   integrations: [
- *     Sentry.anrIntegration({
+ *     MyTraceLight.anrIntegration({
  *       anrThreshold: 5000,
  *       captureStackTrace: true,
  *       pollInterval: 50,
@@ -273,13 +273,13 @@ async function _startWorker(
 /**
  * @see {@link disableBlockDetectionForCallback}
  *
- * @deprecated The ANR integration has been deprecated. Use `eventLoopBlockIntegration` from `@sentry/node-native` instead.
+ * @deprecated The ANR integration has been deprecated. Use `eventLoopBlockIntegration` from `@mytracelight/node-native` instead.
  */
 export function disableAnrDetectionForCallback<T>(callback: () => T): T;
 /**
  * @see {@link disableBlockDetectionForCallback}
  *
- * @deprecated The ANR integration has been deprecated. Use `eventLoopBlockIntegration` from `@sentry/node-native` instead.
+ * @deprecated The ANR integration has been deprecated. Use `eventLoopBlockIntegration` from `@mytracelight/node-native` instead.
  */
 export function disableAnrDetectionForCallback<T>(callback: () => Promise<T>): Promise<T>;
 /**
@@ -289,7 +289,7 @@ export function disableAnrDetectionForCallback<T>(callback: () => Promise<T>): P
  * are expected to block the event loop, such as intensive computational tasks or
  * synchronous I/O operations.
  *
- * @deprecated The ANR integration has been deprecated. Use `eventLoopBlockIntegration` from `@sentry/node-native` instead.
+ * @deprecated The ANR integration has been deprecated. Use `eventLoopBlockIntegration` from `@mytracelight/node-native` instead.
  */
 export function disableAnrDetectionForCallback<T>(callback: () => T | Promise<T>): T | Promise<T> {
   const integration = getClient()?.getIntegrationByName(INTEGRATION_NAME) as AnrInternal | undefined;

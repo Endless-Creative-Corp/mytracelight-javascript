@@ -1,5 +1,5 @@
-import { sentryWebpackPlugin } from "@sentry/bundler-plugins/webpack";
-import { sentryConfig } from "../configs/component-annotation.config.js";
+import { mytracelightWebpackPlugin } from "@mytracelight/bundler-plugins/webpack";
+import { mytracelightConfig } from "../configs/component-annotation.config.js";
 import { resolve } from "node:path";
 
 export default {
@@ -34,5 +34,5 @@ export default {
     react: "react",
     "react/jsx-runtime": "react/jsx-runtime",
   },
-  plugins: [sentryWebpackPlugin(sentryConfig)],
+  plugins: [mytracelightWebpackPlugin(mytracelightConfig)],
 };

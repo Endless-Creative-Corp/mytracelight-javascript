@@ -1,5 +1,5 @@
 import type { Span } from '@opentelemetry/api';
-import type { Scope } from '@sentry/core';
+import type { Scope } from '@mytracelight/core';
 
 /**
  * Vendored from bullmq@5.79.1 — src/interfaces/telemetry.ts
@@ -70,7 +70,7 @@ export interface Telemetry<Context> {
   meter?: Meter;
 }
 
-export interface SentryContext {
+export interface MyTraceLightContext {
   span: Span | undefined;
   scope: Scope;
   producerSpanContext?: {

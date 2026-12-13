@@ -1,11 +1,11 @@
 // React Router v7 uses the same integration as v6
-import type { browserTracingIntegration } from '@sentry/browser';
-import type { Integration } from '@sentry/core';
-import { defineIntegration } from '@sentry/core';
+import type { browserTracingIntegration } from '@mytracelight/browser';
+import type { Integration } from '@mytracelight/core';
+import { defineIntegration } from '@mytracelight/core';
 import type { ReactRouterOptions } from './reactrouter-compat-utils';
 import {
   createReactRouterV6CompatibleTracingIntegration,
-  createV6CompatibleWithSentryReactRouterRouting,
+  createV6CompatibleWithMyTraceLightReactRouterRouting,
   createV6CompatibleWrapCreateBrowserRouter,
   createV6CompatibleWrapCreateMemoryRouter,
   createV6CompatibleWrapUseRoutes,
@@ -31,18 +31,18 @@ export const reactRouterV7BrowserTracingIntegration: typeof _reactRouterV7Browse
 );
 
 /**
- * A higher-order component that adds Sentry routing instrumentation to a React Router v7 Route component.
+ * A higher-order component that adds MyTraceLight routing instrumentation to a React Router v7 Route component.
  * This is used to automatically capture route changes as transactions.
  *
  * @deprecated Use `wrapReactRouterRouting` instead.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function withSentryReactRouterV7Routing<P extends Record<string, any>, R extends React.FC<P>>(routes: R): R {
-  return createV6CompatibleWithSentryReactRouterRouting<P, R>(routes, '7');
+export function withMyTraceLightReactRouterV7Routing<P extends Record<string, any>, R extends React.FC<P>>(routes: R): R {
+  return createV6CompatibleWithMyTraceLightReactRouterRouting<P, R>(routes, '7');
 }
 
 /**
- * A wrapper function that adds Sentry routing instrumentation to a React Router v7 createBrowserRouter function.
+ * A wrapper function that adds MyTraceLight routing instrumentation to a React Router v7 createBrowserRouter function.
  * This is used to automatically capture route changes as transactions when using the createBrowserRouter API.
  *
  * @deprecated Use `wrapCreateBrowserRouter` instead.
@@ -55,7 +55,7 @@ export function wrapCreateBrowserRouterV7<
 }
 
 /**
- * A wrapper function that adds Sentry routing instrumentation to a React Router v7 createMemoryRouter function.
+ * A wrapper function that adds MyTraceLight routing instrumentation to a React Router v7 createMemoryRouter function.
  * This is used to automatically capture route changes as transactions when using the createMemoryRouter API.
  * The difference between createBrowserRouter and createMemoryRouter is that with createMemoryRouter,
  * optional `initialEntries` are also taken into account.
@@ -70,7 +70,7 @@ export function wrapCreateMemoryRouterV7<
 }
 
 /**
- * A wrapper function that adds Sentry routing instrumentation to a React Router v7 useRoutes hook.
+ * A wrapper function that adds MyTraceLight routing instrumentation to a React Router v7 useRoutes hook.
  * This is used to automatically capture route changes as transactions when using the useRoutes hook.
  *
  * @deprecated Use `wrapUseRoutes` instead.

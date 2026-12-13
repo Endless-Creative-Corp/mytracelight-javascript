@@ -7,16 +7,16 @@ dependencies on OpenTelemetry. Below we will outline the steps you need to take 
 Before updating to `8.x` of the SDK, we recommend upgrading to the latest version of `7.x`. You can then follow
 [these steps](#deprecations-in-7x) remove deprecated methods in `7.x` before upgrading to `8.x`.
 
-The v8 version of the JavaScript SDK requires a self-hosted version of Sentry 24.4.2 (for user feedback screenshots) or
+The v8 version of the JavaScript SDK requires a self-hosted version of MyTraceLight 24.4.2 (for user feedback screenshots) or
 higher. Lower versions may continue to work, but may not support all features (e.g. the new user feedback APIs).
 
 ## 1. Version Support changes:
 
 **Node.js**: We now officially support Node 14.18+ for our CJS package, and Node 18.19.1+ for our ESM package. This
-applies to `@sentry/node` and all of our node-based server-side sdks (`@sentry/nextjs`, `@sentry/serverless`, etc.). We
+applies to `@mytracelight/node` and all of our node-based server-side sdks (`@mytracelight/nextjs`, `@sentry/serverless`, etc.). We
 no longer test against Node 8, 10, or 12 and cannot guarantee that the SDK will work as expected on these versions.
 
-**Browser**: Our browser SDKs (`@sentry/browser`, `@sentry/react`, `@sentry/vue`, etc.) now require ES2018+
+**Browser**: Our browser SDKs (`@mytracelight/browser`, `@mytracelight/react`, `@mytracelight/vue`, etc.) now require ES2018+
 compatibility plus support for
 [`globalThis`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/globalThis). This means
 that we no longer support IE11 (end of an era). This also means that the Browser SDK requires the fetch API to be
@@ -43,16 +43,16 @@ For IE11 support please transpile your code to ES5 using babel or similar and ad
 
 We've removed the following packages:
 
-- [@sentry/hub](#sentryhub)
-- [@sentry/tracing](#sentrytracing)
-- [@sentry/integrations](#sentryintegrations)
-- [@sentry/serverless](#sentryserverless)
-- [@sentry/replay](#sentryreplay)
+- [@sentry/hub](#mytracelighthub)
+- [@sentry/tracing](#mytracelighttracing)
+- [@sentry/integrations](#mytracelightintegrations)
+- [@sentry/serverless](#mytracelightserverless)
+- [@mytracelight/replay](#mytracelightreplay)
 
 #### @sentry/hub
 
 `@sentry/hub` has been removed and will no longer be published. All of the `@sentry/hub` exports have moved to
-`@sentry/core`.
+`@mytracelight/core`.
 
 #### @sentry/tracing
 
@@ -63,10 +63,10 @@ For Browser SDKs you can import `browserTracingIntegration` from the SDK directl
 
 ```js
 // v7
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 import { BrowserTracing } from '@sentry/tracing';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: '__DSN__',
   tracesSampleRate: 1.0,
   integrations: [new BrowserTracing()],
@@ -75,25 +75,25 @@ Sentry.init({
 
 ```js
 // v8
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: '__DSN__',
   tracesSampleRate: 1.0,
-  integrations: [Sentry.browserTracingIntegration()],
+  integrations: [MyTraceLight.browserTracingIntegration()],
 });
 ```
 
 If you don't want to use `browserTracingIntegration` but still manually start spans, you can now use
-`Sentry.registerSpanErrorInstrumentation()` to setup handlers for span instrumentation.
+`MyTraceLight.registerSpanErrorInstrumentation()` to setup handlers for span instrumentation.
 `registerSpanErrorInstrumentation` replaces the `addExtensionMethods` method from `@sentry/tracing`.
 
 ```js
 // v7
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 import '@sentry/tracing';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: '__DSN__',
   tracesSampleRate: 1.0,
 });
@@ -101,11 +101,11 @@ Sentry.init({
 
 ```js
 // v8
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-Sentry.registerSpanErrorInstrumentation();
+MyTraceLight.registerSpanErrorInstrumentation();
 
-Sentry.init({
+MyTraceLight.init({
   dsn: '__DSN__',
   tracesSampleRate: 1.0,
 });
@@ -115,10 +115,10 @@ For Node SDKs you no longer need the side effect import, you can remove all refe
 
 ```js
 // v7
-const Sentry = require('@sentry/node');
+const MyTraceLight = require('@mytracelight/node');
 require('@sentry/tracing');
 
-Sentry.init({
+MyTraceLight.init({
   dsn: '__DSN__',
   tracesSampleRate: 1.0,
 });
@@ -126,9 +126,9 @@ Sentry.init({
 
 ```js
 // v8
-const Sentry = require('@sentry/node');
+const MyTraceLight = require('@mytracelight/node');
 
-Sentry.init({
+MyTraceLight.init({
   dsn: '__DSN__',
   tracesSampleRate: 1.0,
 });
@@ -137,7 +137,7 @@ Sentry.init({
 #### @sentry/integrations
 
 `@sentry/integrations` has been removed and will no longer be published. We moved pluggable integrations from their own
-package (`@sentry/integrations`) to `@sentry/browser` and `@sentry/node`. in addition they are now functions instead of
+package (`@sentry/integrations`) to `@mytracelight/browser` and `@mytracelight/node`. in addition they are now functions instead of
 classes.
 
 ```js
@@ -147,17 +147,17 @@ import { RewriteFrames } from '@sentry/integrations';
 
 ```js
 // v8
-import { rewriteFramesIntegration } from '@sentry/browser';
+import { rewriteFramesIntegration } from '@mytracelight/browser';
 ```
 
-Integrations that are now exported from `@sentry/browser` (or framework-specific packages like `@sentry/react`):
+Integrations that are now exported from `@mytracelight/browser` (or framework-specific packages like `@mytracelight/react`):
 
 - `httpClientIntegration` (`HTTPClient`)
 - `contextLinesIntegration` (`ContextLines`)
 - `reportingObserverIntegration` (`ReportingObserver`)
 
-Integrations that are now exported from `@sentry/node` and `@sentry/browser` (or framework-specific packages like
-`@sentry/react`):
+Integrations that are now exported from `@mytracelight/node` and `@mytracelight/browser` (or framework-specific packages like
+`@mytracelight/react`):
 
 - `captureConsoleIntegration` (`CaptureConsole`)
 - `debugIntegration` (`Debug`)
@@ -171,9 +171,9 @@ The `Transaction` integration has been removed from `@sentry/integrations`. Ther
 #### @sentry/serverless
 
 `@sentry/serverless` has been removed and will no longer be published. The serverless package has been split into two
-different packages, `@sentry/aws-serverless` and `@sentry/google-cloud-serverless`.
+different packages, `@mytracelight/aws-serverless` and `@mytracelight/google-cloud-serverless`.
 
-The `@sentry/google-cloud-serverless` package has also been changed to only emit CJS builds because it can only
+The `@mytracelight/google-cloud-serverless` package has also been changed to only emit CJS builds because it can only
 instrument CJS. ESM support will be re-added at a later date.
 
 In `@sentry/serverless` you had to use a namespace import to initialize the SDK. This has been removed so that you can
@@ -181,17 +181,17 @@ directly import from the SDK instead.
 
 ```js
 // v7
-const Sentry = require('@sentry/serverless');
+const MyTraceLight = require('@sentry/serverless');
 
-Sentry.AWSLambda.init({
+MyTraceLight.AWSLambda.init({
   dsn: '__DSN__',
   tracesSampleRate: 1.0,
 });
 
 // v8
-const Sentry = require('@sentry/aws-serverless');
+const MyTraceLight = require('@mytracelight/aws-serverless');
 
-Sentry.init({
+MyTraceLight.init({
   dsn: '__DSN__',
   tracesSampleRate: 1.0,
 });
@@ -199,34 +199,34 @@ Sentry.init({
 
 ```js
 // v7
-const Sentry = require('@sentry/serverless');
+const MyTraceLight = require('@sentry/serverless');
 
-Sentry.GCPFunction.init({
+MyTraceLight.GCPFunction.init({
   dsn: '__DSN__',
   tracesSampleRate: 1.0,
 });
 
 // v8
-const Sentry = require('@sentry/google-cloud-serverless');
+const MyTraceLight = require('@mytracelight/google-cloud-serverless');
 
-Sentry.init({
+MyTraceLight.init({
   dsn: '__DSN__',
   tracesSampleRate: 1.0,
 });
 ```
 
-#### @sentry/replay
+#### @mytracelight/replay
 
-`@sentry/replay` has been removed and will no longer be published. You can import replay functionality and the replay
-integration directly from the Browser SDK or browser framework-specific packages like `@sentry/react`.
+`@mytracelight/replay` has been removed and will no longer be published. You can import replay functionality and the replay
+integration directly from the Browser SDK or browser framework-specific packages like `@mytracelight/react`.
 
 ```js
 // v7
-import { Replay } from '@sentry/replay';
+import { Replay } from '@mytracelight/replay';
 ```
 
 ```js
-import { replayIntegration } from '@sentry/browser';
+import { replayIntegration } from '@mytracelight/browser';
 ```
 
 ## 3. Performance Monitoring Changes
@@ -237,8 +237,8 @@ import { replayIntegration } from '@sentry/browser';
 
 ### Initializing the Node SDK
 
-If you are using `@sentry/node` or `@sentry/bun`, or a package that depends on it (`@sentry/nextjs`, `@sentry/remix`,
-`@sentry/sveltekit`, `@sentry/`), you will need to initialize the SDK differently. The primary change is to ensure that
+If you are using `@mytracelight/node` or `@mytracelight/bun`, or a package that depends on it (`@mytracelight/nextjs`, `@mytracelight/remix`,
+`@mytracelight/sveltekit`, `@mytracelight/`), you will need to initialize the SDK differently. The primary change is to ensure that
 the SDK is initialized as early as possible. See [Initializing the SDK in v8](../v8-initializing.md) on what steps to
 follow.
 
@@ -246,11 +246,11 @@ For example with the Remix SDK, you should initialize the SDK at the top of your
 before you do anything else.
 
 ```js
-// first import Sentry and initialize Sentry
-import * as Sentry from '@sentry/remix';
+// first import MyTraceLight and initialize MyTraceLight
+import * as MyTraceLight from '@mytracelight/remix';
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   tracesSampleRate: 1,
   tracePropagationTargets: ['example.org'],
   // Disabling to test series of envelopes deterministically.
@@ -262,7 +262,7 @@ import type { EntryContext } from '@remix-run/node';
 import { RemixServer } from '@remix-run/react';
 import { renderToString } from 'react-dom/server';
 
-export const handleError = Sentry.wrapRemixHandleError;
+export const handleError = MyTraceLight.wrapRemixHandleError;
 ```
 
 ### Performance Monitoring API
@@ -277,23 +277,23 @@ helpers to create spans.
 ```js
 // Measure how long a callback takes, `startSpan` returns the value of the callback.
 // The span will become the "active span" for the duration of the callback.
-const value = Sentry.startSpan({ name: 'mySpan' }, span => {
+const value = MyTraceLight.startSpan({ name: 'mySpan' }, span => {
   span.setAttribute('key', 'value');
   return expensiveFunction();
 });
 
 // `startSpan` works with async callbacks as well - just make sure to return a promise!
-const value = await Sentry.startSpan({ name: 'mySpan' }, async span => {
+const value = await MyTraceLight.startSpan({ name: 'mySpan' }, async span => {
   span.setAttribute('key', 'value');
   return await expensiveFunction();
 });
 
 // You can nest spans via more `startSpan` calls.
-const value = Sentry.startSpan({ name: 'mySpan' }, span => {
+const value = MyTraceLight.startSpan({ name: 'mySpan' }, span => {
   span.setAttribute('key1', 'value1');
 
   // `nestedSpan` becomes the child of `mySpan`.
-  return Sentry.startSpan({ name: 'nestedSpan' }, nestedSpan => {
+  return MyTraceLight.startSpan({ name: 'nestedSpan' }, nestedSpan => {
     nestedSpan.setAttribute('key2', 'value2');
     return expensiveFunction();
   });
@@ -301,12 +301,12 @@ const value = Sentry.startSpan({ name: 'mySpan' }, span => {
 
 // You can also create an inactive span that does not take a callback.
 // Useful when you need to pass a span reference into another closure (like measuring duration between hooks).
-const span = Sentry.startInactiveSpan({ name: 'mySpan' });
+const span = MyTraceLight.startInactiveSpan({ name: 'mySpan' });
 
 // Use `startSpanManual` if you want to manually control when to end the span
 // Useful when you need to hook into event emitters or similar.
 function middleware(res, req, next) {
-  return Sentry.startSpanManual({ name: 'mySpan' }, span => {
+  return MyTraceLight.startSpanManual({ name: 'mySpan' }, span => {
     res.on('finish', () => {
       span.end();
     });
@@ -322,7 +322,7 @@ To accommodate these changes, we're removed the following APIs:
 - [`startTransaction` and `span.startChild`](#deprecate-starttransaction--spanstartchild)
 - [Certain arguments in `startSpan` and `startTransaction`](#deprecate-arguments-for-startspan-apis)
 - [`scope.getSpan` and `scope.setSpan`](#deprecate-scopegetspan-and-scopesetspan)
-- [Variations of `continueTrace`](#deprecate-variations-of-sentrycontinuetrace)
+- [Variations of `continueTrace`](#deprecate-variations-of-mytracelightcontinuetrace)
 
 We've also removed a variety of [top level fields](#deprecated-fields-on-span-and-transaction) on the `span` class.
 
@@ -368,7 +368,7 @@ To make sure these integrations work properly you'll have to change how you
 ### General
 
 Removed top-level exports: `tracingOrigins`, `MetricsAggregator`, `metricsAggregatorIntegration`, `Severity`,
-`Sentry.configureScope`, `Span`, `spanStatusfromHttpCode`, `makeMain`, `pushScope`, `popScope`,
+`MyTraceLight.configureScope`, `Span`, `spanStatusfromHttpCode`, `makeMain`, `pushScope`, `popScope`,
 `addGlobalEventProcessor`, `timestampWithMs`, `addExtensionMethods`, `addGlobalEventProcessor`, `getActiveTransaction`
 
 Removed `@sentry/utils` exports: `timestampWithMs`, `addOrUpdateIntegration`, `tracingContextFromHeaders`, `walk`
@@ -378,7 +378,7 @@ Removed `@sentry/utils` exports: `timestampWithMs`, `addOrUpdateIntegration`, `t
 - [`tracingOrigins` option replaced with `tracePropagationTargets`](#tracingorigins-has-been-replaced-by-tracepropagationtargets)
 - [Removal of `MetricsAggregator` and `metricsAggregatorIntegration`](#removal-of-the-metricsaggregator-integration-class-and-metricsaggregatorintegration)
 - [Removal of `Severity` Enum](#removal-of-severity-enum)
-- [Removal of `Sentry.configureScope` method](#removal-of-sentryconfigurescope-method)
+- [Removal of `MyTraceLight.configureScope` method](#removal-of-mytracelightconfigurescope-method)
 - [Removal of `Span` class export from SDK packages](#removal-of-span-class-export-from-sdk-packages)
 - [Removal of `spanStatusfromHttpCode` in favour of `getSpanStatusFromHttpCode`](#removal-of-spanstatusfromhttpcode-in-favour-of-getspanstatusfromhttpcode)
 - [Removal of `addGlobalEventProcessor` in favour of `addEventProcessor`](#removal-of-addglobaleventprocessor-in-favour-of-addeventprocessor)
@@ -387,7 +387,7 @@ Removed `@sentry/utils` exports: `timestampWithMs`, `addOrUpdateIntegration`, `t
 
 #### Deprecation of `Hub` and `getCurrentHub()`
 
-The `Hub` has been a very important part of the Sentry SDK API up until now. Hubs were the SDK's "unit of concurrency"
+The `Hub` has been a very important part of the MyTraceLight SDK API up until now. Hubs were the SDK's "unit of concurrency"
 to keep track of data across threads and to scope data to certain parts of your code. Because it is overly complicated
 and confusing to power users, it is going to be replaced by a set of new APIs: the "new Scope API". For now `Hub` and
 `getCurrentHub` are still available, but it will be removed in the next major version.
@@ -399,7 +399,7 @@ The `hub.bindClient` and `makeMain` methods have been removed entirely, see
 
 #### Removal of class-based integrations
 
-In v7, integrations are classes and can be added as e.g. `integrations: [new Sentry.Replay()]`. In v8, integrations will
+In v7, integrations are classes and can be added as e.g. `integrations: [new MyTraceLight.Replay()]`. In v8, integrations will
 not be classes anymore, but instead functions. Both the use as a class, as well as accessing integrations from the
 `Integrations.XXX` hash, is deprecated in favor of using the new functional integrations. For example,
 `new Integrations.LinkedErrors()` becomes `linkedErrorsIntegration()`.
@@ -413,7 +413,7 @@ The `getIntegration()` and `getIntegrationById()` have been removed entirely, se
 
 ```js
 // v7
-const replay = Sentry.getIntegration(Replay);
+const replay = MyTraceLight.getIntegration(Replay);
 ```
 
 ```js
@@ -429,7 +429,7 @@ changes compared to the v7 where the property `framesToPop` was used to remove t
 #### `tracingOrigins` has been replaced by `tracePropagationTargets`
 
 `tracingOrigins` is now removed in favor of the `tracePropagationTargets` option. The `tracePropagationTargets` option
-should be set in the `Sentry.init()` options, or in your custom `Client`s option if you create them. We've also updated
+should be set in the `MyTraceLight.init()` options, or in your custom `Client`s option if you create them. We've also updated
 the behavior of the `tracePropagationTargets` option for Browser SDKs, see
 [below](#updated-behaviour-of-tracepropagationtargets-in-the-browser-http-tracing-headers--cors) for more details.
 
@@ -437,17 +437,17 @@ For example for the Browser SDKs:
 
 ```ts
 // v7
-Sentry.init({
+MyTraceLight.init({
   dsn: '__DSN__',
-  integrations: [new Sentry.BrowserTracing({ tracingOrigins: ['localhost', 'example.com'] })],
+  integrations: [new MyTraceLight.BrowserTracing({ tracingOrigins: ['localhost', 'example.com'] })],
 });
 ```
 
 ```ts
 // v8
-Sentry.init({
+MyTraceLight.init({
   dsn: '__DSN__',
-  integrations: [Sentry.browserTracingIntegration()],
+  integrations: [MyTraceLight.browserTracingIntegration()],
   tracePropagationTargets: ['localhost', 'example.com'],
 });
 ```
@@ -458,7 +458,7 @@ The SDKs now support metrics features without any additional configuration.
 
 ```ts
 // v7 - Server (Node/Deno/Bun)
-Sentry.init({
+MyTraceLight.init({
   dsn: '__DSN__',
   _experiments: {
     metricsAggregator: true,
@@ -466,15 +466,15 @@ Sentry.init({
 });
 
 // v7 - Browser
-Sentry.init({
+MyTraceLight.init({
   dsn: '__DSN__',
-  integrations: [Sentry.metricsAggregatorIntegration()],
+  integrations: [MyTraceLight.metricsAggregatorIntegration()],
 });
 ```
 
 ```ts
 // v8
-Sentry.init({
+MyTraceLight.init({
   dsn: '__DSN__',
 });
 ```
@@ -502,27 +502,27 @@ const levelA = "error" as SeverityLevel;
 const levelB: SeverityLevel = "error"
 ```
 
-#### Removal of `Sentry.configureScope` method
+#### Removal of `MyTraceLight.configureScope` method
 
-The top level `Sentry.configureScope` function has been removed. Instead, you should use the `Sentry.getCurrentScope()`
+The top level `MyTraceLight.configureScope` function has been removed. Instead, you should use the `MyTraceLight.getCurrentScope()`
 to access and mutate the current scope.
 
 ```js
 // v7
-Sentry.configureScope(scope => {
+MyTraceLight.configureScope(scope => {
   scope.setTag('key', 'value');
 });
 ```
 
 ```js
 // v8
-Sentry.getCurrentScope().setTag('key', 'value');
+MyTraceLight.getCurrentScope().setTag('key', 'value');
 ```
 
 #### Removal of `Span` class export from SDK packages
 
-In v8, we are no longer exporting the `Span` class from SDK packages (e.g. `@sentry/browser` or `@sentry/node`).
-Internally, this class is now called `SentrySpan`, and it is no longer meant to be used by users directly.
+In v8, we are no longer exporting the `Span` class from SDK packages (e.g. `@mytracelight/browser` or `@mytracelight/node`).
+Internally, this class is now called `MyTraceLightSpan`, and it is no longer meant to be used by users directly.
 
 #### Removal of `spanStatusfromHttpCode` in favour of `getSpanStatusFromHttpCode`
 
@@ -552,7 +552,7 @@ addGlobalEventProcessor(event => {
 
 ```js
 // v8
-Sentry.getGlobalScope().addEventProcessor(event => {
+MyTraceLight.getGlobalScope().addEventProcessor(event => {
   delete event.extra;
   return event;
 });
@@ -597,28 +597,28 @@ addEventProcessor(event => {
 });
 ```
 
-#### Removal of `Sentry.Handlers.trpcMiddleware()` in favor of `Sentry.trpcMiddleware()`
+#### Removal of `MyTraceLight.Handlers.trpcMiddleware()` in favor of `MyTraceLight.trpcMiddleware()`
 
-The Sentry tRPC middleware got moved from `Sentry.Handlers.trpcMiddleware()` to `Sentry.trpcMiddleware()`. Functionally
+The MyTraceLight tRPC middleware got moved from `MyTraceLight.Handlers.trpcMiddleware()` to `MyTraceLight.trpcMiddleware()`. Functionally
 they are the same:
 
-#### Removal of `Sentry.Handlers.requestHandler()`, `Sentry.Handlers.tracingHandler()` and `Sentry.Handlers.errorHandler()`
+#### Removal of `MyTraceLight.Handlers.requestHandler()`, `MyTraceLight.Handlers.tracingHandler()` and `MyTraceLight.Handlers.errorHandler()`
 
-For Express and Connect you previously had to use `Sentry.Handlers.requestHandler()`,
-`Sentry.Handlers.tracingHandler()`, and `Sentry.Handlers.errorHandler()` to add Sentry instrumentation to your app. In
-8.x, you only need to use the framework specific error handler (e.g `Sentry.setupExpressErrorHandler(app)`), you can
+For Express and Connect you previously had to use `MyTraceLight.Handlers.requestHandler()`,
+`MyTraceLight.Handlers.tracingHandler()`, and `MyTraceLight.Handlers.errorHandler()` to add MyTraceLight instrumentation to your app. In
+8.x, you only need to use the framework specific error handler (e.g `MyTraceLight.setupExpressErrorHandler(app)`), you can
 remove all other handlers.
 
 ```js
 // v7
-import * as Sentry from '@sentry/node';
-Sentry.Handlers.trpcMiddleware();
+import * as MyTraceLight from '@mytracelight/node';
+MyTraceLight.Handlers.trpcMiddleware();
 ```
 
 ```js
 // v8
-import * as Sentry from '@sentry/node';
-Sentry.trpcMiddleware();
+import * as MyTraceLight from '@mytracelight/node';
+MyTraceLight.trpcMiddleware();
 ```
 
 ### Browser SDK (Browser, React, Vue, Angular, Ember, etc.)
@@ -629,13 +629,13 @@ Removed top-level exports: `Offline`, `makeXHRTransport`, `BrowserTracing`, `wra
 - [Removal of Offline integration](#removal-of-the-offline-integration)
 - [Removal of `makeXHRTransport` transport](#removal-of-makexhrtransport-transport)
 - [Removal of `wrap` method](#removal-of-wrap-method)
-- [Removal of `@sentry/angular-ivy` package](#removal-of-sentryangular-ivy-package)
-- [Removal of `@sentry/replay` package](#removal-of-sentryreplay-package)
+- [Removal of `@sentry/angular-ivy` package](#removal-of-mytracelightangular-ivy-package)
+- [Removal of `@mytracelight/replay` package](#removal-of-mytracelightreplay-package)
 
 #### Removal of the `BrowserTracing` integration
 
 The `BrowserTracing` integration, together with the custom routing instrumentations passed to it, are deprecated in v8.
-Instead, you should use `Sentry.browserTracingIntegration()`. See examples
+Instead, you should use `MyTraceLight.browserTracingIntegration()`. See examples
 [below](#deprecated-browsertracing-integration)
 
 #### Removal of `interactionsSampleRate` in `browserTracingIntegration` options
@@ -645,7 +645,7 @@ removed in v8, due to the option being redundant and in favour of bundle size mi
 
 It's important to note that this sample rate only ever was applied when collecting INP (Interaction To Next Paint)
 values. You most likely don't need to replace this option. Furthermore, INP values are already sampled by the
-[`tracesSampleRate` SDK option](https://docs.sentry.io/platforms/javascript/configuration/options/#traces-sampler), like
+[`tracesSampleRate` SDK option](https://docs.mytracelight.my.id/platforms/javascript/configuration/options/#traces-sampler), like
 any regular span. At the time of writing, INP value collection does not deplete your span or transaction quota.
 
 If you used `interactionsSampleRate` before, and still want to reduce INP value collection, we recommend using the
@@ -653,14 +653,14 @@ If you used `interactionsSampleRate` before, and still want to reduce INP value 
 
 ```javascript
 // v7
-Sentry.init({
+MyTraceLight.init({
   integrations: [new BrowserTracing({ interactionsSampleRate: 0.1 })],
 });
 ```
 
 ```javascript
 // v8 - please read the text above, you most likely don't need this :)
-Sentry.init({
+MyTraceLight.init({
   tracesSampler: (ctx) => {
     if (ctx.attributes?['sentry.op']?.startsWith('ui.interaction')) {
       return 0.1;
@@ -673,12 +673,12 @@ Sentry.init({
 #### Removal of the `Offline` integration
 
 The `Offline` integration has been removed in favor of the
-[offline transport wrapper](http://docs.sentry.io/platforms/javascript/configuration/transports/#offline-caching).
+[offline transport wrapper](http://docs.mytracelight.my.id/platforms/javascript/configuration/transports/#offline-caching).
 
 #### Removal of `makeXHRTransport` transport
 
 The `makeXHRTransport` transport has been removed. Only `makeFetchTransport` is available now. This means that the
-Sentry SDK requires the fetch API to be available in the environment.
+MyTraceLight SDK requires the fetch API to be available in the environment.
 
 #### Removal of `wrap` method
 
@@ -686,14 +686,14 @@ The `wrap` method has been removed. There is no replacement API.
 
 #### Removal of `@sentry/angular-ivy` package
 
-The `@sentry/angular-ivy` package has been removed. The `@sentry/angular` package now supports Ivy by default and
+The `@sentry/angular-ivy` package has been removed. The `@mytracelight/angular` package now supports Ivy by default and
 requires at least Angular 14. If you are using Angular 13 or lower, we suggest upgrading your Angular version before
 migrating to v8. If you can't upgrade your Angular version to at least Angular 14, you can also continue using the
 `@sentry/angular-ivy@7` SDK. However, v7 of the SDKs will no longer be fully supported going forward.
 
-#### Removal of `@sentry/replay` package
+#### Removal of `@mytracelight/replay` package
 
-You can import from `@sentry/browser` (or from a respective SDK package like `@sentry/react` or `@sentry/vue`).
+You can import from `@mytracelight/browser` (or from a respective SDK package like `@mytracelight/react` or `@mytracelight/vue`).
 
 ### Server-side SDKs (Node, Deno, Bun, etc.)
 
@@ -707,7 +707,7 @@ Removed top-level exports: `enableAnrDetection`, `Anr`, `deepReadDirSync`, `runW
 #### Removal of `enableAnrDetection` and `Anr` class
 
 The `enableAnrDetection` and `Anr` class have been removed. See the
-[docs](https://docs.sentry.io/platforms/node/configuration/application-not-responding/) for more details. PR:
+[docs](https://docs.mytracelight.my.id/platforms/node/configuration/application-not-responding/) for more details. PR:
 
 #### Removal of `deepReadDirSync` method
 
@@ -715,16 +715,16 @@ The `deepReadDirSync` method has been removed. There is no replacement API.
 
 #### Removal of `runWithAsyncContext` method
 
-The `runWithAsyncContext` method has been removed in favour of `Sentry.withIsolationScope`.
+The `runWithAsyncContext` method has been removed in favour of `MyTraceLight.withIsolationScope`.
 
 ```js
 // before (v7)
-Sentry.runWithAsyncContext(() => {
+MyTraceLight.runWithAsyncContext(() => {
   // Your code here...
 });
 
 // after (v8)
-Sentry.withIsolationScope(() => {
+MyTraceLight.withIsolationScope(() => {
   // Your code here...
 });
 ```
@@ -736,52 +736,52 @@ which is automatically enabled.
 
 ```js
 // before (v7)
-Sentry.init({
-  integrations: [Sentry.integrations.Apollo()],
+MyTraceLight.init({
+  integrations: [MyTraceLight.integrations.Apollo()],
 });
 
 // after (v8)
-Sentry.init({});
+MyTraceLight.init({});
 ```
 
 ### Next.js SDK
 
-Removed top-level exports: `withSentryApi`, `withSentryAPI`, `withSentryGetServerSideProps`, `withSentryGetStaticProps`,
-`withSentryServerSideGetInitialProps`, `withSentryServerSideAppGetInitialProps`,
-`withSentryServerSideDocumentGetInitialProps`, `withSentryServerSideErrorGetInitialProps`, `nextRouterInstrumentation`,
+Removed top-level exports: `withMyTraceLightApi`, `withMyTraceLightAPI`, `withMyTraceLightGetServerSideProps`, `withMyTraceLightGetStaticProps`,
+`withMyTraceLightServerSideGetInitialProps`, `withMyTraceLightServerSideAppGetInitialProps`,
+`withMyTraceLightServerSideDocumentGetInitialProps`, `withMyTraceLightServerSideErrorGetInitialProps`, `nextRouterInstrumentation`,
 `IS_BUILD`, `isBuild`
 
-- [Removal of deprecated API in `@sentry/nextjs`](#removal-of-deprecated-api-in-sentrynextjs)
+- [Removal of deprecated API in `@mytracelight/nextjs`](#removal-of-deprecated-api-in-mytracelightnextjs)
 - [Updated minimum compatible Next.js version to `13.2.0`](#updated-minimum-compatible-nextjs-version-to-1320)
-- [Merging of the Sentry Webpack Plugin options and SDK Build options](#merging-of-the-sentry-webpack-plugin-options-and-sdk-build-options)
-- [Removal of the `sentry` property in your Next.js options (next.config.js)](#removal-of-the-sentry-property-in-your-nextjs-options-nextconfigjs)
-- [Updated the `@sentry/webpack-plugin` dependency to version 2](#updated-the-sentry-webpack-plugin-dependency-to-version-2)
+- [Merging of the MyTraceLight Webpack Plugin options and SDK Build options](#merging-of-the-mytracelight-webpack-plugin-options-and-sdk-build-options)
+- [Removal of the `mytracelight` property in your Next.js options (next.config.js)](#removal-of-the-mytracelight-property-in-your-nextjs-options-nextconfigjs)
+- [Updated the `@mytracelight/webpack-plugin` dependency to version 2](#updated-the-mytracelight-webpack-plugin-dependency-to-version-2)
 
-#### Removal of deprecated API in `@sentry/nextjs`
+#### Removal of deprecated API in `@mytracelight/nextjs`
 
-The following previously deprecated API has been removed from the `@sentry/nextjs` package:
+The following previously deprecated API has been removed from the `@mytracelight/nextjs` package:
 
-- `withSentryApi` (Replacement: `wrapApiHandlerWithSentry`)
-- `withSentryAPI` (Replacement: `wrapApiHandlerWithSentry`)
-- `withSentryGetServerSideProps` (Replacement: `wrapGetServerSidePropsWithSentry`)
-- `withSentryGetStaticProps` (Replacement: `wrapGetStaticPropsWithSentry`)
-- `withSentryServerSideGetInitialProps` (Replacement: `wrapGetInitialPropsWithSentry`)
-- `withSentryServerSideAppGetInitialProps` (Replacement: `wrapAppGetInitialPropsWithSentry`)
-- `withSentryServerSideDocumentGetInitialProps` (Replacement: `wrapDocumentGetInitialPropsWithSentry`)
-- `withSentryServerSideErrorGetInitialProps` was renamed to `wrapErrorGetInitialPropsWithSentry`
+- `withMyTraceLightApi` (Replacement: `wrapApiHandlerWithMyTraceLight`)
+- `withMyTraceLightAPI` (Replacement: `wrapApiHandlerWithMyTraceLight`)
+- `withMyTraceLightGetServerSideProps` (Replacement: `wrapGetServerSidePropsWithMyTraceLight`)
+- `withMyTraceLightGetStaticProps` (Replacement: `wrapGetStaticPropsWithMyTraceLight`)
+- `withMyTraceLightServerSideGetInitialProps` (Replacement: `wrapGetInitialPropsWithMyTraceLight`)
+- `withMyTraceLightServerSideAppGetInitialProps` (Replacement: `wrapAppGetInitialPropsWithMyTraceLight`)
+- `withMyTraceLightServerSideDocumentGetInitialProps` (Replacement: `wrapDocumentGetInitialPropsWithMyTraceLight`)
+- `withMyTraceLightServerSideErrorGetInitialProps` was renamed to `wrapErrorGetInitialPropsWithMyTraceLight`
 - `nextRouterInstrumentation` (Replaced by using `browserTracingIntegration`)
 - `IS_BUILD`
 - `isBuild`
 
 #### Updated minimum compatible Next.js version to `13.2.0`
 
-The minimum version of Next.js compatible with the Sentry Next.js SDK has been raised to `13.2.0`. Older versions may
+The minimum version of Next.js compatible with the MyTraceLight Next.js SDK has been raised to `13.2.0`. Older versions may
 exhibit bugs or unexpected behaviour.
 
-#### Merging of the Sentry Webpack Plugin options and SDK Build options
+#### Merging of the MyTraceLight Webpack Plugin options and SDK Build options
 
-With version 8 of the Sentry Next.js SDK, `withSentryConfig` will no longer accept 3 arguments. The second argument
-(holding options for the Sentry Webpack plugin) and the third argument (holding options for SDK build-time
+With version 8 of the MyTraceLight Next.js SDK, `withMyTraceLightConfig` will no longer accept 3 arguments. The second argument
+(holding options for the MyTraceLight Webpack plugin) and the third argument (holding options for SDK build-time
 configuration) should now be passed as one:
 
 ```ts
@@ -790,13 +790,13 @@ const nextConfig = {
   // Your Next.js options...
 };
 
-module.exports = withSentryConfig(
+module.exports = withMyTraceLightConfig(
   nextConfig,
   {
-    // Your Sentry Webpack Plugin Options...
+    // Your MyTraceLight Webpack Plugin Options...
   },
   {
-    // Your Sentry SDK options...
+    // Your MyTraceLight SDK options...
   },
 );
 
@@ -805,29 +805,29 @@ const nextConfig = {
   // Your Next.js options...
 };
 
-module.exports = withSentryConfig(nextConfig, {
-  // Your Sentry Webpack Plugin Options...
-  // AND your Sentry SDK options...
+module.exports = withMyTraceLightConfig(nextConfig, {
+  // Your MyTraceLight Webpack Plugin Options...
+  // AND your MyTraceLight SDK options...
 });
 ```
 
-#### Removal of the `sentry` property in your Next.js options (next.config.js)
+#### Removal of the `mytracelight` property in your Next.js options (next.config.js)
 
-With version 8 of the Sentry Next.js SDK, the SDK will no longer support passing Next.js options with a `sentry`
-property to `withSentryConfig`. Please use the second argument of `withSentryConfig` to configure the SDK instead:
+With version 8 of the MyTraceLight Next.js SDK, the SDK will no longer support passing Next.js options with a `mytracelight`
+property to `withMyTraceLightConfig`. Please use the second argument of `withMyTraceLightConfig` to configure the SDK instead:
 
 ```ts
 // v7
 const nextConfig = {
   // Your Next.js options...
 
-  sentry: {
-    // Your Sentry SDK options...
+  mytracelight: {
+    // Your MyTraceLight SDK options...
   },
 };
 
-module.exports = withSentryConfig(nextConfig, {
-  // Your Sentry Webpack Plugin Options...
+module.exports = withMyTraceLightConfig(nextConfig, {
+  // Your MyTraceLight Webpack Plugin Options...
 });
 ```
 
@@ -837,9 +837,9 @@ const nextConfig = {
   // Your Next.js options...
 };
 
-module.exports = withSentryConfig(nextConfig, {
-  // Your Sentry Webpack Plugin Options...
-  // AND your Sentry SDK options...
+module.exports = withMyTraceLightConfig(nextConfig, {
+  // Your MyTraceLight Webpack Plugin Options...
+  // AND your MyTraceLight SDK options...
 });
 ```
 
@@ -847,18 +847,18 @@ The reason for this change is to have one consistent way of defining the SDK opt
 reduce confusion when setting up the SDK, with the upside that the explicit option is properly typed and will therefore
 have code completion.
 
-#### Updated the `@sentry/webpack-plugin` dependency to version 2
+#### Updated the `@mytracelight/webpack-plugin` dependency to version 2
 
-We bumped the internal usage of `@sentry/webpack-plugin` to a new major version. This comes with multiple upsides like a
+We bumped the internal usage of `@mytracelight/webpack-plugin` to a new major version. This comes with multiple upsides like a
 simpler configuration interface and the use of new state of the art Debug ID technology. Debug IDs will simplify the
-setup for source maps in Sentry and will not require you to match stack frame paths to uploaded artifacts anymore.
+setup for source maps in MyTraceLight and will not require you to match stack frame paths to uploaded artifacts anymore.
 
-To see the new options, check out the docs at https://docs.sentry.io/platforms/javascript/guides/nextjs/manual-setup/,
-or look at the TypeScript type definitions of `withSentryConfig`.
+To see the new options, check out the docs at https://docs.mytracelight.my.id/platforms/javascript/guides/nextjs/manual-setup/,
+or look at the TypeScript type definitions of `withMyTraceLightConfig`.
 
-#### Updated the recommended way of calling `Sentry.init()`
+#### Updated the recommended way of calling `MyTraceLight.init()`
 
-Version 8 of the Next.js SDK will require an additional `instrumentation.ts` file to execute the `sentry.server.config.js|ts` and `sentry.edge.config.js|ts` modules to initialize the SDK for the server-side.
+Version 8 of the Next.js SDK will require an additional `instrumentation.ts` file to execute the `mytracelight.server.config.js|ts` and `mytracelight.edge.config.js|ts` modules to initialize the SDK for the server-side.
 The `instrumentation.ts` file is a Next.js native API called [instrumentation hook](https://nextjs.org/docs/app/api-reference/file-conventions/instrumentation).
 
 To start using the Next.js instrumentation hook, follow these steps:
@@ -875,18 +875,18 @@ To start using the Next.js instrumentation hook, follow these steps:
 
 2. Next, create a `instrumentation.ts|js` file in the root directory of your project (or in the src folder if you have have one).
 
-3. Now, export a register function from the `instrumentation.ts|js` file and import your `sentry.server.config.js|ts` and `sentry.edge.config.js|ts` modules:
+3. Now, export a register function from the `instrumentation.ts|js` file and import your `mytracelight.server.config.js|ts` and `mytracelight.edge.config.js|ts` modules:
 
    ```JavaScript {filename:instrumentation.js}
-   import * as Sentry from '@sentry/nextjs';
+   import * as MyTraceLight from '@mytracelight/nextjs';
 
    export async function register() {
      if (process.env.NEXT_RUNTIME === 'nodejs') {
-       await import('./sentry.server.config');
+       await import('./mytracelight.server.config');
      }
 
      if (process.env.NEXT_RUNTIME === 'edge') {
-       await import('./sentry.edge.config');
+       await import('./mytracelight.edge.config');
      }
    }
    ```
@@ -900,9 +900,9 @@ code. It is recommended to do so as early as possible in your application lifecy
 
 **Why are we making this change?** The very simple reason is that Next.js requires us to set up OpenTelemetry
 instrumentation inside the `register` function of the instrumentation hook. Looking a little bit further into the
-future, we also would like the Sentry SDK to be compatible with [Turbopack](https://turbo.build/pack), which is gonna be
+future, we also would like the MyTraceLight SDK to be compatible with [Turbopack](https://turbo.build/pack), which is gonna be
 the bundler that Next.js will be using instead of Webpack. The SDK in its previous version depended heavily on Webpack
-in order to inject the `sentry.(server|edge).config.ts` files into the server-side code. Because this will not be
+in order to inject the `mytracelight.(server|edge).config.ts` files into the server-side code. Because this will not be
 possible in the future, we are doing ourselves a favor and doing things the way Next.js intends us to do them -
 hopefully reducing bugs and jank.
 
@@ -922,9 +922,9 @@ Instead of opting-in via the middleware config, you can configure if headers sho
 `requestDataIntegration` options, which defaults to `true` but can be disabled like this:
 
 ```js
-Sentry.init({
+MyTraceLight.init({
   integrations: [
-    Sentry.requestDataIntegration({
+    MyTraceLight.requestDataIntegration({
       include: {
         headers: false,
       },
@@ -935,28 +935,28 @@ Sentry.init({
 
 ### SvelteKit SDK
 
-- [Breaking `sentrySvelteKit()` changes](#breaking-sentrysveltekit-changes)
+- [Breaking `mytracelightSvelteKit()` changes](#breaking-mytracelightsveltekit-changes)
 
-#### Breaking `sentrySvelteKit()` changes
+#### Breaking `mytracelightSvelteKit()` changes
 
-We upgraded the `@sentry/vite-plugin` from version 0.x to 2.x. This package is internally used by the
-`@sentry/sveltekit` SDK. With this change, resolving uploaded source maps should work out of the box much more often
+We upgraded the `@mytracelight/vite-plugin` from version 0.x to 2.x. This package is internally used by the
+`@mytracelight/sveltekit` SDK. With this change, resolving uploaded source maps should work out of the box much more often
 than before
-([more information](https://docs.sentry.io/platforms/javascript/sourcemaps/troubleshooting_js/artifact-bundles/)).
+([more information](https://docs.mytracelight.my.id/platforms/javascript/sourcemaps/troubleshooting_js/artifact-bundles/)).
 
-To allow future upgrades of the Vite plugin without breaking stable and public APIs in `sentrySvelteKit`, we modified
+To allow future upgrades of the Vite plugin without breaking stable and public APIs in `mytracelightSvelteKit`, we modified
 the `sourceMapsUploadOptions` to remove the hard dependency on the API of the plugin. While you previously could specify
-all [version 0.x Vite plugin options](https://www.npmjs.com/package/@sentry/vite-plugin/v/0.6.1), we now reduced them to
-a subset of [2.x options](https://www.npmjs.com/package/@sentry/vite-plugin/v/2.14.2#options). All of these options are
+all [version 0.x Vite plugin options](https://www.npmjs.com/package/@mytracelight/vite-plugin/v/0.6.1), we now reduced them to
+a subset of [2.x options](https://www.npmjs.com/package/@mytracelight/vite-plugin/v/2.14.2#options). All of these options are
 optional just like before but here's an example of using the new options.
 
 ```js
 // v7
-sentrySvelteKit({
+mytracelightSvelteKit({
   sourceMapsUploadOptions: {
-    org: process.env.SENTRY_ORG,
-    project: process.env.SENTRY_PROJECT,
-    authToken: process.env.SENTRY_AUTH_TOKEN,
+    org: process.env.MYTRACELIGHT_ORG,
+    project: process.env.MYTRACELIGHT_PROJECT,
+    authToken: process.env.MYTRACELIGHT_AUTH_TOKEN,
     release: '1.0.1',
     injectRelease: true,
     include: ['./build/*/**/*'],
@@ -967,11 +967,11 @@ sentrySvelteKit({
 
 ```js
 // v8
-sentrySvelteKit({
+mytracelightSvelteKit({
   sourceMapsUploadOptions: {
-    org: process.env.SENTRY_ORG,
-    project: process.env.SENTRY_PROJECT,
-    authToken: process.env.SENTRY_AUTH_TOKEN,
+    org: process.env.MYTRACELIGHT_ORG,
+    project: process.env.MYTRACELIGHT_PROJECT,
+    authToken: process.env.MYTRACELIGHT_AUTH_TOKEN,
     release: {
       name: '1.0.1',
       inject: true
@@ -985,12 +985,12 @@ sentrySvelteKit({
 }),
 ```
 
-In the future, we might add additional [options](https://www.npmjs.com/package/@sentry/vite-plugin/v/2.14.2#options)
+In the future, we might add additional [options](https://www.npmjs.com/package/@mytracelight/vite-plugin/v/2.14.2#options)
 from the Vite plugin but if you would like to specify some of them directly, you can do this by passing in an
 `unstable_sentryVitePluginOptions` object:
 
 ```js
-sentrySvelteKit({
+mytracelightSvelteKit({
   sourceMapsUploadOptions: {
     // ...
     release: {
@@ -1021,14 +1021,14 @@ replacement API.
 
 ### Ember SDK
 
-Removed top-level exports: `InitSentryForEmber`, `StartTransactionFunction`
+Removed top-level exports: `InitMyTraceLightForEmber`, `StartTransactionFunction`
 
-- [Removal of `InitSentryForEmber` export](#removal-of-initsentryforember-export)
+- [Removal of `InitMyTraceLightForEmber` export](#removal-of-initsentryforember-export)
 - [Updated Ember Dependencies](#updated-ember-dependencies)
 
-#### Removal of `InitSentryForEmber` export
+#### Removal of `InitMyTraceLightForEmber` export
 
-The `InitSentryForEmber` export has been removed. Instead, you should use the `Sentry.init` method to initialize the
+The `InitMyTraceLightForEmber` export has been removed. Instead, you should use the `MyTraceLight.init` method to initialize the
 SDK.
 
 #### Updated Ember Dependencies
@@ -1045,12 +1045,12 @@ Removed top-level exports: `componentTrackingPreprocessor`
 
 #### Removal of `componentTrackingPreprocessor` export
 
-The `componentTrackingPreprocessor` export has been removed. You should instead use `withSentryConfig` to configure
+The `componentTrackingPreprocessor` export has been removed. You should instead use `withMyTraceLightConfig` to configure
 component tracking.
 
 ```js
 // v7 - svelte.config.js
-import { componentTrackingPreprocessor } from '@sentry/svelte';
+import { componentTrackingPreprocessor } from '@mytracelight/svelte';
 
 const config = {
   preprocess: [
@@ -1065,14 +1065,14 @@ export default config;
 
 ```js
 // v8 - svelte.config.js
-import { withSentryConfig } from "@sentry/svelte";
+import { withMyTraceLightConfig } from "@mytracelight/svelte";
 
 const config = {
   // Your svelte config
   compilerOptions: {...},
 };
 
-export default withSentryConfig(config);
+export default withMyTraceLightConfig(config);
 ```
 
 ### React SDK
@@ -1081,7 +1081,7 @@ export default withSentryConfig(config);
 
 In v8, we are changing the `ErrorBoundary` error types returned from `onError`, `onReset`, `onUnmount`, and
 `beforeCapture`. to be `unknown` instead of `Error`. This more accurately matches behaviour of `componentDidCatch`, the
-lifecycle method the Sentry `ErrorBoundary` component uses.
+lifecycle method the MyTraceLight `ErrorBoundary` component uses.
 
 As per the [React docs on error boundaries](https://react.dev/reference/react/Component#componentdidcatch):
 
@@ -1091,7 +1091,7 @@ As per the [React docs on error boundaries](https://react.dev/reference/react/Co
 This means you will have to use `instanceof Error` or similar to explicitly make sure that the error thrown was an
 instance of `Error`.
 
-The Sentry SDK maintainers also went ahead and made a PR to update the
+The MyTraceLight SDK maintainers also went ahead and made a PR to update the
 [TypeScript definitions of `componentDidCatch`](https://github.com/DefinitelyTyped/DefinitelyTyped/pull/69434) for the
 React package - this will be released with React 20.
 
@@ -1100,7 +1100,7 @@ React package - this will be released with React 20.
 #### Removal of Gatsby Initialization via plugin options
 
 In v8, we are removing the ability to initialize the Gatsby SDK via plugin options. Instead, you should create a
-`sentry.config.js` file in the root of your project and initialize the SDK there.
+`mytracelight.config.js` file in the root of your project and initialize the SDK there.
 
 ```js
 // v7 - gatsby-config.js
@@ -1108,9 +1108,9 @@ module.exports = {
   // ...
   plugins: [
     {
-      resolve: '@sentry/gatsby',
+      resolve: '@mytracelight/gatsby',
       options: {
-        dsn: process.env.SENTRY_DSN,
+        dsn: process.env.MYTRACELIGHT_DSN,
       },
     },
     // ...
@@ -1124,21 +1124,21 @@ module.exports = {
   // ...
   plugins: [
     {
-      resolve: '@sentry/gatsby',
+      resolve: '@mytracelight/gatsby',
     },
     // ...
   ],
 };
 
-// v8 - sentry.config.js
-import * as Sentry from '@sentry/gatsby';
+// v8 - mytracelight.config.js
+import * as MyTraceLight from '@mytracelight/gatsby';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: '__PUBLIC_DSN__',
 });
 ```
 
-We've also added `enableClientWebpackPlugin` which allows you to enable or disable the `@sentry/webpack-plugin` in the
+We've also added `enableClientWebpackPlugin` which allows you to enable or disable the `@mytracelight/webpack-plugin` in the
 client-side build. By default, it is enabled.
 
 ```js
@@ -1147,7 +1147,7 @@ module.exports = {
   // ...
   plugins: [
     {
-      resolve: '@sentry/gatsby',
+      resolve: '@mytracelight/gatsby',
       options: {
         enableClientWebpackPlugin: false,
       },
@@ -1168,7 +1168,7 @@ module.exports = {
   // ...
   plugins: [
     {
-      resolve: '@sentry/gatsby',
+      resolve: '@mytracelight/gatsby',
       options: {
         tracesSampleRate: 1.0,
       },
@@ -1184,18 +1184,18 @@ module.exports = {
   // ...
   plugins: [
     {
-      resolve: '@sentry/gatsby',
+      resolve: '@mytracelight/gatsby',
     },
     // ...
   ],
 };
 
-// v8 - sentry.config.js
-import * as Sentry from '@sentry/gatsby';
+// v8 - mytracelight.config.js
+import * as MyTraceLight from '@mytracelight/gatsby';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: '__PUBLIC_DSN__',
-  integrations: [Sentry.browserTracingIntegration()],
+  integrations: [MyTraceLight.browserTracingIntegration()],
 
   // Set tracesSampleRate to 1.0 to capture 100%
   // of transactions for performance monitoring.
@@ -1261,9 +1261,9 @@ some attributes may only be set later during the span lifecycle (and thus not be
 
 #### `getClient()` always returns a client
 
-`getClient()` now always returns a client if `Sentry.init()` was called. For cases where this may be used to check if
-Sentry was actually initialized, using `getClient()` will thus not work anymore. Instead, you should use the new
-`Sentry.isInitialized()` utility to check this.
+`getClient()` now always returns a client if `MyTraceLight.init()` was called. For cases where this may be used to check if
+MyTraceLight was actually initialized, using `getClient()` will thus not work anymore. Instead, you should use the new
+`MyTraceLight.isInitialized()` utility to check this.
 
 #### Behaviour in combination with `onUncaughtException` handlers in Node.js
 
@@ -1282,8 +1282,8 @@ The `Client` interface now expects implementations to always return a string rep
 
 #### Removal of Client-Side health check transaction filters
 
-The SDK no longer filters out health check transactions by default. Instead, they are sent to Sentry but still dropped
-by the Sentry backend by default. You can disable dropping them in your Sentry project settings. If you still want to
+The SDK no longer filters out health check transactions by default. Instead, they are sent to MyTraceLight but still dropped
+by the MyTraceLight backend by default. You can disable dropping them in your MyTraceLight project settings. If you still want to
 drop specific transactions within the SDK you can either use the `ignoreTransactions` SDK option.
 
 #### Change of Replay default options (`unblock` and `unmask`)
@@ -1292,11 +1292,11 @@ The Replay options `unblock` and `unmask` now have `[]` as default value. This m
 options, you have to explicitly set them like this:
 
 ```js
-Sentry.init({
+MyTraceLight.init({
   integrations: [
-    Sentry.replayIntegration({
-      unblock: ['.sentry-unblock, [data-sentry-unblock]'],
-      unmask: ['.sentry-unmask, [data-sentry-unmask]'],
+    MyTraceLight.replayIntegration({
+      unblock: ['.mytracelight-unblock, [data-mytracelight-unblock]'],
+      unmask: ['.mytracelight-unmask, [data-mytracelight-unmask]'],
     }),
   ],
 });
@@ -1313,18 +1313,18 @@ If nothing provided, the name defaults to `'unnamed'`.
 
 ```js
 // v7
-@Sentry.TraceClassDecorator()
+@MyTraceLight.TraceClassDecorator()
 export class HeaderComponent {
-  @Sentry.TraceMethodDecorator()
+  @MyTraceLight.TraceMethodDecorator()
   ngOnChanges(changes: SimpleChanges) {}
 }
 ```
 
 ```js
 // v8
-@Sentry.TraceClass({ name: 'HeaderComponent' })
+@MyTraceLight.TraceClass({ name: 'HeaderComponent' })
 export class HeaderComponent {
-  @Sentry.TraceMethod({ name: 'ngOnChanges' })
+  @MyTraceLight.TraceMethod({ name: 'ngOnChanges' })
   ngOnChanges(changes: SimpleChanges) {}
 }
 ```
@@ -1332,12 +1332,12 @@ export class HeaderComponent {
 ## 6. Build Changes
 
 We now provide a proper ESM output of the SDK. There have also been some other build changes under the hood. One side
-effect of this is that importing Sentry as a default import does not work anymore. Note that this was never supported
+effect of this is that importing MyTraceLight as a default import does not work anymore. Note that this was never supported
 (even on v7) and this was never intended to work (and also not documented anywhere). However, it seems that for some
-configuration combinations, it was still possible to do `import Sentry from '@sentry/browser'`. This is not possible
-anymore in v8. Please use `import * as Sentry from '@sentry/browser'` instead.
+configuration combinations, it was still possible to do `import MyTraceLight from '@mytracelight/browser'`. This is not possible
+anymore in v8. Please use `import * as MyTraceLight from '@mytracelight/browser'` instead.
 
-# Upgrading Sentry Feedback (beta, 7.x to 8.0)
+# Upgrading MyTraceLight Feedback (beta, 7.x to 8.0)
 
 For details on upgrading Feedback from the beta 7.x to the release 8.x version, please view the
 [dedicated Feedback MIGRATION docs](./feedback.md).
@@ -1359,33 +1359,33 @@ changes!
 ## Deprecated `BrowserTracing` integration
 
 The `BrowserTracing` integration, together with the custom routing instrumentations passed to it, are deprecated in v8.
-Instead, you should use `Sentry.browserTracingIntegration()`.
+Instead, you should use `MyTraceLight.browserTracingIntegration()`.
 
 Package-specific browser tracing integrations are available directly. In most cases, there is a single integration
 provided for each package, which will make sure to set up performance tracing correctly for the given SDK. For react, we
 provide multiple integrations to cover different router integrations:
 
-### `@sentry/browser`, `@sentry/svelte`, `@sentry/gatsby`
+### `@mytracelight/browser`, `@mytracelight/svelte`, `@mytracelight/gatsby`
 
 ```js
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-Sentry.init({
-  integrations: [Sentry.browserTracingIntegration()],
+MyTraceLight.init({
+  integrations: [MyTraceLight.browserTracingIntegration()],
 });
 ```
 
-### `@sentry/react`
+### `@mytracelight/react`
 
 ```js
-import * as Sentry from '@sentry/react';
+import * as MyTraceLight from '@mytracelight/react';
 
-Sentry.init({
+MyTraceLight.init({
   integrations: [
     // No react router
-    Sentry.browserTracingIntegration(),
+    MyTraceLight.browserTracingIntegration(),
     // OR, if you are using react router, instead use one of the following:
-    Sentry.reactRouterV6BrowserTracingIntegration({
+    MyTraceLight.reactRouterV6BrowserTracingIntegration({
       useEffect,
       useLocation,
       useNavigationType,
@@ -1393,13 +1393,13 @@ Sentry.init({
       matchRoutes,
       stripBasename,
     }),
-    Sentry.reactRouterV5BrowserTracingIntegration({
+    MyTraceLight.reactRouterV5BrowserTracingIntegration({
       history,
     }),
-    Sentry.reactRouterV4BrowserTracingIntegration({
+    MyTraceLight.reactRouterV4BrowserTracingIntegration({
       history,
     }),
-    Sentry.reactRouterV3BrowserTracingIntegration({
+    MyTraceLight.reactRouterV3BrowserTracingIntegration({
       history,
       routes,
       match,
@@ -1408,14 +1408,14 @@ Sentry.init({
 });
 ```
 
-### `@sentry/vue`
+### `@mytracelight/vue`
 
 ```js
-import * as Sentry from '@sentry/vue';
+import * as MyTraceLight from '@mytracelight/vue';
 
-Sentry.init({
+MyTraceLight.init({
   integrations: [
-    Sentry.browserTracingIntegration({
+    MyTraceLight.browserTracingIntegration({
       // pass router in, if applicable
       router,
     }),
@@ -1423,26 +1423,26 @@ Sentry.init({
 });
 ```
 
-### `@sentry/angular` & `@sentry/angular-ivy`
+### `@mytracelight/angular` & `@sentry/angular-ivy`
 
 ```js
-import * as Sentry from '@sentry/angular';
+import * as MyTraceLight from '@mytracelight/angular';
 
-Sentry.init({
-  integrations: [Sentry.browserTracingIntegration()],
+MyTraceLight.init({
+  integrations: [MyTraceLight.browserTracingIntegration()],
 });
 
 // You still need to add the TraceService like before!
 ```
 
-### `@sentry/remix`
+### `@mytracelight/remix`
 
 ```js
-import * as Sentry from '@sentry/remix';
+import * as MyTraceLight from '@mytracelight/remix';
 
-Sentry.init({
+MyTraceLight.init({
   integrations: [
-    Sentry.browserTracingIntegration({
+    MyTraceLight.browserTracingIntegration({
       useEffect,
       useLocation,
       useMatches,
@@ -1451,24 +1451,24 @@ Sentry.init({
 });
 ```
 
-### `@sentry/nextjs`, `@sentry/astro`, `@sentry/sveltekit`
+### `@mytracelight/nextjs`, `@mytracelight/astro`, `@mytracelight/sveltekit`
 
 Browser tracing is automatically set up for you in these packages. If you need to customize the options, you can do it
 like this:
 
 ```js
-import * as Sentry from '@sentry/nextjs';
+import * as MyTraceLight from '@mytracelight/nextjs';
 
-Sentry.init({
+MyTraceLight.init({
   integrations: [
-    Sentry.browserTracingIntegration({
+    MyTraceLight.browserTracingIntegration({
       // add custom options here
     }),
   ],
 });
 ```
 
-### `@sentry/ember`
+### `@mytracelight/ember`
 
 Browser tracing is automatically set up for you. You can configure it as before through configuration.
 
@@ -1481,22 +1481,22 @@ only be set later during the span lifecycle (and thus not be available during sa
 
 ## Deprecate `wrapRemixHandleError` in Remix SDK (since v7.100.0)
 
-This release deprecates `wrapRemixHandleError` in favor of using `sentryHandleError` from `@sentry/remix`. It can be
+This release deprecates `wrapRemixHandleError` in favor of using `mytracelightHandleError` from `@mytracelight/remix`. It can be
 used as below:
 
 ```typescript
 // entry.server.ts
 
-export const handleError = Sentry.wrapHandleErrorWithSentry(() => {
+export const handleError = MyTraceLight.wrapHandleErrorWithMyTraceLight(() => {
   // Custom handleError implementation
 });
 ```
 
 ## Deprecate using `getClient()` to check if the SDK was initialized
 
-In v8, `getClient()` will stop returning `undefined` if `Sentry.init()` was not called. For cases where this may be used
-to check if Sentry was actually initialized, using `getClient()` will thus not work anymore. Instead, you should use the
-new `Sentry.isInitialized()` utility to check this.
+In v8, `getClient()` will stop returning `undefined` if `MyTraceLight.init()` was not called. For cases where this may be used
+to check if MyTraceLight was actually initialized, using `getClient()` will thus not work anymore. Instead, you should use the
+new `MyTraceLight.isInitialized()` utility to check this.
 
 ## Deprecate `getCurrentHub()`
 
@@ -1508,7 +1508,7 @@ details.
 
 ## Deprecate class-based integrations
 
-In v7, integrations are classes and can be added as e.g. `integrations: [new Sentry.Integrations.ContextLines()]`. In
+In v7, integrations are classes and can be added as e.g. `integrations: [new MyTraceLight.Integrations.ContextLines()]`. In
 v8, integrations will not be classes anymore, but instead functions. Both the use as a class, as well as accessing
 integrations from the `Integrations.XXX` hash, is deprecated in favor of using the new functional integrations
 
@@ -1520,46 +1520,46 @@ The following list shows how integrations should be migrated:
 
 | Old                                 | New                                 | Packages                                                                                                |
 | ----------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `new BrowserTracing()`              | `browserTracingIntegration()`       | `@sentry/browser`                                                                                       |
-| `new InboundFilters()`              | `inboundFiltersIntegration()`       | `@sentry/core`, `@sentry/browser`, `@sentry/node`, `@sentry/deno`, `@sentry/bun`, `@sentry/vercel-edge` |
-| `new FunctionToString()`            | `functionToStringIntegration()`     | `@sentry/core`, `@sentry/browser`, `@sentry/node`, `@sentry/deno`, `@sentry/bun`, `@sentry/vercel-edge` |
-| `new LinkedErrors()`                | `linkedErrorsIntegration()`         | `@sentry/core`, `@sentry/browser`, `@sentry/node`, `@sentry/deno`, `@sentry/bun`, `@sentry/vercel-edge` |
-| `new ModuleMetadata()`              | `moduleMetadataIntegration()`       | `@sentry/core`, `@sentry/browser`                                                                       |
-| `new RequestData()`                 | `requestDataIntegration()`          | `@sentry/core`, `@sentry/node`, `@sentry/deno`, `@sentry/bun`, `@sentry/vercel-edge`                    |
-| `new Wasm() `                       | `wasmIntegration()`                 | `@sentry/wasm`                                                                                          |
-| `new Replay()`                      | `replayIntegration()`               | `@sentry/browser`                                                                                       |
-| `new ReplayCanvas()`                | `replayCanvasIntegration()`         | `@sentry/browser`                                                                                       |
-| `new Feedback()`                    | `feedbackIntegration()`             | `@sentry/browser`                                                                                       |
+| `new BrowserTracing()`              | `browserTracingIntegration()`       | `@mytracelight/browser`                                                                                       |
+| `new InboundFilters()`              | `inboundFiltersIntegration()`       | `@mytracelight/core`, `@mytracelight/browser`, `@mytracelight/node`, `@mytracelight/deno`, `@mytracelight/bun`, `@mytracelight/vercel-edge` |
+| `new FunctionToString()`            | `functionToStringIntegration()`     | `@mytracelight/core`, `@mytracelight/browser`, `@mytracelight/node`, `@mytracelight/deno`, `@mytracelight/bun`, `@mytracelight/vercel-edge` |
+| `new LinkedErrors()`                | `linkedErrorsIntegration()`         | `@mytracelight/core`, `@mytracelight/browser`, `@mytracelight/node`, `@mytracelight/deno`, `@mytracelight/bun`, `@mytracelight/vercel-edge` |
+| `new ModuleMetadata()`              | `moduleMetadataIntegration()`       | `@mytracelight/core`, `@mytracelight/browser`                                                                       |
+| `new RequestData()`                 | `requestDataIntegration()`          | `@mytracelight/core`, `@mytracelight/node`, `@mytracelight/deno`, `@mytracelight/bun`, `@mytracelight/vercel-edge`                    |
+| `new Wasm() `                       | `wasmIntegration()`                 | `@mytracelight/wasm`                                                                                          |
+| `new Replay()`                      | `replayIntegration()`               | `@mytracelight/browser`                                                                                       |
+| `new ReplayCanvas()`                | `replayCanvasIntegration()`         | `@mytracelight/browser`                                                                                       |
+| `new Feedback()`                    | `feedbackIntegration()`             | `@mytracelight/browser`                                                                                       |
 | `new CaptureConsole()`              | `captureConsoleIntegration()`       | `@sentry/integrations`                                                                                  |
 | `new Debug()`                       | `debugIntegration()`                | `@sentry/integrations`                                                                                  |
-| `new Dedupe()`                      | `dedupeIntegration()`               | `@sentry/browser`, `@sentry/integrations`, `@sentry/deno`                                               |
+| `new Dedupe()`                      | `dedupeIntegration()`               | `@mytracelight/browser`, `@sentry/integrations`, `@mytracelight/deno`                                               |
 | `new ExtraErrorData()`              | `extraErrorDataIntegration()`       | `@sentry/integrations`                                                                                  |
 | `new ReportingObserver()`           | `reportingObserverIntegration()`    | `@sentry/integrations`                                                                                  |
 | `new RewriteFrames()`               | `rewriteFramesIntegration()`        | `@sentry/integrations`                                                                                  |
 | `new SessionTiming()`               | `sessionTimingIntegration()`        | `@sentry/integrations`                                                                                  |
 | `new HttpClient()`                  | `httpClientIntegration()`           | `@sentry/integrations`                                                                                  |
-| `new ContextLines()`                | `contextLinesIntegration()`         | `@sentry/integrations`, `@sentry/node`, `@sentry/deno`, `@sentry/bun`                                   |
-| `new Breadcrumbs()`                 | `breadcrumbsIntegration()`          | `@sentry/browser`, `@sentry/deno`                                                                       |
-| `new GlobalHandlers()`              | `globalHandlersIntegration()`       | `@sentry/browser` , `@sentry/deno`                                                                      |
-| `new HttpContext()`                 | `httpContextIntegration()`          | `@sentry/browser`                                                                                       |
-| `new TryCatch()`                    | `browserApiErrorsIntegration()`     | `@sentry/browser`, `@sentry/deno`                                                                       |
-| `new VueIntegration()`              | `vueIntegration()`                  | `@sentry/vue`                                                                                           |
-| `new DenoContext()`                 | `denoContextIntegration()`          | `@sentry/deno`                                                                                          |
-| `new DenoCron()`                    | `denoCronIntegration()`             | `@sentry/deno`                                                                                          |
-| `new NormalizePaths()`              | `normalizePathsIntegration()`       | `@sentry/deno`                                                                                          |
-| `new Console()`                     | `consoleIntegration()`              | `@sentry/node`                                                                                          |
-| `new Context()`                     | `nodeContextIntegration()`          | `@sentry/node`                                                                                          |
-| `new Modules()`                     | `modulesIntegration()`              | `@sentry/node`                                                                                          |
-| `new OnUncaughtException()`         | `onUncaughtExceptionIntegration()`  | `@sentry/node`                                                                                          |
-| `new OnUnhandledRejection()`        | `onUnhandledRejectionIntegration()` | `@sentry/node`                                                                                          |
-| `new LocalVariables()`              | `localVariablesIntegration()`       | `@sentry/node`                                                                                          |
-| `new Spotlight()`                   | `spotlightIntegration()`            | `@sentry/node`                                                                                          |
-| `new Anr()`                         | `anrIntegration()`                  | `@sentry/node`                                                                                          |
-| `new Hapi()`                        | `hapiIntegration()`                 | `@sentry/node`                                                                                          |
-| `new Undici()`                      | `nativeNodeFetchIntegration()`      | `@sentry/node`                                                                                          |
-| `new Http()`                        | `httpIntegration()`                 | `@sentry/node`                                                                                          |
-| `new ProfilingIntegration()`        | `nodeProfilingIntegration()`        | `@sentry/profiling-node`                                                                                |
-| `new BrowserProfilingIntegration()` | `browserProfilingIntegration()`     | `@sentry/browser`                                                                                       |
+| `new ContextLines()`                | `contextLinesIntegration()`         | `@sentry/integrations`, `@mytracelight/node`, `@mytracelight/deno`, `@mytracelight/bun`                                   |
+| `new Breadcrumbs()`                 | `breadcrumbsIntegration()`          | `@mytracelight/browser`, `@mytracelight/deno`                                                                       |
+| `new GlobalHandlers()`              | `globalHandlersIntegration()`       | `@mytracelight/browser` , `@mytracelight/deno`                                                                      |
+| `new HttpContext()`                 | `httpContextIntegration()`          | `@mytracelight/browser`                                                                                       |
+| `new TryCatch()`                    | `browserApiErrorsIntegration()`     | `@mytracelight/browser`, `@mytracelight/deno`                                                                       |
+| `new VueIntegration()`              | `vueIntegration()`                  | `@mytracelight/vue`                                                                                           |
+| `new DenoContext()`                 | `denoContextIntegration()`          | `@mytracelight/deno`                                                                                          |
+| `new DenoCron()`                    | `denoCronIntegration()`             | `@mytracelight/deno`                                                                                          |
+| `new NormalizePaths()`              | `normalizePathsIntegration()`       | `@mytracelight/deno`                                                                                          |
+| `new Console()`                     | `consoleIntegration()`              | `@mytracelight/node`                                                                                          |
+| `new Context()`                     | `nodeContextIntegration()`          | `@mytracelight/node`                                                                                          |
+| `new Modules()`                     | `modulesIntegration()`              | `@mytracelight/node`                                                                                          |
+| `new OnUncaughtException()`         | `onUncaughtExceptionIntegration()`  | `@mytracelight/node`                                                                                          |
+| `new OnUnhandledRejection()`        | `onUnhandledRejectionIntegration()` | `@mytracelight/node`                                                                                          |
+| `new LocalVariables()`              | `localVariablesIntegration()`       | `@mytracelight/node`                                                                                          |
+| `new Spotlight()`                   | `spotlightIntegration()`            | `@mytracelight/node`                                                                                          |
+| `new Anr()`                         | `anrIntegration()`                  | `@mytracelight/node`                                                                                          |
+| `new Hapi()`                        | `hapiIntegration()`                 | `@mytracelight/node`                                                                                          |
+| `new Undici()`                      | `nativeNodeFetchIntegration()`      | `@mytracelight/node`                                                                                          |
+| `new Http()`                        | `httpIntegration()`                 | `@mytracelight/node`                                                                                          |
+| `new ProfilingIntegration()`        | `nodeProfilingIntegration()`        | `@mytracelight/profiling-node`                                                                                |
+| `new BrowserProfilingIntegration()` | `browserProfilingIntegration()`     | `@mytracelight/browser`                                                                                       |
 
 ## Deprecate `hub.bindClient()` and `makeMain()`
 
@@ -1592,7 +1592,7 @@ const replay = getClient().getIntegrationByName<Replay>('Replay');
 
 ## Deprecate `Hub`
 
-The `Hub` has been a very important part of the Sentry SDK API up until now. Hubs were the SDK's "unit of concurrency"
+The `Hub` has been a very important part of the MyTraceLight SDK API up until now. Hubs were the SDK's "unit of concurrency"
 to keep track of data across threads and to scope data to certain parts of your code. Because it is overly complicated
 and confusing to power users, it is going to be replaced by a set of new APIs: the "new Scope API".
 
@@ -1606,34 +1606,34 @@ If you are using the `Hub` right now, see the following table on how to migrate 
 | `new Hub()`            | `withScope()`, `withIsolationScope()` or `new Scope()`                               |
 | hub.isOlderThan()      | REMOVED - Was used to compare `Hub` instances, which are gonna be removed            |
 | hub.bindClient()       | A combination of `scope.setClient()` and `client.init()`                             |
-| hub.pushScope()        | `Sentry.withScope()`                                                                 |
-| hub.popScope()         | `Sentry.withScope()`                                                                 |
-| hub.withScope()        | `Sentry.withScope()`                                                                 |
-| getClient()            | `Sentry.getClient()`                                                                 |
-| getScope()             | `Sentry.getCurrentScope()` to get the currently active scope                         |
-| getIsolationScope()    | `Sentry.getIsolationScope()`                                                         |
+| hub.pushScope()        | `MyTraceLight.withScope()`                                                                 |
+| hub.popScope()         | `MyTraceLight.withScope()`                                                                 |
+| hub.withScope()        | `MyTraceLight.withScope()`                                                                 |
+| getClient()            | `MyTraceLight.getClient()`                                                                 |
+| getScope()             | `MyTraceLight.getCurrentScope()` to get the currently active scope                         |
+| getIsolationScope()    | `MyTraceLight.getIsolationScope()`                                                         |
 | getStack()             | REMOVED - The stack used to hold scopes. Scopes are used directly now                |
 | getStackTop()          | REMOVED - The stack used to hold scopes. Scopes are used directly now                |
-| captureException()     | `Sentry.captureException()`                                                          |
-| captureMessage()       | `Sentry.captureMessage()`                                                            |
-| captureEvent()         | `Sentry.captureEvent()`                                                              |
-| lastEventId()          | `Sentry.lastEventId()`                                                               |
-| addBreadcrumb()        | `Sentry.addBreadcrumb()`                                                             |
-| setUser()              | `Sentry.setUser()`                                                                   |
-| setTags()              | `Sentry.setTags()`                                                                   |
-| setExtras()            | `Sentry.setExtras()`                                                                 |
-| setTag()               | `Sentry.setTag()`                                                                    |
-| setExtra()             | `Sentry.setExtra()`                                                                  |
-| setContext()           | `Sentry.setContext()`                                                                |
+| captureException()     | `MyTraceLight.captureException()`                                                          |
+| captureMessage()       | `MyTraceLight.captureMessage()`                                                            |
+| captureEvent()         | `MyTraceLight.captureEvent()`                                                              |
+| lastEventId()          | `MyTraceLight.lastEventId()`                                                               |
+| addBreadcrumb()        | `MyTraceLight.addBreadcrumb()`                                                             |
+| setUser()              | `MyTraceLight.setUser()`                                                                   |
+| setTags()              | `MyTraceLight.setTags()`                                                                   |
+| setExtras()            | `MyTraceLight.setExtras()`                                                                 |
+| setTag()               | `MyTraceLight.setTag()`                                                                    |
+| setExtra()             | `MyTraceLight.setExtra()`                                                                  |
+| setContext()           | `MyTraceLight.setContext()`                                                                |
 | configureScope()       | REMOVED - Scopes are now the unit of concurrency                                     |
-| run()                  | `Sentry.withScope()` or `Sentry.withIsolationScope()`                                |
+| run()                  | `MyTraceLight.withScope()` or `MyTraceLight.withIsolationScope()`                                |
 | getIntegration()       | `client.getIntegration()`                                                            |
-| startTransaction()     | `Sentry.startSpan()`, `Sentry.startInactiveSpan()` or `Sentry.startSpanManual()`     |
+| startTransaction()     | `MyTraceLight.startSpan()`, `MyTraceLight.startInactiveSpan()` or `MyTraceLight.startSpanManual()`     |
 | traceHeaders()         | REMOVED - The closest equivalent is now `spanToTraceHeader(getActiveSpan())`         |
-| captureSession()       | `Sentry.captureSession()`                                                            |
-| startSession()         | `Sentry.startSession()`                                                              |
-| endSession()           | `Sentry.endSession()`                                                                |
-| shouldSendDefaultPii() | REMOVED - The closest equivalent is `Sentry.getClient().getOptions().sendDefaultPii` |
+| captureSession()       | `MyTraceLight.captureSession()`                                                            |
+| startSession()         | `MyTraceLight.startSession()`                                                              |
+| endSession()           | `MyTraceLight.endSession()`                                                                |
+| shouldSendDefaultPii() | REMOVED - The closest equivalent is `MyTraceLight.getClient().getOptions().sendDefaultPii` |
 
 The `Hub` constructor is also deprecated and will be removed in the next major version. If you are creating Hubs for
 multi-client use like so:
@@ -1649,8 +1649,8 @@ instead initialize the client as follows:
 
 ```ts
 // NEW
-Sentry.withIsolationScope(() => {
-  Sentry.setCurrentClient(client);
+MyTraceLight.withIsolationScope(() => {
+  MyTraceLight.setCurrentClient(client);
   client.init();
 });
 ```
@@ -1676,13 +1676,13 @@ scope.captureException();
 
 ## Deprecate `client.setupIntegrations()`
 
-Instead, use the new `client.init()` method. You should probably not use this directly and instead use `Sentry.init()`,
+Instead, use the new `client.init()` method. You should probably not use this directly and instead use `MyTraceLight.init()`,
 which calls this under the hood. But if you have a special use case that requires that, you can call `client.init()`
 instead now.
 
 ## Deprecate `scope.getSpan()` and `scope.setSpan()`
 
-Instead, you can get the currently active span via `Sentry.getActiveSpan()`. Setting a span on the scope happens
+Instead, you can get the currently active span via `MyTraceLight.getActiveSpan()`. Setting a span on the scope happens
 automatically when you use the new performance APIs `startSpan()` and `startSpanManual()`.
 
 ## Deprecate `scope.getTransaction()` and `getActiveTransaction()`
@@ -1712,24 +1712,24 @@ be removed. Instead, use the new performance APIs:
 
 You can [read more about the new performance APIs here](../v8-new-performance-apis.md).
 
-## Deprecate variations of `Sentry.continueTrace()`
+## Deprecate variations of `MyTraceLight.continueTrace()`
 
-The version of `Sentry.continueTrace()` which does not take a callback argument will be removed in favor of the version
+The version of `MyTraceLight.continueTrace()` which does not take a callback argument will be removed in favor of the version
 that does. Additionally, the callback argument will not receive an argument with the next major version.
 
-Use `Sentry.continueTrace()` as follows:
+Use `MyTraceLight.continueTrace()` as follows:
 
 ```ts
 app.get('/your-route', req => {
-  Sentry.withIsolationScope(isolationScope => {
-    Sentry.continueTrace(
+  MyTraceLight.withIsolationScope(isolationScope => {
+    MyTraceLight.continueTrace(
       {
-        sentryTrace: req.headers.get('sentry-trace'),
+        mytracelightTrace: req.headers.get('sentry-trace'),
         baggage: req.headers.get('baggage'),
       },
       () => {
         // All events recorded in this callback will be associated with the incoming trace. For example:
-        Sentry.startSpan({ name: '/my-route' }, async () => {
+        MyTraceLight.startSpan({ name: '/my-route' }, async () => {
           await doExpensiveWork();
         });
       },
@@ -1767,7 +1767,7 @@ In v8, the Span class is heavily reworked. The following properties & methods ar
 - `transaction.setMetadata()`: Use attributes instead, or set data on the scope.
 - `transaction.metadata`: Use attributes instead, or set data on the scope.
 - `transaction.setContext()`: Set context on the surrounding scope instead.
-- `transaction.setMeasurement()`: Use `Sentry.setMeasurement()` instead. In v8, setting measurements will be limited to
+- `transaction.setMeasurement()`: Use `MyTraceLight.setMeasurement()` instead. In v8, setting measurements will be limited to
   the currently active root span.
 - `transaction.setName()`: Set the name with `.updateName()` and the source with `.setAttribute()` instead.
 - `span.startTimestamp`: use `spanToJSON(span).start_timestamp` instead. You cannot update this anymore in v8.
@@ -1776,7 +1776,7 @@ In v8, the Span class is heavily reworked. The following properties & methods ar
 
 ## Deprecate `pushScope` & `popScope` in favor of `withScope`
 
-Instead of manually pushing/popping a scope, you should use `Sentry.withScope(callback: (scope: Scope))` instead.
+Instead of manually pushing/popping a scope, you should use `MyTraceLight.withScope(callback: (scope: Scope))` instead.
 
 ## Deprecate `configureScope` in favor of using `getCurrentScope()`
 
@@ -1784,7 +1784,7 @@ Instead of updating the scope in a callback via `configureScope()`, you should a
 configure it directly:
 
 ```js
-Sentry.getCurrentScope().setTag('xx', 'yy');
+MyTraceLight.getCurrentScope().setTag('xx', 'yy');
 ```
 
 ## Deprecate `addGlobalEventProcessor` in favor of `addEventProcessor`
@@ -1798,7 +1798,7 @@ clients will this differ - but you'll likely want to add event processors per-cl
 In v8, we will remove the global event processors overall, as that allows us to avoid keeping global state that is not
 necessary.
 
-## Deprecate `extractTraceParentData` export from `@sentry/core` & downstream packages
+## Deprecate `extractTraceParentData` export from `@mytracelight/core` & downstream packages
 
 Instead, import this directly from `@sentry/utils`.
 
@@ -1816,10 +1816,10 @@ exported from all framework SDKs.
 
 ```js
 // Before
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 import { addExtensionMethods } from '@sentry/tracing';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: '__DSN__',
   tracesSampleRate: 1.0,
 });
@@ -1827,42 +1827,42 @@ Sentry.init({
 addExtensionMethods();
 
 // After
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: '__DSN__',
   tracesSampleRate: 1.0,
 });
 
-Sentry.addTracingExtensions();
+MyTraceLight.addTracingExtensions();
 ```
 
 ## Remove requirement for `@sentry/tracing` package (since 7.46.0)
 
 With `7.46.0` you no longer require the `@sentry/tracing` package to use tracing and performance monitoring with the
-Sentry JavaScript SDKs. The `@sentry/tracing` package will be removed in a future major release, but can still be used
+MyTraceLight JavaScript SDKs. The `@sentry/tracing` package will be removed in a future major release, but can still be used
 in the meantime.
 
 #### Browser:
 
 ```js
 // Before
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 import { BrowserTracing } from '@sentry/tracing';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: '__DSN__',
   tracesSampleRate: 1.0,
   integrations: [new BrowserTracing()],
 });
 
 // After
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: '__DSN__',
   tracesSampleRate: 1.0,
-  integrations: [new Sentry.BrowserTracing()],
+  integrations: [new MyTraceLight.BrowserTracing()],
 });
 ```
 
@@ -1870,23 +1870,23 @@ Sentry.init({
 
 ```js
 // Before
-const Sentry = require('@sentry/node');
+const MyTraceLight = require('@mytracelight/node');
 require('@sentry/tracing');
 
-Sentry.init({
+MyTraceLight.init({
   dsn: '__DSN__',
   tracesSampleRate: 1.0,
 });
 
 // After
-const Sentry = require('@sentry/node');
+const MyTraceLight = require('@mytracelight/node');
 
-Sentry.init({
+MyTraceLight.init({
   dsn: '__DSN__',
   tracesSampleRate: 1.0,
   integrations: [
     // Automatically instrument Node.js libraries and frameworks
-    ...Sentry.autoDiscoverNodePerformanceMonitoringIntegrations(),
+    ...MyTraceLight.autoDiscoverNodePerformanceMonitoringIntegrations(),
   ],
 });
 ```
@@ -1906,13 +1906,13 @@ old methods can still be used but are deprecated and will be removed in the next
 
 Following function names were updated:
 
-- `withSentryAPI` was renamed to `wrapApiHandlerWithSentry`
-- `withSentryGetServerSideProps` was renamed to `wrapGetServerSidePropsWithSentry`
-- `withSentryGetStaticProps` was renamed to `wrapGetStaticPropsWithSentry`
-- `withSentryServerSideGetInitialProps` was renamed to `wrapGetInitialPropsWithSentry`
-- `withSentryServerSideAppGetInitialProps` was renamed to `wrapAppGetInitialPropsWithSentry`
-- `withSentryServerSideDocumentGetInitialProps` was renamed to `wrapDocumentGetInitialPropsWithSentry`
-- `withSentryServerSideErrorGetInitialProps` was renamed to `wrapErrorGetInitialPropsWithSentry`
+- `withMyTraceLightAPI` was renamed to `wrapApiHandlerWithMyTraceLight`
+- `withMyTraceLightGetServerSideProps` was renamed to `wrapGetServerSidePropsWithMyTraceLight`
+- `withMyTraceLightGetStaticProps` was renamed to `wrapGetStaticPropsWithMyTraceLight`
+- `withMyTraceLightServerSideGetInitialProps` was renamed to `wrapGetInitialPropsWithMyTraceLight`
+- `withMyTraceLightServerSideAppGetInitialProps` was renamed to `wrapAppGetInitialPropsWithMyTraceLight`
+- `withMyTraceLightServerSideDocumentGetInitialProps` was renamed to `wrapDocumentGetInitialPropsWithMyTraceLight`
+- `withMyTraceLightServerSideErrorGetInitialProps` was renamed to `wrapErrorGetInitialPropsWithMyTraceLight`
 
 ## Deprecated `tracingOrigins` (since 7.19.0) - #6176
 
@@ -1920,7 +1920,7 @@ The `tracingOrigins` option is deprecated in favor of using `shouldCreateSpanFor
 
 ## Deprecate `componentTrackingPreprocessor` in Svelte SDK (since 7.16.0) - #5936
 
-This release adds the `withSentryConfig` feature to the Svelte SDK. It replaces the now deprecated Svelte
+This release adds the `withMyTraceLightConfig` feature to the Svelte SDK. It replaces the now deprecated Svelte
 `componentTrackingPreprocessor` which will be removed in the next major release.
 
 ## Deprecate `getGlobalObject` in `@sentry/utils` (since 7.16.0) - #5949
@@ -1930,8 +1930,8 @@ This is no longer used.
 ## Deprecate @sentry/hub (since 7.15.0) - #5823
 
 This release deprecates `@sentry/hub` and all of it's exports. All of the `@sentry/hub` exports have moved to
-`@sentry/core`. `@sentry/hub` will be removed in the next major release.
+`@mytracelight/core`. `@sentry/hub` will be removed in the next major release.
 
-# Upgrading Sentry Replay (beta, 7.24.0)
+# Upgrading MyTraceLight Replay (beta, 7.24.0)
 
 For details on upgrading Replay in its beta phase, please view the [dedicated Replay MIGRATION docs](./replay.md).

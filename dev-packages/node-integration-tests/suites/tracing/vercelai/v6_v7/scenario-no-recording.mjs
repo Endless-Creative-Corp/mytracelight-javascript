@@ -1,12 +1,12 @@
 import { tracingChannel } from 'node:diagnostics_channel';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { generateText, stepCountIs, streamText, tool } from 'ai';
 import { MockLanguageModelV3, simulateReadableStream } from 'ai/test';
 import { z } from 'zod';
 
 const telemetry = { isEnabled: true, recordInputs: false, recordOutputs: process.env.RECORD_OUTPUTS === '1' };
 
-// `ai` withholds results from channel subscribers for these calls, and Sentry must not hand them back.
+// `ai` withholds results from channel subscribers for these calls, and MyTraceLight must not hand them back.
 const settled = [];
 tracingChannel('ai:telemetry').subscribe({
   start() {},
@@ -39,7 +39,7 @@ const tools = {
 };
 
 async function run() {
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     await generateText({
       telemetry,
       tools,
@@ -68,7 +68,7 @@ async function run() {
 
 run().then(() => {
   // Checked after the run, since a streamed result could be written once the stream drains.
-  // Unsampled tool spans go through Sentry's own `executeTool` message, which carries the tool error.
+  // Unsampled tool spans go through MyTraceLight's own `executeTool` message, which carries the tool error.
   const leaked = settled.filter(
     message => message.result !== undefined && !(process.env.UNSAMPLED === '1' && message.type === 'executeTool'),
   );

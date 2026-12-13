@@ -1,6 +1,6 @@
 import { tracingChannel } from 'node:diagnostics_channel';
-import type { Client } from '@sentry/core';
-import { _INTERNAL_clearAiProviderSkips, _INTERNAL_shouldSkipAiProviderWrapping, GLOBAL_OBJ } from '@sentry/core';
+import type { Client } from '@mytracelight/core';
+import { _INTERNAL_clearAiProviderSkips, _INTERNAL_shouldSkipAiProviderWrapping, GLOBAL_OBJ } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ANTHROPIC_AI_INTEGRATION_NAME } from '../../../src/ai/anthropic-ai/constants';
 import { GOOGLE_GENAI_INTEGRATION_NAME } from '../../../src/ai/google-genai/constants';
@@ -31,7 +31,7 @@ function fakeMastra(): {
 describe('mastraIntegration provider skip', () => {
   beforeEach(() => {
     _INTERNAL_clearAiProviderSkips();
-    GLOBAL_OBJ.__SENTRY_ORCHESTRION__ = { runtime: ['@mastra/core'] };
+    GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ = { runtime: ['@mastra/core'] };
     mastraIntegration().setup?.({
       on: () => () => undefined,
     } as unknown as Client);
@@ -39,7 +39,7 @@ describe('mastraIntegration provider skip', () => {
 
   afterEach(() => {
     _INTERNAL_clearAiProviderSkips();
-    delete GLOBAL_OBJ.__SENTRY_ORCHESTRION__;
+    delete GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__;
   });
 
   it('does not skip raw providers at setup', () => {

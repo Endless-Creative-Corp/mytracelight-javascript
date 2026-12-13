@@ -1,4 +1,4 @@
-import { buildFeedbackIntegration, feedbackModalIntegration, feedbackScreenshotIntegration } from '@sentry/feedback';
+import { buildFeedbackIntegration, feedbackModalIntegration, feedbackScreenshotIntegration } from '@mytracelight/feedback';
 
 /** Add a widget to capture user feedback to your application. */
 export const feedbackSyncIntegration: ReturnType<typeof buildFeedbackIntegration> = buildFeedbackIntegration({

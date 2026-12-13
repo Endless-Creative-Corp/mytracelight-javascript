@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpansUntilSegment, waitForError } from '@sentry-internal/test-utils';
+import { collectStreamedSpansUntilSegment, waitForError } from '@mytracelight-internal/test-utils';
 
 const APP_NAME = 'nestjs-with-submodules';
 
-test('Sends unexpected exception to Sentry if thrown in module with global filter', async ({ baseURL }) => {
+test('Sends unexpected exception to MyTraceLight if thrown in module with global filter', async ({ baseURL }) => {
   const errorEventPromise = waitForError(APP_NAME, event => {
     return !event.type && event.exception?.values?.[0]?.value === 'This is an uncaught exception!';
   });
@@ -37,7 +37,7 @@ test('Sends unexpected exception to Sentry if thrown in module with global filte
   });
 });
 
-test('Sends unexpected exception to Sentry if thrown in module with local filter', async ({ baseURL }) => {
+test('Sends unexpected exception to MyTraceLight if thrown in module with local filter', async ({ baseURL }) => {
   const errorEventPromise = waitForError(APP_NAME, event => {
     return !event.type && event.exception?.values?.[0]?.value === 'This is an uncaught exception!';
   });
@@ -71,7 +71,7 @@ test('Sends unexpected exception to Sentry if thrown in module with local filter
   });
 });
 
-test('Sends unexpected exception to Sentry if thrown in module that was registered before Sentry', async ({
+test('Sends unexpected exception to MyTraceLight if thrown in module that was registered before MyTraceLight', async ({
   baseURL,
 }) => {
   const errorEventPromise = waitForError(APP_NAME, event => {
@@ -107,7 +107,7 @@ test('Sends unexpected exception to Sentry if thrown in module that was register
   });
 });
 
-test('Does not send exception to Sentry if user-defined global exception filter already catches the exception', async ({
+test('Does not send exception to MyTraceLight if user-defined global exception filter already catches the exception', async ({
   baseURL,
 }) => {
   let errorEventOccurred = false;
@@ -134,7 +134,7 @@ test('Does not send exception to Sentry if user-defined global exception filter 
   expect(errorEventOccurred).toBe(false);
 });
 
-test('Does not send exception to Sentry if user-defined local exception filter already catches the exception', async ({
+test('Does not send exception to MyTraceLight if user-defined local exception filter already catches the exception', async ({
   baseURL,
 }) => {
   let errorEventOccurred = false;
@@ -165,7 +165,7 @@ test('Does not send exception to Sentry if user-defined local exception filter a
   expect(errorEventOccurred).toBe(false);
 });
 
-test('Does not send expected exception to Sentry if exception is thrown in module registered before Sentry', async ({
+test('Does not send expected exception to MyTraceLight if exception is thrown in module registered before MyTraceLight', async ({
   baseURL,
 }) => {
   let errorEventOccurred = false;
@@ -193,7 +193,7 @@ test('Does not send expected exception to Sentry if exception is thrown in modul
   expect(errorEventOccurred).toBe(false);
 });
 
-test('Global specific exception filter registered in main module is applied and exception is not sent to Sentry', async ({
+test('Global specific exception filter registered in main module is applied and exception is not sent to MyTraceLight', async ({
   baseURL,
 }) => {
   let errorEventOccurred = false;
@@ -226,7 +226,7 @@ test('Global specific exception filter registered in main module is applied and 
   expect(errorEventOccurred).toBe(false);
 });
 
-test('Local specific exception filter registered in main module is applied and exception is not sent to Sentry', async ({
+test('Local specific exception filter registered in main module is applied and exception is not sent to MyTraceLight', async ({
   baseURL,
 }) => {
   let errorEventOccurred = false;

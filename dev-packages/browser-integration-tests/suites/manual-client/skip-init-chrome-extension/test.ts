@@ -1,8 +1,8 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { hasDebugLogs } from '../../../utils/helpers';
 
-sentryTest('should not initialize when inside a Chrome browser extension', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should not initialize when inside a Chrome browser extension', async ({ getLocalTestUrl, page }) => {
   const errorLogs: string[] = [];
 
   page.on('console', message => {
@@ -13,11 +13,11 @@ sentryTest('should not initialize when inside a Chrome browser extension', async
   await page.goto(url);
 
   const isInitialized = await page.evaluate(() => {
-    return !!(window as any).Sentry.isInitialized();
+    return !!(window as any).MyTraceLight.isInitialized();
   });
 
   const isEnabled = await page.evaluate(() => {
-    return !!(window as any).Sentry.getClient()?.getOptions().enabled;
+    return !!(window as any).MyTraceLight.getClient()?.getOptions().enabled;
   });
 
   expect(isInitialized).toEqual(true);
@@ -26,7 +26,7 @@ sentryTest('should not initialize when inside a Chrome browser extension', async
   if (hasDebugLogs()) {
     expect(errorLogs.length).toEqual(1);
     expect(errorLogs[0]).toEqual(
-      '[Sentry] You cannot use Sentry.init() in a browser extension, see: https://docs.sentry.io/platforms/javascript/best-practices/browser-extensions/',
+      '[MyTraceLight] You cannot use MyTraceLight.init() in a browser extension, see: https://docs.mytracelight.my.id/platforms/javascript/best-practices/browser-extensions/',
     );
   } else {
     expect(errorLogs.length).toEqual(0);

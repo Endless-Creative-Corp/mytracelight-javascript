@@ -79,7 +79,7 @@ describe('createUploadFilter and the upload from disk', () => {
   const farAwayPattern = escapeGlob(farAway.split(path.sep).join('/'));
 
   beforeAll(() => {
-    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-upload-filter-')));
+    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-upload-filter-')));
     files = ['app/dist/main.js', 'app/dist/vendor.js', 'app/.cache/chunk.js', 'lib/dist/main.js', 'lib/dist/util.js']
       .map(file => path.join(root, file))
       .concat(farAway);

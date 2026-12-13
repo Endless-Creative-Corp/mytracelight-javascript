@@ -1,7 +1,7 @@
 /* oxlint-disable max-lines */
 import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { HTTP_CLIENT, HTTP_SERVER } from '@sentry/conventions/op';
-import type { Span, StartSpanOptions } from '@sentry/core';
+import type { Span, StartSpanOptions } from '@mytracelight/core';
 import {
   _INTERNAL_safeMathRandom,
   addNonEnumerableProperty,
@@ -13,7 +13,7 @@ import {
   timestampInSeconds,
   withActiveSpan,
   withScope,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import * as Context from 'effect/Context';
 import * as Exit from 'effect/Exit';
 import type * as EffectLayer from 'effect/Layer';
@@ -22,7 +22,7 @@ import * as Option from 'effect/Option';
 import * as EffectTracer from 'effect/Tracer';
 import { contextExports, isEffectV4, layerExports } from './compat';
 
-const EFFECT_SPAN_SYMBOL = Symbol.for('@sentry/effect.EffectSpan');
+const EFFECT_SPAN_SYMBOL = Symbol.for('@mytracelight/effect.EffectSpan');
 
 function markEffectSpan(span: Span): void {
   addNonEnumerableProperty(span, EFFECT_SPAN_SYMBOL, true);
@@ -42,7 +42,7 @@ const HTTP_METHODS = new Set(['GET', 'HEAD', 'POST', 'PUT', 'DELETE', 'CONNECT',
  * Effect span names are chosen by whoever calls `Effect.withSpan`, so the name and the kind are the only
  * signals available. Effect names its HTTP spans `http.server <method>`/`http.client <method>` (Effect v3
  * and v4 before 4.0.2) or only `<method>` with a `server`/`client` kind (Effect 4.0.2 and later), which map
- * onto the matching Sentry ops. Every other span comes from user code or a third-party library, whose
+ * onto the matching MyTraceLight ops. Every other span comes from user code or a third-party library, whose
  * semantics we cannot infer, so op and origin stay unset and the span keeps the core defaults: no op, and
  * a `manual` origin.
  */
@@ -58,15 +58,15 @@ function deriveOp(name: string, kind: EffectTracer.SpanKind): string | undefined
   return undefined;
 }
 
-const SENTRY_SPAN_SYMBOL = Symbol.for('@sentry/effect.SentrySpan');
+const MYTRACELIGHT_SPAN_SYMBOL = Symbol.for('@mytracelight/effect.MyTraceLightSpan');
 
-interface SentrySpanLike extends EffectTracer.Span {
-  readonly [SENTRY_SPAN_SYMBOL]: true;
-  readonly sentrySpan: Span;
+interface MyTraceLightSpanLike extends EffectTracer.Span {
+  readonly [MYTRACELIGHT_SPAN_SYMBOL]: true;
+  readonly mytracelightSpan: Span;
 }
 
-function isSentrySpan(span: EffectTracer.AnySpan): span is SentrySpanLike {
-  return SENTRY_SPAN_SYMBOL in span;
+function isMyTraceLightSpan(span: EffectTracer.AnySpan): span is MyTraceLightSpanLike {
+  return MYTRACELIGHT_SPAN_SYMBOL in span;
 }
 
 function getErrorMessage(exit: Exit.Exit<unknown, unknown>): string | undefined {
@@ -104,8 +104,8 @@ function getErrorMessage(exit: Exit.Exit<unknown, unknown>): string | undefined 
   return 'internal_error';
 }
 
-class SentrySpanWrapper implements SentrySpanLike {
-  public readonly [SENTRY_SPAN_SYMBOL]: true;
+class MyTraceLightSpanWrapper implements MyTraceLightSpanLike {
+  public readonly [MYTRACELIGHT_SPAN_SYMBOL]: true;
   public readonly _tag: 'Span';
   public readonly spanId: string;
   public readonly traceId: string;
@@ -114,7 +114,7 @@ class SentrySpanWrapper implements SentrySpanLike {
   public readonly parent: Option.Option<EffectTracer.AnySpan>;
   public readonly links: Array<EffectTracer.SpanLink>;
   public status: EffectTracer.SpanStatus;
-  public readonly sentrySpan: Span;
+  public readonly mytracelightSpan: Span;
   public readonly annotations: Context.Context<never>;
   private readonly _sentryStartTime: number;
 
@@ -126,21 +126,21 @@ class SentrySpanWrapper implements SentrySpanLike {
     startTime: bigint,
     public readonly kind: EffectTracer.SpanKind,
     existingSpan: Span,
-    sentryStartTime: number,
+    mytracelightStartTime: number,
   ) {
-    this[SENTRY_SPAN_SYMBOL] = true as const;
+    this[MYTRACELIGHT_SPAN_SYMBOL] = true as const;
     this._tag = 'Span' as const;
     this.attributes = new Map<string, unknown>();
     this.parent = parent;
     this.links = [...links];
-    this.sentrySpan = existingSpan;
+    this.mytracelightSpan = existingSpan;
     this.annotations = context;
-    this._sentryStartTime = sentryStartTime;
+    this._sentryStartTime = mytracelightStartTime;
 
-    const spanContext = this.sentrySpan.spanContext();
+    const spanContext = this.mytracelightSpan.spanContext();
     this.spanId = spanContext.spanId;
     this.traceId = spanContext.traceId;
-    this.sampled = this.sentrySpan.isRecording();
+    this.sampled = this.mytracelightSpan.isRecording();
     this.status = {
       _tag: 'Started',
       startTime,
@@ -148,11 +148,11 @@ class SentrySpanWrapper implements SentrySpanLike {
   }
 
   public attribute(key: string, value: unknown): void {
-    if (!this.sentrySpan.isRecording()) {
+    if (!this.mytracelightSpan.isRecording()) {
       return;
     }
 
-    this.sentrySpan.setAttribute(key, value as Parameters<Span['setAttribute']>[1]);
+    this.mytracelightSpan.setAttribute(key, value as Parameters<Span['setAttribute']>[1]);
     this.attributes.set(key, value);
   }
 
@@ -168,37 +168,37 @@ class SentrySpanWrapper implements SentrySpanLike {
       startTime: this.status.startTime,
     };
 
-    if (!this.sentrySpan.isRecording()) {
+    if (!this.mytracelightSpan.isRecording()) {
       return;
     }
 
     if (Exit.isFailure(exit)) {
       const message = getErrorMessage(exit) ?? 'internal_error';
-      this.sentrySpan.setStatus({ code: 2, message });
+      this.mytracelightSpan.setStatus({ code: 2, message });
     } else {
-      this.sentrySpan.setStatus({ code: 1 });
+      this.mytracelightSpan.setStatus({ code: 1 });
     }
 
-    this.sentrySpan.end(this._toSentryTime(endTime));
+    this.mytracelightSpan.end(this._toMyTraceLightTime(endTime));
   }
 
   public event(name: string, startTime: bigint, attributes?: Record<string, unknown>): void {
-    if (!this.sentrySpan.isRecording()) {
+    if (!this.mytracelightSpan.isRecording()) {
       return;
     }
 
-    this.sentrySpan.addEvent(name, attributes as Parameters<Span['addEvent']>[1], this._toSentryTime(startTime));
+    this.mytracelightSpan.addEvent(name, attributes as Parameters<Span['addEvent']>[1], this._toMyTraceLightTime(startTime));
   }
 
   /**
-   * Converts an Effect time to Sentry's clock by adding its offset from the span's start.
+   * Converts an Effect time to MyTraceLight's clock by adding its offset from the span's start.
    *
    * Effect's clock doesn't correct for clock drift (e.g. after the device slept), so its absolute times can be off
-   * from the Sentry spans around this one. Its durations are still correct, and this way we also respect end times
+   * from the MyTraceLight spans around this one. Its durations are still correct, and this way we also respect end times
    * that were passed explicitly.
    */
-  private _toSentryTime(effectTime: bigint): number | undefined {
-    // Effect passes 0 if tracer timing is disabled. Sentry then takes the current time.
+  private _toMyTraceLightTime(effectTime: bigint): number | undefined {
+    // Effect passes 0 if tracer timing is disabled. MyTraceLight then takes the current time.
     if (!effectTime || !this.status.startTime) {
       return undefined;
     }
@@ -209,12 +209,12 @@ class SentrySpanWrapper implements SentrySpanLike {
 
 /**
  * The client and the server entry hand different `startInactiveSpan` functions to
- * {@link makeSentryTracer}: the browser one from `@sentry/core/browser`, which installs the span
- * streaming integration on first use, and the plain one from `@sentry/core`, which does not.
+ * {@link makeMyTraceLightTracer}: the browser one from `@mytracelight/core/browser`, which installs the span
+ * streaming integration on first use, and the plain one from `@mytracelight/core`, which does not.
  */
 export type StartInactiveSpan = (options: StartSpanOptions) => Span;
 
-const EXTERNAL_SPAN_KEY = '@sentry/effect/ExternalSpan';
+const EXTERNAL_SPAN_KEY = '@mytracelight/effect/ExternalSpan';
 
 /**
  * Whether the tracer continues the trace of a `Tracer.externalSpan` parent. Effect v4 has no `FiberRef`
@@ -280,19 +280,19 @@ function withFiberContext<X>(fiber: FiberLike, execution: () => X): X {
   currentFiber = fiber;
   try {
     const currentSpan = getFiberSpan(fiber);
-    if (currentSpan === undefined || !isSentrySpan(currentSpan)) {
+    if (currentSpan === undefined || !isMyTraceLightSpan(currentSpan)) {
       return execution();
     }
-    return withActiveSpan(currentSpan.sentrySpan, execution);
+    return withActiveSpan(currentSpan.mytracelightSpan, execution);
   } finally {
     currentFiber = previousFiber;
   }
 }
 
 /**
- * Starts the Sentry span for an Effect span, rooted or parented the way Effect asked for.
+ * Starts the MyTraceLight span for an Effect span, rooted or parented the way Effect asked for.
  *
- * - A parent this tracer created becomes the Sentry parent.
+ * - A parent this tracer created becomes the MyTraceLight parent.
  * - Any other parent (`Tracer.externalSpan` bridging a trace this SDK did not start, such as an
  *   OpenTelemetry span of another app in the same process or persisted trace state) is ignored unless
  *   {@link layerExternalSpan} is provided, so a span joins a foreign trace only when the user
@@ -300,15 +300,15 @@ function withFiberContext<X>(fiber: FiberLike, execution: () => X): X {
  *   the fiber's current span, or parentless. With the layer, the span continues that trace: it is a root
  *   span whose `parent_span_id` is the external span. No dynamic sampling context is frozen, so the SDK
  *   builds one from the client the way it does for a head-of-trace span.
- * - Without a parent, the span nests under a foreign active Sentry span (an `http.server` span from the
+ * - Without a parent, the span nests under a foreign active MyTraceLight span (an `http.server` span from the
  *   Node SDK, a pageload in the browser) but never under a span this tracer created: Effect's own parent
  *   tracking is authoritative for those, so an active one is an enclosing `root: true` span or a span
  *   leaked from another fiber through the async context. Effect reports `root: true` for every
  *   parentless span, so the flag adds nothing and is not consulted.
  * - A root span starts a new trace when `newTraceForRootSpans` is set, unless the user set up the
- *   current scope (`Sentry.continueTrace`, `Sentry.withScope`, an HTTP request's isolation scope).
+ *   current scope (`MyTraceLight.continueTrace`, `MyTraceLight.withScope`, an HTTP request's isolation scope).
  */
-function startSentrySpan(
+function startMyTraceLightSpan(
   startInactiveSpan: StartInactiveSpan,
   options: StartSpanOptions,
   parent: Option.Option<EffectTracer.AnySpan>,
@@ -317,8 +317,8 @@ function startSentrySpan(
   if (Option.isSome(parent)) {
     const parentSpan = parent.value;
 
-    if (isSentrySpan(parentSpan)) {
-      return startInactiveSpan({ ...options, parentSpan: parentSpan.sentrySpan });
+    if (isMyTraceLightSpan(parentSpan)) {
+      return startInactiveSpan({ ...options, parentSpan: parentSpan.mytracelightSpan });
     }
 
     if (currentFiber !== undefined && continuesExternalSpans(currentFiber)) {
@@ -334,8 +334,8 @@ function startSentrySpan(
     }
 
     const enclosingSpan = currentFiber && getFiberSpan(currentFiber);
-    if (enclosingSpan !== undefined && isSentrySpan(enclosingSpan)) {
-      return startInactiveSpan({ ...options, parentSpan: enclosingSpan.sentrySpan });
+    if (enclosingSpan !== undefined && isMyTraceLightSpan(enclosingSpan)) {
+      return startInactiveSpan({ ...options, parentSpan: enclosingSpan.mytracelightSpan });
     }
   }
 
@@ -357,7 +357,7 @@ function startSentrySpan(
   return startInactiveSpan({ parentSpan: null, ...options });
 }
 
-function createSentrySpan(
+function createMyTraceLightSpan(
   startInactiveSpan: StartInactiveSpan,
   newTraceForRootSpans: boolean,
   name: string,
@@ -366,18 +366,18 @@ function createSentrySpan(
   links: ReadonlyArray<EffectTracer.SpanLink>,
   startTime: bigint,
   kind: EffectTracer.SpanKind,
-): SentrySpanLike {
+): MyTraceLightSpanLike {
   const op = deriveOp(name, kind);
   const origin = op && 'auto.http.effect';
 
-  // Effect calls the tracer when the span starts, so we start it on Sentry's clock and convert later Effect times
-  // relative to this (see `_toSentryTime`).
-  const sentryStartTime = timestampInSeconds();
-  const newSpan = startSentrySpan(
+  // Effect calls the tracer when the span starts, so we start it on MyTraceLight's clock and convert later Effect times
+  // relative to this (see `_toMyTraceLightTime`).
+  const mytracelightStartTime = timestampInSeconds();
+  const newSpan = startMyTraceLightSpan(
     startInactiveSpan,
     {
       name,
-      startTime: sentryStartTime,
+      startTime: mytracelightStartTime,
       // Setting these to `undefined` would strip the core defaults instead of leaving them in place.
       attributes: {
         ...(op && { [SENTRY_OP]: op }),
@@ -389,10 +389,10 @@ function createSentrySpan(
   );
   markEffectSpan(newSpan);
 
-  return new SentrySpanWrapper(name, parent, context, links, startTime, kind, newSpan, sentryStartTime);
+  return new MyTraceLightSpanWrapper(name, parent, context, links, startTime, kind, newSpan, mytracelightStartTime);
 }
 
-const makeSentryTracerV3 = (
+const makeMyTraceLightTracerV3 = (
   startInactiveSpan: StartInactiveSpan,
   newTraceForRootSpans: boolean,
 ): EffectTracer.Tracer => {
@@ -406,7 +406,7 @@ const makeSentryTracerV3 = (
       startTime: bigint,
       kind: EffectTracer.SpanKind,
     ) {
-      return createSentrySpan(startInactiveSpan, newTraceForRootSpans, name, parent, context, links, startTime, kind);
+      return createMyTraceLightSpan(startInactiveSpan, newTraceForRootSpans, name, parent, context, links, startTime, kind);
     },
     context(execution: () => unknown, fiber: FiberLike) {
       return withFiberContext(fiber, execution);
@@ -414,7 +414,7 @@ const makeSentryTracerV3 = (
   } as unknown as EffectTracer.Tracer);
 };
 
-const makeSentryTracerV4 = (
+const makeMyTraceLightTracerV4 = (
   startInactiveSpan: StartInactiveSpan,
   newTraceForRootSpans: boolean,
 ): EffectTracer.Tracer => {
@@ -422,7 +422,7 @@ const makeSentryTracerV4 = (
 
   return EffectTracer.make({
     span(options) {
-      return createSentrySpan(
+      return createMyTraceLightSpan(
         startInactiveSpan,
         newTraceForRootSpans,
         options.name,
@@ -440,9 +440,9 @@ const makeSentryTracerV4 = (
 };
 
 /**
- * Creates an Effect `Tracer` that records Effect spans as Sentry spans.
+ * Creates an Effect `Tracer` that records Effect spans as MyTraceLight spans.
  *
- * Use the `Tracer` exported from `@sentry/effect` rather than calling this directly — the
+ * Use the `Tracer` exported from `@mytracelight/effect` rather than calling this directly — the
  * client and server entries each bind the right `startInactiveSpan` for their platform.
  *
  * `newTraceForRootSpans` is the one behavioural difference between the platforms: Effect gives every
@@ -450,11 +450,11 @@ const makeSentryTracerV4 = (
  * context, so the server tracer follows Effect and starts a new trace. In the browser the page trace is
  * the intended home of every span, so the client tracer keeps parentless spans in it.
  */
-export function makeSentryTracer(
+export function makeMyTraceLightTracer(
   startInactiveSpan: StartInactiveSpan,
   newTraceForRootSpans: boolean,
 ): EffectTracer.Tracer {
   return isEffectV4
-    ? makeSentryTracerV4(startInactiveSpan, newTraceForRootSpans)
-    : makeSentryTracerV3(startInactiveSpan, newTraceForRootSpans);
+    ? makeMyTraceLightTracerV4(startInactiveSpan, newTraceForRootSpans)
+    : makeMyTraceLightTracerV3(startInactiveSpan, newTraceForRootSpans);
 }

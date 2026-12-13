@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
 // Set when the Options API is compiled out of the Vue build.
 const OPTIONS_API_DISABLED = process.env.VUE_OPTIONS_API === 'false';

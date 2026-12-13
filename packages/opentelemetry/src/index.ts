@@ -1,7 +1,7 @@
 export { getScopesFromContext } from './utils/contextData';
 
-export { SentryPropagator } from './propagator';
-export { SentryTracerProvider } from './tracerProvider';
+export { MyTraceLightPropagator } from './propagator';
+export { MyTraceLightTracerProvider } from './tracerProvider';
 
 export { type AsyncLocalStorageLookup } from './asyncLocalStorageContextManager';
 

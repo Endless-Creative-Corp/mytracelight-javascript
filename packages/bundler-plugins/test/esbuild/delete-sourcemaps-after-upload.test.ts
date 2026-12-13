@@ -4,13 +4,13 @@ import * as path from 'path';
 import * as esbuild from 'esbuild';
 import type { BuildOptions } from 'esbuild';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { sentryEsbuildPlugin } from '../../src/esbuild';
+import { mytracelightEsbuildPlugin } from '../../src/esbuild';
 import type { InternalOptions, Options } from '../../src/core';
 
 const { mockSourcemapUpload } = vi.hoisted(() => ({ mockSourcemapUpload: vi.fn() }));
 
-vi.mock('sentry', () => ({
-  createSentrySDK: () => ({
+vi.mock('../../src/core/mytracelight-cli', () => ({
+  createMyTraceLightSDK: () => ({
     release: { create: vi.fn(), finalize: vi.fn(), 'set-commits': vi.fn(), deploy: vi.fn() },
     sourcemap: { upload: mockSourcemapUpload, inject: vi.fn() },
     run: vi.fn(),
@@ -47,7 +47,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (esbuild)', () => {
       uploads.push({ directory, files });
     });
 
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-esbuild-delete-maps-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-esbuild-delete-maps-'));
     entry = path.join(tmpDir, 'entry.js');
     outDir = path.join(tmpDir, 'dist');
     fs.writeFileSync(entry, 'export const answer = 42;\nconsole.log(answer);\n');
@@ -64,7 +64,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (esbuild)', () => {
       bundle: true,
       outdir: outDir,
       absWorkingDir: tmpDir,
-      plugins: [sentryEsbuildPlugin({ ...credentials, ...pluginOptions })],
+      plugins: [mytracelightEsbuildPlugin({ ...credentials, ...pluginOptions })],
       ...overrides,
     });
   }

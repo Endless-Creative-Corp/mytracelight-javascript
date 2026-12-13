@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { HTTP_ROUTE, SENTRY_SEGMENT_NAME_SOURCE, URL_PATH_PARAMETER_KEY_BASE } from '@sentry/conventions/attributes';
 import { HTTP_SERVER } from '@sentry/conventions/op';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('names the http.server span after the matched route', async ({ page }) => {
   const serverSpanPromise = waitForStreamedSpan('solid-2-ssr', span => {

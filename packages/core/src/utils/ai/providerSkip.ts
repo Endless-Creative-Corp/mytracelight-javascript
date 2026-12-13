@@ -53,7 +53,7 @@ export function _INTERNAL_shouldSkipAiProviderWrapping(module: string): boolean 
 /**
  * Clear all AI provider skip registrations.
  *
- * This is automatically called at the start of Sentry.init() to ensure a clean state
+ * This is automatically called at the start of MyTraceLight.init() to ensure a clean state
  * between different client initializations.
  *
  * @internal

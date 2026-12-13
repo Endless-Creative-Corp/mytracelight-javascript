@@ -1,4 +1,4 @@
-import type { Event, SeverityLevel } from '@sentry/core';
+import type { Event, SeverityLevel } from '@mytracelight/core';
 
 export function Transaction(traceId?: string, obj?: Partial<Event>): any {
   const timestamp = Date.now() / 1000;
@@ -8,7 +8,7 @@ export function Transaction(traceId?: string, obj?: Partial<Event>): any {
       // {{{
       organization: {
         id: '1',
-        slug: 'sentry-emerging-tech',
+        slug: 'mytracelight-emerging-tech',
       },
       trace: {
         op: 'navigation',
@@ -56,11 +56,11 @@ export function Transaction(traceId?: string, obj?: Partial<Event>): any {
       {
         data: {
           method: 'GET',
-          url: '/api/0/projects/sentry-emerging-tech/billy-test/replays/c11bd625b0e14081a0827a22a0a9be4e/',
+          url: '/api/0/projects/mytracelight-emerging-tech/billy-test/replays/c11bd625b0e14081a0827a22a0a9be4e/',
           type: 'fetch',
           'http.response.status_code': 200,
         },
-        description: 'GET /api/0/projects/sentry-emerging-tech/billy-test/replays/c11bd625b0e14081a0827a22a0a9be4e/',
+        description: 'GET /api/0/projects/mytracelight-emerging-tech/billy-test/replays/c11bd625b0e14081a0827a22a0a9be4e/',
         op: 'http.client',
         parent_span_id: 'b44b173b1c74a782',
         span_id: '87497c337838d561',
@@ -88,7 +88,7 @@ export function Transaction(traceId?: string, obj?: Partial<Event>): any {
     start_timestamp: 1668184224.447,
     data: {
       organization: '1',
-      'organization.slug': 'sentry-emerging-tech',
+      'organization.slug': 'mytracelight-emerging-tech',
       plan: 'am1_business_ent_auf',
       'plan.name': 'Business',
       'plan.max_members': 'null',
@@ -147,18 +147,18 @@ export function Transaction(traceId?: string, obj?: Partial<Event>): any {
         'ExtraErrorData',
         'BrowserTracing',
       ],
-      name: 'sentry.javascript.react',
+      name: 'mytracelight.javascript.react',
       version: '7.18.0',
       packages: [
         {
-          name: 'npm:@sentry/react',
+          name: 'npm:@mytracelight/react',
           version: '7.18.0',
         },
       ],
     },
     user: {
       ip_address: '0.0.0.0',
-      email: 'billy@sentry.io',
+      email: 'billy@mytracelight.my.id',
       id: '1',
       name: 'Billy Vong',
     },

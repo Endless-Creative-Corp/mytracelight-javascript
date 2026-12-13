@@ -5,24 +5,24 @@ import {
 } from '@sentry/conventions/attributes';
 import type { Route } from '@playwright/test';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest, waitForLcpCandidate } from '../../../../utils/helpers';
 import { getSpanOp, waitForStreamedSpan } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
 const bundle = process.env.PW_BUNDLE || '';
 
-sentryTest(
+mytracelightTest(
   'should capture metrics for LCP instrumentation handlers',
   async ({ browserName, getLocalTestUrl, page }) => {
     // This uses a utility that is not exported in CDN bundles
     if (browserName !== 'chromium' || bundle.startsWith('bundle')) {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     await page.route('**/path/to/image.png', (route: Route) =>
-      route.fulfill({ path: `${__dirname}/assets/sentry-logo-600x179.png` }),
+      route.fulfill({ path: `${__dirname}/assets/mytracelight-logo-600x179.png` }),
     );
 
     const url = await getLocalTestUrl({ testDir: __dirname });

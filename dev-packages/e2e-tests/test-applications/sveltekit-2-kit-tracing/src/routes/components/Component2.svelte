@@ -1,6 +1,6 @@
 <script>
   import Component3 from "./Component3.svelte";
-  import {trackComponent} from '@sentry/sveltekit';
+  import {trackComponent} from '@mytracelight/sveltekit';
 
   trackComponent({componentName: 'Component2'});
 </script>

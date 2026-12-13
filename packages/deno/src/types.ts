@@ -1,4 +1,4 @@
-import type { BaseTransportOptions, ClientOptions, Options, TracePropagationTargets } from '@sentry/core';
+import type { BaseTransportOptions, ClientOptions, Options, TracePropagationTargets } from '@mytracelight/core';
 
 export interface BaseDenoOptions {
   /**
@@ -12,7 +12,7 @@ export interface BaseDenoOptions {
    *
    * @example
    * ```js
-   * Sentry.init({
+   * MyTraceLight.init({
    *   tracePropagationTargets: ['api.site.com'],
    * });
    * ```
@@ -25,7 +25,7 @@ export interface BaseDenoOptions {
   /**
    * The Deno SDK is not OpenTelemetry native, however, we set up some OpenTelemetry compatibility
    * via a custom trace provider.
-   * This ensures that any spans emitted via `@opentelemetry/api` will be captured by Sentry.
+   * This ensures that any spans emitted via `@opentelemetry/api` will be captured by MyTraceLight.
    * HOWEVER, big caveat: This does not handle custom context handling, it will always work off the current scope.
    * This should be good enough for many, but not all integrations.
    *
@@ -40,7 +40,7 @@ export interface BaseDenoOptions {
    * transform supported modules (e.g. Express) at load time so they emit the diagnostics channels
    * that the channel-based integrations subscribe to. They only apply to modules imported after
    * `init()`. To instrument modules imported before it, run Deno with
-   * `--preload=npm:@sentry/deno/import`.
+   * `--preload=npm:@mytracelight/deno/import`.
    *
    * Set this to `false` to opt out.
    *
@@ -58,19 +58,19 @@ export interface BaseDenoOptions {
 }
 
 /**
- * Configuration options for the Sentry Deno SDK
- * @see @sentry/core Options for more information.
+ * Configuration options for the MyTraceLight Deno SDK
+ * @see @mytracelight/core Options for more information.
  */
 export interface DenoOptions extends Options<BaseTransportOptions>, BaseDenoOptions {
   /**
-   * A URL to send this server's own envelopes to instead of the Sentry ingest URL. To serve the managed tunnel for the
+   * A URL to send this server's own envelopes to instead of the MyTraceLight ingest URL. To serve the managed tunnel for the
    * browser, use `serveTunnelIntegration`.
    */
   tunnel?: string;
 }
 
 /**
- * Configuration options for the Sentry Deno SDK Client class
+ * Configuration options for the MyTraceLight Deno SDK Client class
  * @see DenoClient for more information.
  */
 export interface DenoClientOptions extends ClientOptions<BaseTransportOptions>, BaseDenoOptions {}

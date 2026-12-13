@@ -34,7 +34,7 @@ it('wraps an McpServer the vite plugin instrumented, so mcpFeedbackIntegration a
     feedback: [{ type: 'text', text: expect.stringMatching(/^Feedback sent \(ID [0-9a-f]{32}\)\.$/) }],
   });
 
-  // Only `wrapMcpServerWithSentry` creates MCP spans, so this one shows the plugin wrapped the server.
+  // Only `wrapMcpServerWithMyTraceLight` creates MCP spans, so this one shows the plugin wrapped the server.
   expect((await spansPromise).find(span => span.name === 'tools/call echo')).toBeDefined();
 
   await runner.completed();

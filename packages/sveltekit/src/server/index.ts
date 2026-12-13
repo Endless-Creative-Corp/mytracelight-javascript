@@ -1,7 +1,7 @@
 /* eslint-disable import/export */
 // Node SDK exports
-// Unfortunately, we cannot `export * from '@sentry/node'` because in prod builds,
-// Vite puts these exports into a `default` property (Sentry.default) rather than
+// Unfortunately, we cannot `export * from '@mytracelight/node'` because in prod builds,
+// Vite puts these exports into a `default` property (MyTraceLight.default) rather than
 // on the top - level namespace.
 // Hence, we export everything from the Node SDK explicitly:
 export {
@@ -49,7 +49,7 @@ export {
   getGlobalScope,
   getIsolationScope,
   getRootSpan,
-  getSentryRelease,
+  getMyTraceLightRelease,
   getSpanDescendants,
   getOtlpTracesEndpoint,
   getSpanStatusFromHttpCode,
@@ -96,10 +96,10 @@ export {
   Scope,
   SDK_VERSION,
   // oxlint-disable-next-line typescript/no-deprecated
-  SEMANTIC_ATTRIBUTE_SENTRY_OP,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_OP,
   // oxlint-disable-next-line typescript/no-deprecated
-  SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN,
-  SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE,
   setContext,
   setCurrentClient,
   setExtra,
@@ -155,26 +155,26 @@ export {
   logger,
   consoleLoggingIntegration,
   createConsolaReporter,
-  createSentryWinstonTransport,
+  createMyTraceLightWinstonTransport,
   vercelAIIntegration,
   metrics,
   spanStreamingIntegration,
   withStaticSpan,
   // oxlint-disable-next-line typescript/no-deprecated
   withStreamedSpan,
-} from '@sentry/node';
+} from '@mytracelight/node';
 
 // We can still leave this for the carrier init and type exports
-export * from '@sentry/node';
+export * from '@mytracelight/node';
 
 // -------------------------
 // SvelteKit SDK exports:
 export { init } from './sdk';
-export { handleErrorWithSentry } from '../server-common/handleError';
-export { wrapLoadWithSentry, wrapServerLoadWithSentry } from '../server-common/load';
-export { sentryHandle } from '../server-common/handle';
-export { initCloudflareSentryHandle } from './handle';
-export { wrapServerRouteWithSentry } from '../server-common/serverRoute';
+export { handleErrorWithMyTraceLight } from '../server-common/handleError';
+export { wrapLoadWithMyTraceLight, wrapServerLoadWithMyTraceLight } from '../server-common/load';
+export { mytracelightHandle } from '../server-common/handle';
+export { initCloudflareMyTraceLightHandle } from './handle';
+export { wrapServerRouteWithMyTraceLight } from '../server-common/serverRoute';
 export { httpIntegration } from './integrations/http';
 
 /**

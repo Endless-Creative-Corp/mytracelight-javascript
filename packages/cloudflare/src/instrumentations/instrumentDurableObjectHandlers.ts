@@ -1,19 +1,19 @@
 /* eslint-disable @typescript-eslint/unbound-method */
 import { FUNCTION, WEBSOCKET } from '@sentry/conventions/op';
-import { captureException, debug } from '@sentry/core';
+import { captureException, debug } from '@mytracelight/core';
 import type { DurableObject } from 'cloudflare:workers';
 import type { CloudflareOptions } from '../client';
 import { DEBUG_BUILD } from '../debug-build';
 import { ensureInstrumented } from '../instrument';
 import { init } from '../sdk';
-import { wrapMethodWithSentry } from '../wrapMethodWithSentry';
+import { wrapMethodWithMyTraceLight } from '../wrapMethodWithMyTraceLight';
 import { wrapRequestHandlerWithInit } from '../wrapRequestHandlerWithInit';
 
 /**
  * The instrumented context of the Durable Object being wrapped.
  *
  * Kept as `any` for the same reason as in `durableobject.ts`: a concrete `DurableObjectState` here
- * makes `tsc` relate its `SqlStorage` graph against the parameter union of `wrapMethodWithSentry`,
+ * makes `tsc` relate its `SqlStorage` graph against the parameter union of `wrapMethodWithMyTraceLight`,
  * which hangs the type build.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -68,7 +68,7 @@ export function instrumentDurableObjectHandlers<E, T extends DurableObject<E>>(
     setInstanceHandler(
       obj,
       'alarm',
-      wrapMethodWithSentry(
+      wrapMethodWithMyTraceLight(
         {
           options,
           context,
@@ -86,7 +86,7 @@ export function instrumentDurableObjectHandlers<E, T extends DurableObject<E>>(
     setInstanceHandler(
       obj,
       'webSocketMessage',
-      wrapMethodWithSentry(
+      wrapMethodWithMyTraceLight(
         {
           options,
           context,
@@ -103,7 +103,7 @@ export function instrumentDurableObjectHandlers<E, T extends DurableObject<E>>(
     setInstanceHandler(
       obj,
       'webSocketClose',
-      wrapMethodWithSentry(
+      wrapMethodWithMyTraceLight(
         {
           options,
           context,
@@ -120,7 +120,7 @@ export function instrumentDurableObjectHandlers<E, T extends DurableObject<E>>(
     setInstanceHandler(
       obj,
       'webSocketError',
-      wrapMethodWithSentry(
+      wrapMethodWithMyTraceLight(
         {
           options,
           context,

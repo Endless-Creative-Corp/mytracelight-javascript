@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpansUntilSegment, waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { collectStreamedSpansUntilSegment, waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 import { isVinext } from './isVinext';
 
-// The request span of `withSentry` on Workers has no `http.target`, so the segment is matched by name. Tests run
+// The request span of `withMyTraceLight` on Workers has no `http.target`, so the segment is matched by name. Tests run
 // one at a time, so a segment of another test can't match.
 const SEGMENT_NAME = 'GET /generation-functions';
 

@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/nextjs';
+import * as MyTraceLight from '@mytracelight/nextjs';
 import { NextResponse, type NextRequest } from 'next/server';
 
 export async function middleware(request: NextRequest) {
-  return (await Sentry.handleTunnelRequestIfMatched(request)) ?? NextResponse.next();
+  return (await MyTraceLight.handleTunnelRequestIfMatched(request)) ?? NextResponse.next();
 }
 
 export const config = {

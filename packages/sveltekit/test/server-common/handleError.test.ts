@@ -1,10 +1,10 @@
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import type { HandleServerError, RequestEvent } from '@sveltejs/kit';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { handleErrorWithSentry } from '../../src/server-common/handleError';
+import { handleErrorWithMyTraceLight } from '../../src/server-common/handleError';
 import { setCloudflareExecutionContextFallback } from '../../src/server-common/utils';
 
-const mockCaptureException = vi.spyOn(SentryCore, 'captureException').mockImplementation(() => 'xx');
+const mockCaptureException = vi.spyOn(MyTraceLightCore, 'captureException').mockImplementation(() => 'xx');
 
 function handleError(_input: Parameters<HandleServerError>[0]): ReturnType<HandleServerError> {
   return {
@@ -23,7 +23,7 @@ describe('handleError (server)', () => {
   });
 
   it('doesn\'t capture "Not found" errors for incorrect navigations [Kit 1.x]', async () => {
-    const wrappedHandleError = handleErrorWithSentry();
+    const wrappedHandleError = handleErrorWithMyTraceLight();
     const mockError = new Error('Not found: /asdf/123');
     const mockEvent = {
       url: new URL('https://myDomain.com/asdf/123'),
@@ -42,7 +42,7 @@ describe('handleError (server)', () => {
   it.each([400, 401, 402, 403, 404, 429, 499])(
     "doesn't capture %s errors for incorrect navigations [Kit 2.x]",
     async statusCode => {
-      const wrappedHandleError = handleErrorWithSentry();
+      const wrappedHandleError = handleErrorWithMyTraceLight();
 
       const returnVal = await wrappedHandleError({
         error: new Error(`Error with status ${statusCode}`),
@@ -59,7 +59,7 @@ describe('handleError (server)', () => {
 
   describe('calls captureException', () => {
     it('invokes the default handler if no handleError func is provided', async () => {
-      const wrappedHandleError = handleErrorWithSentry();
+      const wrappedHandleError = handleErrorWithMyTraceLight();
       const mockError = new Error('test');
       const returnVal = await wrappedHandleError({
         error: mockError,
@@ -78,7 +78,7 @@ describe('handleError (server)', () => {
     });
 
     it('invokes the user-provided error handler', async () => {
-      const wrappedHandleError = handleErrorWithSentry(handleError);
+      const wrappedHandleError = handleErrorWithMyTraceLight(handleError);
       const mockError = new Error('test');
       const returnVal = (await wrappedHandleError({
         error: mockError,
@@ -100,7 +100,7 @@ describe('handleError (server)', () => {
       ['context', 'adapter-cloudflare <= 7'],
       ['ctx', 'adapter-cloudflare 8'],
     ])('calls waitUntil if available on platform.%s (%s)', async platformKey => {
-      const wrappedHandleError = handleErrorWithSentry();
+      const wrappedHandleError = handleErrorWithMyTraceLight();
       const mockError = new Error('test');
       const waitUntilSpy = vi.fn();
 
@@ -124,7 +124,7 @@ describe('handleError (server)', () => {
     });
 
     it('prefers platform.ctx over platform.context when both are present', async () => {
-      const wrappedHandleError = handleErrorWithSentry();
+      const wrappedHandleError = handleErrorWithMyTraceLight();
       const mockError = new Error('test');
       const ctxWaitUntilSpy = vi.fn();
       const contextWaitUntilSpy = vi.fn();
@@ -147,7 +147,7 @@ describe('handleError (server)', () => {
     });
 
     it('does not throw if the platform exposes no execution context', async () => {
-      const wrappedHandleError = handleErrorWithSentry();
+      const wrappedHandleError = handleErrorWithMyTraceLight();
       const mockError = new Error('test');
 
       await wrappedHandleError({
@@ -163,7 +163,7 @@ describe('handleError (server)', () => {
     // `@sveltejs/adapter-cloudflare` >= 8.0.0-next.7 passes no `platform` at all; the `workerd` entry point
     // registers `waitUntil` from `cloudflare:workers` as the fallback instead
     it('calls the fallback waitUntil if the event carries no platform', async () => {
-      const wrappedHandleError = handleErrorWithSentry();
+      const wrappedHandleError = handleErrorWithMyTraceLight();
       const mockError = new Error('test');
       const waitUntilSpy = vi.fn();
       setCloudflareExecutionContextFallback(() => ({ waitUntil: waitUntilSpy }));
@@ -195,7 +195,7 @@ describe('handleError (server) [Kit 3.x]', () => {
   });
 
   it('captures unexpected errors', async () => {
-    const wrappedHandleError = handleErrorWithSentry();
+    const wrappedHandleError = handleErrorWithMyTraceLight();
     const mockError = new Error('boom');
 
     await wrappedHandleError({ kind: 'unknown', error: mockError, event: requestEvent });
@@ -206,7 +206,7 @@ describe('handleError (server) [Kit 3.x]', () => {
   });
 
   it.each(['app', 'framework'] as const)("doesn't capture 4xx %s errors", async kind => {
-    const wrappedHandleError = handleErrorWithSentry();
+    const wrappedHandleError = handleErrorWithMyTraceLight();
 
     await wrappedHandleError({ kind, error: { status: 404, message: 'Not Found' }, event: requestEvent });
 
@@ -214,7 +214,7 @@ describe('handleError (server) [Kit 3.x]', () => {
   });
 
   it.each(['app', 'framework'] as const)('captures 5xx %s errors', async kind => {
-    const wrappedHandleError = handleErrorWithSentry();
+    const wrappedHandleError = handleErrorWithMyTraceLight();
     const mockError = { status: 500, message: 'Internal Error' };
 
     await wrappedHandleError({ kind, error: mockError, event: requestEvent });
@@ -225,7 +225,7 @@ describe('handleError (server) [Kit 3.x]', () => {
   });
 
   it("doesn't capture remote function validation errors", async () => {
-    const wrappedHandleError = handleErrorWithSentry();
+    const wrappedHandleError = handleErrorWithMyTraceLight();
 
     await wrappedHandleError({
       kind: 'validation',
@@ -241,7 +241,7 @@ describe('handleError (server) [Kit 3.x]', () => {
   });
 
   it('captures errors whose status we cannot determine', async () => {
-    const wrappedHandleError = handleErrorWithSentry();
+    const wrappedHandleError = handleErrorWithMyTraceLight();
     const mockError = { message: 'no status here' };
 
     await wrappedHandleError({ kind: 'app', error: mockError, event: requestEvent });
@@ -260,7 +260,7 @@ describe('handleError (server) [Kit 3.x]', () => {
       message: { get: messageGetter },
     });
 
-    await handleErrorWithSentry()(input);
+    await handleErrorWithMyTraceLight()(input);
 
     expect(statusGetter).not.toHaveBeenCalled();
     expect(messageGetter).not.toHaveBeenCalled();
@@ -268,7 +268,7 @@ describe('handleError (server) [Kit 3.x]', () => {
 
   it('calls the user-provided handler for both captured and skipped errors', async () => {
     const userHandler = vi.fn().mockReturnValue({ message: 'Whoops!' });
-    const wrappedHandleError = handleErrorWithSentry(userHandler);
+    const wrappedHandleError = handleErrorWithMyTraceLight(userHandler);
 
     const captured = { kind: 'unknown' as const, error: new Error('boom'), event: requestEvent };
     const skipped = { kind: 'app' as const, error: { status: 404, message: 'Not Found' }, event: requestEvent };
@@ -288,7 +288,7 @@ describe('handleError (server) [Kit 3.x]', () => {
       // set explicitly: the `ErrorOptions` constructor overload needs a newer lib than we compile against
       (error as Error & { cause?: unknown }).cause = cause;
 
-      await handleErrorWithSentry()({ kind: 'unknown', error, event: requestEvent });
+      await handleErrorWithMyTraceLight()({ kind: 'unknown', error, event: requestEvent });
 
       expect(consoleErrorSpy).toHaveBeenCalledTimes(2);
       expect(consoleErrorSpy).toHaveBeenNthCalledWith(1, error.stack);
@@ -296,17 +296,17 @@ describe('handleError (server) [Kit 3.x]', () => {
     });
 
     it.each(['app', 'framework'] as const)("doesn't log %s errors", async kind => {
-      await handleErrorWithSentry()({ kind, error: { status: 500, message: 'Internal Error' }, event: requestEvent });
+      await handleErrorWithMyTraceLight()({ kind, error: { status: 500, message: 'Internal Error' }, event: requestEvent });
 
       expect(consoleErrorSpy).not.toHaveBeenCalled();
     });
   });
 });
 
-describe('handleErrorWithSentry (server) types', () => {
+describe('handleErrorWithMyTraceLight (server) types', () => {
   it("stays assignable to SvelteKit's `HandleServerError`", () => {
-    const withDefaultHandler: HandleServerError = handleErrorWithSentry();
-    const withCustomHandler: HandleServerError = handleErrorWithSentry(handleError);
+    const withDefaultHandler: HandleServerError = handleErrorWithMyTraceLight();
+    const withCustomHandler: HandleServerError = handleErrorWithMyTraceLight(handleError);
 
     expect(withDefaultHandler).toBeTypeOf('function');
     expect(withCustomHandler).toBeTypeOf('function');
@@ -322,7 +322,7 @@ describe('handleError (server) validation errors', () => {
   // SvelteKit always gives validation errors a 400, so the status rule alone would cover them.
   // These pin the explicit `kind` check, so the behaviour doesn't depend on that Kit internal.
   it.each([undefined, 500, 503])("doesn't capture a validation error with status %s", async status => {
-    const wrappedHandleError = handleErrorWithSentry();
+    const wrappedHandleError = handleErrorWithMyTraceLight();
 
     await wrappedHandleError({
       kind: 'validation',

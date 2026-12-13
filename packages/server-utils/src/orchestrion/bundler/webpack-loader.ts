@@ -15,7 +15,7 @@ interface LoaderOptions {
   /** Fixed import specifier for the module-injected snippet. */
   importSpecifier?: string;
   /**
-   * Absolute path to the `@sentry/server-utils` module the snippet imports from.
+   * Absolute path to the `@mytracelight/server-utils` module the snippet imports from.
    * When set, the snippet imports a PER-FILE RELATIVE path to it: Turbopack
    * rejects absolute-path imports ("server relative imports are not implemented
    * yet"), and a bare specifier emitted inside a transformed package doesn't
@@ -51,7 +51,7 @@ function relativeImportSpecifier(fromFile: string, toFile: string): string {
 }
 
 /**
- * Reads the Sentry-specific options (unknown to the upstream loader, which
+ * Reads the MyTraceLight-specific options (unknown to the upstream loader, which
  * reads only its own fields), stages the snippet specifier for this file, and
  * delegates to the factory-built loader. `instrumentations` stays a plain
  * per-rule loader option, read by the upstream loader itself.

@@ -83,7 +83,7 @@ describe('createStreamedSpanEnvelope', () => {
       const mockClient = new TestClient(
         getDefaultTestClientOptions({
           _metadata: {
-            sdk: { name: 'sentry.javascript.browser', version: '8.0.0' },
+            sdk: { name: 'mytracelight.javascript.browser', version: '8.0.0' },
           },
         }),
       );
@@ -91,7 +91,7 @@ describe('createStreamedSpanEnvelope', () => {
 
       const result = createStreamedSpanEnvelope([mockSpan], dsc, mockClient);
 
-      expect(result[0]).toHaveProperty('sdk', { name: 'sentry.javascript.browser', version: '8.0.0' });
+      expect(result[0]).toHaveProperty('sdk', { name: 'mytracelight.javascript.browser', version: '8.0.0' });
     });
 
     it("does't include SDK info when not available", () => {
@@ -108,7 +108,7 @@ describe('createStreamedSpanEnvelope', () => {
       const mockSpan = createMockSerializedSpan();
       const mockClient = new TestClient(
         getDefaultTestClientOptions({
-          dsn: 'https://abc123@example.sentry.io/456',
+          dsn: 'https://abc123@example.mytracelight.my.id/456',
           tunnel: 'https://tunnel.example.com',
         }),
       );
@@ -116,14 +116,14 @@ describe('createStreamedSpanEnvelope', () => {
 
       const result = createStreamedSpanEnvelope([mockSpan], dsc, mockClient);
 
-      expect(result[0]).toHaveProperty('dsn', 'https://abc123@example.sentry.io/456');
+      expect(result[0]).toHaveProperty('dsn', 'https://abc123@example.mytracelight.my.id/456');
     });
 
     it("does't include DSN when tunnel is not configured", () => {
       const mockSpan = createMockSerializedSpan();
       const mockClient = new TestClient(
         getDefaultTestClientOptions({
-          dsn: 'https://abc123@example.sentry.io/456',
+          dsn: 'https://abc123@example.mytracelight.my.id/456',
         }),
       );
       const dsc: Partial<DynamicSamplingContext> = {};
@@ -151,10 +151,10 @@ describe('createStreamedSpanEnvelope', () => {
       const mockSpan = createMockSerializedSpan();
       const mockClient = new TestClient(
         getDefaultTestClientOptions({
-          dsn: 'https://abc123@example.sentry.io/456',
+          dsn: 'https://abc123@example.mytracelight.my.id/456',
           tunnel: 'https://tunnel.example.com',
           _metadata: {
-            sdk: { name: 'sentry.javascript.node', version: '10.38.0' },
+            sdk: { name: 'mytracelight.javascript.node', version: '10.38.0' },
           },
         }),
       );
@@ -169,8 +169,8 @@ describe('createStreamedSpanEnvelope', () => {
       expect(result[0]).toEqual({
         sent_at: expect.any(String),
         trace: dsc,
-        sdk: { name: 'sentry.javascript.node', version: '10.38.0' },
-        dsn: 'https://abc123@example.sentry.io/456',
+        sdk: { name: 'mytracelight.javascript.node', version: '10.38.0' },
+        dsn: 'https://abc123@example.mytracelight.my.id/456',
       });
     });
   });

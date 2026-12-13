@@ -2,7 +2,7 @@ import type { CustomTransform } from '../apmTypes';
 import { parse } from 'meriyah';
 import { subscriberExportForModule } from '../config/channel-integration-definitions';
 import { MODULE_REGISTRATION_TRANSFORM } from '../config/registration-only';
-import { stringifyForCodeInjection } from '@sentry/core';
+import { stringifyForCodeInjection } from '@mytracelight/core';
 
 // Tracks Program nodes we already injected into, so a package with several
 // instrumented files (or several configs pointing at one file) is injected only
@@ -16,16 +16,16 @@ interface ProgramNode {
 
 // Where the injected snippet imports from: the `orchestrionModuleInjected`
 // helper and the module's channel-subscriber factory both live on the main
-// `@sentry/server-utils` entry, so a single import serves both. The ESM barrel
+// `@mytracelight/server-utils` entry, so a single import serves both. The ESM barrel
 // tree-shakes to just the helper and the factories actually referenced.
-const DEFAULT_IMPORT_SPECIFIER = '@sentry/server-utils';
+const DEFAULT_IMPORT_SPECIFIER = '@mytracelight/server-utils';
 
 /**
  * Assignment target that keeps the injected call from being tree-shaken. See
  * {@link moduleInjectedSnippet}. The value written is always `undefined`; only
  * the assignment matters.
  */
-const MODULE_INJECTED_SINK = 'globalThis.__SENTRY_ORCHESTRION_INJECT__';
+const MODULE_INJECTED_SINK = 'globalThis.__MYTRACELIGHT_ORCHESTRION_INJECT__';
 
 /**
  * Entry-chunk banner that marks "the bundler plugin ran" for
@@ -36,12 +36,12 @@ const MODULE_INJECTED_SINK = 'globalThis.__SENTRY_ORCHESTRION_INJECT__';
  * `orchestrionModuleInjected`.
  */
 export const ORCHESTRION_BUNDLER_MARKER_BANNER =
-  ';(function(){var g=globalThis.__SENTRY_ORCHESTRION__=globalThis.__SENTRY_ORCHESTRION__||{};g.bundler=g.bundler||new Set();})();';
+  ';(function(){var g=globalThis.__MYTRACELIGHT_ORCHESTRION__=globalThis.__MYTRACELIGHT_ORCHESTRION__||{};g.bundler=g.bundler||new Set();})();';
 
 /**
  * Snippet injected into each instrumented module. It imports the
  * `orchestrionModuleInjected` helper — plus the module's channel-subscriber
- * factory, when it has one — from `@sentry/server-utils` and calls the helper
+ * factory, when it has one — from `@mytracelight/server-utils` and calls the helper
  * with the module's real name. The helper records the module on the global
  * marker, stores the factory, and emits the `orchestrion.module-injected` client
  * event, so it runs exactly when the module is evaluated — the moment its
@@ -60,7 +60,7 @@ export const ORCHESTRION_BUNDLER_MARKER_BANNER =
  * absolute Windows paths survive.
  *
  * The call result is assigned to a global rather than discarded. The helper
- * returns `void` and `@sentry/server-utils` is `sideEffects: false`, so a bare
+ * returns `void` and `@mytracelight/server-utils` is `sideEffects: false`, so a bare
  * call statement is something a bundler can prove droppable: rollup >= 4.63.0
  * does exactly that and removes the whole registration, leaving the module
  * instrumented but unsubscribed. Writing to a property of `globalThis` is a
@@ -77,7 +77,7 @@ function moduleInjectedSnippet(
     ? `import { ${bindings} } from ${stringifyForCodeInjection(importSpecifier)};`
     : `const { ${bindings} } = require(${stringifyForCodeInjection(importSpecifier)});`;
 
-  // The arrow defers reading `exportName` to `init()`. `@sentry/*/vite` imports some packages into
+  // The arrow defers reading `exportName` to `init()`. `@mytracelight/*/vite` imports some packages into
   // their own integration module (e.g. Mastra's), and in that cycle a direct read would hit the TDZ.
   const args = exportName
     ? `${stringifyForCodeInjection(moduleName)}, () => ${exportName}()`
@@ -90,22 +90,22 @@ function moduleInjectedSnippet(
  * this prepends roughly:
  *
  * ```js
- * import * as __SENTRY_SELF_PROVIDED__ from "./index.mjs";
- * globalThis.__SENTRY_ORCHESTRION__.providedModules["@flue/runtime"] = __SENTRY_SELF_PROVIDED__; // as a getter
+ * import * as __MYTRACELIGHT_SELF_PROVIDED__ from "./index.mjs";
+ * globalThis.__MYTRACELIGHT_ORCHESTRION__.providedModules["@flue/runtime"] = __MYTRACELIGHT_SELF_PROVIDED__; // as a getter
  * ```
  *
- * A self-import adds no edge to the module graph; importing the package into a Sentry module would
- * close a cycle through every instrumented dependency, since those all import `@sentry/server-utils`.
+ * A self-import adds no edge to the module graph; importing the package into a MyTraceLight module would
+ * close a cycle through every instrumented dependency, since those all import `@mytracelight/server-utils`.
  */
 function selfProvidedSnippet(moduleName: string, filePath: string): string {
-  const marker = 'globalThis.__SENTRY_ORCHESTRION__';
+  const marker = 'globalThis.__MYTRACELIGHT_ORCHESTRION__';
   const self = `./${filePath.split('/').pop()}`;
   return (
-    `import * as __SENTRY_SELF_PROVIDED__ from ${stringifyForCodeInjection(self)};\n` +
+    `import * as __MYTRACELIGHT_SELF_PROVIDED__ from ${stringifyForCodeInjection(self)};\n` +
     `(${marker} = ${marker} || {});\n` +
     `(${marker}.providedModules = ${marker}.providedModules || {});\n` +
     `Object.defineProperty(${marker}.providedModules, ${stringifyForCodeInjection(moduleName)}, ` +
-    '{ configurable: true, enumerable: true, get() { return __SENTRY_SELF_PROVIDED__; } });'
+    '{ configurable: true, enumerable: true, get() { return __MYTRACELIGHT_SELF_PROVIDED__; } });'
   );
 }
 

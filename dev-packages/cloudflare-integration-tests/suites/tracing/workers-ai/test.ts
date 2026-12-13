@@ -23,7 +23,7 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { GEN_AI_DECIDE, GEN_AI_EXTRACT } from '@sentry/conventions/op';
-import { SDK_VERSION } from '@sentry/core';
+import { SDK_VERSION } from '@mytracelight/core';
 import { expect, it } from 'vitest';
 import { GEN_AI_REQUEST_STREAM_ATTRIBUTE } from '../../../../../packages/server-utils/src/ai/core/gen-ai-attributes';
 import { createRunner } from '../../../runner';
@@ -73,7 +73,7 @@ it('traces a basic Workers AI text generation request', async ({ signal }) => {
             [SENTRY_TRACE_LIFECYCLE]: { value: 'stream', type: 'string' },
             [SENTRY_SEGMENT_NAME]: { value: segmentSpan!.name, type: 'string' },
             [SENTRY_SEGMENT_ID]: { value: segmentSpan!.span_id, type: 'string' },
-            [SENTRY_SDK_NAME]: { value: 'sentry.javascript.cloudflare', type: 'string' },
+            [SENTRY_SDK_NAME]: { value: 'mytracelight.javascript.cloudflare', type: 'string' },
             [SENTRY_SDK_VERSION]: { value: SDK_VERSION, type: 'string' },
             [SENTRY_ENVIRONMENT]: { value: 'production', type: 'string' },
           },
@@ -128,7 +128,7 @@ it('traces a streaming Workers AI text generation request', async ({ signal }) =
             [SENTRY_TRACE_LIFECYCLE]: { value: 'stream', type: 'string' },
             [SENTRY_SEGMENT_NAME]: { value: segmentSpan!.name, type: 'string' },
             [SENTRY_SEGMENT_ID]: { value: segmentSpan!.span_id, type: 'string' },
-            [SENTRY_SDK_NAME]: { value: 'sentry.javascript.cloudflare', type: 'string' },
+            [SENTRY_SDK_NAME]: { value: 'mytracelight.javascript.cloudflare', type: 'string' },
             [SENTRY_SDK_VERSION]: { value: SDK_VERSION, type: 'string' },
             [SENTRY_ENVIRONMENT]: { value: 'production', type: 'string' },
           },
@@ -174,7 +174,7 @@ it('traces a TypeSafe Jev evaluation like the TypeSafe integration', async ({ si
             [SENTRY_TRACE_LIFECYCLE]: { value: 'stream', type: 'string' },
             [SENTRY_SEGMENT_NAME]: { value: segmentSpan!.name, type: 'string' },
             [SENTRY_SEGMENT_ID]: { value: segmentSpan!.span_id, type: 'string' },
-            [SENTRY_SDK_NAME]: { value: 'sentry.javascript.cloudflare', type: 'string' },
+            [SENTRY_SDK_NAME]: { value: 'mytracelight.javascript.cloudflare', type: 'string' },
             [SENTRY_SDK_VERSION]: { value: SDK_VERSION, type: 'string' },
             [SENTRY_ENVIRONMENT]: { value: 'production', type: 'string' },
           },
@@ -220,7 +220,7 @@ it('traces a Clef evaluation like a TypeSafe Jev evaluation', async ({ signal })
             [SENTRY_TRACE_LIFECYCLE]: { value: 'stream', type: 'string' },
             [SENTRY_SEGMENT_NAME]: { value: segmentSpan!.name, type: 'string' },
             [SENTRY_SEGMENT_ID]: { value: segmentSpan!.span_id, type: 'string' },
-            [SENTRY_SDK_NAME]: { value: 'sentry.javascript.cloudflare', type: 'string' },
+            [SENTRY_SDK_NAME]: { value: 'mytracelight.javascript.cloudflare', type: 'string' },
             [SENTRY_SDK_VERSION]: { value: SDK_VERSION, type: 'string' },
             [SENTRY_ENVIRONMENT]: { value: 'production', type: 'string' },
           },
@@ -274,7 +274,7 @@ it('traces a Clairic extraction', async ({ signal }) => {
             [SENTRY_TRACE_LIFECYCLE]: { value: 'stream', type: 'string' },
             [SENTRY_SEGMENT_NAME]: { value: segmentSpan!.name, type: 'string' },
             [SENTRY_SEGMENT_ID]: { value: segmentSpan!.span_id, type: 'string' },
-            [SENTRY_SDK_NAME]: { value: 'sentry.javascript.cloudflare', type: 'string' },
+            [SENTRY_SDK_NAME]: { value: 'mytracelight.javascript.cloudflare', type: 'string' },
             [SENTRY_SDK_VERSION]: { value: SDK_VERSION, type: 'string' },
             [SENTRY_ENVIRONMENT]: { value: 'production', type: 'string' },
           },
@@ -289,7 +289,7 @@ it('traces a Clairic extraction', async ({ signal }) => {
 // The Workers AI integration deliberately does not call `captureException` itself.
 // When a `run` call fails, the error must bubble up out of the fetch handler and be
 // reported by the top-level Cloudflare instrumentation instead — so it shows up in
-// Sentry exactly once, with the `auto.http.cloudflare` mechanism.
+// MyTraceLight exactly once, with the `auto.http.cloudflare` mechanism.
 it('bubbles up Workers AI errors to be captured by the top-level handler', async ({ signal }) => {
   const runner = createRunner(__dirname)
     // A failing run still streams its (sampled) spans; we only care about the error event here.

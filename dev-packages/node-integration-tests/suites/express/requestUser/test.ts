@@ -29,7 +29,7 @@ describe('express user handling', () => {
           event: {
             user: {
               id: '2',
-              email: 'test2@sentry.io',
+              email: 'test2@mytracelight.my.id',
             },
             exception: {
               values: [

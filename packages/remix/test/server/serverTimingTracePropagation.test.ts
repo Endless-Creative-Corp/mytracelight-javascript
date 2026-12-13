@@ -1,12 +1,12 @@
-import { getTraceServerTimingHeader } from '@sentry/core';
-import { isNodeEnv } from '@sentry/core/server';
+import { getTraceServerTimingHeader } from '@mytracelight/core';
+import { isNodeEnv } from '@mytracelight/core/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  generateSentryServerTimingHeader,
+  generateMyTraceLightServerTimingHeader,
   injectServerTimingHeaderValue,
 } from '../../src/server/serverTimingTracePropagation';
 
-vi.mock('@sentry/core', () => ({
+vi.mock('@mytracelight/core', () => ({
   debug: {
     log: vi.fn(),
     warn: vi.fn(),
@@ -17,7 +17,7 @@ vi.mock('@sentry/core', () => ({
   ),
 }));
 
-vi.mock('@sentry/core/server', () => ({
+vi.mock('@mytracelight/core/server', () => ({
   isNodeEnv: vi.fn(() => true),
 }));
 
@@ -27,21 +27,21 @@ describe('serverTimingTracePropagation', () => {
     vi.mocked(isNodeEnv).mockReturnValue(true);
   });
 
-  describe('generateSentryServerTimingHeader', () => {
+  describe('generateMyTraceLightServerTimingHeader', () => {
     it('returns null in browser environments', () => {
       vi.mocked(isNodeEnv).mockReturnValueOnce(false);
 
-      expect(generateSentryServerTimingHeader()).toBeNull();
+      expect(generateMyTraceLightServerTimingHeader()).toBeNull();
     });
 
     it('returns null without trace data', () => {
       vi.mocked(getTraceServerTimingHeader).mockReturnValueOnce('');
 
-      expect(generateSentryServerTimingHeader()).toBeNull();
+      expect(generateMyTraceLightServerTimingHeader()).toBeNull();
     });
 
     it('returns the Server-Timing value of the current trace', () => {
-      expect(generateSentryServerTimingHeader()).toBe(
+      expect(generateMyTraceLightServerTimingHeader()).toBe(
         'sentry-trace;desc="12345678901234567890123456789012-1234567890123456-1", baggage;desc="sentry-environment=production,sentry-release=1.0.0"',
       );
     });
@@ -55,7 +55,7 @@ describe('serverTimingTracePropagation', () => {
         configurable: true,
       });
 
-      const result = generateSentryServerTimingHeader();
+      const result = generateMyTraceLightServerTimingHeader();
       expect(result).not.toBeNull();
 
       // Restore

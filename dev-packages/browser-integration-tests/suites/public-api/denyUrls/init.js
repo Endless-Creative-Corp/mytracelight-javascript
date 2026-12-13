@@ -1,11 +1,11 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
 window._errorCount = 0;
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   denyUrls: ['foo.js'],
   beforeSend: event => {
     window._errorCount++;

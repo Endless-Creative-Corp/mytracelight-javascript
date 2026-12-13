@@ -13,7 +13,7 @@ module.exports = function (environment) {
     APP: {},
   };
 
-  ENV.sentryDsn = process.env.E2E_TEST_DSN;
+  ENV.mytracelightDsn = process.env.E2E_TEST_DSN;
 
   if (environment === 'development') {
   }

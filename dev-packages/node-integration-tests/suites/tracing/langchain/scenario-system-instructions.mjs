@@ -1,7 +1,7 @@
 import { ChatAnthropic } from '@langchain/anthropic';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
-import { anthropicMessage, startMockServer } from '@sentry-internal/node-integration-tests';
+import { anthropicMessage, startMockServer } from '@mytracelight-internal/node-integration-tests';
 
 function startMockApi() {
   const app = express();
@@ -24,7 +24,7 @@ async function run() {
   const server = await startMockApi();
   const baseUrl = server.url;
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     const model = new ChatAnthropic({
       model: 'claude-3-5-sonnet-20241022',
       apiKey: 'mock-api-key',
@@ -39,7 +39,7 @@ async function run() {
     ]);
   });
 
-  await Sentry.flush(2000);
+  await MyTraceLight.flush(2000);
 
   server.close();
 }

@@ -1,4 +1,4 @@
-import { createTestServer } from '@sentry-internal/test-utils';
+import { createTestServer } from '@mytracelight-internal/test-utils';
 import { describe, expect } from 'vitest';
 import { EXPECTED_FETCH_BREADCRUMB_CATEGORY } from '../../../../utils';
 import { createEsmAndCjsTests } from '../../../../utils/runner';

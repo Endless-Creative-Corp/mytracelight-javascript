@@ -7,7 +7,7 @@
     "build": "vite build",
     "build:nitro": "NITRO_BUILDER=rolldown nitro build",
     "start": "PORT=3030 NODE_OPTIONS='--import ./instrument.mjs' node .output/server/index.mjs",
-    "start:import-hook": "PORT=3030 E2E_IMPORT_HOOK=1 NODE_OPTIONS='--import @sentry/nitro/import --import ./instrument.mjs' node .output/server/index.mjs",
+    "start:import-hook": "PORT=3030 E2E_IMPORT_HOOK=1 NODE_OPTIONS='--import @mytracelight/nitro/import --import ./instrument.mjs' node .output/server/index.mjs",
     "clean": "npx rimraf node_modules pnpm-lock.yaml .output",
     "test:prod": "TEST_ENV=production playwright test",
     "test:dev": "TEST_ENV=development playwright test",
@@ -19,20 +19,20 @@
     "test:assert": "pnpm test:prod"
   },
   "dependencies": {
-    "@sentry/browser": "latest || *",
-    "@sentry/nitro": "latest || *",
+    "@mytracelight/browser": "latest || *",
+    "@mytracelight/nitro": "latest || *",
     "generic-pool": "^3.9.0"
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",
-    "@sentry-internal/test-utils": "file:../../packed/sentry-internal-test-utils-packed.tgz",
+    "@mytracelight-internal/test-utils": "file:../../packed/mytracelight-internal-test-utils-packed.tgz",
     "@sentry/conventions": "0.38.0",
-    "@sentry/core": "latest || *",
+    "@mytracelight/core": "latest || *",
     "nitro": "^3.0.260522-beta",
     "rolldown": "latest",
     "vite": "latest"
   },
-  "sentryTest": {
+  "mytracelightTest": {
     "baseVariant": {
       "build-command": "pnpm test:build",
       "assert-command": "pnpm test:prod",

@@ -1,4 +1,4 @@
-import type { Span } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
 import type { NormalizedRequest, NormalizedResponse, RequestMetadata } from '../types';
 import type { BedrockRuntimeOptions } from './bedrock-runtime';
 import { BedrockRuntimeServiceExtension } from './bedrock-runtime';

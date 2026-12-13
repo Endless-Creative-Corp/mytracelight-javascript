@@ -1,10 +1,10 @@
-import type { BrowserOptions } from '@sentry/react';
+import type { BrowserOptions } from '@mytracelight/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Loaded for its side effect: the module under test reaches `@sentry/core`, and transforming that
+// Loaded for its side effect: the module under test reaches `@mytracelight/core`, and transforming that
 // graph is charged to whichever test imports it first, which timed out on slower CI runners.
 // Importing it here pays that once at collect time instead.
-import '@sentry/core';
+import '@mytracelight/core';
 
 describe('applyTunnelRouteOption()', () => {
   beforeEach(() => {
@@ -18,12 +18,12 @@ describe('applyTunnelRouteOption()', () => {
   });
 
   it('applies the managed tunnel route when no runtime tunnel is set', async () => {
-    vi.stubGlobal('__SENTRY_TANSTACKSTART_TUNNEL_ROUTE__', '/managed-tunnel');
+    vi.stubGlobal('__MYTRACELIGHT_TANSTACKSTART_TUNNEL_ROUTE__', '/managed-tunnel');
 
     const { applyTunnelRouteOption } = await import('../../src/client/tunnelRoute');
 
     const options: BrowserOptions = {
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
     };
 
     applyTunnelRouteOption(options);
@@ -32,13 +32,13 @@ describe('applyTunnelRouteOption()', () => {
   });
 
   it('does not override an explicit runtime tunnel and warns instead', async () => {
-    vi.stubGlobal('__SENTRY_TANSTACKSTART_TUNNEL_ROUTE__', '/managed-tunnel');
+    vi.stubGlobal('__MYTRACELIGHT_TANSTACKSTART_TUNNEL_ROUTE__', '/managed-tunnel');
 
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const { applyTunnelRouteOption } = await import('../../src/client/tunnelRoute');
 
     const options: BrowserOptions = {
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       tunnel: '/runtime-tunnel',
     };
 
@@ -46,28 +46,28 @@ describe('applyTunnelRouteOption()', () => {
 
     expect(options.tunnel).toBe('/runtime-tunnel');
     expect(warnSpy).toHaveBeenCalledWith(
-      '[@sentry/tanstackstart-react] `Sentry.init({ tunnel: ... })` overrides the managed `sentryTanstackStart({ tunnelRoute: ... })` route. Remove the runtime `tunnel` option if you want the managed tunnel route to be used.',
+      '[@mytracelight/tanstackstart-react] `MyTraceLight.init({ tunnel: ... })` overrides the managed `mytracelightTanstackStart({ tunnelRoute: ... })` route. Remove the runtime `tunnel` option if you want the managed tunnel route to be used.',
     );
   });
 
   it('turns on the DSN-derived tunnel when the plugin derives the path from the DSN', async () => {
-    vi.stubGlobal('__SENTRY_TANSTACKSTART_TUNNEL_ROUTE__', true);
+    vi.stubGlobal('__MYTRACELIGHT_TANSTACKSTART_TUNNEL_ROUTE__', true);
 
     const { applyTunnelRouteOption } = await import('../../src/client/tunnelRoute');
 
-    const options: BrowserOptions = { dsn: 'https://public@dsn.ingest.sentry.io/1337' };
+    const options: BrowserOptions = { dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' };
     applyTunnelRouteOption(options);
 
     expect(options.tunnel).toBe(true);
   });
 
   it('does not warn when the runtime option already matches the managed tunnel', async () => {
-    vi.stubGlobal('__SENTRY_TANSTACKSTART_TUNNEL_ROUTE__', true);
+    vi.stubGlobal('__MYTRACELIGHT_TANSTACKSTART_TUNNEL_ROUTE__', true);
 
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const { applyTunnelRouteOption } = await import('../../src/client/tunnelRoute');
 
-    const options: BrowserOptions = { dsn: 'https://public@dsn.ingest.sentry.io/1337', tunnel: true };
+    const options: BrowserOptions = { dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', tunnel: true };
     applyTunnelRouteOption(options);
 
     expect(options.tunnel).toBe(true);
@@ -78,7 +78,7 @@ describe('applyTunnelRouteOption()', () => {
     const { applyTunnelRouteOption } = await import('../../src/client/tunnelRoute');
 
     const options: BrowserOptions = {
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
     };
 
     applyTunnelRouteOption(options);
@@ -87,7 +87,7 @@ describe('applyTunnelRouteOption()', () => {
   });
 
   it('serves the tunnel under the base path Start routes on', async () => {
-    vi.stubGlobal('__SENTRY_TANSTACKSTART_TUNNEL_BASE_PATH__', '/app');
+    vi.stubGlobal('__MYTRACELIGHT_TANSTACKSTART_TUNNEL_BASE_PATH__', '/app');
 
     const { applyTunnelRouteOption } = await import('../../src/client/tunnelRoute');
 
@@ -98,8 +98,8 @@ describe('applyTunnelRouteOption()', () => {
   });
 
   it('uses a static `tunnelRoute` as written, without the base path', async () => {
-    vi.stubGlobal('__SENTRY_TANSTACKSTART_TUNNEL_ROUTE__', '/managed-tunnel');
-    vi.stubGlobal('__SENTRY_TANSTACKSTART_TUNNEL_BASE_PATH__', '/app');
+    vi.stubGlobal('__MYTRACELIGHT_TANSTACKSTART_TUNNEL_ROUTE__', '/managed-tunnel');
+    vi.stubGlobal('__MYTRACELIGHT_TANSTACKSTART_TUNNEL_BASE_PATH__', '/app');
 
     const { applyTunnelRouteOption } = await import('../../src/client/tunnelRoute');
 

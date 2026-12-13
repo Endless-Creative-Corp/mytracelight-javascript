@@ -1,10 +1,10 @@
 import { diag, DiagLogLevel, propagation, trace } from '@opentelemetry/api';
-import { debug, getClient } from '@sentry/core';
+import { debug, getClient } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../../src/debug-build';
-import { SentryPropagator } from '../../src/propagator';
+import { MyTraceLightPropagator } from '../../src/propagator';
 import { registerPrepareSpanScope } from '../../src/prepareSpanScope';
 import type { TestClient } from './TestClient';
-import { SentryTracerProvider } from '../../src/tracerProvider';
+import { MyTraceLightTracerProvider } from '../../src/tracerProvider';
 
 /**
  * Initialize OpenTelemetry for Node.
@@ -15,7 +15,7 @@ export function initOtel(): void {
   if (!client) {
     DEBUG_BUILD &&
       debug.warn(
-        'No client available, skipping OpenTelemetry setup. This probably means that `Sentry.init()` was not called before `initOtel()`.',
+        'No client available, skipping OpenTelemetry setup. This probably means that `MyTraceLight.init()` was not called before `initOtel()`.',
       );
     return;
   }
@@ -37,8 +37,8 @@ export function initOtel(): void {
     );
   }
 
-  const provider = new SentryTracerProvider();
+  const provider = new MyTraceLightTracerProvider();
 
   trace.setGlobalTracerProvider(provider);
-  propagation.setGlobalPropagator(new SentryPropagator());
+  propagation.setGlobalPropagator(new MyTraceLightPropagator());
 }

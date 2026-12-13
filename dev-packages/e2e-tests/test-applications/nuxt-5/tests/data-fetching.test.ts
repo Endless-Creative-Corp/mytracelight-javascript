@@ -2,8 +2,8 @@ import type { APIRequestContext } from '@playwright/test';
 import { CODE_FUNCTION_NAME, SENTRY_DESCRIPTION, SENTRY_ORIGIN, URL_PATH } from '@sentry/conventions/attributes';
 import { CACHE_PUT, DB_QUERY, FUNCTION, MIDDLEWARE } from '@sentry/conventions/op';
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getSpanOp } from '@sentry-internal/test-utils';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp } from '@mytracelight-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
 import { DB_ORIGIN } from './runtime';
 
 const DATA_ORIGIN = 'auto.function.nuxt.data';

@@ -55,8 +55,8 @@ export interface CallHandler {
  */
 export interface InjectableTarget {
   name?: string;
-  sentryPatchedInjectable?: boolean;
-  __SENTRY_INTERNAL__?: boolean;
+  mytracelightPatchedInjectable?: boolean;
+  __MYTRACELIGHT_INTERNAL__?: boolean;
   prototype: {
     use?: (req: unknown, res: unknown, next: () => void, ...args: any[]) => void;
     canActivate?: (...args: any[]) => boolean | Promise<boolean> | Observable<boolean>;
@@ -70,8 +70,8 @@ export interface InjectableTarget {
  */
 export interface CatchTarget {
   name?: string;
-  sentryPatchedCatch?: boolean;
-  __SENTRY_INTERNAL__?: boolean;
+  mytracelightPatchedCatch?: boolean;
+  __MYTRACELIGHT_INTERNAL__?: boolean;
   prototype: {
     catch?: (...args: any[]) => any;
   };
@@ -82,7 +82,7 @@ export interface CatchTarget {
  */
 export interface OnEventTarget {
   name: string;
-  __SENTRY_INTERNAL__?: boolean;
+  __MYTRACELIGHT_INTERNAL__?: boolean;
 }
 
 /**
@@ -90,7 +90,7 @@ export interface OnEventTarget {
  */
 export interface ScheduleDecoratorTarget {
   name: string;
-  __SENTRY_INTERNAL__?: boolean;
+  __MYTRACELIGHT_INTERNAL__?: boolean;
 }
 
 /**
@@ -98,7 +98,7 @@ export interface ScheduleDecoratorTarget {
  */
 export interface ProcessorDecoratorTarget {
   name: string;
-  __SENTRY_INTERNAL__?: boolean;
+  __MYTRACELIGHT_INTERNAL__?: boolean;
   prototype: {
     process?: (...args: any[]) => Promise<any>;
   };

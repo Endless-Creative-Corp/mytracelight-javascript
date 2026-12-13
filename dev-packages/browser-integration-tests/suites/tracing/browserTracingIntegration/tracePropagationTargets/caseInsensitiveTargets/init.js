@@ -1,10 +1,10 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
-  integrations: [Sentry.browserTracingIntegration()],
-  tracePropagationTargets: ['sentry-test-Site.example/String', /^http:\/\/sentry-test-site\.EXAMPLE\/regex/],
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
+  integrations: [MyTraceLight.browserTracingIntegration()],
+  tracePropagationTargets: ['mytracelight-test-Site.example/String', /^http:\/\/mytracelight-test-site\.EXAMPLE\/regex/],
   tracesSampleRate: 1,
 });

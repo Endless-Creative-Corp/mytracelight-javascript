@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/react';
+import * as MyTraceLight from '@mytracelight/react';
 import React from 'react';
 import ReactDOM from 'react-dom';
 import {
@@ -13,14 +13,14 @@ import {
 import Index from './pages/Index';
 import User from './pages/User';
 
-const replay = Sentry.replayIntegration();
+const replay = MyTraceLight.replayIntegration();
 
-Sentry.init({
+MyTraceLight.init({
   traceLifecycle: process.env.REACT_APP_E2E_TEST_TRACE_LIFECYCLE === 'static' ? 'static' : undefined,
   environment: 'qa', // dynamic sampling bias to keep transactions
   dsn: process.env.REACT_APP_E2E_TEST_DSN,
   integrations: [
-    Sentry.reactRouterV6BrowserTracingIntegration({
+    MyTraceLight.reactRouterV6BrowserTracingIntegration({
       useEffect: React.useEffect,
       useLocation,
       useNavigationType,
@@ -41,18 +41,18 @@ Sentry.init({
   tunnel: 'http://localhost:3031',
 });
 
-const SentryRoutes = Sentry.withSentryReactRouterV6Routing(Routes);
+const MyTraceLightRoutes = MyTraceLight.withMyTraceLightReactRouterV6Routing(Routes);
 
 function App() {
   return (
-    <Sentry.ErrorBoundary>
+    <MyTraceLight.ErrorBoundary>
       <BrowserRouter>
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path="/" element={<Index />} />
           <Route path="/user/:id" element={<User />} />
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       </BrowserRouter>
-    </Sentry.ErrorBoundary>
+    </MyTraceLight.ErrorBoundary>
   );
 }
 

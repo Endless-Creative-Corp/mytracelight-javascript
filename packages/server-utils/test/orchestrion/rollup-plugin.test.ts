@@ -2,22 +2,22 @@ import type { InputOptions, NormalizedInputOptions, PluginContext } from 'rollup
 import { describe, expect, it, vi } from 'vitest';
 import {
   commonJSInteropOptions,
-  sentryCommonJSInteropPlugin,
-  sentryOrchestrionPlugin,
+  mytracelightCommonJSInteropPlugin,
+  mytracelightOrchestrionPlugin,
 } from '../../src/orchestrion/bundler/rollup';
 
 type OptionsHook = (this: unknown, inputOptions: InputOptions) => null;
 type BuildStartHook = (this: Pick<PluginContext, 'warn'>, rollupOptions: NormalizedInputOptions) => void;
 
 function runBuildStart(inputOptions: InputOptions, normalizedExternal?: NormalizedInputOptions['external']): string[] {
-  const plugin = sentryOrchestrionPlugin();
+  const plugin = mytracelightOrchestrionPlugin();
   const warn = vi.fn();
   (plugin.options as OptionsHook).call({}, inputOptions);
   (plugin.buildStart as BuildStartHook).call({ warn }, { external: normalizedExternal } as NormalizedInputOptions);
   return warn.mock.calls.map(call => call[0] as string);
 }
 
-describe('sentryOrchestrionPlugin (rollup) externalized-modules warning', () => {
+describe('mytracelightOrchestrionPlugin (rollup) externalized-modules warning', () => {
   it('warns via the normalized predicate when Rollup provides one', () => {
     const warnings = runBuildStart({}, (source: string) => source === 'express');
     expect(warnings).toHaveLength(1);
@@ -72,8 +72,8 @@ describe('commonJSInteropOptions', () => {
   });
 });
 
-describe('sentryCommonJSInteropPlugin', () => {
-  const transform = sentryCommonJSInteropPlugin().transform as (
+describe('mytracelightCommonJSInteropPlugin', () => {
+  const transform = mytracelightCommonJSInteropPlugin().transform as (
     code: string,
     id: string,
   ) => { code: string; map: null } | null;

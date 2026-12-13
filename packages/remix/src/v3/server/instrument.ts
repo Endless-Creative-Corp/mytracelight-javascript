@@ -1,17 +1,17 @@
 import * as diagnosticsChannel from 'node:diagnostics_channel';
 import { createMultiMatcher } from 'remix/route-pattern/match';
-import { consoleSandbox } from '@sentry/core';
-import type { OrchestrionChannelContext } from '@sentry/server-utils';
-import { remixV3Channels } from '@sentry/server-utils/orchestrion/config';
+import { consoleSandbox } from '@mytracelight/core';
+import type { OrchestrionChannelContext } from '@mytracelight/server-utils';
+import { remixV3Channels } from '@mytracelight/server-utils/orchestrion/config';
 
 import type { MatcherLike, RequestListenerOptionsLike, RouterOptionsLike } from '../types';
 import { captureRequestError } from './errorFilter';
-import { sentryRemixMiddleware } from './middleware';
+import { mytracelightRemixMiddleware } from './middleware';
 
 const NOOP = (): void => {};
 
 // Marks an options object already injected into, so the same mutation cannot be applied twice.
-const INJECTED = Symbol.for('SentryRemixV3Injected');
+const INJECTED = Symbol.for('MyTraceLightRemixV3Injected');
 
 // `subscribe()` takes a fresh object literal and the channel keys handlers by identity, so nothing else
 // stops a second call adding a second set. The documented setup calls this twice, from the `--import`
@@ -19,7 +19,7 @@ const INJECTED = Symbol.for('SentryRemixV3Injected');
 let subscribed = false;
 
 /**
- * Prepend the Sentry middleware to every router an app builds.
+ * Prepend the MyTraceLight middleware to every router an app builds.
  *
  * Injection happens on the channel's `start` event, before `createRouter` reads its options.
  * Orchestrion's transform collects the arguments into an array and spreads them back into the call, so
@@ -42,7 +42,7 @@ function subscribeToCreateRouter(): void {
     .subscribe({
       start(data) {
         // Node rethrows anything this handler throws as an uncaught exception, which would kill an app
-        // that runs fine without Sentry. Frozen options, a non-writable property and a `route-pattern`
+        // that runs fine without MyTraceLight. Frozen options, a non-writable property and a `route-pattern`
         // copy that cannot build a matcher all reach here, so the router is left uninstrumented instead.
         try {
           injectRouterMiddleware(ensureOptions(data.arguments));
@@ -145,6 +145,6 @@ function injectRouterMiddleware(raw: Record<string, unknown> | undefined): void 
   const matcher: MatcherLike = options.matcher ?? (createMultiMatcher() as MatcherLike);
   options.matcher = matcher;
 
-  // Prepended rather than appended, so the Sentry middleware wraps the app's own.
-  options.middleware = [sentryRemixMiddleware(matcher), ...(options.middleware ?? [])];
+  // Prepended rather than appended, so the MyTraceLight middleware wraps the app's own.
+  options.middleware = [mytracelightRemixMiddleware(matcher), ...(options.middleware ?? [])];
 }

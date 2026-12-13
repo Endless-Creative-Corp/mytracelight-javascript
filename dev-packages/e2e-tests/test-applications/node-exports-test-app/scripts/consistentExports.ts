@@ -1,13 +1,13 @@
-import * as SentryAstro from '@sentry/astro';
-import * as SentryBun from '@sentry/bun';
-import * as SentryNextJs from '@sentry/nextjs';
-import * as SentryNode from '@sentry/node';
-import * as SentryRemix from '@sentry/remix';
-import * as SentrySvelteKit from '@sentry/sveltekit';
+import * as MyTraceLightAstro from '@mytracelight/astro';
+import * as MyTraceLightBun from '@mytracelight/bun';
+import * as MyTraceLightNextJs from '@mytracelight/nextjs';
+import * as MyTraceLightNode from '@mytracelight/node';
+import * as MyTraceLightRemix from '@mytracelight/remix';
+import * as MyTraceLightSvelteKit from '@mytracelight/sveltekit';
 
 // Serverless SDKs are CJS only
-const SentryAWS = require('@sentry/aws-serverless');
-const SentryGoogleCloud = require('@sentry/google-cloud-serverless');
+const MyTraceLightAWS = require('@mytracelight/aws-serverless');
+const MyTraceLightGoogleCloud = require('@mytracelight/google-cloud-serverless');
 
 /* List of exports that are safe to ignore / we don't require in any depending package */
 const NODE_EXPORTS_IGNORE = [
@@ -28,7 +28,7 @@ const NODE_EXPORTS_IGNORE = [
   'nativeNodeFetchIntegration',
 ];
 
-const nodeExports = Object.keys(SentryNode).filter(e => !NODE_EXPORTS_IGNORE.includes(e));
+const nodeExports = Object.keys(MyTraceLightNode).filter(e => !NODE_EXPORTS_IGNORE.includes(e));
 
 type Dependent = {
   package: string;
@@ -40,9 +40,9 @@ type Dependent = {
 
 const DEPENDENTS: Dependent[] = [
   {
-    package: '@sentry/astro',
+    package: '@mytracelight/astro',
     compareWith: nodeExports,
-    exports: Object.keys(SentryAstro),
+    exports: Object.keys(MyTraceLightAstro),
     ignoreExports: [
       // Not needed for Astro
       'setupFastifyErrorHandler',
@@ -50,9 +50,9 @@ const DEPENDENTS: Dependent[] = [
     ],
   },
   {
-    package: '@sentry/bun',
+    package: '@mytracelight/bun',
     compareWith: nodeExports,
-    exports: Object.keys(SentryBun),
+    exports: Object.keys(MyTraceLightBun),
     ignoreExports: [
       // not supported in bun:
       'awsLambdaWebIntegration',
@@ -67,21 +67,21 @@ const DEPENDENTS: Dependent[] = [
     ],
   },
   {
-    package: '@sentry/nextjs',
+    package: '@mytracelight/nextjs',
     compareWith: nodeExports,
     // Next.js doesn't require explicit exports, so we can just merge top level and `default` exports:
     // @ts-expect-error: `default` is not in the type definition but it's defined
-    exports: Object.keys({ ...SentryNextJs, ...SentryNextJs.default }),
+    exports: Object.keys({ ...MyTraceLightNextJs, ...MyTraceLightNextJs.default }),
   },
   {
-    package: '@sentry/remix',
+    package: '@mytracelight/remix',
     compareWith: nodeExports,
-    exports: Object.keys(SentryRemix),
+    exports: Object.keys(MyTraceLightRemix),
   },
   {
-    package: '@sentry/aws-serverless',
+    package: '@mytracelight/aws-serverless',
     compareWith: nodeExports,
-    exports: Object.keys(SentryAWS),
+    exports: Object.keys(MyTraceLightAWS),
     ignoreExports: [
       // Not needed for Serverless
       'setupFastifyErrorHandler',
@@ -89,9 +89,9 @@ const DEPENDENTS: Dependent[] = [
     ],
   },
   {
-    package: '@sentry/google-cloud-serverless',
+    package: '@mytracelight/google-cloud-serverless',
     compareWith: nodeExports,
-    exports: Object.keys(SentryGoogleCloud),
+    exports: Object.keys(MyTraceLightGoogleCloud),
     ignoreExports: [
       // Not needed for Serverless
       'setupFastifyErrorHandler',
@@ -99,13 +99,13 @@ const DEPENDENTS: Dependent[] = [
     ],
   },
   {
-    package: '@sentry/sveltekit',
+    package: '@mytracelight/sveltekit',
     compareWith: nodeExports,
-    exports: Object.keys(SentrySvelteKit),
+    exports: Object.keys(MyTraceLightSvelteKit),
   },
 ];
 
-console.log('🔎 Checking for consistent exports of @sentry/node exports in depending packages');
+console.log('🔎 Checking for consistent exports of @mytracelight/node exports in depending packages');
 
 const missingExports: Record<string, string[]> = {};
 const dependentsToCheck = DEPENDENTS.filter(d => !d.skip);
@@ -122,7 +122,7 @@ for (const dependent of dependentsToCheck) {
 }
 
 if (Object.keys(missingExports).length > 0) {
-  console.log('\n❌ Found missing exports from @sentry/node in the following packages:\n');
+  console.log('\n❌ Found missing exports from @mytracelight/node in the following packages:\n');
   console.log(JSON.stringify(missingExports, null, 2));
   process.exit(1);
 }

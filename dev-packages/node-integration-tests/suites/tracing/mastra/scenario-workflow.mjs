@@ -1,9 +1,9 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { z } from 'zod';
 import { Mastra } from '@mastra/core';
 import { createStep, createWorkflow } from '@mastra/core/workflows';
 import { Observability } from '@mastra/observability';
-import { SentryMastraExporter } from '@sentry/node';
+import { MyTraceLightMastraExporter } from '@mytracelight/node';
 
 // `workflow_run` maps to `gen_ai.invoke_agent`; `workflow_step` has no conventional op and is dropped.
 const double = createStep({
@@ -29,13 +29,13 @@ async function run() {
       configs: {
         default: {
           serviceName: 'mastra-test',
-          exporters: [new SentryMastraExporter()],
+          exporters: [new MyTraceLightMastraExporter()],
         },
       },
     }),
   });
 
-  await Sentry.startSpan({ op: 'function', name: 'mastra-test' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'mastra-test' }, async () => {
     const workflowRun = await mastra.getWorkflow('math_workflow').createRun();
     await workflowRun.start({ inputData: { n: 21 } });
   });

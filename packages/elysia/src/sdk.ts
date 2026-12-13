@@ -4,10 +4,10 @@ import {
   getDefaultIntegrations as getBunDefaultIntegrations,
   makeFetchTransport,
   makeNodeTransport,
-} from '@sentry/bun';
-import type { Integration, Options } from '@sentry/core';
-import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata } from '@sentry/core';
-import { init as initNode, type NodeClient } from '@sentry/bun';
+} from '@mytracelight/bun';
+import type { Integration, Options } from '@mytracelight/core';
+import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata } from '@mytracelight/core';
+import { init as initNode, type NodeClient } from '@mytracelight/bun';
 import type { ElysiaOptions } from './types';
 
 /** Get the default integrations for the Elysia SDK. */
@@ -29,13 +29,13 @@ function getRuntime(): { name: string; version: string } {
 }
 
 /**
- * Initializes the Sentry Elysia SDK.
+ * Initializes the MyTraceLight Elysia SDK.
  *
  * @example
  * ```javascript
- * import * as Sentry from '@sentry/elysia';
+ * import * as MyTraceLight from '@mytracelight/elysia';
  *
- * Sentry.init({
+ * MyTraceLight.init({
  *   dsn: '__DSN__',
  *   tracesSampleRate: 1.0,
  * });
@@ -46,7 +46,7 @@ export function init(userOptions: ElysiaOptions = {}): NodeClient | undefined {
     ..._INTERNAL_captureOptionsSetByUser(userOptions),
     platform: 'javascript',
     runtime: getRuntime(),
-    serverName: userOptions.serverName || global.process.env.SENTRY_NAME || os.hostname(),
+    serverName: userOptions.serverName || global.process.env.MYTRACELIGHT_NAME || os.hostname(),
   };
 
   applySdkMetadata(options, 'elysia', ['elysia', options.runtime.name]);

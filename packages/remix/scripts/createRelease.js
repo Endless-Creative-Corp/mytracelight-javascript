@@ -1,10 +1,10 @@
 /* eslint-disable no-console */
-const { createSentrySDK } = require('sentry');
+const { createMyTraceLightSDK } = require('@mytracelight/bundler-plugins/core');
 
 const { deleteSourcemaps } = require('./deleteSourcemaps');
 
 async function createRelease(argv, URL_PREFIX, BUILD_PATH) {
-  const sentry = createSentrySDK({
+  const mytracelight = createMyTraceLightSDK({
     url: argv.url,
     org: argv.org,
     project: argv.project,
@@ -14,11 +14,11 @@ async function createRelease(argv, URL_PREFIX, BUILD_PATH) {
 
   if (!argv.release) {
     try {
-      release = (await sentry.release['propose-version']()).version;
+      release = (await mytracelight.release['propose-version']()).version;
     } catch (error) {
-      console.warn('[sentry] Failed to propose a release version.');
-      console.warn('[sentry] You can specify a release version with `--release` flag.');
-      console.warn('[sentry] For example: `sentry-upload-sourcemaps --release 1.0.0`');
+      console.warn('[mytracelight] Failed to propose a release version.');
+      console.warn('[mytracelight] You can specify a release version with `--release` flag.');
+      console.warn('[mytracelight] For example: `mytracelight-upload-sourcemaps --release 1.0.0`');
       throw error;
     }
   } else {
@@ -26,36 +26,36 @@ async function createRelease(argv, URL_PREFIX, BUILD_PATH) {
   }
 
   // The release API requires a project, and the one given to the SDK does not reach this call.
-  const project = argv.project ?? process.env.SENTRY_PROJECT;
+  const project = argv.project ?? process.env.MYTRACELIGHT_PROJECT;
   if (!project) {
     throw new Error(
-      '[sentry] A project is required to create a release. Pass `--project` or set `SENTRY_PROJECT` as environment variable.',
+      '[mytracelight] A project is required to create a release. Pass `--project` or set `MYTRACELIGHT_PROJECT` as environment variable.',
     );
   }
-  await sentry.release.create({ orgVersion: release, project });
+  await mytracelight.release.create({ orgVersion: release, project });
 
   try {
-    await sentry.sourcemap.upload({
+    await mytracelight.sourcemap.upload({
       directory: BUILD_PATH,
       release,
       urlPrefix: URL_PREFIX,
       noRewrite: argv.disableDebugIds,
     });
   } catch {
-    console.warn('[sentry] Failed to upload sourcemaps.');
+    console.warn('[mytracelight] Failed to upload sourcemaps.');
   }
 
   try {
-    await sentry.release.finalize({ orgVersion: release });
+    await mytracelight.release.finalize({ orgVersion: release });
   } catch {
-    console.warn('[sentry] Failed to finalize release.');
+    console.warn('[mytracelight] Failed to finalize release.');
   }
 
   if (argv.deleteAfterUpload) {
     try {
       deleteSourcemaps(BUILD_PATH);
     } catch (error) {
-      console.warn(`[sentry] Failed to delete sourcemaps in build directory: ${BUILD_PATH}`);
+      console.warn(`[mytracelight] Failed to delete sourcemaps in build directory: ${BUILD_PATH}`);
       console.error(error);
     }
   }

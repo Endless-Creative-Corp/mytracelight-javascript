@@ -6,13 +6,13 @@ import router from './router';
 
 import { createPinia } from 'pinia';
 
-import * as Sentry from '@sentry/vue';
-import { browserTracingIntegration, vueIntegration } from '@sentry/vue';
+import * as MyTraceLight from '@mytracelight/vue';
+import { browserTracingIntegration, vueIntegration } from '@mytracelight/vue';
 
 const app = createApp(App);
 const pinia = createPinia();
 
-Sentry.init({
+MyTraceLight.init({
   traceLifecycle: import.meta.env.PUBLIC_E2E_TEST_TRACE_LIFECYCLE === 'static' ? 'static' : undefined,
   app,
   dsn: import.meta.env.PUBLIC_E2E_TEST_DSN,
@@ -32,7 +32,7 @@ Sentry.init({
 });
 
 pinia.use(
-  Sentry.createSentryPiniaPlugin({
+  MyTraceLight.createMyTraceLightPiniaPlugin({
     actionTransformer: action => `${action}.transformed`,
     stateTransformer: state => ({
       transformed: true,

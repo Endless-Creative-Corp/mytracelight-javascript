@@ -10,8 +10,8 @@ import {
   type Scope,
   updateSpanName,
   winterCGRequestToRequestData,
-} from '@sentry/core';
-import { handleServedTunnelRequest } from '@sentry/core/server';
+} from '@mytracelight/core';
+import { handleServedTunnelRequest } from '@mytracelight/core/server';
 
 import { formatRouteTiming } from '../routeTiming';
 import type { MatcherLike, MiddlewareLike, NextFunctionLike, RequestContextLike } from '../types';
@@ -23,10 +23,10 @@ import { resolveRoutePattern } from './route';
  *
  * It opens no span. Remix 3 serves over `node:http`, so `httpIntegration` has already opened the
  * `http.server` span and forked an isolation scope by the time this runs. Opening another would double
- * count every request, so this only enriches what exists, as `@sentry/hono` does.
+ * count every request, so this only enriches what exists, as `@mytracelight/hono` does.
  */
-export function sentryRemixMiddleware(matcher: MatcherLike): MiddlewareLike {
-  return async function sentryMiddleware(context: RequestContextLike, next: NextFunctionLike): Promise<Response> {
+export function mytracelightRemixMiddleware(matcher: MatcherLike): MiddlewareLike {
+  return async function mytracelightMiddleware(context: RequestContextLike, next: NextFunctionLike): Promise<Response> {
     const tunnelResponse = handleServedTunnelRequest(context.request);
     if (tunnelResponse) {
       return tunnelResponse;

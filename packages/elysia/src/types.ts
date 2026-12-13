@@ -1,6 +1,6 @@
-import type { BunOptions } from '@sentry/bun';
+import type { BunOptions } from '@mytracelight/bun';
 
 /**
- * Configuration options for the Sentry Elysia SDK.
+ * Configuration options for the MyTraceLight Elysia SDK.
  */
 export type ElysiaOptions = BunOptions;

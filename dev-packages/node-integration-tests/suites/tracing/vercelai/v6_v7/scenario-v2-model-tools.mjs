@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { generateText, stepCountIs, tool } from 'ai';
 import { z } from 'zod';
 
@@ -38,7 +38,7 @@ const model = {
 };
 
 async function run() {
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async span => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async span => {
     await generateText({
       experimental_telemetry: { isEnabled: true },
       model,

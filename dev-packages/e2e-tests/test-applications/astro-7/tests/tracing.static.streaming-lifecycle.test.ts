@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
-import { getSpanOp, waitForStreamedSpan, waitForStreamedSpans } from '@sentry-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan, waitForStreamedSpans } from '@mytracelight-internal/test-utils';
 
 const APP_NAME = 'astro-7';
 
@@ -20,8 +20,8 @@ test.describe('tracing in static/pre-rendered routes', () => {
 
     const clientPageloadSpan = await clientPageloadSpanPromise;
 
-    const sentryTraceMetaTags = await page.locator('meta[name="sentry-trace"]').count();
-    expect(sentryTraceMetaTags).toBe(0);
+    const mytracelightTraceMetaTags = await page.locator('meta[name="sentry-trace"]').count();
+    expect(mytracelightTraceMetaTags).toBe(0);
 
     const baggageMetaTags = await page.locator('meta[name="baggage"]').count();
     expect(baggageMetaTags).toBe(0);
@@ -29,7 +29,7 @@ test.describe('tracing in static/pre-rendered routes', () => {
     expect(clientPageloadSpan.trace_id).toMatch(/[a-f0-9]{32}/);
     expect(clientPageloadSpan.parent_span_id).toBeUndefined();
 
-    expect(await page.locator('meta[name="sentry-cache-origin"]').getAttribute('content')).toBe('');
+    expect(await page.locator('meta[name="mytracelight-cache-origin"]').getAttribute('content')).toBe('');
 
     expect(clientPageloadSpan.attributes).toMatchObject({
       'sentry.op': { value: 'pageload', type: 'string' },
@@ -38,7 +38,7 @@ test.describe('tracing in static/pre-rendered routes', () => {
       'page.server_rendering.type': { value: 'static', type: 'string' },
     });
     // The build rendered the page, so the age is the time since the build.
-    const renderStart = Number(await page.locator('meta[name="sentry-render-start"]').getAttribute('content'));
+    const renderStart = Number(await page.locator('meta[name="mytracelight-render-start"]').getAttribute('content'));
     expect(clientPageloadSpan.attributes['page.server_rendering.age']).toEqual({
       type: 'integer',
       value: Math.max(0, Math.floor(clientPageloadSpan.start_timestamp - renderStart)),

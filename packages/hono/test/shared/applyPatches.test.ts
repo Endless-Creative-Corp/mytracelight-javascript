@@ -1,10 +1,10 @@
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { Hono } from 'hono';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { applyHonoPatches as applyPatches } from '@sentry/server-utils';
+import { applyHonoPatches as applyPatches } from '@mytracelight/server-utils';
 
-vi.mock('@sentry/core', async () => {
-  const actual = await vi.importActual('@sentry/core');
+vi.mock('@mytracelight/core', async () => {
+  const actual = await vi.importActual('@mytracelight/core');
   return {
     ...actual,
     startInactiveSpan: vi.fn((_opts: unknown) => ({
@@ -16,8 +16,8 @@ vi.mock('@sentry/core', async () => {
   };
 });
 
-const startInactiveSpanMock = SentryCore.startInactiveSpan as ReturnType<typeof vi.fn>;
-const startSpanMock = SentryCore.startSpan as ReturnType<typeof vi.fn>;
+const startInactiveSpanMock = MyTraceLightCore.startInactiveSpan as ReturnType<typeof vi.fn>;
+const startSpanMock = MyTraceLightCore.startSpan as ReturnType<typeof vi.fn>;
 
 const honoBaseProto = Object.getPrototypeOf(Object.getPrototypeOf(new Hono()));
 const originalRoute = honoBaseProto.route;
@@ -196,8 +196,8 @@ describe('applyPatches', () => {
       applyPatches(app);
 
       // oxlint-disable-next-line typescript/no-explicit-any
-      const sentryOriginal = (honoBaseProto.route as any).__sentry_original__;
-      expect(sentryOriginal).toBe(originalRoute);
+      const mytracelightOriginal = (honoBaseProto.route as any).__sentry_original__;
+      expect(mytracelightOriginal).toBe(originalRoute);
     });
 
     it('wraps path-targeted .use("/path", handler) on sub-apps', async () => {

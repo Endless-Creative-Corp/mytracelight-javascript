@@ -1,4 +1,4 @@
-import { SPAN_STATUS_ERROR, startSpanManual } from '@sentry/core';
+import { SPAN_STATUS_ERROR, startSpanManual } from '@mytracelight/core';
 import { GEN_AI_RESPONSE_STREAMING } from '@sentry/conventions/attributes';
 import { runGenAiSpanEnd, runGenAiSpanStart } from '../core/span-hooks';
 import type { BaseChatModel, LangChainMessage } from '../langchain/types';
@@ -19,7 +19,7 @@ export function instrumentCompiledGraphStream(
   compileOptions: Record<string, unknown>,
   options: LangGraphOptions,
   llm?: BaseChatModel | null,
-  sentryCallbackHandler?: unknown,
+  mytracelightCallbackHandler?: unknown,
 ): (...args: unknown[]) => Promise<unknown> {
   return new Proxy(originalStream, {
     apply(target, thisArg, args: unknown[]): Promise<unknown> {
@@ -63,7 +63,7 @@ export function instrumentCompiledGraphStream(
         // The root run starts before any of its children, so it is the first run this per-call listener sees.
         let rootRunId: string | undefined;
         const listener = {
-          name: 'SentryLangGraphStreamListener',
+          name: 'MyTraceLightLangGraphStreamListener',
           awaitHandlers: true,
           handleChainStart(_chain: unknown, _inputs: unknown, runId: string): void {
             rootRunId ??= runId;
@@ -91,7 +91,7 @@ export function instrumentCompiledGraphStream(
             compileOptions,
             recording,
             llm,
-            sentryCallbackHandler,
+            mytracelightCallbackHandler,
           );
           runGenAiSpanStart(options, span, call);
           // `prepareAgentSpan` gave the call its own copy of the config, so the listener stays on this call.

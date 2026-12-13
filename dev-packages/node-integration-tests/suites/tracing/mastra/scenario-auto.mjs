@@ -1,5 +1,5 @@
 import express from 'express';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { Mastra } from '@mastra/core';
 import { Agent } from '@mastra/core/agent';
 
@@ -60,7 +60,7 @@ async function run() {
     logger: false,
   });
 
-  await Sentry.startSpan({ op: 'function', name: 'mastra-test' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'mastra-test' }, async () => {
     await mastra.getAgent('weather_agent').generate('What is the weather in Berlin?');
   });
 

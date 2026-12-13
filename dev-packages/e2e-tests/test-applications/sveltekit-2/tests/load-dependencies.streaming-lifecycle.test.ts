@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 import { waitForInitialPageload } from './utils';
 
 test("doesn't rerun a wrapped layout server load that doesn't depend on the url", async ({ page }) => {

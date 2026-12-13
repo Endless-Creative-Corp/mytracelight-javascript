@@ -1,14 +1,14 @@
 import { DurableObject } from 'cloudflare:workers';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   COUNTER: DurableObjectNamespace;
 }
 
 // Neither the Durable Object nor the default handler is manually wrapped. The
-// `@sentry/cloudflare/vite` plugin's auto-instrumentation wraps both at build
-// time — `Counter` via `instrumentDurableObjectWithSentry`, the default export
-// via `withSentry`.
+// `@mytracelight/cloudflare/vite` plugin's auto-instrumentation wraps both at build
+// time — `Counter` via `instrumentDurableObjectWithMyTraceLight`, the default export
+// via `withMyTraceLight`.
 export class Counter extends DurableObject<Env> {
   async fetch(): Promise<Response> {
     const current = ((await this.ctx.storage.get<number>('count')) ?? 0) + 1;

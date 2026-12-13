@@ -1,6 +1,6 @@
-import { sentryVitePlugin } from "@sentry/bundler-plugins/vite";
+import { mytracelightVitePlugin } from "@mytracelight/bundler-plugins/vite";
 import { defineConfig } from "vite";
-import { getSentryConfig } from "../configs/after-upload-deletion-promise.config.js";
+import { getMyTraceLightConfig } from "../configs/after-upload-deletion-promise.config.js";
 
 const outDir = "out/after-upload-deletion-promise";
 
@@ -16,5 +16,5 @@ export default defineConfig({
       },
     },
   },
-  plugins: [sentryVitePlugin(getSentryConfig(outDir))],
+  plugins: [mytracelightVitePlugin(getMyTraceLightConfig(outDir))],
 });

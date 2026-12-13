@@ -17,7 +17,7 @@ export function getPlaywrightConfig(
   const eventProxyFile = options?.eventProxyFile || 'start-event-proxy.mjs';
   const startCommand = options?.startCommand;
   // Apply the shard to every invocation, including scripts that run production and development tests.
-  const testShard = process.env.SENTRY_E2E_TEST_SHARD;
+  const testShard = process.env.MYTRACELIGHT_E2E_TEST_SHARD;
   const [current, total] = testShard?.split('/') ?? [];
 
   /**

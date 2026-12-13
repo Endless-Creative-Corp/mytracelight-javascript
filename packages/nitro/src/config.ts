@@ -1,41 +1,41 @@
-import type { BuildTimeOptionsBase } from '@sentry/core';
+import type { BuildTimeOptionsBase } from '@mytracelight/core';
 import type { NitroConfig } from 'nitro/types';
 import { createNitroModule } from './module';
 import { createOrchestrionModule } from './orchestrion';
 import { configureSourcemapSettings } from './sourceMaps';
 
-export type SentryNitroOptions = BuildTimeOptionsBase;
+export type MyTraceLightNitroOptions = BuildTimeOptionsBase;
 
 /**
  * Modifies the passed in Nitro configuration with automatic build-time instrumentation.
  */
-export function withSentryConfig(config: NitroConfig, sentryOptions?: SentryNitroOptions): NitroConfig {
-  const sentryConfig = setupSentryNitroModule(config, sentryOptions);
+export function withMyTraceLightConfig(config: NitroConfig, mytracelightOptions?: MyTraceLightNitroOptions): NitroConfig {
+  const mytracelightConfig = setupMyTraceLightNitroModule(config, mytracelightOptions);
 
-  // Not part of `setupSentryNitroModule`, as framework SDKs that use it add the transform themselves.
-  if (sentryOptions?.buildTimeInstrumentation !== false) {
-    sentryConfig.modules?.push(createOrchestrionModule());
+  // Not part of `setupMyTraceLightNitroModule`, as framework SDKs that use it add the transform themselves.
+  if (mytracelightOptions?.buildTimeInstrumentation !== false) {
+    mytracelightConfig.modules?.push(createOrchestrionModule());
   }
 
-  return sentryConfig;
+  return mytracelightConfig;
 }
 
 /**
- * Sets up the Sentry Nitro module, useful for meta framework integrations.
+ * Sets up the MyTraceLight Nitro module, useful for meta framework integrations.
  */
-export function setupSentryNitroModule(
+export function setupMyTraceLightNitroModule(
   config: NitroConfig,
-  moduleOptions?: SentryNitroOptions,
+  moduleOptions?: MyTraceLightNitroOptions,
   _serverConfigFile?: string,
 ): NitroConfig {
   if (!config.tracingChannel) {
     config.tracingChannel = true;
   }
 
-  const { sentryEnabledSourcemaps } = configureSourcemapSettings(config, moduleOptions);
+  const { mytracelightEnabledSourcemaps } = configureSourcemapSettings(config, moduleOptions);
 
   config.modules = config.modules || [];
-  config.modules.push(createNitroModule(moduleOptions, sentryEnabledSourcemaps));
+  config.modules.push(createNitroModule(moduleOptions, mytracelightEnabledSourcemaps));
 
   return config;
 }

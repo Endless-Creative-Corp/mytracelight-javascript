@@ -12,7 +12,7 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { FUNCTION } from '@sentry/conventions/op';
-import { captureException, debug, hasSpanStreamingEnabled, startSpan, withIsolationScope } from '@sentry/core';
+import { captureException, debug, hasSpanStreamingEnabled, startSpan, withIsolationScope } from '@mytracelight/core';
 import type { CloudflareOptions } from '../../client';
 import { DEBUG_BUILD } from '../../debug-build';
 import { flushAndDispose } from '../../flush';
@@ -51,7 +51,7 @@ function wrapScheduledHandler(
         attributes: {
           [SENTRY_OP]: FUNCTION,
           // override description inference by Relay to preserve the original (transaction-based) description.
-          // sentry-conventions can't map the special case for the "Scheduled Cron" prefix and the chron string.
+          // mytracelight-conventions can't map the special case for the "Scheduled Cron" prefix and the chron string.
           [SENTRY_DESCRIPTION]: description,
           [CODE_FUNCTION_NAME]: 'scheduled',
           [FAAS_CRON]: controller.cron,

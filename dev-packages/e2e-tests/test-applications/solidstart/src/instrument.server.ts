@@ -1,6 +1,6 @@
-import * as Sentry from '@sentry/solidstart';
+import * as MyTraceLight from '@mytracelight/solidstart';
 
-Sentry.init({
+MyTraceLight.init({
   traceLifecycle: process.env.E2E_TEST_TRACE_LIFECYCLE === 'static' ? 'static' : undefined,
   dsn: process.env.E2E_TEST_DSN,
   environment: 'qa', // dynamic sampling bias to keep transactions

@@ -1,13 +1,13 @@
-import type { Transport, TransportMakeRequestResponse, TransportRequest } from '@sentry/core';
-import { createTransport, makePromiseBuffer } from '@sentry/core';
-import { clearCachedImplementation, getNativeImplementation } from '@sentry/browser-utils';
+import type { Transport, TransportMakeRequestResponse, TransportRequest } from '@mytracelight/core';
+import { createTransport, makePromiseBuffer } from '@mytracelight/core';
+import { clearCachedImplementation, getNativeImplementation } from '@mytracelight/browser-utils';
 import type { WINDOW } from '../helpers';
 import type { BrowserTransportOptions } from './types';
 
 const DEFAULT_BROWSER_TRANSPORT_BUFFER_SIZE = 40;
 
 /**
- * Creates a Transport that uses the Fetch API to send events to Sentry.
+ * Creates a Transport that uses the Fetch API to send events to MyTraceLight.
  */
 export function makeFetchTransport(
   options: BrowserTransportOptions,

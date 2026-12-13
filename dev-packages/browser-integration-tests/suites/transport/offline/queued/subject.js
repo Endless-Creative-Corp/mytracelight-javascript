@@ -1,3 +1,3 @@
 setTimeout(() => {
-  Sentry.captureMessage(`foo ${Math.random()}`);
+  MyTraceLight.captureMessage(`foo ${Math.random()}`);
 }, 500);

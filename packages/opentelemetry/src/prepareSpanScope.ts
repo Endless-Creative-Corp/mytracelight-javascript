@@ -1,6 +1,6 @@
-import type { Client } from '@sentry/core';
-import { _INTERNAL_safeMathRandom, _INTERNAL_setSpanForScope, getDynamicSamplingContextFromSpan } from '@sentry/core';
-import { SENTRY_TRACE_STATE_DSC } from './constants';
+import type { Client } from '@mytracelight/core';
+import { _INTERNAL_safeMathRandom, _INTERNAL_setSpanForScope, getDynamicSamplingContextFromSpan } from '@mytracelight/core';
+import { MYTRACELIGHT_TRACE_STATE_DSC } from './constants';
 import { getSamplingDecision } from './utils/getSamplingDecision';
 
 /**
@@ -24,7 +24,7 @@ export function registerPrepareSpanScope(client: Client): void {
 
     // Only freeze the DSC when the remote parent actually carried one (i.e. there was incoming
     // baggage). Otherwise leave it unset so it is derived dynamically from the span.
-    const hasIncomingDsc = !!traceState?.get(SENTRY_TRACE_STATE_DSC);
+    const hasIncomingDsc = !!traceState?.get(MYTRACELIGHT_TRACE_STATE_DSC);
 
     const forkedScope = scope.clone();
     forkedScope.setPropagationContext({

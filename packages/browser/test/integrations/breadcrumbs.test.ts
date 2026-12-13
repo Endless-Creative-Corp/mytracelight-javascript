@@ -1,5 +1,5 @@
-import * as SentryCore from '@sentry/core';
-import * as browserUtils from '@sentry/browser-utils';
+import * as MyTraceLightCore from '@mytracelight/core';
+import * as browserUtils from '@mytracelight/browser-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { breadcrumbsIntegration, BrowserClient, flush } from '../../src';
 import { getDefaultBrowserClientOptions } from '../helper/browser-client-options';
@@ -8,20 +8,20 @@ describe('Breadcrumbs', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
-    SentryCore.getCurrentScope().setClient(undefined);
+    MyTraceLightCore.getCurrentScope().setClient(undefined);
   });
 
-  it('Should add sentry breadcrumb', async () => {
+  it('Should add mytracelight breadcrumb', async () => {
     const client = new BrowserClient({
       ...getDefaultBrowserClientOptions(),
       dsn: 'https://username@domain/123',
       integrations: [breadcrumbsIntegration()],
     });
 
-    SentryCore.setCurrentClient(client);
+    MyTraceLightCore.setCurrentClient(client);
     client.init();
 
-    const addBreadcrumbSpy = vi.spyOn(SentryCore, 'addBreadcrumb').mockImplementation(() => {});
+    const addBreadcrumbSpy = vi.spyOn(MyTraceLightCore, 'addBreadcrumb').mockImplementation(() => {});
 
     client.captureMessage('test');
     await flush(2000);
@@ -37,23 +37,23 @@ describe('Breadcrumbs', () => {
 
   describe('empty request URLs', () => {
     function setup() {
-      let fetchHandler: ((data: SentryCore.HandlerDataFetch) => void) | undefined;
+      let fetchHandler: ((data: MyTraceLightCore.HandlerDataFetch) => void) | undefined;
       let xhrHandler: ((data: browserUtils.HandlerDataXhr) => void) | undefined;
 
-      vi.spyOn(SentryCore, 'addFetchInstrumentationHandler').mockImplementation(handler => {
+      vi.spyOn(MyTraceLightCore, 'addFetchInstrumentationHandler').mockImplementation(handler => {
         fetchHandler = handler;
       });
       vi.spyOn(browserUtils, 'addXhrInstrumentationHandler').mockImplementation(handler => {
         xhrHandler = handler;
       });
-      const addBreadcrumbSpy = vi.spyOn(SentryCore, 'addBreadcrumb').mockImplementation(() => {});
+      const addBreadcrumbSpy = vi.spyOn(MyTraceLightCore, 'addBreadcrumb').mockImplementation(() => {});
 
       const client = new BrowserClient({
         ...getDefaultBrowserClientOptions(),
         dsn: 'https://username@domain/123',
         integrations: [breadcrumbsIntegration()],
       });
-      SentryCore.setCurrentClient(client);
+      MyTraceLightCore.setCurrentClient(client);
       client.init();
 
       return { addBreadcrumbSpy, fetchHandler: fetchHandler!, xhrHandler: xhrHandler! };
@@ -108,7 +108,7 @@ describe('Breadcrumbs', () => {
 
       xhrHandler({
         xhr: {
-          [browserUtils.SENTRY_XHR_DATA_KEY]: { method: 'GET', url: '', status_code: 200, request_headers: {} },
+          [browserUtils.MYTRACELIGHT_XHR_DATA_KEY]: { method: 'GET', url: '', status_code: 200, request_headers: {} },
         },
         startTimestamp: 1,
         endTimestamp: 2,

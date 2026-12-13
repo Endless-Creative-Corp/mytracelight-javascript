@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('Creates a pageload span for basePath root route with prefix', async ({ page }) => {
   const pageloadSpanPromise = waitForStreamedSpan('nextjs-15-basepath', span => {

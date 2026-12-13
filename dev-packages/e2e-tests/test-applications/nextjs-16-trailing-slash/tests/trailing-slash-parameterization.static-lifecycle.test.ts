@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
 // These tests verify that pageload transactions are correctly named when
 // trailingSlash: true is enabled in next.config.mjs, even when a catch-all

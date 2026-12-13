@@ -2,26 +2,26 @@
  * @vitest-environment jsdom
  */
 
-import * as Sentry from '@sentry/browser';
-import { debug, type Span } from '@sentry/core';
+import * as MyTraceLight from '@mytracelight/browser';
+import { debug, type Span } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 import type { BrowserOptions } from '../../src/index';
 
 function getBaseOptionsForTraceLifecycle(sendMock: Mock<any>, enableTracing = true): BrowserOptions {
   return {
-    dsn: 'https://public@o.ingest.sentry.io/1',
+    dsn: 'https://public@o.ingest.mytracelight.my.id/1',
     ...(enableTracing ? { tracesSampleRate: 1 } : {}),
     traceLifecycle: 'static',
     profileSessionSampleRate: 1,
     profileLifecycle: 'trace',
-    integrations: [Sentry.browserProfilingIntegration()],
+    integrations: [MyTraceLight.browserProfilingIntegration()],
     transport: () => ({ flush: vi.fn().mockResolvedValue(true), send: sendMock }),
   };
 }
 
 describe('Browser Profiling v2 trace lifecycle', () => {
   afterEach(async () => {
-    await Sentry.close();
+    await MyTraceLight.close();
     // reset profiler constructor
     (window as any).Profiler = undefined;
     vi.restoreAllMocks();
@@ -61,13 +61,13 @@ describe('Browser Profiling v2 trace lifecycle', () => {
     const send = vi.fn().mockResolvedValue(undefined);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-    Sentry.init({
+    MyTraceLight.init({
       // tracing disabled
       ...getBaseOptionsForTraceLifecycle(send, false),
     });
 
     // warning is logged by our debug logger only when DEBUG_BUILD, so just assert no throw and no profiler
-    const client = Sentry.getClient();
+    const client = MyTraceLight.getClient();
     expect(client).toBeDefined();
     expect(stop).toHaveBeenCalledTimes(0);
     expect(mockConstructor).not.toHaveBeenCalled();
@@ -88,12 +88,12 @@ describe('Browser Profiling v2 trace lifecycle', () => {
       const { stop, mockConstructor } = mockProfiler();
       const send = vi.fn().mockResolvedValue(undefined);
 
-      Sentry.init({
+      MyTraceLight.init({
         ...getBaseOptionsForTraceLifecycle(send),
       });
 
       let spanRef: any;
-      Sentry.startSpanManual({ name: 'root-1', parentSpan: null, forceTransaction: true }, span => {
+      MyTraceLight.startSpanManual({ name: 'root-1', parentSpan: null, forceTransaction: true }, span => {
         spanRef = span;
       });
 
@@ -117,17 +117,17 @@ describe('Browser Profiling v2 trace lifecycle', () => {
       const { stop, mockConstructor } = mockProfiler();
       const send = vi.fn().mockResolvedValue(undefined);
 
-      Sentry.init({
+      MyTraceLight.init({
         ...getBaseOptionsForTraceLifecycle(send),
       });
 
       let spanA: any;
-      Sentry.startSpanManual({ name: 'root-A', parentSpan: null, forceTransaction: true }, span => {
+      MyTraceLight.startSpanManual({ name: 'root-A', parentSpan: null, forceTransaction: true }, span => {
         spanA = span;
       });
 
       let spanB: any;
-      Sentry.startSpanManual({ name: 'root-B', parentSpan: null, forceTransaction: true }, span => {
+      MyTraceLight.startSpanManual({ name: 'root-B', parentSpan: null, forceTransaction: true }, span => {
         spanB = span;
       });
 
@@ -159,12 +159,12 @@ describe('Browser Profiling v2 trace lifecycle', () => {
       const { stop, mockConstructor } = mockProfiler();
       const send = vi.fn().mockResolvedValue(undefined);
 
-      Sentry.init({
+      MyTraceLight.init({
         ...getBaseOptionsForTraceLifecycle(send),
       });
 
       let spanRef: any;
-      Sentry.startSpanManual({ name: 'root-interval', parentSpan: null, forceTransaction: true }, span => {
+      MyTraceLight.startSpanManual({ name: 'root-interval', parentSpan: null, forceTransaction: true }, span => {
         spanRef = span;
       });
 
@@ -190,12 +190,12 @@ describe('Browser Profiling v2 trace lifecycle', () => {
       const { stop, mockConstructor } = mockProfiler();
       const send = vi.fn().mockResolvedValue(undefined);
 
-      Sentry.init({
+      MyTraceLight.init({
         ...getBaseOptionsForTraceLifecycle(send),
       });
 
       let spanRef: any;
-      Sentry.startSpanManual({ name: 'root-interval', parentSpan: null, forceTransaction: true }, span => {
+      MyTraceLight.startSpanManual({ name: 'root-interval', parentSpan: null, forceTransaction: true }, span => {
         spanRef = span;
       });
 
@@ -246,11 +246,11 @@ describe('Browser Profiling v2 trace lifecycle', () => {
       const { stop, mockConstructor } = mockProfiler();
       const send = vi.fn().mockResolvedValue(undefined);
 
-      Sentry.init({
+      MyTraceLight.init({
         ...getBaseOptionsForTraceLifecycle(send),
       });
 
-      Sentry.startSpanManual({ name: 'root-manual-never-ends', parentSpan: null, forceTransaction: true }, _span => {
+      MyTraceLight.startSpanManual({ name: 'root-manual-never-ends', parentSpan: null, forceTransaction: true }, _span => {
         // keep open - don't end
       });
 
@@ -294,11 +294,11 @@ describe('Browser Profiling v2 trace lifecycle', () => {
       const { stop, mockConstructor } = mockProfiler();
       const send = vi.fn().mockResolvedValue(undefined);
 
-      Sentry.init({
+      MyTraceLight.init({
         ...getBaseOptionsForTraceLifecycle(send),
       });
 
-      Sentry.startSpanManual({ name: 'root-manual-never-ends', parentSpan: null, forceTransaction: true }, _span => {
+      MyTraceLight.startSpanManual({ name: 'root-manual-never-ends', parentSpan: null, forceTransaction: true }, _span => {
         // keep open - don't end
       });
 
@@ -314,7 +314,7 @@ describe('Browser Profiling v2 trace lifecycle', () => {
       expect(sendsAtKill).toBe(5);
 
       let spanRef: Span | undefined;
-      Sentry.startSpanManual({ name: 'root-manual-will-end', parentSpan: null, forceTransaction: true }, span => {
+      MyTraceLight.startSpanManual({ name: 'root-manual-will-end', parentSpan: null, forceTransaction: true }, span => {
         spanRef = span;
       });
 
@@ -359,16 +359,16 @@ describe('Browser Profiling v2 trace lifecycle', () => {
 
       const send = vi.fn().mockResolvedValue(undefined);
 
-      Sentry.init({
+      MyTraceLight.init({
         ...getBaseOptionsForTraceLifecycle(send),
       });
 
-      Sentry.startSpan({ name: 'root-for-context', parentSpan: null, forceTransaction: true }, () => {
+      MyTraceLight.startSpan({ name: 'root-for-context', parentSpan: null, forceTransaction: true }, () => {
         /* empty */
       });
 
       // Allow async tasks to resolve and flush queued envelopes
-      const client = Sentry.getClient();
+      const client = MyTraceLight.getClient();
       await client?.flush(1000);
 
       // Find the transaction envelope among sent envelopes
@@ -422,18 +422,18 @@ describe('Browser Profiling v2 trace lifecycle', () => {
 
       const send = vi.fn().mockResolvedValue(undefined);
 
-      Sentry.init({
+      MyTraceLight.init({
         ...getBaseOptionsForTraceLifecycle(send),
       });
 
-      Sentry.startSpan({ name: 'rootSpan-1', parentSpan: null, forceTransaction: true }, () => {
+      MyTraceLight.startSpan({ name: 'rootSpan-1', parentSpan: null, forceTransaction: true }, () => {
         /* empty */
       });
-      Sentry.startSpan({ name: 'rootSpan-2', parentSpan: null, forceTransaction: true }, () => {
+      MyTraceLight.startSpan({ name: 'rootSpan-2', parentSpan: null, forceTransaction: true }, () => {
         /* empty */
       });
 
-      await Sentry.getClient()?.flush(1000);
+      await MyTraceLight.getClient()?.flush(1000);
 
       const calls = send.mock.calls;
       const transactionEvents = calls
@@ -479,18 +479,18 @@ describe('Browser Profiling v2 trace lifecycle', () => {
 
       const send = vi.fn().mockResolvedValue(undefined);
 
-      Sentry.init({
+      MyTraceLight.init({
         ...getBaseOptionsForTraceLifecycle(send),
       });
 
-      Sentry.startSpan({ name: 'rootSpan-chunk-1', parentSpan: null, forceTransaction: true }, () => {
+      MyTraceLight.startSpan({ name: 'rootSpan-chunk-1', parentSpan: null, forceTransaction: true }, () => {
         /* empty */
       });
-      Sentry.startSpan({ name: 'rootSpan-chunk-2', parentSpan: null, forceTransaction: true }, () => {
+      MyTraceLight.startSpan({ name: 'rootSpan-chunk-2', parentSpan: null, forceTransaction: true }, () => {
         /* empty */
       });
 
-      await Sentry.getClient()?.flush(1000);
+      await MyTraceLight.getClient()?.flush(1000);
 
       const calls = send.mock.calls;
       const transactionEvents = calls
@@ -541,15 +541,15 @@ describe('Browser Profiling v2 trace lifecycle', () => {
 
       // Session 1
       const send1 = vi.fn().mockResolvedValue(undefined);
-      Sentry.init({
+      MyTraceLight.init({
         ...getBaseOptionsForTraceLifecycle(send1),
       });
 
-      Sentry.startSpan({ name: 'session-1-rootSpan', parentSpan: null, forceTransaction: true }, () => {
+      MyTraceLight.startSpan({ name: 'session-1-rootSpan', parentSpan: null, forceTransaction: true }, () => {
         /* empty */
       });
 
-      let client = Sentry.getClient();
+      let client = MyTraceLight.getClient();
       await client?.flush(1000);
 
       // Extract first session profiler_id from transaction and a chunk
@@ -567,19 +567,19 @@ describe('Browser Profiling v2 trace lifecycle', () => {
       }
 
       // End Session 1
-      await Sentry.close();
+      await MyTraceLight.close();
 
       // Session 2 (new init simulates new user session)
       const send2 = vi.fn().mockResolvedValue(undefined);
-      Sentry.init({
+      MyTraceLight.init({
         ...getBaseOptionsForTraceLifecycle(send2),
       });
 
-      Sentry.startSpan({ name: 'session-2-rootSpan', parentSpan: null, forceTransaction: true }, () => {
+      MyTraceLight.startSpan({ name: 'session-2-rootSpan', parentSpan: null, forceTransaction: true }, () => {
         /* empty */
       });
 
-      client = Sentry.getClient();
+      client = MyTraceLight.getClient();
       await client?.flush(1000);
 
       const calls2 = send2.mock.calls;
@@ -604,15 +604,15 @@ describe('Browser Profiling v2 trace lifecycle', () => {
       mockProfiler();
       const send = vi.fn().mockResolvedValue(undefined);
 
-      Sentry.init({
+      MyTraceLight.init({
         ...getBaseOptionsForTraceLifecycle(send),
       });
 
-      Sentry.startSpan({ name: 'root-thread-attrs', parentSpan: null, forceTransaction: true }, () => {
+      MyTraceLight.startSpan({ name: 'root-thread-attrs', parentSpan: null, forceTransaction: true }, () => {
         /* empty */
       });
 
-      const client = Sentry.getClient();
+      const client = MyTraceLight.getClient();
       await client?.flush(1000);
 
       const calls = send.mock.calls;
@@ -629,20 +629,20 @@ describe('Browser Profiling v2 trace lifecycle', () => {
       mockProfiler();
       const send = vi.fn().mockResolvedValue(undefined);
 
-      Sentry.init({
+      MyTraceLight.init({
         ...getBaseOptionsForTraceLifecycle(send),
       });
 
-      Sentry.startSpan({ name: 'root-with-children', parentSpan: null, forceTransaction: true }, () => {
-        Sentry.startSpan({ name: 'child-span-1' }, () => {
+      MyTraceLight.startSpan({ name: 'root-with-children', parentSpan: null, forceTransaction: true }, () => {
+        MyTraceLight.startSpan({ name: 'child-span-1' }, () => {
           /* empty */
         });
-        Sentry.startSpan({ name: 'child-span-2' }, () => {
+        MyTraceLight.startSpan({ name: 'child-span-2' }, () => {
           /* empty */
         });
       });
 
-      const client = Sentry.getClient();
+      const client = MyTraceLight.getClient();
       await client?.flush(1000);
 
       const calls = send.mock.calls;
@@ -662,18 +662,18 @@ describe('Browser Profiling v2 trace lifecycle', () => {
       mockProfiler();
       const send = vi.fn().mockResolvedValue(undefined);
 
-      Sentry.init({
+      MyTraceLight.init({
         ...getBaseOptionsForTraceLifecycle(send),
         profileSessionSampleRate: 0,
       });
 
-      Sentry.startSpan({ name: 'unsampled-root', parentSpan: null, forceTransaction: true }, () => {
-        Sentry.startSpan({ name: 'unsampled-child' }, () => {
+      MyTraceLight.startSpan({ name: 'unsampled-root', parentSpan: null, forceTransaction: true }, () => {
+        MyTraceLight.startSpan({ name: 'unsampled-child' }, () => {
           /* empty */
         });
       });
 
-      const client = Sentry.getClient();
+      const client = MyTraceLight.getClient();
       await client?.flush(1000);
 
       const calls = send.mock.calls;
@@ -697,22 +697,22 @@ describe('Browser Profiling v2 trace lifecycle', () => {
     const send = vi.fn().mockResolvedValue(undefined);
     const debugWarnSpy = vi.spyOn(debug, 'warn');
 
-    Sentry.init({
+    MyTraceLight.init({
       ...getBaseOptionsForTraceLifecycle(send),
     });
 
-    Sentry.uiProfiler.startProfiler();
-    Sentry.uiProfiler.startProfiler();
+    MyTraceLight.uiProfiler.startProfiler();
+    MyTraceLight.uiProfiler.startProfiler();
 
     expect(debugWarnSpy).toHaveBeenCalledWith(
       '[Profiling] `profileLifecycle` is set to "trace". Calls to `uiProfiler.start()` are ignored in trace mode.',
     );
 
-    Sentry.uiProfiler.stopProfiler();
+    MyTraceLight.uiProfiler.stopProfiler();
     await Promise.resolve();
 
     debugWarnSpy.mockClear();
-    Sentry.uiProfiler.stopProfiler();
+    MyTraceLight.uiProfiler.stopProfiler();
     await Promise.resolve();
 
     expect(stop).toHaveBeenCalledTimes(0);
@@ -724,19 +724,19 @@ describe('Browser Profiling v2 trace lifecycle', () => {
 
 function getBaseOptionsForManualLifecycle(sendMock: Mock<any>, enableTracing = true): BrowserOptions {
   return {
-    dsn: 'https://public@o.ingest.sentry.io/1',
+    dsn: 'https://public@o.ingest.mytracelight.my.id/1',
     ...(enableTracing ? { tracesSampleRate: 1 } : {}),
     traceLifecycle: 'static',
     profileSessionSampleRate: 1,
     profileLifecycle: 'manual',
-    integrations: [Sentry.browserProfilingIntegration()],
+    integrations: [MyTraceLight.browserProfilingIntegration()],
     transport: () => ({ flush: vi.fn().mockResolvedValue(true), send: sendMock }),
   };
 }
 
 describe('Browser Profiling v2 manual lifecycle', () => {
   afterEach(async () => {
-    await Sentry.close();
+    await MyTraceLight.close();
     // reset profiler constructor
     (window as any).Profiler = undefined;
     vi.restoreAllMocks();
@@ -775,17 +775,17 @@ describe('Browser Profiling v2 manual lifecycle', () => {
     const { stop, mockConstructor } = mockProfiler();
     const send = vi.fn().mockResolvedValue(undefined);
 
-    Sentry.init({
+    MyTraceLight.init({
       ...getBaseOptionsForManualLifecycle(send),
     });
 
-    const client = Sentry.getClient();
+    const client = MyTraceLight.getClient();
     expect(client).toBeDefined();
 
-    Sentry.uiProfiler.startProfiler();
+    MyTraceLight.uiProfiler.startProfiler();
     expect(mockConstructor).toHaveBeenCalledTimes(1);
 
-    Sentry.uiProfiler.stopProfiler();
+    MyTraceLight.uiProfiler.stopProfiler();
     await Promise.resolve();
 
     expect(stop).toHaveBeenCalledTimes(1);
@@ -800,23 +800,23 @@ describe('Browser Profiling v2 manual lifecycle', () => {
     const send = vi.fn().mockResolvedValue(undefined);
     const debugWarnSpy = vi.spyOn(debug, 'warn');
 
-    Sentry.init({
+    MyTraceLight.init({
       ...getBaseOptionsForManualLifecycle(send),
     });
 
-    Sentry.uiProfiler.startProfiler();
-    Sentry.uiProfiler.startProfiler();
+    MyTraceLight.uiProfiler.startProfiler();
+    MyTraceLight.uiProfiler.startProfiler();
 
     expect(mockConstructor).toHaveBeenCalledTimes(1);
     expect(debugWarnSpy).toHaveBeenCalledWith(
       '[Profiling] Profile session is already running, `uiProfiler.start()` is a no-op.',
     );
 
-    Sentry.uiProfiler.stopProfiler();
+    MyTraceLight.uiProfiler.stopProfiler();
     await Promise.resolve();
 
     debugWarnSpy.mockClear();
-    Sentry.uiProfiler.stopProfiler();
+    MyTraceLight.uiProfiler.stopProfiler();
     await Promise.resolve();
 
     expect(stop).toHaveBeenCalledTimes(1);
@@ -828,17 +828,17 @@ describe('Browser Profiling v2 manual lifecycle', () => {
     const send = vi.fn().mockResolvedValue(undefined);
     const debugWarnSpy = vi.spyOn(debug, 'warn');
 
-    Sentry.init({
+    MyTraceLight.init({
       ...getBaseOptionsForManualLifecycle(send),
       profileSessionSampleRate: undefined,
     });
 
-    Sentry.uiProfiler.startProfiler();
+    MyTraceLight.uiProfiler.startProfiler();
     expect(debugWarnSpy).toHaveBeenCalledWith(
       '[Profiling] Invalid sample rate. Sample rate must be a boolean or a number between 0 and 1. Got undefined of type "undefined".',
     );
     expect(debugWarnSpy).toHaveBeenCalledWith('[Profiling] Session is not sampled, `uiProfiler.start()` is a no-op.');
-    Sentry.uiProfiler.stopProfiler();
+    MyTraceLight.uiProfiler.stopProfiler();
     await Promise.resolve();
 
     expect(mockConstructor).not.toHaveBeenCalled();
@@ -849,13 +849,13 @@ describe('Browser Profiling v2 manual lifecycle', () => {
     const { stop, mockConstructor } = mockProfiler();
     const send = vi.fn().mockResolvedValue(undefined);
 
-    Sentry.init({
+    MyTraceLight.init({
       ...getBaseOptionsForManualLifecycle(send),
       profileSessionSampleRate: 0,
     });
 
-    Sentry.uiProfiler.startProfiler();
-    Sentry.uiProfiler.stopProfiler();
+    MyTraceLight.uiProfiler.startProfiler();
+    MyTraceLight.uiProfiler.stopProfiler();
     await Promise.resolve();
 
     expect(mockConstructor).not.toHaveBeenCalled();
@@ -894,15 +894,15 @@ describe('Browser Profiling v2 manual lifecycle', () => {
 
       const send = vi.fn().mockResolvedValue(undefined);
 
-      Sentry.init({
+      MyTraceLight.init({
         ...getBaseOptionsForManualLifecycle(send),
       });
 
-      const client = Sentry.getClient();
+      const client = MyTraceLight.getClient();
 
-      Sentry.uiProfiler.startProfiler();
+      MyTraceLight.uiProfiler.startProfiler();
       await new Promise(resolve => setTimeout(resolve, 10));
-      Sentry.uiProfiler.stopProfiler();
+      MyTraceLight.uiProfiler.stopProfiler();
 
       await client?.flush(1000);
 
@@ -923,26 +923,26 @@ describe('Browser Profiling v2 manual lifecycle', () => {
       mockProfiler();
       const send = vi.fn().mockResolvedValue(undefined);
 
-      Sentry.init({
+      MyTraceLight.init({
         ...getBaseOptionsForManualLifecycle(send),
       });
 
       // 1. profiling cycle
-      Sentry.uiProfiler.startProfiler();
-      Sentry.startSpan({ name: 'manual-span-1', parentSpan: null, forceTransaction: true }, () => {});
-      Sentry.uiProfiler.stopProfiler();
+      MyTraceLight.uiProfiler.startProfiler();
+      MyTraceLight.startSpan({ name: 'manual-span-1', parentSpan: null, forceTransaction: true }, () => {});
+      MyTraceLight.uiProfiler.stopProfiler();
       await Promise.resolve();
 
       // Not profiled -> should not have profile context
-      Sentry.startSpan({ name: 'manual-span-between', parentSpan: null, forceTransaction: true }, () => {});
+      MyTraceLight.startSpan({ name: 'manual-span-between', parentSpan: null, forceTransaction: true }, () => {});
 
       // 2. profiling cycle
-      Sentry.uiProfiler.startProfiler();
-      Sentry.startSpan({ name: 'manual-span-2', parentSpan: null, forceTransaction: true }, () => {});
-      Sentry.uiProfiler.stopProfiler();
+      MyTraceLight.uiProfiler.startProfiler();
+      MyTraceLight.startSpan({ name: 'manual-span-2', parentSpan: null, forceTransaction: true }, () => {});
+      MyTraceLight.uiProfiler.stopProfiler();
       await Promise.resolve();
 
-      const client = Sentry.getClient();
+      const client = MyTraceLight.getClient();
       await client?.flush(1000);
 
       const calls = send.mock.calls;
@@ -970,22 +970,22 @@ describe('Browser Profiling v2 manual lifecycle', () => {
       mockProfiler();
       const send = vi.fn().mockResolvedValue(undefined);
 
-      Sentry.init({
+      MyTraceLight.init({
         ...getBaseOptionsForManualLifecycle(send),
       });
 
-      Sentry.uiProfiler.startProfiler();
+      MyTraceLight.uiProfiler.startProfiler();
 
-      Sentry.startSpan({ name: 'manual-profiled-root', parentSpan: null, forceTransaction: true }, () => {
-        Sentry.startSpan({ name: 'manual-profiled-child' }, () => {
+      MyTraceLight.startSpan({ name: 'manual-profiled-root', parentSpan: null, forceTransaction: true }, () => {
+        MyTraceLight.startSpan({ name: 'manual-profiled-child' }, () => {
           /* empty */
         });
       });
 
-      Sentry.uiProfiler.stopProfiler();
+      MyTraceLight.uiProfiler.stopProfiler();
       await Promise.resolve();
 
-      const client = Sentry.getClient();
+      const client = MyTraceLight.getClient();
       await client?.flush(1000);
 
       const calls = send.mock.calls;
@@ -1007,25 +1007,25 @@ describe('Browser Profiling v2 manual lifecycle', () => {
       mockProfiler();
       const send = vi.fn().mockResolvedValue(undefined);
 
-      Sentry.init({
+      MyTraceLight.init({
         ...getBaseOptionsForManualLifecycle(send),
       });
 
       // Create span BEFORE profiling starts
-      Sentry.startSpan({ name: 'before-profiling', parentSpan: null, forceTransaction: true }, () => {
+      MyTraceLight.startSpan({ name: 'before-profiling', parentSpan: null, forceTransaction: true }, () => {
         /* empty */
       });
 
-      Sentry.uiProfiler.startProfiler();
-      Sentry.uiProfiler.stopProfiler();
+      MyTraceLight.uiProfiler.startProfiler();
+      MyTraceLight.uiProfiler.stopProfiler();
       await Promise.resolve();
 
       // Create span AFTER profiling stops
-      Sentry.startSpan({ name: 'after-profiling', parentSpan: null, forceTransaction: true }, () => {
+      MyTraceLight.startSpan({ name: 'after-profiling', parentSpan: null, forceTransaction: true }, () => {
         /* empty */
       });
 
-      const client = Sentry.getClient();
+      const client = MyTraceLight.getClient();
       await client?.flush(1000);
 
       const calls = send.mock.calls;

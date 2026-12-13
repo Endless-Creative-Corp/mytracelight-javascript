@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
-import * as Sentry from '@sentry/remix';
+import * as MyTraceLight from '@mytracelight/remix';
 
 export default function ManualTracing() {
   useEffect(() => {
-    const span = Sentry.startInactiveSpan({
+    const span = MyTraceLight.startInactiveSpan({
       name: 'test_transaction_1',
       forceTransaction: true,
     });

@@ -1,11 +1,11 @@
-import * as Sentry from '@sentry/react';
+import * as MyTraceLight from '@mytracelight/react';
 import * as React from 'react';
 
 const fetchSSE = async ({ timeout, abort = false }: { timeout: boolean; abort?: boolean }) => {
-  Sentry.startSpanManual({ name: 'sse stream using fetch' }, async span => {
+  MyTraceLight.startSpanManual({ name: 'sse stream using fetch' }, async span => {
     const controller = new AbortController();
 
-    const res = await Sentry.startSpan({ name: 'sse fetch call' }, async () => {
+    const res = await MyTraceLight.startSpan({ name: 'sse fetch call' }, async () => {
       const endpoint = `http://localhost:8080/${timeout ? 'sse-timeout' : 'sse'}`;
 
       const signal = controller.signal;

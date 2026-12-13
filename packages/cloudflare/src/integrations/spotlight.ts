@@ -1,5 +1,5 @@
-import type { Client, Envelope, IntegrationFn } from '@sentry/core';
-import { debug, defineIntegration, serializeEnvelope, suppressTracing } from '@sentry/core';
+import type { Client, Envelope, IntegrationFn } from '@mytracelight/core';
+import { debug, defineIntegration, serializeEnvelope, suppressTracing } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../debug-build';
 
 type SpotlightConnectionOptions = {
@@ -45,7 +45,7 @@ function setupSidecarForwarding(client: Client, sidecarUrl: string): void {
 
   client.on('beforeEnvelope', (envelope: Envelope) => {
     if (failCount > 3) {
-      DEBUG_BUILD && debug.warn('[Spotlight] Disabled Sentry -> Spotlight forwarding due to too many failed requests');
+      DEBUG_BUILD && debug.warn('[Spotlight] Disabled MyTraceLight -> Spotlight forwarding due to too many failed requests');
       return;
     }
 

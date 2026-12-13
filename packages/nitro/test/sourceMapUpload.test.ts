@@ -1,6 +1,6 @@
 import type { Nitro } from 'nitro/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SentryNitroOptions } from '../src/config';
+import type { MyTraceLightNitroOptions } from '../src/config';
 import { setupSourceMaps } from '../src/sourceMaps';
 
 const manager = vi.hoisted(() => ({
@@ -11,12 +11,12 @@ const manager = vi.hoisted(() => ({
   deleteArtifacts: vi.fn().mockResolvedValue(undefined),
 }));
 
-vi.mock('@sentry/bundler-plugins/core', () => ({
-  createSentryBuildPluginManager: vi.fn(() => manager),
+vi.mock('@mytracelight/bundler-plugins/core', () => ({
+  createMyTraceLightBuildPluginManager: vi.fn(() => manager),
 }));
 
 /** Runs the `compiled` hook that `setupSourceMaps` registers, if any. */
-async function runBuild(options: SentryNitroOptions, sourcemap?: boolean | 'hidden' | 'inline'): Promise<boolean> {
+async function runBuild(options: MyTraceLightNitroOptions, sourcemap?: boolean | 'hidden' | 'inline'): Promise<boolean> {
   const hooks: ((nitro: Nitro) => Promise<void>)[] = [];
   const nitro = {
     options: { dev: false, sourcemap, output: { serverDir: '/output/server' } },

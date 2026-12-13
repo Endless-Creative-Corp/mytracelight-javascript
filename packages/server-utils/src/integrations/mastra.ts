@@ -2,7 +2,7 @@ import * as diagnosticsChannel from '../utils/diagnosticsChannel';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { IntegrationFn } from '@sentry/core';
+import type { IntegrationFn } from '@mytracelight/core';
 import {
   captureException,
   consoleSandbox,
@@ -11,15 +11,15 @@ import {
   GLOBAL_OBJ,
   isObjectLike,
   withActiveSpan,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import {
-  COMMUNITY_MASTRA_SENTRY_EXPORTER_NAME,
+  COMMUNITY_MASTRA_MYTRACELIGHT_EXPORTER_NAME,
   MASTRA_EXPORTER_BRAND,
   MASTRA_INTEGRATION_NAME,
 } from '../ai/mastra/constants';
-import { SentryMastraExporter } from '../ai/mastra';
+import { MyTraceLightMastraExporter } from '../ai/mastra';
 import type { MastraExporterOptions } from '../ai/mastra';
-import { getSentrySpanForMastraId } from '../ai/mastra/span-registry';
+import { getMyTraceLightSpanForMastraId } from '../ai/mastra/span-registry';
 import type { MastraObservabilityExporter } from '../ai/mastra/types';
 import { DEBUG_BUILD } from '../debug-build';
 import type { OrchestrionChannelContext } from '../orchestrion/types';
@@ -46,7 +46,7 @@ interface MastraInstance {
   observability?: { getDefaultInstance?: () => MastraObservabilityInstance | undefined };
 }
 
-/** Mastra AISpan → the id the exporter keys its Sentry span on. */
+/** Mastra AISpan → the id the exporter keys its MyTraceLight span on. */
 function mastraSpanId(span: unknown): string | undefined {
   if (!isObjectLike(span)) {
     return undefined;
@@ -92,7 +92,7 @@ function instrumentExporter(options: MastraOptions): void {
 }
 
 /**
- * Capture errors thrown by Mastra operations as Sentry issues. Mastra runs each operation's work
+ * Capture errors thrown by Mastra operations as MyTraceLight issues. Mastra runs each operation's work
  * inside `executeWithContext({ span, fn })`; when `fn` rejects, the channel's `error` carries the real
  * `Error` (with a stack), so we capture that rather than the exporter's stack-less `errorInfo`.
  * Associated with the exporter's span for that operation so it lands on the right trace. Capturing needs
@@ -140,7 +140,7 @@ function captureMastraError(error: unknown, params: unknown): void {
   chain.forEach(link => capturedErrors.add(link));
 
   const id = isObjectLike(params) ? mastraSpanId(params.span) : undefined;
-  const span = id ? getSentrySpanForMastraId(id) : undefined;
+  const span = id ? getMyTraceLightSpanForMastraId(id) : undefined;
   const capture = (): string => captureException(error, { mechanism: { type: 'auto.ai.mastra', handled: true } });
 
   // Attach to the operation's span so the issue lands on the right trace, when the span is still open.
@@ -153,7 +153,7 @@ function captureMastraError(error: unknown, params: unknown): void {
 
 /**
  * Mastra runs each operation's work inside `executeWithContext({ span, fn })`. Bind the exporter's
- * Sentry span for that Mastra span into the async context for the call, so nested auto-instrumented
+ * MyTraceLight span for that Mastra span into the async context for the call, so nested auto-instrumented
  * work (the model `fetch`, a `dataloader.load` in a tool) parents under it. This activates an existing
  * exporter span — it never opens or ends one; the exporter owns the span lifecycle.
  */
@@ -163,7 +163,7 @@ function instrumentExecuteWithContext(): void {
     data => {
       const params = (data.arguments as unknown[] | undefined)?.[0];
       const id = isObjectLike(params) ? mastraSpanId(params.span) : undefined;
-      return id ? getSentrySpanForMastraId(id) : undefined;
+      return id ? getMyTraceLightSpanForMastraId(id) : undefined;
     },
   );
 }
@@ -181,7 +181,7 @@ function attachExporter(instance: unknown, options: MastraOptions): void {
   }
 
   const { bootstrapObservability: _bootstrapObservability, ...exporterOptions } = options;
-  const exporter = new SentryMastraExporter(exporterOptions);
+  const exporter = new MyTraceLightMastraExporter(exporterOptions);
 
   const defaultInstance = mastra.observability?.getDefaultInstance?.();
   if (defaultInstance) {
@@ -189,12 +189,12 @@ function attachExporter(instance: unknown, options: MastraOptions): void {
 
     if (exporters.some(registeredExporter => registeredExporter?.[MASTRA_EXPORTER_BRAND])) {
       markAttached(instance);
-      DEBUG_BUILD && debug.log('[instrumentation:mastra] a Sentry exporter is already registered, skipping');
+      DEBUG_BUILD && debug.log('[instrumentation:mastra] a MyTraceLight exporter is already registered, skipping');
       return;
     }
 
-    // Community exporter already called `Sentry.init()` and cannot be removed (add-only API).
-    if (exporters.some(registeredExporter => registeredExporter?.name === COMMUNITY_MASTRA_SENTRY_EXPORTER_NAME)) {
+    // Community exporter already called `MyTraceLight.init()` and cannot be removed (add-only API).
+    if (exporters.some(registeredExporter => registeredExporter?.name === COMMUNITY_MASTRA_MYTRACELIGHT_EXPORTER_NAME)) {
       warnAboutCommunityExporter();
     }
 
@@ -230,7 +230,7 @@ function warnAboutMissingObservability(): void {
 
   consoleSandbox(() => {
     console.warn(
-      '[Sentry] Mastra has no observability pipeline and `@mastra/observability` could not be loaded, ' +
+      '[MyTraceLight] Mastra has no observability pipeline and `@mastra/observability` could not be loaded, ' +
         'so the Mastra integration will not create spans. Install `@mastra/observability`, or pass an ' +
         '`Observability` to the `Mastra` constructor. Disable this with ' +
         '`mastraIntegration({ bootstrapObservability: false })`.',
@@ -238,7 +238,7 @@ function warnAboutMissingObservability(): void {
   });
 }
 
-/** `console.warn` rather than `debug`: the app's Sentry client has been replaced. */
+/** `console.warn` rather than `debug`: the app's MyTraceLight client has been replaced. */
 function warnAboutCommunityExporter(): void {
   if (warnedAboutCommunityExporter) {
     return;
@@ -247,12 +247,12 @@ function warnAboutCommunityExporter(): void {
 
   consoleSandbox(() => {
     console.warn(
-      '[Sentry] The `@mastra/sentry` package is registered alongside the built-in Mastra integration, ' +
-        'and both are now exporting spans. Its exporter also calls `Sentry.init()` itself: depending on which ' +
-        '`@sentry/node` version it resolves to, that either replaces the client configured in your ' +
+      '[MyTraceLight] The `@mastra/sentry` package is registered alongside the built-in Mastra integration, ' +
+        'and both are now exporting spans. Its exporter also calls `MyTraceLight.init()` itself: depending on which ' +
+        '`@mytracelight/node` version it resolves to, that either replaces the client configured in your ' +
         '`instrument.ts` — losing your release, environment, integrations and sampling — or starts a second, ' +
         'independent SDK whose events never reach yours. Remove `@mastra/sentry` from your Mastra `exporters`; ' +
-        'the Sentry SDK instruments Mastra on its own.',
+        'the MyTraceLight SDK instruments Mastra on its own.',
     );
   });
 }
@@ -274,7 +274,7 @@ function appRequire(): ReturnType<typeof createRequire> {
  * reliable anchor for finding the app's `@mastra/observability` next to its `@mastra/core`.
  */
 function findInjectedMastraCoreFilename(): string | undefined {
-  const url = GLOBAL_OBJ.__SENTRY_ORCHESTRION__?.runtimeFiles?.['@mastra/core'];
+  const url = GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__?.runtimeFiles?.['@mastra/core'];
   if (!url) {
     return undefined;
   }
@@ -321,10 +321,10 @@ function tryRequireObservability(parent: string): Record<string, unknown> | unde
  */
 function loadMastraObservability(): Record<string, unknown> {
   // A bundled runtime (e.g. Cloudflare Workers) has no on-disk `node_modules` to
-  // `createRequire` against. `@sentry/cloudflare/vite` splices a static provider import
+  // `createRequire` against. `@mytracelight/cloudflare/vite` splices a static provider import
   // into this module that stashes the `@mastra/observability` namespace on the global
   // marker, so prefer that when present.
-  const injected = GLOBAL_OBJ.__SENTRY_ORCHESTRION__?.providedModules?.['@mastra/observability'];
+  const injected = GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__?.providedModules?.['@mastra/observability'];
   if (injected) {
     return injected;
   }
@@ -391,7 +391,7 @@ function createObservabilityBootstrap(
 }
 
 /**
- * Hooks the `Mastra` constructor and registers a Sentry exporter via `registerExporter()`.
+ * Hooks the `Mastra` constructor and registers a MyTraceLight exporter via `registerExporter()`.
  * Enabled by default. Disable with
  * `defaultIntegrations: integrations => integrations.filter(i => i.name !== 'Mastra')`.
  * Requires the runtime hook or bundler plugin, and `@mastra/core >= 1.63.2`.

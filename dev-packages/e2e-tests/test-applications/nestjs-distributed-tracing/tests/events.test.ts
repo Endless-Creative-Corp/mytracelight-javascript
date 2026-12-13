@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
-import { waitForError, waitForStreamedSpan, waitForStreamedSpans } from '@sentry-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
+import { waitForError, waitForStreamedSpan, waitForStreamedSpans } from '@mytracelight-internal/test-utils';
 
 const APP_NAME = 'nestjs-distributed-tracing';
 
@@ -52,7 +52,7 @@ test('Event emitter', async () => {
       'sentry.segment.name': { type: 'string', value: 'myEvent.pass' },
       'sentry.description': { type: 'string', value: 'event myEvent.pass' },
       'code.function.name': { type: 'string', value: 'myEvent.pass' },
-      'sentry.sdk.name': { type: 'string', value: 'sentry.javascript.nestjs' },
+      'sentry.sdk.name': { type: 'string', value: 'mytracelight.javascript.nestjs' },
       'sentry.environment': { type: 'string', value: 'qa' },
     }),
   });

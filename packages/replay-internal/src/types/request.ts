@@ -1,4 +1,4 @@
-import type { NetworkMetaWarning } from '@sentry/browser-utils';
+import type { NetworkMetaWarning } from '@mytracelight/browser-utils';
 
 type JsonObject = Record<string, unknown>;
 type JsonArray = unknown[];

@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
 window.UnleashClient = class {
   constructor() {
@@ -45,15 +45,15 @@ window.setVariant = (client, featureName, variantName, isEnabled) => {
   client._featureToVariant[featureName] = { name: variantName, enabled: isEnabled, feature_enabled: isEnabled };
 };
 
-window.Sentry = Sentry;
-window.sentryUnleashIntegration = Sentry.unleashIntegration({ featureFlagClientClass: window.UnleashClient });
+window.MyTraceLight = MyTraceLight;
+window.mytracelightUnleashIntegration = MyTraceLight.unleashIntegration({ featureFlagClientClass: window.UnleashClient });
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   sampleRate: 1.0,
   tracesSampleRate: 1.0,
   integrations: [
-    window.sentryUnleashIntegration,
-    Sentry.browserTracingIntegration({ instrumentNavigation: false, instrumentPageLoad: false }),
+    window.mytracelightUnleashIntegration,
+    MyTraceLight.browserTracingIntegration({ instrumentNavigation: false, instrumentPageLoad: false }),
   ],
 });

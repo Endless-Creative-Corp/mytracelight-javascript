@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getSpanOp, waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp, waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('Creates middleware spans for requests', async ({ request }) => {
   const spansPromise = collectStreamedSpans('nitro-3', spans =>

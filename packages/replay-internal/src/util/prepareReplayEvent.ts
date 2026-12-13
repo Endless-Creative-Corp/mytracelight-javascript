@@ -1,5 +1,5 @@
-import type { Client, EventHint, ReplayEvent, Scope } from '@sentry/core';
-import { getIsolationScope, prepareEvent } from '@sentry/core';
+import type { Client, EventHint, ReplayEvent, Scope } from '@mytracelight/core';
+import { getIsolationScope, prepareEvent } from '@mytracelight/core';
 
 /**
  * Prepare a replay event & enrich it with the SDK metadata.
@@ -53,7 +53,7 @@ export async function prepareReplayEvent({
 
   preparedEvent.sdk = {
     ...preparedEvent.sdk,
-    name: name || 'sentry.javascript.unknown',
+    name: name || 'mytracelight.javascript.unknown',
     version: version || '0.0.0',
     settings,
   };

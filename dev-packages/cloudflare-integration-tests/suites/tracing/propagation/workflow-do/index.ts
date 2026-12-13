@@ -1,9 +1,9 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import { DurableObject, WorkflowEntrypoint } from 'cloudflare:workers';
 import type { WorkflowEvent, WorkflowStep } from 'cloudflare:workers';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   MY_DURABLE_OBJECT: DurableObjectNamespace;
   MY_WORKFLOW: Workflow;
 }
@@ -14,9 +14,9 @@ class MyDurableObjectBase extends DurableObject<Env> {
   }
 }
 
-export const MyDurableObject = Sentry.instrumentDurableObjectWithSentry(
+export const MyDurableObject = MyTraceLight.instrumentDurableObjectWithMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1.0,
   }),
   MyDurableObjectBase,
@@ -33,9 +33,9 @@ class MyWorkflowBase extends WorkflowEntrypoint<Env> {
   }
 }
 
-export const MyWorkflow = Sentry.instrumentWorkflowWithSentry(
+export const MyWorkflow = MyTraceLight.instrumentWorkflowWithMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1.0,
     // The workflow is itself a caller: `run` reaches the Durable Object through `this.env`.
     rpcTracePropagationBindings: ['MY_DURABLE_OBJECT'],
@@ -43,9 +43,9 @@ export const MyWorkflow = Sentry.instrumentWorkflowWithSentry(
   MyWorkflowBase,
 );
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1.0,
     rpcTracePropagationBindings: ['MY_WORKFLOW'],
   }),

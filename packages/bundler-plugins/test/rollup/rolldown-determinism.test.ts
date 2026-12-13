@@ -1,6 +1,6 @@
 import { rolldown } from 'rolldown';
 import { describe, expect, it } from 'vitest';
-import { sentryRollupPlugin } from '../../src/rollup';
+import { mytracelightRollupPlugin } from '../../src/rollup';
 
 const virtualModules: Record<string, string> = {
   'virtual:app': `export async function loadShared() { return import('virtual:shared'); }`,
@@ -46,7 +46,7 @@ async function createBuild(includeUnrelatedEntry: boolean, observeBundle?: (code
           return virtualModules[id] ?? null;
         },
       },
-      ...sentryRollupPlugin({
+      ...mytracelightRollupPlugin({
         release: { inject: false },
         sourcemaps: { disable: 'disable-upload' },
         telemetry: false,
@@ -80,7 +80,7 @@ async function build(
 }
 
 function expectFinalizedDebugId(code: string): void {
-  expect(code).not.toContain('SENTRY_DEBUG_ID_PLACEHOLDER_00000000');
+  expect(code).not.toContain('MYTRACELIGHT_DEBUG_ID_PLACEHOLDER_00');
   const debugIds = code.match(/[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}/g);
   expect(debugIds?.length).toBeGreaterThanOrEqual(2);
   expect(new Set(debugIds)).toHaveLength(1);

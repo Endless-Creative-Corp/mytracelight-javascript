@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/tanstackstart-react';
+import * as MyTraceLight from '@mytracelight/tanstackstart-react';
 import { createRouter } from '@tanstack/react-router';
 import { routeTree } from './routeTree.gen';
 
@@ -9,7 +9,7 @@ export const getRouter = () => {
   });
 
   if (!router.isServer) {
-    Sentry.addIntegration(Sentry.tanstackRouterBrowserTracingIntegration(router));
+    MyTraceLight.addIntegration(MyTraceLight.tanstackRouterBrowserTracingIntegration(router));
   }
 
   return router;

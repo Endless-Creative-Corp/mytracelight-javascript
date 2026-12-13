@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForEnvelopeItem } from '@sentry-internal/test-utils';
+import { waitForEnvelopeItem } from '@mytracelight-internal/test-utils';
 
 // Regression test for https://github.com/getsentry/sentry-javascript/issues/23306
 //

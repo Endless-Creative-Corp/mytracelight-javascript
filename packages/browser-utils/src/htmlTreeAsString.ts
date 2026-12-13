@@ -1,4 +1,4 @@
-import { isString } from '@sentry/core';
+import { isString } from '@mytracelight/core';
 
 const DEFAULT_MAX_STRING_LENGTH = 80;
 
@@ -119,15 +119,15 @@ function _htmlElementAsString(el: unknown, keyAttrs?: string[], maskAttributeFn?
     if (el instanceof HTMLElement) {
       const dataset = _safeRead<DOMStringMap | undefined>(el, 'dataset');
       if (dataset) {
-        if (dataset['sentryComponent']) {
+        if (dataset['mytracelightComponent']) {
           return maskAttributeFn
-            ? maskAttributeFn('data-sentry-component', dataset['sentryComponent'], el)
-            : dataset['sentryComponent'];
+            ? maskAttributeFn('data-mytracelight-component', dataset['mytracelightComponent'], el)
+            : dataset['mytracelightComponent'];
         }
-        if (dataset['sentryElement']) {
+        if (dataset['mytracelightElement']) {
           return maskAttributeFn
-            ? maskAttributeFn('data-sentry-element', dataset['sentryElement'], el)
-            : dataset['sentryElement'];
+            ? maskAttributeFn('data-mytracelight-element', dataset['mytracelightElement'], el)
+            : dataset['mytracelightElement'];
         }
       }
     }

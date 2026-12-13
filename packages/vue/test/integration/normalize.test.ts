@@ -2,9 +2,9 @@
  * @vitest-environment jsdom
  */
 
-import { normalize, setNormalizeStringifier } from '@sentry/core';
+import { normalize, setNormalizeStringifier } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import * as Sentry from '../../src';
+import * as MyTraceLight from '../../src';
 
 const PUBLIC_DSN = 'https://username@domain/123';
 
@@ -13,9 +13,9 @@ const PUBLIC_DSN = 'https://username@domain/123';
 // wrapped stringifier end-to-end through `normalize()` so we catch any breakage in the
 // composition (Vue value handled here; non-Vue values fall through to the browser
 // variant; non-DOM/non-Vue values fall through to core's defaults).
-describe('@sentry/vue init() normalize stringifier', () => {
+describe('@mytracelight/vue init() normalize stringifier', () => {
   beforeEach(() => {
-    Sentry.init({
+    MyTraceLight.init({
       traceLifecycle: 'static',
       dsn: PUBLIC_DSN,
       defaultIntegrations: false,
@@ -26,7 +26,7 @@ describe('@sentry/vue init() normalize stringifier', () => {
   afterEach(() => {
     // Reset the registered stringifier so subsequent test files start clean.
     setNormalizeStringifier(undefined);
-    Sentry.getCurrentScope().setClient(undefined);
+    MyTraceLight.getCurrentScope().setClient(undefined);
   });
 
   it("collapses Vue 3 component instances (`__isVue`) to '[VueViewModel]'", () => {

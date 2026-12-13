@@ -1,8 +1,8 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../utils/fixtures';
+import { mytracelightTest } from '../../utils/fixtures';
 import { envelopeRequestParser } from '../../utils/helpers';
 
-sentryTest('sends event to an IPv6 DSN', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('sends event to an IPv6 DSN', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   // Technically, we could also use `waitForErrorRequest` but it listens to every POST request, regardless

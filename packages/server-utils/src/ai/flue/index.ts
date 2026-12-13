@@ -1,4 +1,4 @@
-import type { Scope, Span } from '@sentry/core';
+import type { Scope, Span } from '@mytracelight/core';
 import {
   consoleSandbox,
   continueTrace,
@@ -6,12 +6,12 @@ import {
   getDefaultIsolationScope,
   getIsolationScope,
   LRUMap,
-  sentryTraceFromTraceparent,
+  mytracelightTraceFromTraceparent,
   startNewTrace,
   startSpan,
   withActiveSpan,
   withScope,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import {
   GEN_AI_AGENT_NAME,
   GEN_AI_CONVERSATION_ID,
@@ -49,7 +49,7 @@ interface Admission {
 let checkedPiAiInstrumentation = false;
 
 /**
- * `instrument()` works without Sentry's module hook or bundler plugin, but the pi-ai integration that
+ * `instrument()` works without MyTraceLight's module hook or bundler plugin, but the pi-ai integration that
  * spans Flue's model calls doesn't. Checked on the first model call, once pi-ai has loaded.
  */
 function warnIfPiAiNotInstrumented(): void {
@@ -65,7 +65,7 @@ function warnIfPiAiNotInstrumented(): void {
 
   consoleSandbox(() => {
     console.warn(
-      '[Sentry] Flue model calls are not being traced: `@earendil-works/pi-ai` was not instrumented, so ' +
+      '[MyTraceLight] Flue model calls are not being traced: `@earendil-works/pi-ai` was not instrumented, so ' +
         `Flue agents record agent and tool spans but no \`gen_ai.chat\` spans. ${getPiAiInstrumentationHint()}`,
     );
   });
@@ -73,15 +73,15 @@ function warnIfPiAiNotInstrumented(): void {
 
 function getPiAiInstrumentationHint(): string {
   if (isBun()) {
-    return 'On Bun 1.4.6 or later, run your app with `bun --preload @sentry/bun/import app.ts`. Or build it with `sentryBunPlugin()` from `@sentry/bun/plugin`.';
+    return 'On Bun 1.4.6 or later, run your app with `bun --preload @mytracelight/bun/import app.ts`. Or build it with `mytracelightBunPlugin()` from `@mytracelight/bun/plugin`.';
   }
   if (isDeno()) {
-    return 'Run your app with `deno run --preload=npm:@sentry/deno/import app.ts`.';
+    return 'Run your app with `deno run --preload=npm:@mytracelight/deno/import app.ts`.';
   }
   if (isCloudflareWorkers()) {
-    return 'Add `sentryCloudflareVitePlugin()` from `@sentry/cloudflare/vite` to your Vite config.';
+    return 'Add `mytracelightCloudflareVitePlugin()` from `@mytracelight/cloudflare/vite` to your Vite config.';
   }
-  return 'Load Sentry with `--import`, for example `node --import ./instrument.mjs app.mjs`.';
+  return 'Load MyTraceLight with `--import`, for example `node --import ./instrument.mjs app.mjs`.';
 }
 
 /**
@@ -199,12 +199,12 @@ export function createFlueInstrumentation(options: FlueOptions = {}): FlueInstru
       // isolate or process, where nothing links it back to the request that enqueued it. Flue
       // replays that request's `traceparent` here, so continue from it — but only when no trace is
       // already active, so an in-process dispatch keeps the trace it is genuinely part of.
-      const sentryTrace = ctx.traceCarrier?.traceparent
-        ? sentryTraceFromTraceparent(ctx.traceCarrier.traceparent)
+      const mytracelightTrace = ctx.traceCarrier?.traceparent
+        ? mytracelightTraceFromTraceparent(ctx.traceCarrier.traceparent)
         : undefined;
 
-      return sentryTrace && !getActiveSpan()
-        ? continueTrace({ sentryTrace, baggage: undefined }, openAgentSpan)
+      return mytracelightTrace && !getActiveSpan()
+        ? continueTrace({ mytracelightTrace, baggage: undefined }, openAgentSpan)
         : openAgentSpan();
     },
 

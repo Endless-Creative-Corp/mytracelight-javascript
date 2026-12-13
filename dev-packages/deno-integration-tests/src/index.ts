@@ -5,11 +5,11 @@ import type {
   SerializedStreamedSpanContainer,
   TransactionEvent,
   Transport,
-} from '@sentry/core';
-import { getAsyncContextStrategy, getMainCarrier, setAsyncContextStrategy } from '@sentry/core';
+} from '@mytracelight/core';
+import { getAsyncContextStrategy, getMainCarrier, setAsyncContextStrategy } from '@mytracelight/core';
 
 /**
- * Wipe the Sentry carrier so the current, isolation, and global scopes (and the
+ * Wipe the MyTraceLight carrier so the current, isolation, and global scopes (and the
  * client) are recreated fresh, letting each test start from a clean slate.
  *
  * The async-context strategy is preserved across the wipe: channel integrations
@@ -19,7 +19,7 @@ import { getAsyncContextStrategy, getMainCarrier, setAsyncContextStrategy } from
  */
 export function resetGlobals(): void {
   const acs = getAsyncContextStrategy(getMainCarrier());
-  getMainCarrier().__SENTRY__ = undefined;
+  getMainCarrier().__MYTRACELIGHT__ = undefined;
   setAsyncContextStrategy(acs);
 }
 

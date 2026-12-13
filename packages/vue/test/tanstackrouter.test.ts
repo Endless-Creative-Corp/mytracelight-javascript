@@ -1,11 +1,11 @@
-import * as SentryBrowser from '@sentry/browser';
+import * as MyTraceLightBrowser from '@mytracelight/browser';
 import { SENTRY_SEGMENT_NAME_SOURCE, URL_TEMPLATE, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import type { AnyRouter } from '@tanstack/vue-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tanstackRouterBrowserTracingIntegration } from '../src/tanstackrouter';
 
-vi.mock('@sentry/browser', async () => {
-  const actual = await vi.importActual('@sentry/browser');
+vi.mock('@mytracelight/browser', async () => {
+  const actual = await vi.importActual('@mytracelight/browser');
   return {
     ...actual,
     WINDOW: {
@@ -17,8 +17,8 @@ vi.mock('@sentry/browser', async () => {
   };
 });
 
-const startBrowserTracingPageLoadSpanSpy = vi.spyOn(SentryBrowser, 'startBrowserTracingPageLoadSpan');
-const startBrowserTracingNavigationSpanSpy = vi.spyOn(SentryBrowser, 'startBrowserTracingNavigationSpan');
+const startBrowserTracingPageLoadSpanSpy = vi.spyOn(MyTraceLightBrowser, 'startBrowserTracingPageLoadSpan');
+const startBrowserTracingNavigationSpanSpy = vi.spyOn(MyTraceLightBrowser, 'startBrowserTracingNavigationSpan');
 
 const mockNavigationSpan = {
   updateName: vi.fn(),

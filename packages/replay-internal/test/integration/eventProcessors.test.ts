@@ -3,8 +3,8 @@
  */
 
 import '../utils/mock-internal-setTimeout';
-import type { Event } from '@sentry/core';
-import { getClient, getCurrentScope, getMainCarrier } from '@sentry/core';
+import type { Event } from '@mytracelight/core';
+import { getClient, getCurrentScope, getMainCarrier } from '@mytracelight/core';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BASE_TIMESTAMP } from '..';
 import { resetSdkMock } from '../mocks/resetSdkMock';
@@ -16,7 +16,7 @@ describe('Integration | eventProcessors', () => {
   });
 
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   afterEach(() => {

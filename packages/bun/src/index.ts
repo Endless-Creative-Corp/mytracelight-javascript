@@ -22,7 +22,7 @@ export type {
   ExclusiveEventHintOrCaptureContext,
   CaptureContext,
   ExhaustiveDataCollection,
-} from '@sentry/core';
+} from '@mytracelight/core';
 
 export {
   addEventProcessor,
@@ -70,7 +70,7 @@ export {
   lastEventId,
   flush,
   close,
-  getSentryRelease,
+  getMyTraceLightRelease,
   createGetModuleFromFilename,
   createLangChainCallbackHandler,
   instrumentLangChainEmbeddings,
@@ -98,7 +98,7 @@ export {
   piAiIntegration,
   piDurableIntegration,
   mcpServerIntegration,
-  SentryMastraExporter,
+  MyTraceLightMastraExporter,
   createFlueInstrumentation,
   instrumentPostgresJsSql,
   modulesIntegration,
@@ -127,10 +127,10 @@ export {
   cron,
   parameterize,
   // oxlint-disable-next-line typescript/no-deprecated
-  SEMANTIC_ATTRIBUTE_SENTRY_OP,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_OP,
   // oxlint-disable-next-line typescript/no-deprecated
-  SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN,
-  SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE,
   dataloaderIntegration,
   expressIntegration,
   // oxlint-disable-next-line typescript/no-deprecated
@@ -206,9 +206,9 @@ export {
   logger,
   consoleLoggingIntegration,
   createConsolaReporter,
-  createSentryWinstonTransport,
+  createMyTraceLightWinstonTransport,
   pinoIntegration,
-  wrapMcpServerWithSentry,
+  wrapMcpServerWithMyTraceLight,
   featureFlagsIntegration,
   launchDarklyIntegration,
   growthbookIntegration,
@@ -226,15 +226,15 @@ export {
   eveInstrumentation,
   eveIntegration,
   getInstrumentedModuleNames,
-} from '@sentry/node';
-export type { HandleTunnelRequestOptions, ServerTunnelOptions, TunnelRequestLike } from '@sentry/node';
+} from '@mytracelight/node';
+export type { HandleTunnelRequestOptions, ServerTunnelOptions, TunnelRequestLike } from '@mytracelight/node';
 
 export {
   captureConsoleIntegration,
   dedupeIntegration,
   extraErrorDataIntegration,
   rewriteFramesIntegration,
-} from '@sentry/core';
+} from '@mytracelight/core';
 
 export type { BunOptions } from './types';
 
@@ -251,6 +251,6 @@ export { serveTunnelIntegration } from './integrations/serveTunnel';
 export type { BunServerIntegrationOptions } from './integrations/bunserver';
 export { bunHttpServerIntegration } from './integrations/bunHttpServer';
 export { fetchIntegration } from './integrations/fetch';
-export type { FetchIntegrationOptions } from '@sentry/core';
+export type { FetchIntegrationOptions } from '@mytracelight/core';
 export { bunRuntimeMetricsIntegration, type BunRuntimeMetricsOptions } from './integrations/bunRuntimeMetrics';
 export { makeFetchTransport } from './transports';

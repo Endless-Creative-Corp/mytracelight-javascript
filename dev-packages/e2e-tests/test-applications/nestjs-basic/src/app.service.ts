@@ -1,8 +1,8 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { RpcException } from '@nestjs/microservices';
 import { Cron, SchedulerRegistry } from '@nestjs/schedule';
-import * as Sentry from '@sentry/nestjs';
-import { SentryCron, SentryTraced } from '@sentry/nestjs';
+import * as MyTraceLight from '@mytracelight/nestjs';
+import { MyTraceLightCron, MyTraceLightTraced } from '@mytracelight/nestjs';
 import { AxiosError } from 'axios';
 
 const monitorConfig = {
@@ -17,14 +17,14 @@ export class AppService {
   constructor(private schedulerRegistry: SchedulerRegistry) {}
 
   testTransaction() {
-    Sentry.startSpan({ name: 'test-span' }, () => {
-      Sentry.startSpan({ name: 'child-span' }, () => {});
+    MyTraceLight.startSpan({ name: 'test-span' }, () => {
+      MyTraceLight.startSpan({ name: 'child-span' }, () => {});
     });
   }
 
   testSpan() {
     // span that should not be a child span of the middleware span
-    Sentry.startSpan({ name: 'test-controller-span' }, () => {});
+    MyTraceLight.startSpan({ name: 'test-controller-span' }, () => {});
   }
 
   testException(id: string) {
@@ -54,7 +54,7 @@ export class AppService {
     );
   }
 
-  @SentryTraced('wait and return a string')
+  @MyTraceLightTraced('wait and return a string')
   async wait() {
     await new Promise(resolve => setTimeout(resolve, 500));
     return 'test';
@@ -64,12 +64,12 @@ export class AppService {
     return await this.wait();
   }
 
-  @SentryTraced('return a string')
+  @MyTraceLightTraced('return a string')
   getString(): { result: string } {
     return { result: 'test' };
   }
 
-  @SentryTraced('return the function name')
+  @MyTraceLightTraced('return the function name')
   getFunctionName(): { result: string } {
     return { result: this.getFunctionName.name };
   }
@@ -81,46 +81,46 @@ export class AppService {
   }
 
   /*
-  Actual cron schedule differs from schedule defined in config because Sentry
+  Actual cron schedule differs from schedule defined in config because MyTraceLight
   only supports minute granularity, but we don't want to wait (worst case) a
   full minute for the tests to finish.
   */
   @Cron('*/5 * * * * *', { name: 'test-cron-job' })
-  @SentryCron('test-cron-slug', monitorConfig)
+  @MyTraceLightCron('test-cron-slug', monitorConfig)
   async testCron() {
     console.log('Test cron!');
   }
 
   /*
-  Actual cron schedule differs from schedule defined in config because Sentry
+  Actual cron schedule differs from schedule defined in config because MyTraceLight
   only supports minute granularity, but we don't want to wait (worst case) a
   full minute for the tests to finish.
   */
   @Cron('*/5 * * * * *', { name: 'test-async-cron-error' })
-  @SentryCron('test-async-cron-error-slug', monitorConfig)
+  @MyTraceLightCron('test-async-cron-error-slug', monitorConfig)
   async testCronError() {
     throw new Error('Test error from cron async job');
   }
 
   /*
- Actual cron schedule differs from schedule defined in config because Sentry
+ Actual cron schedule differs from schedule defined in config because MyTraceLight
  only supports minute granularity, but we don't want to wait (worst case) a
  full minute for the tests to finish.
  */
   @Cron('*/5 * * * * *', { name: 'test-sync-cron-error' })
-  @SentryCron('test-sync-cron-error-slug', monitorConfig)
+  @MyTraceLightCron('test-sync-cron-error-slug', monitorConfig)
   testSyncCronError() {
     throw new Error('Test error from cron sync job');
   }
 
   // Disabled so it only runs through the `test-derived-cron` endpoint, without waiting for the schedule.
   @Cron('0 30 9 * * 1-5', { name: 'test-derived-cron', timeZone: 'Europe/Vienna', disabled: true })
-  @SentryCron('test-derived-cron-slug', { checkinMargin: 2 })
+  @MyTraceLightCron('test-derived-cron-slug', { checkinMargin: 2 })
   async testDerivedCron() {
     console.log('Test derived cron!');
   }
 
-  // Monitored through `monitorCronJobs`, without `@SentryCron`.
+  // Monitored through `monitorCronJobs`, without `@MyTraceLightCron`.
   @Cron('0 0 * * *', { name: 'test-auto-monitored-cron', timeZone: 'America/New_York', disabled: true })
   async testAutoMonitoredCron() {
     console.log('Test auto-monitored cron!');

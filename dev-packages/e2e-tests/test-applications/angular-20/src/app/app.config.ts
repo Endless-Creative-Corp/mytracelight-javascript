@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { Router, provideRouter } from '@angular/router';
 
-import { TraceService, createErrorHandler } from '@sentry/angular';
+import { TraceService, createErrorHandler } from '@mytracelight/angular';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {

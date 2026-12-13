@@ -7,9 +7,9 @@ import {
   FAAS_MAX_MEMORY,
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
-import type { Integration } from '@sentry/core';
-import { getCurrentScope, getIsolationScope, SentrySpan, spanToJSON, withIsolationScope } from '@sentry/core';
-import { setAsyncLocalStorageAsyncContextStrategy } from '@sentry/server-utils';
+import type { Integration } from '@mytracelight/core';
+import { getCurrentScope, getIsolationScope, MyTraceLightSpan, spanToJSON, withIsolationScope } from '@mytracelight/core';
+import { setAsyncLocalStorageAsyncContextStrategy } from '@mytracelight/server-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NodeClient } from '../../src/sdk/client';
 
@@ -97,7 +97,7 @@ describe('awsLambdaWebIntegration', () => {
 
     withIsolationScope(() => {
       client.emit('httpServerRequest', {}, {}, { headers: { 'lambda-web-request-id': 'request' } });
-      const span = new SentrySpan({
+      const span = new MyTraceLightSpan({
         name: 'request',
         attributes: { [CLOUD_REGION]: 'custom-region', [FAAS_COLDSTART]: false, [FAAS_MAX_MEMORY]: 0 },
       });
@@ -121,7 +121,7 @@ describe('awsLambdaWebIntegration', () => {
     withIsolationScope(scope => {
       scope.setContext('aws.lambda', { revision_id: 'rev-current', aws_request_id: 'old', endpoint_name: 'old' });
       client.emit('httpServerRequest', {}, {}, { headers: {} });
-      const span = new SentrySpan({ name: 'request' });
+      const span = new MyTraceLightSpan({ name: 'request' });
       const spanJSON = spanToJSON(span);
       integration.processSegmentSpan!(spanJSON, client);
 
@@ -132,7 +132,7 @@ describe('awsLambdaWebIntegration', () => {
   });
 
   it('adds static metadata to segment spans outside requests without overwriting attributes', () => {
-    const span = spanToJSON(new SentrySpan({ name: 'startup', attributes: { [CLOUD_REGION]: 'custom-region' } }));
+    const span = spanToJSON(new MyTraceLightSpan({ name: 'startup', attributes: { [CLOUD_REGION]: 'custom-region' } }));
 
     integration.processSegmentSpan!(span, client);
 
@@ -150,7 +150,7 @@ describe('awsLambdaWebIntegration', () => {
       vi.stubEnv('AWS_LAMBDA_FUNCTION_MEMORY_SIZE', memory);
       const { awsLambdaWebIntegration } = await import('../../src/integrations/awsLambdaWeb');
       const integration = awsLambdaWebIntegration();
-      const span = spanToJSON(new SentrySpan({ name: 'startup' }));
+      const span = spanToJSON(new MyTraceLightSpan({ name: 'startup' }));
       const event = { contexts: { 'aws.lambda': {} } };
 
       integration.processSegmentSpan!(span, client);

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
 test.describe('tracing in dynamically rendered (ssr) routes', () => {
   test('sends server and client pageload spans with the same trace id', async ({ page }) => {
@@ -47,7 +47,7 @@ test.describe('tracing in dynamically rendered (ssr) routes', () => {
       request: expect.any(Object),
       sdk: {
         integrations: expect.any(Array),
-        name: 'sentry.javascript.astro',
+        name: 'mytracelight.javascript.astro',
         packages: expect.any(Array),
         version: expect.any(String),
       },
@@ -107,7 +107,7 @@ test.describe('tracing in dynamically rendered (ssr) routes', () => {
       },
       sdk: {
         integrations: expect.any(Array),
-        name: 'sentry.javascript.astro',
+        name: 'mytracelight.javascript.astro',
         packages: expect.any(Array),
         version: expect.any(String),
       },
@@ -197,7 +197,7 @@ test.describe('nested SSR routes (client, server, server request)', () => {
       span => span.op === 'http.client' && span.description?.includes('/api/user/'),
     );
 
-    const routeNameMetaContent = await page.locator('meta[name="sentry-route-name"]').getAttribute('content');
+    const routeNameMetaContent = await page.locator('meta[name="mytracelight-route-name"]').getAttribute('content');
     expect(routeNameMetaContent).toBe('%2Fuser-page%2F%5BuserId%5D');
 
     // Client pageload transaction - actual URL with pageload operation
@@ -291,7 +291,7 @@ test.describe('nested SSR routes (client, server, server request)', () => {
 
     await page.goto('/catchAll/hell0/whatever-do');
 
-    const routeNameMetaContent = await page.locator('meta[name="sentry-route-name"]').getAttribute('content');
+    const routeNameMetaContent = await page.locator('meta[name="mytracelight-route-name"]').getAttribute('content');
     expect(routeNameMetaContent).toBe('%2FcatchAll%2F%5B...path%5D');
 
     const clientPageloadTxn = await clientPageloadTxnPromise;

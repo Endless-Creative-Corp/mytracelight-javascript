@@ -66,7 +66,7 @@ export function makeDebuggerPlugin(hookName) {
 export function makeDebugBuildStatementReplacePlugin() {
   return replacePlugin(
     {
-      __DEBUG_BUILD__: "(typeof __SENTRY_DEBUG__ === 'undefined' || __SENTRY_DEBUG__)",
+      __DEBUG_BUILD__: "(typeof __MYTRACELIGHT_DEBUG__ === 'undefined' || __MYTRACELIGHT_DEBUG__)",
     },
     {
       preventAssignment: true,
@@ -141,7 +141,7 @@ export function makeRrwebBuildPlugin({ excludeShadowDom, excludeIframe } = {}) {
 // Neither knob rolldown offers fixes it. `platform: 'node'` makes `__require` a real
 // `createRequire(import.meta.url)`, but that lands a static `node:module` import in the *shared*
 // runtime chunk, which every module imports for `__toESM` - including entries that edge runtimes
-// pull in (e.g. `@sentry/server-utils` from `@sentry/vercel-edge`), so edge and browser bundlers then fail to resolve `node:`. And
+// pull in (e.g. `@mytracelight/server-utils` from `@mytracelight/vercel-edge`), so edge and browser bundlers then fail to resolve `node:`. And
 // evaluating `createRequire(import.meta.url)` at module scope crashes with ERR_INVALID_ARG_VALUE
 // once a downstream bundler re-bundles our ESM to CJS (see node-integration-tests' `esbuild` suite).
 //

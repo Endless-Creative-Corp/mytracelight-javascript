@@ -21,10 +21,10 @@ export type {
   Log,
   LogSeverityLevel,
   ExhaustiveDataCollection,
-} from '@sentry/core';
+} from '@mytracelight/core';
 
 export type { BrowserOptions } from './client';
-export type { LoaderSentry } from './loader-types';
+export type { LoaderMyTraceLight } from './loader-types';
 
 export {
   addEventProcessor,
@@ -77,15 +77,15 @@ export {
   withStaticSpan,
   // oxlint-disable-next-line typescript/no-deprecated
   withStreamedSpan,
-} from '@sentry/core';
+} from '@mytracelight/core';
 
 export {
   // oxlint-disable-next-line typescript/no-deprecated
-  SEMANTIC_ATTRIBUTE_SENTRY_OP,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_OP,
   // oxlint-disable-next-line typescript/no-deprecated
-  SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN,
-  SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE,
-} from '@sentry/core';
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE,
+} from '@mytracelight/core';
 
 export { WINDOW } from './helpers';
 export { BrowserClient } from './client';

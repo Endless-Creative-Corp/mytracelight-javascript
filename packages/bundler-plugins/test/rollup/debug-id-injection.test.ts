@@ -81,7 +81,7 @@ describe('debug ID injection', () => {
   it('fails when the injected placeholder is incomplete', () => {
     const code = `globalThis._sentryDebugIdIdentifier="sentry-dbid-${ROLLDOWN_DEBUG_ID_PLACEHOLDER}";`;
 
-    expect(() => finalize(code)).toThrow('Failed to locate the Sentry debug ID placeholder for chunk `bundle.js`.');
+    expect(() => finalize(code)).toThrow('Failed to locate the MyTraceLight debug ID placeholder for chunk `bundle.js`.');
   });
 
   it('ignores non-chunk assets and chunks without provisional IDs', () => {

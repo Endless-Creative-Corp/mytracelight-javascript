@@ -24,7 +24,7 @@ type ScopeRefsWithFlushedByRuntime = Scope['refs'] & {
 
 /**
  * Tells `flushIfServerless()` to skip the flush for the request that owns `scope`, because a runtime wrapper (such as
- * the Cloudflare `withSentry` wrap) flushes its events once the response is sent. Forked scopes keep the mark.
+ * the Cloudflare `withMyTraceLight` wrap) flushes its events once the response is sent. Forked scopes keep the mark.
  *
  * The default isolation scope is shared by every request, so it is never marked.
  *
@@ -49,7 +49,7 @@ async function flushWithTimeout(timeout: number): Promise<void> {
 }
 
 /**
- *  Flushes the event queue with a timeout in serverless environments to ensure that events are sent to Sentry before the
+ *  Flushes the event queue with a timeout in serverless environments to ensure that events are sent to MyTraceLight before the
  *  serverless function execution ends.
  *
  * The function is async, but in environments that support a `waitUntil` mechanism, it will run synchronously.
@@ -63,7 +63,7 @@ async function flushWithTimeout(timeout: number): Promise<void> {
  *
  * It does nothing for a request whose scope is marked with `setScopeFlushedByRuntime()`.
  *
- *  @internal This function is supposed for internal Sentry SDK usage only.
+ *  @internal This function is supposed for internal MyTraceLight SDK usage only.
  *  @hidden
  */
 export async function flushIfServerless(

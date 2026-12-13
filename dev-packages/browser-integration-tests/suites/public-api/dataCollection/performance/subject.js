@@ -1,1 +1,1 @@
-Sentry.startSpan({ name: 'woot' }, () => undefined);
+MyTraceLight.startSpan({ name: 'woot' }, () => undefined);

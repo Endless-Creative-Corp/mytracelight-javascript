@@ -1,2 +1,2 @@
-import type { SentryRollupPluginOptions } from "@sentry/bundler-plugins/rollup";
-export declare function getSentryConfig(outDir: string): SentryRollupPluginOptions;
+import type { MyTraceLightRollupPluginOptions } from "@mytracelight/bundler-plugins/rollup";
+export declare function getMyTraceLightConfig(outDir: string): MyTraceLightRollupPluginOptions;

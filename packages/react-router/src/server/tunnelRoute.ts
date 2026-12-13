@@ -1,8 +1,8 @@
-import { setTunnelDefaults } from '@sentry/core/server';
+import { setTunnelDefaults } from '@mytracelight/core/server';
 
 /**
  * Serves the managed tunnel under the app's `basename`, which React Router leaves in the request URL.
- * `sentryReactRouter()` calls it from the server build.
+ * `mytracelightReactRouter()` calls it from the server build.
  *
  * @param basename The app's `basename`.
  */

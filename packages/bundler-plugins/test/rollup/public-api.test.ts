@@ -1,4 +1,4 @@
-import { _createRollupPluginInternals, sentryRollupPlugin } from '../../src/rollup';
+import { _createRollupPluginInternals, mytracelightRollupPlugin } from '../../src/rollup';
 import type { Plugin, SourceMap } from 'rollup';
 import { runInNewContext } from 'node:vm';
 import { loadParser } from '../../src/rewriter';
@@ -20,8 +20,8 @@ function transformPlugin(...args: Parameters<typeof _createRollupPluginInternals
 }
 
 test('Rollup plugin should exist', () => {
-  expect(sentryRollupPlugin).toBeDefined();
-  expect(typeof sentryRollupPlugin).toBe('function');
+  expect(mytracelightRollupPlugin).toBeDefined();
+  expect(typeof mytracelightRollupPlugin).toBe('function');
 });
 
 describe('component annotation', () => {
@@ -39,7 +39,7 @@ describe('component annotation', () => {
     const plugin = transformPlugin(options, buildTool, majorVersion);
 
     await expect(runTransform(plugin, code, '/src/app.jsx')).resolves.toEqual({
-      code: 'export function App() { return <div data-sentry-component="App" data-sentry-source-file="app.jsx" />; }',
+      code: 'export function App() { return <div data-mytracelight-component="App" data-mytracelight-source-file="app.jsx" />; }',
       map: expect.objectContaining({ sources: ['/src/app.jsx'], names: ['App', 'div'] }),
     });
   });
@@ -50,7 +50,7 @@ describe('component annotation', () => {
 
     await expect(
       runTransform(plugin, code, '/src/app.jsx', { meta: { rolldownVersion: '1.2.11' }, parse }),
-    ).resolves.toEqual(expect.objectContaining({ code: expect.stringContaining('data-sentry-component="App"') }));
+    ).resolves.toEqual(expect.objectContaining({ code: expect.stringContaining('data-mytracelight-component="App"') }));
     expect(parse).toHaveBeenCalledWith(code, { lang: 'jsx', preserveParens: false });
   });
 
@@ -66,7 +66,7 @@ describe('component annotation', () => {
 
     await expect(runTransform(plugin, twoComponents, '/src/app.jsx')).resolves.toEqual(
       expect.objectContaining({
-        code: 'export function App() { return <div data-sentry-component="App" />; }\nexport function Skip() { return <div />; }',
+        code: 'export function App() { return <div data-mytracelight-component="App" />; }\nexport function Skip() { return <div />; }',
       }),
     );
   });
@@ -75,10 +75,10 @@ describe('component annotation', () => {
     const plugin = transformPlugin({ ...options, bundleSizeOptimizations: { excludeDebugStatements: true } }, 'rollup');
 
     await expect(
-      runTransform(plugin, 'export const App = () => <div>{__SENTRY_DEBUG__}</div>;', '/src/app.jsx'),
+      runTransform(plugin, 'export const App = () => <div>{__MYTRACELIGHT_DEBUG__}</div>;', '/src/app.jsx'),
     ).resolves.toEqual(
       expect.objectContaining({
-        code: 'export const App = () => <div data-sentry-component="App" data-sentry-source-file="app.jsx">{false}</div>;',
+        code: 'export const App = () => <div data-mytracelight-component="App" data-mytracelight-source-file="app.jsx">{false}</div>;',
       }),
     );
   });
@@ -86,12 +86,12 @@ describe('component annotation', () => {
 
 test('uses a Rollup 3-compatible function transform hook for Rollup builds', () => {
   const options = { release: { inject: false as const }, reactComponentAnnotation: { enabled: true } };
-  const rollupPlugins = sentryRollupPlugin(options) as Plugin[];
+  const rollupPlugins = mytracelightRollupPlugin(options) as Plugin[];
 
   expect(rollupPlugins.map(plugin => plugin.name)).toEqual([
-    'sentry-rollup-plugin',
-    'sentry-rollup-transform',
-    'sentry-rollup-upload-staging',
+    'mytracelight-rollup-plugin',
+    'mytracelight-rollup-transform',
+    'mytracelight-rollup-upload-staging',
   ]);
   expect(typeof rollupPlugins[1]?.transform).toBe('function');
 
@@ -107,11 +107,11 @@ describe('bundle size flags on Rollup', () => {
   };
 
   it('replaces the flags in the transform plugin', async () => {
-    const [main, transform] = sentryRollupPlugin(options) as [Plugin & { config?: unknown }, Plugin];
-    const code = 'if (__SENTRY_DEBUG__) log(__SENTRY_DEBUG__, __RRWEB_EXCLUDE_IFRAME__, __SENTRY_TRACING__);';
+    const [main, transform] = mytracelightRollupPlugin(options) as [Plugin & { config?: unknown }, Plugin];
+    const code = 'if (__MYTRACELIGHT_DEBUG__) log(__MYTRACELIGHT_DEBUG__, __RRWEB_EXCLUDE_IFRAME__, __MYTRACELIGHT_TRACING__);';
 
     await expect(runTransform(transform, code, '/src/app.js')).resolves.toEqual({
-      code: 'if (false) log(false, true, __SENTRY_TRACING__);',
+      code: 'if (false) log(false, true, __MYTRACELIGHT_TRACING__);',
       map: expect.anything(),
     });
     expect(main.config).toBeUndefined();
@@ -119,55 +119,55 @@ describe('bundle size flags on Rollup', () => {
   });
 
   it('leaves a module without a flag alone', async () => {
-    const [, transform] = sentryRollupPlugin(options) as [Plugin, Plugin];
+    const [, transform] = mytracelightRollupPlugin(options) as [Plugin, Plugin];
 
     await expect(runTransform(transform, 'log(', '/src/app.js')).resolves.toBeNull();
   });
 
   it('replaces the flags in a module that does not parse', async () => {
-    const [, transform] = sentryRollupPlugin(options) as [Plugin, Plugin];
+    const [, transform] = mytracelightRollupPlugin(options) as [Plugin, Plugin];
 
-    await expect(runTransform(transform, '<template>{{ __SENTRY_DEBUG__ }}', '/src/app.vue')).resolves.toEqual(
+    await expect(runTransform(transform, '<template>{{ __MYTRACELIGHT_DEBUG__ }}', '/src/app.vue')).resolves.toEqual(
       expect.objectContaining({ code: '<template>{{ false }}' }),
     );
   });
 });
 
-describe('sentryRollupPlugin', () => {
+describe('mytracelightRollupPlugin', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   it('returns the main plugin and the upload staging plugin', () => {
-    const plugins = sentryRollupPlugin({
+    const plugins = mytracelightRollupPlugin({
       authToken: 'test-token',
       org: 'test-org',
       project: 'test-project',
     }) as Plugin[];
 
     expect(Array.isArray(plugins)).toBe(true);
-    expect(plugins.map(plugin => plugin.name)).toEqual(['sentry-rollup-plugin', 'sentry-rollup-upload-staging']);
+    expect(plugins.map(plugin => plugin.name)).toEqual(['mytracelight-rollup-plugin', 'mytracelight-rollup-upload-staging']);
   });
 
   it('adds the module versions plugin with `injectModuleVersions: true`', () => {
-    const plugins = sentryRollupPlugin({ telemetry: false, injectModuleVersions: true }) as Plugin[];
+    const plugins = mytracelightRollupPlugin({ telemetry: false, injectModuleVersions: true }) as Plugin[];
 
     expect(plugins.map(plugin => plugin.name)).toEqual([
-      'sentry-rollup-plugin',
-      'sentry-rollup-module-versions',
-      'sentry-rollup-upload-staging',
+      'mytracelight-rollup-plugin',
+      'mytracelight-rollup-module-versions',
+      'mytracelight-rollup-upload-staging',
     ]);
   });
 
   it('returns only the noop plugin when disabled', () => {
-    const plugins = sentryRollupPlugin({ disable: true }) as Plugin[];
+    const plugins = mytracelightRollupPlugin({ disable: true }) as Plugin[];
 
-    expect(plugins.map(plugin => plugin.name)).toEqual(['sentry-noop-plugin']);
+    expect(plugins.map(plugin => plugin.name)).toEqual(['mytracelight-noop-plugin']);
   });
 });
 
 describe('Hooks', () => {
-  const [plugin] = sentryRollupPlugin({ release: { inject: false } }) as [Plugin];
+  const [plugin] = mytracelightRollupPlugin({ release: { inject: false } }) as [Plugin];
 
   const renderChunk = plugin.renderChunk as (
     code: string,

@@ -1,4 +1,4 @@
-import { consoleSandbox, defineIntegration } from '@sentry/core';
+import { consoleSandbox, defineIntegration } from '@mytracelight/core';
 
 /**
  * Creates a shim for one of the integrations that make up `browserTracingIntegration`.

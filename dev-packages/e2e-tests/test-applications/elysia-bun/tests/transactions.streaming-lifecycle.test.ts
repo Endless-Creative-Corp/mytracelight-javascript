@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpansUntilSegment, getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { collectStreamedSpansUntilSegment, getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('Sends a segment span for a successful route', async ({ baseURL, request }) => {
   const spanPromise = waitForStreamedSpan('elysia-bun', span => {
@@ -106,7 +106,7 @@ test('Creates lifecycle spans for Elysia hooks', async ({ baseURL, request }) =>
 
   const spans = await spansPromise;
 
-  // Elysia should produce lifecycle spans enriched with sentry attributes
+  // Elysia should produce lifecycle spans enriched with mytracelight attributes
   const elysiaSpans = spans.filter(span => span.attributes['sentry.origin']?.value === 'auto.http.elysia');
   expect(elysiaSpans.length).toBeGreaterThan(0);
 

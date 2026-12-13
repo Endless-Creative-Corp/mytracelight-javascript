@@ -1,5 +1,5 @@
 import * as fs from 'fs';
-import { collectInstalledModules } from '@sentry/core/server';
+import { collectInstalledModules } from '@mytracelight/core/server';
 import type { Options } from './types';
 
 /**

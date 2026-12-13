@@ -25,13 +25,13 @@ Previously, there where two key APIs for adding manual performance instrumentati
 - `startTransaction()`
 - `span.startChild()`
 
-This showed the underlying data model that Sentry was originally based on, which is that there is a root **Transaction**
+This showed the underlying data model that MyTraceLight was originally based on, which is that there is a root **Transaction**
 which can have a nested tree of **Spans**.
 
 ## The new model: Goodbye Transactions, Hello Spans Everywhere!
 
 In the new model, transactions are conceptually gone. Instead, you will _always_ operate on spans, no matter where in
-the tree you are. Note that in the background, spans _may_ still be grouped into a transaction for the Sentry UI.
+the tree you are. Note that in the background, spans _may_ still be grouped into a transaction for the MyTraceLight UI.
 However, this happens transparently, and from an SDK perspective, all you have to think about are spans.
 
 ## Creating Spans
@@ -66,7 +66,7 @@ This is the most common API that should be used in most circumstances. It will s
 for the duration of a given callback, and automatically end it when the callback ends. You can use it like this:
 
 ```js
-Sentry.startSpan(
+MyTraceLight.startSpan(
   {
     name: 'my-span',
     attributes: {
@@ -84,7 +84,7 @@ Sentry.startSpan(
 You can also pass an async function:
 
 ```js
-Sentry.startSpan(
+MyTraceLight.startSpan(
   {
     name: 'my-span',
     attributes: {},
@@ -108,7 +108,7 @@ This is a variation of `startSpan()` with the only change that it does not autom
 ends, but you have to call `span.end()` yourself:
 
 ```js
-Sentry.startSpanManual(
+MyTraceLight.startSpanManual(
   {
     name: 'my-span',
   },
@@ -134,9 +134,9 @@ In contrast to the other two methods, this does not take a callback and this doe
 span. You can use this method if you want to create loose spans that do not need to have any children:
 
 ```js
-Sentry.startSpan({ name: 'outer' }, () => {
-  const inner1 = Sentry.startInactiveSpan({ name: 'inner1' });
-  const inner2 = Sentry.startInactiveSpan({ name: 'inner2' });
+MyTraceLight.startSpan({ name: 'outer' }, () => {
+  const inner1 = MyTraceLight.startInactiveSpan({ name: 'inner1' });
+  const inner2 = MyTraceLight.startInactiveSpan({ name: 'inner2' });
 
   // do something
 
@@ -153,8 +153,8 @@ No span will ever be created as a child span of an inactive span.
 You can use the `withActiveSpan` helper to create a span as a child of a specific span:
 
 ```js
-Sentry.withActiveSpan(parentSpan, () => {
-  Sentry.startSpan({ name: 'my-span' }, span => {
+MyTraceLight.withActiveSpan(parentSpan, () => {
+  MyTraceLight.startSpan({ name: 'my-span' }, span => {
     // span will be a direct child of parentSpan
   });
 });
@@ -164,11 +164,11 @@ Sentry.withActiveSpan(parentSpan, () => {
 
 While in most cases, you shouldn't have to think about creating a span vs. a transaction (just call `startSpan()` and
 we'll do the appropriate thing under the hood), there may still be times where you _need_ to ensure you create a
-transaction (for example, if you need to see it as a transaction in the Sentry UI). For these cases, you can pass
+transaction (for example, if you need to see it as a transaction in the MyTraceLight UI). For these cases, you can pass
 `forceTransaction: true` to the start-span APIs, e.g.:
 
 ```js
-const transaction = Sentry.startInactiveSpan({ name: 'transaction', forceTransaction: true });
+const transaction = MyTraceLight.startInactiveSpan({ name: 'transaction', forceTransaction: true });
 ```
 
 ## The Span schema
@@ -196,7 +196,7 @@ below to see which things used to exist, and how they can/should be mapped going
 | `setStatus()`         | The signature of this will change in a coming alpha release |
 | `setHttpStatus()`     | `setHttpStatus(span, status)`                               |
 | `setName()`           | `updateName()`                                              |
-| `startChild()`        | Call `Sentry.startSpan()` independently                     |
+| `startChild()`        | Call `MyTraceLight.startSpan()` independently                     |
 | `isSuccess()`         | `spanToJSON(span).status === 'ok'`                          |
 | `toTraceparent()`     | `spanToTraceHeader(span)`                                   |
 | `toContext()`         | Removed                                                     |
@@ -212,7 +212,7 @@ In addition, a transaction has this API:
 | `parentSampled`             | `spanIsSampled(span)` & `spanContext().isRemote` |
 | `metadata`                  | Use attributes instead or set on scope           |
 | `setContext()`              | Set context on scope instead                     |
-| `setMeasurement()`          | `Sentry.setMeasurement()`                        |
+| `setMeasurement()`          | `MyTraceLight.setMeasurement()`                        |
 | `setMetadata()`             | Use attributes instead or set on scope           |
 | `getDynamicSamplingContext` | `getDynamicSamplingContextFromSpan(span)`        |
 
@@ -228,9 +228,9 @@ to what Data used to be.
 If you still really _need_ to set tags or context, you can do so on the scope before starting a span:
 
 ```js
-Sentry.withScope(scope => {
+MyTraceLight.withScope(scope => {
   scope.setTag('my-tag', 'tag-value');
-  Sentry.startSpan({ name: 'my-span' }, span => {
+  MyTraceLight.startSpan({ name: 'my-span' }, span => {
     // do something here
     // span will have the tags from the containing scope
   });
@@ -257,13 +257,13 @@ In v8, aligning with OpenTelemetry, these will _always_ return a span - _but_ th
 span that is never sent. This means you don't have to guard everywhere in your code anymore for the span to exist:
 
 ```ts
-Sentry.startSpan((span: Span | undefined) => {
+MyTraceLight.startSpan((span: Span | undefined) => {
   // previously, in order to be type safe, you had to do...
   span?.setAttribute('attr', 1);
 });
 
 // In v8, the signature changes to:
-Sentry.startSpan((span: Span) => {
+MyTraceLight.startSpan((span: Span) => {
   // no need to guard anymore!
   span.setAttribute('attr', 1);
 });

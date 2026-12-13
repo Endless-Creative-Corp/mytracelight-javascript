@@ -1,1 +1,1 @@
-fetch('http://sentry-test-external.io/fail');
+fetch('http://mytracelight-test-external.io/fail');

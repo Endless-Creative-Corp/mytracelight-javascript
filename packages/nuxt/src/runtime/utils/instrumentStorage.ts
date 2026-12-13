@@ -20,8 +20,8 @@ import {
   type SpanAttributes,
   startSpan,
   type StartSpanOptions,
-} from '@sentry/core';
-import { flushIfServerless } from '@sentry/core/server';
+} from '@mytracelight/core';
+import { flushIfServerless } from '@mytracelight/core/server';
 import type { Driver, Storage } from 'unstorage';
 
 /**

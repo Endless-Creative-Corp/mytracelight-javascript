@@ -1,10 +1,10 @@
 {
-  "name": "@sentry/profiling-node",
+  "name": "@mytracelight/profiling-node",
   "version": "11.27.0",
-  "description": "Official Sentry SDK for Node.js Profiling",
-  "repository": "git://github.com/getsentry/sentry-javascript.git",
-  "homepage": "https://github.com/getsentry/sentry-javascript/tree/master/packages/profiling-node",
-  "author": "Sentry",
+  "description": "Official MyTraceLight SDK for Node.js Profiling",
+  "repository": "git://github.com/enrichoalkalas01/mytracelight-javascript.git",
+  "homepage": "https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/profiling-node",
+  "author": "MyTraceLight",
   "license": "MIT",
   "main": "build/cjs/index.js",
   "module": "build/esm/index.js",
@@ -50,11 +50,11 @@
   "dependencies": {
     "@sentry/conventions": "^0.38.0",
     "@sentry/node-cpu-profiler": "^2.4.6",
-    "@sentry/core": "11.27.0",
-    "@sentry/node": "11.27.0"
+    "@mytracelight/core": "11.27.0",
+    "@mytracelight/node": "11.27.0"
   },
   "devDependencies": {
-    "@sentry-internal/rollup-utils": "11.27.0",
+    "@mytracelight-internal/rollup-utils": "11.27.0",
     "@types/node": "^20.19.0"
   },
   "sideEffects": false,

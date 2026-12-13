@@ -5,7 +5,7 @@ import {
   DB_QUERY_TEXT,
   DB_SYSTEM_NAME,
 } from '@sentry/conventions/attributes';
-import { setCurrentClient } from '@sentry/core';
+import { setCurrentClient } from '@mytracelight/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CLICKHOUSE_SQL_RULES } from '../../src/integrations/clickhouse-sql';
 import {

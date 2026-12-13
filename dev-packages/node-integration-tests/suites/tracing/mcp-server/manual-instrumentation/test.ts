@@ -1,4 +1,4 @@
-import type { SerializedStreamedSpanContainer } from '@sentry/core';
+import type { SerializedStreamedSpanContainer } from '@mytracelight/core';
 import { afterAll, describe, expect } from 'vitest';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../../utils/runner';
 
@@ -63,7 +63,7 @@ describe('MCP server spans (streamed, manual instrumentation)', () => {
       await createTestRunner().unordered().expect({ span: assertInitializeSpan }).start().completed();
     });
 
-    test('captures the queued request with Sentry OpenTelemetry setup enabled', async () => {
+    test('captures the queued request with MyTraceLight OpenTelemetry setup enabled', async () => {
       await createTestRunner()
         .withEnv({ ENABLE_OTEL: 'true' })
         .unordered()

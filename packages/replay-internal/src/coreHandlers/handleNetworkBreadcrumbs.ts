@@ -1,7 +1,7 @@
-import type { Breadcrumb, BreadcrumbHint, FetchBreadcrumbData } from '@sentry/core';
-import type { XhrBreadcrumbData } from '@sentry/core/browser';
-import { getClient } from '@sentry/core';
-import type { FetchHint, XhrHint } from '@sentry/browser-utils';
+import type { Breadcrumb, BreadcrumbHint, FetchBreadcrumbData } from '@mytracelight/core';
+import type { XhrBreadcrumbData } from '@mytracelight/core/browser';
+import { getClient } from '@mytracelight/core';
+import type { FetchHint, XhrHint } from '@mytracelight/browser-utils';
 import { DEBUG_BUILD } from '../debug-build';
 import type { ReplayContainer, ReplayNetworkOptions } from '../types';
 import { debug } from '../util/logger';

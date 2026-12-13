@@ -7,7 +7,7 @@ import {
   findSourceMappingUrlComments,
   getChunkUploadPosts,
   loadMockServerResults,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 
 /** Written by the build, see `recordChunksWithoutSourceMap` in `vite.config.ts`. */
 const debugIdsWithoutSourceMap = new Set(
@@ -16,7 +16,7 @@ const debugIdsWithoutSourceMap = new Set(
     : [],
 );
 
-// `upload: false` with `delete: false`: nothing reaches Sentry, and the hidden maps Sentry turned on for
+// `upload: false` with `delete: false`: nothing reaches MyTraceLight, and the hidden maps MyTraceLight turned on for
 // the client and the Nitro server stay with the debug IDs of their chunks, ready for an upload with the CLI.
 assert.deepEqual(getChunkUploadPosts(loadMockServerResults()), [], 'Expected no source map upload');
 

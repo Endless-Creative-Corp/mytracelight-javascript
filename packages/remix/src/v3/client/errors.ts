@@ -1,4 +1,4 @@
-import { captureException } from '@sentry/browser';
+import { captureException } from '@mytracelight/browser';
 import { tracingChannel } from './diagnosticsChannelShim';
 
 /** The `AppRuntime` returned by `run()` from `remix/component`, an EventTarget emitting `error`. */
@@ -10,7 +10,7 @@ const MECHANISM_TYPE = 'auto.ui.remix_v3';
 
 // The channels orchestrion injects into `run()` once the asset server transforms browser modules.
 // `@remix-run/ui` is the release candidate name, `@remix-run/component` the stable one; an app loads
-// only one. The names are written out because the channel names live in `@sentry/server-utils`, which
+// only one. The names are written out because the channel names live in `@mytracelight/server-utils`, which
 // must not reach the browser.
 const RUN_CHANNELS = ['orchestrion:@remix-run/ui:run', 'orchestrion:@remix-run/component:run'];
 
@@ -21,7 +21,7 @@ const attached = new WeakSet<object>();
 let subscribed = false;
 
 /**
- * Report a Remix 3 client runtime's errors to Sentry.
+ * Report a Remix 3 client runtime's errors to MyTraceLight.
  *
  * The runtime sends every render, scheduler, frame and hydration error to the event target `run()`
  * returns. Dispatching an event does not rethrow, so `window.onerror` and `unhandledrejection` never

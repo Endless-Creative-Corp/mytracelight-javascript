@@ -1,17 +1,17 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { expectedFetchPerformanceSpan, expectedXHRPerformanceSpan } from '../../../utils/replayEventTemplates';
 import { collectReplayRequests, getReplayPerformanceSpans, shouldSkipReplayTest } from '../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest('replay recording should contain fetch request span', async ({ getLocalTestUrl, page, browserName }) => {
+mytracelightTest('replay recording should contain fetch request span', async ({ getLocalTestUrl, page, browserName }) => {
   // Possibly related: https://github.com/microsoft/playwright/issues/11390
   if (browserName === 'webkit') {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
-  await page.route('https://sentry-test-site.example', route => {
+  await page.route('https://mytracelight-test-site.example', route => {
     return route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -27,19 +27,19 @@ sentryTest('replay recording should contain fetch request span', async ({ getLoc
   await page.goto(url);
   await page.locator('#go-background').click();
 
-  await Promise.all([page.waitForResponse('https://sentry-test-site.example'), page.locator('#fetch').click()]);
+  await Promise.all([page.waitForResponse('https://mytracelight-test-site.example'), page.locator('#fetch').click()]);
 
   const { replayRecordingSnapshots } = await replayRequestPromise;
   const requestSpans = getReplayPerformanceSpans(replayRecordingSnapshots).filter(span => span.op === 'resource.fetch');
   expect(requestSpans).toEqual([expectedFetchPerformanceSpan]);
 });
 
-sentryTest('replay recording should contain XHR request span', async ({ getLocalTestUrl, page, browserName }) => {
+mytracelightTest('replay recording should contain XHR request span', async ({ getLocalTestUrl, page, browserName }) => {
   if (browserName === 'webkit') {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
-  await page.route('https://sentry-test-site.example', route => {
+  await page.route('https://mytracelight-test-site.example', route => {
     return route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -55,7 +55,7 @@ sentryTest('replay recording should contain XHR request span', async ({ getLocal
   await page.goto(url);
   await page.locator('#go-background').click();
 
-  await Promise.all([page.waitForResponse('https://sentry-test-site.example'), page.locator('#xhr').click()]);
+  await Promise.all([page.waitForResponse('https://mytracelight-test-site.example'), page.locator('#xhr').click()]);
 
   const { replayRecordingSnapshots } = await replayRequestPromise;
   const requestSpans = getReplayPerformanceSpans(replayRecordingSnapshots).filter(span => span.op === 'resource.xhr');

@@ -1,5 +1,5 @@
-import type { Client } from '@sentry/core';
-import { getCurrentScope, withScope } from '@sentry/core';
+import type { Client } from '@mytracelight/core';
+import { getCurrentScope, withScope } from '@mytracelight/core';
 import { describe, expect, it } from 'vitest';
 import { continueCloudflareTrace } from '../../src/utils/cloudflareTrace';
 

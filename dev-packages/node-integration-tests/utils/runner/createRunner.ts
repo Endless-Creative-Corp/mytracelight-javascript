@@ -12,9 +12,9 @@ import type {
   SerializedStreamedSpanContainer,
   SessionAggregates,
   TransactionEvent,
-} from '@sentry/core';
-import { normalize } from '@sentry/core';
-import { createBasicSentryServer } from '@sentry-internal/test-utils';
+} from '@mytracelight/core';
+import { normalize } from '@mytracelight/core';
+import { createBasicMyTraceLightServer } from '@mytracelight-internal/test-utils';
 import { spawn, spawnSync } from 'child_process';
 import { existsSync } from 'fs';
 import { tmpdir } from 'os';
@@ -24,15 +24,15 @@ import { onTestFailed, onTestFinished } from 'vitest';
 import type { DeepPartial } from './../assertions';
 import {
   assertEnvelopeHeader,
-  assertSentryCheckIn,
-  assertSentryClientReport,
-  assertSentryEvent,
-  assertSentryLogContainer,
-  assertSentryMetricContainer,
-  assertSentrySession,
-  assertSentrySessions,
-  assertSentrySpanContainer,
-  assertSentryTransaction,
+  assertMyTraceLightCheckIn,
+  assertMyTraceLightClientReport,
+  assertMyTraceLightEvent,
+  assertMyTraceLightLogContainer,
+  assertMyTraceLightMetricContainer,
+  assertMyTraceLightSession,
+  assertMyTraceLightSessions,
+  assertMyTraceLightSpanContainer,
+  assertMyTraceLightTransaction,
   assertSpanEnvelopeHeader,
 } from './../assertions';
 
@@ -110,14 +110,14 @@ type StartResult = {
 };
 
 // Node's on-disk V8 compile cache (Node 22+) cuts the repeated cost of parsing/compiling the
-// `@sentry/node` + OpenTelemetry module graph that every scenario child loads from scratch. We
+// `@mytracelight/node` + OpenTelemetry module graph that every scenario child loads from scratch. We
 // point all child processes at one shared cache dir, so the first child populates it and the
 // rest reuse it. `NODE_COMPILE_CACHE` is silently ignored on Node < 22, so gating on the
 // parent's major version (the same `node` binary the children run) just avoids creating an
 // unused dir there. A user-set `NODE_COMPILE_CACHE` in the environment takes precedence.
 const NODE_MAJOR = Number(process.versions.node.split('.')[0]);
 const COMPILE_CACHE_ENV: Record<string, string> =
-  NODE_MAJOR >= 22 ? { NODE_COMPILE_CACHE: join(tmpdir(), 'sentry-node-it-compile-cache') } : {};
+  NODE_MAJOR >= 22 ? { NODE_COMPILE_CACHE: join(tmpdir(), 'mytracelight-node-it-compile-cache') } : {};
 
 // The Bun and Deno packages run these suites from their own folder. Scenarios read the working
 // directory (e.g. `modulesIntegration` reads its `package.json`), so it is always this package.
@@ -178,7 +178,7 @@ export function createRunner(...paths: string[]) {
   const ignored: Set<EnvelopeItemType> = new Set(['session', 'sessions', 'client_report']);
   let unordered = false;
   let withEnv: Record<string, string | undefined> = {};
-  let withSentryServer = false;
+  let withMyTraceLightServer = false;
   let ensureNoErrorOutput = false;
   let autoFlush = true;
   // When set, the test using this runner expects `completed()` to reject (e.g. `test.fails` variants
@@ -190,7 +190,7 @@ export function createRunner(...paths: string[]) {
   if (testPath.endsWith('.ts')) {
     // Load .ts scenarios through tsx's CommonJS require hook (not `--import tsx`, the ESM loader).
     // These scenarios are CJS; `--import` routes them through Node's ESM machinery, which on Node
-    // 22+ gives the scenario a different `@sentry/node` instance than the CJS instrument/auto-flush,
+    // 22+ gives the scenario a different `@mytracelight/node` instance than the CJS instrument/auto-flush,
     // so instrumentation and flushing target the wrong SDK object. The require hook keeps one CJS
     // instance, matching how ts-node loaded them.
     flags.push('-r', TS_LOADER);
@@ -313,8 +313,8 @@ export function createRunner(...paths: string[]) {
       flags.push('--import', instrumentPath);
       return this;
     },
-    withMockSentryServer: function () {
-      withSentryServer = true;
+    withMockMyTraceLightServer: function () {
+      withMyTraceLightServer = true;
       return this;
     },
     ignore: function (...types: EnvelopeItemType[]) {
@@ -595,8 +595,8 @@ export function createRunner(...paths: string[]) {
 
       type ServerStartup = [number | undefined, (() => void) | undefined];
 
-      const serverStartup: Promise<ServerStartup> = withSentryServer
-        ? createBasicSentryServer(newEnvelope)
+      const serverStartup: Promise<ServerStartup> = withMyTraceLightServer
+        ? createBasicMyTraceLightServer(newEnvelope)
         : Promise.resolve([undefined, undefined]);
 
       serverStartup
@@ -616,20 +616,20 @@ export function createRunner(...paths: string[]) {
                 ...COMPILE_CACHE_ENV,
                 ...process.env,
                 ...withEnv,
-                SENTRY_DSN: `http://public@localhost:${mockServerPort}/1337`,
+                MYTRACELIGHT_DSN: `http://public@localhost:${mockServerPort}/1337`,
               }
             : { ...COMPILE_CACHE_ENV, ...process.env, ...withEnv };
 
-          if (process.env.DEBUG) log('starting scenario', testPath, flags, env.SENTRY_DSN);
+          if (process.env.DEBUG) log('starting scenario', testPath, flags, env.MYTRACELIGHT_DSN);
 
           // Inject auto-flush hooks so scenarios don't need
           // `setInterval(() => {}, 1000)` boilerplate. Each script registers a
-          // `beforeExit` listener that calls `Sentry.flush()` — the awaited
+          // `beforeExit` listener that calls `MyTraceLight.flush()` — the awaited
           // flush keeps the event loop alive until queued envelopes reach the
           // transport, then the process exits naturally.
           //
           // We inject the loader matching the scenario's module system, so that its
-          // `Sentry` reference resolves to the same SDK instance the scenario uses —
+          // `MyTraceLight` reference resolves to the same SDK instance the scenario uses —
           // see `buildAutoFlushFlags`.
           //
           // Skipped when no envelopes are expected — these tests (e.g. ANR
@@ -671,7 +671,7 @@ export function createRunner(...paths: string[]) {
               process.env.RUNTIME === 'bun'
                 ? output
                     .split('\n')
-                    .filter(line => !line.includes('[Sentry] No diagnostics-channel injection detected.'))
+                    .filter(line => !line.includes('[MyTraceLight] No diagnostics-channel injection detected.'))
                     .join('\n')
                 : output;
 
@@ -930,7 +930,7 @@ function getPreloadPaths(flags: readonly string[]): string[] {
  * module system.
  *
  * Which of the two SDK builds (CJS or ESM) holds the queued envelopes is decided by
- * the file that calls `Sentry.init()` — the last preloaded instrument file if there is
+ * the file that calls `MyTraceLight.init()` — the last preloaded instrument file if there is
  * one, otherwise the scenario itself. Getting this wrong is silent: the flush targets
  * the other build's client, which has nothing queued, and no envelope ever arrives.
  *
@@ -941,7 +941,7 @@ function getPreloadPaths(flags: readonly string[]): string[] {
  *
  * The CJS loader stays on `--require`: any `--import` makes Node resolve the entry point
  * through the ESM loader, which rejects the `.ts` scenarios that `tsx/cjs` handles. Unlike
- * an instrument file it never calls `Sentry.init()`, so the loader thread is not a concern.
+ * an instrument file it never calls `MyTraceLight.init()`, so the loader thread is not a concern.
  *
  * Bun and Deno run `.ts` files natively as ES modules, so their `import` of the SDK resolves
  * to the ESM build.
@@ -967,7 +967,7 @@ function buildAutoFlushFlags(existingFlags: readonly string[], testPath: string,
 /**
  * Returns the file the runtime runs for `testPath`. When `RUNTIME_BUILD_SCRIPT` is set, that
  * script is run by the same runtime with `testPath`, builds the scenario, and prints
- * `BUILD_OK <output path>`. The Bun package uses it to bundle scenarios with `@sentry/bun/plugin`.
+ * `BUILD_OK <output path>`. The Bun package uses it to bundle scenarios with `@mytracelight/bun/plugin`.
  * Scenarios are built right before they start, because `createEsmAndCjsTests` writes the CJS
  * variant of a scenario only while the tests run.
  */
@@ -1013,7 +1013,7 @@ function buildRuntimeArgs(runtime: Runtime, flags: readonly string[], testPath: 
   // Deno loads a `.js` file as ESM unless its package.json has `"type": "commonjs"`, and this
   // package sets no `"type"`, so the CJS scenarios need CommonJS detection.
   // The workspace symlinks resolve the SDK packages outside `node_modules`, where Deno 2.8.3
-  // (the CI version) rejects Node builtins without the `node:` prefix (e.g. `url` in `@sentry/node`).
+  // (the CI version) rejects Node builtins without the `node:` prefix (e.g. `url` in `@mytracelight/node`).
   return [
     'run',
     '--allow-all',
@@ -1029,7 +1029,7 @@ function expectErrorEvent(item: Event, expected: ExpectedEvent): void {
   if (typeof expected === 'function') {
     expected(item);
   } else {
-    assertSentryEvent(item, expected);
+    assertMyTraceLightEvent(item, expected);
   }
 }
 
@@ -1063,7 +1063,7 @@ function expectTransactionEvent(item: TransactionEvent, expected: ExpectedTransa
   if (typeof expected === 'function') {
     expected(item);
   } else {
-    assertSentryTransaction(item, expected);
+    assertMyTraceLightTransaction(item, expected);
   }
 }
 
@@ -1071,7 +1071,7 @@ function expectSessionEvent(item: SerializedSession, expected: ExpectedSession):
   if (typeof expected === 'function') {
     expected(item);
   } else {
-    assertSentrySession(item, expected);
+    assertMyTraceLightSession(item, expected);
   }
 }
 
@@ -1079,7 +1079,7 @@ function expectSessionsEvent(item: SessionAggregates, expected: ExpectedSessions
   if (typeof expected === 'function') {
     expected(item);
   } else {
-    assertSentrySessions(item, expected);
+    assertMyTraceLightSessions(item, expected);
   }
 }
 
@@ -1087,7 +1087,7 @@ function expectCheckInEvent(item: SerializedCheckIn, expected: ExpectedCheckIn):
   if (typeof expected === 'function') {
     expected(item);
   } else {
-    assertSentryCheckIn(item, expected);
+    assertMyTraceLightCheckIn(item, expected);
   }
 }
 
@@ -1095,7 +1095,7 @@ function expectClientReport(item: ClientReport, expected: ExpectedClientReport):
   if (typeof expected === 'function') {
     expected(item);
   } else {
-    assertSentryClientReport(item, expected);
+    assertMyTraceLightClientReport(item, expected);
   }
 }
 
@@ -1103,7 +1103,7 @@ function expectLog(item: SerializedLogContainer, expected: ExpectedLogContainer)
   if (typeof expected === 'function') {
     expected(item);
   } else {
-    assertSentryLogContainer(item, expected);
+    assertMyTraceLightLogContainer(item, expected);
   }
 }
 
@@ -1111,7 +1111,7 @@ function expectMetric(item: SerializedMetricContainer, expected: ExpectedMetricC
   if (typeof expected === 'function') {
     expected(item);
   } else {
-    assertSentryMetricContainer(item, expected);
+    assertMyTraceLightMetricContainer(item, expected);
   }
 }
 
@@ -1119,6 +1119,6 @@ function expectSpanContainer(item: SerializedStreamedSpanContainer, expected: Ex
   if (typeof expected === 'function') {
     expected(item);
   } else {
-    assertSentrySpanContainer(item, expected);
+    assertMyTraceLightSpanContainer(item, expected);
   }
 }

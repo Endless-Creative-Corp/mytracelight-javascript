@@ -1,22 +1,22 @@
-import * as Sentry from '@sentry/node';
-import { loggingTransport } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { loggingTransport } from '@mytracelight-internal/node-integration-tests';
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   release: '1.0',
   tracesSampleRate: 1.0,
   transport: loggingTransport,
 });
 
-Sentry.withScope(() => {
-  const spanIdTraceId = Sentry.startSpan(
+MyTraceLight.withScope(() => {
+  const spanIdTraceId = MyTraceLight.startSpan(
     {
       name: 'test_span_1',
     },
     span1 => span1.spanContext().traceId,
   );
 
-  Sentry.startSpan(
+  MyTraceLight.startSpan(
     {
       name: 'test_span_2',
       attributes: { spanIdTraceId },

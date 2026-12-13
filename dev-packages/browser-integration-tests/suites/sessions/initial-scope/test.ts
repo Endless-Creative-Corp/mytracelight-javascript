@@ -1,8 +1,8 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { waitForSession } from '../../../utils/helpers';
 
-sentryTest('starts a new session on pageload.', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('starts a new session on pageload.', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
   const sessionPromise = waitForSession(page, s => !!s.init && s.status === 'ok');
 
@@ -27,7 +27,7 @@ sentryTest('starts a new session on pageload.', async ({ getLocalTestUrl, page }
   });
 });
 
-sentryTest('starts a new session with navigation.', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('starts a new session with navigation.', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
   const initSessionPromise = waitForSession(page, s => !!s.init && s.status === 'ok');
 

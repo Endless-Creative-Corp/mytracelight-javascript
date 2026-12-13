@@ -1,4 +1,4 @@
-import { assertSourceMapUpload, findDebugIdsInFilesWithGlobCharacters } from '@sentry-internal/test-utils';
+import { assertSourceMapUpload, findDebugIdsInFilesWithGlobCharacters } from '@mytracelight-internal/test-utils';
 
 const SERVER_OUTPUT = '.output/server';
 

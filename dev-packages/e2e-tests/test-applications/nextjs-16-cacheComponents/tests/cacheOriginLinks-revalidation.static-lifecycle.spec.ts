@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
 // Background stale-while-revalidate refills. Target behavior: the revalidation gets its own trace,
 // separate from the request trace that served the stale value. The revalidation trace links back to

@@ -2,13 +2,13 @@
  * @vitest-environment jsdom
  */
 
-import type { Client } from '@sentry/core';
-import * as sentryCore from '@sentry/core';
+import type { Client } from '@mytracelight/core';
+import * as mytracelightCore from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { diagnoseSdkConnectivity } from '../src/diagnose-sdk';
 
-// Mock the @sentry/core module
-vi.mock('@sentry/core', async requireActual => {
+// Mock the @mytracelight/core module
+vi.mock('@mytracelight/core', async requireActual => {
   return {
     ...((await requireActual()) as any),
     getClient: vi.fn(),
@@ -20,7 +20,7 @@ const mockFetch = vi.fn();
 global.fetch = mockFetch;
 
 describe('diagnoseSdkConnectivity', () => {
-  const mockGetClient = sentryCore.getClient as any;
+  const mockGetClient = mytracelightCore.getClient as any;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -53,9 +53,9 @@ describe('diagnoseSdkConnectivity', () => {
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
-  it('returns "sentry-unreachable" when fetch throws an error', async () => {
+  it('returns "mytracelight-unreachable" when fetch throws an error', async () => {
     const mockClient: Partial<Client> = {
-      getDsn: vi.fn().mockReturnValue('https://test@example.com/123'),
+      getDsn: vi.fn().mockReturnValue(mytracelightCore.makeDsn('https://test@example.com/123')),
       getOptions: vi.fn().mockReturnValue({}),
     };
     mockGetClient.mockReturnValue(mockClient);
@@ -63,10 +63,10 @@ describe('diagnoseSdkConnectivity', () => {
 
     const result = await diagnoseSdkConnectivity();
 
-    expect(result).toBe('sentry-unreachable');
+    expect(result).toBe('mytracelight-unreachable');
     expect(mockClient.getDsn).toHaveBeenCalled();
     expect(mockFetch).toHaveBeenCalledWith(
-      'https://o447951.ingest.sentry.io/api/4509632503087104/envelope/?sentry_version=7&sentry_key=c1dfb07d783ad5325c245c1fd3725390&sentry_client=sentry.javascript.browser%2F1.33.7',
+      'https://example.com/api/123/envelope/?sentry_version=7&sentry_key=test',
       {
         body: '{}',
         method: 'POST',
@@ -76,9 +76,9 @@ describe('diagnoseSdkConnectivity', () => {
     );
   });
 
-  it('returns "sentry-unreachable" when fetch throws a TypeError (common for network issues)', async () => {
+  it('returns "mytracelight-unreachable" when fetch throws a TypeError (common for network issues)', async () => {
     const mockClient: Partial<Client> = {
-      getDsn: vi.fn().mockReturnValue('https://test@example.com/123'),
+      getDsn: vi.fn().mockReturnValue(mytracelightCore.makeDsn('https://test@example.com/123')),
       getOptions: vi.fn().mockReturnValue({}),
     };
     mockGetClient.mockReturnValue(mockClient);
@@ -86,14 +86,14 @@ describe('diagnoseSdkConnectivity', () => {
 
     const result = await diagnoseSdkConnectivity();
 
-    expect(result).toBe('sentry-unreachable');
+    expect(result).toBe('mytracelight-unreachable');
     expect(mockClient.getDsn).toHaveBeenCalled();
     expect(mockFetch).toHaveBeenCalled();
   });
 
   it('returns undefined when connectivity check succeeds', async () => {
     const mockClient: Partial<Client> = {
-      getDsn: vi.fn().mockReturnValue('https://test@example.com/123'),
+      getDsn: vi.fn().mockReturnValue(mytracelightCore.makeDsn('https://test@example.com/123')),
       getOptions: vi.fn().mockReturnValue({}),
     };
     mockGetClient.mockReturnValue(mockClient);
@@ -104,7 +104,7 @@ describe('diagnoseSdkConnectivity', () => {
     expect(result).toBeUndefined();
     expect(mockClient.getDsn).toHaveBeenCalled();
     expect(mockFetch).toHaveBeenCalledWith(
-      'https://o447951.ingest.sentry.io/api/4509632503087104/envelope/?sentry_version=7&sentry_key=c1dfb07d783ad5325c245c1fd3725390&sentry_client=sentry.javascript.browser%2F1.33.7',
+      'https://example.com/api/123/envelope/?sentry_version=7&sentry_key=test',
       {
         body: '{}',
         method: 'POST',
@@ -116,7 +116,7 @@ describe('diagnoseSdkConnectivity', () => {
 
   it('returns undefined even when fetch returns an error status (4xx, 5xx)', async () => {
     const mockClient: Partial<Client> = {
-      getDsn: vi.fn().mockReturnValue('https://test@example.com/123'),
+      getDsn: vi.fn().mockReturnValue(mytracelightCore.makeDsn('https://test@example.com/123')),
       getOptions: vi.fn().mockReturnValue({}),
     };
     mockGetClient.mockReturnValue(mockClient);
@@ -133,7 +133,7 @@ describe('diagnoseSdkConnectivity', () => {
 
   it('uses the correct test endpoint URL', async () => {
     const mockClient: Partial<Client> = {
-      getDsn: vi.fn().mockReturnValue('https://test@example.com/123'),
+      getDsn: vi.fn().mockReturnValue(mytracelightCore.makeDsn('https://test@example.com/123')),
       getOptions: vi.fn().mockReturnValue({}),
     };
     mockGetClient.mockReturnValue(mockClient);
@@ -142,7 +142,7 @@ describe('diagnoseSdkConnectivity', () => {
     await diagnoseSdkConnectivity();
 
     expect(mockFetch).toHaveBeenCalledWith(
-      'https://o447951.ingest.sentry.io/api/4509632503087104/envelope/?sentry_version=7&sentry_key=c1dfb07d783ad5325c245c1fd3725390&sentry_client=sentry.javascript.browser%2F1.33.7',
+      'https://example.com/api/123/envelope/?sentry_version=7&sentry_key=test',
       expect.objectContaining({
         body: '{}',
         method: 'POST',
@@ -154,7 +154,7 @@ describe('diagnoseSdkConnectivity', () => {
 
   it('uses correct fetch options', async () => {
     const mockClient: Partial<Client> = {
-      getDsn: vi.fn().mockReturnValue('https://test@example.com/123'),
+      getDsn: vi.fn().mockReturnValue(mytracelightCore.makeDsn('https://test@example.com/123')),
       getOptions: vi.fn().mockReturnValue({}),
     };
     mockGetClient.mockReturnValue(mockClient);
@@ -170,11 +170,11 @@ describe('diagnoseSdkConnectivity', () => {
     });
   });
 
-  it('calls suppressTracing to avoid tracing the fetch call to sentry', async () => {
-    const suppressTracingSpy = vi.spyOn(sentryCore, 'suppressTracing');
+  it('calls suppressTracing to avoid tracing the fetch call to mytracelight', async () => {
+    const suppressTracingSpy = vi.spyOn(mytracelightCore, 'suppressTracing');
 
     const mockClient: Partial<Client> = {
-      getDsn: vi.fn().mockReturnValue('https://test@example.com/123'),
+      getDsn: vi.fn().mockReturnValue(mytracelightCore.makeDsn('https://test@example.com/123')),
       getOptions: vi.fn().mockReturnValue({}),
     };
     mockGetClient.mockReturnValue(mockClient);
@@ -188,7 +188,7 @@ describe('diagnoseSdkConnectivity', () => {
   it('uses tunnel URL when tunnel option is configured', async () => {
     const tunnelUrl = '/monitor';
     const mockClient: Partial<Client> = {
-      getDsn: vi.fn().mockReturnValue('https://test@example.com/123'),
+      getDsn: vi.fn().mockReturnValue(mytracelightCore.makeDsn('https://test@example.com/123')),
       getOptions: vi.fn().mockReturnValue({ tunnel: tunnelUrl }),
     };
     mockGetClient.mockReturnValue(mockClient);
@@ -210,7 +210,7 @@ describe('diagnoseSdkConnectivity', () => {
 
   it('uses default URL when tunnel is not configured', async () => {
     const mockClient: Partial<Client> = {
-      getDsn: vi.fn().mockReturnValue('https://test@example.com/123'),
+      getDsn: vi.fn().mockReturnValue(mytracelightCore.makeDsn('https://test@example.com/123')),
       getOptions: vi.fn().mockReturnValue({}),
     };
     mockGetClient.mockReturnValue(mockClient);
@@ -220,7 +220,7 @@ describe('diagnoseSdkConnectivity', () => {
 
     expect(result).toBeUndefined();
     expect(mockFetch).toHaveBeenCalledWith(
-      'https://o447951.ingest.sentry.io/api/4509632503087104/envelope/?sentry_version=7&sentry_key=c1dfb07d783ad5325c245c1fd3725390&sentry_client=sentry.javascript.browser%2F1.33.7',
+      'https://example.com/api/123/envelope/?sentry_version=7&sentry_key=test',
       expect.objectContaining({
         body: '{}',
         method: 'POST',
@@ -230,10 +230,10 @@ describe('diagnoseSdkConnectivity', () => {
     );
   });
 
-  it('returns "sentry-unreachable" when tunnel is configured but unreachable', async () => {
+  it('returns "mytracelight-unreachable" when tunnel is configured but unreachable', async () => {
     const tunnelUrl = '/monitor';
     const mockClient: Partial<Client> = {
-      getDsn: vi.fn().mockReturnValue('https://test@example.com/123'),
+      getDsn: vi.fn().mockReturnValue(mytracelightCore.makeDsn('https://test@example.com/123')),
       getOptions: vi.fn().mockReturnValue({ tunnel: tunnelUrl }),
     };
     mockGetClient.mockReturnValue(mockClient);
@@ -241,7 +241,7 @@ describe('diagnoseSdkConnectivity', () => {
 
     const result = await diagnoseSdkConnectivity();
 
-    expect(result).toBe('sentry-unreachable');
+    expect(result).toBe('mytracelight-unreachable');
     expect(mockFetch).toHaveBeenCalledWith(
       tunnelUrl,
       expect.objectContaining({

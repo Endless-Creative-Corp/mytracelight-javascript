@@ -1,4 +1,4 @@
-import type { Client, Span } from '@sentry/core';
+import type { Client, Span } from '@mytracelight/core';
 import {
   GLOBAL_OBJ,
   hasSpanStreamingEnabled,
@@ -6,14 +6,14 @@ import {
   NAVIGATION_SPAN_NAME_FALLBACK,
   filterCollectedUrl,
   timestampInSeconds,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import {
   startBrowserTracingNavigationSpan,
   WINDOW,
   getAbsoluteUrl,
   resolveCurrentRoute,
   resolveRoute,
-} from '@sentry/react';
+} from '@mytracelight/react';
 import { stripTrailingSlash } from '../../common/utils/parameterization';
 import {
   SENTRY_OP,
@@ -329,7 +329,7 @@ function patchRouter(client: Client, router: NextRouter, currentNavigationSpanRe
 let routerTransitionHandler: undefined | ((href: string, navigationType: string) => void) = undefined;
 
 /**
- * A handler for Next.js' `onRouterTransitionStart` hook in `instrumentation-client.ts` to record navigation spans in Sentry.
+ * A handler for Next.js' `onRouterTransitionStart` hook in `instrumentation-client.ts` to record navigation spans in MyTraceLight.
  */
 export function captureRouterTransitionStart(href: string, navigationType: string): void {
   if (routerTransitionHandler) {

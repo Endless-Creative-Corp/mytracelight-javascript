@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/node';
-import { waitForConnection } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { waitForConnection } from '@mytracelight-internal/node-integration-tests';
 import { Connection, Request, TYPES } from 'tedious';
 
 const config = {
@@ -102,7 +102,7 @@ async function run() {
 
   const connection = await connect();
 
-  await Sentry.startSpan({ name: 'Test Transaction' }, async () => {
+  await MyTraceLight.startSpan({ name: 'Test Transaction' }, async () => {
     await query(connection, 'SELECT 1 + 1 AS solution');
     await query(connection, 'SELECT 42; SELECT 42;', 'execSqlBatch');
 

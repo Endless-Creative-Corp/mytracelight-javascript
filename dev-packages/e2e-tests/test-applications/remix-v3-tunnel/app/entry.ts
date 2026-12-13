@@ -1,6 +1,6 @@
-import * as Sentry from '@sentry/remix/v3/client';
+import * as MyTraceLight from '@mytracelight/remix/v3/client';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: 'http://public@localhost:3031/1337',
   tunnel: true,
   tracesSampleRate: 1,

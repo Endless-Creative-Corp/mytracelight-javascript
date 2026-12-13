@@ -1,20 +1,20 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 
-sentryTest(
+mytracelightTest(
   'exports a shim replayIntegration integration for non-replay bundles',
   async ({ getLocalTestUrl, page, forceFlushReplay }) => {
     const bundle = process.env.PW_BUNDLE;
 
     if (!bundle?.startsWith('bundle_') || bundle.includes('replay')) {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const consoleMessages: string[] = [];
     page.on('console', msg => consoleMessages.push(msg.text()));
 
     let requestCount = 0;
-    await page.route(/^https:\/\/dsn\.ingest\.sentry\.io\//, route => {
+    await page.route(/^https:\/\/dsn\.ingest\.mytracelight\.io\//, route => {
       requestCount++;
       return route.fulfill({
         status: 200,

@@ -1,16 +1,16 @@
 import { BROWSER_WEB_VITAL_TTFB_VALUE, BROWSER_WEB_VITAL_TTFB_REQUEST_TIME } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { hidePage, shouldSkipTracingTest } from '../../../../utils/helpers';
 import { getSpanOp, waitForStreamedSpan } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest.beforeEach(async ({ page }) => {
+mytracelightTest.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 1200 });
 });
 
-sentryTest(
+mytracelightTest(
   'captures TTFB and TTFB request time as attributes on the streamed pageload span',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });

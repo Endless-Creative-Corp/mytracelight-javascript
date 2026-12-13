@@ -4,8 +4,8 @@ import { registrationOnly } from './registration-only';
 /**
  * Nitro's instrumentation consumes tracing channels that h3, srvx and unstorage publish natively, so
  * no channels are injected: transforming h3's entry file only registers `nitroIntegration` at
- * evaluation time, which is what installs it on a bundler-only SDK like `@sentry/cloudflare`. On
- * `@sentry/node` (and deno/bun) the integration is registered statically, so this is a no-op there.
+ * evaluation time, which is what installs it on a bundler-only SDK like `@mytracelight/cloudflare`. On
+ * `@mytracelight/node` (and deno/bun) the integration is registered statically, so this is a no-op there.
  *
  * Anchored on `h3` because every HTTP-serving Nitro app loads it. The anchor only triggers
  * registration; the integration then subscribes to all of its channels (including unstorage's),

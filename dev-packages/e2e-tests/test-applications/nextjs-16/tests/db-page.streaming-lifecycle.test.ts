@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpansUntilSegment, getRuntime } from '@sentry-internal/test-utils';
+import { collectStreamedSpansUntilSegment, getRuntime } from '@mytracelight-internal/test-utils';
 import { isVinext } from './isVinext';
 
 // pg is externalized, so the runtime module hook instruments it.

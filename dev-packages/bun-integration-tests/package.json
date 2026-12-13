@@ -1,5 +1,5 @@
 {
-  "name": "@sentry-internal/bun-integration-tests",
+  "name": "@mytracelight-internal/bun-integration-tests",
   "version": "11.27.0",
   "license": "MIT",
   "engines": {
@@ -14,11 +14,11 @@
     "test:watch": "pnpm run test --watch"
   },
   "devDependencies": {
-    "@sentry-internal/node-integration-tests": "11.27.0",
-    "@sentry/bun": "11.27.0",
+    "@mytracelight-internal/node-integration-tests": "11.27.0",
+    "@mytracelight/bun": "11.27.0",
     "@sentry/conventions": "0.38.0",
-    "@sentry/core": "11.27.0",
-    "@sentry/hono": "11.27.0",
+    "@mytracelight/core": "11.27.0",
+    "@mytracelight/hono": "11.27.0",
     "@types/mysql": "^2.15.27",
     "@types/pg": "^8.23.1",
     "bun-types": "^1.2.9",

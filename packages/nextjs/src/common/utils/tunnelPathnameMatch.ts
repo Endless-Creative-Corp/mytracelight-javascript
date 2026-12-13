@@ -1,19 +1,19 @@
-import type { ServerTunnelOptions } from '@sentry/core';
-import { escapeStringForRegex, GLOBAL_OBJ } from '@sentry/core';
+import type { ServerTunnelOptions } from '@mytracelight/core';
+import { escapeStringForRegex, GLOBAL_OBJ } from '@mytracelight/core';
 
 const globalWithInjectedValues = GLOBAL_OBJ as typeof GLOBAL_OBJ & {
   _sentryTunnelRoute?: string;
 };
 
 /**
- * The path of the tunnel route handler (`app/sentry-tunnel/route.ts`).
+ * The path of the tunnel route handler (`app/mytracelight-tunnel/route.ts`).
  * Users create the file at this path, so the value is a public contract.
  */
-export const TUNNEL_ROUTE_HANDLER_PATH = '/sentry-tunnel';
+export const TUNNEL_ROUTE_HANDLER_PATH = '/mytracelight-tunnel';
 
 /**
- * The `tunnelRoute` of `withSentryConfig`, which `withSentryConfig` injects: the fixed tunnel path with the `basePath`,
- * or `true` for the path derived from the DSN. The client bundle reads it from `env`. On the server, `@sentry/nextjs` is
+ * The `tunnelRoute` of `withMyTraceLightConfig`, which `withMyTraceLightConfig` injects: the fixed tunnel path with the `basePath`,
+ * or `true` for the path derived from the DSN. The client bundle reads it from `env`. On the server, `@mytracelight/nextjs` is
  * external, so `env` isn't inlined there and it reads the injected global instead.
  */
 export function getInjectedTunnelRoute(): string | true | undefined {
@@ -39,11 +39,11 @@ export function getTunnelRouteServerOptions(): Omit<ServerTunnelOptions, 'basePa
 }
 
 /**
- * Returns true when `pathname` is exactly the Sentry tunnel route or a sub-path
+ * Returns true when `pathname` is exactly the MyTraceLight tunnel route or a sub-path
  * (`tunnelPath` + `/...`). A plain `startsWith(tunnelPath)` is unsafe: e.g. tunnel
  * `/api/t` must not match `/api/things`.
  */
-export function isPathnameUnderSentryTunnelRoute(pathname: string, tunnelPath: string): boolean {
+export function isPathnameUnderMyTraceLightTunnelRoute(pathname: string, tunnelPath: string): boolean {
   return pathname === tunnelPath || pathname.startsWith(`${tunnelPath}/`);
 }
 

@@ -1,18 +1,18 @@
 import { expect } from '@playwright/test';
 import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
-import { sentryTest } from '../../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../../utils/fixtures';
 import { envelopeRequestParser, shouldSkipTracingTest, waitForTransactionRequest } from '../../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   "links back to previous trace's local root span if continued from meta tags",
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
 
     const metaTagTraceId = '12345678901234567890123456789012';
 
-    const pageloadTraceContext = await sentryTest.step('Initial pageload', async () => {
+    const pageloadTraceContext = await mytracelightTest.step('Initial pageload', async () => {
       const pageloadRequestPromise = waitForTransactionRequest(page, evt => evt.contexts?.trace?.op === 'pageload');
       await page.goto(url);
       const pageloadRequest = envelopeRequestParser(await pageloadRequestPromise);
@@ -27,7 +27,7 @@ sentryTest(
       return traceContext;
     });
 
-    const navigationTraceContext = await sentryTest.step('Navigation', async () => {
+    const navigationTraceContext = await mytracelightTest.step('Navigation', async () => {
       const navigationRequestPromise = waitForTransactionRequest(page, evt => evt.contexts?.trace?.op === 'navigation');
       await page.goto(`${url}#foo`);
       const navigationRequest = envelopeRequestParser(await navigationRequestPromise);

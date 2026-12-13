@@ -1,10 +1,10 @@
-import * as Sentry from '@sentry/browser';
-import { wasmIntegration } from '@sentry/wasm';
+import * as MyTraceLight from '@mytracelight/browser';
+import { wasmIntegration } from '@mytracelight/wasm';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   integrations: [wasmIntegration()],
   beforeSend: event => {
     window.events.push(event);

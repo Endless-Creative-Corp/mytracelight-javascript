@@ -1,6 +1,6 @@
-import * as Sentry from '@sentry/node';
-import { uuid4 } from '@sentry/core';
-import { waitForConnection } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { uuid4 } from '@mytracelight/core';
+import { waitForConnection } from '@mytracelight-internal/node-integration-tests';
 import pg from 'pg';
 
 const { native } = pg;
@@ -20,7 +20,7 @@ async function run() {
     await probe.end();
   });
 
-  await Sentry.startSpan(
+  await MyTraceLight.startSpan(
     {
       name: 'Test Transaction',
       op: 'transaction',

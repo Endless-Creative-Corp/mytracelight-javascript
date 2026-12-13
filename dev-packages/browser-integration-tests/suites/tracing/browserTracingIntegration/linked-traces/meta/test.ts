@@ -1,20 +1,20 @@
 import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
 
-import { sentryTest } from '../../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../../utils/helpers';
 import { getSpanOp, waitForStreamedSpan } from '../../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   "links back to previous trace's local root span if continued from meta tags",
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
 
     const metaTagTraceId = '12345678901234567890123456789012';
 
-    const pageloadSpan = await sentryTest.step('Initial pageload', async () => {
+    const pageloadSpan = await mytracelightTest.step('Initial pageload', async () => {
       const pageloadSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'pageload');
       await page.goto(url);
       const span = await pageloadSpanPromise;
@@ -26,7 +26,7 @@ sentryTest(
       return span;
     });
 
-    const navigationSpan = await sentryTest.step('Navigation', async () => {
+    const navigationSpan = await mytracelightTest.step('Navigation', async () => {
       const navigationSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'navigation');
       await page.goto(`${url}#foo`);
       return navigationSpanPromise;

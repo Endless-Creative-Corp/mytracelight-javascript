@@ -1,7 +1,7 @@
 import { GoogleGenAI } from '@google/genai';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
-import { startMockServer, streamSseEvents } from '@sentry-internal/node-integration-tests';
+import { startMockServer, streamSseEvents } from '@mytracelight-internal/node-integration-tests';
 
 const USAGE = { total_input_tokens: 10, total_output_tokens: 6, total_thought_tokens: 2, total_tokens: 18 };
 
@@ -69,7 +69,7 @@ function startMockGoogleGenAIServer() {
 async function run() {
   const server = await startMockGoogleGenAIServer();
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     const client = new GoogleGenAI({ apiKey: 'mock-api-key', httpOptions: { baseUrl: server.url } });
 
     await client.interactions.create({
@@ -81,7 +81,7 @@ async function run() {
 
     await client.interactions.create({
       agent: 'deep-research-pro-preview-12-2025',
-      input: 'Research Sentry',
+      input: 'Research MyTraceLight',
       background: true,
     });
 

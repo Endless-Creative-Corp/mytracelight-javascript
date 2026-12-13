@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/node';
-import { waitForConnection } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { waitForConnection } from '@mytracelight-internal/node-integration-tests';
 import { neon, neonConfig } from '@neondatabase/serverless';
 
 neonConfig.fetchEndpoint = 'http://localhost:4494/sql';
@@ -11,7 +11,7 @@ const sql = neon('postgres://test:test@db.localtest.me:5432/tests');
 async function run() {
   await waitForConnection(() => sql`SELECT 1`);
 
-  await Sentry.startSpan({ name: 'Test Span', op: 'test' }, async () => {
+  await MyTraceLight.startSpan({ name: 'Test Span', op: 'test' }, async () => {
     try {
       await sql`CREATE TABLE "User" ("id" SERIAL NOT NULL,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"email" TEXT NOT NULL,"name" TEXT,CONSTRAINT "User_pkey" PRIMARY KEY ("id"))`;
 

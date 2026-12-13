@@ -3,12 +3,12 @@
 import type {
   Breadcrumb,
   Client,
-  Event as SentryEvent,
+  Event as MyTraceLightEvent,
   FetchBreadcrumbData,
   FetchBreadcrumbHint,
   HandlerDataFetch,
   IntegrationFn,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import {
   addBreadcrumb,
   addFetchInstrumentationHandler,
@@ -19,17 +19,17 @@ import {
   getClient,
   getEventDescription,
   parseUrl,
-} from '@sentry/core';
-import type { FetchHint, HandlerDataDom, HandlerDataHistory, HandlerDataXhr } from '@sentry/browser-utils';
+} from '@mytracelight/core';
+import type { FetchHint, HandlerDataDom, HandlerDataHistory, HandlerDataXhr } from '@mytracelight/browser-utils';
 import {
   addClickKeypressInstrumentationHandler,
   addHistoryInstrumentationHandler,
   addXhrInstrumentationHandler,
   htmlTreeAsString,
   getComponentName,
-  SENTRY_XHR_DATA_KEY,
-} from '@sentry/browser-utils';
-import type { XhrBreadcrumbData, XhrBreadcrumbHint } from '@sentry/core/browser';
+  MYTRACELIGHT_XHR_DATA_KEY,
+} from '@mytracelight/browser-utils';
+import type { XhrBreadcrumbData, XhrBreadcrumbHint } from '@mytracelight/core/browser';
 import { DEBUG_BUILD } from '../debug-build';
 import { WINDOW } from '../helpers';
 
@@ -42,7 +42,7 @@ interface BreadcrumbsOptions {
       };
   fetch: boolean;
   history: boolean;
-  sentry: boolean;
+  mytracelight: boolean;
   xhr: boolean;
 }
 
@@ -56,7 +56,7 @@ const _breadcrumbsIntegration = ((options: Partial<BreadcrumbsOptions> = {}) => 
     dom: true,
     fetch: true,
     history: true,
-    sentry: true,
+    mytracelight: true,
     xhr: true,
     ...options,
   };
@@ -76,8 +76,8 @@ const _breadcrumbsIntegration = ((options: Partial<BreadcrumbsOptions> = {}) => 
       if (_options.history) {
         addHistoryInstrumentationHandler(_getHistoryBreadcrumbHandler(client));
       }
-      if (_options.sentry) {
-        client.on('beforeSendEvent', _getSentryBreadcrumbHandler(client));
+      if (_options.mytracelight) {
+        client.on('beforeSendEvent', _getMyTraceLightBreadcrumbHandler(client));
       }
     },
   };
@@ -86,10 +86,10 @@ const _breadcrumbsIntegration = ((options: Partial<BreadcrumbsOptions> = {}) => 
 export const breadcrumbsIntegration = defineIntegration(_breadcrumbsIntegration);
 
 /**
- * Adds a breadcrumb for Sentry events or transactions if this option is enabled.
+ * Adds a breadcrumb for MyTraceLight events or transactions if this option is enabled.
  */
-function _getSentryBreadcrumbHandler(client: Client): (event: SentryEvent) => void {
-  return function addSentryBreadcrumb(event: SentryEvent): void {
+function _getMyTraceLightBreadcrumbHandler(client: Client): (event: MyTraceLightEvent) => void {
+  return function addMyTraceLightBreadcrumb(event: MyTraceLightEvent): void {
     if (getClient() !== client) {
       return;
     }
@@ -130,7 +130,7 @@ function _getDomBreadcrumbHandler(
     if (maxStringLength && maxStringLength > MAX_ALLOWED_STRING_LENGTH) {
       DEBUG_BUILD &&
         debug.warn(
-          `\`dom.maxStringLength\` cannot exceed ${MAX_ALLOWED_STRING_LENGTH}, but a value of ${maxStringLength} was configured. Sentry will use ${MAX_ALLOWED_STRING_LENGTH} instead.`,
+          `\`dom.maxStringLength\` cannot exceed ${MAX_ALLOWED_STRING_LENGTH}, but a value of ${maxStringLength} was configured. MyTraceLight will use ${MAX_ALLOWED_STRING_LENGTH} instead.`,
         );
       maxStringLength = MAX_ALLOWED_STRING_LENGTH;
     }
@@ -182,14 +182,14 @@ function _getXhrBreadcrumbHandler(client: Client): (handlerData: HandlerDataXhr)
 
     const { startTimestamp, endTimestamp } = handlerData;
 
-    const sentryXhrData = handlerData.xhr[SENTRY_XHR_DATA_KEY];
+    const mytracelightXhrData = handlerData.xhr[MYTRACELIGHT_XHR_DATA_KEY];
 
-    // We only capture complete, non-sentry requests
-    if (!startTimestamp || !endTimestamp || !sentryXhrData) {
+    // We only capture complete, non-mytracelight requests
+    if (!startTimestamp || !endTimestamp || !mytracelightXhrData) {
       return;
     }
 
-    const { method, url, status_code, body } = sentryXhrData;
+    const { method, url, status_code, body } = mytracelightXhrData;
 
     const data: XhrBreadcrumbData = {
       method,
@@ -234,7 +234,7 @@ function _getFetchBreadcrumbHandler(client: Client): (handlerData: HandlerDataFe
     }
 
     if (handlerData.fetchData.url.match(/sentry_key/) && handlerData.fetchData.method === 'POST') {
-      // We will not create breadcrumbs for fetch requests that contain `sentry_key` (internal sentry requests)
+      // We will not create breadcrumbs for fetch requests that contain `sentry_key` (internal mytracelight requests)
       return;
     }
 

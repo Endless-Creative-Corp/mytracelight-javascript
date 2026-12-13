@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 
 const APP_NAME = 'nestjs-webpack';
 
@@ -19,6 +19,6 @@ test('Sends an exception with the release injected by the webpack plugin', async
   });
   expect(errorEvent.transaction).toEqual('GET /test-exception/:id');
 
-  // Set by the release injection of `sentryWebpackPlugin` from `@sentry/nestjs/webpack`.
+  // Set by the release injection of `mytracelightWebpackPlugin` from `@mytracelight/nestjs/webpack`.
   expect(errorEvent.release).toBe('nestjs-webpack-e2e');
 });

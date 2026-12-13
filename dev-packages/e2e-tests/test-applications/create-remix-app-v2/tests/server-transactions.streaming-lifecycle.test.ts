@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
-import { getSpanOp, waitForStreamedSpan, waitForStreamedSpans } from '@sentry-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan, waitForStreamedSpans } from '@mytracelight-internal/test-utils';
 
 test.describe.configure({ mode: 'serial' });
 
-test('Sends a parameterized span name to Sentry', async ({ page }) => {
+test('Sends a parameterized span name to MyTraceLight', async ({ page }) => {
   const spanPromise = waitForStreamedSpan('create-remix-app-v2', span => {
     return getSpanOp(span) === 'http.server' && span.is_segment && span.name === 'GET user/:id';
   });
@@ -29,8 +29,8 @@ test('Links the server and client spans of one page load', async ({ page }) => {
   await page.goto('/');
 
   // Remix injects the meta tag from inside the root loader, so the span it names is the loader span.
-  const sentryTrace = await page.getAttribute('meta[name="sentry-trace"]', 'content');
-  const [traceId, loaderSpanId] = (sentryTrace ?? '').split('-');
+  const mytracelightTrace = await page.getAttribute('meta[name="sentry-trace"]', 'content');
+  const [traceId, loaderSpanId] = (mytracelightTrace ?? '').split('-');
   expect(traceId).toMatch(/^[a-f0-9]{32}$/);
   expect(loaderSpanId).toMatch(/^[a-f0-9]{16}$/);
 

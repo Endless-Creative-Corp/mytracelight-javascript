@@ -1,14 +1,14 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 
 type CaptureWindow = Window & { framesWithoutFormAtCapture?: number };
 
 // Whether the capture still shows the form depends on how busy the machine is, so this counts the frames the page
 // drew with the form hidden by the time the capture is requested instead.
-sentryTest(
+mytracelightTest(
   'draws two frames without the feedback form before it asks for the screen capture',
   async ({ getLocalTestUrl, page, browserName }) => {
-    sentryTest.skip(browserName !== 'chromium', 'The canvas screen-capture fixture requires Chromium.');
+    mytracelightTest.skip(browserName !== 'chromium', 'The canvas screen-capture fixture requires Chromium.');
 
     await page.addInitScript(() => {
       // The fixture runs over HTTP, but screenshot capture is stubbed below.
@@ -17,7 +17,7 @@ sentryTest(
       let framesWithoutForm = 0;
       const countFrame = (): void => {
         const form = document
-          .getElementById('sentry-feedback')
+          .getElementById('mytracelight-feedback')
           ?.shadowRoot?.querySelector('dialog.dialog')?.parentElement;
         if (form?.style.display === 'none') {
           framesWithoutForm += 1;

@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import type { Event } from '@sentry/core';
+import type { Event } from '@mytracelight/core';
 import { afterAll, describe, expect, test } from 'vitest';
 import { supports } from '../../utils/index';
 import { cleanupChildProcesses, createRunner } from '../../utils/runner';
@@ -96,7 +96,7 @@ describe('Thread Blocked Native', { timeout: 30_000 }, () => {
 
   test('CJS', async () => {
     await createRunner(__dirname, 'basic.js')
-      .withMockSentryServer()
+      .withMockMyTraceLightServer()
       .expect({ event: ANR_EVENT_WITH_DEBUG_META('basic') })
       .start()
       .completed();
@@ -104,7 +104,7 @@ describe('Thread Blocked Native', { timeout: 30_000 }, () => {
 
   test('ESM', async () => {
     await createRunner(__dirname, 'basic.mjs')
-      .withMockSentryServer()
+      .withMockMyTraceLightServer()
       .expect({
         event: {
           ...ANR_EVENT_WITH_DEBUG_META('basic'),
@@ -138,7 +138,7 @@ describe('Thread Blocked Native', { timeout: 30_000 }, () => {
     };
 
     await createRunner(__dirname, 'app-path.mjs')
-      .withMockSentryServer()
+      .withMockMyTraceLightServer()
       .expect({ event: ANR_EVENT_WITH_SPECIFIC_DEBUG_META })
       .start()
       .completed();
@@ -146,7 +146,7 @@ describe('Thread Blocked Native', { timeout: 30_000 }, () => {
 
   test('multiple events via maxEventsPerHour', async () => {
     await createRunner(__dirname, 'basic-multiple.mjs')
-      .withMockSentryServer()
+      .withMockMyTraceLightServer()
       .expect({ event: ANR_EVENT_WITH_DEBUG_META('basic-multiple') })
       .expect({ event: ANR_EVENT_WITH_DEBUG_META('basic-multiple') })
       .start()
@@ -155,7 +155,7 @@ describe('Thread Blocked Native', { timeout: 30_000 }, () => {
 
   test('blocked indefinitely', async () => {
     await createRunner(__dirname, 'indefinite.mjs')
-      .withMockSentryServer()
+      .withMockMyTraceLightServer()
       .expect({ event: ANR_EVENT() })
       .start()
       .completed();
@@ -171,7 +171,7 @@ describe('Thread Blocked Native', { timeout: 30_000 }, () => {
 
   test('can be disabled with disableBlockDetectionForCallback', async () => {
     await createRunner(__dirname, 'basic-disabled.mjs')
-      .withMockSentryServer()
+      .withMockMyTraceLightServer()
       .expect({
         event: {
           ...ANR_EVENT(),
@@ -185,7 +185,7 @@ describe('Thread Blocked Native', { timeout: 30_000 }, () => {
   test('worker thread', { timeout: 60_000 }, async () => {
     const instrument = join(__dirname, 'instrument.mjs');
     await createRunner(__dirname, 'worker-main.mjs')
-      .withMockSentryServer()
+      .withMockMyTraceLightServer()
       .withFlags('--import', instrument)
       .expect({
         event: event => {
@@ -235,7 +235,7 @@ describe('Thread Blocked Native', { timeout: 30_000 }, () => {
   test.runIf(supports({ min: 24 }))('Capture scope via AsyncLocalStorage', async () => {
     const instrument = join(__dirname, 'instrument.mjs');
     await createRunner(__dirname, 'isolated.mjs')
-      .withMockSentryServer()
+      .withMockMyTraceLightServer()
       .withInstrument(instrument)
       .expect({
         event: event => {

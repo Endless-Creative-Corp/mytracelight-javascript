@@ -1,5 +1,5 @@
-import type { SeverityLevel } from '@sentry/core';
-import { captureException, isObjectLike } from '@sentry/core';
+import type { SeverityLevel } from '@mytracelight/core';
+import { captureException, isObjectLike } from '@mytracelight/core';
 import type * as Cause from 'effect/Cause';
 import * as Effect from 'effect/Effect';
 import type * as EffectErrorReporter from 'effect/ErrorReporter';
@@ -26,7 +26,7 @@ const CurrentErrorReporters = isEffectV4
   : undefined;
 
 // Only an explicit severity annotation changes the level. Effect's own `getSeverity` falls back to `Info`, which
-// would file plain failures as informational in Sentry.
+// would file plain failures as informational in MyTraceLight.
 const SEVERITY_TO_LEVEL = new Map<unknown, SeverityLevel>([
   ['Fatal', 'fatal'],
   ['Error', 'error'],
@@ -39,9 +39,9 @@ const SEVERITY_TO_LEVEL = new Map<unknown, SeverityLevel>([
 const reported = new WeakSet<object>();
 
 /**
- * One instance for every Sentry layer, so the reporters set holds it once even when the layer is provided twice.
+ * One instance for every MyTraceLight layer, so the reporters set holds it once even when the layer is provided twice.
  */
-const sentryErrorReporter: EffectErrorReporter.ErrorReporter = {
+const mytracelightErrorReporter: EffectErrorReporter.ErrorReporter = {
   [TYPE_ID]: TYPE_ID,
   report({ cause }: { readonly cause: Cause.Cause<unknown> }): void {
     if (reported.has(cause)) {
@@ -54,7 +54,7 @@ const sentryErrorReporter: EffectErrorReporter.ErrorReporter = {
         continue;
       }
 
-      // The raw error is captured rather than Effect's pretty-printed copy so Sentry sees the original stack,
+      // The raw error is captured rather than Effect's pretty-printed copy so MyTraceLight sees the original stack,
       // `cause` chain and error class.
       const error = reason._tag === 'Fail' ? reason.error : reason.defect;
 
@@ -77,12 +77,12 @@ const sentryErrorReporter: EffectErrorReporter.ErrorReporter = {
 };
 
 /**
- * Registers a Sentry `ErrorReporter` for `Effect.withErrorReporting`, `ErrorReporter.report` and the
+ * Registers a MyTraceLight `ErrorReporter` for `Effect.withErrorReporting`, `ErrorReporter.report` and the
  * built-in HTTP and RPC reporting boundaries. Existing reporters are kept.
  *
  * Effect v3 has no `ErrorReporter` API, so the returned layer is empty there.
  */
-export function makeSentryErrorReporterLayer(): Layer.Layer<never> {
+export function makeMyTraceLightErrorReporterLayer(): Layer.Layer<never> {
   if (!CurrentErrorReporters) {
     return Layer.empty;
   }
@@ -91,7 +91,7 @@ export function makeSentryErrorReporterLayer(): Layer.Layer<never> {
     CurrentErrorReporters,
     Effect.gen(function* () {
       const reporters = new Set(yield* CurrentErrorReporters);
-      reporters.add(sentryErrorReporter);
+      reporters.add(mytracelightErrorReporter);
       return reporters;
     }),
   );

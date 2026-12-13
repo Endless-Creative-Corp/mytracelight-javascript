@@ -125,33 +125,33 @@ function discoverTestApplicationDirs() {
 function addIncludesForTestApp(testApp, includes, { variant }) {
   const packageJson = getPackageJson(testApp);
 
-  const shouldSkip = packageJson.sentryTest?.skip || false;
-  const isOptional = packageJson.sentryTest?.optional || false;
-  const variants = packageJson.sentryTest?.[VARIANT_FIELDS[variant]] || [];
+  const shouldSkip = packageJson.mytracelightTest?.skip || false;
+  const isOptional = packageJson.mytracelightTest?.optional || false;
+  const variants = packageJson.mytracelightTest?.[VARIANT_FIELDS[variant]] || [];
   const baseInclude = {
     'test-application': testApp,
-    ...(packageJson.sentryTest?.needsSecrets ? { 'needs-secrets': true } : {}),
+    ...(packageJson.mytracelightTest?.needsSecrets ? { 'needs-secrets': true } : {}),
   };
 
   if (shouldSkip) {
     return;
   }
 
-  if (isOptional && packageJson.sentryTest?.variants?.length) {
+  if (isOptional && packageJson.mytracelightTest?.variants?.length) {
     throw new Error(`${testApp} is optional, so its variants belong in \`optionalVariants\`, not \`variants\``);
   }
 
   // The test application itself is either required or optional, never canary, and only runs in the matrix of its mode.
   const appVariant = isOptional ? 'optional' : 'required';
   if (appVariant === variant) {
-    addVariant(packageJson.sentryTest?.baseVariant);
+    addVariant(packageJson.mytracelightTest?.baseVariant);
   }
 
   variants.forEach(addVariant);
 
   function addVariant(variant = {}) {
     // Allow skipping an individual variant (e.g. one blocked by an upstream bug) while keeping the
-    // others. `sentryTest.skip` above skips the whole app; this is the per-variant equivalent.
+    // others. `mytracelightTest.skip` above skips the whole app; this is the per-variant equivalent.
     if (variant.skip) {
       return;
     }
@@ -178,7 +178,7 @@ function addIncludesForTestApp(testApp, includes, { variant }) {
   }
 }
 
-function getSentryDependencies(appName) {
+function getMyTraceLightDependencies(appName) {
   const packageJson = getPackageJson(appName);
 
   const dependencies = {
@@ -186,7 +186,7 @@ function getSentryDependencies(appName) {
     ...packageJson.dependencies,
   };
 
-  return Object.keys(dependencies).filter(key => key.startsWith('@sentry'));
+  return Object.keys(dependencies).filter(key => key.startsWith('@mytracelight'));
 }
 
 function getPackageJson(appName) {
@@ -232,13 +232,13 @@ function getAffectedTestApplications(testApplications, { base = 'develop', head 
   // Run all test apps that have affected projects as dependencies
   const testAppsToRun = new Set(
     testApplications.filter(testApp => {
-      const sentryDependencies = getSentryDependencies(testApp);
-      return sentryDependencies.some(dep => affectedProjects.includes(dep));
+      const mytracelightDependencies = getMyTraceLightDependencies(testApp);
+      return mytracelightDependencies.some(dep => affectedProjects.includes(dep));
     }),
   );
 
   // If something in e2e tests themselves are changed, add changed test applications as well
-  if (affectedProjects.includes('@sentry-internal/e2e-tests')) {
+  if (affectedProjects.includes('@mytracelight-internal/e2e-tests')) {
     try {
       const changedTestApps = getChangedTestApps(base, head);
 

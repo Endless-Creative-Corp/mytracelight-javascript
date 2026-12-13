@@ -1,15 +1,15 @@
 # Creating a new SDK
 
-While each SDK (e.g. `@sentry/react` or `@sentry/nextjs`) is somewhat unique, we try to follow some general themes when
+While each SDK (e.g. `@mytracelight/react` or `@mytracelight/nextjs`) is somewhat unique, we try to follow some general themes when
 creating a new SDK.
 
 ## Types of SDKs
 
 Broadly speaking, there are three types of SDKs:
 
-1. Browser SDKs (e.g. `@sentry/react` or `@sentry/angular`)
-2. Server SDKs (e.g. `@sentry/bun` or `@sentry/node`)
-3. Meta SDKs (e.g. `@sentry/nextjs` or `@sentry/sveltekit`) - which cover both Browser & Server
+1. Browser SDKs (e.g. `@mytracelight/react` or `@mytracelight/angular`)
+2. Server SDKs (e.g. `@mytracelight/bun` or `@mytracelight/node`)
+3. Meta SDKs (e.g. `@mytracelight/nextjs` or `@mytracelight/sveltekit`) - which cover both Browser & Server
 
 Depending on what type of SDK you are creating, you'll have to include different things.
 
@@ -40,10 +40,10 @@ A purely browser SDK generally should cover the following things:
 
 We have global error handlers out of the box. However, in many frameworks there are ways for users to capture errors
 too, which may lead to them not bubble up to our global handlers. Generally, the goal is that all errors are captured by
-Sentry.
+MyTraceLight.
 
 Either we should use some hook (e.g. `app.on('error')`) to capture exceptions, or provide composables (e.g. an error
-boundary component in React) that users can use in their app to ensure all errors are captured by Sentry.
+boundary component in React) that users can use in their app to ensure all errors are captured by MyTraceLight.
 
 ### 1b. Performance Monitoring
 
@@ -78,7 +78,7 @@ A purely server SDK generally should cover the following things:
 
 We have global error handlers out of the box. However, in many frameworks there are ways for users to capture errors
 too, which may lead to them not bubbling up to our global handlers. Generally, the goal is that all errors are captured
-by Sentry.
+by MyTraceLight.
 
 Either we should use some hook (e.g. `app.on('error')`) to capture exceptions, or provide composables (e.g.
 `setupFastifyErrorHandler(app)`) that user can call.
@@ -89,7 +89,7 @@ Either we should use some hook (e.g. `app.on('error')`) to capture exceptions, o
 
 At a minimum, each Node SDK should have **Routing Instrumentation**.
 
-Most SDKs that build on top of `@sentry/node` should automatically have basic `http.server` spans emitted for incoming
+Most SDKs that build on top of `@mytracelight/node` should automatically have basic `http.server` spans emitted for incoming
 requests by the `httpIntegration`. However, these spans do not contain any routing information (e.g. a `http.route`
 attribute). A server SDK should make sure to add route information to these spans.
 
@@ -112,10 +112,10 @@ create spans for them. These are stretch goals, though, and do not need to be pa
 We may also want to instrument additional features, if applicable, including:
 
 - Automatic cron instrumentation
-- [Cache module](https://docs.sentry.io/product/insights/caches/) - See
-  [Instrument Caches](https://docs.sentry.io/platforms/javascript/guides/connect/tracing/instrumentation/custom-instrumentation/caches-module/)
-- [Queue module](https://docs.sentry.io/product/insights/queue-monitoring/) - See
-  [Instrument Queues](https://docs.sentry.io/platforms/javascript/guides/connect/tracing/instrumentation/custom-instrumentation/queues-module/)
+- [Cache module](https://docs.mytracelight.my.id/product/insights/caches/) - See
+  [Instrument Caches](https://docs.mytracelight.my.id/platforms/javascript/guides/connect/tracing/instrumentation/custom-instrumentation/caches-module/)
+- [Queue module](https://docs.mytracelight.my.id/product/insights/queue-monitoring/) - See
+  [Instrument Queues](https://docs.mytracelight.my.id/platforms/javascript/guides/connect/tracing/instrumentation/custom-instrumentation/queues-module/)
 
 ## 3. Meta SDKs
 
@@ -143,7 +143,7 @@ themselves.
 ### 3c. Bundler Integration / Source Maps
 
 When possible, Meta SDKs should integrate with the used bundler. For example, SvelteKit uses Vite, so we should
-automatically set up `@sentry/vite-plugin` for the user. At a minimum, we want to enable source maps upload for the meta
+automatically set up `@mytracelight/vite-plugin` for the user. At a minimum, we want to enable source maps upload for the meta
 SDK, but this may also include automated release creation and other bundler features.
 
 We _should not_ expose the bundler plugin config directly, because this means that we cannot bump the underlying bundler
@@ -160,8 +160,8 @@ may decide to support them later.
 
 To add support for Cloudflare Workers or Pages in a specific SDK, you need to do the following:
 
-1.  Add `@sentry/cloudflare` to the `dependencies` in the `package.json` of the SDK.
+1.  Add `@mytracelight/cloudflare` to the `dependencies` in the `package.json` of the SDK.
     This ensures that users who want to use the SDK with Cloudflare have the Cloudflare SDK automatically installed.
 
-2.  Add documentation to the [Cloudflare Frameworks docs](https://docs.sentry.io/platforms/javascript/guides/cloudflare/frameworks/) explaining how to set up the SDK for Cloudflare Workers/Pages.
+2.  Add documentation to the [Cloudflare Frameworks docs](https://docs.mytracelight.my.id/platforms/javascript/guides/cloudflare/frameworks/) explaining how to set up the SDK for Cloudflare Workers/Pages.
     You can then link from the framework-specific docs pages to the Cloudflare SDK docs page by adding an entry to "Next Steps" on the "Getting Started" and "Manual Setup" pages.

@@ -1,6 +1,6 @@
 import * as childProcess from 'child_process';
 import { afterEach, expect, it, vi } from 'vitest';
-import { getGitRevision } from '../../src/config/withSentryConfig/buildTime';
+import { getGitRevision } from '../../src/config/withMyTraceLightConfig/buildTime';
 
 vi.mock('child_process', { spy: true });
 

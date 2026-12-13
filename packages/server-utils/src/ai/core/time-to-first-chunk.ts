@@ -1,5 +1,5 @@
-import { spanToJSON, timestampInSeconds } from '@sentry/core';
-import type { Span } from '@sentry/core';
+import { spanToJSON, timestampInSeconds } from '@mytracelight/core';
+import type { Span } from '@mytracelight/core';
 import { GEN_AI_RESPONSE_TIME_TO_FIRST_CHUNK } from '@sentry/conventions/attributes';
 
 /**

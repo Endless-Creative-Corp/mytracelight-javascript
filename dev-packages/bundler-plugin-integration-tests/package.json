@@ -1,5 +1,5 @@
 {
-  "name": "@sentry-internal/bundler-plugin-integration-tests",
+  "name": "@mytracelight-internal/bundler-plugin-integration-tests",
   "version": "11.27.0",
   "license": "MIT",
   "private": true,
@@ -12,8 +12,7 @@
     "clean:deps": "node ../../scripts/rm.mjs node_modules"
   },
   "devDependencies": {
-    "@sentry/bundler-plugins": "11.27.0",
-    "sentry": "^0.50.0",
+    "@mytracelight/bundler-plugins": "11.27.0",
     "typescript": "~6.0.3",
     "vitest": "^4.1.12"
   }

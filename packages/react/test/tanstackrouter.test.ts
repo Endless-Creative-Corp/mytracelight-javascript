@@ -1,10 +1,10 @@
-import * as SentryBrowser from '@sentry/browser';
+import * as MyTraceLightBrowser from '@mytracelight/browser';
 import { SENTRY_SEGMENT_NAME_SOURCE, URL_TEMPLATE, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tanstackRouterBrowserTracingIntegration } from '../src/tanstackrouter';
 
-vi.mock('@sentry/browser', async () => {
-  const actual = await vi.importActual('@sentry/browser');
+vi.mock('@mytracelight/browser', async () => {
+  const actual = await vi.importActual('@mytracelight/browser');
   return {
     ...actual,
     WINDOW: {
@@ -16,7 +16,7 @@ vi.mock('@sentry/browser', async () => {
   };
 });
 
-const startBrowserTracingPageLoadSpanSpy = vi.spyOn(SentryBrowser, 'startBrowserTracingPageLoadSpan');
+const startBrowserTracingPageLoadSpanSpy = vi.spyOn(MyTraceLightBrowser, 'startBrowserTracingPageLoadSpan');
 
 const mockPageloadSpan = {
   updateName: vi.fn(),
@@ -57,7 +57,7 @@ describe('tanstackRouterBrowserTracingIntegration', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     startBrowserTracingPageLoadSpanSpy.mockReturnValue(mockPageloadSpan as any);
-    (SentryBrowser.WINDOW as any).location = { pathname: '/posts/999', search: '' };
+    (MyTraceLightBrowser.WINDOW as any).location = { pathname: '/posts/999', search: '' };
 
     vi.stubGlobal('window', {
       location: {
@@ -96,7 +96,7 @@ describe('tanstackRouterBrowserTracingIntegration', () => {
     // version-dependent (newer routers strip it in `parseLocation`, older ones inside `matchRoutes`).
     // `state.location` is always in the form the router itself expects, so we match against that.
     it('matches against the router location, not window.location', () => {
-      (SentryBrowser.WINDOW as any).location = { pathname: '/app/posts/999', search: '?q=1' };
+      (MyTraceLightBrowser.WINDOW as any).location = { pathname: '/app/posts/999', search: '?q=1' };
 
       const integration = tanstackRouterBrowserTracingIntegration(
         { ...mockRouter, state: { location: { pathname: '/posts/999', search: { q: 1 } } } },
@@ -110,7 +110,7 @@ describe('tanstackRouterBrowserTracingIntegration', () => {
     });
 
     it('falls back to window.location when the router exposes no location', () => {
-      (SentryBrowser.WINDOW as any).location = { pathname: '/posts/999', search: '?q=1' };
+      (MyTraceLightBrowser.WINDOW as any).location = { pathname: '/posts/999', search: '?q=1' };
 
       const integration = tanstackRouterBrowserTracingIntegration(mockRouter, {
         instrumentPageLoad: true,

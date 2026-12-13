@@ -7,8 +7,8 @@ import {
   setCurrentClient,
   spanToStaticSpanJSON,
   withActiveSpan,
-} from '@sentry/core';
-import type { Span } from '@sentry/core';
+} from '@mytracelight/core';
+import type { Span } from '@mytracelight/core';
 import { getProviderMetadataAttributes } from '../../../src/ai/vercel-ai';
 import {
   clearOperationCallId,
@@ -24,11 +24,11 @@ describe('Vercel AI SDK conversation id', () => {
   let endedSpans: Span[];
 
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
     // The bare test client has no default integrations; the Node SDK registers this one itself.
     const client = new TestClient(
       getDefaultTestClientOptions({
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
         tracesSampleRate: 1,
         integrations: [conversationIdIntegration()],
       }),
@@ -42,7 +42,7 @@ describe('Vercel AI SDK conversation id', () => {
   afterEach(() => {
     setConversationId(undefined);
     clearOperationCallId('call-1');
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   function run(message: Message): Record<string, unknown> {
@@ -140,7 +140,7 @@ describe('Vercel AI SDK conversation id', () => {
     expect(getProviderMetadataAttributes({ openai: { responseId: 'resp_1' } })).toEqual({});
   });
 
-  it('lets an id set via `Sentry.setConversationId()` win over the provider option', () => {
+  it('lets an id set via `MyTraceLight.setConversationId()` win over the provider option', () => {
     setConversationId('conv-from-scope');
     const data = run({
       type: 'generateText',

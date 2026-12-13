@@ -1,17 +1,17 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
-Sentry.init({
+MyTraceLight.init({
   traceLifecycle: 'static',
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   integrations: [
-    Sentry.browserTracingIntegration({
+    MyTraceLight.browserTracingIntegration({
       linkPreviousTrace: 'in-memory',
       consistentTraceSampling: true,
     }),
   ],
-  tracePropagationTargets: ['sentry-test-external.io'],
+  tracePropagationTargets: ['mytracelight-test-external.io'],
   // only take into account sampling from meta tag; otherwise sample negatively
   tracesSampleRate: 0,
   debug: true,

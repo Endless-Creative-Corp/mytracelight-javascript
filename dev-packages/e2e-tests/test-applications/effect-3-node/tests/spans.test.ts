@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 ['test-success', 'test-error'].forEach(route => {
   test(`Sends an HTTP segment for ${route}`, async ({ baseURL }) => {
@@ -51,7 +51,7 @@ test('Sends Effect spans with correct parent-child structure', async ({ baseURL 
   const children = spans.filter(span => !span.is_segment);
   expect(segment.name).toBe('http.server GET');
   expect(segment.attributes['sentry.origin']?.value).toBe('auto.http.effect');
-  expect(segment.attributes['sentry.sdk.name']?.value).toBe('sentry.javascript.effect');
+  expect(segment.attributes['sentry.sdk.name']?.value).toBe('mytracelight.javascript.effect');
   expect(children).toHaveLength(2);
   const parent = children.find(span => span.name === 'custom-effect-span')!;
   const nested = children.find(span => span.name === 'nested-span')!;

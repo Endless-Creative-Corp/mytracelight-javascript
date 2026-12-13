@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import {
   bedrockConverseStreamApi,
   setBedrockProviderModule,
@@ -85,7 +85,7 @@ const sendWithPiAi = async request => {
   }
 };
 
-await Sentry.startSpan({ name: 'pi-ai-bedrock-test' }, async () => {
+await MyTraceLight.startSpan({ name: 'pi-ai-bedrock-test' }, async () => {
   await sendWithPiAi(models.complete(model, context));
 });
 

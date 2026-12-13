@@ -1,13 +1,13 @@
 [
   {
     "id": "123456",
-    "email": "test.user@sentry.io",
-    "name": "test.user@sentry.io",
+    "email": "test.user@mytracelight.my.id",
+    "name": "test.user@mytracelight.my.id",
     "user": {
       "id": "123456",
-      "name": "test.user@sentry.io",
+      "name": "test.user@mytracelight.my.id",
       "username": "ABCDEF",
-      "email": "test.user@sentry.io",
+      "email": "test.user@mytracelight.my.id",
       "isActive": true
     },
     "role": "member",
@@ -19,6 +19,6 @@
     "inviteStatus": "approved",
     "inviterName": null,
     "orgRolesFromTeams": [],
-    "projects": ["feedback", "javascript", "sentry", "sentry-tests-acceptance~~"]
+    "projects": ["feedback", "javascript", "mytracelight", "mytracelight-tests-acceptance~~"]
   }
 ]

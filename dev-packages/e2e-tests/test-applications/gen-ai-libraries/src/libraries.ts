@@ -8,7 +8,7 @@
 // `/api/v1/messages` ("Anthropic skin"), which is why the OpenAI, Together, Mistral, Anthropic and
 // Vercel AI SDKs can all point at it. Every request uses the same `openai/gpt-4o-mini` model — the
 // model is incidental; what is under test is each SDK's own request/response code path, the thing
-// Sentry instruments.
+// MyTraceLight instruments.
 //
 // Two libraries we instrument are intentionally absent because they cannot reach OpenRouter:
 //   - Google GenAI (`@google/genai`) speaks the native Gemini `generateContent` format, which

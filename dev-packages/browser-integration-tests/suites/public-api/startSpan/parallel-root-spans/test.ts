@@ -1,11 +1,11 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 import { waitForStreamedSpan } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('should send manually started parallel root spans in root context', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should send manually started parallel root spans in root context', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const transaction1ReqPromise = waitForStreamedSpan(page, event => event.name === 'test_span_1');

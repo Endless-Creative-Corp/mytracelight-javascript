@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/react-router';
+import * as MyTraceLight from '@mytracelight/react-router';
 import type { Route } from './+types/isolation';
 
 const waitingRequests = new Set<string>();
@@ -18,13 +18,13 @@ async function waitForPartner(id: string, partner: string): Promise<void> {
 }
 
 export async function loader({ params, request }: Route.LoaderArgs) {
-  Sentry.setTag('isolation-id', params.id);
+  MyTraceLight.setTag('isolation-id', params.id);
 
   const partner = new URL(request.url).searchParams.get('partner');
   if (partner) {
     await waitForPartner(params.id, partner);
   }
 
-  Sentry.captureMessage(`isolation ${params.id}`);
+  MyTraceLight.captureMessage(`isolation ${params.id}`);
   return Response.json({ id: params.id });
 }

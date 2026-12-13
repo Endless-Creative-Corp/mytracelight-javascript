@@ -12,8 +12,8 @@ const STRIP_FRAME_REGEXP = /captureMessage|captureException/;
 /**
  * Creates a stack parser with the supplied line parsers
  *
- * StackFrames are returned in the correct order for Sentry Exception
- * frames and with Sentry SDK internal frames removed from the top and bottom
+ * StackFrames are returned in the correct order for MyTraceLight Exception
+ * frames and with MyTraceLight SDK internal frames removed from the top and bottom
  *
  */
 export function createStackParser(...parsers: StackLineParser[]): StackParser {
@@ -59,7 +59,7 @@ export function createStackParser(...parsers: StackLineParser[]): StackParser {
       }
     }
 
-    return stripSentryFramesAndReverse(frames.slice(framesToPop));
+    return stripMyTraceLightFramesAndReverse(frames.slice(framesToPop));
   };
 }
 
@@ -77,12 +77,12 @@ export function stackParserFromStackParserOptions(stackParser: StackParser | Sta
 }
 
 /**
- * Removes Sentry frames from the top and bottom of the stack if present and enforces a limit of max number of frames.
+ * Removes MyTraceLight frames from the top and bottom of the stack if present and enforces a limit of max number of frames.
  * Assumes stack input is ordered from top to bottom and returns the reverse representation so call site of the
  * function that caused the crash is the last frame in the array.
  * @hidden
  */
-export function stripSentryFramesAndReverse(stack: ReadonlyArray<StackFrame>): StackFrame[] {
+export function stripMyTraceLightFramesAndReverse(stack: ReadonlyArray<StackFrame>): StackFrame[] {
   if (!stack.length) {
     return [];
   }
@@ -90,7 +90,7 @@ export function stripSentryFramesAndReverse(stack: ReadonlyArray<StackFrame>): S
   const localStack = Array.from(stack);
 
   // If stack starts with one of our API calls, remove it (starts, meaning it's the top of the stack - aka last call)
-  if (/sentryWrapped/.test(getLastStackFrame(localStack).function || '')) {
+  if (/mytracelightWrapped/.test(getLastStackFrame(localStack).function || '')) {
     localStack.pop();
   }
 
@@ -101,13 +101,13 @@ export function stripSentryFramesAndReverse(stack: ReadonlyArray<StackFrame>): S
   if (STRIP_FRAME_REGEXP.test(getLastStackFrame(localStack).function || '')) {
     localStack.pop();
 
-    // When using synthetic events, we will have a 2 levels deep stack, as `new Error('Sentry syntheticException')`
+    // When using synthetic events, we will have a 2 levels deep stack, as `new Error('MyTraceLight syntheticException')`
     // is produced within the scope itself, making it:
     //
-    //   Sentry.captureException()
+    //   MyTraceLight.captureException()
     //   scope.captureException()
     //
-    // instead of just the top `Sentry` call itself.
+    // instead of just the top `MyTraceLight` call itself.
     // This forces us to possibly strip an additional frame in the exact same was as above.
     if (STRIP_FRAME_REGEXP.test(getLastStackFrame(localStack).function || '')) {
       localStack.pop();
@@ -172,8 +172,8 @@ export function getFramesFromEvent(event: Event): StackFrame[] | undefined {
  * Get the internal name of an internal Vue value, to represent it in a stacktrace.
  *
  * @param value The value to get the internal name of.
- * @deprecated This is Vue-specific and will be removed from `@sentry/core` in a future major version.
- * The `@sentry/vue` SDK inlines its own equivalent — there's no replacement export from core.
+ * @deprecated This is Vue-specific and will be removed from `@mytracelight/core` in a future major version.
+ * The `@mytracelight/vue` SDK inlines its own equivalent — there's no replacement export from core.
  */
 export function getVueInternalName(value: VueViewModel | VNode): string {
   // Check if it's a VNode (has __v_isVNode) or a component instance (has _isVue/__isVue)

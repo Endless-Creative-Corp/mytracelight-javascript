@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as assert from 'assert/strict';
-import { findSourceMapFiles, findSourceMappingUrlComments } from '@sentry-internal/test-utils';
+import { findSourceMapFiles, findSourceMappingUrlComments } from '@mytracelight-internal/test-utils';
 
 const buildStdout = fs.readFileSync('.tmp_build_stdout', 'utf-8');
 const buildStderr = fs.readFileSync('.tmp_build_stderr', 'utf-8');

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans } from '@sentry-internal/test-utils';
+import { collectStreamedSpans } from '@mytracelight-internal/test-utils';
 import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 
 test.skip(process.env.TEST_ENV !== 'production', 'Reads the production build in `.output`');

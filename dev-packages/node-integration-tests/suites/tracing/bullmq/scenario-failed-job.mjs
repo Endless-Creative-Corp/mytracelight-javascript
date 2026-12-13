@@ -1,7 +1,7 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { Queue, Worker } from 'bullmq';
 
-const telemetry = new Sentry.BullMQTelemetry();
+const telemetry = new MyTraceLight.BullMQTelemetry();
 const connection = { host: '127.0.0.1', port: 6384 };
 
 async function run() {
@@ -24,7 +24,7 @@ async function run() {
   await jobFailed;
   await worker.close();
   await queue.close();
-  await Sentry.flush();
+  await MyTraceLight.flush();
 }
 
 run();

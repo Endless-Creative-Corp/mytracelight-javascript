@@ -1,16 +1,16 @@
 import { SpanKind, trace } from '@opentelemetry/api';
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1.0,
     // Deliberately left unset — the global tracer provider stays OTel's noop, so the spans below
-    // must not reach Sentry.
+    // must not reach MyTraceLight.
   }),
   {
     async fetch() {
@@ -23,7 +23,7 @@ export default Sentry.withSentry(
         'otel parent',
         { kind: SpanKind.CLIENT, attributes: { 'test.attribute': 'parent' } },
         async otelParent => {
-          await Sentry.startSpan({ name: 'sentry child' }, async () => {
+          await MyTraceLight.startSpan({ name: 'mytracelight child' }, async () => {
             const otelGrandchild = tracer.startSpan('otel grandchild', {
               attributes: { 'test.attribute': 'grandchild' },
             });

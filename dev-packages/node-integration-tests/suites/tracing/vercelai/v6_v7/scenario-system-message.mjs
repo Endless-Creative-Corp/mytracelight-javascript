@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { generateText } from 'ai';
 import { MockLanguageModelV3 } from 'ai/test';
 
@@ -20,7 +20,7 @@ const brief = { role: 'system', content: 'Be brief.' };
 const kind = { role: 'system', content: 'Be kind.' };
 
 async function run() {
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     // v6 reads `system`, v7 reads `instructions`.
     await generateText({
       experimental_telemetry: { isEnabled: true, recordInputs: true },

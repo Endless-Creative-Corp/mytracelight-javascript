@@ -1,4 +1,4 @@
-import { makeBaseNPMConfig, makeEsmVariantsFlat, makeNPMConfigVariants } from '@sentry-internal/rollup-utils';
+import { makeBaseNPMConfig, makeEsmVariantsFlat, makeNPMConfigVariants } from '@mytracelight-internal/rollup-utils';
 
 export default makeEsmVariantsFlat(
   makeNPMConfigVariants(

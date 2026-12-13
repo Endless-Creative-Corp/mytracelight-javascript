@@ -1,4 +1,4 @@
-// Runs `nuxt build` with a sink on the Sentry tunnel port and records how many envelopes arrive,
+// Runs `nuxt build` with a sink on the MyTraceLight tunnel port and records how many envelopes arrive,
 // so tests can assert that prerendering sends no telemetry during the build.
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';

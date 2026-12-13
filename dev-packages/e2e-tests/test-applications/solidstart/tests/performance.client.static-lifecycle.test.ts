@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
 test('sends a pageload transaction', async ({ page }) => {
   const transactionPromise = waitForTransaction('solidstart', async transactionEvent => {
@@ -60,7 +60,7 @@ test('sends a navigation transaction with parametrized route', async ({ page }) 
 
 test('updates the transaction when using the back button', async ({ page }) => {
   // Solid Router sends a `-1` navigation when using the back button.
-  // The sentry solidRouterBrowserTracingIntegration tries to update such
+  // The mytracelight solidRouterBrowserTracingIntegration tries to update such
   // transactions with the proper name once the `useLocation` hook triggers.
   const navigationTxnPromise = waitForTransaction('solidstart', async transactionEvent => {
     return transactionEvent?.transaction === '/users/:id' && transactionEvent.contexts?.trace?.op === 'navigation';

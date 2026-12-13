@@ -1,22 +1,22 @@
 import { expect } from '@playwright/test';
-import type { ProfileChunkEnvelope } from '@sentry/core';
-import { sentryTest } from '../../../utils/fixtures';
+import type { ProfileChunkEnvelope } from '@mytracelight/core';
+import { mytracelightTest } from '../../../utils/fixtures';
 import {
   countEnvelopes,
-  getMultipleSentryEnvelopeRequests,
+  getMultipleMyTraceLightEnvelopeRequests,
   properFullEnvelopeRequestParser,
   shouldSkipTracingTest,
 } from '../../../utils/helpers';
 import { validateProfile, validateProfilePayloadMetadata } from '../test-utils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   'does not send profile envelope when document-policy is not set',
   async ({ page, getLocalTestUrl, browserName }) => {
     if (browserName !== 'chromium') {
       // Profiling only works when tracing is enabled
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const url = await getLocalTestUrl({ testDir: __dirname });
@@ -27,20 +27,20 @@ sentryTest(
   },
 );
 
-sentryTest('sends profile_chunk envelopes in manual mode', async ({ page, getLocalTestUrl, browserName }) => {
+mytracelightTest('sends profile_chunk envelopes in manual mode', async ({ page, getLocalTestUrl, browserName }) => {
   if (browserName !== 'chromium') {
     // Profiling only works when tracing is enabled
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
   // JS self-profiling + chunk flush is slow and highly variable under CI load (locally observed ~9–25s),
   // so give this test headroom beyond the 30s default to avoid hitting the per-test timeout.
-  sentryTest.slow();
+  mytracelightTest.slow();
 
   const url = await getLocalTestUrl({ testDir: __dirname, responseHeaders: { 'Document-Policy': 'js-profiling' } });
 
   // In manual mode we start and stop once -> expect exactly one chunk
-  const profileChunkEnvelopes = await getMultipleSentryEnvelopeRequests<ProfileChunkEnvelope>(
+  const profileChunkEnvelopes = await getMultipleMyTraceLightEnvelopeRequests<ProfileChunkEnvelope>(
     page,
     2,
     { url, envelopeType: 'profile_chunk', timeout: 20_000 },

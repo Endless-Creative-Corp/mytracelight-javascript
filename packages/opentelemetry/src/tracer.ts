@@ -10,20 +10,20 @@ import {
   getCurrentScope,
   getIsolationScope,
   markSpanAsTracerProviderSpan,
-  SentryNonRecordingSpan,
+  MyTraceLightNonRecordingSpan,
   setCapturedScopesOnSpan,
   spanIsIgnored,
   spanKindToName,
   otelTimeInputToSeconds,
   startNewTrace,
   withScope,
-} from '@sentry/core';
-import type { Span, SpanAttributes } from '@sentry/core';
-import { SENTRY_FORK_SET_ISOLATION_SCOPE_CONTEXT_KEY } from './constants';
+} from '@mytracelight/core';
+import type { Span, SpanAttributes } from '@mytracelight/core';
+import { MYTRACELIGHT_FORK_SET_ISOLATION_SCOPE_CONTEXT_KEY } from './constants';
 import { convertSpanLinkType } from './utils/convertSpanLinkType';
 import { SENTRY_KIND } from '@sentry/conventions/attributes';
 
-export class SentryTracer implements Tracer {
+export class MyTraceLightTracer implements Tracer {
   /** @inheritdoc */
   public startSpan(name: string, options: SpanOptions = {}, ctx?: Context): OpenTelemetrySpan {
     const parentContext = ctx || context.active();
@@ -37,10 +37,10 @@ export class SentryTracer implements Tracer {
       return this._createNonRecordingSpan(parentSpan);
     }
 
-    const span = this._startSentrySpan(name, options, parentSpan, ctx !== undefined);
+    const span = this._startMyTraceLightSpan(name, options, parentSpan, ctx !== undefined);
 
     // Mark the span as provider-created so it becomes immutable after `end()` like an OTel SDK span
-    // (see `SentrySpan.end()`). Spans created directly through the core API (e.g. the browser SDK)
+    // (see `MyTraceLightSpan.end()`). Spans created directly through the core API (e.g. the browser SDK)
     // are not marked and keep their mutable behavior.
     markSpanAsTracerProviderSpan(span);
 
@@ -76,7 +76,7 @@ export class SentryTracer implements Tracer {
     // Only forward a context the caller actually passed. Forwarding the resolved `context.active()`
     // instead would read as an explicit root request on runtimes without an OTel context manager
     // (e.g. Cloudflare), where `context.active()` is always `ROOT_CONTEXT`, detaching every span
-    // from the Sentry active span instead of nesting under it.
+    // from the MyTraceLight active span instead of nesting under it.
     const span = this.startSpan(name, options, explicitCtx);
 
     // Run the span's callback under the isolation scope captured when the span was created, so scope state
@@ -86,7 +86,7 @@ export class SentryTracer implements Tracer {
     const capturedIsolationScope = getCapturedScopesOnSpan(span).isolationScope;
     const withCapturedIsolationScope = (contextToFork: Context): Context =>
       capturedIsolationScope
-        ? contextToFork.setValue(SENTRY_FORK_SET_ISOLATION_SCOPE_CONTEXT_KEY, capturedIsolationScope)
+        ? contextToFork.setValue(MYTRACELIGHT_FORK_SET_ISOLATION_SCOPE_CONTEXT_KEY, capturedIsolationScope)
         : contextToFork;
 
     // Mirror core's `startSpan`: an ignored (`ignoreSpans`) span that has a parent must not become the
@@ -127,13 +127,13 @@ export class SentryTracer implements Tracer {
     return !!parentSpan && isSpanContextValid(parentSpan.spanContext());
   }
 
-  private _startSentrySpan(
+  private _startMyTraceLightSpan(
     name: string,
     options: SpanOptions,
     parentSpan: OpenTelemetrySpan | undefined,
     hasExplicitContext: boolean,
   ): Span {
-    const sentryOptions = {
+    const mytracelightOptions = {
       name,
       attributes: (options.attributes as SpanAttributes) || {},
       links: convertSpanLinkType(options.links),
@@ -142,21 +142,21 @@ export class SentryTracer implements Tracer {
 
     // Convert otel kind to our sentry.kind attribtue
     if (options.kind) {
-      sentryOptions.attributes[SENTRY_KIND] = spanKindToName(options.kind);
+      mytracelightOptions.attributes[SENTRY_KIND] = spanKindToName(options.kind);
     }
 
     if (options.root) {
-      return startNewTrace(() => startInactiveSpan({ ...sentryOptions, parentSpan: null }));
+      return startNewTrace(() => startInactiveSpan({ ...mytracelightOptions, parentSpan: null }));
     }
 
     if (parentSpan) {
       // Remote parents are handled by core: it continues their trace and starts a root span.
-      return startInactiveSpan({ ...sentryOptions, parentSpan: parentSpan });
+      return startInactiveSpan({ ...mytracelightOptions, parentSpan: parentSpan });
     }
 
     // No parent span and no remote parent: this is a fresh root span.
     return startInactiveSpan({
-      ...sentryOptions,
+      ...mytracelightOptions,
       parentSpan: hasExplicitContext ? null : undefined,
     });
   }
@@ -166,7 +166,7 @@ export class SentryTracer implements Tracer {
     // non-recording spans (TwP mode) stay on the trace set by `startNewTrace`/`continueTrace`
     // instead of minting a fresh random trace id. Mirrors core's `createChildOrRootSpan` TwP branch.
     const traceId = parentSpan?.spanContext().traceId ?? getCurrentScope().getPropagationContext().traceId;
-    const span = new SentryNonRecordingSpan({ traceId });
+    const span = new MyTraceLightNonRecordingSpan({ traceId });
     // Link to the parent (like core's `createChildOrRootSpan`) so `getRootSpan` and DSC
     // resolution reach the parent. Non-recording spans no longer carry a `parentSpanId`.
     if (parentSpan) {

@@ -1,5 +1,5 @@
-import type { Event, SerializedMetric } from '@sentry/core';
-import { SDK_VERSION } from '@sentry/core';
+import type { Event, SerializedMetric } from '@mytracelight/core';
+import { SDK_VERSION } from '@mytracelight/core';
 import { afterAll, describe, expect } from 'vitest';
 import { EXPECTED_SDK_NAME } from '../../../utils';
 import { cleanupChildProcesses, createEsmAndCjsTests, describeWithDockerCompose } from '../../../utils/runner';

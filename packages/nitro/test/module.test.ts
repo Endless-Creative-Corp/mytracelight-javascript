@@ -1,6 +1,6 @@
-import type { Client } from '@sentry/core';
-import { getCurrentScope, makeDsn } from '@sentry/core';
-import { resetTunnelDefaults, serveTunnelIntegration } from '@sentry/core/server';
+import type { Client } from '@mytracelight/core';
+import { getCurrentScope, makeDsn } from '@mytracelight/core';
+import { resetTunnelDefaults, serveTunnelIntegration } from '@mytracelight/core/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { setIsNitroDevServer } from '../src/devServer';
 import { createNitroModule } from '../src/module';
@@ -9,7 +9,7 @@ vi.mock('../src/instruments/instrumentServer', () => ({ instrumentServer: vi.fn(
 vi.mock('../src/sourceMaps', () => ({ setupSourceMaps: vi.fn() }));
 vi.mock('../src/devServer', () => ({ setIsNitroDevServer: vi.fn() }));
 
-const DSN = 'https://public@o1.ingest.sentry.io/1337';
+const DSN = 'https://public@o1.ingest.mytracelight.my.id/1337';
 
 /** Sets a client with `serveTunnelIntegration` set up. */
 function setClient(managedTunnel: object): Record<string, unknown> {
@@ -54,10 +54,10 @@ describe('createNitroModule', () => {
     expect(options._managedTunnel).toEqual({});
   });
 
-  it("serves the dev server's managed tunnel under a framework's `sentryTunnelBasePath`", () => {
+  it("serves the dev server's managed tunnel under a framework's `mytracelightTunnelBasePath`", () => {
     const options = setClient({});
 
-    setup({ dev: true, baseURL: '/', runtimeConfig: { sentryTunnelBasePath: '/app' } });
+    setup({ dev: true, baseURL: '/', runtimeConfig: { mytracelightTunnelBasePath: '/app' } });
 
     expect(options._managedTunnel).toEqual({ basePath: '/app' });
   });

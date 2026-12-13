@@ -1,4 +1,4 @@
-import type { MonitorConfig } from '@sentry/core';
+import type { MonitorConfig } from '@mytracelight/core';
 import {
   addNonEnumerableProperty,
   captureException,
@@ -7,13 +7,13 @@ import {
   startNewTrace,
   stringMatchesSomePattern,
   withMonitor,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { DEBUG_BUILD } from '../debug-build';
 import * as diagnosticsChannel from './diagnosticsChannel';
 
 export type AnyFn = (this: unknown, ...args: unknown[]) => unknown;
 
-// Set by `Sentry.cron.instrumentCron`, `instrumentNodeCron`, `instrumentNodeSchedule` and `wrapScheduledJob`, which already
+// Set by `MyTraceLight.cron.instrumentCron`, `instrumentNodeCron`, `instrumentNodeSchedule` and `wrapScheduledJob`, which already
 // send check-ins.
 const MONITORED = Symbol.for('sentry.cron.monitored');
 
@@ -66,7 +66,7 @@ export function subscribeToScheduleChange(
   channel.end.subscribe(handle(onChange));
 }
 
-/** Whether a job is named, not excluded, and not already monitored by `Sentry.cron.instrument*` or `wrapScheduledJob`. */
+/** Whether a job is named, not excluded, and not already monitored by `MyTraceLight.cron.instrument*` or `wrapScheduledJob`. */
 export function shouldMonitorJob(
   name: unknown,
   job: unknown,
@@ -121,7 +121,7 @@ const MONTHS = [
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
 /**
- * The Sentry monitor config for a cron expression, or `undefined` if Sentry would read it differently.
+ * The MyTraceLight monitor config for a cron expression, or `undefined` if MyTraceLight would read it differently.
  * Without a `timezone`, the server's time zone is used, like the schedulers do.
  */
 export function cronExpressionToMonitorConfig(
@@ -132,7 +132,7 @@ export function cronExpressionToMonitorConfig(
   const trimmed = expression.trim();
   const fields = (NICKNAMES[dialect][trimmed.toLowerCase()] || trimmed).split(/\s+/);
 
-  // Sentry schedules have minute granularity, so only a fixed second can be dropped.
+  // MyTraceLight schedules have minute granularity, so only a fixed second can be dropped.
   if (fields.length === 6 && /^\d+$/.test(fields[0] as string)) {
     fields.shift();
   }
@@ -158,37 +158,37 @@ export function cronExpressionToMonitorConfig(
     return undefined;
   }
 
-  const sentryTimezone = toSentryTimezone(typeof timezone === 'string' && timezone ? timezone : undefined);
-  if (!sentryTimezone) {
+  const mytracelightTimezone = toMyTraceLightTimezone(typeof timezone === 'string' && timezone ? timezone : undefined);
+  if (!mytracelightTimezone) {
     return undefined;
   }
 
-  return { schedule: { type: 'crontab', value: crontab.join(' ') }, timezone: sentryTimezone };
+  return { schedule: { type: 'crontab', value: crontab.join(' ') }, timezone: mytracelightTimezone };
 }
 
-// `cron-parser` reads these like Sentry: `L` is the last day of the month, `5L` the last Friday, `5#2` the second Friday.
+// `cron-parser` reads these like MyTraceLight: `L` is the last day of the month, `5L` the last Friday, `5#2` the second Friday.
 const CRON_PARSER_DAY_TOKENS = [undefined, undefined, /^L$/, undefined, /^[0-7](?:L|#[1-5])$/];
 
 function hasUnsupportedCharacter(field: string, dayToken: RegExp | undefined): boolean {
   return field.split(',').some(part => /[a-z#]/i.test(part) && !dayToken?.test(part));
 }
 
-// Sentry needs both day fields to match when one starts with `*`, and either otherwise.
+// MyTraceLight needs both day fields to match when one starts with `*`, and either otherwise.
 function isSameDayMatching(dayOfMonth: string, dayOfWeek: string, dialect: CronDialect): boolean {
   const monthDays = parseDayField(dayOfMonth, 1, 31);
   const weekdays = parseDayField(dayOfWeek, 0, 7);
   if (!monthDays || !weekdays) {
     return false;
   }
-  const sentryNeedsBoth = dayOfMonth.startsWith('*') || dayOfWeek.startsWith('*');
+  const mytracelightNeedsBoth = dayOfMonth.startsWith('*') || dayOfWeek.startsWith('*');
   if (dialect === 'cron-parser') {
-    return isSameDayMatchingInCronParser(dayOfMonth, dayOfWeek, monthDays, weekdays, sentryNeedsBoth);
+    return isSameDayMatchingInCronParser(dayOfMonth, dayOfWeek, monthDays, weekdays, mytracelightNeedsBoth);
   }
   // `cron` needs either day field to match, but ignores one that lists every day, like `1-31` or `sun-sat`.
   const allMonthDays = monthDays.days === 31;
   const allWeekdays = weekdays.days === 7;
   const schedulerNeedsBoth = dialect === 'node-cron' || allMonthDays || allWeekdays;
-  return (allMonthDays && allWeekdays) || schedulerNeedsBoth === sentryNeedsBoth;
+  return (allMonthDays && allWeekdays) || schedulerNeedsBoth === mytracelightNeedsBoth;
 }
 
 // `cron-parser` ignores a day-of-week with 8 values, and a day-of-month with at least as many values as the month has
@@ -198,7 +198,7 @@ function isSameDayMatchingInCronParser(
   dayOfWeek: string,
   monthDays: DayField,
   weekdays: DayField,
-  sentryNeedsBoth: boolean,
+  mytracelightNeedsBoth: boolean,
 ): boolean {
   // `cron-parser` 4 ignores a restricted day of month when the day of week has a `#`.
   if (weekdays.cronParserAddsSunday || (dayOfWeek.includes('#') && (dayOfMonth !== '*' || dayOfWeek.includes(',')))) {
@@ -210,12 +210,12 @@ function isSameDayMatchingInCronParser(
   if (dayOfMonth === '*') {
     return weekdays.cronParserValues !== 8 || weekdays.days === 7;
   }
-  return !sentryNeedsBoth && monthDays.cronParserValues < 29 && weekdays.cronParserValues !== 8;
+  return !mytracelightNeedsBoth && monthDays.cronParserValues < 29 && weekdays.cronParserValues !== 8;
 }
 
 const DAYS_IN_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
-// Sentry rejects a day of month that none of the months have, like `31` in `0 9 31 2,4 *`. The schedulers run these on
+// MyTraceLight rejects a day of month that none of the months have, like `31` in `0 9 31 2,4 *`. The schedulers run these on
 // the day of week or not at all.
 function hasDayInSelectedMonths(dayOfMonth: string, month: string): boolean {
   const days = parseDayField(dayOfMonth, 1, 31)?.values;
@@ -282,7 +282,7 @@ function replaceNames(field: string, names: string[], offset: number, dialect: C
   });
 }
 
-// `sat-sun` is `6-0`, which node-cron 4.6+ runs on Saturday and Sunday. Sentry only accepts it as `6-7`. The other
+// `sat-sun` is `6-0`, which node-cron 4.6+ runs on Saturday and Sunday. MyTraceLight only accepts it as `6-7`. The other
 // schedulers reject it.
 function endRangesOnSundayAsSeven(field: string): string {
   return field
@@ -292,7 +292,7 @@ function endRangesOnSundayAsSeven(field: string): string {
 }
 
 // node-cron 4.6+ wraps these around (`22-2` hours), earlier versions swap them, the other schedulers reject them,
-// and so does Sentry.
+// and so does MyTraceLight.
 function hasReversedRange(field: string): boolean {
   return field.split(',').some(part => {
     const range = /^(\d+)-(\d+)/.exec(part);
@@ -300,7 +300,7 @@ function hasReversedRange(field: string): boolean {
   });
 }
 
-// The schedulers run `13-13/3` only on the 13th, but Sentry reads it as `13/3`.
+// The schedulers run `13-13/3` only on the 13th, but MyTraceLight reads it as `13/3`.
 function hasSteppedSingleValueRange(field: string): boolean {
   return field.split(',').some(part => {
     const range = /^(\d+)-(\d+)\//.exec(part);
@@ -308,7 +308,7 @@ function hasSteppedSingleValueRange(field: string): boolean {
   });
 }
 
-function toSentryTimezone(timezone: string | undefined): string | undefined {
+function toMyTraceLightTimezone(timezone: string | undefined): string | undefined {
   if (timezone && /^(?:utc|gmt)?[+-]/i.test(timezone)) {
     return undefined;
   }

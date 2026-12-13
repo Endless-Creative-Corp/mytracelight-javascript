@@ -1,9 +1,9 @@
 import React, { useEffect } from 'react';
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
 function MfeHeader() {
   useEffect(() => {
-    Sentry.withScope(scope => {
+    MyTraceLight.withScope(scope => {
       scope.setTag('mfe.name', 'mfe-header');
       fetch('http://localhost:6969/api/header-data');
     });

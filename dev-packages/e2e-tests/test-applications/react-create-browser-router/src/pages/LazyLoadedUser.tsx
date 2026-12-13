@@ -1,13 +1,13 @@
-import * as Sentry from '@sentry/react';
+import * as MyTraceLight from '@mytracelight/react';
 import * as React from 'react';
 import { Route, Routes } from 'react-router-dom';
 
-const SentryRoutes = Sentry.withSentryReactRouterV6Routing(Routes);
+const MyTraceLightRoutes = MyTraceLight.withMyTraceLightReactRouterV6Routing(Routes);
 const InnerRoute = React.lazy(() => import('./LazyLoadedInnerRoute'));
 
 const LazyLoadedUser = () => {
   return (
-    <SentryRoutes>
+    <MyTraceLightRoutes>
       <Route
         path=":id/*"
         element={
@@ -16,7 +16,7 @@ const LazyLoadedUser = () => {
           </React.Suspense>
         }
       />
-    </SentryRoutes>
+    </MyTraceLightRoutes>
   );
 };
 

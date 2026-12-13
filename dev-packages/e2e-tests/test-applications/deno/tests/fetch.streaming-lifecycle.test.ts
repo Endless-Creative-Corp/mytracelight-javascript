@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
-test('Outbound fetch inside Sentry span creates streamed span', async ({ baseURL }) => {
+test('Outbound fetch inside MyTraceLight span creates streamed span', async ({ baseURL }) => {
   const spanPromise = waitForStreamedSpan('deno', span => span.name === 'test-outgoing-fetch');
 
   await fetch(`${baseURL}/test-outgoing-fetch`);

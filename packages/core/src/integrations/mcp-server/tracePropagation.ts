@@ -10,18 +10,18 @@ import { baggageHeaderToDynamicSamplingContext, mergeBaggageHeaders } from '../.
 import { isObjectLike } from '../../utils/is';
 import { getActiveSpan } from '../../utils/spanUtils';
 import { getTraceData } from '../../utils/traceData';
-import { extractTraceparentData, sentryTraceFromTraceparent, shouldContinueTrace } from '../../utils/tracing';
+import { extractTraceparentData, mytracelightTraceFromTraceparent, shouldContinueTrace } from '../../utils/tracing';
 import type { JsonRpcNotification, JsonRpcRequest } from './types';
 
-function getSentryTraceFromMeta(meta: Record<PropertyKey, unknown>): string | undefined {
-  const sentryTrace = meta['sentry-trace'];
-  if (typeof sentryTrace === 'string') {
-    return sentryTrace;
+function getMyTraceLightTraceFromMeta(meta: Record<PropertyKey, unknown>): string | undefined {
+  const mytracelightTrace = meta['sentry-trace'];
+  if (typeof mytracelightTrace === 'string') {
+    return mytracelightTrace;
   }
   // W3C Trace Context is opt-in, the same way `propagateTraceparent` gates sending `traceparent` on HTTP requests.
   const traceparent = meta.traceparent;
   return getClient()?.getOptions().propagateTraceparent && typeof traceparent === 'string'
-    ? sentryTraceFromTraceparent(traceparent)
+    ? mytracelightTraceFromTraceparent(traceparent)
     : undefined;
 }
 
@@ -35,12 +35,12 @@ function getSentryTraceFromMeta(meta: Record<PropertyKey, unknown>): string | un
  */
 export function continueMcpTrace<T>(params: unknown, callback: (links: SpanLink[] | undefined) => T): T {
   const meta = isObjectLike(params) && isObjectLike(params._meta) ? params._meta : undefined;
-  const sentryTrace = meta ? getSentryTraceFromMeta(meta) : undefined;
+  const mytracelightTrace = meta ? getMyTraceLightTraceFromMeta(meta) : undefined;
 
   // `continueTrace` starts a fresh trace for a malformed value or for baggage it refuses to continue (another org, or a
   // missing org ID under `strictTraceContinuation`), which would detach the span from the transport trace it would
   // otherwise have joined.
-  if (!meta || !sentryTrace || !extractTraceparentData(sentryTrace)?.traceId) {
+  if (!meta || !mytracelightTrace || !extractTraceparentData(mytracelightTrace)?.traceId) {
     return callback(undefined);
   }
 
@@ -53,7 +53,7 @@ export function continueMcpTrace<T>(params: unknown, callback: (links: SpanLink[
   const ambientSpan = getActiveSpan();
   const links = ambientSpan ? [{ context: ambientSpan.spanContext() }] : undefined;
 
-  return continueTrace({ sentryTrace, baggage }, () => callback(links));
+  return continueTrace({ mytracelightTrace, baggage }, () => callback(links));
 }
 
 /**
@@ -70,13 +70,13 @@ export function injectMcpTraceContext<M extends JsonRpcRequest | JsonRpcNotifica
   }
 
   const {
-    'sentry-trace': sentryTrace,
+    'sentry-trace': mytracelightTrace,
     baggage,
     traceparent,
   } = getTraceData({
     propagateTraceparent: getClient()?.getOptions().propagateTraceparent,
   });
-  if (!sentryTrace) {
+  if (!mytracelightTrace) {
     return message;
   }
 
@@ -88,7 +88,7 @@ export function injectMcpTraceContext<M extends JsonRpcRequest | JsonRpcNotifica
       ...message.params,
       _meta: {
         ...meta,
-        'sentry-trace': sentryTrace,
+        'sentry-trace': mytracelightTrace,
         ...(traceparent && { traceparent }),
         ...(baggage && { baggage: mergeBaggageHeaders(existingBaggage, baggage) }),
       },

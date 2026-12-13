@@ -11,7 +11,7 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { DB_QUERY, DB } from '@sentry/conventions/op';
-import type { IntegrationFn, Span, SpanAttributes } from '@sentry/core';
+import type { IntegrationFn, Span, SpanAttributes } from '@mytracelight/core';
 import {
   isObjectLike,
   defineIntegration,
@@ -20,7 +20,7 @@ import {
   startInactiveSpan,
   withActiveSpan,
   waitForTracingChannelBinding,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import type { OrchestrionChannelContext } from '../../orchestrion/types';
 import { CHANNELS } from '../../orchestrion/channels';
 import { getRedisQueryNaming } from './redis-span-name';
@@ -287,7 +287,7 @@ const _redisIntegration = ((options: RedisIntegrationOptions = {}) => {
       // redis v2-v3 uses a nested callback, not `bindStore`, so it subscribes
       // without the async-context binding. Kept separate so a missing binding
       // never defers it: on the bundler path the wait would push subscription
-      // past `Sentry.init()` and early commands would emit with no subscriber
+      // past `MyTraceLight.init()` and early commands would emit with no subscriber
       invokeOrchestrionInstrumentation(client, redisModuleNames, instrumentLegacyRedis, [options], {
         requiresTracingChannelBinding: false,
       });
@@ -324,7 +324,7 @@ function instrumentNodeRedis(options: RedisIntegrationOptions): void {
 }
 
 /**
- * Adds Sentry tracing instrumentation for the [redis](https://www.npmjs.com/package/redis) and
+ * Adds MyTraceLight tracing instrumentation for the [redis](https://www.npmjs.com/package/redis) and
  * [ioredis](https://www.npmjs.com/package/ioredis) libraries.
  *
  * A single integration covers every client version: `redis` v2-v3, node-redis v4/v5 (`@redis/client`)
@@ -334,10 +334,10 @@ function instrumentNodeRedis(options: RedisIntegrationOptions): void {
  *
  * @example
  * ```javascript
- * const Sentry = require('@sentry/node');
+ * const MyTraceLight = require('@mytracelight/node');
  *
- * Sentry.init({
- *  integrations: [Sentry.redisIntegration()],
+ * MyTraceLight.init({
+ *  integrations: [MyTraceLight.redisIntegration()],
  * });
  * ```
  */

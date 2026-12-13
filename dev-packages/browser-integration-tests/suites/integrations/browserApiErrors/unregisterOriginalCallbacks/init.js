@@ -1,6 +1,6 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
 const btn = document.getElementById('btn');
 
@@ -11,10 +11,10 @@ const myClickListener = () => {
 
 btn.addEventListener('click', myClickListener);
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   integrations: [
-    Sentry.browserApiErrorsIntegration({
+    MyTraceLight.browserApiErrorsIntegration({
       unregisterOriginalCallbacks: true,
     }),
   ],

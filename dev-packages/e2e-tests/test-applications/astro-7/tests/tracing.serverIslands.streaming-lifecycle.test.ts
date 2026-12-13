@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
-import { collectStreamedSpansUntilSegment, getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
+import { collectStreamedSpansUntilSegment, getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 const APP_NAME = 'astro-7';
 
@@ -45,8 +45,8 @@ test.describe('tracing in static routes with server islands', () => {
     const clientSpans = await clientSpansPromise;
     const clientPageloadSpan = findPageloadSegment(clientSpans, '/server-island');
 
-    const sentryTraceMetaTags = await page.locator('meta[name="sentry-trace"]').count();
-    expect(sentryTraceMetaTags).toBe(0);
+    const mytracelightTraceMetaTags = await page.locator('meta[name="sentry-trace"]').count();
+    expect(mytracelightTraceMetaTags).toBe(0);
 
     const baggageMetaTags = await page.locator('meta[name="baggage"]').count();
     expect(baggageMetaTags).toBe(0);
@@ -132,7 +132,7 @@ test.describe('tracing in SSR routes with server islands', () => {
 
     expect(clientPageloadSpan.trace_id).toBe(pageRenderSegment.trace_id);
     expect(clientPageloadSpan.parent_span_id).toBe(pageRenderSegment.span_id);
-    expect(await page.locator('meta[name="sentry-cache-origin"]').count()).toBe(0);
+    expect(await page.locator('meta[name="mytracelight-cache-origin"]').count()).toBe(0);
     expect(clientPageloadSpan.attributes['page.server_rendering.type']).toBeUndefined();
 
     // The island script's `fetch()` gets trace headers, but the browser answers it with the preload response, which

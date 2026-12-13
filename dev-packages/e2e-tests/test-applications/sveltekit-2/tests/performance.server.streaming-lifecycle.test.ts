@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpansUntilSegment, getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { collectStreamedSpansUntilSegment, getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('server pageload request span has nested request span for sub request', async ({ page }) => {
   const serverTraceSpansPromise = collectStreamedSpansUntilSegment('sveltekit-2', 'GET /server-load-fetch');

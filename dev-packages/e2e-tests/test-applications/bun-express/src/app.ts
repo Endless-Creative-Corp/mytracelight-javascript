@@ -1,7 +1,7 @@
-import * as Sentry from '@sentry/bun';
+import * as MyTraceLight from '@mytracelight/bun';
 import express from 'express';
 
-Sentry.init({
+MyTraceLight.init({
   environment: 'qa',
   dsn: process.env.E2E_TEST_DSN,
   tunnel: 'http://localhost:3031/',

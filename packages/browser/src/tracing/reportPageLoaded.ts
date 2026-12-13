@@ -1,5 +1,5 @@
-import type { Client } from '@sentry/core';
-import { getClient } from '@sentry/core';
+import type { Client } from '@mytracelight/core';
+import { getClient } from '@mytracelight/core';
 
 /**
  * Manually report the end of the page load, resulting in the SDK ending the pageload span.

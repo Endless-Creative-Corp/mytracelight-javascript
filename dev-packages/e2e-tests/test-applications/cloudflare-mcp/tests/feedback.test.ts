@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForEnvelopeItem } from '@sentry-internal/test-utils';
+import { waitForEnvelopeItem } from '@mytracelight-internal/test-utils';
 
 test('sends feedback from a server built per request', async ({ baseURL }) => {
   const feedbackPromise = waitForEnvelopeItem('cloudflare-mcp', item => item[0].type === 'feedback');

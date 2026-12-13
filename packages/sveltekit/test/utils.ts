@@ -1,5 +1,5 @@
-import type { ClientOptions } from '@sentry/core';
-import { createTransport, resolvedSyncPromise } from '@sentry/core';
+import type { ClientOptions } from '@mytracelight/core';
+import { createTransport, resolvedSyncPromise } from '@mytracelight/core';
 
 export function getDefaultNodeClientOptions(options: Partial<ClientOptions> = {}): ClientOptions {
   return {

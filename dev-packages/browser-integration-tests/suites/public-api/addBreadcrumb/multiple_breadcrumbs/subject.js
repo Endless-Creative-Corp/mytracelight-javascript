@@ -1,11 +1,11 @@
-Sentry.addBreadcrumb({
+MyTraceLight.addBreadcrumb({
   category: 'foo',
   message: 'bar',
   level: 'baz',
 });
 
-Sentry.addBreadcrumb({
+MyTraceLight.addBreadcrumb({
   category: 'qux',
 });
 
-Sentry.captureMessage('test_multi_breadcrumbs');
+MyTraceLight.captureMessage('test_multi_breadcrumbs');

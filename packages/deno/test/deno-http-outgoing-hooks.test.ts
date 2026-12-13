@@ -9,8 +9,8 @@
  */
 
 import * as http from 'node:http';
-import type { TransactionEvent } from '@sentry/core';
-import { getMainCarrier } from '@sentry/core';
+import type { TransactionEvent } from '@mytracelight/core';
+import { getMainCarrier } from '@mytracelight/core';
 import { assertEquals } from 'https://deno.land/std@0.212.0/assert/assert_equals.ts';
 import { assertExists } from 'https://deno.land/std@0.212.0/assert/assert_exists.ts';
 import { denoHttpIntegration, init, startSpan } from '../build/esm/index.js';
@@ -66,7 +66,7 @@ const calls: string[] = [];
 Deno.test({
   name: 'denoHttpIntegration: runs outgoingRequestHook, outgoingResponseHook and outgoingRequestApplyCustomAttributes',
   async fn() {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
 
     const sink = transactionSink();
     init({

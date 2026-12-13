@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import { WorkflowEntrypoint } from 'cloudflare:workers';
 import type { WorkflowEvent, WorkflowStep } from 'cloudflare:workers';
 
@@ -36,7 +36,7 @@ class RetryTestWorkflowBase extends WorkflowEntrypoint<Env, WorkflowParams> {
   }
 }
 
-export const RetryTestWorkflow = Sentry.instrumentWorkflowWithSentry(
+export const RetryTestWorkflow = MyTraceLight.instrumentWorkflowWithMyTraceLight(
   (env: Env) => ({
     dsn: env.E2E_TEST_DSN,
     tunnel: 'http://localhost:3031/',
@@ -44,7 +44,7 @@ export const RetryTestWorkflow = Sentry.instrumentWorkflowWithSentry(
   RetryTestWorkflowBase,
 );
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
     dsn: env.E2E_TEST_DSN,
     tunnel: 'http://localhost:3031/',
@@ -57,7 +57,7 @@ export default Sentry.withSentry(
       const url = new URL(request.url);
 
       if (url.pathname === '/flush-marker') {
-        Sentry.captureMessage('flush-marker');
+        MyTraceLight.captureMessage('flush-marker');
         return new Response(JSON.stringify({ ok: true }), { headers: { 'Content-Type': 'application/json' } });
       }
 

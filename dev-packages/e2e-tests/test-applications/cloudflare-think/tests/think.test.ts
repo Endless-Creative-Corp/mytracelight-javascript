@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getSpanOp } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp } from '@mytracelight-internal/test-utils';
 import { attr, isTurnOf, newAgentId, runAgentTurn, type StreamedSpan } from './utils';
 
 const APP = 'cloudflare-think';
 
 /**
- * The whole point of the app: nothing wires Sentry into Think by hand. `sentryCloudflareVitePlugin()`
+ * The whole point of the app: nothing wires MyTraceLight into Think by hand. `mytracelightCloudflareVitePlugin()`
  * detects `class ThinkAgent extends Think` and wraps the export at build time, and the `ai` SDK publishes
- * the telemetry `vercelAIIntegration` consumes. The worker's only Sentry import is the `startSpan` the
+ * the telemetry `vercelAIIntegration` consumes. The worker's only MyTraceLight import is the `startSpan` the
  * manual-span test below needs. Nothing here is Think-specific on the SDK side, so this test is what
  * would catch either half of that chain breaking.
  *

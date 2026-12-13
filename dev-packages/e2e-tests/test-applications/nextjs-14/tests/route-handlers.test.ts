@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('Should create a span for route handlers', async ({ request }) => {
   const routehandlerSpanPromise = waitForStreamedSpan('nextjs-14', span => {

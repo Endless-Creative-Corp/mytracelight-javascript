@@ -1,16 +1,16 @@
 import type { Nuxt, ResolvedNuxtTemplate } from '@nuxt/schema';
-import { consoleSandbox, stringifyForCodeInjection } from '@sentry/core';
+import { consoleSandbox, stringifyForCodeInjection } from '@mytracelight/core';
 import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'node:url';
-import type { SentryNuxtModuleOptions } from '../common/types';
+import type { MyTraceLightNuxtModuleOptions } from '../common/types';
 import { addTemplate, resolvePath, resolveServerVariant } from '@nuxt/kit';
 import { NUXT_BUILD_ASSETS_DIR_GLOBAL, NUXT_PUBLIC_FILES_GLOBAL } from '../common/buildAssets';
 import { NUXT_DEV_MODE_FLAG, NUXT_PRERENDER_FLAG } from '../common/devMode';
 import { NUXT_BASE_PATH_GLOBAL } from '../common/tunnel';
 import { NUXT_NITRO_PRESET_FLAG } from '../runtime/utils/pageMetaTags';
 import type { Nitro } from 'nitropack';
-import { onNitroBundlerConfig } from '@sentry/server-utils/nitro';
+import { onNitroBundlerConfig } from '@mytracelight/server-utils/nitro';
 import type { InputPluginOption } from 'rollup';
 
 const SERVER_API_VARIANTS = { nitro2: 'nitro2', nitro3: 'nitro3', nuxt: 'nuxt' } as const;
@@ -32,25 +32,25 @@ export function resolveServerApi(): ServerApi {
 export async function findDefaultSdkInitFile(
   type: 'server' | 'client',
   nuxt?: Nuxt,
-  options?: SentryNuxtModuleOptions,
+  options?: MyTraceLightNuxtModuleOptions,
 ): Promise<string | undefined> {
-  return findConfigFile(`sentry.${type}.config`, nuxt, options);
+  return findConfigFile(`mytracelight.${type}.config`, nuxt, options);
 }
 
 /**
- * Find the `sentry.cloudflare.config` file, whose default export returns the options of `@sentry/cloudflare`.
+ * Find the `mytracelight.cloudflare.config` file, whose default export returns the options of `@mytracelight/cloudflare`.
  */
 export async function findCloudflareOptionsFile(
   nuxt?: Nuxt,
-  options?: SentryNuxtModuleOptions,
+  options?: MyTraceLightNuxtModuleOptions,
 ): Promise<string | undefined> {
-  return findConfigFile('sentry.cloudflare.config', nuxt, options);
+  return findConfigFile('mytracelight.cloudflare.config', nuxt, options);
 }
 
 async function findConfigFile(
   basename: string,
   nuxt?: Nuxt,
-  options?: SentryNuxtModuleOptions,
+  options?: MyTraceLightNuxtModuleOptions,
 ): Promise<string | undefined> {
   const possibleFileExtensions = ['ts', 'js', 'mjs', 'cjs', 'mts', 'cts'];
   const relativePaths = possibleFileExtensions.map(ext => `${basename}.${ext}`);
@@ -79,7 +79,7 @@ async function findConfigFile(
   return undefined;
 }
 
-export const SERVER_CONFIG_FILENAME = 'sentry.server.config';
+export const SERVER_CONFIG_FILENAME = 'mytracelight.server.config';
 
 /** Whether a resolved Nitro preset targets Cloudflare (workerd). Nitro normalizes preset names, so any `cloudflare*` spelling matches. */
 export function isCloudflarePreset(preset: string | undefined): boolean {
@@ -100,20 +100,20 @@ export function getFilenameFromNodeStartCommand(nodeCommand: string): string | n
   return match ? match[0] : null;
 }
 
-export const SENTRY_WRAPPED_ENTRY = '?sentry-query-wrapped-entry';
-export const SENTRY_WRAPPED_FUNCTIONS = '?sentry-query-wrapped-functions=';
-export const SENTRY_REEXPORTED_FUNCTIONS = '?sentry-query-reexported-functions=';
-export const QUERY_END_INDICATOR = 'SENTRY-QUERY-END';
+export const MYTRACELIGHT_WRAPPED_ENTRY = '?mytracelight-query-wrapped-entry';
+export const MYTRACELIGHT_WRAPPED_FUNCTIONS = '?mytracelight-query-wrapped-functions=';
+export const MYTRACELIGHT_REEXPORTED_FUNCTIONS = '?mytracelight-query-reexported-functions=';
+export const QUERY_END_INDICATOR = 'MYTRACELIGHT-QUERY-END';
 
 /**
- * Strips the Sentry query part from a path.
- * Example: example/path?sentry-query-wrapped-entry?sentry-query-functions-reexport=foo,SENTRY-QUERY-END -> /example/path
+ * Strips the MyTraceLight query part from a path.
+ * Example: example/path?mytracelight-query-wrapped-entry?mytracelight-query-functions-reexport=foo,MYTRACELIGHT-QUERY-END -> /example/path
  *
  * Only exported for testing.
  */
-export function removeSentryQueryFromPath(url: string): string {
+export function removeMyTraceLightQueryFromPath(url: string): string {
   // oxlint-disable-next-line sdk/no-regexp-constructor
-  const regex = new RegExp(`\\${SENTRY_WRAPPED_ENTRY}.*?\\${QUERY_END_INDICATOR}`);
+  const regex = new RegExp(`\\${MYTRACELIGHT_WRAPPED_ENTRY}.*?\\${QUERY_END_INDICATOR}`);
   return url.replace(regex, '');
 }
 
@@ -127,10 +127,10 @@ export function extractFunctionReexportQueryParameters(query: string): { wrap: s
   // Regex matches the comma-separated params between the functions query
   // oxlint-disable-next-line sdk/no-regexp-constructor
   const wrapRegex = new RegExp(
-    `\\${SENTRY_WRAPPED_FUNCTIONS}(.*?)(\\${QUERY_END_INDICATOR}|\\${SENTRY_REEXPORTED_FUNCTIONS})`,
+    `\\${MYTRACELIGHT_WRAPPED_FUNCTIONS}(.*?)(\\${QUERY_END_INDICATOR}|\\${MYTRACELIGHT_REEXPORTED_FUNCTIONS})`,
   );
   // oxlint-disable-next-line sdk/no-regexp-constructor
-  const reexportRegex = new RegExp(`\\${SENTRY_REEXPORTED_FUNCTIONS}(.*?)(\\${QUERY_END_INDICATOR})`);
+  const reexportRegex = new RegExp(`\\${MYTRACELIGHT_REEXPORTED_FUNCTIONS}(.*?)(\\${QUERY_END_INDICATOR})`);
 
   const wrapMatch = query.match(wrapRegex);
   const reexportMatch = query.match(reexportRegex);
@@ -155,7 +155,7 @@ export function extractFunctionReexportQueryParameters(query: string): { wrap: s
 /**
  *  Constructs a comma-separated string with all functions that need to be re-exported later from the server entry.
  *  It uses Rollup's `exportedBindings` to determine the functions to re-export. Functions which should be wrapped
- *  (e.g. serverless handlers) are wrapped by Sentry.
+ *  (e.g. serverless handlers) are wrapped by MyTraceLight.
  */
 export function constructWrappedFunctionExportQuery(
   exportedBindings: Record<string, string[]> | null,
@@ -182,16 +182,16 @@ export function constructWrappedFunctionExportQuery(
   if (debug && functionsToExport.wrap.length === 0) {
     consoleSandbox(() =>
       console.warn(
-        "[Sentry] No functions found to wrap. In case the server needs to export async functions other than `handler` or  `server`, consider adding the name(s) to Sentry's build options `sentry.experimental_entrypointWrappedFunctions` in `nuxt.config.ts`.",
+        "[MyTraceLight] No functions found to wrap. In case the server needs to export async functions other than `handler` or  `server`, consider adding the name(s) to MyTraceLight's build options `mytracelight.experimental_entrypointWrappedFunctions` in `nuxt.config.ts`.",
       ),
     );
   }
 
   const wrapQuery = functionsToExport.wrap.length
-    ? `${SENTRY_WRAPPED_FUNCTIONS}${functionsToExport.wrap.join(',')}`
+    ? `${MYTRACELIGHT_WRAPPED_FUNCTIONS}${functionsToExport.wrap.join(',')}`
     : '';
   const reexportQuery = functionsToExport.reexport.length
-    ? `${SENTRY_REEXPORTED_FUNCTIONS}${functionsToExport.reexport.join(',')}`
+    ? `${MYTRACELIGHT_REEXPORTED_FUNCTIONS}${functionsToExport.reexport.join(',')}`
     : '';
 
   return [wrapQuery, reexportQuery].join('');
@@ -250,7 +250,7 @@ export function toResolvablePath(source: string): { path: string; wasFileUrl: bo
 }
 
 /**
- * Nitro v3 bundles every dependency by default, but `@sentry/server-runtime-injection` must load
+ * Nitro v3 bundles every dependency by default, but `@mytracelight/server-runtime-injection` must load
  * from `node_modules`: on Node versions without `Module.registerHooks` it registers its ESM loader
  * hook by file, and that file does not exist next to a bundled copy. Nitro v2 already keeps
  * dependencies external.
@@ -262,20 +262,20 @@ export function addRuntimeInjectionTraceDep(nuxt: Nuxt, isNitroV3: boolean): voi
 
   // Nuxt types `nitro` against Nitro v2, which has no `traceDeps`.
   const nitroOptions = nuxt.options.nitro as { traceDeps?: (string | RegExp)[] };
-  nitroOptions.traceDeps = [...(nitroOptions.traceDeps ?? []), '@sentry/server-runtime-injection'];
+  nitroOptions.traceDeps = [...(nitroOptions.traceDeps ?? []), '@mytracelight/server-runtime-injection'];
 }
 
 /**
- * Generates the module that sets the runtime flags `Sentry.init` and the server plugins read. Import it
- * before the Sentry server config: a statement above the config import would not survive import hoisting.
+ * Generates the module that sets the runtime flags `MyTraceLight.init` and the server plugins read. Import it
+ * before the MyTraceLight server config: a statement above the config import would not survive import hoisting.
  */
 export function addRuntimeFlagsTemplate(getPublicFilePaths: () => string[] = () => []): ResolvedNuxtTemplate {
   return addTemplate({
-    filename: 'sentry-runtime-flags.mjs',
+    filename: 'mytracelight-runtime-flags.mjs',
     write: true,
     getContents: ({ nuxt }) =>
       [
-        '// Generated by @sentry/nuxt. Sets runtime flags before the Sentry server config evaluates.',
+        '// Generated by @mytracelight/nuxt. Sets runtime flags before the MyTraceLight server config evaluates.',
         `globalThis.${NUXT_DEV_MODE_FLAG} = import.meta.dev === true;`,
         `globalThis.${NUXT_PRERENDER_FLAG} = import.meta.prerender === true;`,
         `globalThis.${NUXT_NITRO_PRESET_FLAG} = import.meta.preset;`,

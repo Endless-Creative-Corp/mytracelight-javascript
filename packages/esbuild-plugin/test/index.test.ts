@@ -1,10 +1,10 @@
-import * as bundlerPlugins from '@sentry/bundler-plugins/esbuild';
+import * as bundlerPlugins from '@mytracelight/bundler-plugins/esbuild';
 import { describe, expect, it } from 'vitest';
 import * as plugin from '../src/index';
 
-describe('@sentry/esbuild-plugin', () => {
-  it('re-exports @sentry/bundler-plugins/esbuild', () => {
-    expect(plugin.sentryEsbuildPlugin).toBe(bundlerPlugins.sentryEsbuildPlugin);
+describe('@mytracelight/esbuild-plugin', () => {
+  it('re-exports @mytracelight/bundler-plugins/esbuild', () => {
+    expect(plugin.mytracelightEsbuildPlugin).toBe(bundlerPlugins.mytracelightEsbuildPlugin);
     expect(Object.keys(plugin).sort()).toEqual(Object.keys(bundlerPlugins).sort());
   });
 

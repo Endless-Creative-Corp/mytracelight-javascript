@@ -1,13 +1,13 @@
 import { E2E_TEST_DSN } from '$env/static/private';
-import * as Sentry from '@sentry/sveltekit';
+import * as MyTraceLight from '@mytracelight/sveltekit';
 
-Sentry.init({
+MyTraceLight.init({
   environment: 'qa', // dynamic sampling bias to keep transactions
   dsn: E2E_TEST_DSN,
   tunnel: `http://localhost:3031/`, // proxy server
 });
 
 // not logging anything to console to avoid noise in the test output
-export const handleError = Sentry.handleErrorWithSentry(() => {});
+export const handleError = MyTraceLight.handleErrorWithMyTraceLight(() => {});
 
-export const handle = Sentry.sentryHandle();
+export const handle = MyTraceLight.mytracelightHandle();

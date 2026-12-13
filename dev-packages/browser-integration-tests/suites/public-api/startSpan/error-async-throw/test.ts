@@ -1,11 +1,11 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequest, shouldSkipTracingTest } from '../../../../utils/helpers';
 import { waitForStreamedSpan } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('should capture a thrown error within an async startSpan callback', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should capture a thrown error within an async startSpan callback', async ({ getLocalTestUrl, page }) => {
   const spanPromise = waitForStreamedSpan(page, span => span.name === 'parent_span');
   const errorPromise = waitForErrorRequest(page);
 

@@ -5,17 +5,17 @@
 // We export everything from both the client part of the SDK and from the server part.
 // Some of the exports collide, which is not allowed, unless we redefine the colliding
 // exports in this file - which we do below.
-import type { Client, Integration, Options, StackParser } from '@sentry/core';
-import type { NodeOptions } from '@sentry/node';
+import type { Client, Integration, Options, StackParser } from '@mytracelight/core';
+import type { NodeOptions } from '@mytracelight/node';
 import type * as clientSdk from './index.client';
 import type * as serverSdk from './index.server';
-import sentryAstro from './index.server';
+import mytracelightAstro from './index.server';
 
 export * from './index.client';
 export * from './index.server';
-export * from '@sentry/node';
+export * from '@mytracelight/node';
 
-/** Initializes Sentry Astro SDK */
+/** Initializes MyTraceLight Astro SDK */
 export declare function init(options: Options | clientSdk.BrowserOptions | NodeOptions): Client | undefined;
 
 export declare const linkedErrorsIntegration: typeof clientSdk.linkedErrorsIntegration;
@@ -47,4 +47,4 @@ export declare const unleashIntegration: typeof clientSdk.unleashIntegration;
 export declare const growthbookIntegration: typeof clientSdk.growthbookIntegration;
 
 // oxlint-disable-next-line typescript/no-deprecated
-export default sentryAstro;
+export default mytracelightAstro;

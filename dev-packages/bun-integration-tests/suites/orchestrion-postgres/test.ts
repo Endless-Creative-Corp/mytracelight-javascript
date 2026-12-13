@@ -16,7 +16,7 @@ function runBun(args: string[]): { stdout: string; stderr: string; status: numbe
   return { stdout: res.stdout ?? '', stderr: res.stderr ?? '', status: res.status };
 }
 
-// Bun orchestrion instrumentation is BUILD-ONLY (`@sentry/bun/plugin` is a
+// Bun orchestrion instrumentation is BUILD-ONLY (`@mytracelight/bun/plugin` is a
 // `Bun.build` plugin; there is no `bun run` preload).
 //
 // A `bun run` runtime plugin cannot instrument CommonJS dependencies like
@@ -35,7 +35,7 @@ describe('orchestrion pg instrumentation (Bun)', () => {
 
       // A normal build (instrumented packages bundled) must NOT emit the
       // blanket-externalization warning.
-      expect(build.stderr).not.toContain('[Sentry]');
+      expect(build.stderr).not.toContain('[MyTraceLight]');
 
       const outfile = build.stdout.match(/BUILD_OK outfile=(.+)/)?.[1]?.trim();
       expect(outfile, `no outfile in build output:\n${build.stdout}`).toBeTruthy();
@@ -73,7 +73,7 @@ describe('orchestrion pg instrumentation (Bun)', () => {
     () => {
       const build = runBun(['run', join(dir, 'build-blanket-external.ts')]);
       expect(build.status, `build failed:\nstderr:\n${build.stderr}\nstdout:\n${build.stdout}`).toBe(0);
-      expect(build.stderr).toContain('[Sentry]');
+      expect(build.stderr).toContain('[MyTraceLight]');
       // names an affected instrumented package so the message is actionable
       expect(build.stderr).toContain('pg');
     },

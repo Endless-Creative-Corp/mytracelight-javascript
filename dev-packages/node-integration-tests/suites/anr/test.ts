@@ -1,4 +1,4 @@
-import type { Event } from '@sentry/core';
+import type { Event } from '@mytracelight/core';
 import { afterAll, describe, expect, test } from 'vitest';
 import { cleanupChildProcesses, createRunner } from '../../utils/runner';
 
@@ -114,7 +114,7 @@ describe('should report ANR when event loop blocked', { timeout: 90_000 }, () =>
 
   test('CJS', async () => {
     await createRunner(__dirname, 'basic.js')
-      .withMockSentryServer()
+      .withMockMyTraceLightServer()
       .expect({ event: ANR_EVENT_WITH_DEBUG_META })
       .start()
       .completed();
@@ -122,7 +122,7 @@ describe('should report ANR when event loop blocked', { timeout: 90_000 }, () =>
 
   test('ESM', async () => {
     await createRunner(__dirname, 'basic.mjs')
-      .withMockSentryServer()
+      .withMockMyTraceLightServer()
       .expect({ event: ANR_EVENT_WITH_DEBUG_META })
       .start()
       .completed();
@@ -143,7 +143,7 @@ describe('should report ANR when event loop blocked', { timeout: 90_000 }, () =>
     };
 
     await createRunner(__dirname, 'app-path.mjs')
-      .withMockSentryServer()
+      .withMockMyTraceLightServer()
       .expect({ event: ANR_EVENT_WITH_SPECIFIC_DEBUG_META })
       .start()
       .completed();
@@ -151,7 +151,7 @@ describe('should report ANR when event loop blocked', { timeout: 90_000 }, () =>
 
   test('multiple events via maxAnrEvents', async () => {
     await createRunner(__dirname, 'basic-multiple.mjs')
-      .withMockSentryServer()
+      .withMockMyTraceLightServer()
       .expect({ event: ANR_EVENT_WITH_DEBUG_META })
       .expect({ event: ANR_EVENT_WITH_DEBUG_META })
       .start()
@@ -160,7 +160,7 @@ describe('should report ANR when event loop blocked', { timeout: 90_000 }, () =>
 
   test('blocked indefinitely', async () => {
     await createRunner(__dirname, 'indefinite.mjs')
-      .withMockSentryServer()
+      .withMockMyTraceLightServer()
       .expect({ event: ANR_EVENT })
       .start()
       .completed();
@@ -168,7 +168,7 @@ describe('should report ANR when event loop blocked', { timeout: 90_000 }, () =>
 
   test("With --inspect the debugger isn't used", async () => {
     await createRunner(__dirname, 'basic.mjs')
-      .withMockSentryServer()
+      .withMockMyTraceLightServer()
       .withFlags('--inspect')
       .expect({ event: ANR_EVENT_WITHOUT_STACKTRACE })
       .start()
@@ -185,7 +185,7 @@ describe('should report ANR when event loop blocked', { timeout: 90_000 }, () =>
 
   test('With session', async () => {
     await createRunner(__dirname, 'basic-session.js')
-      .withMockSentryServer()
+      .withMockMyTraceLightServer()
       .unignore('session')
       .expect({
         session: {
@@ -203,7 +203,7 @@ describe('should report ANR when event loop blocked', { timeout: 90_000 }, () =>
 
   test('from forked process', async () => {
     await createRunner(__dirname, 'forker.js')
-      .withMockSentryServer()
+      .withMockMyTraceLightServer()
       .expect({ event: ANR_EVENT_WITH_SCOPE })
       .start()
       .completed();
@@ -211,7 +211,7 @@ describe('should report ANR when event loop blocked', { timeout: 90_000 }, () =>
 
   test('worker can be stopped and restarted', async () => {
     await createRunner(__dirname, 'stop-and-start.js')
-      .withMockSentryServer()
+      .withMockMyTraceLightServer()
       .expect({ event: ANR_EVENT_WITH_SCOPE })
       .start()
       .completed();
@@ -245,7 +245,7 @@ describe('should report ANR when event loop blocked', { timeout: 90_000 }, () =>
 
   test('fetches correct isolated scope', async () => {
     await createRunner(__dirname, 'isolated.mjs')
-      .withMockSentryServer()
+      .withMockMyTraceLightServer()
       .expect({ event: EXPECTED_ISOLATED_EVENT })
       .start()
       .completed();

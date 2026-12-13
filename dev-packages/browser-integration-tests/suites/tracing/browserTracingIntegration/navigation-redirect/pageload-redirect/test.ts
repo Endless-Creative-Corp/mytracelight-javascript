@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
-import { SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE } from '@sentry/core';
-import { sentryTest } from '../../../../../utils/fixtures';
+import { SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../../utils/helpers';
 import { collectStreamedSpans, getSpanOp, waitForStreamedSpan } from '../../../../../utils/spanUtils';
 import {
@@ -15,9 +15,9 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('creates a pageload root span with navigation.redirect childspan', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('creates a pageload root span with navigation.redirect childspan', async ({ getLocalTestUrl, page }) => {
   const allSpans = collectStreamedSpans(page);
   const url = await getLocalTestUrl({ testDir: __dirname });
 
@@ -26,13 +26,13 @@ sentryTest('creates a pageload root span with navigation.redirect childspan', as
   await page.goto(url);
 
   const pageloadSpan = await pageloadSpanPromise;
-  await page.evaluate(() => (window as any).Sentry.flush());
+  await page.evaluate(() => (window as any).MyTraceLight.flush());
 
   expect(getSpanOp(pageloadSpan)).toBe('pageload');
 
   expect(pageloadSpan.attributes).toMatchObject({
     [SENTRY_ORIGIN]: { type: 'string', value: 'auto.pageload.browser' },
-    [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: { type: 'integer', value: 1 },
+    [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: { type: 'integer', value: 1 },
     [SENTRY_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'url' },
     [SENTRY_OP]: { type: 'string', value: 'pageload' },
     [SENTRY_IDLE_SPAN_FINISH_REASON]: { type: 'string', value: 'idleTimeout' },
@@ -40,7 +40,7 @@ sentryTest('creates a pageload root span with navigation.redirect childspan', as
 
   expect(pageloadSpan.attributes).toMatchObject({
     [USER_AGENT_ORIGINAL]: { type: 'string', value: expect.any(String) },
-    [URL_FULL]: { type: 'string', value: 'http://sentry-test.io/index.html' },
+    [URL_FULL]: { type: 'string', value: 'http://mytracelight-test.io/index.html' },
   });
 
   const spans = allSpans.filter(span => span.attributes[SENTRY_SEGMENT_ID]?.value === pageloadSpan.span_id);
@@ -59,7 +59,7 @@ sentryTest('creates a pageload root span with navigation.redirect childspan', as
       [SENTRY_ORIGIN]: { type: 'string', value: 'auto.navigation.browser' },
       [SENTRY_SEGMENT_ID]: { type: 'string', value: pageloadSpan.span_id },
       [SENTRY_SEGMENT_NAME]: { type: 'string', value: 'Pageload' },
-      [URL_FULL]: { type: 'string', value: 'http://sentry-test.io/sub-page' },
+      [URL_FULL]: { type: 'string', value: 'http://mytracelight-test.io/sub-page' },
       [URL_PATH]: { type: 'string', value: '/sub-page' },
     },
     name: 'Navigation',

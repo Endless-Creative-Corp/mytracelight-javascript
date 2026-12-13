@@ -1,13 +1,13 @@
 {
-  "name": "@sentry/esbuild-plugin",
+  "name": "@mytracelight/esbuild-plugin",
   "version": "11.27.0",
-  "description": "Official Sentry esbuild plugin",
-  "repository": "git://github.com/getsentry/sentry-javascript.git",
-  "homepage": "https://github.com/getsentry/sentry-javascript/tree/develop/packages/esbuild-plugin",
-  "author": "Sentry",
+  "description": "Official MyTraceLight esbuild plugin",
+  "repository": "git://github.com/enrichoalkalas01/mytracelight-javascript.git",
+  "homepage": "https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/esbuild-plugin",
+  "author": "MyTraceLight",
   "license": "MIT",
   "keywords": [
-    "Sentry",
+    "MyTraceLight",
     "esbuild",
     "bundler",
     "plugin"
@@ -38,16 +38,16 @@
     "build:transpile": "rolldown -c rollup.npm.config.mjs",
     "build:types": "tsc -p tsconfig.types.json",
     "build:tarball": "pnpm pack",
-    "clean": "node ../../scripts/rm.mjs build coverage sentry-esbuild-plugin-*.tgz",
+    "clean": "node ../../scripts/rm.mjs build coverage mytracelight-esbuild-plugin-*.tgz",
     "lint": "oxlint . --type-aware",
     "lint:fix": "oxlint . --fix --type-aware",
     "test": "vitest run",
     "test:unit": "vitest run"
   },
   "dependencies": {
-    "@sentry/bundler-plugins": "11.27.0"
+    "@mytracelight/bundler-plugins": "11.27.0"
   },
   "devDependencies": {
-    "@sentry-internal/rollup-utils": "11.27.0"
+    "@mytracelight-internal/rollup-utils": "11.27.0"
   }
 }

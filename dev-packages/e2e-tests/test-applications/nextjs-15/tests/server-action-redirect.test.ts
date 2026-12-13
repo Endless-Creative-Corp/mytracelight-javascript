@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('Should handle server action redirect without capturing errors', async ({ page }) => {
   // Wait for the initial pageload span

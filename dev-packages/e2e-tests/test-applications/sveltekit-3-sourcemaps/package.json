@@ -1,11 +1,11 @@
 {
   "name": "sveltekit-3-sourcemaps",
-  "description": "E2E test app asserting what the SvelteKit SDK uploads to Sentry and what it leaves behind in `build`.",
+  "description": "E2E test app asserting what the SvelteKit SDK uploads to MyTraceLight and what it leaves behind in `build`.",
   "version": "0.0.1",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "with-mock-sentry-sourcemaps-server vite build",
+    "build": "with-mock-mytracelight-sourcemaps-server vite build",
     "clean": "npx rimraf node_modules pnpm-lock.yaml",
     "test:build": "pnpm install && pnpm build",
     "test:assert": "node assert-build.ts",
@@ -15,10 +15,10 @@
     "test:assert:delete-all": "E2E_VARIANT=delete-all pnpm test:assert"
   },
   "dependencies": {
-    "@sentry/sveltekit": "file:../../packed/sentry-sveltekit-packed.tgz"
+    "@mytracelight/sveltekit": "file:../../packed/mytracelight-sveltekit-packed.tgz"
   },
   "devDependencies": {
-    "@sentry-internal/test-utils": "file:../../packed/sentry-internal-test-utils-packed.tgz",
+    "@mytracelight-internal/test-utils": "file:../../packed/mytracelight-internal-test-utils-packed.tgz",
     "@sveltejs/adapter-node": "^6.0.0",
     "@sveltejs/kit": "^3.0.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
@@ -27,7 +27,7 @@
     "typescript": "^6.0.0",
     "vite": "^8.0.12"
   },
-  "sentryTest": {
+  "mytracelightTest": {
     "variants": [
       {
         "build-command": "pnpm test:build:manual-upload",

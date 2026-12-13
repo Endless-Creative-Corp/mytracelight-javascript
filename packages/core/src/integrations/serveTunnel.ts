@@ -14,10 +14,10 @@ const _serveTunnelIntegration = ((options: ServerTunnelOptions = {}) => {
 }) satisfies IntegrationFn;
 
 /**
- * Lets your server forward the events of a browser SDK set up with `tunnel: true` to Sentry.
+ * Lets your server forward the events of a browser SDK set up with `tunnel: true` to MyTraceLight.
  *
  * With this integration on the server and `tunnel: true` in the browser `init`, the browser sends its events to your
- * own server instead of Sentry, where ad-blockers can't drop them, and your server forwards them to Sentry.
+ * own server instead of MyTraceLight, where ad-blockers can't drop them, and your server forwards them to MyTraceLight.
  *
  * The server SDKs answer the tunnel requests before the app sees them. To serve them from your own code instead, set
  * `intercept: false` and call `handleTunnelRequestIfMatched`.
@@ -27,13 +27,13 @@ const _serveTunnelIntegration = ((options: ServerTunnelOptions = {}) => {
  * @example
  * ```js
  * // Server
- * Sentry.init({
+ * MyTraceLight.init({
  *   dsn: '__DSN__',
- *   integrations: [Sentry.serveTunnelIntegration()],
+ *   integrations: [MyTraceLight.serveTunnelIntegration()],
  * });
  *
  * // Browser
- * Sentry.init({
+ * MyTraceLight.init({
  *   dsn: '__DSN__',
  *   tunnel: true,
  * });

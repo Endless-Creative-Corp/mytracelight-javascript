@@ -1,10 +1,10 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { getCustomRecordingEvents, shouldSkipReplayTest, waitForReplayRequest } from '../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest('captures component name attribute when available', async ({ forceFlushReplay, getLocalTestUrl, page }) => {
+mytracelightTest('captures component name attribute when available', async ({ forceFlushReplay, getLocalTestUrl, page }) => {
   const reqPromise0 = waitForReplayRequest(page, 0);
 
   const url = await getLocalTestUrl({ testDir: __dirname });
@@ -48,7 +48,7 @@ sentryTest('captures component name attribute when available', async ({ forceFlu
         node: {
           attributes: {
             id: 'button',
-            'data-sentry-component': 'MyCoolButton',
+            'data-mytracelight-component': 'MyCoolButton',
           },
           id: expect.any(Number),
           tagName: 'button',
@@ -66,7 +66,7 @@ sentryTest('captures component name attribute when available', async ({ forceFlu
         node: {
           attributes: {
             id: 'input',
-            'data-sentry-component': 'MyCoolInput',
+            'data-mytracelight-component': 'MyCoolInput',
           },
           id: expect.any(Number),
           tagName: 'input',
@@ -77,7 +77,7 @@ sentryTest('captures component name attribute when available', async ({ forceFlu
   ]);
 });
 
-sentryTest('sets element name to component name attribute', async ({ forceFlushReplay, getLocalTestUrl, page }) => {
+mytracelightTest('sets element name to component name attribute', async ({ forceFlushReplay, getLocalTestUrl, page }) => {
   const reqPromise0 = waitForReplayRequest(page, 0);
 
   const url = await getLocalTestUrl({ testDir: __dirname });
@@ -121,7 +121,7 @@ sentryTest('sets element name to component name attribute', async ({ forceFlushR
         node: {
           attributes: {
             id: 'button2',
-            'data-sentry-component': 'StyledCoolButton',
+            'data-mytracelight-component': 'StyledCoolButton',
           },
           id: expect.any(Number),
           tagName: 'button',
@@ -139,7 +139,7 @@ sentryTest('sets element name to component name attribute', async ({ forceFlushR
         node: {
           attributes: {
             id: 'input2',
-            'data-sentry-component': 'StyledCoolInput',
+            'data-mytracelight-component': 'StyledCoolInput',
           },
           id: expect.any(Number),
           tagName: 'input',

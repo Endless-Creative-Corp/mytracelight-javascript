@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
-import { startSpan, wrapMcpServerWithSentry } from '@sentry/node';
+import { startSpan, wrapMcpServerWithMyTraceLight } from '@mytracelight/node';
 
 const requestContext = new AsyncLocalStorage();
 let resolverCalls = 0;
 const handler = createMcpHandler(async () => {
   await new Promise(resolve => setImmediate(resolve));
-  const server = wrapMcpServerWithSentry(new McpServer({ name: 'test-server', version: '1.0.0' }), {
+  const server = wrapMcpServerWithMyTraceLight(new McpServer({ name: 'test-server', version: '1.0.0' }), {
     getOAuthClientName(authInfo) {
       resolverCalls++;
       return authInfo?.extra?.clientName ?? requestContext.getStore();

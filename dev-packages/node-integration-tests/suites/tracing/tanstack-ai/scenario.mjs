@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { chat, toolDefinition } from '@tanstack/ai';
 import { fakeText } from '@tanstack/ai/testing';
 
@@ -20,9 +20,9 @@ plain.setResponses([{ text: 'Hello!' }]);
 const structured = fakeText({ model: 'fake-model' });
 structured.setResponses([{ text: '{"city":"Kyoto"}' }]);
 
-await Sentry.startSpan({ name: 'main' }, async () => {
+await MyTraceLight.startSpan({ name: 'main' }, async () => {
   // The run starts only when the stream is read, here outside of the span that `chat()` was called in.
-  const stream = Sentry.startSpan({ name: 'create-stream' }, () =>
+  const stream = MyTraceLight.startSpan({ name: 'create-stream' }, () =>
     chat({
       adapter: streamed,
       threadId: 'thread-stream',

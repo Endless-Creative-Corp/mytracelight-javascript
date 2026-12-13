@@ -1,5 +1,5 @@
 import Route from '@ember/routing/route';
-import { instrumentRoutePerformance } from '@sentry/ember';
+import { instrumentRoutePerformance } from '@mytracelight/ember';
 
 function sleep(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));

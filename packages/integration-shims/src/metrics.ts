@@ -1,4 +1,4 @@
-import { consoleSandbox } from '@sentry/core';
+import { consoleSandbox } from '@mytracelight/core';
 import { DEBUG_BUILD } from './debug-build';
 
 /**
@@ -9,7 +9,7 @@ import { DEBUG_BUILD } from './debug-build';
 function metricShim(_name: unknown, _value?: unknown, _options?: unknown): void {
   DEBUG_BUILD &&
     consoleSandbox(() => {
-      console.warn('You are using Sentry.metrics.* even though this bundle does not include metrics.');
+      console.warn('You are using MyTraceLight.metrics.* even though this bundle does not include metrics.');
     });
 }
 

@@ -74,7 +74,7 @@ describe('oRPC integration', () => {
               values: [
                 {
                   type: 'Error',
-                  value: 'Sentry Test Error',
+                  value: 'MyTraceLight Test Error',
                   mechanism: { type: 'auto.rpc.orpc', handled: false },
                 },
               ],
@@ -102,7 +102,7 @@ describe('oRPC integration', () => {
         .expect({
           event: {
             transaction: 'POST planet/crash',
-            exception: { values: [{ type: 'Error', value: 'Sentry Test Error' }] },
+            exception: { values: [{ type: 'Error', value: 'MyTraceLight Test Error' }] },
           },
         })
         .start();
@@ -123,7 +123,7 @@ describe('oRPC integration', () => {
               values: [
                 {
                   type: 'Error',
-                  value: 'Sentry Stream Error',
+                  value: 'MyTraceLight Stream Error',
                   mechanism: { type: 'auto.rpc.orpc', handled: false },
                 },
               ],
@@ -137,7 +137,7 @@ describe('oRPC integration', () => {
       await runner.completed();
     });
 
-    // `@sentry/node` doesn't instrument Deno's `fetch` (see `NO_FETCH_INSTRUMENTATION` in the Deno excludes).
+    // `@mytracelight/node` doesn't instrument Deno's `fetch` (see `NO_FETCH_INSTRUMENTATION` in the Deno excludes).
     test.runIf(supports({ runtimes: ['node', 'bun'] }))(
       'continues the trace of an oRPC client call on the server',
       async () => {

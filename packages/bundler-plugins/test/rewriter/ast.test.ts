@@ -30,7 +30,7 @@ describe('isCallToMethod', () => {
   });
 
   it('matches a member call', () => {
-    expect(isCallToMethod(expressionOf('Sentry.wrap(x);'), 'wrap')).toBe(true);
+    expect(isCallToMethod(expressionOf('MyTraceLight.wrap(x);'), 'wrap')).toBe(true);
   });
 
   it('does not match another function or a non-call', () => {

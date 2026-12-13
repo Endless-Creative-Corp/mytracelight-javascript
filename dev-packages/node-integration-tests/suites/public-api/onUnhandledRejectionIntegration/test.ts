@@ -1,4 +1,4 @@
-import type { Event, SerializedStreamedSpanContainer } from '@sentry/node';
+import type { Event, SerializedStreamedSpanContainer } from '@mytracelight/node';
 import * as childProcess from 'child_process';
 import * as path from 'path';
 import { afterAll, describe, expect, test } from 'vitest';
@@ -130,7 +130,7 @@ test rejection`);
     await createRunner(__dirname, 'scenario-warn.ts').expect({ event: expectedEvent }).start().completed();
   });
 
-  // Deno always exits on an unhandled rejection, so `@sentry/deno` has no `onUnhandledRejectionIntegration`
+  // Deno always exits on an unhandled rejection, so `@mytracelight/deno` has no `onUnhandledRejectionIntegration`
   // and no strict mode to configure.
   test.runIf(supports({ runtimes: ['node', 'bun'] }))(
     'captures exceptions for unhandled rejections in strict mode',

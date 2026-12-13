@@ -130,7 +130,7 @@ export function closeSession(session: Session, status?: Exclude<SessionStatus, '
 
 /**
  * Serializes a passed session object to a JSON object with a slightly different structure.
- * This is necessary because the Sentry backend requires a slightly different schema of a session
+ * This is necessary because the MyTraceLight backend requires a slightly different schema of a session
  * than the one the JS SDKs use internally.
  *
  * @param session the session to be converted

@@ -1,4 +1,4 @@
-import { envToBool } from '@sentry/core';
+import { envToBool } from '@mytracelight/core';
 
 /**
  * Parse the spotlight option with proper precedence:
@@ -16,8 +16,8 @@ export function getSpotlightConfig(optionsSpotlight: boolean | string | undefine
   }
 
   // optionsSpotlight is true or undefined
-  const envBool = envToBool(process.env.SENTRY_SPOTLIGHT, { strict: true });
-  const envUrl = envBool === null && process.env.SENTRY_SPOTLIGHT ? process.env.SENTRY_SPOTLIGHT : undefined;
+  const envBool = envToBool(process.env.MYTRACELIGHT_SPOTLIGHT, { strict: true });
+  const envUrl = envBool === null && process.env.MYTRACELIGHT_SPOTLIGHT ? process.env.MYTRACELIGHT_SPOTLIGHT : undefined;
 
   return optionsSpotlight === true
     ? (envUrl ?? true) // true: use env URL if present, otherwise true

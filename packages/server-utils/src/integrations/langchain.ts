@@ -1,6 +1,6 @@
 import * as diagnosticsChannel from '../utils/diagnosticsChannel';
-import type { IntegrationFn, Span } from '@sentry/core';
-import { _INTERNAL_skipAiProviderWrapping, defineIntegration, startInactiveSpan } from '@sentry/core';
+import type { IntegrationFn, Span } from '@mytracelight/core';
+import { _INTERNAL_skipAiProviderWrapping, defineIntegration, startInactiveSpan } from '@mytracelight/core';
 import { ANTHROPIC_AI_INTEGRATION_NAME } from '../ai/anthropic-ai/constants';
 import { GOOGLE_GENAI_INTEGRATION_NAME } from '../ai/google-genai/constants';
 import { createLangChainCallbackHandler } from '../ai/langchain';
@@ -60,7 +60,7 @@ const _langChainIntegration = ((options: LangChainOptions = {}) => {
       // Chat models only mutate the call args, so they subscribe without the
       // async-context binding. Kept separate so a missing binding never defers
       // them: on the bundler path the wait would push subscription past
-      // `Sentry.init()` and early calls would run with no subscriber.
+      // `MyTraceLight.init()` and early calls would run with no subscriber.
       invokeOrchestrionInstrumentation(client, langchainModuleNames, instrumentChatModels, [options], {
         requiresTracingChannelBinding: false,
       });
@@ -73,9 +73,9 @@ const _langChainIntegration = ((options: LangChainOptions = {}) => {
 
 function instrumentChatModels(options: LangChainOptions): void {
   // One stateful handler tracks spans across the whole run tree, just like the OTel path.
-  const sentryHandler = createLangChainCallbackHandler(options);
+  const mytracelightHandler = createLangChainCallbackHandler(options);
 
-  // Chat models: inject the Sentry callback handler into the call options (arg 1). LangChain's own
+  // Chat models: inject the MyTraceLight callback handler into the call options (arg 1). LangChain's own
   // callback dispatch then creates the spans, exactly as in the OTel path, so no span is opened
   // here — a `start` subscriber (which also makes orchestrion wrap the function) is enough.
   const injectHandler = (message: unknown): void => {
@@ -93,7 +93,7 @@ function instrumentChatModels(options: LangChainOptions): void {
     // Without callbacks of its own, the call would otherwise lose the parent run and its tracers (e.g. LangSmith).
     callOptions.callbacks = _INTERNAL_mergeLangChainCallbackHandler(
       callOptions.callbacks ?? getInheritedLangChainCallbacks(),
-      sentryHandler,
+      mytracelightHandler,
     );
 
     const conversationIdMetadata = getConversationIdMetadataFromConfig(callOptions);
@@ -150,7 +150,7 @@ function createEmbeddingsSpan(data: EmbeddingsChannelContext, options: LangChain
 
 /**
  * Diagnostics-channel-based LangChain integration. Subscribes to the diagnostics_channels
- * injected into `@langchain/core`'s `BaseChatModel` (to inject the Sentry callback handler) and into
- * `@langchain/openai`'s embedding methods, so it requires the Sentry runtime hook or bundler plugin.
+ * injected into `@langchain/core`'s `BaseChatModel` (to inject the MyTraceLight callback handler) and into
+ * `@langchain/openai`'s embedding methods, so it requires the MyTraceLight runtime hook or bundler plugin.
  */
 export const langChainIntegration = /* @__PURE__ */ defineIntegration(_langChainIntegration);

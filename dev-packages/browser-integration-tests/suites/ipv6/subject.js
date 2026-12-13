@@ -1,1 +1,1 @@
-Sentry.captureException(new Error('Test error'));
+MyTraceLight.captureException(new Error('Test error'));

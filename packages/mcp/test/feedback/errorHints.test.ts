@@ -1,4 +1,4 @@
-import { debug, getClient } from '@sentry/core';
+import { debug, getClient } from '@mytracelight/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { addFeedbackTool } from '../../src/feedback/addFeedbackTool';
 import type { ErrorHintContext } from '../../src/feedback/errorHints';
@@ -6,7 +6,7 @@ import { shouldHintFeedback } from '../../src/feedback/errorHints';
 import { feedbackHint, withFeedbackHint } from '../../src/feedback/captureFeedback';
 import { asMcpRequest, runToolCallback } from './mcpRequest';
 
-vi.mock('@sentry/core', async importOriginal => {
+vi.mock('@mytracelight/core', async importOriginal => {
   const actual = await importOriginal<Record<string, unknown>>();
   return { ...actual, captureFeedback: vi.fn(() => 'event-id'), getClient: vi.fn() };
 });
@@ -17,7 +17,7 @@ const HINT =
 type Callback = (...args: unknown[]) => unknown;
 
 // Mimics the SDK's `tools/call`: thrown errors become results, plus v2's text for non-object `structuredContent`.
-// Like a server wrapped with `wrapMcpServerWithSentry`, each call has its own `mcpRequest` that records the tool call.
+// Like a server wrapped with `wrapMcpServerWithMyTraceLight`, each call has its own `mcpRequest` that records the tool call.
 function createServer() {
   const _registeredTools: Record<string, Record<string, unknown>> = {};
   const _requestHandlers = new Map<string, Callback>();
@@ -266,7 +266,7 @@ describe('error hints', () => {
     ]);
   });
 
-  it('adds no hint and warns once when the server is not wrapped with wrapMcpServerWithSentry', async () => {
+  it('adds no hint and warns once when the server is not wrapped with wrapMcpServerWithMyTraceLight', async () => {
     const warn = vi.spyOn(debug, 'warn').mockImplementation(() => undefined);
     const server = createServer();
     addFeedbackTool(server);
@@ -296,7 +296,7 @@ describe('error hints', () => {
     });
   });
 
-  it('skips the hint while Sentry has no client and adds it once it has one', async () => {
+  it('skips the hint while MyTraceLight has no client and adds it once it has one', async () => {
     const client = getClient();
     vi.mocked(getClient).mockReturnValue(undefined);
     const server = createServer();

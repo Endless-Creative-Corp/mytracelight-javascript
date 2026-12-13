@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
-import type { ClientReport } from '@sentry/core';
-import { extractTraceparentData, parseBaggageHeader } from '@sentry/core';
-import { sentryTest } from '../../../../../../utils/fixtures';
+import type { ClientReport } from '@mytracelight/core';
+import { extractTraceparentData, parseBaggageHeader } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../../../utils/fixtures';
 import {
   envelopeRequestParser,
   envelopeUrlRegex,
@@ -12,14 +12,14 @@ import {
   waitForTracingHeadersOnUrl,
 } from '../../../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
 const metaTagSampleRand = 0.9;
 const metaTagSampleRate = 0.2;
 const metaTagTraceId = '12345678901234567890123456789012';
 
-sentryTest.describe('When `consistentTraceSampling` is `true` and page contains <meta> tags', () => {
-  sentryTest(
+mytracelightTest.describe('When `consistentTraceSampling` is `true` and page contains <meta> tags', () => {
+  mytracelightTest(
     'Continues negative sampling decision from meta tag across all traces and downstream propagations',
     async ({ getLocalTestUrl, page }) => {
       const url = await getLocalTestUrl({ testDir: __dirname });
@@ -37,31 +37,31 @@ sentryTest.describe('When `consistentTraceSampling` is `true` and page contains 
         ),
       );
 
-      await sentryTest.step('Initial pageload', async () => {
+      await mytracelightTest.step('Initial pageload', async () => {
         await page.goto(url);
         expect(txnsReceived).toEqual(0);
       });
 
-      await sentryTest.step('Custom instrumented button click', async () => {
+      await mytracelightTest.step('Custom instrumented button click', async () => {
         await page.locator('#btn1').click();
         expect(txnsReceived).toEqual(0);
       });
 
-      await sentryTest.step('Navigation', async () => {
+      await mytracelightTest.step('Navigation', async () => {
         await page.goto(`${url}#foo`);
         expect(txnsReceived).toEqual(0);
       });
 
-      await sentryTest.step('Make fetch request', async () => {
-        const tracingHeadersPromise = waitForTracingHeadersOnUrl(page, 'http://sentry-test-external.io');
+      await mytracelightTest.step('Make fetch request', async () => {
+        const tracingHeadersPromise = waitForTracingHeadersOnUrl(page, 'http://mytracelight-test-external.io');
 
         await page.locator('#btn2').click();
-        const { baggage, sentryTrace } = await tracingHeadersPromise;
+        const { baggage, mytracelightTrace } = await tracingHeadersPromise;
 
-        expect(sentryTrace).toBeDefined();
+        expect(mytracelightTrace).toBeDefined();
         expect(baggage).toBeDefined();
 
-        expect(extractTraceparentData(sentryTrace)).toEqual({
+        expect(extractTraceparentData(mytracelightTrace)).toEqual({
           traceId: expect.not.stringContaining(metaTagTraceId),
           parentSpanId: expect.stringMatching(/^[\da-f]{16}$/),
           parentSampled: false,
@@ -78,7 +78,7 @@ sentryTest.describe('When `consistentTraceSampling` is `true` and page contains 
         });
       });
 
-      await sentryTest.step('Client report', async () => {
+      await mytracelightTest.step('Client report', async () => {
         await hidePage(page);
         const clientReport = envelopeRequestParser<ClientReport>(await clientReportPromise);
         expect(clientReport).toEqual({
@@ -98,8 +98,8 @@ sentryTest.describe('When `consistentTraceSampling` is `true` and page contains 
         });
       });
 
-      await sentryTest.step('No transactions sent after processing completes', async () => {
-        expect(await page.evaluate(() => (window as any).Sentry.flush())).toBe(true);
+      await mytracelightTest.step('No transactions sent after processing completes', async () => {
+        expect(await page.evaluate(() => (window as any).MyTraceLight.flush())).toBe(true);
         expect(txnsReceived).toEqual(0);
       });
     },

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 
-test('Sends an error thrown in a task to Sentry', async ({ request }) => {
+test('Sends an error thrown in a task to MyTraceLight', async ({ request }) => {
   const errorEventPromise = waitForError('nitro-3', event => {
     return !!event.exception?.values?.some(v => v.value === 'This is a task error');
   });

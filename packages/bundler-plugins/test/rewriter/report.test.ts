@@ -12,7 +12,7 @@ describe('formatReport', () => {
     const report = createReport();
     report.skipped.push('requestMiddleware', 'functionMiddleware');
     expect(formatReport(report, '/app/start.ts')).toBe(
-      '[Sentry] Could not auto-instrument requestMiddleware and functionMiddleware in /app/start.ts.',
+      '[MyTraceLight] Could not auto-instrument requestMiddleware and functionMiddleware in /app/start.ts.',
     );
   });
 });

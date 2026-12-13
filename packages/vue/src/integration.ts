@@ -1,5 +1,5 @@
-import { getRouteProvider, setRouteProvider } from '@sentry/browser';
-import { consoleSandbox, defineIntegration, GLOBAL_OBJ, hasSpansEnabled } from '@sentry/core';
+import { getRouteProvider, setRouteProvider } from '@mytracelight/browser';
+import { consoleSandbox, defineIntegration, GLOBAL_OBJ, hasSpansEnabled } from '@mytracelight/core';
 import { DEFAULT_HOOKS, DEFAULT_ROOT_SPAN_TIMEOUT } from './constants';
 import { DEBUG_BUILD } from './debug-build';
 import { attachErrorHandler } from './errorhandler';
@@ -33,7 +33,7 @@ export const vueIntegration = defineIntegration((integrationOptions: Partial<Vue
       if (!options.Vue && !options.app) {
         consoleSandbox(() => {
           console.warn(
-            '[@sentry/vue]: Misconfigured SDK. Vue specific errors will not be captured. Update your `Sentry.init` call with an appropriate config option: `app` (Application Instance - Vue 3) or `Vue` (Vue Constructor - Vue 2).',
+            '[@mytracelight/vue]: Misconfigured SDK. Vue specific errors will not be captured. Update your `MyTraceLight.init` call with an appropriate config option: `app` (Application Instance - Vue 3) or `Vue` (Vue Constructor - Vue 2).',
           );
         });
         return;
@@ -72,7 +72,7 @@ const vueInit = (app: Vue, options: Options): void => {
     if (isMounted === true) {
       consoleSandbox(() => {
         console.warn(
-          '[@sentry/vue]: Misconfigured SDK. Vue app is already mounted. Make sure to call `app.mount()` after `Sentry.init()`.',
+          '[@mytracelight/vue]: Misconfigured SDK. Vue app is already mounted. Make sure to call `app.mount()` after `MyTraceLight.init()`.',
         );
       });
     }
@@ -125,7 +125,7 @@ function warnAboutLostComponentTracking(app: Vue, tracingOptions: Partial<Tracin
 
   consoleSandbox(() => {
     console.warn(
-      `[@sentry/vue]: The Vue Options API is disabled (\`__VUE_OPTIONS_API__: false\`). Sentry still records the \`Application Render\` and root component mount spans, but component tracking (\`trackComponents\`) needs the Options API. ${fix}`,
+      `[@mytracelight/vue]: The Vue Options API is disabled (\`__VUE_OPTIONS_API__: false\`). MyTraceLight still records the \`Application Render\` and root component mount spans, but component tracking (\`trackComponents\`) needs the Options API. ${fix}`,
     );
   });
 }

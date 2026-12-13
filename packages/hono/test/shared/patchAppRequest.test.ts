@@ -1,10 +1,10 @@
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { Hono } from 'hono';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { applyHonoPatches } from '@sentry/server-utils';
+import { applyHonoPatches } from '@mytracelight/server-utils';
 
-vi.mock('@sentry/core', async () => {
-  const actual = await vi.importActual('@sentry/core');
+vi.mock('@mytracelight/core', async () => {
+  const actual = await vi.importActual('@mytracelight/core');
   return {
     ...actual,
     startSpan: vi.fn((_opts: unknown, callback: () => unknown) => callback()),
@@ -12,8 +12,8 @@ vi.mock('@sentry/core', async () => {
   };
 });
 
-const startSpanMock = SentryCore.startSpan as ReturnType<typeof vi.fn>;
-const getActiveSpanMock = SentryCore.getActiveSpan as ReturnType<typeof vi.fn>;
+const startSpanMock = MyTraceLightCore.startSpan as ReturnType<typeof vi.fn>;
+const getActiveSpanMock = MyTraceLightCore.getActiveSpan as ReturnType<typeof vi.fn>;
 
 describe('patchAppRequest', () => {
   beforeEach(() => {
@@ -114,8 +114,8 @@ describe('patchAppRequest', () => {
     applyHonoPatches(app);
 
     // oxlint-disable-next-line typescript/no-explicit-any
-    const sentryOriginal = (app.request as any).__sentry_original__;
-    expect(sentryOriginal).toBe(originalRequest);
+    const mytracelightOriginal = (app.request as any).__sentry_original__;
+    expect(mytracelightOriginal).toBe(originalRequest);
   });
 
   it('extracts pathname from a full URL string instead of using the raw string', async () => {

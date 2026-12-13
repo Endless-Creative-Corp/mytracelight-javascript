@@ -9,10 +9,10 @@ import {
   URL_PATH,
 } from '@sentry/conventions/attributes';
 import { HTTP_SERVER, MIDDLEWARE } from '@sentry/conventions/op';
-import { stripUrlQueryAndFragment } from '@sentry/core';
+import { stripUrlQueryAndFragment } from '@mytracelight/core';
 import { getMiddlewareSegmentNameForPath, MIDDLEWARE_SPAN_NAME_REGEX } from '../common/utils/middlewareSegmentName';
 import { ATTR_NEXT_ROUTE, ATTR_NEXT_SPAN_NAME, ATTR_NEXT_SPAN_TYPE } from '../common/nextSpanAttributes';
-import { TRANSACTION_ATTR_SENTRY_ROUTE_BACKFILL } from '../common/span-attributes-with-logic-attached';
+import { TRANSACTION_ATTR_MYTRACELIGHT_ROUTE_BACKFILL } from '../common/span-attributes-with-logic-attached';
 import { backfillHttpResponseStatusCode } from '../common/utils/backfillHttpResponseStatusCode';
 
 export interface MutableRootSpan {
@@ -36,7 +36,7 @@ export interface MutableRootSpan {
 export function enhanceHandleRequestRootSpan(span: MutableRootSpan): void {
   const { attributes } = span;
 
-  // On Cloudflare Workers, the `http.server` span of `withSentry` from `@sentry/cloudflare` is the request root span.
+  // On Cloudflare Workers, the `http.server` span of `withMyTraceLight` from `@mytracelight/cloudflare` is the request root span.
   if (
     attributes[ATTR_NEXT_SPAN_TYPE] !== 'BaseServer.handleRequest' &&
     attributes[SENTRY_ORIGIN] !== 'auto.http.cloudflare'
@@ -73,7 +73,7 @@ export function enhanceHandleRequestRootSpan(span: MutableRootSpan): void {
   }
 
   // backfill transaction name for pages that would otherwise contain unparameterized routes
-  const routeBackfill = attributes[TRANSACTION_ATTR_SENTRY_ROUTE_BACKFILL];
+  const routeBackfill = attributes[TRANSACTION_ATTR_MYTRACELIGHT_ROUTE_BACKFILL];
   if (typeof routeBackfill === 'string' && span.getName() !== 'GET /_app') {
     span.setName(`${typeof method === 'string' ? method : 'GET'} ${routeBackfill}`);
     attributes[SENTRY_SEGMENT_NAME_SOURCE] = 'route';

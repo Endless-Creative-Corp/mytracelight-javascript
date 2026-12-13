@@ -16,7 +16,7 @@ describe('Integration | getRecordingMode()', () => {
       replayOptions: {
         stickySession: false,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 1.0,
       },
     });
@@ -28,7 +28,7 @@ describe('Integration | getRecordingMode()', () => {
       replayOptions: {
         stickySession: false,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 1.0,
       },
     });
@@ -42,7 +42,7 @@ describe('Integration | getRecordingMode()', () => {
       replayOptions: {
         stickySession: false,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 1.0,
       },
     });
@@ -53,7 +53,7 @@ describe('Integration | getRecordingMode()', () => {
   test('returns undefined when session sampling is disabled', async () => {
     const { integration } = await resetSdkMock({
       replayOptions: { stickySession: false },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 0.0,
         replaysOnErrorSampleRate: 0.0,
       },
@@ -64,7 +64,7 @@ describe('Integration | getRecordingMode()', () => {
   test('returns "buffer" when session rate is 0 and onError rate is 1', async () => {
     const { integration } = await resetSdkMock({
       replayOptions: { stickySession: false },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 0.0,
         replaysOnErrorSampleRate: 1.0,
       },
@@ -75,7 +75,7 @@ describe('Integration | getRecordingMode()', () => {
   test('returns "session" when both sampling rates are 1', async () => {
     const { integration } = await resetSdkMock({
       replayOptions: { stickySession: false },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 1.0,
         replaysOnErrorSampleRate: 1.0,
       },

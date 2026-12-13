@@ -7,7 +7,7 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { FUNCTION } from '@sentry/conventions/op';
-import type { Integration, Options, Span } from '@sentry/core';
+import type { Integration, Options, Span } from '@mytracelight/core';
 import {
   defineIntegration,
   getActiveSpan,
@@ -19,9 +19,9 @@ import {
   SPAN_STATUS_ERROR,
   SPAN_STATUS_OK,
   startInactiveSpan,
-} from '@sentry/core';
-import type { TracingChannelPayloadWithSpan } from '@sentry/server-utils';
-import { bindTracingChannelToSpan, diagnosticsTracingChannel } from '@sentry/server-utils';
+} from '@mytracelight/core';
+import type { TracingChannelPayloadWithSpan } from '@mytracelight/server-utils';
+import { bindTracingChannelToSpan, diagnosticsTracingChannel } from '@mytracelight/server-utils';
 
 /** Nuxt marks the channels as experimental, so every field is optional. */
 interface NuxtRenderPayload {
@@ -85,7 +85,7 @@ function isSkippedRender(data: TracingChannelPayloadWithSpan<NuxtRenderPayload>)
 
 /**
  * A component error does not reject the render. Nuxt keeps the error in the payload and throws it after the render.
- * A 3xx or 4xx error is not a failure, as in `sentryCaptureErrorHook`.
+ * A 3xx or 4xx error is not a failure, as in `mytracelightCaptureErrorHook`.
  */
 function isFailedPageRender(payload: NuxtRenderPayload): boolean {
   const error = payload.ssrContext?.payload?.error;

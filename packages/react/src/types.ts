@@ -78,7 +78,7 @@ export type MatchRoutes = (
 ) => RouteMatchAlias[] | null;
 
 /**
- * The resolved React Router instrumentation config for a given client, captured during `Sentry.init()`.
+ * The resolved React Router instrumentation config for a given client, captured during `MyTraceLight.init()`.
  * Stored per-client and threaded through the instrumentation so nothing depends on module-scope state.
  */
 export interface ReactRouterConfig {

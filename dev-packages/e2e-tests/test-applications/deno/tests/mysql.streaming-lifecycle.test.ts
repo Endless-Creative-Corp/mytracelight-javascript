@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getSpanOp } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp } from '@mytracelight-internal/test-utils';
 
 import { isSegmentFor } from './utils';
 
 const isRequestSegment = isSegmentFor('/test-mysql');
 
 test('mysql queries emit a db span with orchestrion-channel attributes', async ({ baseURL }) => {
-  // Each incoming request gets a Sentry http.server segment span (via the
+  // Each incoming request gets a MyTraceLight http.server segment span (via the
   // default denoServeIntegration); the mysql queries run inside it, so their
   // db spans join that trace.
   const spansPromise = collectStreamedSpans(

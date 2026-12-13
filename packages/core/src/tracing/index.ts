@@ -7,9 +7,9 @@ export {
   spanIsTracerProviderSpan,
 } from './utils';
 export { TRACING_DEFAULTS } from './idleSpan';
-export { SentrySpan } from './sentrySpan';
+export { MyTraceLightSpan } from './mytracelightSpan';
 export { _INTERNAL_setDeferSegmentSpanCapture } from './deferSegmentSpanCapture';
-export { SentryNonRecordingSpan } from './sentryNonRecordingSpan';
+export { MyTraceLightNonRecordingSpan } from './mytracelightNonRecordingSpan';
 export {
   setHttpStatus,
   getSpanStatusFromHttpCode,

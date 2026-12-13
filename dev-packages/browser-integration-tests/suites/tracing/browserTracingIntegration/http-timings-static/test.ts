@@ -16,18 +16,18 @@ import {
   NETWORK_PROTOCOL_VERSION,
 } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { envelopeRequestParser, shouldSkipTracingTest, waitForTransactionRequest } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('creates fetch spans with http timing', async ({ browserName, getLocalTestUrl, page }) => {
+mytracelightTest('creates fetch spans with http timing', async ({ browserName, getLocalTestUrl, page }) => {
   const supportedBrowsers = ['chromium', 'firefox'];
 
   if (!supportedBrowsers.includes(browserName)) {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
-  await page.route('http://sentry-test-site.example/*', async route => {
+  await page.route('http://mytracelight-test-site.example/*', async route => {
     const request = route.request();
     const postData = await request.postDataJSON();
 
@@ -50,7 +50,7 @@ sentryTest('creates fetch spans with http timing', async ({ browserName, getLoca
 
   requestSpans?.forEach((span, index) =>
     expect(span).toMatchObject({
-      description: `GET http://sentry-test-site.example/${index}`,
+      description: `GET http://mytracelight-test-site.example/${index}`,
       parent_span_id: tracingEvent.contexts?.trace?.span_id,
       span_id: expect.stringMatching(/[a-f\d]{16}/),
       start_timestamp: expect.any(Number),

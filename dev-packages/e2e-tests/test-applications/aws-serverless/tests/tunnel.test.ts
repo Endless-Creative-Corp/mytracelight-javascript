@@ -1,13 +1,13 @@
 import { InvokeCommand } from '@aws-sdk/client-lambda';
 import type { LambdaClient } from '@aws-sdk/client-lambda';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 import { createServer } from 'node:http';
-import { getTunnelPath } from '@sentry/aws-serverless';
+import { getTunnelPath } from '@mytracelight/aws-serverless';
 import { getHostIp } from '../src/stack';
 import { expect, test } from './lambda-fixtures';
 
 /**
- * The headers of Sentry's answer the Node tunnel passes on, see `FORWARDED_RESPONSE_HEADERS` in `@sentry/core`.
+ * The headers of MyTraceLight's answer the Node tunnel passes on, see `FORWARDED_RESPONSE_HEADERS` in `@mytracelight/core`.
  */
 const FORWARDED_RESPONSE_HEADERS = ['content-type', 'retry-after', 'x-sentry-rate-limits'];
 
@@ -124,7 +124,7 @@ test.describe('managed tunnel', () => {
       const response = JSON.parse(result.payload);
       expect(response.statusCode).toBe(200);
       expect(response).toHaveProperty(headersKey);
-      // Only the headers the browser SDK reads, like the Node answer, not the ones about the connection to Sentry.
+      // Only the headers the browser SDK reads, like the Node answer, not the ones about the connection to MyTraceLight.
       const headerNames = Object.keys(response[headersKey]);
       expect(headerNames.filter(name => !FORWARDED_RESPONSE_HEADERS.includes(name))).toEqual([]);
       await forwarded;
@@ -163,10 +163,10 @@ test.describe('managed tunnel', () => {
     // An unended stream would hold the invocation until the 10s function timeout.
     expect(result.functionError).toBeUndefined();
     expect(Date.now() - startedAt).toBeLessThan(8_000);
-    expect(result.payload).toBe('Failed to forward envelope to Sentry');
+    expect(result.payload).toBe('Failed to forward envelope to MyTraceLight');
   });
 
-  test('ends the stream with an error answer when the answer from Sentry breaks off', async ({ lambdaClient }) => {
+  test('ends the stream with an error answer when the answer from MyTraceLight breaks off', async ({ lambdaClient }) => {
     // Answers 200, then drops the connection before the body is complete.
     const ingest = createServer((req, res) => {
       req.resume();

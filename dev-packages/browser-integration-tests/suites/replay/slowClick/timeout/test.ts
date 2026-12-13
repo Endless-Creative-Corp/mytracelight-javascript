@@ -1,10 +1,10 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { getCustomRecordingEvents, shouldSkipReplayTest, waitForReplayRequest } from '../../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest('mutation after timeout results in slow click', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('mutation after timeout results in slow click', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   await Promise.all([waitForReplayRequest(page, 0), page.goto(url)]);
@@ -39,7 +39,7 @@ sentryTest('mutation after timeout results in slow click', async ({ getLocalTest
         },
         nodeId: expect.any(Number),
         timeAfterClickMs: 3500,
-        url: 'http://sentry-test.io/index.html',
+        url: 'http://mytracelight-test.io/index.html',
       },
       message: 'body > button#mutationButtonLate',
       timestamp: expect.any(Number),
@@ -47,7 +47,7 @@ sentryTest('mutation after timeout results in slow click', async ({ getLocalTest
   ]);
 });
 
-sentryTest('console.log results in slow click', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('console.log results in slow click', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   await Promise.all([waitForReplayRequest(page, 0), page.goto(url)]);
@@ -83,7 +83,7 @@ sentryTest('console.log results in slow click', async ({ getLocalTestUrl, page }
         },
         nodeId: expect.any(Number),
         timeAfterClickMs: 3500,
-        url: 'http://sentry-test.io/index.html',
+        url: 'http://mytracelight-test.io/index.html',
       },
       message: 'body > button#consoleLogButton',
       timestamp: expect.any(Number),

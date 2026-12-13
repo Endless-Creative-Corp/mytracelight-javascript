@@ -9,7 +9,7 @@ export interface PromiseBuffer<T> {
   drain(timeout?: number): PromiseLike<boolean>;
 }
 
-export const SENTRY_BUFFER_FULL_ERROR = Symbol.for('SentryBufferFullError');
+export const MYTRACELIGHT_BUFFER_FULL_ERROR = Symbol.for('MyTraceLightBufferFullError');
 
 /**
  * Creates an new PromiseBuffer object with the specified limit
@@ -44,7 +44,7 @@ export function makePromiseBuffer<T>(limit: number = 100): PromiseBuffer<T> {
    */
   function add(taskProducer: () => PromiseLike<T>): PromiseLike<T> {
     if (!isReady()) {
-      return rejectedSyncPromise(SENTRY_BUFFER_FULL_ERROR);
+      return rejectedSyncPromise(MYTRACELIGHT_BUFFER_FULL_ERROR);
     }
 
     // start the task and add its promise to the queue

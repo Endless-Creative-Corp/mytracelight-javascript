@@ -1,15 +1,15 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../utils/helpers';
 import { waitForStreamedSpans } from '../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   'attaches thread.id and thread.name to streamed spans (trace mode)',
   async ({ page, getLocalTestUrl, browserName }) => {
     if (browserName !== 'chromium') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const spansPromise = waitForStreamedSpans(page, receivedSpans => {

@@ -1,13 +1,13 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
-import * as Sentry from '@sentry/nextjs';
+import * as MyTraceLight from '@mytracelight/nextjs';
 
 export default function AttachToFeedbackButton() {
-  const [feedback, setFeedback] = useState<ReturnType<typeof Sentry.getFeedback>>();
+  const [feedback, setFeedback] = useState<ReturnType<typeof MyTraceLight.getFeedback>>();
   // Read `getFeedback` on the client only, to avoid hydration errors when server rendering
   useEffect(() => {
-    setFeedback(Sentry.getFeedback());
+    setFeedback(MyTraceLight.getFeedback());
   }, []);
 
   const buttonRef = useRef<HTMLButtonElement>(null);

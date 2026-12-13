@@ -1,9 +1,9 @@
-import { withSentryRouterRouting } from '@sentry/solid/solid2/solidrouter';
+import { withMyTraceLightRouterRouting } from '@mytracelight/solid/solid2/solidrouter';
 import { createRouter } from '@solidjs/router';
 import Home from './Home';
 import User from './User';
 
-const Router = withSentryRouterRouting(
+const Router = withMyTraceLightRouterRouting(
   createRouter({
     routes: [
       { path: '/', component: Home },

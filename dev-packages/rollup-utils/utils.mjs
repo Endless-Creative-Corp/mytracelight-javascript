@@ -15,8 +15,8 @@ export const insertAt = (arr, index, ...insertees) => {
 /**
  * Turn a list of module IDs into a test function
  * Includes submodule exports by checking that it starts with the name
- * plus a / character. The list would contain something like `'@sentry/core'`
- * and we might test it against a module id like `'@sentry/core/browser'`
+ * plus a / character. The list would contain something like `'@mytracelight/core'`
+ * and we might test it against a module id like `'@mytracelight/core/browser'`
  */
 const toFilterFunction = list => (Array.isArray(list) ? id => list.some(test => filterTest(test, id)) : list);
 

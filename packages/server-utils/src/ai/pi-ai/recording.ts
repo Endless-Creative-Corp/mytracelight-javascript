@@ -1,5 +1,5 @@
-import type { Scope, Span } from '@sentry/core';
-import { getCurrentScope } from '@sentry/core';
+import type { Scope, Span } from '@mytracelight/core';
+import { getCurrentScope } from '@mytracelight/core';
 import type { GenAiSpanHooks, GenAiSpanResult } from '../core/span-hooks';
 import { runGenAiSpanEnd, runGenAiSpanStart } from '../core/span-hooks';
 import type { GenAiCallOptions, GenAiOptions } from '../core/utils';

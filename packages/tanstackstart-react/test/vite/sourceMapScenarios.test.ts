@@ -1,26 +1,26 @@
 // @vitest-environment node
-import type { SentryVitePluginInternalOptions } from '@sentry/bundler-plugins/vite';
+import type { MyTraceLightVitePluginInternalOptions } from '@mytracelight/bundler-plugins/vite';
 import type { BuildEnvironmentOptions, Plugin, UserConfig } from 'vite';
 import { mergeConfig } from 'vite';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { sentryTanstackStart, type SentryTanstackStartOptions } from '../../src/vite/sentryTanstackStart';
+import { mytracelightTanstackStart, type MyTraceLightTanstackStartOptions } from '../../src/vite/mytracelightTanstackStart';
 
-// Sentry only turns source maps on when the plugin can upload them.
+// MyTraceLight only turns source maps on when the plugin can upload them.
 beforeEach(() => {
-  vi.stubEnv('SENTRY_AUTH_TOKEN', 'token');
-  vi.stubEnv('SENTRY_ORG', 'org');
-  vi.stubEnv('SENTRY_PROJECT', 'project');
+  vi.stubEnv('MYTRACELIGHT_AUTH_TOKEN', 'token');
+  vi.stubEnv('MYTRACELIGHT_ORG', 'org');
+  vi.stubEnv('MYTRACELIGHT_PROJECT', 'project');
 });
 
 afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-let sentryVitePluginOptions: SentryVitePluginInternalOptions | undefined;
+let mytracelightVitePluginOptions: MyTraceLightVitePluginInternalOptions | undefined;
 
-vi.mock('@sentry/bundler-plugins/vite', () => ({
-  sentryVitePlugin: (options: SentryVitePluginInternalOptions) => {
-    sentryVitePluginOptions = options;
+vi.mock('@mytracelight/bundler-plugins/vite', () => ({
+  mytracelightVitePlugin: (options: MyTraceLightVitePluginInternalOptions) => {
+    mytracelightVitePluginOptions = options;
     return [];
   },
 }));
@@ -53,8 +53,8 @@ function getOwnOutputSourceMapSetting(build: BuildEnvironmentOptions): unknown {
 }
 
 /**
- * Runs Sentry's source map plugins in the order of a build with `nitro/vite`, which configures Nitro between the
- * `config` hooks of the Sentry plugins with `enforce: 'pre'` and `enforce: 'post'`.
+ * Runs MyTraceLight's source map plugins in the order of a build with `nitro/vite`, which configures Nitro between the
+ * `config` hooks of the MyTraceLight plugins with `enforce: 'pre'` and `enforce: 'post'`.
  */
 function build({
   vite = {},
@@ -63,11 +63,11 @@ function build({
 }: {
   vite?: UserConfig;
   nitro?: NitroOptions;
-  options?: SentryTanstackStartOptions;
+  options?: MyTraceLightTanstackStartOptions;
 }) {
-  const plugins = sentryTanstackStart(options);
+  const plugins = mytracelightTanstackStart(options);
   // Not added when source maps are disabled.
-  const nitroPlugin = plugins.find(plugin => plugin.name === 'sentry-tanstackstart-nitro-source-maps') as
+  const nitroPlugin = plugins.find(plugin => plugin.name === 'mytracelight-tanstackstart-nitro-source-maps') as
     | NitroModulePlugin
     | undefined;
 
@@ -98,7 +98,7 @@ function build({
       },
     },
   });
-  const enablePlugin = plugins.find(plugin => plugin.name === 'sentry-tanstackstart-react-source-maps');
+  const enablePlugin = plugins.find(plugin => plugin.name === 'mytracelight-tanstackstart-react-source-maps');
   const userConfig: UserConfig = enablePlugin
     ? mergeConfig(configWithNitro, callConfigHook(enablePlugin, configWithNitro))
     : configWithNitro;
@@ -125,7 +125,7 @@ function build({
  */
 function isDeletedByBundlerPlugin(userConfig: UserConfig, name: string, build: BuildEnvironmentOptions): boolean {
   const environment = userConfig.environments?.[name]?.build?.sourcemap !== undefined ? name : undefined;
-  const { deleteSourcemapsAfterUpload, sdkDeleteSourceMaps } = sentryVitePluginOptions?.sourcemaps ?? {};
+  const { deleteSourcemapsAfterUpload, sdkDeleteSourceMaps } = mytracelightVitePluginOptions?.sourcemaps ?? {};
   const sdkDelete = typeof sdkDeleteSourceMaps === 'function' ? sdkDeleteSourceMaps(environment) : sdkDeleteSourceMaps;
   const deleteOption = deleteSourcemapsAfterUpload ?? sdkDelete;
   const outputSourceMap = getOwnOutputSourceMapSetting(build);
@@ -140,7 +140,7 @@ function isDeletedByBundlerPlugin(userConfig: UserConfig, name: string, build: B
 
 describe('source map scenarios of a build with Nitro', () => {
   beforeEach(() => {
-    sentryVitePluginOptions = undefined;
+    mytracelightVitePluginOptions = undefined;
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'log').mockImplementation(() => {});
   });
@@ -233,7 +233,7 @@ describe('source map scenarios of a build with Nitro', () => {
     expect(build(scenario)).toEqual(scenario.expected);
   });
 
-  it.each<{ label: string; options: SentryTanstackStartOptions; expected: ReturnType<typeof build> }>([
+  it.each<{ label: string; options: MyTraceLightTanstackStartOptions; expected: ReturnType<typeof build> }>([
     {
       label: "sourcemaps.disable: 'disable-upload'",
       options: { sourcemaps: { disable: 'disable-upload' } },
@@ -249,13 +249,13 @@ describe('source map scenarios of a build with Nitro', () => {
       options: { sourcemaps: { filesToDeleteAfterUpload: ['.output/**/*.map'] } },
       expected: { client: 'hidden', ssr: 'hidden', nitro: 'hidden', deleted: [] },
     },
-  ])('follows the Sentry option $label', ({ options, expected }) => {
+  ])('follows the MyTraceLight option $label', ({ options, expected }) => {
     expect(build({ options })).toEqual(expected);
   });
 
   it.each<{
     label: string;
-    sourcemaps: NonNullable<SentryTanstackStartOptions['sourcemaps']>;
+    sourcemaps: NonNullable<MyTraceLightTanstackStartOptions['sourcemaps']>;
     expected: { client: unknown; ssr: unknown; nitro: unknown };
   }>([
     {
@@ -297,6 +297,6 @@ describe('source map scenarios of a build with Nitro', () => {
     const { client, ssr, nitro } = build({ options: { sourcemaps } });
 
     expect({ client, ssr, nitro }).toEqual(expected);
-    expect(sentryVitePluginOptions?.sourcemaps).toEqual(expect.objectContaining(sourcemaps));
+    expect(mytracelightVitePluginOptions?.sourcemaps).toEqual(expect.objectContaining(sourcemaps));
   });
 });

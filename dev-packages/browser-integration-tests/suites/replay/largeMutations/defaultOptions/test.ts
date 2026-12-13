@@ -1,14 +1,14 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { getReplayRecordingContent, shouldSkipReplayTest, waitForReplayRequest } from '../../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest(
+mytracelightTest(
   'handles large mutations with default options',
   async ({ getLocalTestUrl, page, forceFlushReplay, browserName }) => {
     if (browserName === 'webkit') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const url = await getLocalTestUrl({ testDir: __dirname });

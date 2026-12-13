@@ -18,11 +18,11 @@ import { getCombinedScopeData } from './utils/scopeData';
 import { GLOBAL_OBJ } from './utils/worldwide';
 
 /**
- * Captures an exception event and sends it to Sentry.
+ * Captures an exception event and sends it to MyTraceLight.
  *
  * @param exception The exception to capture.
- * @param hint Optional additional data to attach to the Sentry event.
- * @returns the id of the captured Sentry event.
+ * @param hint Optional additional data to attach to the MyTraceLight event.
+ * @returns the id of the captured MyTraceLight event.
  */
 export function captureException(exception: unknown, hint?: ExclusiveEventHintOrCaptureContext): string {
   // oxlint-disable-next-line sdk/require-exception-mechanism -- public API, passes the caller's hint through
@@ -30,9 +30,9 @@ export function captureException(exception: unknown, hint?: ExclusiveEventHintOr
 }
 
 /**
- * Captures a message event and sends it to Sentry.
+ * Captures a message event and sends it to MyTraceLight.
  *
- * @param message The message to send to Sentry.
+ * @param message The message to send to MyTraceLight.
  * @param captureContext Define the level of the message or pass in additional data to attach to the message.
  * @returns the id of the captured message.
  */
@@ -45,10 +45,10 @@ export function captureMessage(message: string, captureContext?: CaptureContext 
 }
 
 /**
- * Captures a manually created event and sends it to Sentry.
+ * Captures a manually created event and sends it to MyTraceLight.
  *
- * @param event The event to send to Sentry.
- * @param hint Optional additional data to attach to the Sentry event.
+ * @param event The event to send to MyTraceLight.
+ * @param hint Optional additional data to attach to the MyTraceLight event.
  * @returns the id of the captured event.
  */
 export function captureEvent(event: Event, hint?: EventHint): string {
@@ -112,7 +112,7 @@ export function setTag(key: string, value: Primitive): void {
  *
  * @example
  * ```typescript
- * Sentry.setAttributes({
+ * MyTraceLight.setAttributes({
  *   is_admin: true,
  *   payment_selection: 'credit_card',
  *   render_duration: 150,
@@ -135,8 +135,8 @@ export function setAttributes<T extends Record<string, unknown>>(attributes: Raw
  *
  * @example
  * ```typescript
- * Sentry.setAttribute('is_admin', true);
- * Sentry.setAttribute('render_duration', 150);
+ * MyTraceLight.setAttribute('is_admin', true);
+ * MyTraceLight.setAttribute('render_duration', 150);
  * ```
  */
 export function setAttribute<
@@ -170,7 +170,7 @@ export function setConversationId(conversationId: string | null | undefined): vo
  * Warning: This function really returns the last recorded error event id on the current
  * isolation scope. If you call this function after handling a certain error and another error
  * is captured in between, the last one is returned instead of the one you might expect.
- * Also, ids of events that were never sent to Sentry (for example because
+ * Also, ids of events that were never sent to MyTraceLight (for example because
  * they were dropped by sampling or `beforeSend`) could be returned.
  *
  * @returns The last event id of the isolation scope.
@@ -221,7 +221,7 @@ export async function close(timeout?: number): Promise<boolean> {
 }
 
 /**
- * Returns true if Sentry has been properly initialized.
+ * Returns true if MyTraceLight has been properly initialized.
  */
 export function isInitialized(): boolean {
   return !!getClient();
@@ -310,7 +310,7 @@ function _sendSessionUpdate(): void {
 }
 
 /**
- * Sends the current session on the scope to Sentry
+ * Sends the current session on the scope to MyTraceLight
  *
  * @param end If set the session will be marked as exited and removed from the scope.
  *            Defaults to `false`.

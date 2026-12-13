@@ -1,11 +1,11 @@
 import { addNitroPlugin, createResolver } from '@nuxt/kit';
-import { consoleSandbox, stringifyForCodeInjection } from '@sentry/core';
+import { consoleSandbox, stringifyForCodeInjection } from '@mytracelight/core';
 import type { ConnectorName } from 'db0';
 import type { Nitro, NitroConfig } from 'nitropack/types';
-import type { SentryNuxtModuleOptions } from '../common/types';
+import type { MyTraceLightNuxtModuleOptions } from '../common/types';
 import { addServerTemplate } from '../vendor/server-template';
 
-const DATABASE_CONFIG_TEMPLATE = '#sentry/database-config.mjs';
+const DATABASE_CONFIG_TEMPLATE = '#mytracelight/database-config.mjs';
 
 /**
  * Sets up the database instrumentation.
@@ -13,7 +13,7 @@ const DATABASE_CONFIG_TEMPLATE = '#sentry/database-config.mjs';
 export function addDatabaseInstrumentation(
   nitro: NitroConfig,
   isLegacyNitro: boolean,
-  moduleOptions?: SentryNuxtModuleOptions,
+  moduleOptions?: MyTraceLightNuxtModuleOptions,
 ): void {
   if (!nitro.experimental?.database) {
     // We cannot use DEBUG_BUILD here because it is a runtime flag, so it is not available for build time scripts
@@ -21,7 +21,7 @@ export function addDatabaseInstrumentation(
     moduleOptions?.debug &&
       consoleSandbox(() => {
         console.log(
-          '[Sentry] [Nitro Database Plugin]: No database configuration found. Skipping database instrumentation.',
+          '[MyTraceLight] [Nitro Database Plugin]: No database configuration found. Skipping database instrumentation.',
         );
       });
 

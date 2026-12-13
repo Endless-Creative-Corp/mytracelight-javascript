@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { URL_PATH } from '@sentry/conventions/attributes';
 import { PAGELOAD } from '@sentry/conventions/op';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
-import { parseSemver } from '@sentry/core';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
+import { parseSemver } from '@mytracelight/core';
 
 const nextPackageJson = require('next/package.json');
 const nextjsVersion = nextPackageJson.version;
@@ -26,7 +26,7 @@ test('Should continue the trace of injected meta tags instead of the server trac
   // renders for the request, so the order of the tags cannot decide the outcome. Rewriting the response instead is
   // not an option: Chrome denies a document fulfilled by Playwright the requests to the event proxy on localhost.
   await page.addInitScript(
-    ({ sentryTrace, baggage }) => {
+    ({ mytracelightTrace, baggage }) => {
       const observer = new MutationObserver(() => {
         const head = document.head;
         if (!head?.querySelector('meta[name="sentry-trace"]') || !head.querySelector('meta[name="baggage"]')) {
@@ -34,7 +34,7 @@ test('Should continue the trace of injected meta tags instead of the server trac
         }
         observer.disconnect();
         for (const [name, content] of [
-          ['sentry-trace', sentryTrace],
+          ['sentry-trace', mytracelightTrace],
           ['baggage', baggage],
         ] as const) {
           const meta = document.createElement('meta');
@@ -46,7 +46,7 @@ test('Should continue the trace of injected meta tags instead of the server trac
       observer.observe(document, { childList: true, subtree: true });
     },
     {
-      sentryTrace: `${INJECTED_TRACE_ID}-${INJECTED_PARENT_SPAN_ID}-1`,
+      mytracelightTrace: `${INJECTED_TRACE_ID}-${INJECTED_PARENT_SPAN_ID}-1`,
       baggage: `sentry-trace_id=${INJECTED_TRACE_ID},sentry-sampled=true,sentry-sample_rate=1,sentry-environment=qa`,
     },
   );
@@ -59,15 +59,15 @@ test('Should continue the trace of injected meta tags instead of the server trac
 
   const pageloadSpan = await pageloadSpanPromise;
 
-  const sentryTraceTags = await page
+  const mytracelightTraceTags = await page
     .locator('meta[name="sentry-trace"]')
     .evaluateAll(tags => tags.map(tag => tag.getAttribute('content')));
 
   // The browser SDK falls back to the first `sentry-trace` tag. With the injected tag last, that fallback cannot be
   // what makes this test pass.
-  expect(sentryTraceTags).toHaveLength(2);
-  expect(sentryTraceTags[0]).not.toContain(INJECTED_TRACE_ID);
-  expect(sentryTraceTags[1]).toContain(INJECTED_TRACE_ID);
+  expect(mytracelightTraceTags).toHaveLength(2);
+  expect(mytracelightTraceTags[0]).not.toContain(INJECTED_TRACE_ID);
+  expect(mytracelightTraceTags[1]).toContain(INJECTED_TRACE_ID);
   expect(pageloadSpan.trace_id).toBe(INJECTED_TRACE_ID);
   expect(pageloadSpan.parent_span_id).toBe(INJECTED_PARENT_SPAN_ID);
 });

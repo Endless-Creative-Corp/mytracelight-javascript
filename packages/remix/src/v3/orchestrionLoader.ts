@@ -1,7 +1,7 @@
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createLoadHookTransform } from '@sentry/server-utils/orchestrion/load-hook';
-import { remixV3Config } from '@sentry/server-utils/orchestrion/config';
+import { createLoadHookTransform } from '@mytracelight/server-utils/orchestrion/load-hook';
+import { remixV3Config } from '@mytracelight/server-utils/orchestrion/config';
 
 /** Node's synchronous `load` hook shape, which `@remix-run/assets` reuses for `scripts.loaders`. */
 export interface ModuleLoadContext {
@@ -35,7 +35,7 @@ export function orchestrionLoader(dcModuleUrl: string): ModuleLoader {
   }
 
   // Only the Remix 3 configs. The others target server packages, and their injected snippet imports
-  // `@sentry/server-utils`, which cannot resolve in a browser.
+  // `@mytracelight/server-utils`, which cannot resolve in a browser.
   const transform = createLoadHookTransform({ dcModule: dcModuleUrl, instrumentations: remixV3Config });
 
   const loader: ModuleLoader = (url, context, nextLoad) => {
@@ -71,7 +71,7 @@ export function isOrchestrionLoader(loader: unknown): boolean {
 
 /**
  * Public URL of the shipped shim under the asset server's `node_modules` mount, encoded per segment as
- * the asset server encodes imports. `@sentry` and `%40sentry` are different modules to a browser; a
+ * the asset server encodes imports. `@mytracelight` and `%40mytracelight` are different modules to a browser; a
  * mismatch loads two shims and instrumentation quietly does nothing.
  */
 export function getShimUrl(

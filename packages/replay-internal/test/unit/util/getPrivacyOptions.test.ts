@@ -20,9 +20,9 @@ describe('Unit | util | getPrivacyOptions', () => {
       }),
     ).toMatchInlineSnapshot(`
       {
-        "blockSelector": ".custom-block,.sentry-block,[data-sentry-block],base,iframe[srcdoc]:not([src])",
-        "ignoreSelector": ".custom-ignore,.sentry-ignore,[data-sentry-ignore],input[type="file"]",
-        "maskTextSelector": ".custom-mask,.sentry-mask,[data-sentry-mask]",
+        "blockSelector": ".custom-block,.mytracelight-block,[data-mytracelight-block],base,iframe[srcdoc]:not([src])",
+        "ignoreSelector": ".custom-ignore,.mytracelight-ignore,[data-mytracelight-ignore],input[type="file"]",
+        "maskTextSelector": ".custom-mask,.mytracelight-mask,[data-mytracelight-mask]",
         "unblockSelector": ".custom-unblock",
         "unmaskTextSelector": ".custom-unmask",
       }

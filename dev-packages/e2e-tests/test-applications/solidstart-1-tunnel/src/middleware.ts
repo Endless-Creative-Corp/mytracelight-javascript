@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/solidstart';
+import * as MyTraceLight from '@mytracelight/solidstart';
 import { createMiddleware } from '@solidjs/start/middleware';
 
 export default createMiddleware({
@@ -14,7 +14,7 @@ export default createMiddleware({
       return new Response('ok');
     }
     if (pathname === '/app/api/error') {
-      Sentry.captureException(new Error('Tunnel test error'));
+      MyTraceLight.captureException(new Error('Tunnel test error'));
       return new Response(null, { status: 500 });
     }
   },

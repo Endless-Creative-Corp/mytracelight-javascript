@@ -1,11 +1,11 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 import { getSpanOp, waitForStreamedSpan } from '../../../../utils/spanUtils';
 
-sentryTest('should create a pageload span', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should create a pageload span', async ({ getLocalTestUrl, page }) => {
   if (shouldSkipTracingTest()) {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
   const spanPromise = waitForStreamedSpan(page, s => getSpanOp(s) === 'pageload');

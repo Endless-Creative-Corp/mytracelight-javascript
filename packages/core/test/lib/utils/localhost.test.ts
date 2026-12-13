@@ -25,7 +25,7 @@ describe('isLocalhostRequest', () => {
       expect(isLocalhostRequest({ url: `http://${host}:8080/` })).toBe(true);
     });
 
-    it.each(['localhost.com', 'foolocalhost', 'alocalhostgoesintoabar', 'sentry.io', 'notlocalhost.io', '127.0.0.2'])(
+    it.each(['localhost.com', 'foolocalhost', 'alocalhostgoesintoabar', 'mytracelight.my.id', 'notlocalhost.io', '127.0.0.2'])(
       'does not match %s',
       host => {
         expect(isLocalhostRequest({ url: `http://${host}:8080/` })).toBe(false);
@@ -59,7 +59,7 @@ describe('isLocalhostRequest', () => {
     });
 
     it.each(['host', 'x-forwarded-host'])('does not match a remote host in the %s header', header => {
-      expect(isLocalhostRequest({ headers: { [header]: 'sentry.io' } })).toBe(false);
+      expect(isLocalhostRequest({ headers: { [header]: 'mytracelight.my.id' } })).toBe(false);
       expect(isLocalhostRequest({ headers: { [header]: 'localhost.com:3000' } })).toBe(false);
       expect(isLocalhostRequest({ headers: { [header]: '' } })).toBe(false);
     });

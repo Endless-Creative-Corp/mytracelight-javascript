@@ -1,6 +1,6 @@
 import { MCP_METHOD_NAME, SENTRY_OP } from '@sentry/conventions/attributes';
 import { MCP_NOTIFICATION_SERVER_TO_CLIENT, MCP_SERVER } from '@sentry/conventions/op';
-import type { SerializedStreamedSpan } from '@sentry/core';
+import type { SerializedStreamedSpan } from '@mytracelight/core';
 import { afterAll, describe, expect } from 'vitest';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../../utils/runner';
 

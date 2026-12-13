@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { getExpectedReplayEvent } from '../../../utils/replayEventTemplates';
 import {
   getFullRecordingSnapshots,
@@ -10,7 +10,7 @@ import {
   waitForReplayRequest,
 } from '../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
 // Session should be max. 4s long
 const MAX_REPLAY_DURATION = 4000;
@@ -19,7 +19,7 @@ const MAX_REPLAY_DURATION = 4000;
   The main difference between this and sessionExpiry test, is that here we wait for the overall time (4s)
   in multiple steps (2s, 2s) instead of waiting for the whole time at once (4s).
 */
-sentryTest('handles session that exceeds max age', async ({ forceFlushReplay, getLocalTestUrl, page }) => {
+mytracelightTest('handles session that exceeds max age', async ({ forceFlushReplay, getLocalTestUrl, page }) => {
   const reqPromise0 = waitForReplayRequest(page, 0);
   const reqPromise1 = waitForReplayRequest(page, 1);
 

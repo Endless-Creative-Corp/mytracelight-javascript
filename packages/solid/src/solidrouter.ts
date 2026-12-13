@@ -15,7 +15,7 @@ import { createRouterSpanUpdater } from './solidrouter-shared';
 export { solidRouterBrowserTracingIntegration } from './solidrouter-shared';
 
 /** Pass-through component in case user didn't specify a root **/
-function SentryDefaultRoot(props: ParentProps): JSX.Element {
+function MyTraceLightDefaultRoot(props: ParentProps): JSX.Element {
   return props.children;
 }
 
@@ -23,8 +23,8 @@ function SentryDefaultRoot(props: ParentProps): JSX.Element {
  * Unfortunately, we cannot use router hooks directly in the Router, so we
  * need to wrap the `root` prop to instrument navigation.
  */
-function withSentryRouterRoot(Root: Component<RouteSectionProps>): Component<RouteSectionProps> {
-  const SentryRouterRoot = (props: RouteSectionProps): JSX.Element => {
+function withMyTraceLightRouterRoot(Root: Component<RouteSectionProps>): Component<RouteSectionProps> {
+  const MyTraceLightRouterRoot = (props: RouteSectionProps): JSX.Element => {
     const spanUpdater = createRouterSpanUpdater();
 
     useBeforeLeave(({ to }: BeforeLeaveEventArgs) => {
@@ -44,7 +44,7 @@ function withSentryRouterRoot(Root: Component<RouteSectionProps>): Component<Rou
     return createComponent(Root, props);
   };
 
-  return SentryRouterRoot;
+  return MyTraceLightRouterRoot;
 }
 
 type RouterType = typeof BaseRouter | typeof HashRouter | typeof MemoryRouter | typeof StaticRouter;
@@ -52,14 +52,14 @@ type RouterType = typeof BaseRouter | typeof HashRouter | typeof MemoryRouter | 
 /**
  * A higher-order component to instrument Solid Router to create navigation spans.
  */
-export function withSentryRouterRouting(Router: RouterType): RouterType {
-  const SentryRouter = (props: Parameters<RouterType>[0]): JSX.Element => {
+export function withMyTraceLightRouterRouting(Router: RouterType): RouterType {
+  const MyTraceLightRouter = (props: Parameters<RouterType>[0]): JSX.Element => {
     const [local, others] = splitProps(props, ['root']);
     // We need to wrap root here in case the user passed in their own root
-    const Root = withSentryRouterRoot(local.root ? local.root : SentryDefaultRoot);
+    const Root = withMyTraceLightRouterRoot(local.root ? local.root : MyTraceLightDefaultRoot);
 
     return createComponent(Router, mergeProps({ root: Root }, others));
   };
 
-  return SentryRouter;
+  return MyTraceLightRouter;
 }

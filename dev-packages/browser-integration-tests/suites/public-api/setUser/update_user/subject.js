@@ -1,12 +1,12 @@
-Sentry.setUser({
+MyTraceLight.setUser({
   id: 'foo',
   ip_address: 'bar',
 });
 
-Sentry.captureMessage('first_user');
+MyTraceLight.captureMessage('first_user');
 
-Sentry.setUser({
+MyTraceLight.setUser({
   id: 'baz',
 });
 
-Sentry.captureMessage('second_user');
+MyTraceLight.captureMessage('second_user');

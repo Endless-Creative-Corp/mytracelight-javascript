@@ -1,7 +1,7 @@
 import { GoogleGenAI } from '@google/genai';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
-import { googleGenAiResponse, startMockServer, streamSseEvents } from '@sentry-internal/node-integration-tests';
+import { googleGenAiResponse, startMockServer, streamSseEvents } from '@mytracelight-internal/node-integration-tests';
 
 function startMockGoogleServer() {
   const app = express();
@@ -21,18 +21,18 @@ function startMockGoogleServer() {
 async function run() {
   const server = await startMockGoogleServer();
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     const client = new GoogleGenAI({
       apiKey: 'mock-api-key',
       httpOptions: { baseUrl: server.url },
     });
 
-    await Sentry.withScope(async scope => {
+    await MyTraceLight.withScope(async scope => {
       scope.setTag('privacy', 'public');
       await client.models.generateContent({ model: 'gemini-public', contents: 'Public: capital of France?' });
     });
 
-    await Sentry.withScope(async scope => {
+    await MyTraceLight.withScope(async scope => {
       scope.setTag('privacy', 'private');
       await client.models.generateContent({ model: 'gemini-private', contents: 'Private: capital of France?' });
 
@@ -41,7 +41,7 @@ async function run() {
         model: 'gemini-public-stream',
         contents: 'Public: capital of France?',
       });
-      Sentry.getCurrentScope().setTag('privacy', 'public');
+      MyTraceLight.getCurrentScope().setTag('privacy', 'public');
       for await (const chunk of stream) {
         void chunk;
       }

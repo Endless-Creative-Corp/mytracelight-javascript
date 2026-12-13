@@ -8,7 +8,7 @@ import {
   URL_TEMPLATE,
 } from '@sentry/conventions/attributes';
 import { NAVIGATION, PAGELOAD } from '@sentry/conventions/op';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('sends a pageload span named after the matched route', async ({ page }) => {
   const pageloadSpanPromise = waitForStreamedSpan('solid-2', span => {

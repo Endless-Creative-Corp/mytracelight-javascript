@@ -2,7 +2,7 @@
 // Shared by the server middleware, which writes it, and the browser SDK, which reads it, so the two
 // cannot drift. Nothing in here may pull server code into the client bundle.
 
-export const ROUTE_TIMING_NAME = 'sentry-route';
+export const ROUTE_TIMING_NAME = 'mytracelight-route';
 
 /** The entry for a route, quoted per the header grammar. */
 export function formatRouteTiming(route: string): string {

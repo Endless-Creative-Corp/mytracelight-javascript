@@ -1,16 +1,16 @@
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/browser';
-import { sentryTest } from '../../../../../utils/fixtures';
-import { getFirstSentryEnvelopeRequest } from '../../../../../utils/helpers';
+import type { Event } from '@mytracelight/browser';
+import { mytracelightTest } from '../../../../../utils/fixtures';
+import { getFirstMyTraceLightEnvelopeRequest } from '../../../../../utils/helpers';
 
-sentryTest(
+mytracelightTest(
   'should correctly capture multiple consecutive breadcrumbs if they are of different type',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
 
     await page.goto(url);
 
-    const promise = getFirstSentryEnvelopeRequest<Event>(page);
+    const promise = getFirstMyTraceLightEnvelopeRequest<Event>(page);
 
     // These inputs will be debounced
     await page.locator('#input1').pressSequentially('abc', { delay: 1 });
@@ -24,7 +24,7 @@ sentryTest(
     // This input should not be debounced
     await page.locator('#input1').pressSequentially('jkl', { delay: 1 });
 
-    await page.evaluate('Sentry.captureException("test exception")');
+    await page.evaluate('MyTraceLight.captureException("test exception")');
 
     const eventData = await promise;
 

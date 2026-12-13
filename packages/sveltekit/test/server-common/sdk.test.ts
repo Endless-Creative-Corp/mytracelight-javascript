@@ -1,18 +1,18 @@
-import { getMainCarrier } from '@sentry/core';
-import type { NodeClient } from '@sentry/node';
-import * as SentryNode from '@sentry/node';
-import { getClient, SDK_VERSION } from '@sentry/node';
+import { getMainCarrier } from '@mytracelight/core';
+import type { NodeClient } from '@mytracelight/node';
+import * as MyTraceLightNode from '@mytracelight/node';
+import { getClient, SDK_VERSION } from '@mytracelight/node';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { init } from '../../src/server/sdk';
 
-const nodeInit = vi.spyOn(SentryNode, 'init');
+const nodeInit = vi.spyOn(MyTraceLightNode, 'init');
 
-describe('Sentry server SDK', () => {
+describe('MyTraceLight server SDK', () => {
   describe('init', () => {
     afterEach(() => {
       vi.clearAllMocks();
 
-      getMainCarrier().__SENTRY__ = undefined;
+      getMainCarrier().__MYTRACELIGHT__ = undefined;
     });
 
     it('adds SvelteKit metadata to the SDK options', () => {
@@ -26,11 +26,11 @@ describe('Sentry server SDK', () => {
           _metadata: {
             optionsSetByUser: [],
             sdk: {
-              name: 'sentry.javascript.sveltekit',
+              name: 'mytracelight.javascript.sveltekit',
               version: SDK_VERSION,
               packages: [
-                { name: 'npm:@sentry/sveltekit', version: SDK_VERSION },
-                { name: 'npm:@sentry/node', version: SDK_VERSION },
+                { name: 'npm:@mytracelight/sveltekit', version: SDK_VERSION },
+                { name: 'npm:@mytracelight/node', version: SDK_VERSION },
               ],
             },
           },
@@ -40,7 +40,7 @@ describe('Sentry server SDK', () => {
 
     it('adds rewriteFramesIntegration by default', () => {
       init({
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       });
 
       const rewriteFramesIntegration = getClient<NodeClient>()?.getIntegrationByName('RewriteFrames');

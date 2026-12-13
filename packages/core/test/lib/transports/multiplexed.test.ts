@@ -14,10 +14,10 @@ import type { Envelope, EventEnvelope, EventItem } from '../../../src/types/enve
 import type { TransactionEvent } from '../../../src/types/event';
 import type { BaseTransportOptions, Transport } from '../../../src/types/transport';
 
-const DSN1 = 'https://1234@5678.ingest.sentry.io/4321';
+const DSN1 = 'https://1234@5678.ingest.mytracelight.my.id/4321';
 const DSN1_URL = getEnvelopeEndpointWithUrlEncodedAuth(dsnFromString(DSN1)!);
 
-const DSN2 = 'https://5678@1234.ingest.sentry.io/8765';
+const DSN2 = 'https://5678@1234.ingest.mytracelight.my.id/8765';
 const DSN2_URL = getEnvelopeEndpointWithUrlEncodedAuth(dsnFromString(DSN2)!);
 
 const ERROR_EVENT = { event_id: 'aa3ff046696b4bc6b609ce6d28fde9e2' };
@@ -46,7 +46,7 @@ const DEFAULT_DISCARDED_EVENTS: ClientReport['discarded_events'] = [
 
 const CLIENT_REPORT_ENVELOPE = createClientReportEnvelope(
   DEFAULT_DISCARDED_EVENTS,
-  'https://public@dsn.ingest.sentry.io/1337',
+  'https://public@dsn.ingest.mytracelight.my.id/1337',
   123456,
 );
 

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, collectStreamedSpansUntilSegment } from '@sentry-internal/test-utils';
+import { getSpanOp, collectStreamedSpansUntilSegment } from '@mytracelight-internal/test-utils';
 
 test('Instruments MySQL via Orchestrion', async ({ baseURL }) => {
   const segmentEventPromise = collectStreamedSpansUntilSegment(

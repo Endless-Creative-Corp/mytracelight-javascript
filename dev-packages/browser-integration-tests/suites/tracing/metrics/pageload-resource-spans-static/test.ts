@@ -31,17 +31,17 @@ import {
 } from '@sentry/conventions/attributes';
 import type { Route } from '@playwright/test';
 import { expect } from '@playwright/test';
-import { type Event } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
+import { type Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { envelopeRequestParser, shouldSkipTracingTest, waitForTransactionRequest } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('adds resource spans to pageload transaction', async ({ getLocalTestUrl, page, browserName }) => {
+mytracelightTest('adds resource spans to pageload transaction', async ({ getLocalTestUrl, page, browserName }) => {
   const isWebkitRun = browserName === 'webkit';
 
   // Intercepting asset requests to avoid network-related flakiness and random retries (on Firefox).
-  await page.route('https://sentry-test-site.example/path/to/image.svg', (route: Route) =>
+  await page.route('https://mytracelight-test-site.example/path/to/image.svg', (route: Route) =>
     route.fulfill({
       path: `${__dirname}/assets/image.svg`,
       headers: {
@@ -50,7 +50,7 @@ sentryTest('adds resource spans to pageload transaction', async ({ getLocalTestU
       },
     }),
   );
-  await page.route('https://sentry-test-site.example/path/to/script.js', (route: Route) =>
+  await page.route('https://mytracelight-test-site.example/path/to/script.js', (route: Route) =>
     route.fulfill({
       path: `${__dirname}/assets/script.js`,
       headers: {
@@ -59,7 +59,7 @@ sentryTest('adds resource spans to pageload transaction', async ({ getLocalTestU
       },
     }),
   );
-  await page.route('https://sentry-test-site.example/path/to/style.css', (route: Route) =>
+  await page.route('https://mytracelight-test-site.example/path/to/style.css', (route: Route) =>
     route.fulfill({
       path: `${__dirname}/assets/style.css`,
       headers: {
@@ -88,7 +88,7 @@ sentryTest('adds resource spans to pageload transaction', async ({ getLocalTestU
 
   const hasCdnBundle = (process.env.PW_BUNDLE || '').startsWith('bundle');
 
-  const expectedScripts = ['/init.bundle.js', 'https://sentry-test-site.example/path/to/script.js'];
+  const expectedScripts = ['/init.bundle.js', 'https://mytracelight-test-site.example/path/to/script.js'];
   if (hasCdnBundle) {
     expectedScripts.unshift('/cdn.bundle.js');
   }
@@ -103,7 +103,7 @@ sentryTest('adds resource spans to pageload transaction', async ({ getLocalTestU
   expect(sameOriginScriptSpan?.data?.[URL_FULL]).toMatch(/^https?:\/\/.+\/init\.bundle\.js$/);
 
   const customScriptSpan = scriptSpans?.find(
-    ({ description }) => description === 'https://sentry-test-site.example/path/to/script.js',
+    ({ description }) => description === 'https://mytracelight-test-site.example/path/to/script.js',
   );
 
   expect(imgSpan).toEqual({
@@ -128,11 +128,11 @@ sentryTest('adds resource spans to pageload transaction', async ({ getLocalTestU
       [NETWORK_PROTOCOL_VERSION]: 'unknown',
       [SENTRY_OP]: RESOURCE_IMG,
       [SENTRY_ORIGIN]: 'auto.resource.browser.metrics',
-      [SERVER_ADDRESS]: 'sentry-test-site.example',
-      [URL_DOMAIN]: 'sentry-test-site.example',
+      [SERVER_ADDRESS]: 'mytracelight-test-site.example',
+      [URL_DOMAIN]: 'mytracelight-test-site.example',
       [HTTP_REQUEST_SAME_ORIGIN]: false,
       [URL_SCHEME]: 'https',
-      [URL_FULL]: 'https://sentry-test-site.example/path/to/image.svg',
+      [URL_FULL]: 'https://mytracelight-test-site.example/path/to/image.svg',
       // WebKit reports `deliveryType` as of Playwright 1.63's build, but still no response status
       // or render blocking status.
       [_HTTP_RESPONSE_DELIVERY_TYPE]: '',
@@ -141,7 +141,7 @@ sentryTest('adds resource spans to pageload transaction', async ({ getLocalTestU
         [RESOURCE_RENDER_BLOCKING_STATUS]: 'non-blocking',
       }),
     },
-    description: 'https://sentry-test-site.example/path/to/image.svg',
+    description: 'https://mytracelight-test-site.example/path/to/image.svg',
     op: RESOURCE_IMG,
     origin: 'auto.resource.browser.metrics',
     status: 'ok',
@@ -181,11 +181,11 @@ sentryTest('adds resource spans to pageload transaction', async ({ getLocalTestU
       [NETWORK_PROTOCOL_VERSION]: 'unknown',
       [SENTRY_OP]: RESOURCE_LINK,
       [SENTRY_ORIGIN]: 'auto.resource.browser.metrics',
-      [SERVER_ADDRESS]: 'sentry-test-site.example',
-      [URL_DOMAIN]: 'sentry-test-site.example',
+      [SERVER_ADDRESS]: 'mytracelight-test-site.example',
+      [URL_DOMAIN]: 'mytracelight-test-site.example',
       [HTTP_REQUEST_SAME_ORIGIN]: false,
       [URL_SCHEME]: 'https',
-      [URL_FULL]: 'https://sentry-test-site.example/path/to/style.css',
+      [URL_FULL]: 'https://mytracelight-test-site.example/path/to/style.css',
       // WebKit reports `deliveryType` as of Playwright 1.63's build, but still no response status
       // or render blocking status.
       [_HTTP_RESPONSE_DELIVERY_TYPE]: '',
@@ -194,7 +194,7 @@ sentryTest('adds resource spans to pageload transaction', async ({ getLocalTestU
         [RESOURCE_RENDER_BLOCKING_STATUS]: 'non-blocking',
       }),
     },
-    description: 'https://sentry-test-site.example/path/to/style.css',
+    description: 'https://mytracelight-test-site.example/path/to/style.css',
     op: RESOURCE_LINK,
     origin: 'auto.resource.browser.metrics',
     status: 'ok',
@@ -227,11 +227,11 @@ sentryTest('adds resource spans to pageload transaction', async ({ getLocalTestU
       [NETWORK_PROTOCOL_VERSION]: 'unknown',
       [SENTRY_OP]: RESOURCE_SCRIPT,
       [SENTRY_ORIGIN]: 'auto.resource.browser.metrics',
-      [SERVER_ADDRESS]: 'sentry-test-site.example',
-      [URL_DOMAIN]: 'sentry-test-site.example',
+      [SERVER_ADDRESS]: 'mytracelight-test-site.example',
+      [URL_DOMAIN]: 'mytracelight-test-site.example',
       [HTTP_REQUEST_SAME_ORIGIN]: false,
       [URL_SCHEME]: 'https',
-      [URL_FULL]: 'https://sentry-test-site.example/path/to/script.js',
+      [URL_FULL]: 'https://mytracelight-test-site.example/path/to/script.js',
       // WebKit reports `deliveryType` as of Playwright 1.63's build, but still no response status
       // or render blocking status.
       [_HTTP_RESPONSE_DELIVERY_TYPE]: '',
@@ -240,7 +240,7 @@ sentryTest('adds resource spans to pageload transaction', async ({ getLocalTestU
         [RESOURCE_RENDER_BLOCKING_STATUS]: 'non-blocking',
       }),
     },
-    description: 'https://sentry-test-site.example/path/to/script.js',
+    description: 'https://mytracelight-test-site.example/path/to/script.js',
     op: RESOURCE_SCRIPT,
     origin: 'auto.resource.browser.metrics',
     status: 'ok',

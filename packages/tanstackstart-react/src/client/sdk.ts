@@ -1,7 +1,7 @@
-import type { Client } from '@sentry/core';
-import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata } from '@sentry/core';
-import type { BrowserOptions as ReactBrowserOptions } from '@sentry/react';
-import { getDefaultIntegrations as getReactDefaultIntegrations, init as initReactSDK } from '@sentry/react';
+import type { Client } from '@mytracelight/core';
+import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata } from '@mytracelight/core';
+import type { BrowserOptions as ReactBrowserOptions } from '@mytracelight/react';
+import { getDefaultIntegrations as getReactDefaultIntegrations, init as initReactSDK } from '@mytracelight/react';
 import { applyTunnelRouteOption } from './tunnelRoute';
 
 /**
@@ -10,16 +10,16 @@ import { applyTunnelRouteOption } from './tunnelRoute';
  * @param options Configuration options for the SDK.
  */
 export function init(options: ReactBrowserOptions): Client | undefined {
-  const sentryOptions: ReactBrowserOptions = {
+  const mytracelightOptions: ReactBrowserOptions = {
     defaultIntegrations: [...getReactDefaultIntegrations(options)],
     ..._INTERNAL_captureOptionsSetByUser(options),
   };
 
-  applyTunnelRouteOption(sentryOptions);
-  applySdkMetadata(sentryOptions, 'tanstackstart-react', ['tanstackstart-react', 'react']);
+  applyTunnelRouteOption(mytracelightOptions);
+  applySdkMetadata(mytracelightOptions, 'tanstackstart-react', ['tanstackstart-react', 'react']);
 
-  sentryOptions.ignoreSpans = [
-    ...(sentryOptions.ignoreSpans || []),
+  mytracelightOptions.ignoreSpans = [
+    ...(mytracelightOptions.ignoreSpans || []),
     /\/node_modules\//,
     /\/favicon\.ico/,
     /\/@id\//,
@@ -29,5 +29,5 @@ export function init(options: ReactBrowserOptions): Client | undefined {
     /\/@vite\//,
   ];
 
-  return initReactSDK(sentryOptions);
+  return initReactSDK(mytracelightOptions);
 }

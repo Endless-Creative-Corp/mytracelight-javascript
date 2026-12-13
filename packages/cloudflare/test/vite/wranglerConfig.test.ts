@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 function writeTempDir(files: Record<string, string>): string {
-  const dir = mkdtempSync(join(tmpdir(), 'sentry-cf-'));
+  const dir = mkdtempSync(join(tmpdir(), 'mytracelight-cf-'));
   tempDirs.push(dir);
   for (const [name, content] of Object.entries(files)) {
     writeFileSync(join(dir, name), content);

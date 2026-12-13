@@ -1,11 +1,11 @@
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ResponseMiddlewareResponse } from '../../src/server';
-import { sentryBeforeResponseMiddleware } from '../../src/server';
+import { mytracelightBeforeResponseMiddleware } from '../../src/server';
 
 describe('middleware', () => {
-  describe('sentryBeforeResponseMiddleware', () => {
-    vi.spyOn(SentryCore, 'getTraceMetaTags').mockReturnValue(`
+  describe('mytracelightBeforeResponseMiddleware', () => {
+    vi.spyOn(MyTraceLightCore, 'getTraceMetaTags').mockReturnValue(`
       <meta name="sentry-trace" content="123">,
       <meta name="baggage" content="abc">
     `);
@@ -38,7 +38,7 @@ describe('middleware', () => {
     });
 
     it('injects tracing meta tags into the response body', async () => {
-      const onBeforeResponse = sentryBeforeResponseMiddleware();
+      const onBeforeResponse = mytracelightBeforeResponseMiddleware();
       onBeforeResponse(mockFetchEvent, mockMiddlewareHTMLResponse);
 
       // for testing convenience, we pass the body back into a proper response
@@ -50,7 +50,7 @@ describe('middleware', () => {
     });
 
     it('does not add meta tags if there is no head tag', async () => {
-      const onBeforeResponse = sentryBeforeResponseMiddleware();
+      const onBeforeResponse = mytracelightBeforeResponseMiddleware();
       onBeforeResponse(mockFetchEvent, mockMiddlewareHTMLNoHeadResponse);
 
       const html = await new Response(mockMiddlewareHTMLNoHeadResponse.body).text();
@@ -58,10 +58,10 @@ describe('middleware', () => {
     });
 
     it('does not add tracing meta tags twice into the same response', async () => {
-      const onBeforeResponse1 = sentryBeforeResponseMiddleware();
+      const onBeforeResponse1 = mytracelightBeforeResponseMiddleware();
       onBeforeResponse1(mockFetchEvent, mockMiddlewareHTMLResponse);
 
-      const onBeforeResponse2 = sentryBeforeResponseMiddleware();
+      const onBeforeResponse2 = mytracelightBeforeResponseMiddleware();
       onBeforeResponse2(mockFetchEvent, mockMiddlewareHTMLResponse);
 
       const html = await new Response(mockMiddlewareHTMLResponse.body).text();
@@ -70,7 +70,7 @@ describe('middleware', () => {
     });
 
     it('does not modify a non-HTML response', async () => {
-      const onBeforeResponse = sentryBeforeResponseMiddleware();
+      const onBeforeResponse = mytracelightBeforeResponseMiddleware();
       onBeforeResponse({ ...mockFetchEvent, response: { headers: new Headers() } }, mockMiddlewareJSONResponse);
 
       const json = await new Response(mockMiddlewareJSONResponse.body).json();

@@ -1,6 +1,6 @@
 'use agent';
 import { useModel, useTool } from '@flue/runtime';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import * as v from 'valibot';
 import DataLoader from 'dataloader';
 
@@ -17,7 +17,7 @@ export function Hello() {
     // Wrapped in a manual span: Flue runs the tool while the SDK's `execute_tool` span is active,
     // so this should nest directly under it rather than landing beside it.
     run: ({ data }) =>
-      Sentry.startSpan(
+      MyTraceLight.startSpan(
         { name: 'resolve-weather', attributes: { 'weather.source': 'static-table', 'weather.city': data.city } },
         () => {
           return `It is 21 degrees and sunny in ${data.city}.`;

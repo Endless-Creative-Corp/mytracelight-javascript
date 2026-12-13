@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { waitForRequest } from '@sentry-internal/test-utils';
-import { SDK_VERSION } from '@sentry/node';
+import { waitForRequest } from '@mytracelight-internal/test-utils';
+import { SDK_VERSION } from '@mytracelight/node';
 
 test('sends user-agent header with SDK name and version in envelope requests', async ({ baseURL }) => {
   const requestPromise = waitForRequest('node-express', () => true);
@@ -10,6 +10,6 @@ test('sends user-agent header with SDK name and version in envelope requests', a
   const request = await requestPromise;
 
   expect(request.rawProxyRequestHeaders).toMatchObject({
-    'user-agent': `sentry.javascript.node/${SDK_VERSION}`,
+    'user-agent': `mytracelight.javascript.node/${SDK_VERSION}`,
   });
 });

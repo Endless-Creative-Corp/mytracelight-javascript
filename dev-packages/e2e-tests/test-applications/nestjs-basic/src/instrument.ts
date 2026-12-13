@@ -1,11 +1,11 @@
-import * as Sentry from '@sentry/nestjs';
+import * as MyTraceLight from '@mytracelight/nestjs';
 
-Sentry.init({
+MyTraceLight.init({
   environment: 'qa', // dynamic sampling bias to keep transactions
   dsn: process.env.E2E_TEST_DSN,
   tunnel: `http://localhost:3031/`, // proxy server
   tracesSampleRate: 1,
-  integrations: [Sentry.nestIntegration({ monitorCronJobs: true })],
+  integrations: [MyTraceLight.nestIntegration({ monitorCronJobs: true })],
   transportOptions: {
     // We expect the app to send a lot of events in a short time
     bufferSize: 1000,

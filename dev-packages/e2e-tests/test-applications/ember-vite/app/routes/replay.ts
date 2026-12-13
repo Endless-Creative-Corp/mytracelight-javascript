@@ -1,10 +1,10 @@
 import Route from '@ember/routing/route';
-import * as Sentry from '@sentry/ember';
+import * as MyTraceLight from '@mytracelight/ember';
 
 export default class ReplayRoute extends Route {
   async beforeModel(): Promise<void> {
-    const { replayIntegration } = Sentry;
-    const client = Sentry.getClient();
+    const { replayIntegration } = MyTraceLight;
+    const client = MyTraceLight.getClient();
     if (client && !client.getIntegrationByName('Replay')) {
       client.addIntegration(replayIntegration());
     }

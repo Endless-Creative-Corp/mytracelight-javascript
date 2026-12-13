@@ -7,8 +7,8 @@ import {
   startBrowserTracingNavigationSpan,
   startBrowserTracingPageLoadSpan,
   WINDOW,
-} from '@sentry/browser';
-import type { Client, Integration, Span } from '@sentry/core';
+} from '@mytracelight/browser';
+import type { Client, Integration, Span } from '@mytracelight/core';
 import {
   addNonEnumerableProperty,
   debug,
@@ -19,7 +19,7 @@ import {
   NAVIGATION_SPAN_NAME_FALLBACK,
   PAGELOAD_SPAN_NAME_FALLBACK,
   spanToJSON,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import * as React from 'react';
 import { DEBUG_BUILD } from '../debug-build';
 import { hoistNonReactStatics } from '../hoist-non-react-statics';
@@ -188,7 +188,7 @@ export interface ReactRouterOptions {
   /**
    * Enables support for async route handlers.
    *
-   * This allows Sentry to track and instrument routes dynamically resolved from async handlers.
+   * This allows MyTraceLight to track and instrument routes dynamically resolved from async handlers.
    * @default false
    */
   enableAsyncRouteHandlers?: boolean;
@@ -515,7 +515,7 @@ export function createV6CompatibleWrapCreateBrowserRouter<
     if (!base) {
       DEBUG_BUILD &&
         debug.warn(
-          `reactRouter${version ? `V${version}` : ''}Instrumentation was unable to wrap the \`createRouter\` function because the React Router browser tracing integration was not set up. Make sure \`Sentry.init()\` runs before the router is created.`,
+          `reactRouter${version ? `V${version}` : ''}Instrumentation was unable to wrap the \`createRouter\` function because the React Router browser tracing integration was not set up. Make sure \`MyTraceLight.init()\` runs before the router is created.`,
         );
 
       return createRouterFunction(routes, opts);
@@ -590,7 +590,7 @@ export function createV6CompatibleWrapCreateMemoryRouter<
     if (!base) {
       DEBUG_BUILD &&
         debug.warn(
-          `reactRouter${version ? `V${version}` : ''}Instrumentation was unable to wrap the \`createMemoryRouter\` function because the React Router browser tracing integration was not set up. Make sure \`Sentry.init()\` runs before the router is created.`,
+          `reactRouter${version ? `V${version}` : ''}Instrumentation was unable to wrap the \`createMemoryRouter\` function because the React Router browser tracing integration was not set up. Make sure \`MyTraceLight.init()\` runs before the router is created.`,
         );
 
       return createRouterFunction(routes, opts);
@@ -730,7 +730,7 @@ export function createReactRouterV6CompatibleTracingIntegration(
       // Only store a config when every hook the wrappers call is present. Storing a partial config would
       // make the wrappers take the instrumented branch and invoke a missing hook (e.g. `config.useLocation`)
       // at render time, crashing the host app. Without a config the wrappers fall back to uninstrumented
-      // routes instead. The `@sentry/react/react-router` entry supplies these automatically.
+      // routes instead. The `@mytracelight/react/react-router` entry supplies these automatically.
       if (
         typeof useLocation === 'function' &&
         typeof useNavigationType === 'function' &&
@@ -753,7 +753,7 @@ export function createReactRouterV6CompatibleTracingIntegration(
         DEBUG_BUILD &&
           debug.warn(
             '[React Router] Skipping route instrumentation because `useLocation`, `useNavigationType`, `createRoutesFromChildren` or `matchRoutes` was not provided. ' +
-              'Pass them to `reactRouterBrowserTracingIntegration`, or import it from `@sentry/react/react-router` to have them supplied automatically.',
+              'Pass them to `reactRouterBrowserTracingIntegration`, or import it from `@mytracelight/react/react-router` to have them supplied automatically.',
           );
       }
     },
@@ -778,7 +778,7 @@ export function createReactRouterV6CompatibleTracingIntegration(
 export function createV6CompatibleWrapUseRoutes(origUseRoutes: UseRoutes, version: V6CompatibleVersion): UseRoutes {
   // Null-rendering reporter that owns every config-dependent hook. It is mounted as a *sibling* of the
   // routes element (never wrapping it) and only once a client config exists, so the routes element always
-  // keeps its position across the `Sentry.init()` transition and is never remounted - remounting would wipe
+  // keeps its position across the `MyTraceLight.init()` transition and is never remounted - remounting would wipe
   // form state and in-flight work in the host app. As a freshly mounted component, its own hook sequence
   // stays self-consistent for its whole lifetime, so this is Rules-of-Hooks safe.
   const RouteReporter: React.FC<{
@@ -835,12 +835,12 @@ export function createV6CompatibleWrapUseRoutes(origUseRoutes: UseRoutes, versio
     return null;
   };
 
-  // Reads the client config at *render* time (so wrapping before `Sentry.init()` still instruments once the
+  // Reads the client config at *render* time (so wrapping before `MyTraceLight.init()` still instruments once the
   // app renders). `origUseRoutes` is called unconditionally (a stable hook) and its element is always
   // rendered; instrumentation lives in the sibling `RouteReporter`, which mounts only when config exists -
   // so config appearing after the first paint toggles a null-rendering sibling instead of swapping the
   // wrapper's type and remounting the routes.
-  const SentryRoutesWrapper: React.FC<{ routes: RouteObject[]; locationArg?: Partial<Location> | string }> = ({
+  const MyTraceLightRoutesWrapper: React.FC<{ routes: RouteObject[]; locationArg?: Partial<Location> | string }> = ({
     routes,
     locationArg,
   }) => {
@@ -858,7 +858,7 @@ export function createV6CompatibleWrapUseRoutes(origUseRoutes: UseRoutes, versio
 
   // eslint-disable-next-line react/display-name
   return (routes: RouteObject[], locationArg?: Partial<Location> | string): React.ReactElement | null => {
-    return <SentryRoutesWrapper routes={routes} locationArg={locationArg} />;
+    return <MyTraceLightRoutesWrapper routes={routes} locationArg={locationArg} />;
   };
 }
 function wrapPatchRoutesOnNavigation(
@@ -1422,13 +1422,13 @@ function patchSpanEnd(
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function createV6CompatibleWithSentryReactRouterRouting<P extends Record<string, any>, R extends React.FC<P>>(
+export function createV6CompatibleWithMyTraceLightReactRouterRouting<P extends Record<string, any>, R extends React.FC<P>>(
   Routes: R,
   version: V6CompatibleVersion,
 ): R {
   // Null-rendering reporter that owns every config-dependent hook. It is mounted as a *sibling* of the
   // routes (never wrapping them) and only once a client config exists, so the route subtree always keeps
-  // the same component type across the `Sentry.init()` transition and is never remounted - remounting
+  // the same component type across the `MyTraceLight.init()` transition and is never remounted - remounting
   // would wipe form state and in-flight work in the host app. As a freshly mounted component, its own hook
   // sequence stays self-consistent for its whole lifetime, so this is Rules-of-Hooks safe.
   const RouteReporter: React.FC<{ config: ReactRouterConfig; routeChildren: React.ReactNode }> = ({
@@ -1485,11 +1485,11 @@ export function createV6CompatibleWithSentryReactRouterRouting<P extends Record<
     return null;
   };
 
-  // Reads the client config at *render* time (so wrapping before `Sentry.init()` still instruments once
+  // Reads the client config at *render* time (so wrapping before `MyTraceLight.init()` still instruments once
   // the app renders). The routes are always rendered with the same component type; instrumentation lives in
   // the sibling `RouteReporter`, which mounts only when config exists - so config appearing after the first
   // paint toggles a null-rendering sibling instead of swapping the routes' type and remounting them.
-  const SentryRoutes: React.FC<P> = (props: P) => {
+  const MyTraceLightRoutes: React.FC<P> = (props: P) => {
     const config = getRouterConfig(getClient());
     return (
       <>
@@ -1505,9 +1505,9 @@ export function createV6CompatibleWithSentryReactRouterRouting<P extends Record<
     );
   };
 
-  hoistNonReactStatics(SentryRoutes, Routes);
+  hoistNonReactStatics(MyTraceLightRoutes, Routes);
 
   // @ts-expect-error Setting more specific React Component typing for `R` generic above
   // will break advanced type inference done by react router params
-  return SentryRoutes;
+  return MyTraceLightRoutes;
 }

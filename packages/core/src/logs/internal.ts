@@ -59,7 +59,7 @@ function setLogAttribute(
  * @param serializedLog - The serialized log event to capture.
  *
  * @experimental This method will experience breaking changes. This is not yet part of
- * the stable Sentry SDK API and can be changed or removed without warning.
+ * the stable MyTraceLight SDK API and can be changed or removed without warning.
  */
 export function bufferSerializedLog(client: Client, serializedLog: SerializedLog): void {
   const bufferMap = _getBufferMap();
@@ -86,7 +86,7 @@ export function bufferSerializedLog(client: Client, serializedLog: SerializedLog
 export const _INTERNAL_captureSerializedLog = bufferSerializedLog;
 
 /**
- * Captures a log event and sends it to Sentry.
+ * Captures a log event and sends it to MyTraceLight.
  *
  * @param log - The log event to capture.
  * @param scope - A scope. Uses the current scope if not provided.
@@ -94,7 +94,7 @@ export const _INTERNAL_captureSerializedLog = bufferSerializedLog;
  * @param captureSerializedLog - A function to capture the serialized log.
  *
  * @experimental This method will experience breaking changes. This is not yet part of
- * the stable Sentry SDK API and can be changed or removed without warning.
+ * the stable MyTraceLight SDK API and can be changed or removed without warning.
  */
 export function captureLogEvent(
   beforeLog: Log,
@@ -142,7 +142,7 @@ export function captureLogEvent(
   setLogAttribute(processedLogAttributes, SENTRY_REPLAY_ID, replayId);
 
   if (replayId && replay?.getRecordingMode() === 'buffer') {
-    // We send this so we can identify cases where the replayId is attached but the replay itself might not have been sent to Sentry
+    // We send this so we can identify cases where the replayId is attached but the replay itself might not have been sent to MyTraceLight
     setLogAttribute(processedLogAttributes, 'sentry._internal.replay_is_buffering', true);
   }
 
@@ -215,13 +215,13 @@ export function captureLogEvent(
 export const _INTERNAL_captureLog = captureLogEvent;
 
 /**
- * Flushes the logs buffer to Sentry.
+ * Flushes the logs buffer to MyTraceLight.
  *
  * @param client - A client.
  * @param maybeLogBuffer - A log buffer. Uses the log buffer for the given client if not provided.
  *
  * @experimental This method will experience breaking changes. This is not yet part of
- * the stable Sentry SDK API and can be changed or removed without warning.
+ * the stable MyTraceLight SDK API and can be changed or removed without warning.
  */
 export function flushLogsBuffer(client: Client, maybeLogBuffer?: Array<SerializedLog>): void {
   const logBuffer = maybeLogBuffer ?? getLogBuffer(client) ?? [];

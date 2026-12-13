@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import { DurableObject } from 'cloudflare:workers';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   TEST_DURABLE_OBJECT: DurableObjectNamespace<TestDurableObject>;
 }
 
@@ -30,7 +30,7 @@ export default {
       return new Response(await stub.sayHello('world'));
     }
 
-    Sentry.startSpan({ name: 'test-span', op: 'test' }, () => {});
+    MyTraceLight.startSpan({ name: 'test-span', op: 'test' }, () => {});
     return new Response('OK');
   },
 } satisfies ExportedHandler<Env>;

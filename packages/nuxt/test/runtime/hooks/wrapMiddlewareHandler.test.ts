@@ -1,12 +1,12 @@
 import { SENTRY_OP } from '@sentry/conventions/attributes';
-import * as SentryCore from '@sentry/core';
-import * as SentryCoreServer from '@sentry/core/server';
+import * as MyTraceLightCore from '@mytracelight/core';
+import * as MyTraceLightCoreServer from '@mytracelight/core/server';
 import type { EventHandler, EventHandlerRequest, H3Event } from 'h3';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { wrapMiddlewareHandlerWithSentry } from '../../../src/runtime/hooks/wrapMiddlewareHandler';
+import { wrapMiddlewareHandlerWithMyTraceLight } from '../../../src/runtime/hooks/wrapMiddlewareHandler';
 
-// Only mock the Sentry APIs we need to verify
-vi.mock('@sentry/core', async importOriginal => {
+// Only mock the MyTraceLight APIs we need to verify
+vi.mock('@mytracelight/core', async importOriginal => {
   const mod = await importOriginal();
   return {
     ...(mod as any),
@@ -18,7 +18,7 @@ vi.mock('@sentry/core', async importOriginal => {
   };
 });
 
-vi.mock('@sentry/core/server', async importOriginal => {
+vi.mock('@mytracelight/core/server', async importOriginal => {
   const mod = await importOriginal();
   return {
     ...(mod as any),
@@ -26,7 +26,7 @@ vi.mock('@sentry/core/server', async importOriginal => {
   };
 });
 
-describe('wrapMiddlewareHandlerWithSentry', () => {
+describe('wrapMiddlewareHandlerWithMyTraceLight', () => {
   const mockEvent: H3Event<EventHandlerRequest> = {
     path: '/test-path',
     method: 'GET',
@@ -48,8 +48,8 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
     vi.clearAllMocks();
 
     // Setup minimal required mocks
-    (SentryCore.startSpan as any).mockImplementation((_config: any, callback: any) => callback(mockSpan));
-    (SentryCore.getClient as any).mockReturnValue({
+    (MyTraceLightCore.startSpan as any).mockImplementation((_config: any, callback: any) => callback(mockSpan));
+    (MyTraceLightCore.getClient as any).mockReturnValue({
       getDataCollectionOptions: () => ({
         userInfo: false,
         cookies: true,
@@ -64,17 +64,17 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
         frameContextLines: 5,
       }),
     });
-    (SentryCore.httpHeadersToSpanAttributes as any).mockReturnValue({
+    (MyTraceLightCore.httpHeadersToSpanAttributes as any).mockReturnValue({
       'http.request.header.user-agent': ['test-agent'],
     });
-    (SentryCoreServer.flushIfServerless as any).mockResolvedValue(undefined);
+    (MyTraceLightCoreServer.flushIfServerless as any).mockResolvedValue(undefined);
   });
 
   describe('function handler wrapping', () => {
     it('should wrap function handlers correctly and preserve return values', async () => {
       const functionHandler: EventHandler = vi.fn().mockResolvedValue('success');
 
-      const wrapped = wrapMiddlewareHandlerWithSentry(functionHandler, 'test-middleware');
+      const wrapped = wrapMiddlewareHandlerWithMyTraceLight(functionHandler, 'test-middleware');
       const result = await wrapped(mockEvent);
 
       expect(functionHandler).toHaveBeenCalledWith(mockEvent);
@@ -85,7 +85,7 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
     it('should preserve sync return values from function handlers', async () => {
       const syncHandler: EventHandler = vi.fn().mockReturnValue('sync-result');
 
-      const wrapped = wrapMiddlewareHandlerWithSentry(syncHandler, 'sync-middleware');
+      const wrapped = wrapMiddlewareHandlerWithMyTraceLight(syncHandler, 'sync-middleware');
       const result = await wrapped(mockEvent);
 
       expect(syncHandler).toHaveBeenCalledWith(mockEvent);
@@ -97,7 +97,7 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
     it('should handle async function handlers', async () => {
       const asyncHandler: EventHandler = vi.fn().mockResolvedValue('async-success');
 
-      const wrapped = wrapMiddlewareHandlerWithSentry(asyncHandler, 'async-middleware');
+      const wrapped = wrapMiddlewareHandlerWithMyTraceLight(asyncHandler, 'async-middleware');
       const result = await wrapped(mockEvent);
 
       expect(asyncHandler).toHaveBeenCalledWith(mockEvent);
@@ -111,7 +111,7 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
       originalError.stack = 'original-stack-trace';
       const failingHandler: EventHandler = vi.fn().mockRejectedValue(originalError);
 
-      const wrapped = wrapMiddlewareHandlerWithSentry(failingHandler, 'failing-middleware');
+      const wrapped = wrapMiddlewareHandlerWithMyTraceLight(failingHandler, 'failing-middleware');
 
       await expect(wrapped(mockEvent)).rejects.toThrow('Original async error');
       await expect(wrapped(mockEvent)).rejects.toMatchObject({
@@ -119,8 +119,8 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
         stack: 'original-stack-trace',
       });
 
-      // Verify Sentry APIs were called but error was not masked
-      expect(SentryCore.captureException).toHaveBeenCalledWith(originalError, expect.any(Object));
+      // Verify MyTraceLight APIs were called but error was not masked
+      expect(MyTraceLightCore.captureException).toHaveBeenCalledWith(originalError, expect.any(Object));
     });
 
     it('should propagate sync errors without modification', async () => {
@@ -129,39 +129,39 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
         throw originalError;
       });
 
-      const wrapped = wrapMiddlewareHandlerWithSentry(failingHandler, 'sync-failing-middleware');
+      const wrapped = wrapMiddlewareHandlerWithMyTraceLight(failingHandler, 'sync-failing-middleware');
 
       await expect(wrapped(mockEvent)).rejects.toThrow('Original sync error');
       await expect(wrapped(mockEvent)).rejects.toBe(originalError);
 
-      expect(SentryCore.captureException).toHaveBeenCalledWith(originalError, expect.any(Object));
+      expect(MyTraceLightCore.captureException).toHaveBeenCalledWith(originalError, expect.any(Object));
     });
 
     it('should handle non-Error thrown values', async () => {
       const stringError = 'String error';
       const failingHandler: EventHandler = vi.fn().mockRejectedValue(stringError);
 
-      const wrapped = wrapMiddlewareHandlerWithSentry(failingHandler, 'string-error-middleware');
+      const wrapped = wrapMiddlewareHandlerWithMyTraceLight(failingHandler, 'string-error-middleware');
 
       await expect(wrapped(mockEvent)).rejects.toBe(stringError);
-      expect(SentryCore.captureException).toHaveBeenCalledWith(stringError, expect.any(Object));
+      expect(MyTraceLightCore.captureException).toHaveBeenCalledWith(stringError, expect.any(Object));
     });
   });
 
   describe('user code isolation', () => {
-    it('should not affect user code when Sentry APIs fail', async () => {
-      // Simulate Sentry API failures
-      (SentryCore.startSpan as any).mockImplementation(() => {
-        throw new Error('Sentry API failure');
+    it('should not affect user code when MyTraceLight APIs fail', async () => {
+      // Simulate MyTraceLight API failures
+      (MyTraceLightCore.startSpan as any).mockImplementation(() => {
+        throw new Error('MyTraceLight API failure');
       });
 
       const userHandler: EventHandler = vi.fn().mockResolvedValue('user-result');
 
-      // Should not throw despite Sentry failure
-      const wrapped = wrapMiddlewareHandlerWithSentry(userHandler, 'isolated-middleware');
+      // Should not throw despite MyTraceLight failure
+      const wrapped = wrapMiddlewareHandlerWithMyTraceLight(userHandler, 'isolated-middleware');
 
-      // This should handle the Sentry error gracefully and still call user code
-      await expect(wrapped(mockEvent)).rejects.toThrow('Sentry API failure');
+      // This should handle the MyTraceLight error gracefully and still call user code
+      await expect(wrapped(mockEvent)).rejects.toThrow('MyTraceLight API failure');
     });
   });
 
@@ -172,7 +172,7 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
         handler: baseHandler,
       };
 
-      const wrapped = wrapMiddlewareHandlerWithSentry(handlerObject, 'object-middleware');
+      const wrapped = wrapMiddlewareHandlerWithMyTraceLight(handlerObject, 'object-middleware');
 
       // Should return an object with wrapped handler
       expect(typeof wrapped).toBe('object');
@@ -184,8 +184,8 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
       expect(result).toBe('handler-result');
       expect(baseHandler).toHaveBeenCalledWith(mockEvent);
 
-      // Verify Sentry instrumentation was applied
-      expect(SentryCore.startSpan).toHaveBeenCalledWith(
+      // Verify MyTraceLight instrumentation was applied
+      expect(MyTraceLightCore.startSpan).toHaveBeenCalledWith(
         expect.objectContaining({
           name: 'object-middleware',
           attributes: expect.objectContaining({
@@ -205,7 +205,7 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
         onRequest: onRequestHandler,
       };
 
-      const wrapped = wrapMiddlewareHandlerWithSentry(handlerObject, 'request-middleware');
+      const wrapped = wrapMiddlewareHandlerWithMyTraceLight(handlerObject, 'request-middleware');
 
       // Should preserve onRequest handler
       expect(wrapped).toHaveProperty('onRequest');
@@ -215,8 +215,8 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
       await wrapped.onRequest(mockEvent);
       expect(onRequestHandler).toHaveBeenCalledWith(mockEvent);
 
-      // Verify Sentry instrumentation was applied to onRequest
-      expect(SentryCore.startSpan).toHaveBeenCalledWith(
+      // Verify MyTraceLight instrumentation was applied to onRequest
+      expect(MyTraceLightCore.startSpan).toHaveBeenCalledWith(
         expect.objectContaining({
           name: 'request-middleware.onRequest',
           attributes: expect.objectContaining({
@@ -229,7 +229,7 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
       );
 
       // Verify that single handlers don't have an index attribute
-      const spanCall = (SentryCore.startSpan as any).mock.calls.find(
+      const spanCall = (MyTraceLightCore.startSpan as any).mock.calls.find(
         (call: any) => call[0]?.attributes?.['nuxt.middleware.hook.name'] === 'onRequest',
       );
       expect(spanCall[0].attributes).not.toHaveProperty('nuxt.middleware.hook.index');
@@ -244,7 +244,7 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
         onRequest: [onRequestHandler1, onRequestHandler2],
       };
 
-      const wrapped = wrapMiddlewareHandlerWithSentry(handlerObject, 'multi-request-middleware');
+      const wrapped = wrapMiddlewareHandlerWithMyTraceLight(handlerObject, 'multi-request-middleware');
 
       // Should preserve onRequest as array
       expect(wrapped).toHaveProperty('onRequest');
@@ -260,8 +260,8 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
       expect(onRequestHandler1).toHaveBeenCalledWith(mockEvent);
       expect(onRequestHandler2).toHaveBeenCalledWith(mockEvent);
 
-      // Verify Sentry instrumentation was applied to both handlers
-      expect(SentryCore.startSpan).toHaveBeenCalledWith(
+      // Verify MyTraceLight instrumentation was applied to both handlers
+      expect(MyTraceLightCore.startSpan).toHaveBeenCalledWith(
         expect.objectContaining({
           name: 'multi-request-middleware.onRequest',
           attributes: expect.objectContaining({
@@ -271,7 +271,7 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
         }),
         expect.any(Function),
       );
-      expect(SentryCore.startSpan).toHaveBeenCalledWith(
+      expect(MyTraceLightCore.startSpan).toHaveBeenCalledWith(
         expect.objectContaining({
           name: 'multi-request-middleware.onRequest',
           attributes: expect.objectContaining({
@@ -291,7 +291,7 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
         onBeforeResponse: onBeforeResponseHandler,
       };
 
-      const wrapped = wrapMiddlewareHandlerWithSentry(handlerObject, 'response-middleware');
+      const wrapped = wrapMiddlewareHandlerWithMyTraceLight(handlerObject, 'response-middleware');
 
       // Should preserve onBeforeResponse handler
       expect(wrapped).toHaveProperty('onBeforeResponse');
@@ -302,8 +302,8 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
       await wrapped.onBeforeResponse(mockEvent, mockResponse);
       expect(onBeforeResponseHandler).toHaveBeenCalledWith(mockEvent, mockResponse);
 
-      // Verify Sentry instrumentation was applied to onBeforeResponse
-      expect(SentryCore.startSpan).toHaveBeenCalledWith(
+      // Verify MyTraceLight instrumentation was applied to onBeforeResponse
+      expect(MyTraceLightCore.startSpan).toHaveBeenCalledWith(
         expect.objectContaining({
           name: 'response-middleware.onBeforeResponse',
           attributes: expect.objectContaining({
@@ -325,7 +325,7 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
         onBeforeResponse: [onBeforeResponseHandler1, onBeforeResponseHandler2],
       };
 
-      const wrapped = wrapMiddlewareHandlerWithSentry(handlerObject, 'multi-response-middleware');
+      const wrapped = wrapMiddlewareHandlerWithMyTraceLight(handlerObject, 'multi-response-middleware');
 
       // Should preserve onBeforeResponse as array
       expect(wrapped).toHaveProperty('onBeforeResponse');
@@ -342,8 +342,8 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
       expect(onBeforeResponseHandler1).toHaveBeenCalledWith(mockEvent, mockResponse);
       expect(onBeforeResponseHandler2).toHaveBeenCalledWith(mockEvent, mockResponse);
 
-      // Verify Sentry instrumentation was applied to both handlers
-      expect(SentryCore.startSpan).toHaveBeenCalledWith(
+      // Verify MyTraceLight instrumentation was applied to both handlers
+      expect(MyTraceLightCore.startSpan).toHaveBeenCalledWith(
         expect.objectContaining({
           name: 'multi-response-middleware.onBeforeResponse',
           attributes: expect.objectContaining({
@@ -353,7 +353,7 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
         }),
         expect.any(Function),
       );
-      expect(SentryCore.startSpan).toHaveBeenCalledWith(
+      expect(MyTraceLightCore.startSpan).toHaveBeenCalledWith(
         expect.objectContaining({
           name: 'multi-response-middleware.onBeforeResponse',
           attributes: expect.objectContaining({
@@ -375,7 +375,7 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
         onBeforeResponse: onBeforeResponseHandler,
       };
 
-      const wrapped = wrapMiddlewareHandlerWithSentry(handlerObject, 'complex-middleware');
+      const wrapped = wrapMiddlewareHandlerWithMyTraceLight(handlerObject, 'complex-middleware');
 
       // Should preserve all properties
       expect(wrapped).toHaveProperty('handler');
@@ -396,22 +396,22 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
       await wrapped.onBeforeResponse(mockEvent, mockResponse);
       expect(onBeforeResponseHandler).toHaveBeenCalledWith(mockEvent, mockResponse);
 
-      // Verify all handlers got Sentry instrumentation
-      expect(SentryCore.startSpan).toHaveBeenCalledWith(
+      // Verify all handlers got MyTraceLight instrumentation
+      expect(MyTraceLightCore.startSpan).toHaveBeenCalledWith(
         expect.objectContaining({
           name: 'complex-middleware',
           attributes: expect.objectContaining({ 'nuxt.middleware.hook.name': 'handler' }),
         }),
         expect.any(Function),
       );
-      expect(SentryCore.startSpan).toHaveBeenCalledWith(
+      expect(MyTraceLightCore.startSpan).toHaveBeenCalledWith(
         expect.objectContaining({
           name: 'complex-middleware.onRequest',
           attributes: expect.objectContaining({ 'nuxt.middleware.hook.name': 'onRequest' }),
         }),
         expect.any(Function),
       );
-      expect(SentryCore.startSpan).toHaveBeenCalledWith(
+      expect(MyTraceLightCore.startSpan).toHaveBeenCalledWith(
         expect.objectContaining({
           name: 'complex-middleware.onBeforeResponse',
           attributes: expect.objectContaining({ 'nuxt.middleware.hook.name': 'onBeforeResponse' }),
@@ -427,7 +427,7 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
         // No onRequest or onBeforeResponse
       };
 
-      const wrapped = wrapMiddlewareHandlerWithSentry(handlerObject, 'minimal-object-middleware');
+      const wrapped = wrapMiddlewareHandlerWithMyTraceLight(handlerObject, 'minimal-object-middleware');
 
       // Should only have handler property
       expect(wrapped).toHaveProperty('handler');
@@ -439,8 +439,8 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
       expect(result).toBe('minimal-object-result');
       expect(baseHandler).toHaveBeenCalledWith(mockEvent);
 
-      // Verify Sentry instrumentation was applied
-      expect(SentryCore.startSpan).toHaveBeenCalledWith(
+      // Verify MyTraceLight instrumentation was applied
+      expect(MyTraceLightCore.startSpan).toHaveBeenCalledWith(
         expect.objectContaining({
           name: 'minimal-object-middleware',
         }),
@@ -455,10 +455,10 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
         handler: failingHandler,
       };
 
-      const wrapped = wrapMiddlewareHandlerWithSentry(handlerObject, 'failing-object-middleware');
+      const wrapped = wrapMiddlewareHandlerWithMyTraceLight(handlerObject, 'failing-object-middleware');
 
       await expect(wrapped.handler(mockEvent)).rejects.toThrow('Handler error');
-      expect(SentryCore.captureException).toHaveBeenCalledWith(error, expect.any(Object));
+      expect(MyTraceLightCore.captureException).toHaveBeenCalledWith(error, expect.any(Object));
     });
 
     it('should propagate errors from EventHandlerObject.onRequest', async () => {
@@ -470,10 +470,10 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
         onRequest: failingOnRequestHandler,
       };
 
-      const wrapped = wrapMiddlewareHandlerWithSentry(handlerObject, 'failing-request-middleware');
+      const wrapped = wrapMiddlewareHandlerWithMyTraceLight(handlerObject, 'failing-request-middleware');
 
       await expect(wrapped.onRequest(mockEvent)).rejects.toThrow('OnRequest error');
-      expect(SentryCore.captureException).toHaveBeenCalledWith(error, expect.any(Object));
+      expect(MyTraceLightCore.captureException).toHaveBeenCalledWith(error, expect.any(Object));
     });
 
     it('should propagate errors from EventHandlerObject.onBeforeResponse', async () => {
@@ -485,11 +485,11 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
         onBeforeResponse: failingOnBeforeResponseHandler,
       };
 
-      const wrapped = wrapMiddlewareHandlerWithSentry(handlerObject, 'failing-response-middleware');
+      const wrapped = wrapMiddlewareHandlerWithMyTraceLight(handlerObject, 'failing-response-middleware');
 
       const mockResponse = { body: 'test-response' };
       await expect(wrapped.onBeforeResponse(mockEvent, mockResponse)).rejects.toThrow('OnBeforeResponse error');
-      expect(SentryCore.captureException).toHaveBeenCalledWith(error, expect.any(Object));
+      expect(MyTraceLightCore.captureException).toHaveBeenCalledWith(error, expect.any(Object));
     });
   });
 
@@ -503,7 +503,7 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
         middleware: [middlewareHandler1, middlewareHandler2],
       };
 
-      const wrapped = wrapMiddlewareHandlerWithSentry(handlerObject as any, 'v2-middleware');
+      const wrapped = wrapMiddlewareHandlerWithMyTraceLight(handlerObject as any, 'v2-middleware');
 
       expect(wrapped).toHaveProperty('middleware');
       expect(Array.isArray((wrapped as any).middleware)).toBe(true);
@@ -515,7 +515,7 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
       expect(middlewareHandler1).toHaveBeenCalledWith(mockEvent);
       expect(middlewareHandler2).toHaveBeenCalledWith(mockEvent);
 
-      expect(SentryCore.startSpan).toHaveBeenCalledWith(
+      expect(MyTraceLightCore.startSpan).toHaveBeenCalledWith(
         expect.objectContaining({
           name: 'v2-middleware.middleware',
           attributes: expect.objectContaining({
@@ -527,7 +527,7 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
         }),
         expect.any(Function),
       );
-      expect(SentryCore.startSpan).toHaveBeenCalledWith(
+      expect(MyTraceLightCore.startSpan).toHaveBeenCalledWith(
         expect.objectContaining({
           name: 'v2-middleware.middleware',
           attributes: expect.objectContaining({
@@ -547,13 +547,13 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
         middleware: [middlewareHandler],
       };
 
-      const wrapped = wrapMiddlewareHandlerWithSentry(handlerObject as any, 'v2-single-middleware');
+      const wrapped = wrapMiddlewareHandlerWithMyTraceLight(handlerObject as any, 'v2-single-middleware');
 
       await (wrapped as any).middleware[0](mockEvent);
 
       expect(middlewareHandler).toHaveBeenCalledWith(mockEvent);
 
-      const spanCall = (SentryCore.startSpan as any).mock.calls.find(
+      const spanCall = (MyTraceLightCore.startSpan as any).mock.calls.find(
         (call: any) => call[0]?.attributes?.['nuxt.middleware.hook.name'] === 'middleware',
       );
       expect(spanCall[0].attributes['nuxt.middleware.hook.index']).toBe(0);
@@ -563,7 +563,7 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
       const baseHandler: EventHandler = vi.fn().mockResolvedValue('v2-result');
       const handlerObject = { handler: baseHandler };
 
-      const wrapped = wrapMiddlewareHandlerWithSentry(handlerObject as any, 'v2-handler-only');
+      const wrapped = wrapMiddlewareHandlerWithMyTraceLight(handlerObject as any, 'v2-handler-only');
 
       const result = await (wrapped as any).handler(mockEvent);
       expect(result).toBe('v2-result');
@@ -579,22 +579,22 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
         middleware: [failingMiddleware],
       };
 
-      const wrapped = wrapMiddlewareHandlerWithSentry(handlerObject as any, 'failing-v2-middleware');
+      const wrapped = wrapMiddlewareHandlerWithMyTraceLight(handlerObject as any, 'failing-v2-middleware');
 
       await expect((wrapped as any).middleware[0](mockEvent)).rejects.toThrow('Middleware error');
-      expect(SentryCore.captureException).toHaveBeenCalledWith(error, expect.any(Object));
+      expect(MyTraceLightCore.captureException).toHaveBeenCalledWith(error, expect.any(Object));
     });
   });
 
-  describe('Sentry API integration', () => {
-    it('should call Sentry APIs with correct parameters', async () => {
+  describe('MyTraceLight API integration', () => {
+    it('should call MyTraceLight APIs with correct parameters', async () => {
       const userHandler: EventHandler = vi.fn().mockResolvedValue('api-test-result');
 
-      const wrapped = wrapMiddlewareHandlerWithSentry(userHandler, 'api-middleware');
+      const wrapped = wrapMiddlewareHandlerWithMyTraceLight(userHandler, 'api-middleware');
       await wrapped(mockEvent);
 
-      // Verify key Sentry APIs are called correctly
-      expect(SentryCore.startSpan).toHaveBeenCalledWith(
+      // Verify key MyTraceLight APIs are called correctly
+      expect(MyTraceLightCore.startSpan).toHaveBeenCalledWith(
         expect.objectContaining({
           name: 'api-middleware',
           attributes: expect.objectContaining({
@@ -612,13 +612,13 @@ describe('wrapMiddlewareHandlerWithSentry', () => {
       const minimalEvent = { path: '/minimal' } as H3Event<EventHandlerRequest>;
       const userHandler: EventHandler = vi.fn().mockResolvedValue('minimal-result');
 
-      const wrapped = wrapMiddlewareHandlerWithSentry(userHandler, 'minimal-middleware');
+      const wrapped = wrapMiddlewareHandlerWithMyTraceLight(userHandler, 'minimal-middleware');
       const result = await wrapped(minimalEvent);
 
       expect(result).toBe('minimal-result');
       expect(userHandler).toHaveBeenCalledWith(minimalEvent);
       // Should still create span even with minimal data
-      expect(SentryCore.startSpan).toHaveBeenCalled();
+      expect(MyTraceLightCore.startSpan).toHaveBeenCalled();
     });
   });
 });

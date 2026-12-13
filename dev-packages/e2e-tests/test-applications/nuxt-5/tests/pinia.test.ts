@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 
 // TODO: Pinia does not yet support Nuxt 5, so this test is skipped for now.
 test.skip('sends pinia action breadcrumbs and state context', async ({ page }) => {

@@ -1,14 +1,14 @@
 import { PAGE_SERVER_RENDERING_TYPE, SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
-import type { Client, Span } from '@sentry/core';
-import { _INTERNAL_CACHE_ORIGIN_META_TAG_NAME, extractTraceparentData, GLOBAL_OBJ } from '@sentry/core';
-import { WINDOW } from '@sentry/react';
+import type { Client, Span } from '@mytracelight/core';
+import { _INTERNAL_CACHE_ORIGIN_META_TAG_NAME, extractTraceparentData, GLOBAL_OBJ } from '@mytracelight/core';
+import { WINDOW } from '@mytracelight/react';
 
 // `@opentelemetry/api` `TraceFlags`, inlined because core does not export its copies.
 const TRACE_FLAG_SAMPLED = 0x1;
 const TRACE_FLAG_NONE = 0x0;
 
 export interface TraceMetaTagValues {
-  sentryTrace: string;
+  mytracelightTrace: string;
   baggage: string | undefined;
 }
 
@@ -30,14 +30,14 @@ function lastMetaContent(document: Document, name: string): string | undefined {
 
 /**
  * Reads the `sentry-trace` and `baggage` meta tags of the document. The server only writes them for
- * a render that happened for this request (see `nextSentryPropagator.ts`), so whichever tag is
+ * a render that happened for this request (see `nextMyTraceLightPropagator.ts`), so whichever tag is
  * present may be continued. The last one wins: a document stitched from a shell and a resumed part
  * carries the resumed part's tag last.
  */
 export function readTraceMetaTags(): TraceMetaTagValues | undefined {
   const document = getDocument();
-  const sentryTrace = document && lastMetaContent(document, 'sentry-trace');
-  return document && sentryTrace ? { sentryTrace, baggage: lastMetaContent(document, 'baggage') } : undefined;
+  const mytracelightTrace = document && lastMetaContent(document, 'sentry-trace');
+  return document && mytracelightTrace ? { mytracelightTrace, baggage: lastMetaContent(document, 'baggage') } : undefined;
 }
 
 /** An entry of the `Server-Timing` header of the document, which a self-hosted server sends the trace in. */
@@ -139,8 +139,8 @@ export function waitForTraceMetaTag(
  * Adds a span link to the span described by a `sentry-trace` value. Used when the tag arrives after
  * the pageload span exists, which can only link the server request, not continue it.
  */
-export function addTraceMetaTagLink(span: Span, { sentryTrace }: TraceMetaTagValues): void {
-  const traceparent = extractTraceparentData(sentryTrace);
+export function addTraceMetaTagLink(span: Span, { mytracelightTrace }: TraceMetaTagValues): void {
+  const traceparent = extractTraceparentData(mytracelightTrace);
   if (!traceparent?.traceId || !traceparent.parentSpanId) {
     return;
   }
@@ -157,7 +157,7 @@ export function addTraceMetaTagLink(span: Span, { sentryTrace }: TraceMetaTagVal
 /**
  * Watches for a `sentry-trace` meta tag that arrives after the pageload span started, which can no
  * longer be continued. It still settles how the server rendered a document with a
- * `sentry-cache-origin` tag, and links the server request unless a `Server-Timing` header already
+ * `mytracelight-cache-origin` tag, and links the server request unless a `Server-Timing` header already
  * connected the pageload to it. Stops watching when the span ends: a dynamic part that outlasts the
  * pageload leaves the type unset.
  */
@@ -194,7 +194,7 @@ export function observeLateTraceMetaTag(client: Client, span: Span): void {
 }
 
 /**
- * How the server rendered a document with a `sentry-cache-origin` tag. With trace meta tags of this
+ * How the server rendered a document with a `mytracelight-cache-origin` tag. With trace meta tags of this
  * request, only the shell was reused. Unset while a resumed part can still bring those tags.
  */
 export function getServerRenderingType(

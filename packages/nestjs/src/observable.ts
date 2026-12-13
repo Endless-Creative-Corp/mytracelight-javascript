@@ -1,5 +1,5 @@
-import type { Span } from '@sentry/core';
-import { withActiveSpan } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
+import { withActiveSpan } from '@mytracelight/core';
 
 export interface Subscription {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

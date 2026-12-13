@@ -5,10 +5,10 @@
   "compatibility_date": "2025-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "vars": {
-    "SENTRY_DSN": "https://username@domain/123",
-    "SENTRY_ENVIRONMENT": "qa",
-    "SENTRY_TRACES_SAMPLE_RATE": "1.0",
-    "SENTRY_TUNNEL": "http://localhost:3031/",
+    "MYTRACELIGHT_DSN": "https://username@domain/123",
+    "MYTRACELIGHT_ENVIRONMENT": "qa",
+    "MYTRACELIGHT_TRACES_SAMPLE_RATE": "1.0",
+    "MYTRACELIGHT_TUNNEL": "http://localhost:3031/",
   },
   "assets": {
     "binding": "ASSETS",

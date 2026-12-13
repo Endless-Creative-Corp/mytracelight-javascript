@@ -1,10 +1,10 @@
 import { afterAll, describe, expect, test } from 'vitest';
 import { cleanupChildProcesses, createRunner } from '../../utils/runner';
 
-const SENTRY_ATTRIBUTES = {
+const MYTRACELIGHT_ATTRIBUTES = {
   'sentry.release': { value: '1.0.0', type: 'string' },
   'sentry.environment': { value: 'test', type: 'string' },
-  'sentry.sdk.name': { value: 'sentry.javascript.node', type: 'string' },
+  'sentry.sdk.name': { value: 'mytracelight.javascript.node', type: 'string' },
   'sentry.sdk.version': { value: expect.any(String), type: 'string' },
   'sentry.origin': { value: 'auto.node.runtime_metrics', type: 'string' },
 };
@@ -16,7 +16,7 @@ const gauge = (name: string, unit?: string) => ({
   type: 'gauge',
   ...(unit ? { unit } : {}),
   value: expect.any(Number),
-  attributes: expect.objectContaining(SENTRY_ATTRIBUTES),
+  attributes: expect.objectContaining(MYTRACELIGHT_ATTRIBUTES),
 });
 
 const counter = (name: string, unit?: string) => ({
@@ -26,7 +26,7 @@ const counter = (name: string, unit?: string) => ({
   type: 'counter',
   ...(unit ? { unit } : {}),
   value: expect.any(Number),
-  attributes: expect.objectContaining(SENTRY_ATTRIBUTES),
+  attributes: expect.objectContaining(MYTRACELIGHT_ATTRIBUTES),
 });
 
 describe('nodeRuntimeMetricsIntegration', () => {

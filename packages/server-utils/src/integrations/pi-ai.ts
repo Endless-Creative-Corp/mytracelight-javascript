@@ -1,6 +1,6 @@
 import * as diagnosticsChannel from '../utils/diagnosticsChannel';
-import type { IntegrationFn, Span } from '@sentry/core';
-import { defineIntegration, isThenable, startInactiveSpan } from '@sentry/core';
+import type { IntegrationFn, Span } from '@mytracelight/core';
+import { defineIntegration, isThenable, startInactiveSpan } from '@mytracelight/core';
 import type { GenAiSpanHooks, GenAiSpanResult } from '../ai/core/span-hooks';
 import { runGenAiSpanEnd, runGenAiSpanStart } from '../ai/core/span-hooks';
 import type { GenAiCallOptions } from '../ai/core/utils';
@@ -110,14 +110,14 @@ function instrumentPiAi(options: PiAiOptions): void {
 
 /**
  * Traces the requests sent with pi-ai (`@earendil-works/pi-ai` >= 0.80.0 < 2) as `gen_ai.chat` spans,
- * through `createModels()` or the standalone `stream` and `complete` functions. Needs the Sentry
+ * through `createModels()` or the standalone `stream` and `complete` functions. Needs the MyTraceLight
  * runtime hook (`--import`) or bundler plugin. This includes the model calls of Flue and pi-durable
  * agents, which send them through pi-ai.
  *
  * @example
  * ```javascript
- * Sentry.init({
- *   integrations: [Sentry.piAiIntegration({ recordInputs: true, recordOutputs: true })],
+ * MyTraceLight.init({
+ *   integrations: [MyTraceLight.piAiIntegration({ recordInputs: true, recordOutputs: true })],
  * });
  * ```
  */

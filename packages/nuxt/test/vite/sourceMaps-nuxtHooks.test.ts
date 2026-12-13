@@ -1,6 +1,6 @@
 import type { Nuxt } from '@nuxt/schema';
-import type * as BundlerPluginsCore from '@sentry/bundler-plugins/core';
-import type { SentryVitePluginInternalOptions } from '@sentry/bundler-plugins/vite';
+import type * as BundlerPluginsCore from '@mytracelight/bundler-plugins/core';
+import type { MyTraceLightVitePluginInternalOptions } from '@mytracelight/bundler-plugins/vite';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -11,32 +11,32 @@ import type { SourceMapSetting } from '../../src/vite/sourceMapSettings';
 
 const {
   capturedViteOptions,
-  mockSentryVitePlugin,
-  mockSentryRollupPlugin,
+  mockMyTraceLightVitePlugin,
+  mockMyTraceLightRollupPlugin,
   mockDeleteArtifacts,
-  mockCreateSentryBuildPluginManager,
+  mockCreateMyTraceLightBuildPluginManager,
 } = vi.hoisted(() => {
   const deleteArtifacts = vi.fn().mockResolvedValue(undefined);
-  const captured: { options?: SentryVitePluginInternalOptions } = {};
+  const captured: { options?: MyTraceLightVitePluginInternalOptions } = {};
 
   return {
     capturedViteOptions: captured,
-    mockSentryVitePlugin: vi.fn((options: SentryVitePluginInternalOptions) => {
+    mockMyTraceLightVitePlugin: vi.fn((options: MyTraceLightVitePluginInternalOptions) => {
       captured.options = options;
-      return [{ name: 'sentry-vite-plugin' }];
+      return [{ name: 'mytracelight-vite-plugin' }];
     }),
-    mockSentryRollupPlugin: vi.fn(() => ({ name: 'sentry-rollup-plugin' })),
+    mockMyTraceLightRollupPlugin: vi.fn(() => ({ name: 'mytracelight-rollup-plugin' })),
     mockDeleteArtifacts: deleteArtifacts,
-    mockCreateSentryBuildPluginManager: vi.fn(() => ({ deleteArtifacts })),
+    mockCreateMyTraceLightBuildPluginManager: vi.fn(() => ({ deleteArtifacts })),
   };
 });
 
-vi.mock('@sentry/bundler-plugins/core', async importOriginal => ({
+vi.mock('@mytracelight/bundler-plugins/core', async importOriginal => ({
   ...(await importOriginal<typeof BundlerPluginsCore>()),
-  createSentryBuildPluginManager: mockCreateSentryBuildPluginManager,
+  createMyTraceLightBuildPluginManager: mockCreateMyTraceLightBuildPluginManager,
 }));
-vi.mock('@sentry/bundler-plugins/vite', () => ({ sentryVitePlugin: mockSentryVitePlugin }));
-vi.mock('@sentry/bundler-plugins/rollup', () => ({ sentryRollupPlugin: mockSentryRollupPlugin }));
+vi.mock('@mytracelight/bundler-plugins/vite', () => ({ mytracelightVitePlugin: mockMyTraceLightVitePlugin }));
+vi.mock('@mytracelight/bundler-plugins/rollup', () => ({ mytracelightRollupPlugin: mockMyTraceLightRollupPlugin }));
 
 function createMockAddVitePlugin() {
   const capturedPlugins: Plugin[] = [];
@@ -48,7 +48,7 @@ function createMockAddVitePlugin() {
   return {
     mockAddVitePlugin,
     getValidationPlugin: () =>
-      capturedPlugins.find(plugin => plugin.name === 'sentry-nuxt-source-map-validation') ?? null,
+      capturedPlugins.find(plugin => plugin.name === 'mytracelight-nuxt-source-map-validation') ?? null,
   };
 }
 
@@ -66,7 +66,7 @@ function createMockNitro(options: { dev?: boolean; output?: { publicDir: string;
         publicDir: path.join(process.cwd(), output.publicDir),
         serverDir: path.join(process.cwd(), output.serverDir),
       },
-      rollupConfig: { plugins: [{ name: 'sentry-rollup-plugin' }] as unknown },
+      rollupConfig: { plugins: [{ name: 'mytracelight-rollup-plugin' }] as unknown },
     },
   };
 }
@@ -116,14 +116,14 @@ describe('setupSourceMaps hooks', () => {
   beforeEach(() => {
     consoleLogSpy.mockClear();
     consoleWarnSpy.mockClear();
-    mockSentryVitePlugin.mockClear();
-    mockSentryRollupPlugin.mockClear();
-    mockCreateSentryBuildPluginManager.mockClear();
+    mockMyTraceLightVitePlugin.mockClear();
+    mockMyTraceLightRollupPlugin.mockClear();
+    mockCreateMyTraceLightBuildPluginManager.mockClear();
     mockDeleteArtifacts.mockClear();
     capturedViteOptions.options = undefined;
-    vi.stubEnv('SENTRY_AUTH_TOKEN', 'token');
-    vi.stubEnv('SENTRY_ORG', 'org');
-    vi.stubEnv('SENTRY_PROJECT', 'project');
+    vi.stubEnv('MYTRACELIGHT_AUTH_TOKEN', 'token');
+    vi.stubEnv('MYTRACELIGHT_ORG', 'org');
+    vi.stubEnv('MYTRACELIGHT_PROJECT', 'project');
   });
 
   afterEach(() => {
@@ -169,19 +169,19 @@ describe('setupSourceMaps hooks', () => {
       setupSourceMaps({ debug: true }, mockNuxt as unknown as Nuxt, mockAddVitePlugin);
 
       expect(mockAddVitePlugin).toHaveBeenCalledWith(
-        [expect.objectContaining({ name: 'sentry-nuxt-source-map-validation' })],
+        [expect.objectContaining({ name: 'mytracelight-nuxt-source-map-validation' })],
         { dev: false, build: true },
       );
     });
 
-    it('adds the Sentry Vite plugin to the client build only', async () => {
+    it('adds the MyTraceLight Vite plugin to the client build only', async () => {
       const mockNuxt = createMockNuxt({ _prepare: false, dev: false });
       const { mockAddVitePlugin } = createMockAddVitePlugin();
 
       setupSourceMaps({ debug: true }, mockNuxt as unknown as Nuxt, mockAddVitePlugin);
 
       expect(mockAddVitePlugin).toHaveBeenCalledTimes(2);
-      expect(mockAddVitePlugin).toHaveBeenCalledWith([{ name: 'sentry-vite-plugin' }], {
+      expect(mockAddVitePlugin).toHaveBeenCalledWith([{ name: 'mytracelight-vite-plugin' }], {
         dev: false,
         build: true,
         server: false,
@@ -189,24 +189,24 @@ describe('setupSourceMaps hooks', () => {
     });
 
     // The Vite server runs no Nitro, so no Rollup plugin uploads the server maps.
-    it('adds a Sentry Vite plugin for the server build on the Vite server', async () => {
+    it('adds a MyTraceLight Vite plugin for the server build on the Vite server', async () => {
       const mockNuxt = createMockNuxt({ _prepare: false, dev: false });
       const { mockAddVitePlugin } = createMockAddVitePlugin();
 
       setupSourceMaps({ release: { name: '1.2.3' } }, mockNuxt as unknown as Nuxt, mockAddVitePlugin, true, true);
 
-      expect(mockAddVitePlugin).toHaveBeenCalledWith([{ name: 'sentry-vite-plugin' }], {
+      expect(mockAddVitePlugin).toHaveBeenCalledWith([{ name: 'mytracelight-vite-plugin' }], {
         dev: false,
         build: true,
         server: false,
       });
-      expect(mockAddVitePlugin).toHaveBeenCalledWith([{ name: 'sentry-vite-plugin' }], {
+      expect(mockAddVitePlugin).toHaveBeenCalledWith([{ name: 'mytracelight-vite-plugin' }], {
         dev: false,
         build: true,
         client: false,
       });
       // The client config plugin hands the release to the browser SDK only, so the server bundle needs it.
-      expect(mockSentryVitePlugin).toHaveBeenLastCalledWith(
+      expect(mockMyTraceLightVitePlugin).toHaveBeenLastCalledWith(
         expect.objectContaining({ release: expect.not.objectContaining({ inject: false }) }),
       );
     });
@@ -241,26 +241,26 @@ describe('setupSourceMaps hooks', () => {
     });
   });
 
-  describe('sentry vite plugin calls', () => {
-    it('calls sentryVitePlugin in production mode', async () => {
+  describe('mytracelight vite plugin calls', () => {
+    it('calls mytracelightVitePlugin in production mode', async () => {
       const mockNuxt = createMockNuxt({ _prepare: false, dev: false });
       const { mockAddVitePlugin } = createMockAddVitePlugin();
 
       setupSourceMaps({ debug: true }, mockNuxt as unknown as Nuxt, mockAddVitePlugin);
 
-      expect(mockSentryVitePlugin).toHaveBeenCalled();
+      expect(mockMyTraceLightVitePlugin).toHaveBeenCalled();
     });
 
     it.each([
       { label: 'prepare mode', nuxtOptions: { _prepare: true }, viteMode: 'production' as const },
       { label: 'dev mode', nuxtOptions: { dev: true }, viteMode: 'development' as const },
-    ])('does not call sentryVitePlugin in $label', async ({ nuxtOptions }) => {
+    ])('does not call mytracelightVitePlugin in $label', async ({ nuxtOptions }) => {
       const mockNuxt = createMockNuxt(nuxtOptions);
       const { mockAddVitePlugin } = createMockAddVitePlugin();
 
       setupSourceMaps({ debug: true }, mockNuxt as unknown as Nuxt, mockAddVitePlugin);
 
-      expect(mockSentryVitePlugin).not.toHaveBeenCalled();
+      expect(mockMyTraceLightVitePlugin).not.toHaveBeenCalled();
     });
   });
 
@@ -277,8 +277,8 @@ describe('setupSourceMaps hooks', () => {
       expect(mockNuxt.options.runtimeConfig.public).toEqual({ [NUXT_RELEASE_RUNTIME_CONFIG_KEY]: '1.2.3' });
     });
 
-    it('falls back to the `SENTRY_RELEASE` environment variable, like the bundler plugin', () => {
-      vi.stubEnv('SENTRY_RELEASE', 'env-release');
+    it('falls back to the `MYTRACELIGHT_RELEASE` environment variable, like the bundler plugin', () => {
+      vi.stubEnv('MYTRACELIGHT_RELEASE', 'env-release');
       const mockNuxt = createMockNuxt({});
 
       setupSourceMaps({}, mockNuxt as unknown as Nuxt, vi.fn(), true);
@@ -287,12 +287,12 @@ describe('setupSourceMaps hooks', () => {
     });
 
     it('passes the resolved release name to the client plugin so the upload matches the runtime config', () => {
-      vi.stubEnv('SENTRY_RELEASE', 'env-release');
+      vi.stubEnv('MYTRACELIGHT_RELEASE', 'env-release');
       const mockNuxt = createMockNuxt({});
 
       setupSourceMaps({}, mockNuxt as unknown as Nuxt, vi.fn(), true);
 
-      expect(mockSentryVitePlugin).toHaveBeenCalledWith(
+      expect(mockMyTraceLightVitePlugin).toHaveBeenCalledWith(
         expect.objectContaining({ release: { name: 'env-release', inject: false } }),
       );
     });
@@ -303,10 +303,10 @@ describe('setupSourceMaps hooks', () => {
       setupSourceMaps({ release: { name: '1.2.3' } }, mockNuxt as unknown as Nuxt, vi.fn(), true);
       await mockNuxt.triggerHook('nitro:config', { rollupConfig: {} });
 
-      expect(mockSentryVitePlugin).toHaveBeenCalledWith(
+      expect(mockMyTraceLightVitePlugin).toHaveBeenCalledWith(
         expect.objectContaining({ release: { name: '1.2.3', inject: false } }),
       );
-      expect(mockSentryRollupPlugin).toHaveBeenCalledWith(expect.objectContaining({ release: { name: '1.2.3' } }));
+      expect(mockMyTraceLightRollupPlugin).toHaveBeenCalledWith(expect.objectContaining({ release: { name: '1.2.3' } }));
     });
 
     it('gives the client no release when the user turned off `release.inject`', () => {
@@ -315,7 +315,7 @@ describe('setupSourceMaps hooks', () => {
       setupSourceMaps({ release: { name: '1.2.3', inject: false } }, mockNuxt as unknown as Nuxt, vi.fn(), true);
 
       expect(mockNuxt.options.runtimeConfig.public).toEqual({});
-      expect(mockSentryVitePlugin).toHaveBeenCalledWith(
+      expect(mockMyTraceLightVitePlugin).toHaveBeenCalledWith(
         expect.objectContaining({ release: { name: '1.2.3', inject: false } }),
       );
     });
@@ -326,7 +326,7 @@ describe('setupSourceMaps hooks', () => {
       setupSourceMaps({ release: { name: '1.2.3' } }, mockNuxt as unknown as Nuxt, vi.fn(), false);
 
       expect(mockNuxt.options.runtimeConfig.public).toEqual({});
-      expect(mockSentryVitePlugin).toHaveBeenCalledWith(expect.objectContaining({ release: { name: '1.2.3' } }));
+      expect(mockMyTraceLightVitePlugin).toHaveBeenCalledWith(expect.objectContaining({ release: { name: '1.2.3' } }));
     });
 
     it.each([
@@ -352,7 +352,7 @@ describe('setupSourceMaps hooks', () => {
 
       setupSourceMaps({ debug: false }, mockNuxt as unknown as Nuxt, mockAddVitePlugin);
 
-      expect(mockSentryVitePlugin).toHaveBeenCalledWith({
+      expect(mockMyTraceLightVitePlugin).toHaveBeenCalledWith({
         applicationKey: undefined,
         org: 'org',
         project: 'project',
@@ -379,7 +379,7 @@ describe('setupSourceMaps hooks', () => {
       });
     });
 
-    it('sentryRollupPlugin is called without deletion globs when source maps are explicitly enabled', async () => {
+    it('mytracelightRollupPlugin is called without deletion globs when source maps are explicitly enabled', async () => {
       const mockNuxt = createMockNuxt({
         _prepare: false,
         dev: false,
@@ -393,7 +393,7 @@ describe('setupSourceMaps hooks', () => {
       const nitroConfig = { rollupConfig: { plugins: [] as unknown[], output: {} }, dev: false };
       await mockNuxt.triggerHook('nitro:config', nitroConfig);
 
-      expect(mockSentryRollupPlugin).toHaveBeenCalledWith(
+      expect(mockMyTraceLightRollupPlugin).toHaveBeenCalledWith(
         expect.objectContaining({
           sourcemaps: expect.objectContaining({
             filesToDeleteAfterUpload: undefined,
@@ -411,7 +411,7 @@ describe('setupSourceMaps hooks', () => {
     }
 
     // The Vite plugin reads the option in its `config` hook, which runs after `modules:done`.
-    it('asks the Vite plugin to delete the client source maps Sentry enabled', async () => {
+    it('asks the Vite plugin to delete the client source maps MyTraceLight enabled', async () => {
       const mockNuxt = createMockNuxt({ sourcemap: { client: undefined, server: true } });
 
       setupSourceMaps({}, mockNuxt as unknown as Nuxt, vi.fn());
@@ -424,7 +424,7 @@ describe('setupSourceMaps hooks', () => {
     });
 
     // The plugin then also removes the maps of chunks that the user's `assets` or `ignore` leave out.
-    it('asks the Vite plugin to delete the client source maps Sentry enabled with a narrowed upload', async () => {
+    it('asks the Vite plugin to delete the client source maps MyTraceLight enabled with a narrowed upload', async () => {
       const mockNuxt = createMockNuxt({ sourcemap: { client: undefined, server: true } });
 
       setupSourceMaps(
@@ -454,12 +454,12 @@ describe('setupSourceMaps hooks', () => {
     });
 
     it.each([
-      { label: 'Sentry enabled', server: undefined, sourcemaps: {}, expected: true },
+      { label: 'MyTraceLight enabled', server: undefined, sourcemaps: {}, expected: true },
       { label: 'Nuxt enabled', server: true, sourcemaps: {}, expected: undefined },
       { label: 'Nuxt enabled', server: true, sourcemaps: { delete: true }, expected: true },
-      { label: 'Sentry enabled', server: undefined, sourcemaps: { delete: false }, expected: false },
+      { label: 'MyTraceLight enabled', server: undefined, sourcemaps: { delete: false }, expected: false },
       {
-        label: 'Sentry enabled',
+        label: 'MyTraceLight enabled',
         server: undefined,
         sourcemaps: { filesToDeleteAfterUpload: 'x/**' },
         expected: undefined,
@@ -509,7 +509,7 @@ describe('setupSourceMaps hooks', () => {
     );
 
     // Today's glob deleted these maps, also when the user uploads by hand.
-    it('deletes the client source maps Sentry enabled when only the upload is disabled', async () => {
+    it('deletes the client source maps MyTraceLight enabled when only the upload is disabled', async () => {
       const mockNuxt = createMockNuxt({ sourcemap: { client: undefined, server: true } });
 
       setupSourceMaps({ sourcemaps: { disable: 'disable-upload' } }, mockNuxt as unknown as Nuxt, vi.fn());
@@ -536,9 +536,9 @@ describe('setupSourceMaps hooks', () => {
       }
 
       function expectFilesDeletedAfterBuild(sdkFilesToDeleteAfterUpload: string[]): void {
-        expect(mockCreateSentryBuildPluginManager).toHaveBeenCalledWith(
+        expect(mockCreateMyTraceLightBuildPluginManager).toHaveBeenCalledWith(
           expect.objectContaining({ sourcemaps: expect.objectContaining({ sdkFilesToDeleteAfterUpload }) }),
-          { buildTool: 'nuxt', loggerPrefix: '[Sentry Nuxt]' },
+          { buildTool: 'nuxt', loggerPrefix: '[MyTraceLight Nuxt]' },
         );
       }
 
@@ -548,14 +548,14 @@ describe('setupSourceMaps hooks', () => {
           const mockNuxt = await runBuild(sourcemaps);
 
           expect(mockNuxt.options.sourcemap).toEqual({ client: undefined, server: undefined });
-          expect(mockSentryVitePlugin).toHaveBeenCalledWith(
+          expect(mockMyTraceLightVitePlugin).toHaveBeenCalledWith(
             expect.objectContaining({ sourcemaps: expect.objectContaining(sourcemaps) }),
           );
-          expect(mockSentryRollupPlugin).toHaveBeenCalledWith(
+          expect(mockMyTraceLightRollupPlugin).toHaveBeenCalledWith(
             expect.objectContaining({ sourcemaps: expect.objectContaining(sourcemaps) }),
           );
           expect(getDeleteOption()).toBeUndefined();
-          expect(mockCreateSentryBuildPluginManager).not.toHaveBeenCalled();
+          expect(mockCreateMyTraceLightBuildPluginManager).not.toHaveBeenCalled();
         },
       );
 
@@ -564,10 +564,10 @@ describe('setupSourceMaps hooks', () => {
 
         expect(mockNuxt.options.sourcemap).toEqual({ client: 'hidden', server: 'hidden' });
         expect(getDeleteOption()).toBe(false);
-        expect(mockCreateSentryBuildPluginManager).not.toHaveBeenCalled();
+        expect(mockCreateMyTraceLightBuildPluginManager).not.toHaveBeenCalled();
       });
 
-      it('keeps the source maps Sentry enabled with `delete: false`, but deletes the user-set files', async () => {
+      it('keeps the source maps MyTraceLight enabled with `delete: false`, but deletes the user-set files', async () => {
         await runBuild({ delete: false, filesToDeleteAfterUpload: ['extra/**/*.map'] });
 
         expect(getDeleteOption()).toBe(false);
@@ -594,7 +594,7 @@ describe('setupSourceMaps hooks', () => {
         expect(capturedViteOptions.options?.sourcemaps?.delete).toBeUndefined();
         expect(getDeleteOption('client')).toBe(value);
         expect(getDeleteOption('ssr')).toBeUndefined();
-        expect(mockSentryRollupPlugin).toHaveBeenCalledWith(
+        expect(mockMyTraceLightRollupPlugin).toHaveBeenCalledWith(
           expect.objectContaining({
             sourcemaps: expect.objectContaining({
               delete: undefined,
@@ -618,11 +618,11 @@ describe('setupSourceMaps hooks', () => {
       expect(capturedViteOptions.options?.sourcemaps?.filesToDeleteAfterUpload).toBeUndefined();
       expect(capturedViteOptions.options?.sourcemaps?.sdkFilesToDeleteAfterUpload).toBeUndefined();
       expect(getDeleteOption()).toBeUndefined();
-      expect(mockCreateSentryBuildPluginManager).toHaveBeenCalledWith(
+      expect(mockCreateMyTraceLightBuildPluginManager).toHaveBeenCalledWith(
         expect.objectContaining({
           sourcemaps: expect.objectContaining({ sdkFilesToDeleteAfterUpload: filesToDeleteAfterUpload }),
         }),
-        { buildTool: 'nuxt', loggerPrefix: '[Sentry Nuxt]' },
+        { buildTool: 'nuxt', loggerPrefix: '[MyTraceLight Nuxt]' },
       );
     });
   });
@@ -641,11 +641,11 @@ describe('setupSourceMaps hooks', () => {
       await mockNuxt.triggerHook('nitro:init', createMockNitro());
       await mockNuxt.triggerHook('close');
 
-      expect(mockCreateSentryBuildPluginManager).toHaveBeenCalledWith(
+      expect(mockCreateMyTraceLightBuildPluginManager).toHaveBeenCalledWith(
         expect.objectContaining({
           sourcemaps: expect.objectContaining({ sdkFilesToDeleteAfterUpload: defaultFilesToDeleteAfterUpload }),
         }),
-        { buildTool: 'nuxt', loggerPrefix: '[Sentry Nuxt]' },
+        { buildTool: 'nuxt', loggerPrefix: '[MyTraceLight Nuxt]' },
       );
       expect(mockDeleteArtifacts).toHaveBeenCalledTimes(1);
     });
@@ -660,7 +660,7 @@ describe('setupSourceMaps hooks', () => {
       await mockNuxt.triggerHook('nitro:init', createMockNitro());
       await mockNuxt.triggerHook('close');
 
-      expect(mockCreateSentryBuildPluginManager).not.toHaveBeenCalled();
+      expect(mockCreateMyTraceLightBuildPluginManager).not.toHaveBeenCalled();
     });
 
     it('uses user-provided deletion patterns after the build', async () => {
@@ -676,11 +676,11 @@ describe('setupSourceMaps hooks', () => {
       await mockNuxt.triggerHook('modules:done');
       await mockNuxt.triggerHook('close');
 
-      expect(mockCreateSentryBuildPluginManager).toHaveBeenCalledWith(
+      expect(mockCreateMyTraceLightBuildPluginManager).toHaveBeenCalledWith(
         expect.objectContaining({
           sourcemaps: expect.objectContaining({ sdkFilesToDeleteAfterUpload: filesToDeleteAfterUpload }),
         }),
-        { buildTool: 'nuxt', loggerPrefix: '[Sentry Nuxt]' },
+        { buildTool: 'nuxt', loggerPrefix: '[MyTraceLight Nuxt]' },
       );
       expect(mockDeleteArtifacts).toHaveBeenCalledTimes(1);
     });
@@ -697,7 +697,7 @@ describe('setupSourceMaps hooks', () => {
       await mockNuxt.triggerHook('modules:done');
       await mockNuxt.triggerHook('close');
 
-      expect(mockCreateSentryBuildPluginManager).not.toHaveBeenCalled();
+      expect(mockCreateMyTraceLightBuildPluginManager).not.toHaveBeenCalled();
       expect(mockDeleteArtifacts).not.toHaveBeenCalled();
     });
 
@@ -715,12 +715,12 @@ describe('setupSourceMaps hooks', () => {
       );
       await mockNuxt.triggerHook('close');
 
-      expect(mockCreateSentryBuildPluginManager).not.toHaveBeenCalled();
+      expect(mockCreateMyTraceLightBuildPluginManager).not.toHaveBeenCalled();
     });
   });
 
   describe('nitro:config hook', () => {
-    it('adds sentryRollupPlugin to nitro rollup config in production mode', async () => {
+    it('adds mytracelightRollupPlugin to nitro rollup config in production mode', async () => {
       const mockNuxt = createMockNuxt({ _prepare: false, dev: false });
       const { mockAddVitePlugin } = createMockAddVitePlugin();
 
@@ -730,7 +730,7 @@ describe('setupSourceMaps hooks', () => {
       const nitroConfig = { rollupConfig: { plugins: [] as unknown[], output: {} }, dev: false };
       await mockNuxt.triggerHook('nitro:config', nitroConfig);
 
-      expect(mockSentryRollupPlugin).toHaveBeenCalledWith(
+      expect(mockMyTraceLightRollupPlugin).toHaveBeenCalledWith(
         expect.objectContaining({
           injectModuleVersions: true,
           _metaOptions: { telemetry: { metaFramework: 'nuxt' }, projectRoot: '/app' },
@@ -783,7 +783,7 @@ describe('setupSourceMaps hooks', () => {
         nitroConfig: { rollupConfig: { plugins: [] }, dev: false },
       },
       { label: 'dev mode', nuxtOptions: { dev: true }, nitroConfig: { rollupConfig: { plugins: [] }, dev: true } },
-    ])('does not add sentryRollupPlugin to nitro rollup config in $label', async ({ nuxtOptions, nitroConfig }) => {
+    ])('does not add mytracelightRollupPlugin to nitro rollup config in $label', async ({ nuxtOptions, nitroConfig }) => {
       const mockNuxt = createMockNuxt(nuxtOptions);
       const { mockAddVitePlugin } = createMockAddVitePlugin();
 
@@ -791,10 +791,10 @@ describe('setupSourceMaps hooks', () => {
       await mockNuxt.triggerHook('modules:done');
       await mockNuxt.triggerHook('nitro:config', nitroConfig);
 
-      expect(mockSentryRollupPlugin).not.toHaveBeenCalled();
+      expect(mockMyTraceLightRollupPlugin).not.toHaveBeenCalled();
     });
 
-    it('only adds sentryRollupPlugin for module versions when source maps are disabled', async () => {
+    it('only adds mytracelightRollupPlugin for module versions when source maps are disabled', async () => {
       const mockNuxt = createMockNuxt({ _prepare: false, dev: false });
       const { mockAddVitePlugin } = createMockAddVitePlugin();
 
@@ -804,9 +804,9 @@ describe('setupSourceMaps hooks', () => {
       const nitroConfig = { rollupConfig: { plugins: [{ name: 'user-plugin' }] as unknown[] }, dev: false };
       await mockNuxt.triggerHook('nitro:config', nitroConfig);
 
-      expect(mockSentryVitePlugin).not.toHaveBeenCalled();
-      expect(mockSentryRollupPlugin).toHaveBeenCalledTimes(1);
-      expect(mockSentryRollupPlugin).toHaveBeenCalledWith({
+      expect(mockMyTraceLightVitePlugin).not.toHaveBeenCalled();
+      expect(mockMyTraceLightRollupPlugin).toHaveBeenCalledTimes(1);
+      expect(mockMyTraceLightRollupPlugin).toHaveBeenCalledWith({
         debug: true,
         injectModuleVersions: true,
         _metaOptions: { projectRoot: '/app' },
@@ -814,17 +814,17 @@ describe('setupSourceMaps hooks', () => {
         sourcemaps: { upload: false, injectDebugIds: false },
         release: { inject: false, create: false, finalize: false, setCommits: false, deploy: false },
       });
-      expect(nitroConfig.rollupConfig.plugins).toEqual([{ name: 'user-plugin' }, { name: 'sentry-rollup-plugin' }]);
+      expect(nitroConfig.rollupConfig.plugins).toEqual([{ name: 'user-plugin' }, { name: 'mytracelight-rollup-plugin' }]);
     });
 
-    it('does not add sentryRollupPlugin for module versions in dev mode when source maps are disabled', async () => {
+    it('does not add mytracelightRollupPlugin for module versions in dev mode when source maps are disabled', async () => {
       const mockNuxt = createMockNuxt({ dev: true });
       const { mockAddVitePlugin } = createMockAddVitePlugin();
 
       setupSourceMaps({ sourcemaps: { disable: true } }, mockNuxt as unknown as Nuxt, mockAddVitePlugin);
       await mockNuxt.triggerHook('nitro:config', { rollupConfig: { plugins: [] }, dev: true });
 
-      expect(mockSentryRollupPlugin).not.toHaveBeenCalled();
+      expect(mockMyTraceLightRollupPlugin).not.toHaveBeenCalled();
     });
   });
 
@@ -837,7 +837,7 @@ describe('setupSourceMaps hooks', () => {
     let cwdSpy: MockInstance<typeof process.cwd>;
 
     beforeEach(() => {
-      rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-nuxt-root-'));
+      rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-nuxt-root-'));
       // The fallback deletion patterns are relative to the working directory.
       cwdSpy = vi.spyOn(process, 'cwd').mockReturnValue(rootDir);
       for (const file of [PUBLIC_MAP, PUBLIC_CHUNK, SSR_BUILD_MAP]) {
@@ -859,7 +859,7 @@ describe('setupSourceMaps hooks', () => {
             typeof plugin === 'object' &&
             plugin !== null &&
             'name' in plugin &&
-            plugin.name === 'sentry-nuxt-public-source-map-deletion' &&
+            plugin.name === 'mytracelight-nuxt-public-source-map-deletion' &&
             'buildStart' in plugin &&
             typeof plugin.buildStart === 'function',
         );
@@ -884,7 +884,7 @@ describe('setupSourceMaps hooks', () => {
       expect(remainingFiles()).toEqual([PUBLIC_CHUNK, SSR_BUILD_MAP]);
     });
 
-    // The Vite plugin never writes the client maps Sentry enabled, and Nitro still needs the SSR build maps.
+    // The Vite plugin never writes the client maps MyTraceLight enabled, and Nitro still needs the SSR build maps.
     it('deletes nothing with the fallback patterns', async () => {
       const mockNuxt = createMockNuxt({ sourcemap: { client: undefined, server: undefined } });
       const nitro = createMockNitro();
@@ -897,8 +897,8 @@ describe('setupSourceMaps hooks', () => {
       expect(remainingFiles()).toEqual([PUBLIC_MAP, PUBLIC_CHUNK, SSR_BUILD_MAP]);
     });
 
-    // No Vite plugin runs with webpack or rspack, so the client maps Sentry enabled reach the public dir.
-    it('deletes the client source maps Sentry enabled with a builder other than Vite', async () => {
+    // No Vite plugin runs with webpack or rspack, so the client maps MyTraceLight enabled reach the public dir.
+    it('deletes the client source maps MyTraceLight enabled with a builder other than Vite', async () => {
       const mockNuxt = createMockNuxt({
         sourcemap: { client: undefined, server: undefined },
         builder: '@nuxt/webpack-builder',
@@ -933,7 +933,7 @@ describe('setupSourceMaps hooks', () => {
 
   describe('debug logging', () => {
     it.each(['@nuxt/vite-builder', '@nuxt/webpack-builder'])(
-      'names the option that keeps the source maps Sentry enabled with %s',
+      'names the option that keeps the source maps MyTraceLight enabled with %s',
       async builder => {
         const mockNuxt = createMockNuxt({ sourcemap: { client: undefined, server: undefined }, builder });
 
@@ -942,13 +942,13 @@ describe('setupSourceMaps hooks', () => {
 
         for (const side of ['client', 'server']) {
           expect(consoleLogSpy).toHaveBeenCalledWith(
-            `[Sentry] We enabled \`'hidden'\` source maps for your ${side}-side build. Sentry deletes them after the upload. Set \`sourcemaps.delete: false\` to keep them.`,
+            `[MyTraceLight] We enabled \`'hidden'\` source maps for your ${side}-side build. MyTraceLight deletes them after the upload. Set \`sourcemaps.delete: false\` to keep them.`,
           );
         }
       },
     );
 
-    it('logs a [Sentry] message in production mode', async () => {
+    it('logs a [MyTraceLight] message in production mode', async () => {
       const mockNuxt = createMockNuxt({ _prepare: false, dev: false });
       const { mockAddVitePlugin, getValidationPlugin } = createMockAddVitePlugin();
 
@@ -967,14 +967,14 @@ describe('setupSourceMaps hooks', () => {
       await mockNuxt.triggerHook('nitro:config', nitroConfig);
 
       expect(consoleLogSpy).toHaveBeenCalledWith(
-        expect.stringContaining('[Sentry] Validating Vite config for the client runtime.'),
+        expect.stringContaining('[MyTraceLight] Validating Vite config for the client runtime.'),
       );
       expect(consoleLogSpy).toHaveBeenCalledWith(
-        expect.stringContaining('[Sentry] Adding Sentry Rollup plugin to the server runtime.'),
+        expect.stringContaining('[MyTraceLight] Adding MyTraceLight Rollup plugin to the server runtime.'),
       );
     });
 
-    it('does not log a [Sentry] messages in prepare mode', async () => {
+    it('does not log a [MyTraceLight] messages in prepare mode', async () => {
       const mockNuxt = createMockNuxt({ _prepare: true });
       const { mockAddVitePlugin, getValidationPlugin } = createMockAddVitePlugin();
 
@@ -991,7 +991,7 @@ describe('setupSourceMaps hooks', () => {
 
       await mockNuxt.triggerHook('nitro:config', { rollupConfig: { plugins: [] }, dev: false });
 
-      expect(consoleLogSpy).not.toHaveBeenCalledWith(expect.stringContaining('[Sentry]'));
+      expect(consoleLogSpy).not.toHaveBeenCalledWith(expect.stringContaining('[MyTraceLight]'));
     });
   });
 });

@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
 export function mount() {
-  Sentry.withScope(scope => {
+  MyTraceLight.withScope(scope => {
     scope.setTag('mfe.name', 'mfe-one');
-    fetch('http://sentry-test-site.example/api/todos/2');
+    fetch('http://mytracelight-test-site.example/api/todos/2');
   });
 }

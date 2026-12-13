@@ -1,6 +1,6 @@
-import type { IntegrationFn } from '@sentry/core';
-import { defineIntegration } from '@sentry/core';
-import { httpIntegration as originalHttpIntegration } from '@sentry/node';
+import type { IntegrationFn } from '@mytracelight/core';
+import { defineIntegration } from '@mytracelight/core';
+import { httpIntegration as originalHttpIntegration } from '@mytracelight/node';
 
 type HttpOptions = Parameters<typeof originalHttpIntegration>[0];
 

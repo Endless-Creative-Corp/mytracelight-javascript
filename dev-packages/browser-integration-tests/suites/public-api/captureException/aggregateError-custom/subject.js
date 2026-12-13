@@ -20,9 +20,9 @@ if (shouldUseCustomMechanism) {
   const errorCause = new Error('Failure 2', { cause });
   const error = new Error('Failure 3', { cause: errorCause });
 
-  Sentry.captureException(error, {
+  MyTraceLight.captureException(error, {
     mechanism: { handled: false, type: 'auto.http.example' },
   });
 } else {
-  Sentry.captureException(aggregateError);
+  MyTraceLight.captureException(aggregateError);
 }

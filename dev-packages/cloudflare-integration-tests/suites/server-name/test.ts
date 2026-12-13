@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { eventEnvelope } from '../../expect';
 import { createRunner } from '../../runner';
 
-it('uses the SENTRY_NAME env variable as server_name', async ({ signal }) => {
+it('uses the MYTRACELIGHT_NAME env variable as server_name', async ({ signal }) => {
   const runner = createRunner(__dirname)
     .expect(
       eventEnvelope(

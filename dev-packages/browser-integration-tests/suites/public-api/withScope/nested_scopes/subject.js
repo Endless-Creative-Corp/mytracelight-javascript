@@ -1,18 +1,18 @@
-Sentry.setUser({ id: 'qux' });
-Sentry.captureMessage('root_before');
+MyTraceLight.setUser({ id: 'qux' });
+MyTraceLight.captureMessage('root_before');
 
-Sentry.withScope(scope => {
+MyTraceLight.withScope(scope => {
   scope.setTag('foo', false);
-  Sentry.captureMessage('outer_before');
+  MyTraceLight.captureMessage('outer_before');
 
-  Sentry.withScope(scope => {
+  MyTraceLight.withScope(scope => {
     scope.setTag('bar', 10);
     scope.setUser(null);
-    Sentry.captureMessage('inner');
+    MyTraceLight.captureMessage('inner');
   });
 
   scope.setUser({ id: 'baz' });
-  Sentry.captureMessage('outer_after');
+  MyTraceLight.captureMessage('outer_after');
 });
 
-Sentry.captureMessage('root_after');
+MyTraceLight.captureMessage('root_after');

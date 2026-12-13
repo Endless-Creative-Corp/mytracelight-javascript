@@ -31,12 +31,12 @@ import {
   MESSAGING_MESSAGE_RETRY_COUNT,
   MESSAGING_OPERATION_NAME,
 } from '@sentry/conventions/attributes';
-import type { Scope } from '@sentry/core';
-import { captureException, SPAN_STATUS_ERROR } from '@sentry/core';
+import type { Scope } from '@mytracelight/core';
+import { captureException, SPAN_STATUS_ERROR } from '@mytracelight/core';
 import type { AttributeValue, TelemetrySpan } from './types';
 
 const DROPPED_ATTRIBUTES = new Set([
-  // BullMQ sets these to `JSON.stringify()` output. They are left out until Sentry attributes support objects.
+  // BullMQ sets these to `JSON.stringify()` output. They are left out until MyTraceLight attributes support objects.
   'bullmq.job.options',
   'bullmq.job.progress',
   'bullmq.queue.options',
@@ -45,8 +45,8 @@ const DROPPED_ATTRIBUTES = new Set([
   'bullmq.job.finished.timestamp',
 ]);
 
-// The BullMQ attribute keys and their `messaging.bullmq.*` keys in the Sentry conventions. Where BullMQ separates
-// the words of a key with dots, the Sentry key uses snake_case.
+// The BullMQ attribute keys and their `messaging.bullmq.*` keys in the MyTraceLight conventions. Where BullMQ separates
+// the words of a key with dots, the MyTraceLight key uses snake_case.
 const MESSAGING_BULLMQ_KEYS = new Map([
   ['bullmq.flow.name', MESSAGING_BULLMQ_FLOW_NAME],
   ['bullmq.job.attempt_finished_timestamp', MESSAGING_BULLMQ_JOB_ATTEMPT_FINISHED_TIMESTAMP],
@@ -74,7 +74,7 @@ const MESSAGING_BULLMQ_KEYS = new Map([
 ]);
 
 /**
- * Returns the Sentry key for a `bullmq.*` attribute key or metric name: the key from `MESSAGING_BULLMQ_KEYS`, or
+ * Returns the MyTraceLight key for a `bullmq.*` attribute key or metric name: the key from `MESSAGING_BULLMQ_KEYS`, or
  * `messaging.<key>` for the keys that are not in it, such as the metric names. Returns all other keys unchanged.
  */
 export function toMessagingKey(key: string): string {
@@ -82,10 +82,10 @@ export function toMessagingKey(key: string): string {
 }
 
 /**
- * Returns the BullMQ attributes with Sentry keys: the `messaging.*` convention where one exists, and the
+ * Returns the BullMQ attributes with MyTraceLight keys: the `messaging.*` convention where one exists, and the
  * `messaging.bullmq.*` key for all others. The attributes that hold JSON strings and the deprecated ones are left out.
  */
-export function toSentryAttributes(attributes: Record<string, AttributeValue>): Attributes {
+export function toMyTraceLightAttributes(attributes: Record<string, AttributeValue>): Attributes {
   const {
     'bullmq.queue.name': queueName,
     'bullmq.queue.operation': operation,
@@ -139,7 +139,7 @@ export function toSentryAttributes(attributes: Record<string, AttributeValue>): 
   return result;
 }
 
-export class SentryBullMQSpan implements TelemetrySpan {
+export class MyTraceLightBullMQSpan implements TelemetrySpan {
   private _span: Span;
   private _scope: Scope;
   private _recordedError: Error | undefined;
@@ -154,7 +154,7 @@ export class SentryBullMQSpan implements TelemetrySpan {
   }
 
   public setAttributes(attributes: Record<string, AttributeValue>): void {
-    this._span.setAttributes(toSentryAttributes(attributes));
+    this._span.setAttributes(toMyTraceLightAttributes(attributes));
   }
 
   public addEvent(name: string, attributes?: Record<string, AttributeValue>): void {
@@ -171,7 +171,7 @@ export class SentryBullMQSpan implements TelemetrySpan {
       this._recordedError = undefined;
       if (!error) {
         error = new Error(String(attributes?.['bullmq.job.failed.reason'] || 'Unknown error'));
-        // This stack has only BullMQ and SDK frames, the same for every job. Without it, Sentry groups the errors by
+        // This stack has only BullMQ and SDK frames, the same for every job. Without it, MyTraceLight groups the errors by
         // their message.
         error.stack = undefined;
       }
@@ -185,7 +185,7 @@ export class SentryBullMQSpan implements TelemetrySpan {
   }
 
   /**
-   * Does not capture to Sentry. BullMQ calls this for Redis, lock and serialization errors that it
+   * Does not capture to MyTraceLight. BullMQ calls this for Redis, lock and serialization errors that it
    * retries itself, often several times for one fault, and for the job error right before the `job failed` event.
    * Job failures are captured in `addEvent`.
    */

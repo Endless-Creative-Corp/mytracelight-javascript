@@ -1,7 +1,7 @@
 import type { SpanContext } from '@opentelemetry/api';
 import { TraceFlags } from '@opentelemetry/api';
-import { baggageHeaderToDynamicSamplingContext } from '@sentry/core';
-import { SENTRY_TRACE_STATE_DSC, SENTRY_TRACE_STATE_SAMPLED_NOT_RECORDING } from '../constants';
+import { baggageHeaderToDynamicSamplingContext } from '@mytracelight/core';
+import { MYTRACELIGHT_TRACE_STATE_DSC, MYTRACELIGHT_TRACE_STATE_SAMPLED_NOT_RECORDING } from '../constants';
 
 /**
  * OpenTelemetry only knows about SAMPLED or NONE decision,
@@ -13,11 +13,11 @@ import { SENTRY_TRACE_STATE_DSC, SENTRY_TRACE_STATE_SAMPLED_NOT_RECORDING } from
 export function getSamplingDecision(spanContext: SpanContext): boolean | undefined {
   const { traceFlags, traceState } = spanContext;
 
-  const sampledNotRecording = traceState ? traceState.get(SENTRY_TRACE_STATE_SAMPLED_NOT_RECORDING) === '1' : false;
+  const sampledNotRecording = traceState ? traceState.get(MYTRACELIGHT_TRACE_STATE_SAMPLED_NOT_RECORDING) === '1' : false;
 
   // If trace flag is `SAMPLED`, we interpret this as sampled
   // If it is `NONE`, it could mean either it was sampled to be not recorder, or that it was not sampled at all
-  // For us this is an important difference, sow e look at the SENTRY_TRACE_STATE_SAMPLED_NOT_RECORDING
+  // For us this is an important difference, sow e look at the MYTRACELIGHT_TRACE_STATE_SAMPLED_NOT_RECORDING
   // to identify which it is
   if (traceFlags === TraceFlags.SAMPLED) {
     return true;
@@ -28,7 +28,7 @@ export function getSamplingDecision(spanContext: SpanContext): boolean | undefin
   }
 
   // Fall back to DSC as a last resort, that may also contain `sampled`...
-  const dscString = traceState ? traceState.get(SENTRY_TRACE_STATE_DSC) : undefined;
+  const dscString = traceState ? traceState.get(MYTRACELIGHT_TRACE_STATE_DSC) : undefined;
   const dsc = dscString ? baggageHeaderToDynamicSamplingContext(dscString) : undefined;
 
   if (dsc?.sampled === 'true') {

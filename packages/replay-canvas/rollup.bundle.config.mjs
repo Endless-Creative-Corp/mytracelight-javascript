@@ -1,9 +1,9 @@
-import { makeBaseBundleConfig, makeBundleConfigVariants } from '@sentry-internal/rollup-utils';
+import { makeBaseBundleConfig, makeBundleConfigVariants } from '@mytracelight-internal/rollup-utils';
 
 const baseBundleConfig = makeBaseBundleConfig({
   bundleType: 'addon',
   entrypoints: ['src/index.ts'],
-  licenseTitle: '@sentry/replay-canvas',
+  licenseTitle: '@mytracelight/replay-canvas',
   outputFileBase: () => 'bundles/replay-canvas',
 });
 

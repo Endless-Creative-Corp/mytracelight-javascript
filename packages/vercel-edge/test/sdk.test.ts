@@ -8,7 +8,7 @@ import {
   spanStreamingIntegration,
   serveTunnelIntegration,
 } from '../src';
-import { type Event, type Integration, originalConsoleMethods } from '@sentry/core';
+import { type Event, type Integration, originalConsoleMethods } from '@mytracelight/core';
 
 afterEach(() => {
   getCurrentScope().setClient(undefined);
@@ -54,9 +54,9 @@ describe('getDefaultIntegrations', () => {
 
 describe('init', () => {
   it('serves the managed tunnel with `serveTunnelIntegration`', () => {
-    const browserDsn = 'https://browser@o1.ingest.sentry.io/42';
+    const browserDsn = 'https://browser@o1.ingest.mytracelight.my.id/42';
     const client = init({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       integrations: [serveTunnelIntegration({ allowedDsns: [browserDsn] })],
     });
 
@@ -123,7 +123,7 @@ describe('init', () => {
       const second = init({ enableOpenTelemetrySetup: false });
 
       expect(warnSpy).toHaveBeenCalledTimes(1);
-      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('`Sentry.init()` was called more than once'));
+      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('`MyTraceLight.init()` was called more than once'));
       expect(second).not.toBe(first);
       expect(getClient()).toBe(second);
     });

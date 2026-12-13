@@ -1,7 +1,7 @@
 import './instrument.mjs';
 
 // Below other imports
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
 
 const app = express();
@@ -15,8 +15,8 @@ app.get('/test-success', function (req, res) {
 
 app.get('/test-params/:param', function (req, res) {
   const { param } = req.params;
-  Sentry.setTag(`param-${param}`, 'yes');
-  Sentry.captureException(new Error(`Error for param ${param}`));
+  MyTraceLight.setTag(`param-${param}`, 'yes');
+  MyTraceLight.captureException(new Error(`Error for param ${param}`));
 
   setTimeout(() => {
     res.status(200).end();
@@ -24,19 +24,19 @@ app.get('/test-params/:param', function (req, res) {
 });
 
 app.get('/test-error', function (req, res) {
-  Sentry.captureException(new Error('This is an error'));
+  MyTraceLight.captureException(new Error('This is an error'));
   setTimeout(() => {
-    Sentry.flush(2000).then(() => {
+    MyTraceLight.flush(2000).then(() => {
       res.status(200).end();
     });
   }, 100);
 });
 
 app.use(function onError(err, req, res, next) {
-  // The error id is attached to `res.sentry` to be returned
+  // The error id is attached to `res.mytracelight` to be returned
   // and optionally displayed to the user for support.
   res.statusCode = 500;
-  res.end(res.sentry + '\n');
+  res.end(res.mytracelight + '\n');
 });
 
 app.listen(port, () => {

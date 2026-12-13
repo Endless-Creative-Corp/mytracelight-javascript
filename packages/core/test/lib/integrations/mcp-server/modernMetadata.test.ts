@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as currentScopes from '../../../../src/currentScopes';
-import { wrapMcpServerWithSentry } from '../../../../src/integrations/mcp-server';
-import { SentrySpan } from '../../../../src/tracing/sentrySpan';
+import { wrapMcpServerWithMyTraceLight } from '../../../../src/integrations/mcp-server';
+import { MyTraceLightSpan } from '../../../../src/tracing/mytracelightSpan';
 import * as tracing from '../../../../src/tracing/trace';
 import { spanToJSON } from '../../../../src/utils/spanUtils';
 import { createMockClient, createMockMcpServer, createMockTransport } from './testUtils';
 
 describe('MCP request metadata isolation', () => {
-  const spans: SentrySpan[] = [];
+  const spans: MyTraceLightSpan[] = [];
   const modernMeta = {
     'io.modelcontextprotocol/protocolVersion': '2026-07-28',
     'io.modelcontextprotocol/clientCapabilities': {},
@@ -18,7 +18,7 @@ describe('MCP request metadata isolation', () => {
     spans.length = 0;
     vi.spyOn(currentScopes, 'getClient').mockReturnValue(createMockClient());
     vi.spyOn(tracing, 'startSpanManual').mockImplementation((options, callback) => {
-      const span = new SentrySpan(options);
+      const span = new MyTraceLightSpan(options);
       spans.push(span);
       return callback(span, () => {});
     });
@@ -31,7 +31,7 @@ describe('MCP request metadata isolation', () => {
   async function connect() {
     const transport = createMockTransport();
     transport.sessionId = '';
-    await wrapMcpServerWithSentry(createMockMcpServer()).connect(transport);
+    await wrapMcpServerWithMyTraceLight(createMockMcpServer()).connect(transport);
     return transport;
   }
 

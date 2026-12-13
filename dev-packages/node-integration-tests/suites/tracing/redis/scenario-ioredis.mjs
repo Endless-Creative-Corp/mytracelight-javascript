@@ -1,10 +1,10 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import Redis from 'ioredis';
 
 const redis = new Redis({ port: 6380 });
 
 async function run() {
-  await Sentry.startSpan(
+  await MyTraceLight.startSpan(
     {
       name: 'Test Span',
       op: 'test-span',

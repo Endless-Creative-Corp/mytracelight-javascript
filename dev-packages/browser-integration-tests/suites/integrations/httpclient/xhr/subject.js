@@ -1,6 +1,6 @@
 const xhr = new XMLHttpRequest();
 
-xhr.open('GET', 'http://sentry-test.io/foo', true);
+xhr.open('GET', 'http://mytracelight-test.io/foo', true);
 xhr.withCredentials = true;
 xhr.setRequestHeader('Accept', 'application/json');
 xhr.setRequestHeader('Content-Type', 'application/json');

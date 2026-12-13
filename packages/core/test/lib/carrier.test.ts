@@ -1,26 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { getSentryCarrier } from '../../src/carrier';
+import { getMyTraceLightCarrier } from '../../src/carrier';
 import { SDK_VERSION } from '../../src/utils/version';
 
-describe('getSentryCarrier', () => {
+describe('getMyTraceLightCarrier', () => {
   describe('base case (one SDK)', () => {
-    it('populates the default sentry carrier object if it does not exist', () => {
+    it('populates the default mytracelight carrier object if it does not exist', () => {
       const globalObject = {};
-      const sentryCarrier = getSentryCarrier(globalObject);
+      const mytracelightCarrier = getMyTraceLightCarrier(globalObject);
 
-      expect(sentryCarrier).toEqual({});
+      expect(mytracelightCarrier).toEqual({});
 
       expect(globalObject).toEqual({
-        __SENTRY__: {
+        __MYTRACELIGHT__: {
           version: SDK_VERSION,
           [SDK_VERSION]: {},
         },
       });
     });
 
-    it('returns the existing sentry carrier object if it already exists', () => {
+    it('returns the existing mytracelight carrier object if it already exists', () => {
       const originalGlobalObject = {
-        __SENTRY__: {
+        __MYTRACELIGHT__: {
           version: SDK_VERSION,
           [SDK_VERSION]: {
             acs: {},
@@ -30,9 +30,9 @@ describe('getSentryCarrier', () => {
 
       const globalObject = { ...originalGlobalObject };
       // @ts-expect-error - this is just a test object, not passing a full ACS
-      const sentryCarrier = getSentryCarrier(globalObject);
+      const mytracelightCarrier = getMyTraceLightCarrier(globalObject);
 
-      expect(sentryCarrier).toEqual({
+      expect(mytracelightCarrier).toEqual({
         acs: {},
       });
 
@@ -41,10 +41,10 @@ describe('getSentryCarrier', () => {
   });
 
   describe('multiple (older) SDKs', () => {
-    it("returns the version of the sentry carrier object of the SDK's version rather than the one set in .version", () => {
-      const sentryCarrier = getSentryCarrier({
+    it("returns the version of the mytracelight carrier object of the SDK's version rather than the one set in .version", () => {
+      const mytracelightCarrier = getMyTraceLightCarrier({
         // @ts-expect-error - this is just a test object
-        __SENTRY__: {
+        __MYTRACELIGHT__: {
           version: '8.0.0', // another SDK set this
           '8.0.0': {
             stack: {},
@@ -56,14 +56,14 @@ describe('getSentryCarrier', () => {
         },
       });
 
-      expect(sentryCarrier).toEqual({
+      expect(mytracelightCarrier).toEqual({
         acs: {},
       });
     });
 
-    it("doesn't overwrite the .version property if it's already set and creates a new global sentry carrier for the SDK version if not set yet", () => {
+    it("doesn't overwrite the .version property if it's already set and creates a new global mytracelight carrier for the SDK version if not set yet", () => {
       const globalObject = {
-        __SENTRY__: {
+        __MYTRACELIGHT__: {
           version: '8.0.0' as const,
           '8.0.0': {
             // and this object
@@ -73,12 +73,12 @@ describe('getSentryCarrier', () => {
       };
 
       // @ts-expect-error - this is just a test object, no need to pass a hub
-      const sentryCarrier = getSentryCarrier(globalObject);
+      const mytracelightCarrier = getMyTraceLightCarrier(globalObject);
 
-      expect(sentryCarrier).toEqual({});
+      expect(mytracelightCarrier).toEqual({});
 
       expect(globalObject).toEqual({
-        __SENTRY__: {
+        __MYTRACELIGHT__: {
           version: '8.0.0',
           '8.0.0': {
             acs: {},

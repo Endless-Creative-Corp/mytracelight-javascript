@@ -1,4 +1,4 @@
-import { getPlaywrightConfig } from '@sentry-internal/test-utils';
+import { getPlaywrightConfig } from '@mytracelight-internal/test-utils';
 
 // The bug this app guards against only reproduces against the *built* Worker:
 // `@sveltejs/adapter-cloudflare`'s dev platform proxy still sets the legacy

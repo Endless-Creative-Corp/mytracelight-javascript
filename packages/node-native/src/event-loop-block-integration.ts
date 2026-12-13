@@ -9,7 +9,7 @@ import type {
   Integration,
   IntegrationFn,
   ScopeData,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import {
   debug,
   defineIntegration,
@@ -19,8 +19,8 @@ import {
   getGlobalScope,
   getIsolationScope,
   mergeScopeData,
-} from '@sentry/core';
-import type { NodeClient } from '@sentry/node';
+} from '@mytracelight/core';
+import type { NodeClient } from '@mytracelight/node';
 import { registerThread, threadPoll } from '@sentry/node-native-stacktrace';
 import type { ThreadBlockedIntegrationOptions, WorkerStartData } from './common';
 import { POLL_RATIO } from './common';
@@ -29,7 +29,7 @@ const INTEGRATION_NAME = 'ThreadBlocked' as const;
 const DEFAULT_THRESHOLD_MS = 1_000;
 
 function log(message: string, ...args: unknown[]): void {
-  debug.log(`[Sentry Event Loop Blocked] ${message}`, ...args);
+  debug.log(`[MyTraceLight Event Loop Blocked] ${message}`, ...args);
 }
 
 /**
@@ -210,7 +210,7 @@ const _eventLoopBlockIntegration = ((options: Partial<ThreadBlockedIntegrationOp
 }) satisfies IntegrationFn;
 
 /**
- * Monitors the Node.js event loop for blocking behavior and reports blocked events to Sentry.
+ * Monitors the Node.js event loop for blocking behavior and reports blocked events to MyTraceLight.
  *
  * Uses a background worker thread to detect when the main thread is blocked for longer than
  * the configured threshold (default: 1 second).
@@ -220,10 +220,10 @@ const _eventLoopBlockIntegration = ((options: Partial<ThreadBlockedIntegrationOp
  *
  * ```js
  * // instrument.mjs
- * import * as Sentry from '@sentry/node';
- * import { eventLoopBlockIntegration } from '@sentry/node-native';
+ * import * as MyTraceLight from '@mytracelight/node';
+ * import { eventLoopBlockIntegration } from '@mytracelight/node-native';
  *
- * Sentry.init({
+ * MyTraceLight.init({
  *   dsn: '__YOUR_DSN__',
  *   integrations: [
  *     eventLoopBlockIntegration({

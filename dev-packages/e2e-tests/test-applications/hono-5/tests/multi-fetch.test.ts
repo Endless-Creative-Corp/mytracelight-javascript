@@ -4,7 +4,7 @@ import {
   waitForStreamedSpan,
   getSpanOp,
   collectStreamedSpansUntilSegment,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 import { APP_NAME } from './constants';
 
 const STOREFRONT = '/test-multi-fetch/storefront';
@@ -184,7 +184,7 @@ test.describe('multi-fetch: internal .request() calls between sub-apps', () => {
   });
 
   test.describe('error inside internal fetch (degraded response)', () => {
-    test('reports the inner-route error to Sentry even though the outer handler returns 200', async ({ baseURL }) => {
+    test('reports the inner-route error to MyTraceLight even though the outer handler returns 200', async ({ baseURL }) => {
       const errorPromise = waitForError(APP_NAME, event => {
         return !!event.exception?.values?.[0]?.value?.startsWith('inventory db is down');
       });

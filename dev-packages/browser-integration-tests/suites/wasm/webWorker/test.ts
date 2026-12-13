@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequest } from '../../../utils/helpers';
 import { shouldSkipWASMTests } from '../../../utils/wasmHelpers';
 
@@ -15,14 +15,14 @@ declare global {
 
 const bundle = process.env.PW_BUNDLE || '';
 if (bundle.startsWith('bundle')) {
-  sentryTest.skip();
+  mytracelightTest.skip();
 }
 
-sentryTest(
+mytracelightTest(
   'WASM debug images from worker should be forwarded to main thread and attached to events',
   async ({ getLocalTestUrl, page, browserName }) => {
     if (shouldSkipWASMTests(browserName)) {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const url = await getLocalTestUrl({ testDir: __dirname });
@@ -85,11 +85,11 @@ sentryTest(
   },
 );
 
-sentryTest(
+mytracelightTest(
   'WASM frames from worker should be recognized as first-party when applicationKey is configured',
   async ({ getLocalTestUrl, page, browserName }) => {
     if (shouldSkipWASMTests(browserName)) {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const url = await getLocalTestUrl({ testDir: __dirname });
@@ -142,11 +142,11 @@ sentryTest(
 // `named.wasm` is `simple.wasm` plus a module-name subsection (`namedmodule`).
 // Chrome labels bytes-compiled modules with a name as `wasm://wasm/namedmodule-<hash>`,
 // not with the fetch URL, so the frame has to be linked to the image by that name.
-sentryTest(
+mytracelightTest(
   'WASM frames from a module compiled from fetched bytes in a worker should map to its debug image',
   async ({ getLocalTestUrl, page, browserName }) => {
     if (shouldSkipWASMTests(browserName)) {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const url = await getLocalTestUrl({ testDir: __dirname });

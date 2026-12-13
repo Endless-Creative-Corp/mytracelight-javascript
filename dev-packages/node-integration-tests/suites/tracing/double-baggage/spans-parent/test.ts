@@ -1,10 +1,10 @@
 import { SENTRY_OP, URL_FULL } from '@sentry/conventions/attributes';
 import { HTTP_CLIENT } from '@sentry/conventions/op';
-import { createTestServer } from '@sentry-internal/test-utils';
+import { createTestServer } from '@mytracelight-internal/test-utils';
 import { describe, expect } from 'vitest';
 import { createEsmAndCjsTests } from '../../../../utils/runner';
-import { extractTraceparentData } from '@sentry/core';
-import { expectConsistentTraceId, expectNoDuplicateSentryBaggageKeys, expectUserSetTraceId } from '../expects';
+import { extractTraceparentData } from '@mytracelight/core';
+import { expectConsistentTraceId, expectNoDuplicateMyTraceLightBaggageKeys, expectUserSetTraceId } from '../expects';
 
 describe('double baggage prevention - http.client spans with parent span', () => {
   createEsmAndCjsTests(__dirname, 'scenario.mjs', 'instrument.mjs', (createRunner, test) => {
@@ -13,34 +13,34 @@ describe('double baggage prevention - http.client spans with parent span', () =>
     let httpCustomHeadersSpanId = '000';
     let fetchCustomHeadersSpanId = '000';
 
-    test('fetch with manual getTraceData() does not duplicate sentry baggage entries', async () => {
+    test('fetch with manual getTraceData() does not duplicate mytracelight baggage entries', async () => {
       const [SERVER_URL, closeTestServer] = await createTestServer()
         .get('/api/fetch-custom-headers', headers => {
           // fetch with manual getTraceData() headers — core reproduction case
-          const sentryTrace = extractTraceparentData(headers['sentry-trace'] as string);
-          traceId = sentryTrace!.traceId!;
-          fetchCustomHeadersSpanId = sentryTrace!.parentSpanId!;
-          expectNoDuplicateSentryBaggageKeys(headers['baggage']);
+          const mytracelightTrace = extractTraceparentData(headers['sentry-trace'] as string);
+          traceId = mytracelightTrace!.traceId!;
+          fetchCustomHeadersSpanId = mytracelightTrace!.parentSpanId!;
+          expectNoDuplicateMyTraceLightBaggageKeys(headers['baggage']);
           expect(headers['sentry-trace']).not.toContain(',');
           expectConsistentTraceId(headers);
           expectUserSetTraceId(headers);
         })
         .get('/api/fetch', headers => {
           // fetch without manual headers (baseline)
-          expectNoDuplicateSentryBaggageKeys(headers['baggage']);
+          expectNoDuplicateMyTraceLightBaggageKeys(headers['baggage']);
           expect(headers['sentry-trace']).toEqual(expect.stringMatching(/^[a-f\d]{32}-[a-f\d]{16}(-[01])?$/));
           expectConsistentTraceId(headers);
-          const sentryTrace = extractTraceparentData(headers['sentry-trace'] as string);
-          fetchSpanId = sentryTrace!.parentSpanId!;
+          const mytracelightTrace = extractTraceparentData(headers['sentry-trace'] as string);
+          fetchSpanId = mytracelightTrace!.parentSpanId!;
         })
         .get('/api/http-custom-headers', headers => {
           // http.request with manual getTraceData() headers
-          expectNoDuplicateSentryBaggageKeys(headers['baggage']);
+          expectNoDuplicateMyTraceLightBaggageKeys(headers['baggage']);
           expect(headers['sentry-trace']).not.toContain(',');
           expectConsistentTraceId(headers);
           expectUserSetTraceId(headers);
-          const sentryTrace = extractTraceparentData(headers['sentry-trace'] as string);
-          httpCustomHeadersSpanId = sentryTrace!.parentSpanId!;
+          const mytracelightTrace = extractTraceparentData(headers['sentry-trace'] as string);
+          httpCustomHeadersSpanId = mytracelightTrace!.parentSpanId!;
         })
         .start();
 

@@ -2,7 +2,7 @@
 import type { Span, TimeInput } from '@opentelemetry/api';
 import { context, ROOT_CONTEXT, trace, TraceFlags } from '@opentelemetry/api';
 import { SENTRY_SEGMENT_NAME_SOURCE, SENTRY_KIND, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import type { Event, Scope } from '@sentry/core';
+import type { Event, Scope } from '@mytracelight/core';
 import {
   getCapturedScopesOnSpan,
   getClient,
@@ -10,14 +10,14 @@ import {
   getDynamicSamplingContextFromClient,
   getDynamicSamplingContextFromSpan,
   getRootSpan,
-  SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE,
   spanToJSON,
   startInactiveSpan,
   startSpan,
   startSpanManual,
   withActiveSpan,
   withScope,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getActiveSpan } from '../src/utils/getActiveSpan';
 import { makeTraceState } from '../src/utils/makeTraceState';
@@ -211,7 +211,7 @@ describe('trace', () => {
           expect(span).toBeDefined();
           expect(getSpanAttributes(span)).toEqual({
             [SENTRY_ORIGIN]: 'manual',
-            [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: 1,
+            [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
             [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
           });
         },
@@ -232,7 +232,7 @@ describe('trace', () => {
             [SENTRY_SEGMENT_NAME_SOURCE]: 'task',
             [SENTRY_ORIGIN]: 'auto.test.origin',
             [SENTRY_OP]: 'my-op',
-            [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: 1,
+            [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
           });
         },
       );
@@ -257,7 +257,7 @@ describe('trace', () => {
           expect(getSpanStartTime(span)).toEqual(date);
           expect(getSpanAttributes(span)).toEqual({
             [SENTRY_ORIGIN]: 'manual',
-            [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: 1,
+            [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
             [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
             test1: 'test 1',
             test2: 2,
@@ -608,7 +608,7 @@ describe('trace', () => {
       expect(span).toBeDefined();
       expect(getSpanAttributes(span)).toEqual({
         [SENTRY_ORIGIN]: 'manual',
-        [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: 1,
+        [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
         [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
       });
 
@@ -623,7 +623,7 @@ describe('trace', () => {
 
       expect(span2).toBeDefined();
       expect(getSpanAttributes(span2)).toEqual({
-        [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: 1,
+        [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
         [SENTRY_SEGMENT_NAME_SOURCE]: 'task',
         [SENTRY_ORIGIN]: 'auto.test.origin',
         [SENTRY_OP]: 'my-op',
@@ -648,7 +648,7 @@ describe('trace', () => {
       expect(getSpanStartTime(span)).toEqual(date);
       expect(getSpanAttributes(span)).toEqual({
         [SENTRY_ORIGIN]: 'manual',
-        [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: 1,
+        [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
         [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
         test1: 'test 1',
         test2: 2,
@@ -981,7 +981,7 @@ describe('trace', () => {
           expect(getSpanStartTime(span)).toEqual(date);
           expect(getSpanAttributes(span)).toEqual({
             [SENTRY_ORIGIN]: 'manual',
-            [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: 1,
+            [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
             [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
             test1: 'test 1',
             test2: 2,
@@ -1485,7 +1485,7 @@ describe('trace (ignored child span)', () => {
     expect(callerScope.getScopeData().tags).toEqual({});
   });
 
-  it('keeps spans started by Sentry under an ignored child span set on the context', () => {
+  it('keeps spans started by MyTraceLight under an ignored child span set on the context', () => {
     startSpan({ name: 'GET /users/:id' }, rootSpan => {
       const ignoredSpan = trace.getTracer('test').startSpan('ignored');
 
@@ -2019,7 +2019,7 @@ function getSpanName(span: Span): string | undefined {
   return spanToJSON(span).name;
 }
 
-// Native Sentry spans store timestamps in seconds; the tests assert HrTime `[seconds, nanoseconds]`.
+// Native MyTraceLight spans store timestamps in seconds; the tests assert HrTime `[seconds, nanoseconds]`.
 // Convert via milliseconds (like OTel's `numberToHrtime`) so the nanosecond part stays exact —
 // converting straight from a fractional-seconds double loses precision.
 function hrTimeFromSeconds(seconds: number): [number, number] {

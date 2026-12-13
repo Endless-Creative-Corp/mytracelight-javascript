@@ -1,12 +1,12 @@
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../utils/fixtures';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequest } from '../../../utils/helpers';
 
-sentryTest('Assigns web worker debug IDs when using webWorkerIntegration', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('Assigns web worker debug IDs when using webWorkerIntegration', async ({ getLocalTestUrl, page }) => {
   const bundle = process.env.PW_BUNDLE;
   if (bundle != null && !bundle.includes('esm') && !bundle.includes('cjs')) {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
   const url = await getLocalTestUrl({ testDir: __dirname });
@@ -38,14 +38,14 @@ sentryTest('Assigns web worker debug IDs when using webWorkerIntegration', async
   debugImages.forEach(image => {
     expect(image.type).toBe('sourcemap');
     expect(image.debug_id).toEqual('worker-debug-id-789');
-    expect(image.code_file).toEqual('http://sentry-test.io/worker.js');
+    expect(image.code_file).toEqual('http://mytracelight-test.io/worker.js');
   });
 });
 
-sentryTest('Captures unhandled rejections from web workers', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('Captures unhandled rejections from web workers', async ({ getLocalTestUrl, page }) => {
   const bundle = process.env.PW_BUNDLE;
   if (bundle != null && !bundle.includes('esm') && !bundle.includes('cjs')) {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
   const url = await getLocalTestUrl({ testDir: __dirname });

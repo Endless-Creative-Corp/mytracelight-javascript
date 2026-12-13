@@ -6,7 +6,7 @@ describe('BrowserClient options', () => {
   const clientOnlyOptions = { integrations: [], stackParser: defaultStackParser, transport: makeFetchTransport };
 
   it('accepts BrowserOptions spread into the constructor', () => {
-    const options: BrowserOptions = { dsn: 'https://public@dsn.ingest.sentry.io/1337', tunnel: '/tunnel' };
+    const options: BrowserOptions = { dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', tunnel: '/tunnel' };
 
     expectTypeOf(BrowserClient).toBeConstructibleWith({ ...options, ...clientOnlyOptions });
   });

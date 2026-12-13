@@ -1,5 +1,5 @@
-import type { BaseTransportOptions, Transport, TransportMakeRequestResponse, TransportRequest } from '@sentry/core';
-import { createTransport, SENTRY_BUFFER_FULL_ERROR, suppressTracing } from '@sentry/core';
+import type { BaseTransportOptions, Transport, TransportMakeRequestResponse, TransportRequest } from '@mytracelight/core';
+import { createTransport, MYTRACELIGHT_BUFFER_FULL_ERROR, suppressTracing } from '@mytracelight/core';
 
 export interface VercelEdgeTransportOptions extends BaseTransportOptions {
   /** Fetch API init parameters. */
@@ -36,7 +36,7 @@ export class IsolatedPromiseBuffer {
    */
   public add(taskProducer: () => PromiseLike<TransportMakeRequestResponse>): PromiseLike<TransportMakeRequestResponse> {
     if (this._taskProducers.length >= this._bufferSize) {
-      return Promise.reject(SENTRY_BUFFER_FULL_ERROR);
+      return Promise.reject(MYTRACELIGHT_BUFFER_FULL_ERROR);
     }
 
     this._taskProducers.push(taskProducer);
@@ -75,7 +75,7 @@ export class IsolatedPromiseBuffer {
 }
 
 /**
- * Creates a Transport that uses the Edge Runtimes native fetch API to send events to Sentry.
+ * Creates a Transport that uses the Edge Runtimes native fetch API to send events to MyTraceLight.
  */
 export function makeEdgeTransport(options: VercelEdgeTransportOptions): Transport {
   function makeRequest(request: TransportRequest): PromiseLike<TransportMakeRequestResponse> {

@@ -1,5 +1,5 @@
 import Route from '@ember/routing/route';
-import { instrumentRoutePerformance } from '@sentry/ember';
+import { instrumentRoutePerformance } from '@mytracelight/ember';
 
 class SlowLoadingRouteRoute extends Route {
   beforeModel() {

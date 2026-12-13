@@ -5,8 +5,8 @@ import { cleanupChildProcesses, createEsmAndCjsTests } from '../../utils/runner'
 import { supports } from '../../utils';
 import { HONO_MAJORS } from './hono-majors';
 
-// Verifies that Hono is auto-instrumented out of the box by `@sentry/node` (the `honoIntegration`
-// default), without importing `@sentry/hono` or registering the `sentry()` middleware manually.
+// Verifies that Hono is auto-instrumented out of the box by `@mytracelight/node` (the `honoIntegration`
+// default), without importing `@mytracelight/hono` or registering the `mytracelight()` middleware manually.
 //
 // The SDK runs with the default `traceLifecycle` (span streaming), so the transaction is asserted via
 // the streamed span container (`container.items`, root = `is_segment`) rather than a `transaction`
@@ -248,7 +248,7 @@ for (const { major, minNode, options } of HONO_MAJORS) {
           expect(attr(middlewareSpan!, 'sentry.origin')).toBe('auto.middleware.hono');
         });
 
-        test('does not create a middleware span for the Sentry middleware in a mounted sub-app', async () => {
+        test('does not create a middleware span for the MyTraceLight middleware in a mounted sub-app', async () => {
           const container = { items: await getSpans('/sub/hello') };
 
           const segment = container.items.find(item => item.is_segment && item.name === 'GET /sub/hello');
@@ -258,7 +258,7 @@ for (const { major, minNode, options } of HONO_MAJORS) {
           const middlewareNames = container.items.filter(item => op(item) === 'middleware').map(item => item.name);
           // The sub-app's user middleware is traced …
           expect(middlewareNames).toContain('subMiddleware');
-          // … but the sub-app's own auto-registered Sentry middleware must not appear as a span
+          // … but the sub-app's own auto-registered MyTraceLight middleware must not appear as a span
           // (it is copied into the parent at mount time and must stay unwrapped).
           expect(middlewareNames).not.toContain('<anonymous>');
         });
@@ -272,7 +272,7 @@ for (const { major, minNode, options } of HONO_MAJORS) {
             throw new Error('segment for `GET /outer/:itemId` not in this container');
           }
 
-          // The internal dispatch is traced with the raw inner path — the inner app's Sentry
+          // The internal dispatch is traced with the raw inner path — the inner app's MyTraceLight
           // middleware must not re-name it to the parametrized route.
           const internalRequestSpans = container.items.filter(
             item => attr(item, 'sentry.origin') === 'auto.http.hono.internal_request',
@@ -280,7 +280,7 @@ for (const { major, minNode, options } of HONO_MAJORS) {
           expect(internalRequestSpans).toHaveLength(1);
           expect(internalRequestSpans[0]?.name).toBe('GET /item/self-watering-plant');
 
-          // The inner app's Sentry middleware must not add a middleware span.
+          // The inner app's MyTraceLight middleware must not add a middleware span.
           const middlewareNames = container.items.filter(item => op(item) === 'middleware').map(item => item.name);
           expect(middlewareNames).not.toContain('<anonymous>');
         });

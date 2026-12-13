@@ -5,11 +5,11 @@ import {
   MESSAGING_BULLMQ_QUEUE_JOBS,
   MESSAGING_PROCESS_DURATION,
 } from '@sentry/conventions/metrics';
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { BullMQTelemetry } from '../../src/integrations/bullmq';
 
-vi.mock('@sentry/core', async importOriginal => {
-  const actual = await importOriginal<typeof SentryCore>();
+vi.mock('@mytracelight/core', async importOriginal => {
+  const actual = await importOriginal<typeof MyTraceLightCore>();
   return {
     ...actual,
     startInactiveSpan: vi.fn(() => mockOtelSpan()),
@@ -66,7 +66,7 @@ describe('BullMQTelemetry', () => {
   });
 });
 
-describe('SentryBullMQTracer', () => {
+describe('MyTraceLightBullMQTracer', () => {
   describe('startSpan', () => {
     it.each([
       { name: 'add myQueue', expectedOp: 'queue.publish', expectedOrigin: 'auto.queue.bullmq.producer' },
@@ -83,7 +83,7 @@ describe('SentryBullMQTracer', () => {
 
       telemetry.tracer.startSpan(name);
 
-      expect(SentryCore.startInactiveSpan).toHaveBeenCalledWith({
+      expect(MyTraceLightCore.startInactiveSpan).toHaveBeenCalledWith({
         name,
         attributes: {
           'sentry.op': expectedOp,
@@ -92,7 +92,7 @@ describe('SentryBullMQTracer', () => {
         },
         onlyIfParent: expectedOp === 'queue',
       });
-      expect(SentryCore.startNewTrace).not.toHaveBeenCalled();
+      expect(MyTraceLightCore.startNewTrace).not.toHaveBeenCalled();
     });
 
     it('maps "process myQueue" to op=queue.process and origin=auto.queue.bullmq.consumer', () => {
@@ -100,7 +100,7 @@ describe('SentryBullMQTracer', () => {
 
       telemetry.tracer.startSpan('process myQueue');
 
-      expect(SentryCore.startInactiveSpan).toHaveBeenCalledWith({
+      expect(MyTraceLightCore.startInactiveSpan).toHaveBeenCalledWith({
         name: 'process myQueue',
         attributes: {
           'sentry.op': 'queue.process',
@@ -117,7 +117,7 @@ describe('SentryBullMQTracer', () => {
         attributes: { 'bullmq.queue.name': 'emails', 'bullmq.job.name': 'welcome-email' },
       });
 
-      expect(SentryCore.startInactiveSpan).toHaveBeenCalledWith({
+      expect(MyTraceLightCore.startInactiveSpan).toHaveBeenCalledWith({
         name: 'add emails',
         attributes: {
           'sentry.op': 'queue.publish',
@@ -135,13 +135,13 @@ describe('SentryBullMQTracer', () => {
 
       telemetry.tracer.startSpan('process notifications');
 
-      expect(SentryCore.startNewTrace).toHaveBeenCalledOnce();
+      expect(MyTraceLightCore.startNewTrace).toHaveBeenCalledOnce();
     });
 
     it('adds span link to producer when context has producerSpanContext', () => {
       const telemetry = new BullMQTelemetry();
       const otelSpan = mockOtelSpan();
-      vi.mocked(SentryCore.startInactiveSpan).mockReturnValueOnce(otelSpan as any);
+      vi.mocked(MyTraceLightCore.startInactiveSpan).mockReturnValueOnce(otelSpan as any);
 
       telemetry.tracer.startSpan('process myQueue', undefined, {
         span: undefined,
@@ -168,7 +168,7 @@ describe('SentryBullMQTracer', () => {
     it('adds the span link with traceFlags 0 when the producer span was not sampled', () => {
       const telemetry = new BullMQTelemetry();
       const otelSpan = mockOtelSpan();
-      vi.mocked(SentryCore.startInactiveSpan).mockReturnValueOnce(otelSpan as any);
+      vi.mocked(MyTraceLightCore.startInactiveSpan).mockReturnValueOnce(otelSpan as any);
 
       telemetry.tracer.startSpan('process myQueue', undefined, {
         span: undefined,
@@ -195,7 +195,7 @@ describe('SentryBullMQTracer', () => {
     it('does not add span link when context has no producerSpanContext', () => {
       const telemetry = new BullMQTelemetry();
       const otelSpan = mockOtelSpan();
-      vi.mocked(SentryCore.startInactiveSpan).mockReturnValueOnce(otelSpan as any);
+      vi.mocked(MyTraceLightCore.startInactiveSpan).mockReturnValueOnce(otelSpan as any);
 
       telemetry.tracer.startSpan('process myQueue', undefined, {
         span: undefined,
@@ -207,13 +207,13 @@ describe('SentryBullMQTracer', () => {
   });
 });
 
-describe('SentryBullMQSpan', () => {
+describe('MyTraceLightBullMQSpan', () => {
   function createSpan() {
     const telemetry = new BullMQTelemetry();
     const otelSpan = mockOtelSpan();
     const scope = mockScope();
-    vi.mocked(SentryCore.startInactiveSpan).mockReturnValueOnce(otelSpan as any);
-    vi.mocked(SentryCore.getCurrentScope).mockReturnValueOnce(scope as any);
+    vi.mocked(MyTraceLightCore.startInactiveSpan).mockReturnValueOnce(otelSpan as any);
+    vi.mocked(MyTraceLightCore.getCurrentScope).mockReturnValueOnce(scope as any);
     const span = telemetry.tracer.startSpan('process emails');
     return { span, otelSpan, scope };
   }
@@ -355,7 +355,7 @@ describe('SentryBullMQSpan', () => {
       span.recordException(error);
 
       expect(otelSpan.recordException).toHaveBeenCalledWith(error);
-      expect(SentryCore.captureException).not.toHaveBeenCalled();
+      expect(MyTraceLightCore.captureException).not.toHaveBeenCalled();
     });
 
     it('wraps non-Error exception objects in an Error', () => {
@@ -364,7 +364,7 @@ describe('SentryBullMQSpan', () => {
       span.recordException({ code: 503, message: 'Service unavailable' });
 
       expect(otelSpan.recordException).toHaveBeenCalledWith(new Error('Service unavailable'));
-      expect(SentryCore.captureException).not.toHaveBeenCalled();
+      expect(MyTraceLightCore.captureException).not.toHaveBeenCalled();
     });
 
     it('wraps string exceptions in an Error', () => {
@@ -373,7 +373,7 @@ describe('SentryBullMQSpan', () => {
       (span as any).recordException('Connection timed out');
 
       expect(otelSpan.recordException).toHaveBeenCalledWith(new Error('Connection timed out'));
-      expect(SentryCore.captureException).not.toHaveBeenCalled();
+      expect(MyTraceLightCore.captureException).not.toHaveBeenCalled();
     });
 
     it('uses fallback message when non-Error exception has no message', () => {
@@ -382,7 +382,7 @@ describe('SentryBullMQSpan', () => {
       span.recordException({ code: 500 });
 
       expect(otelSpan.recordException).toHaveBeenCalledWith(new Error('Unknown error'));
-      expect(SentryCore.captureException).not.toHaveBeenCalled();
+      expect(MyTraceLightCore.captureException).not.toHaveBeenCalled();
     });
   });
 
@@ -392,7 +392,7 @@ describe('SentryBullMQSpan', () => {
 
       span.addEvent('job failed', { 'bullmq.job.failed.reason': 'Connection refused' });
 
-      expect(SentryCore.captureException).toHaveBeenCalledWith(new Error('Connection refused'), {
+      expect(MyTraceLightCore.captureException).toHaveBeenCalledWith(new Error('Connection refused'), {
         mechanism: { handled: false, type: 'auto.queue.bullmq' },
       });
     });
@@ -404,8 +404,8 @@ describe('SentryBullMQSpan', () => {
       span.recordException(error);
       span.addEvent('job failed', { 'bullmq.job.failed.reason': error.message });
 
-      expect(SentryCore.captureException).toHaveBeenCalledTimes(1);
-      expect(SentryCore.captureException).toHaveBeenCalledWith(
+      expect(MyTraceLightCore.captureException).toHaveBeenCalledTimes(1);
+      expect(MyTraceLightCore.captureException).toHaveBeenCalledWith(
         expect.objectContaining({ name: 'TypeError', stack: error.stack }),
         { mechanism: { handled: false, type: 'auto.queue.bullmq' } },
       );
@@ -417,7 +417,7 @@ describe('SentryBullMQSpan', () => {
       (span as any).recordException('Connection timed out');
       span.addEvent('job failed', { 'bullmq.job.failed.reason': 'Connection refused' });
 
-      expect(SentryCore.captureException).toHaveBeenCalledWith(
+      expect(MyTraceLightCore.captureException).toHaveBeenCalledWith(
         expect.objectContaining({ message: 'Connection refused', stack: undefined }),
         { mechanism: { handled: false, type: 'auto.queue.bullmq' } },
       );
@@ -429,7 +429,7 @@ describe('SentryBullMQSpan', () => {
       span.addEvent('job failed', { 'bullmq.job.failed.reason': 'Connection refused' });
 
       expect(otelSpan.setStatus).toHaveBeenCalledWith({
-        code: SentryCore.SPAN_STATUS_ERROR,
+        code: MyTraceLightCore.SPAN_STATUS_ERROR,
         message: 'internal_error',
       });
     });
@@ -439,7 +439,7 @@ describe('SentryBullMQSpan', () => {
 
       span.addEvent('job completed', { 'bullmq.job.result': '{"ok":true}' });
 
-      expect(SentryCore.captureException).not.toHaveBeenCalled();
+      expect(MyTraceLightCore.captureException).not.toHaveBeenCalled();
       expect(otelSpan.setStatus).not.toHaveBeenCalled();
     });
   });
@@ -462,13 +462,13 @@ describe('SentryBullMQSpan', () => {
   });
 });
 
-describe('SentryBullMQContextManager', () => {
+describe('MyTraceLightBullMQContextManager', () => {
   it('returns current active span and scope from active()', () => {
     const telemetry = new BullMQTelemetry();
     const activeSpan = mockOtelSpan();
     const scope = mockScope();
-    vi.mocked(SentryCore.getActiveSpan).mockReturnValueOnce(activeSpan as any);
-    vi.mocked(SentryCore.getCurrentScope).mockReturnValueOnce(scope as any);
+    vi.mocked(MyTraceLightCore.getActiveSpan).mockReturnValueOnce(activeSpan as any);
+    vi.mocked(MyTraceLightCore.getCurrentScope).mockReturnValueOnce(scope as any);
 
     const context = telemetry.contextManager.active();
 
@@ -485,8 +485,8 @@ describe('SentryBullMQContextManager', () => {
       const result = telemetry.contextManager.with(context as any, fn);
 
       expect(result).toBe('result');
-      expect(SentryCore.withIsolationScope).toHaveBeenCalledOnce();
-      expect(SentryCore.withActiveSpan).toHaveBeenCalledWith(fakeSpan, fn);
+      expect(MyTraceLightCore.withIsolationScope).toHaveBeenCalledOnce();
+      expect(MyTraceLightCore.withActiveSpan).toHaveBeenCalledWith(fakeSpan, fn);
     });
 
     it('clears the active span inside withIsolationScope when context has no span', () => {
@@ -497,8 +497,8 @@ describe('SentryBullMQContextManager', () => {
       const result = telemetry.contextManager.with(context as any, fn);
 
       expect(result).toBe('result');
-      expect(SentryCore.withIsolationScope).toHaveBeenCalledOnce();
-      expect(SentryCore.withActiveSpan).toHaveBeenCalledWith(null, fn);
+      expect(MyTraceLightCore.withIsolationScope).toHaveBeenCalledOnce();
+      expect(MyTraceLightCore.withActiveSpan).toHaveBeenCalledWith(null, fn);
     });
   });
 
@@ -512,7 +512,7 @@ describe('SentryBullMQContextManager', () => {
 
       expect(context.span).toBeUndefined();
       expect(result).toBe('result');
-      expect(SentryCore.withActiveSpan).toHaveBeenCalledWith(null, fn);
+      expect(MyTraceLightCore.withActiveSpan).toHaveBeenCalledWith(null, fn);
     });
   });
 
@@ -524,7 +524,7 @@ describe('SentryBullMQContextManager', () => {
 
       const metadata = telemetry.contextManager.getMetadata(context as any);
 
-      expect(SentryCore.spanToTraceHeader).toHaveBeenCalledWith(fakeSpan);
+      expect(MyTraceLightCore.spanToTraceHeader).toHaveBeenCalledWith(fakeSpan);
       expect(metadata).toBe('00-traceid-spanid-01');
     });
 
@@ -535,7 +535,7 @@ describe('SentryBullMQContextManager', () => {
       const metadata = telemetry.contextManager.getMetadata(context as any);
 
       expect(metadata).toBe('');
-      expect(SentryCore.spanToTraceHeader).not.toHaveBeenCalled();
+      expect(MyTraceLightCore.spanToTraceHeader).not.toHaveBeenCalled();
     });
   });
 
@@ -597,7 +597,7 @@ describe('SentryBullMQContextManager', () => {
   });
 });
 
-describe('SentryBullMQMeter', () => {
+describe('MyTraceLightBullMQMeter', () => {
   describe('counter', () => {
     it('delegates add to metrics.count with name and unit', () => {
       const telemetry = new BullMQTelemetry({ enableMetrics: true });
@@ -605,7 +605,7 @@ describe('SentryBullMQMeter', () => {
 
       counter.add(5, { 'queue.name': 'emails' });
 
-      expect(SentryCore.metrics.count).toHaveBeenCalledWith(MESSAGING_BULLMQ_JOBS_COMPLETED, 5, {
+      expect(MyTraceLightCore.metrics.count).toHaveBeenCalledWith(MESSAGING_BULLMQ_JOBS_COMPLETED, 5, {
         unit: 'none',
         attributes: { 'queue.name': 'emails' },
       });
@@ -617,7 +617,7 @@ describe('SentryBullMQMeter', () => {
 
       counter.add(1);
 
-      expect(SentryCore.metrics.count).toHaveBeenCalledWith(MESSAGING_BULLMQ_JOBS_FAILED, 1, {
+      expect(MyTraceLightCore.metrics.count).toHaveBeenCalledWith(MESSAGING_BULLMQ_JOBS_FAILED, 1, {
         unit: undefined,
         attributes: undefined,
       });
@@ -631,7 +631,7 @@ describe('SentryBullMQMeter', () => {
 
       histogram.record(1500, { 'bullmq.queue.name': 'notifications' });
 
-      expect(SentryCore.metrics.distribution).toHaveBeenCalledWith(MESSAGING_PROCESS_DURATION, 1.5, {
+      expect(MyTraceLightCore.metrics.distribution).toHaveBeenCalledWith(MESSAGING_PROCESS_DURATION, 1.5, {
         unit: 'second',
         attributes: {
           'messaging.destination.name': 'notifications',
@@ -641,13 +641,13 @@ describe('SentryBullMQMeter', () => {
       });
     });
 
-    it('keeps a unit that is already a Sentry unit', () => {
+    it('keeps a unit that is already a MyTraceLight unit', () => {
       const telemetry = new BullMQTelemetry({ enableMetrics: true });
       const histogram = telemetry.meter!.createHistogram('bullmq.job.payload', { unit: 'byte' });
 
       histogram.record(512);
 
-      expect(SentryCore.metrics.distribution).toHaveBeenCalledWith('messaging.bullmq.job.payload', 512, {
+      expect(MyTraceLightCore.metrics.distribution).toHaveBeenCalledWith('messaging.bullmq.job.payload', 512, {
         unit: 'byte',
         attributes: undefined,
       });
@@ -661,7 +661,7 @@ describe('SentryBullMQMeter', () => {
 
       gauge.record(37, { 'queue.name': 'reports' });
 
-      expect(SentryCore.metrics.gauge).toHaveBeenCalledWith(MESSAGING_BULLMQ_QUEUE_JOBS, 37, {
+      expect(MyTraceLightCore.metrics.gauge).toHaveBeenCalledWith(MESSAGING_BULLMQ_QUEUE_JOBS, 37, {
         unit: 'none',
         attributes: { 'queue.name': 'reports' },
       });
@@ -675,7 +675,7 @@ describe('SentryBullMQMeter', () => {
 
       counter.add(1, { 'bullmq.queue.name': 'emails', 'bullmq.job.name': 'welcome-email' });
 
-      expect(SentryCore.metrics.count).toHaveBeenCalledWith(MESSAGING_BULLMQ_JOBS_COMPLETED, 1, {
+      expect(MyTraceLightCore.metrics.count).toHaveBeenCalledWith(MESSAGING_BULLMQ_JOBS_COMPLETED, 1, {
         unit: undefined,
         attributes: {
           'messaging.bullmq.job.name': 'welcome-email',
@@ -695,7 +695,7 @@ describe('SentryBullMQMeter', () => {
         enabled: true,
       });
 
-      expect(SentryCore.metrics.count).toHaveBeenCalledWith(MESSAGING_BULLMQ_JOBS_COMPLETED, 1, {
+      expect(MyTraceLightCore.metrics.count).toHaveBeenCalledWith(MESSAGING_BULLMQ_JOBS_COMPLETED, 1, {
         unit: undefined,
         attributes: {
           'queue.name': 'emails',
@@ -711,7 +711,7 @@ describe('SentryBullMQMeter', () => {
 
       counter.add(1, { tags: ['a', 'b'] });
 
-      expect(SentryCore.metrics.count).toHaveBeenCalledWith(MESSAGING_BULLMQ_JOBS_COMPLETED, 1, {
+      expect(MyTraceLightCore.metrics.count).toHaveBeenCalledWith(MESSAGING_BULLMQ_JOBS_COMPLETED, 1, {
         unit: undefined,
         attributes: {},
       });

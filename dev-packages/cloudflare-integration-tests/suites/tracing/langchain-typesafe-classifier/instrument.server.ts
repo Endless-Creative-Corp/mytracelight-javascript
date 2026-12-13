@@ -1,11 +1,11 @@
-import { defineCloudflareOptions } from '@sentry/cloudflare';
+import { defineCloudflareOptions } from '@mytracelight/cloudflare';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
 export default defineCloudflareOptions((env: Env) => ({
-  dsn: env.SENTRY_DSN,
+  dsn: env.MYTRACELIGHT_DSN,
   tracesSampleRate: 1.0,
   dataCollection: { genAI: { inputs: true, outputs: true } },
 }));

@@ -1,5 +1,5 @@
 import * as path from 'node:path';
-import type { SentryBuildPluginManager, SourceMapDecision, SourceMapKind, UploadStaging } from '../core';
+import type { MyTraceLightBuildPluginManager, SourceMapDecision, SourceMapKind, UploadStaging } from '../core';
 import { isJsFile } from '../core';
 import type { OutputBundle } from './debug-id-stamping';
 
@@ -148,7 +148,7 @@ export type SourceMapHandling = {
  * because one instance can serve several outputs, and watch mode or several `write()` calls
  * rebuild the same one. Outputs that share a directory are told apart by `OutputMatch`.
  */
-export function createSourceMapHandling(sentryBuildPluginManager: SentryBuildPluginManager): SourceMapHandling {
+export function createSourceMapHandling(mytracelightBuildPluginManager: MyTraceLightBuildPluginManager): SourceMapHandling {
   const decisions = new Map<string, DecisionRecord[]>();
   const pendingStagings = new Map<string, PendingStaging[]>();
 
@@ -200,7 +200,7 @@ export function createSourceMapHandling(sentryBuildPluginManager: SentryBuildPlu
     outputOptions: rawOutputOptions => {
       const kind = sourceMapKindFromRollupSetting(rawOutputOptions.sourcemap);
       // Logged in `generateBundle`, which knows whether the output is written.
-      const decision = sentryBuildPluginManager.sourceMaps.decide(kind, { log: false });
+      const decision = mytracelightBuildPluginManager.sourceMaps.decide(kind, { log: false });
       const outputOptions = decision.enableHidden
         ? { ...rawOutputOptions, sourcemap: 'hidden' as const }
         : rawOutputOptions;
@@ -241,7 +241,7 @@ export function createSourceMapHandling(sentryBuildPluginManager: SentryBuildPlu
         return;
       }
 
-      sentryBuildPluginManager.sourceMaps.logDecision(record.decision);
+      mytracelightBuildPluginManager.sourceMaps.logDecision(record.decision);
       if (!record.decision.deleteAfterUpload) {
         return;
       }
@@ -250,22 +250,22 @@ export function createSourceMapHandling(sentryBuildPluginManager: SentryBuildPlu
       // With `unset` the plugin only turned on the chunk maps. Asset maps
       // come from other plugins' own settings. `sourcemaps.delete: true`
       // removes them too, because it applies to every map of the build.
-      const deleteAll = sentryBuildPluginManager.normalizedOptions.sourcemaps?.delete === true;
+      const deleteAll = mytracelightBuildPluginManager.normalizedOptions.sourcemaps?.delete === true;
       if (removeAll && (record.kind !== 'unset' || deleteAll)) {
         dropAssetSourceMaps(bundle);
       }
 
-      if (!sentryBuildPluginManager.sourceMaps.uploadPossible) {
+      if (!mytracelightBuildPluginManager.sourceMaps.uploadPossible) {
         dropSourceMaps(
           bundle,
           removeAll
             ? undefined
-            : fileName => sentryBuildPluginManager.sourceMaps.shouldUpload(path.join(destination, fileName)),
+            : fileName => mytracelightBuildPluginManager.sourceMaps.shouldUpload(path.join(destination, fileName)),
         );
         return;
       }
 
-      const staging = await sentryBuildPluginManager.createUploadStaging();
+      const staging = await mytracelightBuildPluginManager.createUploadStaging();
 
       try {
         for (const output of Object.values(bundle)) {
@@ -294,7 +294,7 @@ export function createSourceMapHandling(sentryBuildPluginManager: SentryBuildPlu
             delete bundle[mapFileName];
           }
           if (result === 'skipped' || result === 'failed') {
-            sentryBuildPluginManager.logger.warn(
+            mytracelightBuildPluginManager.logger.warn(
               removeAll
                 ? `Could not prepare ${output.fileName} for upload, so it is not uploaded and its source map ${mapFileName} was removed from the build output.`
                 : `Could not prepare ${output.fileName} for upload, so its source map ${mapFileName} stays in the build output.`,
@@ -320,7 +320,7 @@ export function createSourceMapHandling(sentryBuildPluginManager: SentryBuildPlu
       stagings.push({ staging, signature: getBundleSignature(bundle), match: record.match });
 
       for (const pending of superseded) {
-        sentryBuildPluginManager.logger.debug(
+        mytracelightBuildPluginManager.logger.debug(
           `Discarding staged source maps of an earlier build of ${destination} that was never written.`,
         );
         await pending.staging.discard();

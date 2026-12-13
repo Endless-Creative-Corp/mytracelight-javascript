@@ -1,7 +1,7 @@
 import { trace } from '@opentelemetry/api';
 
 // Simulate a pre-existing OTel provider (like Supabase Edge Runtime registers
-// before user code runs). Without trace.disable() in Sentry's setup, this would
+// before user code runs). Without trace.disable() in MyTraceLight's setup, this would
 // cause setGlobalTracerProvider to be a no-op, silently dropping all OTel spans.
 const fakeProvider = {
   getTracer: () => ({
@@ -11,8 +11,8 @@ const fakeProvider = {
 };
 trace.setGlobalTracerProvider(fakeProvider as any);
 
-// Sentry.init() must call trace.disable() to clear the fake provider above
-import * as Sentry from '@sentry/deno';
+// MyTraceLight.init() must call trace.disable() to clear the fake provider above
+import * as MyTraceLight from '@mytracelight/deno';
 import { generateText } from 'ai';
 import { MockLanguageModelV1 } from 'ai/test';
 import IORedis from 'ioredis';
@@ -21,7 +21,7 @@ import pg from 'pg';
 import { createClient } from 'redis';
 import { z } from 'zod';
 
-Sentry.init({
+MyTraceLight.init({
   environment: 'qa',
   dsn: Deno.env.get('E2E_TEST_DSN'),
   debug: !!Deno.env.get('DEBUG'),
@@ -33,12 +33,12 @@ Sentry.init({
 });
 
 // `mysql` and `pg` don't emit tracing signals on their own. The
-// `--preload=@sentry/deno/import` in this app's start script registers the
+// `--preload=@mytracelight/deno/import` in this app's start script registers the
 // orchestrion runtime hook before the entry graph loads, so both are
 // transformed to publish the `orchestrion:mysql:query` / `orchestrion:pg:query`
 // diagnostics channels that `init()` above has just subscribed to. `deno.json`
 // maps that specifier to the installed file rather than to
-// `npm:@sentry/deno`, because this app installs the SDK from a local tarball.
+// `npm:@mytracelight/deno`, because this app installs the SDK from a local tarball.
 // A tarball has no registry version for Deno to match a preloaded `npm:`
 // specifier against.
 const connection = mysql.createConnection({
@@ -126,15 +126,15 @@ Deno.serve({ port, hostname: '0.0.0.0' }, async (req: Request) => {
   }
 
   if (url.pathname === '/test-error') {
-    const exceptionId = Sentry.captureException(new Error('This is an error'));
+    const exceptionId = MyTraceLight.captureException(new Error('This is an error'));
     return new Response(JSON.stringify({ exceptionId }), {
       headers: { 'Content-Type': 'application/json' },
     });
   }
 
-  // Test Sentry.startSpan — uses Sentry's internal pipeline
-  if (url.pathname === '/test-sentry-span') {
-    Sentry.startSpan({ name: 'test-sentry-span' }, () => {
+  // Test MyTraceLight.startSpan — uses MyTraceLight's internal pipeline
+  if (url.pathname === '/test-mytracelight-span') {
+    MyTraceLight.startSpan({ name: 'test-mytracelight-span' }, () => {
       // noop
     });
     return new Response(JSON.stringify({ status: 'ok' }), {
@@ -164,9 +164,9 @@ Deno.serve({ port, hostname: '0.0.0.0' }, async (req: Request) => {
     });
   }
 
-  // Test interop: OTel span inside a Sentry span
+  // Test interop: OTel span inside a MyTraceLight span
   if (url.pathname === '/test-interop') {
-    Sentry.startSpan({ name: 'sentry-parent' }, () => {
+    MyTraceLight.startSpan({ name: 'mytracelight-parent' }, () => {
       const tracer = trace.getTracer('test-tracer');
       const span = tracer.startSpan('otel-child');
       span.end();
@@ -178,12 +178,12 @@ Deno.serve({ port, hostname: '0.0.0.0' }, async (req: Request) => {
 
   // Test breadcrumbs: add a breadcrumb then capture an error
   if (url.pathname === '/test-breadcrumb') {
-    Sentry.addBreadcrumb({
+    MyTraceLight.addBreadcrumb({
       message: 'test-breadcrumb',
       category: 'custom',
       level: 'info',
     });
-    const exceptionId = Sentry.captureException(new Error('breadcrumb-test'));
+    const exceptionId = MyTraceLight.captureException(new Error('breadcrumb-test'));
     return new Response(JSON.stringify({ exceptionId }), {
       headers: { 'Content-Type': 'application/json' },
     });
@@ -191,10 +191,10 @@ Deno.serve({ port, hostname: '0.0.0.0' }, async (req: Request) => {
 
   // Test context: set user, tag, extra then capture an error
   if (url.pathname === '/test-context') {
-    Sentry.setUser({ id: '123', email: 'test@sentry.io' });
-    Sentry.setTag('deno-runtime', 'true');
-    Sentry.setExtra('detail', { key: 'value' });
-    const exceptionId = Sentry.captureException(new Error('context-test'));
+    MyTraceLight.setUser({ id: '123', email: 'test@mytracelight.my.id' });
+    MyTraceLight.setTag('deno-runtime', 'true');
+    MyTraceLight.setExtra('detail', { key: 'value' });
+    const exceptionId = MyTraceLight.captureException(new Error('context-test'));
     return new Response(JSON.stringify({ exceptionId }), {
       headers: { 'Content-Type': 'application/json' },
     });
@@ -205,12 +205,12 @@ Deno.serve({ port, hostname: '0.0.0.0' }, async (req: Request) => {
     let insideId: string | undefined;
     let outsideId: string | undefined;
 
-    Sentry.withScope(scope => {
+    MyTraceLight.withScope(scope => {
       scope.setTag('isolated', 'yes');
-      insideId = Sentry.captureException(new Error('inside-scope'));
+      insideId = MyTraceLight.captureException(new Error('inside-scope'));
     });
 
-    outsideId = Sentry.captureException(new Error('outside-scope'));
+    outsideId = MyTraceLight.captureException(new Error('outside-scope'));
 
     return new Response(JSON.stringify({ insideId, outsideId }), {
       headers: { 'Content-Type': 'application/json' },
@@ -219,7 +219,7 @@ Deno.serve({ port, hostname: '0.0.0.0' }, async (req: Request) => {
 
   // Test outbound fetch instrumentation
   if (url.pathname === '/test-outgoing-fetch') {
-    const response = await Sentry.startSpan({ name: 'test-outgoing-fetch' }, async () => {
+    const response = await MyTraceLight.startSpan({ name: 'test-outgoing-fetch' }, async () => {
       const res = await fetch('http://localhost:3030/test-success');
       return res.json();
     });
@@ -230,7 +230,7 @@ Deno.serve({ port, hostname: '0.0.0.0' }, async (req: Request) => {
 
   // Test AI: Vercel AI SDK generateText with mock model
   if (url.pathname === '/test-ai') {
-    const results = await Sentry.startSpan({ op: 'function', name: 'ai-test' }, async () => {
+    const results = await MyTraceLight.startSpan({ op: 'function', name: 'ai-test' }, async () => {
       // First call - telemetry enabled by default
       const result1 = await generateText({
         model: new MockLanguageModelV1({
@@ -317,7 +317,7 @@ Deno.serve({ port, hostname: '0.0.0.0' }, async (req: Request) => {
   // Test AI error: tool call that throws
   if (url.pathname === '/test-ai-error') {
     try {
-      await Sentry.startSpan({ op: 'function', name: 'ai-error-test' }, async () => {
+      await MyTraceLight.startSpan({ op: 'function', name: 'ai-error-test' }, async () => {
         await generateText({
           experimental_telemetry: { isEnabled: true },
           model: new MockLanguageModelV1({
@@ -348,7 +348,7 @@ Deno.serve({ port, hostname: '0.0.0.0' }, async (req: Request) => {
         });
       });
     } catch (e) {
-      Sentry.captureException(e);
+      MyTraceLight.captureException(e);
     }
 
     return new Response(JSON.stringify({ status: 'error-handled' }), {
@@ -358,19 +358,19 @@ Deno.serve({ port, hostname: '0.0.0.0' }, async (req: Request) => {
 
   // Test metrics: emit counter, distribution, and gauge
   if (url.pathname === '/test-metrics') {
-    Sentry.metrics.count('test.deno.count', 1, {
+    MyTraceLight.metrics.count('test.deno.count', 1, {
       attributes: {
         endpoint: '/test-metrics',
         'random.attribute': 'Apples',
       },
     });
-    Sentry.metrics.distribution('test.deno.distribution', 100, {
+    MyTraceLight.metrics.distribution('test.deno.distribution', 100, {
       attributes: {
         endpoint: '/test-metrics',
         'random.attribute': 'Bananas',
       },
     });
-    Sentry.metrics.gauge('test.deno.gauge', 200, {
+    MyTraceLight.metrics.gauge('test.deno.gauge', 200, {
       attributes: {
         endpoint: '/test-metrics',
         'random.attribute': 'Cherries',
@@ -381,9 +381,9 @@ Deno.serve({ port, hostname: '0.0.0.0' }, async (req: Request) => {
     });
   }
 
-  // Test logs: emit a debug log via Sentry.logger
+  // Test logs: emit a debug log via MyTraceLight.logger
   if (url.pathname === '/test-log') {
-    Sentry.logger.debug('Accessed /test-log route');
+    MyTraceLight.logger.debug('Accessed /test-log route');
     return new Response(JSON.stringify({ message: 'Log sent' }), {
       headers: { 'Content-Type': 'application/json' },
     });

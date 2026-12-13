@@ -1,7 +1,7 @@
 /* eslint-disable max-lines */ // TODO: We might want to split this file up
 import { SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
-import type { ReplayRecordingMode, ReplayStopReason, Span } from '@sentry/core';
-import { getActiveSpan, getClient, getRootSpan, spanToJSON } from '@sentry/core';
+import type { ReplayRecordingMode, ReplayStopReason, Span } from '@mytracelight/core';
+import { getActiveSpan, getClient, getRootSpan, spanToJSON } from '@mytracelight/core';
 import { EventType, record } from '@sentry/rrweb';
 import {
   BUFFER_CHECKOUT_TIME,
@@ -365,7 +365,7 @@ export class ReplayContainer implements ReplayContainerInterface {
    * create a new session. Will log a message if replay is already in progress.
    *
    * Creates or loads a session, attaches listeners to varying events (DOM,
-   * _performanceObserver, Recording, Sentry SDK, etc)
+   * _performanceObserver, Recording, MyTraceLight SDK, etc)
    */
   public start(): void {
     if (this._isEnabled && this.recordingMode === 'session') {
@@ -500,7 +500,7 @@ export class ReplayContainer implements ReplayContainerInterface {
   }
 
   /**
-   * Currently, this needs to be manually called (e.g. for tests). Sentry SDK
+   * Currently, this needs to be manually called (e.g. for tests). MyTraceLight SDK
    * does not support a teardown
    */
   public async stop({
@@ -859,7 +859,7 @@ export class ReplayContainer implements ReplayContainerInterface {
 
   /**
    * Initialize and start all listeners to varying events (DOM,
-   * Performance Observer, Recording, Sentry SDK, etc)
+   * Performance Observer, Recording, MyTraceLight SDK, etc)
    */
   private _initializeRecording(): void {
     this.setInitialState();
@@ -1102,7 +1102,7 @@ export class ReplayContainer implements ReplayContainerInterface {
 
   /**
    * Observed performance events are added to `this.performanceEntries`. These
-   * are included in the replay event before it is finished and sent to Sentry.
+   * are included in the replay event before it is finished and sent to MyTraceLight.
    */
   private _addPerformanceEntries(): Promise<Array<AddEventResult | null>> {
     let performanceEntries = createPerformanceEntries(this.performanceEntries).concat(this.replayPerformanceEntries);
@@ -1174,7 +1174,7 @@ export class ReplayContainer implements ReplayContainerInterface {
   }
 
   /**
-   * Flushes replay event buffer to Sentry.
+   * Flushes replay event buffer to MyTraceLight.
    *
    * Performance events are only added right before flushing - this is
    * due to the buffered performance observer events.
@@ -1266,7 +1266,7 @@ export class ReplayContainer implements ReplayContainerInterface {
   }
 
   /**
-   * Flush recording data to Sentry. Creates a lock so that only a single flush
+   * Flush recording data to MyTraceLight. Creates a lock so that only a single flush
    * can be active at a time. Do not call this directly.
    */
   private async _flush({

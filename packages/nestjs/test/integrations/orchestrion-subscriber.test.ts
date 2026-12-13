@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { tracingChannel } from 'node:diagnostics_channel';
-import type { Scope, Span } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import type { Scope, Span } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import {
   _INTERNAL_setSpanForScope,
   Client,
@@ -13,10 +13,10 @@ import {
   resolvedSyncPromise,
   setAsyncContextStrategy,
   spanToJSON,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { OrchestrionChannelContext } from '@sentry/server-utils';
-import { nestjsChannels as CHANNELS } from '@sentry/server-utils/orchestrion/config';
+import type { OrchestrionChannelContext } from '@mytracelight/server-utils';
+import { nestjsChannels as CHANNELS } from '@mytracelight/server-utils/orchestrion/config';
 import { subscribeToNestChannels } from '../../src/integrations/orchestrion-subscriber';
 
 // Mirrors harness in `tracing-channel.test.ts`: `bindTracingChannelToSpan`
@@ -98,7 +98,7 @@ function installTestAsyncContextStrategy(): void {
 describe('NestJS orchestrion subscriber: app_creation', () => {
   afterEach(() => {
     setAsyncContextStrategy(undefined);
-    SentryCore.getMainCarrier().__SENTRY__ = undefined;
+    MyTraceLightCore.getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   // Grab the bound span off the channel payload so we can assert on it
@@ -170,7 +170,7 @@ type AnyFn = (this: unknown, ...args: unknown[]) => unknown;
 describe('NestJS orchestrion subscriber: request_context / request_handler', () => {
   afterEach(() => {
     setAsyncContextStrategy(undefined);
-    SentryCore.getMainCarrier().__SENTRY__ = undefined;
+    MyTraceLightCore.getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   // Drives `RouterExecutionContext.create` over the channel: the subscriber's
@@ -321,7 +321,7 @@ describe('NestJS orchestrion subscriber: request_context / request_handler', () 
 describe('NestJS orchestrion subscriber: @Injectable (middleware/guard/pipe/interceptor)', () => {
   afterEach(() => {
     setAsyncContextStrategy(undefined);
-    SentryCore.getMainCarrier().__SENTRY__ = undefined;
+    MyTraceLightCore.getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   // Fire the @Injectable channel against `target` (as if its decorator arrow
@@ -604,7 +604,7 @@ describe('NestJS orchestrion subscriber: @Injectable (middleware/guard/pipe/inte
     expect(() => teardowns.forEach(fn => fn())).not.toThrow();
   });
 
-  it('skips targets flagged __SENTRY_INTERNAL__', () => {
+  it('skips targets flagged __MYTRACELIGHT_INTERNAL__', () => {
     installTestAsyncContextStrategy();
     initTestClient();
     subscribeToNestChannels();
@@ -614,7 +614,7 @@ describe('NestJS orchestrion subscriber: @Injectable (middleware/guard/pipe/inte
         return true;
       }
     }
-    (InternalGuard as unknown as { __SENTRY_INTERNAL__?: boolean }).__SENTRY_INTERNAL__ = true;
+    (InternalGuard as unknown as { __MYTRACELIGHT_INTERNAL__?: boolean }).__MYTRACELIGHT_INTERNAL__ = true;
     const original = InternalGuard.prototype.canActivate;
     applyInjectable(InternalGuard);
 
@@ -626,7 +626,7 @@ describe('NestJS orchestrion subscriber: @Injectable (middleware/guard/pipe/inte
 describe('NestJS orchestrion subscriber: @Catch (exception filter)', () => {
   afterEach(() => {
     setAsyncContextStrategy(undefined);
-    SentryCore.getMainCarrier().__SENTRY__ = undefined;
+    MyTraceLightCore.getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   function applyCatch(target: object): void {
@@ -780,7 +780,7 @@ describe('NestJS orchestrion subscriber: @Catch (exception filter)', () => {
 describe('NestJS orchestrion subscriber: schedule / event / bullmq', () => {
   afterEach(() => {
     setAsyncContextStrategy(undefined);
-    SentryCore.getMainCarrier().__SENTRY__ = undefined;
+    MyTraceLightCore.getMainCarrier().__MYTRACELIGHT__ = undefined;
     vi.restoreAllMocks();
   });
 
@@ -797,7 +797,7 @@ describe('NestJS orchestrion subscriber: schedule / event / bullmq', () => {
     installTestAsyncContextStrategy();
     initTestClient();
     subscribeToNestChannels();
-    const captureSpy = vi.spyOn(SentryCore, 'captureException').mockReturnValue('event-id');
+    const captureSpy = vi.spyOn(MyTraceLightCore, 'captureException').mockReturnValue('event-id');
 
     let originalCalled = false;
     const original: AnyFn = (_t, _k, descriptor) => {
@@ -826,7 +826,7 @@ describe('NestJS orchestrion subscriber: schedule / event / bullmq', () => {
     installTestAsyncContextStrategy();
     initTestClient();
     subscribeToNestChannels();
-    const captureSpy = vi.spyOn(SentryCore, 'captureException').mockReturnValue('event-id');
+    const captureSpy = vi.spyOn(MyTraceLightCore, 'captureException').mockReturnValue('event-id');
 
     const wrappedDecorator = driveFactory(CHANNELS.NESTJS_SCHEDULE_INTERVAL, [1000], (_t, _k, d) => d);
     const descriptor: PropertyDescriptor = {
@@ -996,7 +996,7 @@ describe('NestJS orchestrion subscriber: schedule / event / bullmq', () => {
     installTestAsyncContextStrategy();
     initTestClient();
     subscribeToNestChannels();
-    const captureSpy = vi.spyOn(SentryCore, 'captureException').mockReturnValue('event-id');
+    const captureSpy = vi.spyOn(MyTraceLightCore, 'captureException').mockReturnValue('event-id');
 
     const wrappedDecorator = driveFactory(CHANNELS.NESTJS_SCHEDULE_TIMEOUT, [1000], (_t, _k, d) => d);
     const descriptor: PropertyDescriptor = {
@@ -1013,7 +1013,7 @@ describe('NestJS orchestrion subscriber: schedule / event / bullmq', () => {
     });
   });
 
-  it('schedule @Cron: skips wrapping handlers flagged __SENTRY_INTERNAL__', () => {
+  it('schedule @Cron: skips wrapping handlers flagged __MYTRACELIGHT_INTERNAL__', () => {
     installTestAsyncContextStrategy();
     initTestClient();
     subscribeToNestChannels();
@@ -1021,7 +1021,7 @@ describe('NestJS orchestrion subscriber: schedule / event / bullmq', () => {
     const wrappedDecorator = driveFactory(CHANNELS.NESTJS_SCHEDULE_CRON, ['*/5 * * * *'], (_t, _k, d) => d);
     const handler = function doCron(): void {};
     const descriptor: PropertyDescriptor = { value: handler, configurable: true };
-    wrappedDecorator({ __SENTRY_INTERNAL__: true }, 'doCron', descriptor);
+    wrappedDecorator({ __MYTRACELIGHT_INTERNAL__: true }, 'doCron', descriptor);
 
     expect(descriptor.value).toBe(handler);
   });
@@ -1056,7 +1056,7 @@ describe('NestJS orchestrion subscriber: schedule / event / bullmq', () => {
     expect(spanToJSON(spanInside!).name).toBe(expected);
   });
 
-  it('bullmq @Processor: skips wrapping when the class is flagged __SENTRY_INTERNAL__', () => {
+  it('bullmq @Processor: skips wrapping when the class is flagged __MYTRACELIGHT_INTERNAL__', () => {
     installTestAsyncContextStrategy();
     initTestClient();
     subscribeToNestChannels();
@@ -1066,7 +1066,7 @@ describe('NestJS orchestrion subscriber: schedule / event / bullmq', () => {
     class InternalProcessor {
       public async process(): Promise<void> {}
     }
-    (InternalProcessor as { __SENTRY_INTERNAL__?: boolean }).__SENTRY_INTERNAL__ = true;
+    (InternalProcessor as { __MYTRACELIGHT_INTERNAL__?: boolean }).__MYTRACELIGHT_INTERNAL__ = true;
     const originalProcess = InternalProcessor.prototype.process;
     wrappedDecorator(InternalProcessor);
 

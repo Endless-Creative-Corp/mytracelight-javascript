@@ -175,7 +175,7 @@ describe('decideSourceMapHandling', () => {
         removeAllSourceMaps: true,
         log: {
           level: 'info',
-          message: 'Source maps are not uploaded, but the Sentry SDK removes them from the build output.',
+          message: 'Source maps are not uploaded, but the MyTraceLight SDK removes them from the build output.',
         },
       });
     });
@@ -184,7 +184,7 @@ describe('decideSourceMapHandling', () => {
       expect(decideSourceMapHandling('visible', options(sdkOptions), true).log).toEqual({
         level: 'info',
         message:
-          'Switching to hidden source maps, because the Sentry SDK removes them from the build output. ' +
+          'Switching to hidden source maps, because the MyTraceLight SDK removes them from the build output. ' +
           'Without the `sourceMappingURL` comment browsers do not request the removed map files.',
       });
     });

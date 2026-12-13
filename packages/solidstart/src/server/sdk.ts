@@ -1,8 +1,8 @@
 import { URL_PATH } from '@sentry/conventions/attributes';
 import { HTTP_SERVER } from '@sentry/conventions/op';
-import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata, escapeStringForRegex } from '@sentry/core';
-import type { NodeClient, NodeOptions } from '@sentry/node';
-import { init as initNodeSdk } from '@sentry/node';
+import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata, escapeStringForRegex } from '@mytracelight/core';
+import type { NodeClient, NodeOptions } from '@mytracelight/node';
+import { init as initNodeSdk } from '@mytracelight/node';
 import { getBasePath } from '../common/tunnel';
 
 /**

@@ -1,5 +1,5 @@
-import { debug, getDefaultIsolationScope, getIsolationScope, withIsolationScope } from '@sentry/core';
-import { flushIfServerless } from '@sentry/core/server';
+import { debug, getDefaultIsolationScope, getIsolationScope, withIsolationScope } from '@mytracelight/core';
+import { flushIfServerless } from '@mytracelight/core/server';
 
 /**
  * Patches the H3 event handler of Nitro.

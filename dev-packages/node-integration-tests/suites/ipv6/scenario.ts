@@ -1,7 +1,7 @@
-import * as Sentry from '@sentry/node';
-import { loggingTransport } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { loggingTransport } from '@mytracelight-internal/node-integration-tests';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: 'https://public@[2001:db8::1]/1337',
   defaultIntegrations: false,
   sendClientReports: false,
@@ -9,4 +9,4 @@ Sentry.init({
   transport: loggingTransport,
 });
 
-Sentry.captureException(new Error(Sentry.getClient()?.getDsn()?.host));
+MyTraceLight.captureException(new Error(MyTraceLight.getClient()?.getDsn()?.host));

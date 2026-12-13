@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { sentryCloudflareVitePlugin } from '../../src/vite/index';
+import { mytracelightCloudflareVitePlugin } from '../../src/vite/index';
 
 type TransformResult = { code: string } | null | undefined;
 type TransformFn = (code: string, id: string, opts?: { ssr?: boolean }) => TransformResult | Promise<TransformResult>;
@@ -16,9 +16,9 @@ type TestPlugin = {
 const FLUE_ENTRY = 'import { r as instrument } from "./instrumentation.mjs";\nexport { instrument };\n';
 const FLUE_IMPORT = /from\s*["']@flue\/runtime["']/;
 
-/** Runs every module through `sentryCloudflareVitePlugin()`'s transforms, in order, as an SSR build would. */
+/** Runs every module through `mytracelightCloudflareVitePlugin()`'s transforms, in order, as an SSR build would. */
 async function createPipeline(root: string): Promise<(code: string, id: string) => Promise<string>> {
-  const plugins = sentryCloudflareVitePlugin({ autoInstrumentation: false }) as TestPlugin[];
+  const plugins = mytracelightCloudflareVitePlugin({ autoInstrumentation: false }) as TestPlugin[];
 
   for (const plugin of plugins) {
     plugin.configResolved?.({ root, command: 'build', plugins, ssr: {} });
@@ -37,7 +37,7 @@ async function createPipeline(root: string): Promise<(code: string, id: string) 
   };
 }
 
-describe('sentryCloudflareVitePlugin with @flue/runtime', () => {
+describe('mytracelightCloudflareVitePlugin with @flue/runtime', () => {
   let root: string;
 
   beforeAll(() => {
@@ -54,14 +54,14 @@ describe('sentryCloudflareVitePlugin with @flue/runtime', () => {
     rmSync(root, { recursive: true, force: true });
   });
 
-  it("adds no @flue/runtime import to Sentry's Flue integration module", async () => {
-    // Every instrumented package imports `@sentry/server-utils`. An `@flue/runtime` edge from there
+  it("adds no @flue/runtime import to MyTraceLight's Flue integration module", async () => {
+    // Every instrumented package imports `@mytracelight/server-utils`. An `@flue/runtime` edge from there
     // closes a cycle through them, and Flue's module-level `createModels()` then runs before pi-ai's
     // `ModelsImpl` is initialized ("Cannot access 'ModelsImpl' before initialization").
     const transform = await createPipeline(root);
     const code = await transform(
       'export const flueIntegration = () => {};\n',
-      join(root, 'node_modules/@sentry/server-utils/build/esm/integrations/flue.js'),
+      join(root, 'node_modules/@mytracelight/server-utils/build/esm/integrations/flue.js'),
     );
 
     expect(code).not.toMatch(FLUE_IMPORT);
@@ -71,8 +71,8 @@ describe('sentryCloudflareVitePlugin with @flue/runtime', () => {
     const transform = await createPipeline(root);
     const code = await transform(FLUE_ENTRY, join(root, 'node_modules/@flue/runtime/dist/index.mjs'));
 
-    expect(code).toContain('import * as __SENTRY_SELF_PROVIDED__ from "./index.mjs";');
-    expect(code).toContain('Object.defineProperty(globalThis.__SENTRY_ORCHESTRION__.providedModules, "@flue/runtime"');
+    expect(code).toContain('import * as __MYTRACELIGHT_SELF_PROVIDED__ from "./index.mjs";');
+    expect(code).toContain('Object.defineProperty(globalThis.__MYTRACELIGHT_ORCHESTRION__.providedModules, "@flue/runtime"');
     expect(code).not.toMatch(FLUE_IMPORT);
   });
 });

@@ -36,20 +36,20 @@ export interface StartSpanOptions {
   parentSpan?: Span | null;
 
   /**
-   * If set to true, this span will be forced to be treated as a transaction in the Sentry UI, if possible and applicable.
+   * If set to true, this span will be forced to be treated as a transaction in the MyTraceLight UI, if possible and applicable.
    * Note that it is up to the SDK to decide how exactly the span will be sent, which may change in future SDK versions.
    * It is not guaranteed that a span started with this flag set to `true` will be sent as a transaction.
    *
    * @deprecated This option will be removed in the next major version of the SDK. There is no longer a concrete use
-   * case for it: all spans are indexed and searchable in Sentry, so a span no longer needs to be a transaction to be
+   * case for it: all spans are indexed and searchable in MyTraceLight, so a span no longer needs to be a transaction to be
    * queried, filtered or aggregated on. In most cases, simply drop the option. The span is still sent, just as a child
    * of its parent span, if a parent span is active.
    * If you do need the span to be a segment (root) span, follow the examples below:.
    *
    * @example Making a span a root span:
    * ```js
-   * Sentry.withActiveSpan(null, () => {
-   *   Sentry.startSpan({ name: 'span-that-should-be-a-root' }, () => {
+   * MyTraceLight.withActiveSpan(null, () => {
+   *   MyTraceLight.startSpan({ name: 'span-that-should-be-a-root' }, () => {
    *     // ...
    *   });
    * });
@@ -57,9 +57,9 @@ export interface StartSpanOptions {
    *
    * @example Keeping the root span attached to a specific trace:
    * ```js
-   * Sentry.continueTrace({ sentryTrace, baggage }, () =>
-   *   Sentry.withActiveSpan(null, () =>
-   *     Sentry.startSpan({ name: 'span-that-should-be-a-root' }, () => {
+   * MyTraceLight.continueTrace({ mytracelightTrace, baggage }, () =>
+   *   MyTraceLight.withActiveSpan(null, () =>
+   *     MyTraceLight.startSpan({ name: 'span-that-should-be-a-root' }, () => {
    *       // ...
    *     }),
    *   ),

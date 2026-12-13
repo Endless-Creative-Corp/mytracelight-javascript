@@ -1,4 +1,4 @@
-import type { Scope } from '@sentry/core';
+import type { Scope } from '@mytracelight/core';
 import {
   getActiveSpan,
   getAsyncContextStrategy,
@@ -10,7 +10,7 @@ import {
   startSpan,
   withIsolationScope,
   withScope,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { afterAll, beforeEach, describe, expect, it, test } from 'vitest';
 import { setOpenTelemetryContextAsyncContextStrategy } from '../src/asyncContextStrategy';
 import { getContextFromScope } from '../src/utils/contextData';
@@ -27,7 +27,7 @@ describe('asyncContextStrategy', () => {
   }
 
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
 
     mockSdkInit();
   });

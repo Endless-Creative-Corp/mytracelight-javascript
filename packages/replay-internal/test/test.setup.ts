@@ -1,21 +1,21 @@
-import type { ReplayRecordingData, Transport } from '@sentry/core';
-import { getClient } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import type { ReplayRecordingData, Transport } from '@mytracelight/core';
+import { getClient } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import type { Mocked, MockedFunction } from 'vitest';
 import { expect, vi } from 'vitest';
 import type { ReplayContainer, Session } from '../src/types';
 
 type MockTransport = MockedFunction<Transport['send']>;
 
-vi.spyOn(SentryCore, 'isBrowser').mockImplementation(() => true);
+vi.spyOn(MyTraceLightCore, 'isBrowser').mockImplementation(() => true);
 
 type ReplayEventHeader = { type: 'replay_event' };
 type RecordingHeader = { type: 'replay_recording'; length: number };
 type RecordingPayloadHeader = Record<string, unknown>;
 export type SentReplayExpected = {
-  envelopeHeader?: SentryCore.BaseEnvelopeHeaders;
+  envelopeHeader?: MyTraceLightCore.BaseEnvelopeHeaders;
   replayEventHeader?: ReplayEventHeader;
-  replayEventPayload?: SentryCore.ReplayEvent;
+  replayEventPayload?: MyTraceLightCore.ReplayEvent;
   recordingHeader?: RecordingHeader;
   recordingPayloadHeader?: RecordingPayloadHeader;
   recordingData?: ReplayRecordingData;
@@ -107,7 +107,7 @@ expect.extend({
 
 function getLastSentReplayEnvelope(calls: MockTransport['mock']['calls']) {
   for (let i = calls.length - 1; i >= 0; i--) {
-    const envelope = calls[i]![0] as SentryCore.ReplayEnvelope;
+    const envelope = calls[i]![0] as MyTraceLightCore.ReplayEnvelope;
 
     if (!mayBeReplayEnvelope(envelope)) {
       continue;
@@ -125,7 +125,7 @@ function getLastSentReplayEnvelope(calls: MockTransport['mock']['calls']) {
   return undefined;
 }
 
-function mayBeReplayEnvelope(envelope: SentryCore.Envelope): envelope is SentryCore.ReplayEnvelope {
+function mayBeReplayEnvelope(envelope: MyTraceLightCore.Envelope): envelope is MyTraceLightCore.ReplayEnvelope {
   // Replay envelopes have 2 items
   if (envelope.length !== 2) {
     return false;
@@ -141,7 +141,7 @@ function mayBeReplayEnvelope(envelope: SentryCore.Envelope): envelope is SentryC
   return true;
 }
 
-function getActual(call: SentryCore.ReplayEnvelope | undefined): SentReplayExpected {
+function getActual(call: MyTraceLightCore.ReplayEnvelope | undefined): SentReplayExpected {
   if (!call) {
     return {};
   }

@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { GraphQLObjectType, GraphQLSchema, GraphQLString, graphql } from 'graphql';
 
 const schema = new GraphQLSchema({
@@ -14,7 +14,7 @@ const schema = new GraphQLSchema({
 async function run() {
   await new Promise(resolve => setTimeout(resolve, 100));
 
-  await Sentry.startSpan({ name: 'Test Transaction', op: 'transaction' }, async () => {
+  await MyTraceLight.startSpan({ name: 'Test Transaction', op: 'transaction' }, async () => {
     await graphql({ schema, source: 'query GetWorld { world }' });
     await graphql({ schema, source: 'query GetHello { hello }' });
   });

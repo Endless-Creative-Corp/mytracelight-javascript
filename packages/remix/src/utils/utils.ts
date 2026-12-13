@@ -1,7 +1,7 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs, ServerBuild } from '@remix-run/node';
 import type { AgnosticRouteObject } from '@remix-run/router';
-import type { Span, TransactionSource } from '@sentry/core';
-import { debug } from '@sentry/core';
+import type { Span, TransactionSource } from '@mytracelight/core';
+import { debug } from '@mytracelight/core';
 import { DEBUG_BUILD } from './debug-build';
 import type { FormDataCapture } from './formData';
 import { applyFormDataAttributes } from './formData';
@@ -98,7 +98,7 @@ export function convertRemixRouteIdToPath(routeId: string): string {
 /**
  * Check if running in Cloudflare Workers environment.
  *
- * Not `isCloudflareWorkers()` from `@sentry/server-utils`: any import of that package pulls `node:async_hooks`
+ * Not `isCloudflareWorkers()` from `@mytracelight/server-utils`: any import of that package pulls `node:async_hooks`
  * into Hydrogen builds.
  */
 export function isCloudflareEnv(): boolean {

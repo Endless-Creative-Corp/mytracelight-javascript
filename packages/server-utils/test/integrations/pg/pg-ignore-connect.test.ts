@@ -1,13 +1,13 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { tracingChannel } from 'node:diagnostics_channel';
-import type { Client, Scope } from '@sentry/core';
+import type { Client, Scope } from '@mytracelight/core';
 import {
   _INTERNAL_setSpanForScope,
   getDefaultCurrentScope,
   getDefaultIsolationScope,
   GLOBAL_OBJ,
   setAsyncContextStrategy,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { postgresIntegration } from '../../../src/integrations/pg';
 import { CHANNELS } from '../../../src/orchestrion/channels';
@@ -69,12 +69,12 @@ describe('postgresIntegration({ ignoreConnectSpans: true })', () => {
   beforeAll(() => {
     installTestAsyncContextStrategy();
     // Mark `pg` injected so the integration's lazy `setup` subscribes right away.
-    GLOBAL_OBJ.__SENTRY_ORCHESTRION__ = { runtime: ['pg', 'pg-pool'] };
+    GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ = { runtime: ['pg', 'pg-pool'] };
   });
 
   afterAll(() => {
     setAsyncContextStrategy(undefined);
-    delete GLOBAL_OBJ.__SENTRY_ORCHESTRION__;
+    delete GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__;
   });
 
   it('subscribes to the query channel but NOT the connect / pool-connect channels', () => {

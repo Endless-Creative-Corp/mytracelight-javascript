@@ -7,8 +7,8 @@ import {
   startSpan,
   startSpanManual,
   stringify,
-} from '@sentry/core';
-import type { Span, SpanAttributeValue } from '@sentry/core';
+} from '@mytracelight/core';
+import type { Span, SpanAttributeValue } from '@mytracelight/core';
 import {
   GEN_AI_EMBEDDINGS_INPUT,
   GEN_AI_INPUT_MESSAGES,
@@ -352,9 +352,9 @@ export function getCallAbortSignal(
 }
 
 /**
- * Instrument any async or synchronous genai method with Sentry spans
+ * Instrument any async or synchronous genai method with MyTraceLight spans
  * Handles operations like models.generateContent and chat.sendMessage and chats.create
- * @see https://docs.sentry.io/platforms/javascript/guides/node/tracing/instrumentation/ai-agents-module/#manual-instrumentation
+ * @see https://docs.mytracelight.my.id/platforms/javascript/guides/node/tracing/instrumentation/ai-agents-module/#manual-instrumentation
  */
 function instrumentMethod<T extends unknown[], R>(
   originalMethod: (...args: T) => R | Promise<R>,
@@ -586,7 +586,7 @@ function createDeepProxy<T extends object>(target: T, currentPath = '', options:
 }
 
 /**
- * Instrument a Google GenAI client with Sentry tracing
+ * Instrument a Google GenAI client with MyTraceLight tracing
  * Can be used across Node.js, Cloudflare Workers, and Vercel Edge
  *
  * @template T - The type of the client that extends client object
@@ -597,7 +597,7 @@ function createDeepProxy<T extends object>(target: T, currentPath = '', options:
  * @example
  * ```typescript
  * import { GoogleGenAI } from '@google/genai';
- * import { instrumentGoogleGenAIClient } from '@sentry/node';
+ * import { instrumentGoogleGenAIClient } from '@mytracelight/node';
  *
  * const genAI = new GoogleGenAI({ apiKey: process.env.GOOGLE_GENAI_API_KEY });
  * const instrumentedClient = instrumentGoogleGenAIClient(genAI);

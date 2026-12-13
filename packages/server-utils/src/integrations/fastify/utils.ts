@@ -1,10 +1,10 @@
-import { isObjectLike } from '@sentry/core';
+import { isObjectLike } from '@mytracelight/core';
 import type { FastifyReply, FastifyRequest } from './types';
 
 export const INTEGRATION_NAME = 'Fastify' as const;
 
 /**
- * Default function to determine if an error should be sent to Sentry
+ * Default function to determine if an error should be sent to MyTraceLight
  *
  * 3xx and 4xx errors are not sent by default.
  */

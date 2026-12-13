@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
-import { bundleReferencesModule, getRuntime } from '@sentry-internal/test-utils';
+import { bundleReferencesModule, getRuntime } from '@mytracelight-internal/test-utils';
 
 test.skip(getRuntime() === 'cloudflare', 'The Cloudflare build has no Nitro output');
 

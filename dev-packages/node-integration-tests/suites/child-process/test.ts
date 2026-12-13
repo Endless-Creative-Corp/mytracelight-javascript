@@ -1,4 +1,4 @@
-import type { Event } from '@sentry/core';
+import type { Event } from '@mytracelight/core';
 import { afterAll, describe, expect, test } from 'vitest';
 import { cleanupChildProcesses, createRunner } from '../../utils/runner';
 

@@ -1,4 +1,4 @@
-import { defineCloudflareOptions } from '@sentry/cloudflare';
+import { defineCloudflareOptions } from '@mytracelight/cloudflare';
 
 export default defineCloudflareOptions(env => ({
   dsn: env.E2E_TEST_DSN,

@@ -1,14 +1,14 @@
-import { createTestServer } from '@sentry-internal/test-utils';
+import { createTestServer } from '@mytracelight-internal/test-utils';
 import { expect, it } from 'vitest';
 import { createRunner } from '../../../../runner';
 import { getSpanOp, getSpansFromEnvelope } from '../../../../spanUtils';
 
 it('preserves a positive sampling decision when the outgoing fetch span is ignored', async ({ signal }) => {
-  let outgoingSentryTrace: string | string[] | undefined;
+  let outgoingMyTraceLightTrace: string | string[] | undefined;
 
   const [serverUrl, closeTestServer] = await createTestServer()
     .get('/outgoing', headers => {
-      outgoingSentryTrace = headers['sentry-trace'];
+      outgoingMyTraceLightTrace = headers['sentry-trace'];
       expect(headers['baggage']).toBe(
         'sentry-trace_id=12345678901234567890123456789012,sentry-sample_rate=1,sentry-sampled=true,sentry-public_key=public,sentry-sample_rand=0.5',
       );
@@ -23,7 +23,7 @@ it('preserves a positive sampling decision when the outgoing fetch span is ignor
 
       expect(serverSpan?.is_segment).toBe(true);
       expect(serverSpan?.trace_id).toBe('12345678901234567890123456789012');
-      expect(outgoingSentryTrace).toBe(`12345678901234567890123456789012-${serverSpan?.span_id}-1`);
+      expect(outgoingMyTraceLightTrace).toBe(`12345678901234567890123456789012-${serverSpan?.span_id}-1`);
       expect(spans.some(span => getSpanOp(span) === 'http.client')).toBe(false);
     })
     .start(signal);

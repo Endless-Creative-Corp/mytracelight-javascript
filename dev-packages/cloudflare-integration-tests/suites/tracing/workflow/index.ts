@@ -1,9 +1,9 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import { WorkflowEntrypoint } from 'cloudflare:workers';
 import type { WorkflowEvent, WorkflowStep } from 'cloudflare:workers';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   MY_WORKFLOW: Workflow;
 }
 
@@ -19,17 +19,17 @@ class MyWorkflowBase extends WorkflowEntrypoint<Env> {
   }
 }
 
-export const MyWorkflow = Sentry.instrumentWorkflowWithSentry(
+export const MyWorkflow = MyTraceLight.instrumentWorkflowWithMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1.0,
   }),
   MyWorkflowBase,
 );
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1.0,
   }),
   {

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpansUntilSegment } from '@sentry-internal/test-utils';
+import { collectStreamedSpansUntilSegment } from '@mytracelight-internal/test-utils';
 import { getSegmentChildSpans } from './utils';
 
 test('server pageload request span has nested request span for sub request', async ({ page }) => {
@@ -43,7 +43,7 @@ test('server pageload request span has nested request span for sub request', asy
 
       // sequenced handler span:
       expect.objectContaining({
-        name: 'sveltekit.handle.sequenced.sentryRequestHandler',
+        name: 'sveltekit.handle.sequenced.mytracelightRequestHandler',
         status: 'ok',
         attributes: expect.objectContaining({
           'sentry.op': { value: 'function', type: 'string' },
@@ -84,7 +84,7 @@ test('server pageload request span has nested request span for sub request', asy
 
       // sub request sequenced handler span:
       expect.objectContaining({
-        name: 'sveltekit.handle.sequenced.sentryRequestHandler',
+        name: 'sveltekit.handle.sequenced.mytracelightRequestHandler',
         status: 'ok',
         attributes: expect.objectContaining({
           'sentry.op': { value: 'function', type: 'string' },
@@ -148,7 +148,7 @@ test.skip('server trace includes form action span', async ({ page }) => {
     expect.arrayContaining([
       // sequenced handler span
       expect.objectContaining({
-        name: 'sveltekit.handle.sequenced.sentryRequestHandler',
+        name: 'sveltekit.handle.sequenced.mytracelightRequestHandler',
         attributes: expect.objectContaining({
           'sentry.op': { value: 'function', type: 'string' },
           'sentry.origin': { value: 'auto.function.sveltekit.handle', type: 'string' },
@@ -183,11 +183,11 @@ test('server trace for a `QUERY` server route includes the wrapped route handler
   const response = await request.fetch('/query-server-route', {
     method: 'QUERY',
     headers: { 'content-type': 'application/json' },
-    data: { term: 'sentry' },
+    data: { term: 'mytracelight' },
   });
 
   expect(response.status()).toBe(200);
-  expect(await response.json()).toEqual({ term: 'sentry', results: ['alice', 'bob'] });
+  expect(await response.json()).toEqual({ term: 'mytracelight', results: ['alice', 'bob'] });
 
   const serverTraceSpans = await serverTraceSpansPromise;
   const serverSpan = serverTraceSpans.find(span => span.name === 'QUERY /query-server-route' && span.is_segment)!;

@@ -75,7 +75,7 @@ describe('getAdapterOutputDir', () => {
   it("doesn't let the Node adapter delete the real output directory", async () => {
     const actualFs = await vi.importActual<typeof FsModule>('fs');
     const originalCwd = process.cwd();
-    const projectDir = actualFs.mkdtempSync(path.join(os.tmpdir(), 'sentry-sveltekit-test-'));
+    const projectDir = actualFs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-sveltekit-test-'));
     actualFs.mkdirSync(path.join(projectDir, 'customOut'));
     actualFs.writeFileSync(path.join(projectDir, 'customOut', 'index.js'), '');
 

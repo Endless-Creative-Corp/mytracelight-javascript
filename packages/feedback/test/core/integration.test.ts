@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import { getCurrentScope } from '@sentry/core';
+import { getCurrentScope } from '@mytracelight/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildFeedbackIntegration } from '../../src/core/integration';
 import { mockSdk } from './mockSdk';
@@ -15,12 +15,12 @@ describe('setTheme', () => {
   it('updates colorScheme and replaces the stylesheet in the shadow DOM', () => {
     const feedbackIntegration = buildFeedbackIntegration({ lazyLoadIntegration: vi.fn() });
     const integration = feedbackIntegration({ colorScheme: 'light', autoInject: false });
-    mockSdk({ sentryOptions: { integrations: [integration] } });
+    mockSdk({ mytracelightOptions: { integrations: [integration] } });
 
     // Force shadow DOM creation
     integration.createWidget();
 
-    const host = document.querySelector('#sentry-feedback') as HTMLElement;
+    const host = document.querySelector('#mytracelight-feedback') as HTMLElement;
     const shadow = host?.shadowRoot;
     expect(shadow).toBeTruthy();
 
@@ -38,13 +38,13 @@ describe('setTheme', () => {
   it("setTheme('system') sets system mode", () => {
     const feedbackIntegration = buildFeedbackIntegration({ lazyLoadIntegration: vi.fn() });
     const integration = feedbackIntegration({ colorScheme: 'light', autoInject: false });
-    mockSdk({ sentryOptions: { integrations: [integration] } });
+    mockSdk({ mytracelightOptions: { integrations: [integration] } });
 
     integration.createWidget();
 
     integration.setTheme('system');
 
-    const host = document.querySelector('#sentry-feedback') as HTMLElement;
+    const host = document.querySelector('#mytracelight-feedback') as HTMLElement;
     const shadow = host?.shadowRoot;
     const style = shadow?.querySelector('style');
     // System mode uses a media query for dark, not a forced color-scheme at the :host level
@@ -56,7 +56,7 @@ describe('setTheme', () => {
   it('does not throw when setTheme is called before shadow DOM is created', () => {
     const feedbackIntegration = buildFeedbackIntegration({ lazyLoadIntegration: vi.fn() });
     const integration = feedbackIntegration({ colorScheme: 'light', autoInject: false });
-    mockSdk({ sentryOptions: { integrations: [integration] } });
+    mockSdk({ mytracelightOptions: { integrations: [integration] } });
 
     // Call setTheme before any widget is created
     expect(() => integration.setTheme('dark')).not.toThrow();
@@ -64,7 +64,7 @@ describe('setTheme', () => {
     // Now create a widget — it should pick up the updated colorScheme
     integration.createWidget();
 
-    const host = document.querySelector('#sentry-feedback') as HTMLElement;
+    const host = document.querySelector('#mytracelight-feedback') as HTMLElement;
     const shadow = host?.shadowRoot;
     const style = shadow?.querySelector('style');
     expect(style?.textContent).toContain('color-scheme: only dark');
@@ -73,11 +73,11 @@ describe('setTheme', () => {
   it('replaces (not accumulates) style elements on multiple setTheme calls', () => {
     const feedbackIntegration = buildFeedbackIntegration({ lazyLoadIntegration: vi.fn() });
     const integration = feedbackIntegration({ colorScheme: 'light', autoInject: false });
-    mockSdk({ sentryOptions: { integrations: [integration] } });
+    mockSdk({ mytracelightOptions: { integrations: [integration] } });
 
     integration.createWidget();
 
-    const host = document.querySelector('#sentry-feedback') as HTMLElement;
+    const host = document.querySelector('#mytracelight-feedback') as HTMLElement;
     const shadow = host?.shadowRoot;
     const countAfterCreate = shadow?.querySelectorAll('style').length ?? 0;
 

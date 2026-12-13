@@ -1,6 +1,6 @@
 import { parseSync, type Plugin } from 'vite';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { loadParser, parseModule } from '@sentry/bundler-plugins/rewriter';
+import { loadParser, parseModule } from '@mytracelight/bundler-plugins/rewriter';
 import {
   makeTransformPlugin,
   wrapGlobalMiddleware,
@@ -80,7 +80,7 @@ function Skipped() {
     const plugin = makeTransformPlugin(options) as PluginWithTransform;
     const result = plugin.transform.handler(createStartFile, '/app/start.ts');
 
-    expect(result!.code).toContain('wrapMiddlewaresWithSentry');
+    expect(result!.code).toContain('wrapMiddlewaresWithMyTraceLight');
   });
 
   it('only annotates components when the middleware rules are off', () => {
@@ -91,7 +91,7 @@ function Skipped() {
     const result = plugin.transform.handler(tsxRouteFile, '/app/routes/foo.tsx');
 
     expect(result!.code).toContain('middleware: [authMiddleware]');
-    expect(result!.code).toContain('<main data-sentry-component="Page" data-sentry-source-file="foo.tsx">');
+    expect(result!.code).toContain('<main data-mytracelight-component="Page" data-mytracelight-source-file="foo.tsx">');
   });
 
   it('wraps middleware and annotates components in one pass, with one source map', () => {
@@ -107,14 +107,14 @@ function Skipped() {
     );
 
     expect(parse).toHaveBeenCalledTimes(1);
-    expect(result!.code).toBe(`import { wrapMiddlewaresWithSentry } from '@sentry/tanstackstart-react';
+    expect(result!.code).toBe(`import { wrapMiddlewaresWithMyTraceLight } from '@mytracelight/tanstackstart-react';
 import { createFileRoute } from '@tanstack/react-router';
 export const Route = createFileRoute('/foo')({
-  server: { middleware: wrapMiddlewaresWithSentry({ authMiddleware }) },
+  server: { middleware: wrapMiddlewaresWithMyTraceLight({ authMiddleware }) },
   component: Page,
 });
 function Page() {
-  return <main data-sentry-component="Page" data-sentry-source-file="foo.tsx">hello</main>;
+  return <main data-mytracelight-component="Page" data-mytracelight-source-file="foo.tsx">hello</main>;
 }
 function Skipped() {
   return <div />;
@@ -138,12 +138,12 @@ function Skipped() {
     expect(result).toBeNull();
   });
 
-  it('does not instrument files that already use wrapMiddlewaresWithSentry', () => {
+  it('does not instrument files that already use wrapMiddlewaresWithMyTraceLight', () => {
     const plugin = makeTransformPlugin() as PluginWithTransform;
     const code = `
 import { createStart } from '@tanstack/react-start';
-import { wrapMiddlewaresWithSentry } from '@sentry/tanstackstart-react';
-createStart(() => ({ requestMiddleware: wrapMiddlewaresWithSentry({ myMiddleware }) }));
+import { wrapMiddlewaresWithMyTraceLight } from '@mytracelight/tanstackstart-react';
+createStart(() => ({ requestMiddleware: wrapMiddlewaresWithMyTraceLight({ myMiddleware }) }));
 `;
     const result = plugin.transform.handler(code, '/app/start.ts');
 
@@ -155,34 +155,34 @@ createStart(() => ({ requestMiddleware: wrapMiddlewaresWithSentry({ myMiddleware
     const result = plugin.transform.handler(createStartFile, '/app/start.ts');
 
     expect(result).not.toBeNull();
-    expect(result!.code).toContain("import { wrapMiddlewaresWithSentry } from '@sentry/tanstackstart-react'");
+    expect(result!.code).toContain("import { wrapMiddlewaresWithMyTraceLight } from '@mytracelight/tanstackstart-react'");
   });
 
   it('uses a wrapper the module imports through a re-export', () => {
     const plugin = makeTransformPlugin() as PluginWithTransform;
     const code = `
 import { createFileRoute } from '@tanstack/react-router';
-import { wrapMiddlewaresWithSentry } from '~/lib/sentry';
-export const Route = createFileRoute('/a')({ server: { middleware: wrapMiddlewaresWithSentry({ authMiddleware }) } });
+import { wrapMiddlewaresWithMyTraceLight } from '~/lib/mytracelight';
+export const Route = createFileRoute('/a')({ server: { middleware: wrapMiddlewaresWithMyTraceLight({ authMiddleware }) } });
 export const Other = createFileRoute('/b')({ server: { middleware: [loggingMiddleware] } });
 `;
     const result = plugin.transform.handler(code, '/app/routes/a.ts');
 
     expect(result).not.toBeNull();
-    expect(result!.code.match(/import \{ wrapMiddlewaresWithSentry \}/g)).toHaveLength(1);
-    expect(result!.code).toContain('middleware: wrapMiddlewaresWithSentry({ loggingMiddleware })');
+    expect(result!.code.match(/import \{ wrapMiddlewaresWithMyTraceLight \}/g)).toHaveLength(1);
+    expect(result!.code).toContain('middleware: wrapMiddlewaresWithMyTraceLight({ loggingMiddleware })');
   });
 
   it('adds a value import when the module imports the wrapper only as a type', () => {
     const plugin = makeTransformPlugin() as PluginWithTransform;
     const code = `
 import { createFileRoute } from '@tanstack/react-router';
-import type { wrapMiddlewaresWithSentry } from '@sentry/tanstackstart-react';
+import type { wrapMiddlewaresWithMyTraceLight } from '@mytracelight/tanstackstart-react';
 export const Route = createFileRoute('/a')({ server: { middleware: [authMiddleware] } });
 `;
     const result = plugin.transform.handler(code, '/app/routes/a.ts');
 
-    expect(result!.code).toContain("import { wrapMiddlewaresWithSentry } from '@sentry/tanstackstart-react';");
+    expect(result!.code).toContain("import { wrapMiddlewaresWithMyTraceLight } from '@mytracelight/tanstackstart-react';");
   });
 
   it('instruments server function middlewares in a module whose id ends in a query', () => {
@@ -194,7 +194,7 @@ const serverFn = createServerFn().middleware([authMiddleware]).handler(async () 
     const result = plugin.transform.handler(code, '/app/routes/foo.tsx?tss-serverfn-split');
 
     expect(result).not.toBeNull();
-    expect(result!.code).toContain('.middleware(wrapMiddlewaresWithSentry({ authMiddleware }))');
+    expect(result!.code).toContain('.middleware(wrapMiddlewaresWithMyTraceLight({ authMiddleware }))');
   });
 
   it('does not instrument non-TS/JS files whose id ends in a query', () => {
@@ -209,11 +209,11 @@ const serverFn = createServerFn().middleware([authMiddleware]).handler(async () 
 
     const startResult = plugin.transform.handler(createStartFile, '/app/start.ts');
     expect(startResult).not.toBeNull();
-    expect(startResult!.code).toContain('wrapMiddlewaresWithSentry');
+    expect(startResult!.code).toContain('wrapMiddlewaresWithMyTraceLight');
 
     const routeResult = plugin.transform.handler(routeFile, '/app/routes/foo.ts');
     expect(routeResult).not.toBeNull();
-    expect(routeResult!.code).toContain('wrapMiddlewaresWithSentry');
+    expect(routeResult!.code).toContain('wrapMiddlewaresWithMyTraceLight');
   });
 
   it('warns about middlewares that cannot be auto-wrapped', () => {
@@ -242,8 +242,8 @@ createStart(() => ({ requestMiddleware: [getMiddleware()], functionMiddleware: [
     plugin.transform.handler(code, '/app/start.ts');
 
     expect(consoleWarnSpy).toHaveBeenCalledWith(
-      '[Sentry] Could not auto-instrument requestMiddleware and functionMiddleware in /app/start.ts. ' +
-        'To instrument these middlewares, use wrapMiddlewaresWithSentry() manually. ',
+      '[MyTraceLight] Could not auto-instrument requestMiddleware and functionMiddleware in /app/start.ts. ' +
+        'To instrument these middlewares, use wrapMiddlewaresWithMyTraceLight() manually. ',
     );
 
     consoleWarnSpy.mockRestore();
@@ -261,24 +261,24 @@ createStart(() => ({ requestMiddleware: [getMiddleware()], functionMiddleware: [
     const plugin = makeTransformPlugin() as PluginWithTransform;
     const result = plugin.transform.handler(createStartFile, '/app/src/app-entry.ts');
 
-    expect(result!.code).toContain('requestMiddleware: wrapMiddlewaresWithSentry({ authMiddleware })');
+    expect(result!.code).toContain('requestMiddleware: wrapMiddlewaresWithMyTraceLight({ authMiddleware })');
   });
 
   it('wraps the other sites of a file in which one site is already wrapped', () => {
     const plugin = makeTransformPlugin() as PluginWithTransform;
     const code = `
 import { createStart } from '@tanstack/react-start';
-import { wrapMiddlewaresWithSentry } from '@sentry/tanstackstart-react';
+import { wrapMiddlewaresWithMyTraceLight } from '@mytracelight/tanstackstart-react';
 createStart(() => ({
-  requestMiddleware: wrapMiddlewaresWithSentry({ myMiddleware }),
+  requestMiddleware: wrapMiddlewaresWithMyTraceLight({ myMiddleware }),
   functionMiddleware: [loggingMiddleware],
 }));
 `;
     const result = plugin.transform.handler(code, '/app/start.ts');
 
-    expect(result!.code).toContain('requestMiddleware: wrapMiddlewaresWithSentry({ myMiddleware })');
-    expect(result!.code).toContain('functionMiddleware: wrapMiddlewaresWithSentry({ loggingMiddleware })');
-    expect(result!.code.match(/import \{ wrapMiddlewaresWithSentry \}/g)).toHaveLength(1);
+    expect(result!.code).toContain('requestMiddleware: wrapMiddlewaresWithMyTraceLight({ myMiddleware })');
+    expect(result!.code).toContain('functionMiddleware: wrapMiddlewaresWithMyTraceLight({ loggingMiddleware })');
+    expect(result!.code.match(/import \{ wrapMiddlewaresWithMyTraceLight \}/g)).toHaveLength(1);
   });
 
   it("inserts the import after a 'use server' directive", () => {
@@ -286,7 +286,7 @@ createStart(() => ({
     const result = plugin.transform.handler(`'use server';\n${createStartFile}`, '/app/start.ts');
 
     expect(result!.code).toMatch(
-      /^'use server';\nimport \{ wrapMiddlewaresWithSentry \} from '@sentry\/tanstackstart-react';/,
+      /^'use server';\nimport \{ wrapMiddlewaresWithMyTraceLight \} from '@mytracelight\/tanstackstart-react';/,
     );
   });
 
@@ -297,7 +297,7 @@ createStart(() => ({
 
     const result = plugin.transform.handler.call({ meta: { rolldownVersion: '1.2.11' }, parse }, code, '/app/start.ts');
     expect(parse).toHaveBeenCalledWith(code, { lang: 'ts', preserveParens: false });
-    expect(result!.code).toContain('requestMiddleware: wrapMiddlewaresWithSentry({ authMiddleware })');
+    expect(result!.code).toContain('requestMiddleware: wrapMiddlewaresWithMyTraceLight({ authMiddleware })');
   });
 
   it('instruments server function middlewares', () => {
@@ -308,8 +308,8 @@ export const serverFn = createServerFn().middleware([authMiddleware]).handler(as
 `;
     const result = plugin.transform.handler(code, '/app/routes/foo.ts');
 
-    expect(result!.code).toContain('.middleware(wrapMiddlewaresWithSentry({ authMiddleware }))');
-    expect(result!.code).toContain("import { wrapMiddlewaresWithSentry } from '@sentry/tanstackstart-react'");
+    expect(result!.code).toContain('.middleware(wrapMiddlewaresWithMyTraceLight({ authMiddleware }))');
+    expect(result!.code).toContain("import { wrapMiddlewaresWithMyTraceLight } from '@mytracelight/tanstackstart-react'");
   });
 });
 
@@ -324,8 +324,8 @@ createStart(() => ({
     const result = wrapGlobalMiddleware(code, '/app/start.ts', false);
 
     expect(result.didWrap).toBe(true);
-    expect(result.code).toContain('requestMiddleware: wrapMiddlewaresWithSentry({ authMiddleware })');
-    expect(result.code).toContain('functionMiddleware: wrapMiddlewaresWithSentry({ loggingMiddleware })');
+    expect(result.code).toContain('requestMiddleware: wrapMiddlewaresWithMyTraceLight({ authMiddleware })');
+    expect(result.code).toContain('functionMiddleware: wrapMiddlewaresWithMyTraceLight({ loggingMiddleware })');
     expect(result.skipped).toHaveLength(0);
   });
 
@@ -340,7 +340,7 @@ createStart(() => ({
     const result = wrapGlobalMiddleware(code, '/app/start.ts', false);
 
     expect(result.didWrap).toBe(true);
-    expect(result.code).toContain('wrapMiddlewaresWithSentry({ authMiddleware })');
+    expect(result.code).toContain('wrapMiddlewaresWithMyTraceLight({ authMiddleware })');
     expect(result.code).not.toContain('[authMiddleware]');
   });
 
@@ -349,7 +349,7 @@ createStart(() => ({
     const result = wrapGlobalMiddleware(code, '/app/start.ts', false);
 
     expect(result.didWrap).toBe(true);
-    expect(result.code).toContain('requestMiddleware: wrapMiddlewaresWithSentry({ singleMiddleware })');
+    expect(result.code).toContain('requestMiddleware: wrapMiddlewaresWithMyTraceLight({ singleMiddleware })');
   });
 
   it('wraps multiple middleware entries correctly', () => {
@@ -357,7 +357,7 @@ createStart(() => ({
     const result = wrapGlobalMiddleware(code, '/app/start.ts', false);
 
     expect(result.didWrap).toBe(true);
-    expect(result.code).toContain('requestMiddleware: wrapMiddlewaresWithSentry({ a, b, c })');
+    expect(result.code).toContain('requestMiddleware: wrapMiddlewaresWithMyTraceLight({ a, b, c })');
   });
 
   it('does not wrap empty middleware arrays', () => {
@@ -386,7 +386,7 @@ createStart(() => ({
     const result = wrapGlobalMiddleware(code, '/app/start.ts', false);
 
     expect(result.didWrap).toBe(true);
-    expect(result.code).toContain('requestMiddleware: wrapMiddlewaresWithSentry({ authMiddleware })');
+    expect(result.code).toContain('requestMiddleware: wrapMiddlewaresWithMyTraceLight({ authMiddleware })');
     expect(result.code).toContain('functionMiddleware: [getMiddleware()]');
     expect(result.skipped).toContain('functionMiddleware');
   });
@@ -396,7 +396,7 @@ createStart(() => ({
     const result = wrapGlobalMiddleware(code, '/app/start.ts', false);
 
     expect(result.didWrap).toBe(true);
-    expect(result.code).toContain('requestMiddleware: wrapMiddlewaresWithSentry({ authMiddleware })');
+    expect(result.code).toContain('requestMiddleware: wrapMiddlewaresWithMyTraceLight({ authMiddleware })');
   });
 
   it('skips a nested middleware array', () => {
@@ -414,7 +414,7 @@ createStart(() => ({
 
     expect(result.didWrap).toBe(true);
     expect(result.code).toBe(
-      "createStart(() => ({ requestMiddleware: wrapMiddlewaresWithSentry({ authMiddleware }), name: ']' }));",
+      "createStart(() => ({ requestMiddleware: wrapMiddlewaresWithMyTraceLight({ authMiddleware }), name: ']' }));",
     );
   });
 
@@ -422,7 +422,7 @@ createStart(() => ({
     const code = 'createStart(() => ({ requestMiddleware: [a, b, a] }));';
     const result = wrapGlobalMiddleware(code, '/app/start.ts', false);
 
-    expect(result.code).toContain('requestMiddleware: wrapMiddlewaresWithSentry({ a, b })');
+    expect(result.code).toContain('requestMiddleware: wrapMiddlewaresWithMyTraceLight({ a, b })');
   });
 
   it('ignores middleware keys outside createStart()', () => {
@@ -458,7 +458,7 @@ export const Route = createFileRoute('/foo')({
     const result = wrapRouteMiddleware(code, '/app/routes/foo.ts', false);
 
     expect(result.didWrap).toBe(true);
-    expect(result.code).toContain('middleware: wrapMiddlewaresWithSentry({ loggingMiddleware })');
+    expect(result.code).toContain('middleware: wrapMiddlewaresWithMyTraceLight({ loggingMiddleware })');
     expect(result.skipped).toHaveLength(0);
   });
 
@@ -474,7 +474,7 @@ export const Route = createFileRoute('/foo')({
     const result = wrapRouteMiddleware(code, '/app/routes/foo.ts', false);
 
     expect(result.didWrap).toBe(true);
-    expect(result.code).toContain('middleware: wrapMiddlewaresWithSentry({ authMiddleware, loggingMiddleware })');
+    expect(result.code).toContain('middleware: wrapMiddlewaresWithMyTraceLight({ authMiddleware, loggingMiddleware })');
   });
 
   it('wraps handler-level middleware arrays', () => {
@@ -494,7 +494,7 @@ export const Route = createFileRoute('/foo')({
     const result = wrapRouteMiddleware(code, '/app/routes/foo.ts', false);
 
     expect(result.didWrap).toBe(true);
-    expect(result.code).toContain('middleware: wrapMiddlewaresWithSentry({ loggingMiddleware })');
+    expect(result.code).toContain('middleware: wrapMiddlewaresWithMyTraceLight({ loggingMiddleware })');
   });
 
   it('wraps multiple handler-level middleware arrays in same file', () => {
@@ -518,8 +518,8 @@ export const Route = createFileRoute('/foo')({
     const result = wrapRouteMiddleware(code, '/app/routes/foo.ts', false);
 
     expect(result.didWrap).toBe(true);
-    expect(result.code).toContain('middleware: wrapMiddlewaresWithSentry({ readMiddleware })');
-    expect(result.code).toContain('middleware: wrapMiddlewaresWithSentry({ writeMiddleware, authMiddleware })');
+    expect(result.code).toContain('middleware: wrapMiddlewaresWithMyTraceLight({ readMiddleware })');
+    expect(result.code).toContain('middleware: wrapMiddlewaresWithMyTraceLight({ writeMiddleware, authMiddleware })');
   });
 
   it('does not wrap empty middleware arrays', () => {
@@ -570,8 +570,8 @@ export const Route = createFileRoute('/foo')({
     const result = wrapRouteMiddleware(code, '/app/routes/foo.ts', false);
 
     expect(result.didWrap).toBe(true);
-    expect(result.code).toContain('middleware: wrapMiddlewaresWithSentry({ routeMiddleware })');
-    expect(result.code).toContain('middleware: wrapMiddlewaresWithSentry({ getMiddleware })');
+    expect(result.code).toContain('middleware: wrapMiddlewaresWithMyTraceLight({ routeMiddleware })');
+    expect(result.code).toContain('middleware: wrapMiddlewaresWithMyTraceLight({ getMiddleware })');
   });
 
   it('logs debug message when debug is enabled', () => {
@@ -603,7 +603,7 @@ const serverFn = createServerFn()
     const result = wrapServerFnMiddleware(code, '/app/routes/foo.ts', false);
 
     expect(result.didWrap).toBe(true);
-    expect(result.code).toContain('.middleware(wrapMiddlewaresWithSentry({ authMiddleware }))');
+    expect(result.code).toContain('.middleware(wrapMiddlewaresWithMyTraceLight({ authMiddleware }))');
     expect(result.skipped).toHaveLength(0);
   });
 
@@ -616,7 +616,7 @@ const serverFn = createServerFn()
     const result = wrapServerFnMiddleware(code, '/app/routes/foo.ts', false);
 
     expect(result.didWrap).toBe(true);
-    expect(result.code).toContain('.middleware(wrapMiddlewaresWithSentry({ authMiddleware, loggingMiddleware }))');
+    expect(result.code).toContain('.middleware(wrapMiddlewaresWithMyTraceLight({ authMiddleware, loggingMiddleware }))');
   });
 
   it('does not wrap empty middleware arrays', () => {
@@ -656,8 +656,8 @@ const serverFn2 = createServerFn()
     const result = wrapServerFnMiddleware(code, '/app/routes/foo.ts', false);
 
     expect(result.didWrap).toBe(true);
-    expect(result.code).toContain('.middleware(wrapMiddlewaresWithSentry({ authMiddleware }))');
-    expect(result.code).toContain('.middleware(wrapMiddlewaresWithSentry({ loggingMiddleware }))');
+    expect(result.code).toContain('.middleware(wrapMiddlewaresWithMyTraceLight({ authMiddleware }))');
+    expect(result.code).toContain('.middleware(wrapMiddlewaresWithMyTraceLight({ loggingMiddleware }))');
   });
 
   it('handles trailing commas in middleware arrays', () => {
@@ -669,6 +669,6 @@ const serverFn = createServerFn()
     const result = wrapServerFnMiddleware(code, '/app/routes/foo.ts', false);
 
     expect(result.didWrap).toBe(true);
-    expect(result.code).toContain('.middleware(wrapMiddlewaresWithSentry({ authMiddleware }))');
+    expect(result.code).toContain('.middleware(wrapMiddlewaresWithMyTraceLight({ authMiddleware }))');
   });
 });

@@ -3,7 +3,7 @@ import { createRunner } from '../../../runner';
 import { getSpanOp } from '../../../spanUtils';
 
 // The Durable Object is manually wrapped with
-// `Sentry.instrumentDurableObjectWithSentry`; the `GreeterEntrypoint` and the
+// `MyTraceLight.instrumentDurableObjectWithMyTraceLight`; the `GreeterEntrypoint` and the
 // default export are plain. The transform must skip the manual DO (no
 // double-wrap) yet still auto-wrap the entrypoint and default handler — so the
 // manual DO span (with storage children) and both auto-wrapped spans all arrive

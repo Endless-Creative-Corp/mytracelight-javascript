@@ -11,8 +11,8 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { GEN_AI_DECIDE } from '@sentry/conventions/op';
-import type { Span, SpanAttributes } from '@sentry/core';
-import { isObjectLike, SPAN_STATUS_ERROR, startInactiveSpan, withActiveSpan } from '@sentry/core';
+import type { Span, SpanAttributes } from '@mytracelight/core';
+import { isObjectLike, SPAN_STATUS_ERROR, startInactiveSpan, withActiveSpan } from '@mytracelight/core';
 import type { GenAiSpanHooks } from '../core/span-hooks';
 import { runGenAiSpanEnd, runGenAiSpanStart } from '../core/span-hooks';
 import type { GenAiCallOptions } from '../core/utils';
@@ -129,7 +129,7 @@ export function onSystemOneResponse(
 }
 
 /**
- * Instrument a TypeSafe client (`@typesafe-ai/sdk`) with Sentry tracing.
+ * Instrument a TypeSafe client (`@typesafe-ai/sdk`) with MyTraceLight tracing.
  */
 export function instrumentTypeSafeClient<T extends object>(client: T, options?: TypeSafeOptions): T {
   return new Proxy(client, {

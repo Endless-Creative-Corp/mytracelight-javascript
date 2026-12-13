@@ -1,11 +1,11 @@
-import { startExpressServerAndSendPortToRunner } from '@sentry-internal/node-integration-tests';
-import * as Sentry from '@sentry/node';
+import { startExpressServerAndSendPortToRunner } from '@mytracelight-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
 
 const app = express();
 
 app.get('/test', (_req, res) => {
-  Sentry.startSpan({ name: 'child-span' }, () => {
+  MyTraceLight.startSpan({ name: 'child-span' }, () => {
     // noop
   });
   res.send({ response: 'ok' });

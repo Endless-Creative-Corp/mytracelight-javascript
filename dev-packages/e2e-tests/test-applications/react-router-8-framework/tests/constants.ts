@@ -1,4 +1,4 @@
-import { getRuntime } from '@sentry-internal/test-utils';
+import { getRuntime } from '@mytracelight-internal/test-utils';
 
 export const RUNTIME = getRuntime();
 

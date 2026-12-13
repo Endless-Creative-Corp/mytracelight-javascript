@@ -2,18 +2,18 @@
  * @vitest-environment jsdom
  */
 
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import type { MockInstance } from 'vitest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { isError } from '@sentry/core';
+import { isError } from '@mytracelight/core';
 import { BrowserClient } from '../../src/client';
 import * as helpers from '../../src/helpers';
 import { INTEGRATION_NAME, registerWebWorker, webWorkerIntegration } from '../../src/integrations/webWorker';
 import { defaultStackParser } from '../../src/stack-parsers';
 import { getDefaultBrowserClientOptions } from '../helper/browser-client-options';
 
-// Mock @sentry/core
-vi.mock('@sentry/core', async importActual => {
+// Mock @mytracelight/core
+vi.mock('@mytracelight/core', async importActual => {
   return {
     ...((await importActual()) as any),
     debug: {
@@ -44,7 +44,7 @@ function getListener(addEventListener: ReturnType<typeof vi.fn>, type: string): 
 }
 
 describe('webWorkerIntegration', () => {
-  const mockDebugLog = SentryCore.debug.log as any;
+  const mockDebugLog = MyTraceLightCore.debug.log as any;
 
   let mockWorker: {
     addEventListener: ReturnType<typeof vi.fn>;
@@ -132,7 +132,7 @@ describe('webWorkerIntegration', () => {
         messageHandler = getListener(mockWorker.addEventListener, 'message');
       });
 
-      it('ignores non-Sentry messages', () => {
+      it('ignores non-MyTraceLight messages', () => {
         mockEvent.data = { someData: 'value' };
 
         messageHandler(mockEvent);
@@ -153,7 +153,7 @@ describe('webWorkerIntegration', () => {
         expect(mockDebugLog).not.toHaveBeenCalled();
       });
 
-      it('processes valid Sentry messages', () => {
+      it('processes valid MyTraceLight messages', () => {
         mockEvent.data = {
           _sentryMessage: true,
           _sentryDebugIds: { 'file1.js': 'debug-id-1' },
@@ -162,7 +162,7 @@ describe('webWorkerIntegration', () => {
         messageHandler(mockEvent);
 
         expect(mockEvent.stopImmediatePropagation).toHaveBeenCalled();
-        expect(mockDebugLog).toHaveBeenCalledWith('Sentry debugId web worker message received', mockEvent.data);
+        expect(mockDebugLog).toHaveBeenCalledWith('MyTraceLight debugId web worker message received', mockEvent.data);
       });
 
       it('merges debug IDs with worker precedence for new IDs', () => {
@@ -237,7 +237,7 @@ describe('webWorkerIntegration', () => {
         messageHandler(mockEvent);
 
         expect(mockEvent.stopImmediatePropagation).toHaveBeenCalled();
-        expect(mockDebugLog).toHaveBeenCalledWith('Sentry module metadata web worker message received', mockEvent.data);
+        expect(mockDebugLog).toHaveBeenCalledWith('MyTraceLight module metadata web worker message received', mockEvent.data);
         expect((helpers.WINDOW as any)._sentryModuleMetadata).toEqual(moduleMetadata);
       });
 
@@ -310,7 +310,7 @@ describe('webWorkerIntegration', () => {
         messageHandler(mockEvent);
 
         expect(mockEvent.stopImmediatePropagation).toHaveBeenCalled();
-        expect(mockDebugLog).toHaveBeenCalledWith('Sentry WASM images web worker message received', mockEvent.data);
+        expect(mockDebugLog).toHaveBeenCalledWith('MyTraceLight WASM images web worker message received', mockEvent.data);
         expect((helpers.WINDOW as any)._sentryWasmImages).toEqual(wasmImages);
       });
 
@@ -624,7 +624,7 @@ describe('registerWebWorker', () => {
 
       const reason = new TypeError('Load failed');
       Reflect.deleteProperty(reason, 'stack');
-      SentryCore.setFetchErrorStack(reason, 'stored stack');
+      MyTraceLightCore.setFetchErrorStack(reason, 'stored stack');
       trigger('unhandledrejection', { reason });
 
       expect(mockWorkerSelf.postMessage).toHaveBeenLastCalledWith({
@@ -637,7 +637,7 @@ describe('registerWebWorker', () => {
       registerWebWorker({ self: mockWorkerSelf as any });
 
       const reason = new TypeError('Load failed');
-      SentryCore.setFetchErrorUrlHost(reason, 'example.com');
+      MyTraceLightCore.setFetchErrorUrlHost(reason, 'example.com');
       trigger('unhandledrejection', { reason });
 
       expect(mockWorkerSelf.postMessage).toHaveBeenLastCalledWith({
@@ -851,7 +851,7 @@ describe('forwarded worker errors', () => {
       ...getDefaultBrowserClientOptions(),
       stackParser: defaultStackParser,
     });
-    SentryCore.setCurrentClient(client);
+    MyTraceLightCore.setCurrentClient(client);
     client.init();
     captureEventSpy = vi.spyOn(client, 'captureEvent');
 
@@ -922,7 +922,7 @@ describe('forwarded worker errors', () => {
       kind: 'unhandledrejection',
       fetchStack: [
         'Error',
-        '    at Object.apply (http://localhost/sentry.js:70:30)',
+        '    at Object.apply (http://localhost/mytracelight.js:70:30)',
         '    at loadUsers (http://localhost/worker.js:10:5)',
       ].join('\n'),
     });

@@ -1,11 +1,11 @@
-import * as Sentry from '@sentry/browser';
-import { interactionsIntegration } from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
+import { interactionsIntegration } from '@mytracelight/browser';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
-Sentry.init({
+MyTraceLight.init({
   traceLifecycle: 'static',
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   tracesSampleRate: 1,
-  integrations: [Sentry.browserTracingIntegration(), interactionsIntegration()],
+  integrations: [MyTraceLight.browserTracingIntegration(), interactionsIntegration()],
 });

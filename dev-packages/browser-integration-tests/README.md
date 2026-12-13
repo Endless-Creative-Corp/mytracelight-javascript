@@ -1,6 +1,6 @@
-# Integration Tests for Sentry Browser SDK
+# Integration Tests for MyTraceLight Browser SDK
 
-Integration tests for Sentry's Browser SDK use [Playwright](https://playwright.dev/) internally. These tests are run on
+Integration tests for MyTraceLight's Browser SDK use [Playwright](https://playwright.dev/) internally. These tests are run on
 latest stable versions of Chromium, Firefox and Webkit.
 
 ## Structure
@@ -9,7 +9,7 @@ The tests are grouped by their scope such as `breadcrumbs` or `onunhandledreject
 multiple folders containing test cases with their optional supporting assets.
 
 Each case group has a default HTML skeleton named `template.hbs`, and also a default initialization script named
-`init.js `, which contains the `Sentry.init()` call. These defaults are used as fallbacks when a specific `template.hbs`
+`init.js `, which contains the `MyTraceLight.init()` call. These defaults are used as fallbacks when a specific `template.hbs`
 or `init.js` is not defined in a case folder.
 
 `subject.js` contains the logic that sets up the environment to be tested. It also can be defined locally and as a group
@@ -51,7 +51,7 @@ Playwright usage in helpers.
 
 [Fixtures](https://playwright.dev/docs/api/class-fixtures) allows us to define the globals and test-specific information
 in assertion groups (`test.ts` files). In it's current state, `fixtures.ts` contains an extension over the pure version
-of `test()` function of Playwright. All the tests should import `sentryTest` function from `utils/fixtures.ts` instead
+of `test()` function of Playwright. All the tests should import `mytracelightTest` function from `utils/fixtures.ts` instead
 of `@playwright/test` to be able to access the extra fixtures.
 
 ## Running Tests Locally
@@ -81,12 +81,12 @@ See `package.json` scripts for the full list of `test:bundle:*` commands.
 ### Troubleshooting
 
 Apart from [Playwright-specific issues](https://playwright.dev/docs/troubleshooting), below are common issues that might
-occur while writing tests for Sentry Browser SDK.
+occur while writing tests for MyTraceLight Browser SDK.
 
 - #### Flaky Tests
 
   If a test fails randomly, giving a `Page Closed`, `Target Closed` or a similar error, most of the times, the reason is
-  a race condition between the page action defined in the `subject` and the listeners of the Sentry event / request.
+  a race condition between the page action defined in the `subject` and the listeners of the MyTraceLight event / request.
   It's recommended to firstly check `utils/helpers.ts` whether if that async logic can be replaced by one of the
   helpers. If not, whether the awaited (or non-awaited on purpose in some cases) Playwright methods can be orchestrated
   by [`Promise.all`](http://mdn.io/promise.all). Manually-defined waiting logic such as timeouts are not recommended,

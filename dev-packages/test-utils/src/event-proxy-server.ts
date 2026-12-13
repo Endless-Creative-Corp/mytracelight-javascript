@@ -8,8 +8,8 @@ import type {
   SerializedSession,
   SerializedStreamedSpan,
   StreamedSpanEnvelope,
-} from '@sentry/core';
-import { parseEnvelope } from '@sentry/core';
+} from '@mytracelight/core';
+import { parseEnvelope } from '@mytracelight/core';
 import * as fs from 'fs';
 import * as http from 'http';
 import type { AddressInfo } from 'net';
@@ -28,28 +28,28 @@ interface EventProxyServerOptions {
   proxyServerName: string;
 }
 
-interface SentryRequestCallbackData {
+interface MyTraceLightRequestCallbackData {
   envelope: Envelope;
   rawProxyRequestBody: string;
   rawProxyRequestHeaders: Record<string, string | string[] | undefined>;
-  rawSentryResponseBody: string;
-  sentryResponseStatusCode?: number;
+  rawMyTraceLightResponseBody: string;
+  mytracelightResponseStatusCode?: number;
 }
 
 interface EventCallbackListener {
   (data: string): void;
 }
 
-type SentryResponseStatusCode = number;
-type SentryResponseBody = string;
-type SentryResponseHeaders = Record<string, string> | undefined;
+type MyTraceLightResponseStatusCode = number;
+type MyTraceLightResponseBody = string;
+type MyTraceLightResponseHeaders = Record<string, string> | undefined;
 
 type OnRequest = (
   eventCallbackListeners: Set<EventCallbackListener>,
   proxyRequest: http.IncomingMessage,
   proxyRequestBody: string,
   eventBuffer: BufferedEvent[],
-) => Promise<[SentryResponseStatusCode, SentryResponseBody, SentryResponseHeaders]>;
+) => Promise<[MyTraceLightResponseStatusCode, MyTraceLightResponseBody, MyTraceLightResponseHeaders]>;
 
 interface BufferedEvent {
   timestamp: number;
@@ -173,17 +173,17 @@ export async function startProxyServer(
 }
 
 /**
- * Starts an event proxy server that will proxy events to sentry when the `tunnel` option is used. Point the `tunnel`
+ * Starts an event proxy server that will proxy events to mytracelight when the `tunnel` option is used. Point the `tunnel`
  * option to this server (like this `tunnel: http://localhost:${port option}/`).
  */
 export async function startEventProxyServer(options: EventProxyServerOptions): Promise<void> {
   await startProxyServer(options, async (eventCallbackListeners, proxyRequest, proxyRequestBody, eventBuffer) => {
-    const data: SentryRequestCallbackData = {
+    const data: MyTraceLightRequestCallbackData = {
       envelope: parseEnvelope(proxyRequestBody),
       rawProxyRequestBody: proxyRequestBody,
       rawProxyRequestHeaders: proxyRequest.headers,
-      rawSentryResponseBody: '',
-      sentryResponseStatusCode: 200,
+      rawMyTraceLightResponseBody: '',
+      mytracelightResponseStatusCode: 200,
     };
 
     const dataString = Buffer.from(JSON.stringify(data)).toString('base64');
@@ -242,12 +242,12 @@ export async function waitForPlainRequest(
 /** Wait for a request to be sent. */
 export async function waitForRequest(
   proxyServerName: string,
-  callback: (eventData: SentryRequestCallbackData) => Promise<boolean> | boolean,
+  callback: (eventData: MyTraceLightRequestCallbackData) => Promise<boolean> | boolean,
   timestamp: number = getNanosecondTimestamp(),
-): Promise<SentryRequestCallbackData> {
+): Promise<MyTraceLightRequestCallbackData> {
   const eventCallbackServerPort = await retrieveCallbackServerPort(proxyServerName);
 
-  return new Promise<SentryRequestCallbackData>((resolve, reject) => {
+  return new Promise<MyTraceLightRequestCallbackData>((resolve, reject) => {
     const request = http.request(
       `http://localhost:${eventCallbackServerPort}/?timestamp=${timestamp}`,
       {},
@@ -262,7 +262,7 @@ export async function waitForRequest(
           const chunkString = chunk.toString('utf8');
           chunkString.split('').forEach(char => {
             if (char === '\n') {
-              const eventCallbackData: SentryRequestCallbackData = JSON.parse(
+              const eventCallbackData: MyTraceLightRequestCallbackData = JSON.parse(
                 Buffer.from(eventContents, 'base64').toString('utf8'),
               );
               const callbackResult = callback(eventCallbackData);

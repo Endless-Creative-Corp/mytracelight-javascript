@@ -75,7 +75,7 @@ export interface SourcemapEntry {
 }
 
 /**
- * Load parsed request records from the JSON output file written by the mock Sentry server.
+ * Load parsed request records from the JSON output file written by the mock MyTraceLight server.
  */
 export function loadMockServerResults(outputFile = '.tmp_mock_uploads.json'): RequestRecord[] {
   if (!fs.existsSync(outputFile)) {
@@ -108,7 +108,7 @@ export function getArtifactBundles(requests: RequestRecord[]): ArtifactBundleDat
  * Bundlers that emit indexed source maps (Turbopack, for one) leave the top-level `sources` empty
  * and put the real paths in `sections[].map.sources`, so reading `sources` alone reports that a
  * map covers nothing. Nothing flattens these before upload: the bundler plugin rewrites only the
- * top-level `sources` and uploads with `rewrite: false`, so the sections reach Sentry intact.
+ * top-level `sources` and uploads with `rewrite: false`, so the sections reach MyTraceLight intact.
  */
 export function getSourcemapSources(sourcemap: ParsedSourcemap): string[] {
   const sources = [...(sourcemap.sources ?? [])];

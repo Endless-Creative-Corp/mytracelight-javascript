@@ -4,8 +4,8 @@ import * as path from 'path';
 import { rollup } from 'rollup';
 import { rolldown } from 'rolldown';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { sentryRollupPlugin } from '../../src/rollup';
-import { sentryVitePlugin } from '../../src/vite';
+import { mytracelightRollupPlugin } from '../../src/rollup';
+import { mytracelightVitePlugin } from '../../src/vite';
 
 const DEBUG_ID_MARKER = /sentry-dbid-([0-9a-f-]{36})/;
 
@@ -14,7 +14,7 @@ describe('sourcemaps.disable: "disable-upload"', () => {
   let entry: string;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-rollup-disable-upload-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-rollup-disable-upload-'));
     entry = path.join(tmpDir, 'entry.js');
     fs.writeFileSync(entry, 'export const answer = 42;\nconsole.log(answer);\n');
   });
@@ -27,7 +27,7 @@ describe('sourcemaps.disable: "disable-upload"', () => {
     const outDir = path.join(tmpDir, 'dist');
     const build = await rollup({
       input: entry,
-      plugins: [sentryRollupPlugin({ telemetry: false, sourcemaps: { disable: 'disable-upload' } })],
+      plugins: [mytracelightRollupPlugin({ telemetry: false, sourcemaps: { disable: 'disable-upload' } })],
     });
     await build.write({ dir: outDir, sourcemap: true });
 
@@ -45,7 +45,7 @@ describe('sourcemaps.disable: "disable-upload"', () => {
     const outDir = path.join(tmpDir, 'dist');
     const build = await rolldown({
       input: entry,
-      plugins: sentryVitePlugin({ telemetry: false, sourcemaps: { disable: 'disable-upload' } }),
+      plugins: mytracelightVitePlugin({ telemetry: false, sourcemaps: { disable: 'disable-upload' } }),
     });
     await build.write({ dir: outDir, sourcemap: true });
 
@@ -63,7 +63,7 @@ describe('sourcemaps.disable: "disable-upload"', () => {
     const outDir = path.join(tmpDir, 'dist');
     const build = await rollup({
       input: entry,
-      plugins: [sentryRollupPlugin({ telemetry: false, sourcemaps: { disable: 'disable-upload' } })],
+      plugins: [mytracelightRollupPlugin({ telemetry: false, sourcemaps: { disable: 'disable-upload' } })],
     });
     await build.write({ dir: outDir, sourcemap: 'hidden' });
 
@@ -78,7 +78,7 @@ describe('sourcemaps.disable: "disable-upload"', () => {
   });
 
   it('does not stamp the emitted files when uploading is enabled', () => {
-    const [plugin] = sentryRollupPlugin({ telemetry: false });
+    const [plugin] = mytracelightRollupPlugin({ telemetry: false });
     const code = 'globalThis._sentryDebugIdIdentifier="sentry-dbid-e3ee452d-c255-448c-aa62-da0fd4c49e46";';
     const bundle = {
       'entry.js': { type: 'chunk', fileName: 'entry.js', code },
@@ -99,7 +99,7 @@ describe('sourcemaps.disable: "disable-upload"', () => {
     const outDir = path.join(tmpDir, 'dist');
     const build = await rollup({
       input: entry,
-      plugins: [sentryRollupPlugin({ telemetry: false, sourcemaps: { disable: 'disable-upload' } })],
+      plugins: [mytracelightRollupPlugin({ telemetry: false, sourcemaps: { disable: 'disable-upload' } })],
     });
     await build.write({ dir: outDir, sourcemap: 'inline' });
 

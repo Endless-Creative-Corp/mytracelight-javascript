@@ -13,8 +13,8 @@ import {
   spanToJSON,
   winterCGHeadersToDict,
   winterCGRequestToRequestData,
-} from '@sentry/core';
-import { getClientIPAddress } from '@sentry/core/server';
+} from '@mytracelight/core';
+import { getClientIPAddress } from '@mytracelight/core/server';
 import type { Context } from './honoTypes';
 import { type HonoRuntime, readConnInfo } from './connInfo';
 import { hasFetchEvent } from './hono-context';
@@ -22,7 +22,7 @@ import { defaultShouldHandleError } from './defaultShouldHandleError';
 import { getMiddlewareFlags } from './isMiddleware';
 import { getMatchedHandlers, onRouteHandlerStart, wrapRouteHandlers } from './matchResult';
 import { resolveRouteName } from './resolveRouteName';
-import { type SentryHonoMiddlewareOptions } from './types';
+import { type MyTraceLightHonoMiddlewareOptions } from './types';
 import { unwrapThrownValue } from './unwrapThrownValue';
 import {
   CLIENT_ADDRESS,
@@ -132,7 +132,7 @@ function onlyNewAttributes(attributes: SpanAttributes, existingAttributes: Recor
  */
 export function responseHandler(
   context: Context,
-  shouldHandleError?: SentryHonoMiddlewareOptions['shouldHandleError'],
+  shouldHandleError?: MyTraceLightHonoMiddlewareOptions['shouldHandleError'],
 ): void {
   captureContextError(context, shouldHandleError);
 }
@@ -146,7 +146,7 @@ export function responseHandler(
  */
 export function captureContextError(
   context: Context,
-  shouldHandleError?: SentryHonoMiddlewareOptions['shouldHandleError'],
+  shouldHandleError?: MyTraceLightHonoMiddlewareOptions['shouldHandleError'],
 ): void {
   if (context.error) {
     const error = unwrapThrownValue(context.error);

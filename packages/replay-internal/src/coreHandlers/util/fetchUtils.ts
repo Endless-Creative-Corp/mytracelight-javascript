@@ -1,6 +1,6 @@
-import type { Breadcrumb, FetchBreadcrumbData } from '@sentry/core';
-import type { FetchHint, NetworkMetaWarning } from '@sentry/browser-utils';
-import { getBodyString, getFetchRequestArgBody, setTimeout } from '@sentry/browser-utils';
+import type { Breadcrumb, FetchBreadcrumbData } from '@mytracelight/core';
+import type { FetchHint, NetworkMetaWarning } from '@mytracelight/browser-utils';
+import { getBodyString, getFetchRequestArgBody, setTimeout } from '@mytracelight/browser-utils';
 import { DEBUG_BUILD } from '../../debug-build';
 import type {
   ReplayContainer,

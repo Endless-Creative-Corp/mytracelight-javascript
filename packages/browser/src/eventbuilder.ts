@@ -6,9 +6,9 @@ import type {
   SeverityLevel,
   StackFrame,
   StackParser,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import {
-  _INTERNAL_enhanceErrorWithSentryInfo,
+  _INTERNAL_enhanceErrorWithMyTraceLightInfo,
   addExceptionMechanism,
   addExceptionTypeValue,
   extractExceptionKeysForMessage,
@@ -23,7 +23,7 @@ import {
   isPlainObject,
   normalizeToSize,
   resolvedSyncPromise,
-} from '@sentry/core';
+} from '@mytracelight/core';
 
 type Prototype = { constructor: (...args: unknown[]) => unknown };
 
@@ -215,10 +215,10 @@ export function extractMessage(ex: Error & { message: { error?: Error } }): stri
   }
 
   if (message.error && typeof message.error.message === 'string') {
-    return _INTERNAL_enhanceErrorWithSentryInfo(message.error);
+    return _INTERNAL_enhanceErrorWithMyTraceLightInfo(message.error);
   }
 
-  return _INTERNAL_enhanceErrorWithSentryInfo(ex);
+  return _INTERNAL_enhanceErrorWithMyTraceLightInfo(ex);
 }
 
 /**

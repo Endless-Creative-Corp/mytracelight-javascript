@@ -33,7 +33,7 @@ function REPLAY_EVENT(message: string): ReplayEvent {
   };
 }
 
-const DSN = dsnFromString('https://public@dsn.ingest.sentry.io/1337')!;
+const DSN = dsnFromString('https://public@dsn.ingest.mytracelight.my.id/1337')!;
 
 const DATA = 'nothing';
 
@@ -69,7 +69,7 @@ const DEFAULT_DISCARDED_EVENTS: ClientReport['discarded_events'] = [
 
 const CLIENT_REPORT_ENVELOPE = createClientReportEnvelope(
   DEFAULT_DISCARDED_EVENTS,
-  'https://public@dsn.ingest.sentry.io/1337',
+  'https://public@dsn.ingest.mytracelight.my.id/1337',
   123456,
 );
 

@@ -1,4 +1,4 @@
-import type { SerializedStreamedSpan } from '@sentry/core';
+import type { SerializedStreamedSpan } from '@mytracelight/core';
 import {
   DB_NAMESPACE,
   DB_OPERATION_BATCH_SIZE,

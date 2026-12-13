@@ -5,7 +5,7 @@ import {
   getSpanOp,
   waitForStreamedSpan,
   waitForStreamedSpans,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 import { isViteServer } from './isViteServer';
 
 test('sends a pageload root span with a parameterized URL', async ({ page }) => {

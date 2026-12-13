@@ -1,4 +1,4 @@
-import { resolveSourceMapsFeatures } from '@sentry/core';
+import { resolveSourceMapsFeatures } from '@mytracelight/core';
 import type { NormalizedOptions } from './options-mapping';
 
 /**
@@ -28,11 +28,11 @@ export type SourceMapDecision = {
 const NO_CHANGE: SourceMapDecision = { enableHidden: false, deleteAfterUpload: false };
 
 const SOURCE_MAPS_OFF_MESSAGE =
-  'Source map generation is turned off in your bundler, so Sentry cannot un-minify your stack traces. ' +
-  'Remove the setting to let the plugin generate hidden source maps, upload them to Sentry and remove them from the build output.';
+  'Source map generation is turned off in your bundler, so MyTraceLight cannot un-minify your stack traces. ' +
+  'Remove the setting to let the plugin generate hidden source maps, upload them to MyTraceLight and remove them from the build output.';
 
 const INLINE_SOURCE_MAPS_MESSAGE =
-  'Source maps are inlined into your bundles. They are uploaded to Sentry, but inline source maps ship your source code to users and cannot be removed after the upload. ' +
+  'Source maps are inlined into your bundles. They are uploaded to MyTraceLight, but inline source maps ship your source code to users and cannot be removed after the upload. ' +
   'Remove the setting to let the plugin generate hidden source maps instead.';
 
 export type SourceMapFeatures = {
@@ -131,7 +131,7 @@ export function decideSourceMapHandling(
           }
         : {
             level: 'info',
-            message: 'Source maps are not uploaded, but the Sentry SDK removes them from the build output.',
+            message: 'Source maps are not uploaded, but the MyTraceLight SDK removes them from the build output.',
           },
     };
   }
@@ -162,7 +162,7 @@ export function decideSourceMapHandling(
           deleteAfterUpload: false,
           log: {
             level: 'info',
-            message: 'Enabling hidden source maps. They are uploaded to Sentry and kept in the build output.',
+            message: 'Enabling hidden source maps. They are uploaded to MyTraceLight and kept in the build output.',
           },
         };
       }
@@ -173,7 +173,7 @@ export function decideSourceMapHandling(
         log: {
           level: 'info',
           message:
-            'Enabling hidden source maps. They are uploaded to Sentry and removed from the build output. ' +
+            'Enabling hidden source maps. They are uploaded to MyTraceLight and removed from the build output. ' +
             'Set `sourcemaps.delete: false` to keep them.',
         },
       };
@@ -197,7 +197,7 @@ export function decideSourceMapHandling(
           message: fromUser
             ? 'Switching to hidden source maps because `sourcemaps.deleteSourcemapsAfterUpload` is set. ' +
               'Without the `sourceMappingURL` comment browsers do not request the removed map files.'
-            : 'Switching to hidden source maps, because the Sentry SDK removes them from the build output. ' +
+            : 'Switching to hidden source maps, because the MyTraceLight SDK removes them from the build output. ' +
               'Without the `sourceMappingURL` comment browsers do not request the removed map files.',
         },
       };
@@ -232,12 +232,12 @@ function decideWithDeleteOption(
               removeAllSourceMaps: true,
               log: {
                 level: 'info',
-                message: 'Enabling hidden source maps. They are uploaded to Sentry and removed from the build output.',
+                message: 'Enabling hidden source maps. They are uploaded to MyTraceLight and removed from the build output.',
               },
             }
           : NO_CHANGE;
       }
-      // Without debug IDs the maps are of no use to Sentry.
+      // Without debug IDs the maps are of no use to MyTraceLight.
       if (!features.injectDebugIds) {
         return NO_CHANGE;
       }
@@ -247,8 +247,8 @@ function decideWithDeleteOption(
         log: {
           level: 'info',
           message: uploadPossible
-            ? 'Enabling hidden source maps. They are uploaded to Sentry and kept in the build output.'
-            : 'Enabling hidden source maps. They are not uploaded to Sentry and are kept in the build output, because `sourcemaps.delete` is `false`.',
+            ? 'Enabling hidden source maps. They are uploaded to MyTraceLight and kept in the build output.'
+            : 'Enabling hidden source maps. They are not uploaded to MyTraceLight and are kept in the build output, because `sourcemaps.delete` is `false`.',
         },
       };
 

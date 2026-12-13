@@ -61,8 +61,8 @@ export async function loader(args: LoaderFunctionArgs) {
     cart: cart.get(),
     isLoggedIn: customerAccount.isLoggedIn(),
     ENV: {
-      sentryTrace: env.SENTRY_TRACE,
-      sentryBaggage: env.SENTRY_BAGGAGE,
+      mytracelightTrace: env.MYTRACELIGHT_TRACE,
+      mytracelightBaggage: env.MYTRACELIGHT_BAGGAGE,
     },
     publicStoreDomain: env.PUBLIC_STORE_DOMAIN,
     consent: {

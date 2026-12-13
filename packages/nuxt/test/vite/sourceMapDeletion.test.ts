@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { globFiles } from '@sentry/bundler-plugins/core';
+import { globFiles } from '@mytracelight/bundler-plugins/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { deletePublicSourceMaps, getFallbackFilesToDelete } from '../../src/vite/sourceMapDeletion';
 
@@ -28,7 +28,7 @@ function remainingFiles(): string[] {
 
 describe('deletePublicSourceMaps', () => {
   beforeEach(() => {
-    rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-nuxt-source-map-deletion-'));
+    rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-nuxt-source-map-deletion-'));
     publicDir = path.join(rootDir, '.output', 'public');
 
     for (const file of BUILD_FILES) {
@@ -121,7 +121,7 @@ const PRESETS = {
 
 type Preset = keyof typeof PRESETS;
 
-/** Never deployed, so Sentry keeps them. */
+/** Never deployed, so MyTraceLight keeps them. */
 const UNDEPLOYED_MAPS = [
   '.nuxt/dist/server/_nuxt/index-B2kR7mXp.mjs.map',
   'node_modules/vue/dist/vue.runtime.esm-bundler.js.map',
@@ -131,7 +131,7 @@ describe('getFallbackFilesToDelete', () => {
   let projectDir: string;
 
   beforeEach(() => {
-    projectDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-nuxt-fallback-deletion-'));
+    projectDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-nuxt-fallback-deletion-'));
     vi.spyOn(process, 'cwd').mockReturnValue(projectDir);
   });
 
@@ -171,9 +171,9 @@ describe('getFallbackFilesToDelete', () => {
     );
   });
 
-  // The Vite plugin removes the client maps Sentry enabled before they reach the public dir.
+  // The Vite plugin removes the client maps MyTraceLight enabled before they reach the public dir.
   it.each(Object.keys(PRESETS) as Preset[])(
-    'matches nothing in the %s preset when Sentry enabled only the client source maps',
+    'matches nothing in the %s preset when MyTraceLight enabled only the client source maps',
     async preset => {
       await expect(matchFallbackFiles(preset, { client: true, server: false })).resolves.toEqual([]);
     },
@@ -192,7 +192,7 @@ describe('getFallbackFilesToDelete', () => {
   );
 
   it.each(Object.keys(PRESETS) as Preset[])(
-    'matches only the client source maps of the %s preset with a builder other than Vite when Sentry enabled only those',
+    'matches only the client source maps of the %s preset with a builder other than Vite when MyTraceLight enabled only those',
     async preset => {
       await expect(
         matchFallbackFiles(preset, { client: true, server: false }, { viteBuilder: false }),
@@ -226,7 +226,7 @@ describe('getFallbackFilesToDelete', () => {
       expect(getFallbackFilesToDelete(fallback, true)).toEqual(['.output/public/**/*.map', '.output/server/**/*.map']);
     });
 
-    it('returns no globs with `false`, also when Sentry enabled the source maps', () => {
+    it('returns no globs with `false`, also when MyTraceLight enabled the source maps', () => {
       const fallback = { client: true, server: true, serverDir: path.join(projectDir, output.serverDir) };
 
       expect(getFallbackFilesToDelete(fallback, false)).toEqual([]);

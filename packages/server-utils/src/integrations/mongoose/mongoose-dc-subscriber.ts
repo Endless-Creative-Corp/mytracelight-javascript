@@ -12,7 +12,7 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { DB } from '@sentry/conventions/op';
-import { debug, getClient, hasSpanStreamingEnabled, isObjectLike, startInactiveSpan } from '@sentry/core';
+import { debug, getClient, hasSpanStreamingEnabled, isObjectLike, startInactiveSpan } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../../debug-build';
 import { bindTracingChannelToSpan } from '../../tracing-channel';
 
@@ -82,7 +82,7 @@ export type MongooseTracingChannelFactory = <T extends object>(name: string) => 
 let subscribed = false;
 
 /**
- * Subscribe Sentry span handlers to mongoose's diagnostics-channel events
+ * Subscribe MyTraceLight span handlers to mongoose's diagnostics-channel events
  * (`mongoose:query`, `:aggregate`, `:model:save`, `:model:insertMany`,
  * `:model:bulkWrite`, `:cursor:next`), published by mongoose >= 9.7.0.
  *

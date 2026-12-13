@@ -1,12 +1,12 @@
-import type { Client } from '@sentry/core';
-import { createTransport, getMainCarrier, resolvedSyncPromise } from '@sentry/core';
-import { startIdleSpan, startInactiveSpan, startSpan, startSpanManual } from '@sentry/core/browser';
+import type { Client } from '@mytracelight/core';
+import { createTransport, getMainCarrier, resolvedSyncPromise } from '@mytracelight/core';
+import { startIdleSpan, startInactiveSpan, startSpan, startSpanManual } from '@mytracelight/core/browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BrowserOptions } from '../../src';
 import { browserTracingIntegration, init } from '../../src';
 
 // These tests cover the wiring between `init`, the span-start APIs and `spanStreamingIntegration`.
-// The integration itself is unit tested in `@sentry/core`; what is easy to break - and what nothing
+// The integration itself is unit tested in `@mytracelight/core`; what is easy to break - and what nothing
 // else covers - is that it gets installed at all now that `init` no longer references it.
 
 function initSdk(options: Partial<BrowserOptions> = {}): Client | undefined {
@@ -20,7 +20,7 @@ function initSdk(options: Partial<BrowserOptions> = {}): Client | undefined {
 
 describe('span streaming wiring', () => {
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
     vi.useFakeTimers();
   });
 

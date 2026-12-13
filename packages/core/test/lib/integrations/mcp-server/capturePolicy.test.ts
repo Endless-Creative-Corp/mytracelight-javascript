@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getCurrentScope, withScope } from '../../../../src/currentScopes';
-import { wrapMcpServerWithSentry } from '../../../../src/integrations/mcp-server';
+import { wrapMcpServerWithMyTraceLight } from '../../../../src/integrations/mcp-server';
 import { Scope } from '../../../../src/scope';
 import * as tracingModule from '../../../../src/tracing/trace';
 import type { Span } from '../../../../src/types/span';
@@ -16,7 +16,7 @@ describe('MCP Server Capture Policy', () => {
   type MockTransport = ReturnType<typeof createMockTransport>;
   type MockServer = ReturnType<typeof createMockMcpServer>;
   type MockSpan = ReturnType<typeof createMockSpan>;
-  type WrapperOptions = Parameters<typeof wrapMcpServerWithSentry>[1];
+  type WrapperOptions = Parameters<typeof wrapMcpServerWithMyTraceLight>[1];
 
   const startSpanSpy = vi.spyOn(tracingModule, 'startSpan');
   const startSpanManualSpy = vi.spyOn(tracingModule, 'startSpanManual');
@@ -64,7 +64,7 @@ describe('MCP Server Capture Policy', () => {
   }
 
   function connectWrappedServer(sessionId: string, options?: WrapperOptions): Promise<MockTransport> {
-    return connectServer(wrapMcpServerWithSentry(createMockMcpServer(), options), sessionId);
+    return connectServer(wrapMcpServerWithMyTraceLight(createMockMcpServer(), options), sessionId);
   }
 
   function receiveToolCall(
@@ -378,10 +378,10 @@ describe('MCP Server Capture Policy', () => {
 
   it('snapshots explicit overrides from the first wrap', async () => {
     const options = { recordInputs: false, recordOutputs: false };
-    const server = wrapMcpServerWithSentry(createMockMcpServer(), options);
+    const server = wrapMcpServerWithMyTraceLight(createMockMcpServer(), options);
     options.recordInputs = true;
     options.recordOutputs = true;
-    wrapMcpServerWithSentry(server, { recordInputs: true, recordOutputs: true });
+    wrapMcpServerWithMyTraceLight(server, { recordInputs: true, recordOutputs: true });
     const transport = await connectServer(server, 'capture-policy-first-wrap');
     const recordingScope = createClientScope(true, true);
     const span = queueInactiveSpan();
@@ -405,11 +405,11 @@ describe('MCP Server Capture Policy', () => {
 
   it('applies a later explicit override when the first wrap set no options (auto-instrumentation)', async () => {
     // The `mcpServer` integration auto-wraps at construction with no options; a manual
-    // `wrapMcpServerWithSentry(server, { recordInputs: false, recordOutputs: false })` must still opt out,
+    // `wrapMcpServerWithMyTraceLight(server, { recordInputs: false, recordOutputs: false })` must still opt out,
     // even against a client whose data-collection settings would otherwise capture both.
     const server = createMockMcpServer();
-    wrapMcpServerWithSentry(server);
-    wrapMcpServerWithSentry(server, { recordInputs: false, recordOutputs: false });
+    wrapMcpServerWithMyTraceLight(server);
+    wrapMcpServerWithMyTraceLight(server, { recordInputs: false, recordOutputs: false });
     const transport = await connectServer(server, 'capture-policy-auto-override');
     const recordingScope = createClientScope(true, true);
     const span = queueInactiveSpan();

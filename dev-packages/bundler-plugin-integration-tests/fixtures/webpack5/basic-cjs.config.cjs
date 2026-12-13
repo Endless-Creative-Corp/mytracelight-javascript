@@ -1,5 +1,5 @@
-const { sentryWebpackPlugin } = require("@sentry/bundler-plugins/webpack");
-const { sentryConfig } = require("../configs/basic.config.cjs");
+const { mytracelightWebpackPlugin } = require("@mytracelight/bundler-plugins/webpack");
+const { mytracelightConfig } = require("../configs/basic.config.cjs");
 const { resolve } = require("node:path");
 
 module.exports = {
@@ -13,5 +13,5 @@ module.exports = {
     minimize: false,
   },
   mode: "production",
-  plugins: [sentryWebpackPlugin(sentryConfig)],
+  plugins: [mytracelightWebpackPlugin(mytracelightConfig)],
 };

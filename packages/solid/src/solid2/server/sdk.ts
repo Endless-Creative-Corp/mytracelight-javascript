@@ -1,11 +1,11 @@
-import type { Integration } from '@sentry/core';
-import { applySdkMetadata } from '@sentry/core';
-import type { NodeClient, NodeOptions } from '@sentry/node';
+import type { Integration } from '@mytracelight/core';
+import { applySdkMetadata } from '@mytracelight/core';
+import type { NodeClient, NodeOptions } from '@mytracelight/node';
 import {
   addServerTimingTraceHeader,
   getDefaultIntegrations as getNodeDefaultIntegrations,
   init as initNodeSdk,
-} from '@sentry/node';
+} from '@mytracelight/node';
 import { solidServerErrorsIntegration } from './errors';
 import { solidServerObserveIntegration } from './observe';
 import { solidServerTracePropagationIntegration } from './tracePropagation';

@@ -1,15 +1,15 @@
-import { instrumentDurableObjectWithSentry, withSentry } from '@sentry/cloudflare';
+import { instrumentDurableObjectWithMyTraceLight, withMyTraceLight } from '@mytracelight/cloudflare';
 import { DurableObject } from 'cloudflare:workers';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   ECHO_HEADERS_DO: DurableObjectNamespace;
 }
 
 class EchoHeadersDurableObjectBase extends DurableObject<Env> {
   async fetch(incoming: Request): Promise<Response> {
     return Response.json({
-      sentryTrace: incoming.headers.get('sentry-trace'),
+      mytracelightTrace: incoming.headers.get('sentry-trace'),
       baggage: incoming.headers.get('baggage'),
       authorization: incoming.headers.get('authorization'),
       xFromInit: incoming.headers.get('x-from-init'),
@@ -19,17 +19,17 @@ class EchoHeadersDurableObjectBase extends DurableObject<Env> {
   }
 }
 
-export const EchoHeadersDurableObject = instrumentDurableObjectWithSentry(
+export const EchoHeadersDurableObject = instrumentDurableObjectWithMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1.0,
   }),
   EchoHeadersDurableObjectBase,
 );
 
-export default withSentry(
+export default withMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1.0,
     rpcTracePropagationBindings: ['ECHO_HEADERS_DO'],
   }),

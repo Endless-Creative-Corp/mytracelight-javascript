@@ -7,7 +7,7 @@ import {
   SERVER_ADDRESS,
   SERVER_PORT,
 } from '@sentry/conventions/attributes';
-import { SentrySpan, setCurrentClient, spanToJSON } from '@sentry/core';
+import { MyTraceLightSpan, setCurrentClient, spanToJSON } from '@mytracelight/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   applyCacheResponseAttributes,
@@ -149,8 +149,8 @@ describe('redis cache', () => {
   });
 
   describe('applyCacheResponseAttributes', () => {
-    const cacheSpan = (op: string): SentrySpan =>
-      new SentrySpan({ name: 'cache:test-key', attributes: { [SENTRY_OP]: op } });
+    const cacheSpan = (op: string): MyTraceLightSpan =>
+      new MyTraceLightSpan({ name: 'cache:test-key', attributes: { [SENTRY_OP]: op } });
 
     it('should set item size and cache hit on a cache.get span', () => {
       const span = cacheSpan('cache.get');

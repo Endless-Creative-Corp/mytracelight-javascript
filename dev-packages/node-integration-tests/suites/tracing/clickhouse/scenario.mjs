@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/node';
-import { waitForConnection } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { waitForConnection } from '@mytracelight-internal/node-integration-tests';
 import { createClient } from '@clickhouse/client';
 
 const client = createClient({
@@ -18,7 +18,7 @@ async function run() {
     }
   });
 
-  await Sentry.startSpan({ name: 'Test Span', op: 'test' }, async () => {
+  await MyTraceLight.startSpan({ name: 'Test Span', op: 'test' }, async () => {
     try {
       await client.command({
         query: 'CREATE TABLE IF NOT EXISTS events (id UInt32, name String) ENGINE = MergeTree ORDER BY id',

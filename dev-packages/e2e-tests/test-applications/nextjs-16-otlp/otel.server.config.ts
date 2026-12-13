@@ -1,6 +1,6 @@
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
 import { resourceFromAttributes } from '@opentelemetry/resources';
-import { getOtlpTracesEndpoint } from '@sentry/nextjs';
+import { getOtlpTracesEndpoint } from '@mytracelight/nextjs';
 import { OTLP_RECEIVER_PORT, startOtlpReceiver } from './otel-receiver';
 import { registerTracerProvider } from './otel-tracer-provider';
 
@@ -24,7 +24,7 @@ if (!globalWithOtelFlag.__otelRegistered) {
   }
 
   // The app owns tracing: this registers the global tracer provider, context manager and
-  // propagator. Sentry is initialized afterwards with `enableOpenTelemetrySetup: false` so it does
+  // propagator. MyTraceLight is initialized afterwards with `enableOpenTelemetrySetup: false` so it does
   // not contend for any of them.
   registerTracerProvider(
     new OTLPTraceExporter({ url: `${otlpBaseUrl}/v1/traces`, headers: otlpTracesEndpoint.headers }),

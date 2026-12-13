@@ -1,11 +1,11 @@
-import type { SpanJSON, SpanOrigin, StreamedSpanJSON } from '@sentry/core';
-import { defineIntegration, safeSetSpanJSONAttributes } from '@sentry/core';
+import type { SpanJSON, SpanOrigin, StreamedSpanJSON } from '@mytracelight/core';
+import { defineIntegration, safeSetSpanJSONAttributes } from '@mytracelight/core';
 import { SENTRY_DESCRIPTION, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { FUNCTION } from '@sentry/conventions/op';
 
 /**
  * A small integration that preprocesses spans so that SvelteKit-generated spans
- * (via Kit's tracing feature since 2.31.0) get the correct Sentry attributes
+ * (via Kit's tracing feature since 2.31.0) get the correct MyTraceLight attributes
  * and data.
  */
 export const svelteKitSpansIntegration = defineIntegration(() => {
@@ -29,7 +29,7 @@ export const svelteKitSpansIntegration = defineIntegration(() => {
 });
 
 /**
- * Adds sentry-specific attributes and data to a span emitted by SvelteKit's native tracing (since 2.31.0)
+ * Adds mytracelight-specific attributes and data to a span emitted by SvelteKit's native tracing (since 2.31.0)
  * @exported for testing
  */
 export function _enhanceKitSpan(span: SpanJSON): void {
@@ -90,7 +90,7 @@ function _getKitSpanOrigin(spanName: string | undefined): SpanOrigin | undefined
       return 'auto.rpc.sveltekit.remote';
     case 'sveltekit.handle.root':
       // We don't want to overwrite the root handle span at this point since
-      // we already enhance the root span in our `sentryHandle` hook.
+      // we already enhance the root span in our `mytracelightHandle` hook.
       return undefined;
     default:
       if (spanName?.startsWith('sveltekit.handle.sequenced.')) {

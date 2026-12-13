@@ -1,20 +1,20 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 
-sentryTest('exports a shim consoleLoggingIntegration for non-logs bundles', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('exports a shim consoleLoggingIntegration for non-logs bundles', async ({ getLocalTestUrl, page }) => {
   const bundle = process.env.PW_BUNDLE;
 
   // Only run this for CDN bundles that do NOT include logs
   // Skip minified bundles because DEBUG_BUILD is false and warnings won't appear
   if (!bundle?.startsWith('bundle') || bundle.includes('logs') || bundle.includes('min')) {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
   const consoleMessages: string[] = [];
   page.on('console', msg => consoleMessages.push(msg.text()));
 
   let requestCount = 0;
-  await page.route(/^https:\/\/dsn\.ingest\.sentry\.io\//, route => {
+  await page.route(/^https:\/\/dsn\.ingest\.mytracelight\.io\//, route => {
     requestCount++;
     return route.fulfill({
       status: 200,

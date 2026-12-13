@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { waitForError, waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForError, waitForTransaction } from '@mytracelight-internal/test-utils';
 
-test('Sends exception to Sentry', async ({ baseURL }) => {
+test('Sends exception to MyTraceLight', async ({ baseURL }) => {
   const errorEventPromise = waitForError('nestjs-11', event => {
     return !event.type && event.exception?.values?.[0]?.value === 'This is an exception with id 123';
   });
@@ -34,7 +34,7 @@ test('Sends exception to Sentry', async ({ baseURL }) => {
   });
 });
 
-test('Does not send HttpExceptions to Sentry', async ({ baseURL }) => {
+test('Does not send HttpExceptions to MyTraceLight', async ({ baseURL }) => {
   let errorEventOccurred = false;
 
   waitForError('nestjs-11', event => {
@@ -75,7 +75,7 @@ test('Does not send HttpExceptions to Sentry', async ({ baseURL }) => {
   expect(errorEventOccurred).toBe(false);
 });
 
-test('Does not send RpcExceptions to Sentry', async ({ baseURL }) => {
+test('Does not send RpcExceptions to MyTraceLight', async ({ baseURL }) => {
   let errorEventOccurred = false;
 
   waitForError('nestjs-11', event => {
@@ -100,7 +100,7 @@ test('Does not send RpcExceptions to Sentry', async ({ baseURL }) => {
   expect(errorEventOccurred).toBe(false);
 });
 
-test('Global exception filter registered in main module is applied and exception is not sent to Sentry', async ({
+test('Global exception filter registered in main module is applied and exception is not sent to MyTraceLight', async ({
   baseURL,
 }) => {
   let errorEventOccurred = false;
@@ -135,7 +135,7 @@ test('Global exception filter registered in main module is applied and exception
   expect(errorEventOccurred).toBe(false);
 });
 
-test('Local exception filter registered in main module is applied and exception is not sent to Sentry', async ({
+test('Local exception filter registered in main module is applied and exception is not sent to MyTraceLight', async ({
   baseURL,
 }) => {
   let errorEventOccurred = false;

@@ -1,11 +1,11 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 
 async function run() {
-  await Sentry.startSpan({ name: 'test_transaction' }, async () => {
+  await MyTraceLight.startSpan({ name: 'test_transaction' }, async () => {
     await fetch(`${process.env.SERVER_URL}/api/v0`);
   });
 
-  await Sentry.flush();
+  await MyTraceLight.flush();
 }
 
 void run();

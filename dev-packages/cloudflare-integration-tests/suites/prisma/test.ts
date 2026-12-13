@@ -13,7 +13,7 @@ beforeAll(() => {
   });
 }, 120_000);
 
-it('captures Prisma spans for a D1 query via the @sentry/cloudflare prismaIntegration', async ({ signal }) => {
+it('captures Prisma spans for a D1 query via the @mytracelight/cloudflare prismaIntegration', async ({ signal }) => {
   const runner = createRunner(__dirname).start(signal);
 
   // The request produces one segment span and sixteen children. Waiting for all seventeen rather

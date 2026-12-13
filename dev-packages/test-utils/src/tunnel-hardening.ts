@@ -87,7 +87,7 @@ export interface TunnelHardeningOptions {
   /** The port of the app under test. */
   port: number;
   ingests: FakeIngests;
-  /** `getTunnelPath` from `@sentry/core`, passed in so this file has no dependencies. */
+  /** `getTunnelPath` from `@mytracelight/core`, passed in so this file has no dependencies. */
   getTunnelPath: (dsn: string) => string | undefined;
   /** The app's path prefix, if it serves the tunnel under one. */
   basePath?: string;
@@ -197,7 +197,7 @@ function getCases({ port, ingests, getTunnelPath, basePath = '' }: TunnelHardeni
     ['header is an array', () => raw(post(P, '[1,2]\n{}\n'))],
     ['header is a string', () => raw(post(P, '"hi"\n{}\n'))],
     ['__proto__ header', () => raw(post(P, `{"__proto__":{"dsn":"${ingests.dsn('ok')}"}}\n{}\n`))],
-    ['dsn not allowed', () => raw(post(P, '{"dsn":"https://k@o1.ingest.sentry.io/1"}\n{}\n'))],
+    ['dsn not allowed', () => raw(post(P, '{"dsn":"https://k@o1.ingest.mytracelight.my.id/1"}\n{}\n'))],
     ['dsn garbage string', () => raw(post(P, '{"dsn":"::::"}\n{}\n'))],
     ['other allowed dsn on this path', () => raw(post(P, envelope('error500')))],
     ['70KB header line', () => raw(post(P, `{"dsn":"${ingests.dsn('ok')}","pad":"${'x'.repeat(70_000)}"}\n{}\n`))],
@@ -272,7 +272,7 @@ function getCases({ port, ingests, getTunnelPath, basePath = '' }: TunnelHardeni
     [
       'rejected tunnel with a big unread body, then app',
       () =>
-        raw(post(P, `{"dsn":"https://k@o1.ingest.sentry.io/1"}\n${'x'.repeat(200_000)}`) + get('/health'), {
+        raw(post(P, `{"dsn":"https://k@o1.ingest.mytracelight.my.id/1"}\n${'x'.repeat(200_000)}`) + get('/health'), {
           statuses: 2,
         }),
     ],

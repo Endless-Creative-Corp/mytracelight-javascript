@@ -1,1 +1,1 @@
-Sentry.forceLoad();
+MyTraceLight.forceLoad();

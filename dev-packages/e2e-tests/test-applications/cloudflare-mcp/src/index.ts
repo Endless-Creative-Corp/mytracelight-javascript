@@ -10,14 +10,14 @@
  *
  * Learn more at https://developers.cloudflare.com/workers/
  */
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import { McpServer } from '@modelcontextprotocol/server';
 import { createMcpHandler } from 'agents/mcp/server';
 import { z } from 'zod';
-import { addFeedbackTool } from '@sentry/mcp';
+import { addFeedbackTool } from '@mytracelight/mcp';
 
 function createServer() {
-  const server = Sentry.wrapMcpServerWithSentry(
+  const server = MyTraceLight.wrapMcpServerWithMyTraceLight(
     new McpServer({
       name: 'cloudflare-mcp',
       version: '2.0.0',
@@ -34,7 +34,7 @@ function createServer() {
       }),
     },
     async ({ message }) => {
-      const span = Sentry.getActiveSpan();
+      const span = MyTraceLight.getActiveSpan();
 
       await new Promise(resolve => setTimeout(resolve, 500));
 
@@ -64,7 +64,7 @@ const mcpHandler = createMcpHandler(createServer, {
   route: '/mcp',
 });
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
     dsn: env.E2E_TEST_DSN,
     environment: 'qa', // dynamic sampling bias to keep transactions
@@ -78,7 +78,7 @@ export default Sentry.withSentry(
   }),
   {
     async fetch(request, env, ctx) {
-      const span = Sentry.getActiveSpan();
+      const span = MyTraceLight.getActiveSpan();
 
       if (span) {
         span.setAttribute('mcp.server.extra', ' /|\ ^._.^ /|\ ');

@@ -1,6 +1,6 @@
-import type { Attachment, Event, EventHint, ViewHierarchyData, ViewHierarchyWindow } from '@sentry/core';
-import { defineIntegration } from '@sentry/core';
-import { getComponentName } from '@sentry/browser-utils';
+import type { Attachment, Event, EventHint, ViewHierarchyData, ViewHierarchyWindow } from '@mytracelight/core';
+import { defineIntegration } from '@mytracelight/core';
+import { getComponentName } from '@mytracelight/browser-utils';
 import { WINDOW } from '../helpers';
 
 interface OnElementArgs {

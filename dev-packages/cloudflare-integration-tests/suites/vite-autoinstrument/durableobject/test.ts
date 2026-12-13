@@ -9,11 +9,11 @@ import { getSpanOp } from '../../../spanUtils';
 // `auto.db.cloudflare.durable_object` storage spans (`get` + `put`) it emits —
 // absent entirely when the class is left unwrapped.
 //
-// The worker is built by the Sentry Vite plugin (auto-instrumentation on). The
+// The worker is built by the MyTraceLight Vite plugin (auto-instrumentation on). The
 // runner detects `vite.config.mts`, runs `vite build`, and serves the generated
 // output — so these spans only arrive if the build-time transform wrapped both
-// the default handler (`withSentry`) and the `Counter` Durable Object
-// (`instrumentDurableObjectWithSentry`).
+// the default handler (`withMyTraceLight`) and the `Counter` Durable Object
+// (`instrumentDurableObjectWithMyTraceLight`).
 it('auto-instruments the default handler and a Durable Object', async ({ signal }) => {
   const runner = createRunner(__dirname).start(signal);
 

@@ -3,12 +3,12 @@ import type { Component, JSX, ParentProps } from 'solid-js';
 import { mergeProps, splitProps } from 'solid-js';
 import { createComponent } from 'solid-js/web';
 
-// We use @sentry/solid/solidrouter on the client.
+// We use @mytracelight/solid/solidrouter on the client.
 // On the server, we have to create matching components
 // in structure to avoid hydration errors.
 
 /** Pass-through component in case user didn't specify a root **/
-function SentryDefaultRoot(props: ParentProps): JSX.Element {
+function MyTraceLightDefaultRoot(props: ParentProps): JSX.Element {
   return props.children;
 }
 
@@ -16,12 +16,12 @@ function SentryDefaultRoot(props: ParentProps): JSX.Element {
  * On the client, router hooks are used in the router's root render prop.
  * This creates a matching structure that's purely pass-through to avoid hydration errors.
  */
-function withSentryRouterRoot(Root: Component<RouteSectionProps>): Component<RouteSectionProps> {
-  const SentryRouterRoot = (props: RouteSectionProps): JSX.Element => {
+function withMyTraceLightRouterRoot(Root: Component<RouteSectionProps>): Component<RouteSectionProps> {
+  const MyTraceLightRouterRoot = (props: RouteSectionProps): JSX.Element => {
     return createComponent(Root, props);
   };
 
-  return SentryRouterRoot;
+  return MyTraceLightRouterRoot;
 }
 
 export type RouterType = typeof BaseRouter | typeof HashRouter | typeof MemoryRouter | typeof StaticRouter;
@@ -30,14 +30,14 @@ export type RouterType = typeof BaseRouter | typeof HashRouter | typeof MemoryRo
  * On the client, router hooks are used to start navigation spans.
  * This creates a matching structure that's purely pass-through to avoid hydration errors.
  */
-export function withSentryRouterRouting(Router: RouterType): RouterType {
-  const SentryRouter = (props: Parameters<RouterType>[0]): JSX.Element => {
+export function withMyTraceLightRouterRouting(Router: RouterType): RouterType {
+  const MyTraceLightRouter = (props: Parameters<RouterType>[0]): JSX.Element => {
     const [local, others] = splitProps(props, ['root']);
     // We need to wrap root here in case the user passed in their own root
-    const Root = withSentryRouterRoot(local.root ? local.root : SentryDefaultRoot);
+    const Root = withMyTraceLightRouterRoot(local.root ? local.root : MyTraceLightDefaultRoot);
 
     return createComponent(Router, mergeProps({ root: Root }, others));
   };
 
-  return SentryRouter;
+  return MyTraceLightRouter;
 }

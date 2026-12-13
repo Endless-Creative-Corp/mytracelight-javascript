@@ -1,9 +1,9 @@
 import type { Page, Request } from '@playwright/test';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
 async function assertRequests({
   page,
@@ -39,7 +39,7 @@ async function assertRequests({
   requests.forEach(request => {
     const headers = request.headers();
 
-    // No merged sentry trace headers
+    // No merged mytracelight trace headers
     expect(headers['sentry-trace']).not.toContain(',');
     expect(headers['sentry-trace']).toBe('12312012123120121231201212312012-1121201211212012-1');
 
@@ -48,33 +48,33 @@ async function assertRequests({
   });
 }
 
-sentryTest(
+mytracelightTest(
   'Ensure the SDK does not infinitely append tracing headers to outgoing requests',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
     await page.goto(url);
 
-    await sentryTest.step('fetch with POJO', () =>
+    await mytracelightTest.step('fetch with POJO', () =>
       assertRequests({
         page,
         buttonSelector: '#fetchPojo',
-        requestMatcher: 'http://sentry-test-site.example/fetch-pojo',
+        requestMatcher: 'http://mytracelight-test-site.example/fetch-pojo',
       }),
     );
 
-    await sentryTest.step('fetch with array', () =>
+    await mytracelightTest.step('fetch with array', () =>
       assertRequests({
         page,
         buttonSelector: '#fetchArray',
-        requestMatcher: 'http://sentry-test-site.example/fetch-array',
+        requestMatcher: 'http://mytracelight-test-site.example/fetch-array',
       }),
     );
 
-    await sentryTest.step('fetch with Headers instance', () =>
+    await mytracelightTest.step('fetch with Headers instance', () =>
       assertRequests({
         page,
         buttonSelector: '#fetchHeaders',
-        requestMatcher: 'http://sentry-test-site.example/fetch-headers',
+        requestMatcher: 'http://mytracelight-test-site.example/fetch-headers',
       }),
     );
   },

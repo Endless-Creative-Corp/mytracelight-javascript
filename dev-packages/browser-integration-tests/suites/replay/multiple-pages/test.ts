@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { IncrementalSource, MouseInteractions } from '@sentry/rrweb';
-import { sentryTest, TEST_HOST } from '../../../utils/fixtures';
+import { mytracelightTest, TEST_HOST } from '../../../utils/fixtures';
 import {
   expectedClickBreadcrumb,
   expectedCLSPerformanceSpan,
@@ -23,20 +23,20 @@ import {
   waitForReplayRequest,
 } from '../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
 /*
 This is a quite complex test with the goal to ensure correct recording across multiple pages,
 navigations and page reloads. In particular, we want to check that all breadcrumbs, spans as
 well as the correct DOM snapshots and updates are recorded and sent.
 */
-sentryTest(
+mytracelightTest(
   'record page navigations and performance entries across multiple pages',
   async ({ getLocalTestUrl, page, browserName }) => {
     // We only test this against the NPM package and replay bundles
     // and only on chromium as most performance entries are only available in chromium
     if (browserName !== 'chromium') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const reqPromise0 = waitForReplayRequest(page, 0);

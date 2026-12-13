@@ -1,5 +1,5 @@
-import type { IntegrationFn } from '@sentry/core';
-import { defineIntegration } from '@sentry/core';
+import type { IntegrationFn } from '@mytracelight/core';
+import { defineIntegration } from '@mytracelight/core';
 import { captureStorageEvents } from './captureStorageEvents';
 import { captureTracingEvents } from './captureTracingEvents';
 import type { NitroShouldHandleError, NitroShouldHandleTaskError } from './nitroTypes';
@@ -30,7 +30,7 @@ export interface NitroIntegrationOptions {
   storage?: boolean;
 
   /**
-   * Callback deciding whether an error that reaches Nitro's `error` hook should be captured and sent to Sentry.
+   * Callback deciding whether an error that reaches Nitro's `error` hook should be captured and sent to MyTraceLight.
    * The second argument is Nitro's error context, with the request `event` when the error came from a request.
    * An error thrown in a route arrives wrapped in h3's `HTTPError`, with the thrown error in `cause`.
    *
@@ -38,17 +38,17 @@ export interface NitroIntegrationOptions {
    * h3's wrapper copies the status of the thrown error and has `unhandled: true`, so the wrapper is sent.
    * Errors thrown by Nitro tasks go to `shouldHandleTaskError` instead, unless they propagate out of a request handler.
    *
-   * Set to `false` to turn off Sentry's capture of these errors; you can then capture them yourself with
-   * `Sentry.captureException`.
+   * Set to `false` to turn off MyTraceLight's capture of these errors; you can then capture them yourself with
+   * `MyTraceLight.captureException`.
    *
    * @example
    *
    * ```javascript
    * import { HTTPError } from 'nitro/h3';
    *
-   * Sentry.init({
+   * MyTraceLight.init({
    *   integrations: [
-   *     Sentry.nitroIntegration({
+   *     MyTraceLight.nitroIntegration({
    *       shouldHandleError(error) {
    *         return !HTTPError.isError(error) || error.status >= 500;
    *       },
@@ -60,13 +60,13 @@ export interface NitroIntegrationOptions {
   shouldHandleError?: NitroShouldHandleError;
 
   /**
-   * Callback deciding whether an error thrown by a Nitro task should be captured and sent to Sentry.
+   * Callback deciding whether an error thrown by a Nitro task should be captured and sent to MyTraceLight.
    * The second argument is Nitro's task event, with the task's `name`, `payload` and `context`.
    *
    * By default, all task errors are sent.
    *
-   * Set to `false` to turn off Sentry's capture of task errors; you can then capture them yourself with
-   * `Sentry.captureException`.
+   * Set to `false` to turn off MyTraceLight's capture of task errors; you can then capture them yourself with
+   * `MyTraceLight.captureException`.
    *
    * A task error that propagates out of a request handler, for example from a `runTask()` call whose rejection is not
    * caught, also reaches Nitro's `error` hook, where `shouldHandleError` decides whether to send it.
@@ -74,9 +74,9 @@ export interface NitroIntegrationOptions {
    * @example
    *
    * ```javascript
-   * Sentry.init({
+   * MyTraceLight.init({
    *   integrations: [
-   *     Sentry.nitroIntegration({
+   *     MyTraceLight.nitroIntegration({
    *       shouldHandleTaskError(error, task) {
    *         return task.name !== 'cache:warm';
    *       },
@@ -121,8 +121,8 @@ const _nitroIntegration = ((options: NitroIntegrationOptions = {}) => {
  *
  * Registered regardless of whether tracing is enabled, because trace propagation must work in
  * tracing-without-performance mode too; without tracing, the spans it starts are non-recording.
- * Errors are captured by the Nitro `error` hook of the `sentryNitro()` module or the `@sentry/nitro` runtime plugin,
- * which read `shouldHandleError` and `shouldHandleTaskError` from this integration. `@sentry/nuxt` has its own Nitro
+ * Errors are captured by the Nitro `error` hook of the `mytracelightNitro()` module or the `@mytracelight/nitro` runtime plugin,
+ * which read `shouldHandleError` and `shouldHandleTaskError` from this integration. `@mytracelight/nuxt` has its own Nitro
  * `error` hook and does not read `shouldHandleError` yet.
  */
 export const nitroIntegration = /* @__PURE__ */ defineIntegration(_nitroIntegration);

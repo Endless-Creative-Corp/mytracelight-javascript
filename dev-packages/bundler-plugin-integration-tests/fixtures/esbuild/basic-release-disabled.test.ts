@@ -6,7 +6,7 @@ test(import.meta.url, ({ runBundler, readOutputFiles, runFileInNode }) => {
   expect(readOutputFiles()).toMatchInlineSnapshot(`
     {
       "basic-release-disabled.js": "(() => {
-      // sentry-debug-id-stub:_sentry-debug-id-injection-stub?sentry-module-id=00000000-0000-0000-0000-000000000000
+      // mytracelight-debug-id-stub:_sentry-debug-id-injection-stub?mytracelight-module-id=00000000-0000-0000-0000-000000000000
       !(function() {
         try {
           var e = "undefined" != typeof globalThis ? globalThis : "undefined" != typeof window ? window : "undefined" != typeof global ? global : "undefined" != typeof self ? self : {};
@@ -19,7 +19,7 @@ test(import.meta.url, ({ runBundler, readOutputFiles, runFileInNode }) => {
       // src/basic.js
       console.log("hello world");
 
-      // src/basic.js?sentryDebugIdProxy=true
+      // src/basic.js?mytracelightDebugIdProxy=true
       var basic_default = void 0;
     })();
     ",

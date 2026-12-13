@@ -1,14 +1,14 @@
 import { WorkerEntrypoint } from 'cloudflare:workers';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   SELF: Fetcher;
 }
 
 // Neither the named entrypoint nor the default handler is manually wrapped. The
-// `@sentry/cloudflare/vite` plugin's auto-instrumentation wraps both at build
+// `@mytracelight/cloudflare/vite` plugin's auto-instrumentation wraps both at build
 // time — `GreeterEntrypoint` because it extends `WorkerEntrypoint` (and is
-// self-bound in wrangler.jsonc), the default export via `withSentry`.
+// self-bound in wrangler.jsonc), the default export via `withMyTraceLight`.
 export class GreeterEntrypoint extends WorkerEntrypoint<Env> {
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);

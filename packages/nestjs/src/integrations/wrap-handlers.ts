@@ -6,14 +6,14 @@ import {
   startSpan,
   withIsolationScope,
   withMonitor,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { resolveCronMonitor } from './cron-monitoring';
 import type { ReflectWithMetadata } from '../helpers';
 import type { AnyFn } from './helpers';
 import {
   getBullMQProcessSpanOptions,
   getEventSpanOptions,
-  isSentryCronMethod,
+  isMyTraceLightCronMethod,
   isWrapped,
   markWrapped,
 } from './helpers';
@@ -38,7 +38,7 @@ export const MECHANISM_BULLMQ = 'auto.queue.nestjs.bullmq';
 const EVENT_LISTENER_METADATA = 'EVENT_LISTENER_METADATA';
 
 interface ProcessorTarget {
-  __SENTRY_INTERNAL__?: boolean;
+  __MYTRACELIGHT_INTERNAL__?: boolean;
   prototype?: { process?: AnyFn };
 }
 
@@ -72,9 +72,9 @@ export function wrapScheduleHandler(handler: AnyFn, mechanismType: string): AnyF
   };
 }
 
-/** Whether a `@Cron()` method sends check-ins when it runs, from `monitorCronJobs` or `@SentryCron()`. */
+/** Whether a `@Cron()` method sends check-ins when it runs, from `monitorCronJobs` or `@MyTraceLightCron()`. */
 export function sendsCronCheckIns(method: unknown): boolean {
-  return typeof method === 'function' && (isSentryCronMethod(method) || !!resolveCronMonitor(method));
+  return typeof method === 'function' && (isMyTraceLightCronMethod(method) || !!resolveCronMonitor(method));
 }
 
 /**
@@ -173,13 +173,13 @@ export function wrapBullMQProcess(process: AnyFn, queueName: string | undefined)
  * the orchestrion factory subscriber.
  */
 export function patchMethodDescriptor(
-  target: { __SENTRY_INTERNAL__?: boolean } | undefined,
+  target: { __MYTRACELIGHT_INTERNAL__?: boolean } | undefined,
   propertyKey: string | symbol | undefined,
   descriptor: PropertyDescriptor | undefined,
   wrapHandler: (handler: AnyFn, target: unknown, propertyKey: string | symbol | undefined) => AnyFn,
 ): void {
   const handler = descriptor?.value as AnyFn | undefined;
-  if (descriptor && handler && typeof handler === 'function' && !target?.__SENTRY_INTERNAL__ && !isWrapped(handler)) {
+  if (descriptor && handler && typeof handler === 'function' && !target?.__MYTRACELIGHT_INTERNAL__ && !isWrapped(handler)) {
     const wrapped = wrapHandler(handler, target, propertyKey);
     Object.defineProperty(wrapped, 'name', {
       value: handler.name || String(propertyKey),
@@ -210,7 +210,7 @@ export function extractQueueName(arg: unknown): string | undefined {
 export function patchProcessorTarget(target: ProcessorTarget | undefined, queueName: string | undefined): void {
   const prototype = target?.prototype;
   const process = prototype?.process;
-  if (prototype && process && typeof process === 'function' && !target?.__SENTRY_INTERNAL__ && !isWrapped(process)) {
+  if (prototype && process && typeof process === 'function' && !target?.__MYTRACELIGHT_INTERNAL__ && !isWrapped(process)) {
     const wrapped = wrapBullMQProcess(process, queueName);
     markWrapped(wrapped);
     prototype.process = wrapped;

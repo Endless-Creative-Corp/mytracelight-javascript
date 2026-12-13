@@ -1,5 +1,5 @@
-import type { AsyncContextStrategy } from '@sentry/core';
-import { debug, GLOBAL_OBJ, setAsyncContextStrategy } from '@sentry/core';
+import type { AsyncContextStrategy } from '@mytracelight/core';
+import { debug, GLOBAL_OBJ, setAsyncContextStrategy } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { invokeOrchestrionInstrumentation } from '../../src/orchestrion/instrumentation';
 
@@ -38,22 +38,22 @@ function makeClient(): {
 describe('invokeOrchestrionInstrumentation', () => {
   beforeEach(() => {
     installBinding();
-    delete GLOBAL_OBJ.__SENTRY_ORCHESTRION__;
+    delete GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__;
   });
 
   afterEach(() => {
     setAsyncContextStrategy(undefined);
-    delete GLOBAL_OBJ.__SENTRY_ORCHESTRION__;
+    delete GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__;
   });
 
   it('records on the marker that a channel integration is installed', () => {
     invokeOrchestrionInstrumentation(makeClient() as never, ['mysql'], vi.fn(), []);
 
-    expect(GLOBAL_OBJ.__SENTRY_ORCHESTRION__?.channelIntegrations).toBe(true);
+    expect(GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__?.channelIntegrations).toBe(true);
   });
 
   it('subscribes immediately when a module is already injected', () => {
-    GLOBAL_OBJ.__SENTRY_ORCHESTRION__ = { runtime: ['mysql'] };
+    GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ = { runtime: ['mysql'] };
     const client = makeClient();
     const callback = vi.fn();
 
@@ -65,7 +65,7 @@ describe('invokeOrchestrionInstrumentation', () => {
   });
 
   it('does not mark the callback when the binding never becomes available, so a later attempt recovers', async () => {
-    GLOBAL_OBJ.__SENTRY_ORCHESTRION__ = { runtime: ['mysql'] };
+    GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ = { runtime: ['mysql'] };
     // No async-context strategy, so `waitForTracingChannelBinding` finds no binding and gives up.
     setAsyncContextStrategy(undefined);
     const client = makeClient();
@@ -85,7 +85,7 @@ describe('invokeOrchestrionInstrumentation', () => {
   });
 
   it('subscribes without the binding when requiresTracingChannelBinding is false', () => {
-    GLOBAL_OBJ.__SENTRY_ORCHESTRION__ = { runtime: ['@hapi/hapi'] };
+    GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ = { runtime: ['@hapi/hapi'] };
     // No async-context strategy: integrations that need the binding would bail,
     // but Hapi/KafkaJS/Koa/tedious subscribe directly and must still run.
     setAsyncContextStrategy(undefined);
@@ -155,7 +155,7 @@ describe('invokeOrchestrionInstrumentation', () => {
   });
 
   it('forwards the provided args to the callback', () => {
-    GLOBAL_OBJ.__SENTRY_ORCHESTRION__ = { runtime: ['mysql'] };
+    GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ = { runtime: ['mysql'] };
     const client = makeClient();
     const callback = vi.fn();
 
@@ -165,7 +165,7 @@ describe('invokeOrchestrionInstrumentation', () => {
   });
 
   it('runs the callback at most once across repeated invocations (dedup by callback)', () => {
-    GLOBAL_OBJ.__SENTRY_ORCHESTRION__ = { runtime: ['mysql'] };
+    GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ = { runtime: ['mysql'] };
     const client = makeClient();
     const callback = vi.fn();
 
@@ -176,7 +176,7 @@ describe('invokeOrchestrionInstrumentation', () => {
   });
 
   it('treats bundler-recorded modules as injected', () => {
-    GLOBAL_OBJ.__SENTRY_ORCHESTRION__ = { bundler: new Set(['mysql']) };
+    GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ = { bundler: new Set(['mysql']) };
     const client = makeClient();
     const callback = vi.fn();
 
@@ -186,7 +186,7 @@ describe('invokeOrchestrionInstrumentation', () => {
   });
 
   it('ignores a non-Set bundler flag written by a foreign SDK copy', () => {
-    GLOBAL_OBJ.__SENTRY_ORCHESTRION__ = { bundler: true as unknown as Set<string> };
+    GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ = { bundler: true as unknown as Set<string> };
     const client = makeClient();
     const callback = vi.fn();
 
@@ -214,11 +214,11 @@ describe('invokeOrchestrionInstrumentation', () => {
       invokeOrchestrionInstrumentation(makeClient() as never, ['openai'], vi.fn(), []);
 
       expect(warn).toHaveBeenCalledTimes(1);
-      expect(warn).toHaveBeenCalledWith(expect.stringContaining('`@sentry/cloudflare/vite` plugin did not run'));
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('`@mytracelight/cloudflare/vite` plugin did not run'));
     });
 
     it('does not warn when the vite plugin ran, even before any module loaded', () => {
-      GLOBAL_OBJ.__SENTRY_ORCHESTRION__ = { bundler: new Set() };
+      GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ = { bundler: new Set() };
       const warn = vi.spyOn(debug, 'warn').mockImplementation(() => undefined);
 
       invokeOrchestrionInstrumentation(makeClient() as never, ['pg'], vi.fn(), []);

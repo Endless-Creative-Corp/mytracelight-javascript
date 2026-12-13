@@ -1,4 +1,4 @@
-import { getCurrentScope } from '@sentry/core';
+import { getCurrentScope } from '@mytracelight/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getFeedback } from '../../src/core/getFeedback';
 import { buildFeedbackIntegration } from '../../src/core/integration';
@@ -16,7 +16,7 @@ describe('getFeedback', () => {
 
   it('works with a client without Feedback', () => {
     mockSdk({
-      sentryOptions: {
+      mytracelightOptions: {
         integrations: [],
       },
     });
@@ -32,7 +32,7 @@ describe('getFeedback', () => {
 
     const configuredIntegration = feedbackIntegration({});
     mockSdk({
-      sentryOptions: {
+      mytracelightOptions: {
         integrations: [configuredIntegration],
       },
     });

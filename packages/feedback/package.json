@@ -1,10 +1,10 @@
 {
-  "name": "@sentry/feedback",
+  "name": "@mytracelight/feedback",
   "version": "11.27.0",
-  "description": "Sentry SDK integration for user feedback",
-  "repository": "git://github.com/getsentry/sentry-javascript.git",
-  "homepage": "https://github.com/getsentry/sentry-javascript/tree/master/packages/feedback",
-  "author": "Sentry",
+  "description": "MyTraceLight SDK integration for user feedback",
+  "repository": "git://github.com/enrichoalkalas01/mytracelight-javascript.git",
+  "homepage": "https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/feedback",
+  "author": "MyTraceLight",
   "license": "MIT",
   "engines": {
     "node": ">=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0"
@@ -33,10 +33,10 @@
     "access": "public"
   },
   "dependencies": {
-    "@sentry/core": "11.27.0"
+    "@mytracelight/core": "11.27.0"
   },
   "devDependencies": {
-    "@sentry-internal/rollup-utils": "11.27.0",
+    "@mytracelight-internal/rollup-utils": "11.27.0",
     "preact": "^10.29.8"
   },
   "scripts": {
@@ -46,7 +46,7 @@
     "build:dev": "pnpm run \"/^build:(transpile|types)$/\"",
     "build:types": "tsc -p tsconfig.types.json",
     "build:tarball": "pnpm pack",
-    "clean": "node ../../scripts/rm.mjs build sentry-feedback-*.tgz",
+    "clean": "node ../../scripts/rm.mjs build mytracelight-feedback-*.tgz",
     "lint:fix": "oxlint . --fix --type-aware",
     "lint": "oxlint . --type-aware",
     "lint:types": "oxlint src --type-aware --type-check",

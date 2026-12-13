@@ -2,7 +2,7 @@ import '../instrument.server';
 import { type EntryContext, HandleErrorFunction, ServerRouter } from 'react-router';
 import { createContentSecurityPolicy } from '@shopify/hydrogen';
 import { renderToReadableStream } from 'react-dom/server';
-import * as Sentry from '@sentry/react-router/cloudflare';
+import * as MyTraceLight from '@mytracelight/react-router/cloudflare';
 
 async function handleRequest(
   request: Request,
@@ -17,7 +17,7 @@ async function handleRequest(
     ],
   });
 
-  const body = Sentry.injectTraceMetaTags(
+  const body = MyTraceLight.injectTraceMetaTags(
     await renderToReadableStream(
       <NonceProvider>
         <ServerRouter context={reactRouterContext} url={request.url} nonce={nonce} />
@@ -33,7 +33,7 @@ async function handleRequest(
   responseHeaders.set('Content-Security-Policy', header);
 
   // Add the document policy header to enable JS profiling
-  // This is required for Sentry's profiling integration
+  // This is required for MyTraceLight's profiling integration
   responseHeaders.set('Document-Policy', 'js-profiling');
 
   return new Response(body, {
@@ -45,10 +45,10 @@ async function handleRequest(
 export const handleError: HandleErrorFunction = (error, { request }) => {
   // React Router may abort some interrupted requests, don't log those
   if (!request.signal.aborted) {
-    Sentry.captureException(error);
+    MyTraceLight.captureException(error);
     // optionally log the error so you can see it
     console.error(error);
   }
 };
 
-export default Sentry.wrapSentryHandleRequest(handleRequest);
+export default MyTraceLight.wrapMyTraceLightHandleRequest(handleRequest);

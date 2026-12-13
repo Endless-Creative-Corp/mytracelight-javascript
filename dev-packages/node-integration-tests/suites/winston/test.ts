@@ -185,7 +185,7 @@ describe('winston integration', () => {
 
       const logs = runner.getLogs();
 
-      const warning = logs.find(log => log.includes('Winston log level info is not captured by Sentry.'));
+      const warning = logs.find(log => log.includes('Winston log level info is not captured by MyTraceLight.'));
 
       expect(warning).not.toBeDefined();
     });
@@ -313,12 +313,12 @@ describe('winston integration', () => {
 
       const logs = runner.getLogs();
 
-      const warning = logs.find(log => log.includes('Winston log level myUnknownLevel is not captured by Sentry.'));
+      const warning = logs.find(log => log.includes('Winston log level myUnknownLevel is not captured by MyTraceLight.'));
 
       expect(warning).toBeDefined();
     });
 
-    test('should map custom winston levels to Sentry severity levels', async () => {
+    test('should map custom winston levels to MyTraceLight severity levels', async () => {
       const runner = createRunner()
         .withEnv({ CUSTOM_LEVEL_MAPPING: 'true' })
         .expect({

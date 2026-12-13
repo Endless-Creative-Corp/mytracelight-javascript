@@ -1,15 +1,15 @@
 import { HTTP_REQUEST_METHOD, URL_FULL, SERVER_ADDRESS } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
-import { sentryTest, TEST_HOST } from '../../../../utils/fixtures';
+import { mytracelightTest, TEST_HOST } from '../../../../utils/fixtures';
 import {
   envelopeRequestParser,
   shouldSkipTracingTest,
   waitForTransactionRequestOnUrl,
 } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('should create spans for fetch requests', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should create spans for fetch requests', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
   const req = await waitForTransactionRequestOnUrl(page, url);
   const tracingEvent = envelopeRequestParser(req);
@@ -29,14 +29,14 @@ sentryTest('should create spans for fetch requests', async ({ getLocalTestUrl, p
       data: {
         [HTTP_REQUEST_METHOD]: 'GET',
         [URL_FULL]: `${TEST_HOST}/test-req/${index}`,
-        [SERVER_ADDRESS]: 'sentry-test.io',
+        [SERVER_ADDRESS]: 'mytracelight-test.io',
         type: 'fetch',
       },
     }),
   );
 });
 
-sentryTest('should attach `sentry-trace` header to fetch requests', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should attach `sentry-trace` header to fetch requests', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const requests = (

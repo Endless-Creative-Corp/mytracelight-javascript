@@ -1,12 +1,12 @@
-import { debug, isObjectLike } from '@sentry/core';
-import { wrapMcpServerWithSentry } from '@sentry/core/server';
+import { debug, isObjectLike } from '@mytracelight/core';
+import { wrapMcpServerWithMyTraceLight } from '@mytracelight/core/server';
 import type { FeedbackToolDefinition } from './createFeedbackTool';
 import { createFeedbackTool } from './createFeedbackTool';
 import { DEBUG_BUILD } from '../debug-build';
 import { DEFAULT_FEEDBACK_TOOL_NAME } from './captureFeedback';
 import type { McpFeedbackIntegrationOptions } from './integration';
 
-// The public parameter is `object`, like `wrapMcpServerWithSentry`, so any MCP SDK version's server is accepted.
+// The public parameter is `object`, like `wrapMcpServerWithMyTraceLight`, so any MCP SDK version's server is accepted.
 interface McpServerLike {
   registerTool?: (
     name: string,
@@ -24,19 +24,19 @@ export type AddFeedbackToolOptions = McpFeedbackIntegrationOptions;
 
 /**
  * Registers a tool on an MCP server that lets agents report friction with the server's tools.
- * Reports are sent to Sentry as User Feedback, tagged with `feedback.kind`, `feedback.impact` and `feedback.tool`.
+ * Reports are sent to MyTraceLight as User Feedback, tagged with `feedback.kind`, `feedback.impact` and `feedback.tool`.
  *
  * Errors from the server's other tools also tell the agent about the feedback tool, unless `errorHints` is `false`.
  * Successful results are never modified; use `withFeedbackHint` to add the hint to those yourself.
- * The server is wrapped with `wrapMcpServerWithSentry` if it isn't yet, which the hints need, so it also gets MCP spans and
+ * The server is wrapped with `wrapMcpServerWithMyTraceLight` if it isn't yet, which the hints need, so it also gets MCP spans and
  * captured tool errors.
  * `serverName` defaults to the server's title or name.
- * It can be called before `Sentry.init()`: without a client, the tool returns an error and other tools' errors get no hint.
+ * It can be called before `MyTraceLight.init()`: without a client, the tool returns an error and other tools' errors get no hint.
  * Does nothing when the server already has a tool with that name, such as one `mcpFeedbackIntegration` registered.
  *
  * @example
  * ```ts
- * const server = Sentry.wrapMcpServerWithSentry(new McpServer({ name: 'acme', version: '1.0.0' }));
+ * const server = MyTraceLight.wrapMcpServerWithMyTraceLight(new McpServer({ name: 'acme', version: '1.0.0' }));
  * addFeedbackTool(server, { serverName: 'Acme' });
  *
  * // In a tool whose search came back empty
@@ -51,7 +51,7 @@ export function addFeedbackTool(mcpServer: object, options: AddFeedbackToolOptio
   }
 
   // Before the name check: wrapping runs `mcpFeedbackIntegration` if it is installed, which may register the tool first.
-  wrapMcpServerWithSentry(mcpServer);
+  wrapMcpServerWithMyTraceLight(mcpServer);
 
   const name = options.name ?? DEFAULT_FEEDBACK_TOOL_NAME;
   if (name in server._registeredTools) {

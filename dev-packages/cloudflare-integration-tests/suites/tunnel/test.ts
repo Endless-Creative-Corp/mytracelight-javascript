@@ -1,5 +1,5 @@
-import type { Envelope, Event } from '@sentry/core';
-import { createEnvelope, getTunnelPath, serializeEnvelope, uuid4 } from '@sentry/core';
+import type { Envelope, Event } from '@mytracelight/core';
+import { createEnvelope, getTunnelPath, serializeEnvelope, uuid4 } from '@mytracelight/core';
 import { expect, it } from 'vitest';
 import { createRunner } from '../../runner';
 
@@ -23,19 +23,19 @@ function eventWithMessage(message: string): (envelope: Envelope) => void {
   };
 }
 
-it('forwards with handleTunnelRequestIfMatched inside withSentry, and outside it with named options', async ({
+it('forwards with handleTunnelRequestIfMatched inside withMyTraceLight, and outside it with named options', async ({
   signal,
 }) => {
   const runner = createRunner(__dirname)
-    .expect(eventWithMessage('inside withSentry'))
-    .expect(eventWithMessage('outside withSentry'))
+    .expect(eventWithMessage('inside withMyTraceLight'))
+    .expect(eventWithMessage('outside withMyTraceLight'))
     .expect(eventWithMessage('done'))
     .start(signal);
   const dsn = (await runner.makeRequest<string>('get', '/dsn'))!;
   const tunnelPath = getTunnelPath(dsn)!;
 
-  await runner.makeRequest('post', tunnelPath, { data: browserEnvelope(dsn, 'inside withSentry') });
-  await runner.makeRequest('post', `/outside${tunnelPath}`, { data: browserEnvelope(dsn, 'outside withSentry') });
+  await runner.makeRequest('post', tunnelPath, { data: browserEnvelope(dsn, 'inside withMyTraceLight') });
+  await runner.makeRequest('post', `/outside${tunnelPath}`, { data: browserEnvelope(dsn, 'outside withMyTraceLight') });
   expect(await runner.makeRequest('post', '/api', { data: browserEnvelope(dsn, 'not a tunnel') })).toBe('app');
 
   await runner.makeRequest('get', '/done');

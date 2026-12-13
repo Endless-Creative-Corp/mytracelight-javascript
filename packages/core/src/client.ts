@@ -45,7 +45,7 @@ import { merge } from './utils/merge';
 import { checkOrSetAlreadyCaught, uuid4 } from './utils/misc';
 import { parseSampleRate } from './utils/parseSampleRate';
 import { prepareEvent } from './utils/prepareEvent';
-import { makePromiseBuffer, type PromiseBuffer, SENTRY_BUFFER_FULL_ERROR } from './utils/promisebuffer';
+import { makePromiseBuffer, type PromiseBuffer, MYTRACELIGHT_BUFFER_FULL_ERROR } from './utils/promisebuffer';
 import { safeMathRandom } from './utils/randomSafeContext';
 import { safeCallback } from './utils/safeCallback';
 import { reparentChildSpans, shouldIgnoreSpan } from './utils/should-ignore-span';
@@ -58,13 +58,13 @@ import { applyBeforeSendSpanCallback } from './tracing/spans/beforeSendSpan';
 const ALREADY_SEEN_ERROR = "Not capturing exception because it's already been captured.";
 const MISSING_RELEASE_FOR_SESSION_ERROR = 'Discarded session because of missing or non-string release';
 
-const INTERNAL_ERROR_SYMBOL = Symbol.for('SentryInternalError');
-const DO_NOT_SEND_EVENT_SYMBOL = Symbol.for('SentryDoNotSendEventError');
+const INTERNAL_ERROR_SYMBOL = Symbol.for('MyTraceLightInternalError');
+const DO_NOT_SEND_EVENT_SYMBOL = Symbol.for('MyTraceLightDoNotSendEventError');
 
 // Clones of a scope keep their own reference to its client, so unbinding a
 // closed client from one scope does not reach the others. The mark lives on
 // the client under a `Symbol.for` key, so every copy of the SDK can read it.
-const CLOSED_CLIENT_SYMBOL = Symbol.for('SentryClosedClient');
+const CLOSED_CLIENT_SYMBOL = Symbol.for('MyTraceLightClosedClient');
 
 /**
  * Whether `close()` was called on the given client. This is also `true` while
@@ -121,8 +121,8 @@ function _isDoNotSendEventError(error: unknown): error is DoNotSendEventError {
  *
  * If a Dsn is specified in the options, it will be parsed and stored. Use
  * {@link Client.getDsn} to retrieve the Dsn at any moment. In case the Dsn is
- * invalid, the constructor will throw a {@link SentryException}. Note that
- * without a valid Dsn, the SDK will not send any events to Sentry.
+ * invalid, the constructor will throw a {@link MyTraceLightException}. Note that
+ * without a valid Dsn, the SDK will not send any events to MyTraceLight.
  *
  * Before sending an event, it is passed through
  * {@link Client._prepareEvent} to add SDK information and scope data
@@ -222,7 +222,7 @@ export abstract class Client<O extends ClientOptions = ClientOptions> {
         console.warn(
           `Ignoring \`beforeSendSpan\`: ${
             traceLifecycle === 'static' ? 'wrap it with' : 'remove'
-          } \`Sentry.withStaticSpan\` to use it with \`traceLifecycle: "${traceLifecycle}"\`.`,
+          } \`MyTraceLight.withStaticSpan\` to use it with \`traceLifecycle: "${traceLifecycle}"\`.`,
         );
       });
     }
@@ -248,7 +248,7 @@ export abstract class Client<O extends ClientOptions = ClientOptions> {
   }
 
   /**
-   * Captures an exception event and sends it to Sentry.
+   * Captures an exception event and sends it to MyTraceLight.
    *
    * Unlike `captureException` exported from every SDK, this method requires that you pass it the current scope.
    */
@@ -278,7 +278,7 @@ export abstract class Client<O extends ClientOptions = ClientOptions> {
   }
 
   /**
-   * Captures a message event and sends it to Sentry.
+   * Captures a message event and sends it to MyTraceLight.
    *
    * Unlike `captureMessage` exported from every SDK, this method requires that you pass it the current scope.
    */
@@ -315,7 +315,7 @@ export abstract class Client<O extends ClientOptions = ClientOptions> {
   }
 
   /**
-   * Captures a manually created event and sends it to Sentry.
+   * Captures a manually created event and sends it to MyTraceLight.
    *
    * Unlike `captureEvent` exported from every SDK, this method requires that you pass it the current scope.
    */
@@ -356,7 +356,7 @@ export abstract class Client<O extends ClientOptions = ClientOptions> {
   }
 
   /**
-   * Create a cron monitor check in and send it to Sentry. This method is not available on all clients.
+   * Create a cron monitor check in and send it to MyTraceLight. This method is not available on all clients.
    *
    * @param checkIn An object that describes a check in.
    * @param upsertMonitorConfig An optional object that describes a monitor config. Use this if you want
@@ -526,7 +526,7 @@ export abstract class Client<O extends ClientOptions = ClientOptions> {
   }
 
   /**
-   * Send a fully prepared event to Sentry.
+   * Send a fully prepared event to MyTraceLight.
    */
   public sendEvent(event: Event, hint: EventHint = {}): void {
     this.emit('beforeSendEvent', event, hint);
@@ -553,7 +553,7 @@ export abstract class Client<O extends ClientOptions = ClientOptions> {
   }
 
   /**
-   * Send a session or session aggregrates to Sentry.
+   * Send a session or session aggregrates to MyTraceLight.
    */
   public sendSession(session: Session | SessionAggregates): void {
     // Backfill release and environment on session
@@ -586,7 +586,7 @@ export abstract class Client<O extends ClientOptions = ClientOptions> {
   }
 
   /**
-   * Record on the client that an event got dropped (ie, an event that will not be sent to Sentry).
+   * Record on the client that an event got dropped (ie, an event that will not be sent to MyTraceLight).
    */
   public recordDroppedEvent(reason: EventDropReason, category: DataCategory, count: number = 1): void {
     if (this._options.sendClientReports) {
@@ -594,7 +594,7 @@ export abstract class Client<O extends ClientOptions = ClientOptions> {
       // but still keep the distinction between different type of outcomes.
       // We could use nested maps, but it's much easier to read and type this way.
       // A correct type for map-based implementation if we want to go that route
-      // would be `Partial<Record<SentryRequestType, Partial<Record<Outcome, number>>>>`
+      // would be `Partial<Record<MyTraceLightRequestType, Partial<Record<Outcome, number>>>>`
       // With typescript 4.1 we could even use template literal types
       const key = `${reason}:${category}`;
       DEBUG_BUILD && debug.log(`Recording outcome: "${key}"${count > 1 ? ` (${count} times)` : ''}`);
@@ -792,7 +792,7 @@ export abstract class Client<O extends ClientOptions = ClientOptions> {
     hook: 'startPageLoadSpan',
     callback: (
       options: StartSpanOptions,
-      traceOptions?: { sentryTrace?: string | undefined; baggage?: string | undefined },
+      traceOptions?: { mytracelightTrace?: string | undefined; baggage?: string | undefined },
     ) => void,
   ): () => void;
 
@@ -926,7 +926,7 @@ export abstract class Client<O extends ClientOptions = ClientOptions> {
   /**
    * A hook that is called when the UI Profiler should start profiling.
    *
-   * This hook is called when running `Sentry.uiProfiler.startProfiler()`.
+   * This hook is called when running `MyTraceLight.uiProfiler.startProfiler()`.
    *
    * @returns {() => void} A function that, when executed, removes the registered callback.
    */
@@ -935,7 +935,7 @@ export abstract class Client<O extends ClientOptions = ClientOptions> {
   /**
    * A hook that is called when the UI Profiler should stop profiling.
    *
-   * This hook is called when running `Sentry.uiProfiler.stopProfiler()`.
+   * This hook is called when running `MyTraceLight.uiProfiler.stopProfiler()`.
    *
    * @returns {() => void} A function that, when executed, removes the registered callback.
    */
@@ -953,7 +953,7 @@ export abstract class Client<O extends ClientOptions = ClientOptions> {
   public on(hook: 'orchestrion.module-injected', callback: (moduleName: string) => void): () => void;
 
   /**
-   * A hook that is called when `wrapMcpServerWithSentry` wraps an MCP server, automatically or by hand.
+   * A hook that is called when `wrapMcpServerWithMyTraceLight` wraps an MCP server, automatically or by hand.
    * Called once per server, and only while a client exists. Receives the wrapped server.
    *
    * @returns {() => void} A function that, when executed, removes the registered callback.
@@ -1075,7 +1075,7 @@ export abstract class Client<O extends ClientOptions = ClientOptions> {
   public emit(hook: 'preprocessEvent', event: Event, hint?: EventHint): void;
 
   /**
-   * Fire a hook event to process a user on an event before it is sent to Sentry, after all other processors have run.
+   * Fire a hook event to process a user on an event before it is sent to MyTraceLight, after all other processors have run.
    * Expects to be given an Event & EventHint as the second/third argument.
    */
   public emit(hook: 'postprocessEvent', event: Event, hint?: EventHint): void;
@@ -1124,7 +1124,7 @@ export abstract class Client<O extends ClientOptions = ClientOptions> {
   public emit(
     hook: 'startPageLoadSpan',
     options: StartSpanOptions,
-    traceOptions?: { sentryTrace?: string | undefined; baggage?: string | undefined },
+    traceOptions?: { mytracelightTrace?: string | undefined; baggage?: string | undefined },
   ): void;
 
   /**
@@ -1249,7 +1249,7 @@ export abstract class Client<O extends ClientOptions = ClientOptions> {
   public emit(hook: 'orchestrion.module-injected', moduleName: string): void;
 
   /**
-   * Emit a hook when `wrapMcpServerWithSentry` wraps an MCP server.
+   * Emit a hook when `wrapMcpServerWithMyTraceLight` wraps an MCP server.
    */
   public emit(hook: 'afterWrapMcpServer', server: object): void;
 
@@ -1264,7 +1264,7 @@ export abstract class Client<O extends ClientOptions = ClientOptions> {
   }
 
   /**
-   * Send an envelope to Sentry.
+   * Send an envelope to MyTraceLight.
    */
   // @ts-expect-error - PromiseLike is a subset of Promise
   public async sendEnvelope(envelope: Envelope): PromiseLike<TransportMakeRequestResponse> {
@@ -1523,14 +1523,14 @@ export abstract class Client<O extends ClientOptions = ClientOptions> {
   }
 
   /**
-   * Processes an event (either error or message) and sends it to Sentry.
+   * Processes an event (either error or message) and sends it to MyTraceLight.
    *
    * This also adds breadcrumbs and context information to the event. However,
    * platform specific meta data (such as the User's IP address) must be added
    * by the SDK implementor.
    *
    *
-   * @param event The event to send to Sentry.
+   * @param event The event to send to MyTraceLight.
    * @param hint May contain additional information about the original exception.
    * @param currentScope A scope containing event metadata.
    * @returns A SyncPromise that resolves with the event or rejects in case event was/will not be send.
@@ -1653,7 +1653,7 @@ export abstract class Client<O extends ClientOptions = ClientOptions> {
           }
         }
 
-        // None of the Sentry built event processor will update transaction name,
+        // None of the MyTraceLight built event processor will update transaction name,
         // so if the transaction name has been changed by an event processor, we know
         // it has to come from custom event processor added by a user
         const transactionInfo = processedEvent.transaction_info;
@@ -1683,7 +1683,7 @@ export abstract class Client<O extends ClientOptions = ClientOptions> {
       reason => {
         this._numProcessing--;
 
-        if (reason === SENTRY_BUFFER_FULL_ERROR) {
+        if (reason === MYTRACELIGHT_BUFFER_FULL_ERROR) {
           this.recordDroppedEvent('queue_overflow', dataCategory);
         }
 

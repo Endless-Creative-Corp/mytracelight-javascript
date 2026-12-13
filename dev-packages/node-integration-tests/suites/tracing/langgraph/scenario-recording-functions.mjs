@@ -1,8 +1,8 @@
 import { tool } from '@langchain/core/tools';
 import { ChatAnthropic } from '@langchain/anthropic';
 import { createReactAgent } from '@langchain/langgraph/prebuilt';
-import * as Sentry from '@sentry/node';
-import { anthropicMessage, startMockServer } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { anthropicMessage, startMockServer } from '@mytracelight-internal/node-integration-tests';
 import express from 'express';
 import { z } from 'zod';
 
@@ -33,7 +33,7 @@ function startMockAnthropicApi() {
 async function run() {
   const server = await startMockAnthropicApi();
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     const llm = new ChatAnthropic({
       model: 'claude-3-5-sonnet-20241022',
       apiKey: 'mock-api-key',
@@ -50,7 +50,7 @@ async function run() {
     const agent = createReactAgent({ llm, tools: [lookup] });
 
     for (const privacy of ['public', 'private']) {
-      await Sentry.withScope(async scope => {
+      await MyTraceLight.withScope(async scope => {
         scope.setTag('privacy', privacy);
         scopeToFlip = scope;
         await agent.invoke(
@@ -61,7 +61,7 @@ async function run() {
     }
   });
 
-  await Sentry.flush(2000);
+  await MyTraceLight.flush(2000);
   server.close();
 }
 

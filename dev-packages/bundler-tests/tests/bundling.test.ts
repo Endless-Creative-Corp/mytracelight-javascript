@@ -170,10 +170,10 @@ function bundleEntryWithWebpack(
 }
 
 describe('esm tree-shaking', () => {
-  test('edge bundle using @sentry/vercel-edge drops unused node: imports', async () => {
+  test('edge bundle using @mytracelight/vercel-edge drops unused node: imports', async () => {
     const code = await bundleEntryWithWebpack(
       'webpack-edge-treeshake',
-      `import { init, captureException } from '@sentry/vercel-edge';\ninit();\ncaptureException(new Error('edge'));\n`,
+      `import { init, captureException } from '@mytracelight/vercel-edge';\ninit();\ncaptureException(new Error('edge'));\n`,
       () => ({
         target: 'webworker',
         externals: {
@@ -198,16 +198,16 @@ describe('esm tree-shaking', () => {
     expect(code).not.toMatch(/["']node:(fs|module|path|os|child_process|worker_threads|http|https|net|tls)["']/);
   });
 
-  test('@sentry/node default ESM export tree-shakes unused integrations and runtime injection', async () => {
+  test('@mytracelight/node default ESM export tree-shakes unused integrations and runtime injection', async () => {
     const code = await bundleEntryWithWebpack(
       'webpack-node-treeshake',
-      `import { getDefaultIntegrationsWithoutPerformance, initWithoutDefaultIntegrations, captureException } from '@sentry/node';\ninitWithoutDefaultIntegrations({ defaultIntegrations: getDefaultIntegrationsWithoutPerformance() });\ncaptureException(new Error('node'));\n`,
+      `import { getDefaultIntegrationsWithoutPerformance, initWithoutDefaultIntegrations, captureException } from '@mytracelight/node';\ninitWithoutDefaultIntegrations({ defaultIntegrations: getDefaultIntegrationsWithoutPerformance() });\ncaptureException(new Error('node'));\n`,
       () => ({
         target: 'node',
         plugins: [
           new webpack.DefinePlugin({
-            __SENTRY_CHANNEL_INJECTION__: false,
-            __SENTRY_TRACING__: false,
+            __MYTRACELIGHT_CHANNEL_INJECTION__: false,
+            __MYTRACELIGHT_TRACING__: false,
           }),
         ],
         optimization: {
@@ -252,7 +252,7 @@ async function bundleWithEsbuild(entrySource: string, build: 'flat' | 'per-modul
 describe('flat esm tree-shaking', () => {
   test('esbuild drops unused integrations from the flat build', async () => {
     const code = await bundleWithEsbuild(
-      `import { captureException } from '@sentry/node';\ncaptureException(new Error('node'));\n`,
+      `import { captureException } from '@mytracelight/node';\ncaptureException(new Error('node'));\n`,
       'flat',
     );
 
@@ -263,7 +263,7 @@ describe('flat esm tree-shaking', () => {
   test('esbuild bundles init() from the flat build about as small as from the per-module build', async () => {
     const bundleInit = (build: 'flat' | 'per-module'): Promise<string> =>
       bundleWithEsbuild(
-        `import { init } from '@sentry/node';\ninit({ dsn: 'https://public@dsn.ingest.sentry.io/1' });\n`,
+        `import { init } from '@mytracelight/node';\ninit({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1' });\n`,
         build,
       );
     const [flat, modular] = await Promise.all([bundleInit('flat'), bundleInit('per-module')]);
@@ -284,7 +284,7 @@ function sdkBuilds(files: string[]): string[] {
   return [...builds].sort();
 }
 
-const NODE_ENTRY = `import { init } from '@sentry/node';\ninit({ dsn: 'https://public@dsn.ingest.sentry.io/1' });\n`;
+const NODE_ENTRY = `import { init } from '@mytracelight/node';\ninit({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1' });\n`;
 
 async function esbuildInputs(contents: string, options: esbuild.BuildOptions): Promise<string[]> {
   const result = await esbuild.build({
@@ -361,8 +361,8 @@ describe('build resolution', () => {
     expect(sdkBuilds(await rollupFiles('rollup-resolution'))).toEqual(['esm']);
   });
 
-  test('esbuild for the browser resolves the per-module build of @sentry/core', async () => {
-    const entry = `import { init } from '@sentry/browser';\ninit({});\n`;
+  test('esbuild for the browser resolves the per-module build of @mytracelight/core', async () => {
+    const entry = `import { init } from '@mytracelight/browser';\ninit({});\n`;
     const inputs = (await esbuildInputs(entry, { platform: 'browser' })).filter(file =>
       file.includes('/packages/core/'),
     );
@@ -370,8 +370,8 @@ describe('build resolution', () => {
     expect(sdkBuilds(inputs)).toEqual(['esm']);
   });
 
-  test('esbuild with wrangler conditions resolves the per-module build for @sentry/cloudflare', async () => {
-    const entry = `import { withSentry } from '@sentry/cloudflare';\nexport default withSentry(() => ({}), { fetch: () => new Response('') });\n`;
+  test('esbuild with wrangler conditions resolves the per-module build for @mytracelight/cloudflare', async () => {
+    const entry = `import { withMyTraceLight } from '@mytracelight/cloudflare';\nexport default withMyTraceLight(() => ({}), { fetch: () => new Response('') });\n`;
     const inputs = await esbuildInputs(entry, {
       platform: 'browser',
       conditions: ['workerd', 'worker', 'browser'],
@@ -380,8 +380,8 @@ describe('build resolution', () => {
     expect(sdkBuilds(inputs)).toEqual(['esm']);
   });
 
-  test('esbuild with edge-light conditions resolves the per-module build for @sentry/vercel-edge', async () => {
-    const entry = `import { init } from '@sentry/vercel-edge';\ninit();\n`;
+  test('esbuild with edge-light conditions resolves the per-module build for @mytracelight/vercel-edge', async () => {
+    const entry = `import { init } from '@mytracelight/vercel-edge';\ninit();\n`;
     const inputs = await esbuildInputs(entry, {
       platform: 'browser',
       conditions: ['edge-light', 'worker'],

@@ -3,7 +3,7 @@ import type { Plugin } from 'vite';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { VIRTUAL_GLOBAL_VALUES_FILE } from '../../src/vite/injectGlobalValues';
 import { createKitConfigResolver, isNativeServerTracingEnabled } from '../../src/vite/kitConfig';
-import { sentrySvelteKit } from '../../src/vite/sentryVitePlugins';
+import { mytracelightSvelteKit } from '../../src/vite/mytracelightVitePlugins';
 
 const loadSvelteConfig = vi.hoisted(() => vi.fn().mockResolvedValue({}));
 
@@ -41,7 +41,7 @@ describe('createKitConfigResolver', () => {
   it('returns a plugin that runs before other plugins', () => {
     const resolver = createKitConfigResolver();
 
-    expect(resolver.plugin.name).toEqual('sentry-sveltekit-kit-config-resolver');
+    expect(resolver.plugin.name).toEqual('mytracelight-sveltekit-kit-config-resolver');
     expect(resolver.plugin.enforce).toEqual('pre');
   });
 
@@ -192,21 +192,21 @@ describe('resolution through a real Vite config resolution', () => {
   it('resolves the SvelteKit config when Vite runs the plugins', async () => {
     const { resolveConfig } = await import('vite');
 
-    const sentryPlugins = await sentrySvelteKit({ autoUploadSourceMaps: true, autoInstrument: false });
+    const mytracelightPlugins = await mytracelightSvelteKit({ autoUploadSourceMaps: true, autoInstrument: false });
 
     const resolved = await resolveConfig(
       {
         configFile: false,
         logLevel: 'error',
-        plugins: [sentryPlugins, sveltekitLike({ kit: { outDir: fromCwd('resolved-through-vite') } })],
+        plugins: [mytracelightPlugins, sveltekitLike({ kit: { outDir: fromCwd('resolved-through-vite') } })],
       },
       'build',
     );
 
-    expect(resolved.plugins.map(plugin => plugin.name)).toContain('sentry-sveltekit-kit-config-resolver');
+    expect(resolved.plugins.map(plugin => plugin.name)).toContain('mytracelight-sveltekit-kit-config-resolver');
 
     const globalValuesPlugin = resolved.plugins.find(
-      plugin => plugin.name === 'sentry-sveltekit-global-values-injection-plugin',
+      plugin => plugin.name === 'mytracelight-sveltekit-global-values-injection-plugin',
     )!;
 
     // @ts-expect-error this hook exists and is callable

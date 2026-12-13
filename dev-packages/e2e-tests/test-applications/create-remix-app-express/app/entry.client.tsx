@@ -1,5 +1,5 @@
 import { RemixBrowser, useLocation, useMatches } from '@remix-run/react';
-import * as Sentry from '@sentry/remix';
+import * as MyTraceLight from '@mytracelight/remix';
 import { StrictMode, startTransition, useEffect } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 
@@ -7,22 +7,22 @@ import { hydrateRoot } from 'react-dom/client';
 declare global {
   interface Window {
     ENV: {
-      SENTRY_DSN: string;
+      MYTRACELIGHT_DSN: string;
       [key: string]: unknown;
     };
   }
 }
 
-Sentry.init({
+MyTraceLight.init({
   environment: 'qa', // dynamic sampling bias to keep transactions
-  dsn: window.ENV.SENTRY_DSN,
+  dsn: window.ENV.MYTRACELIGHT_DSN,
   integrations: [
-    Sentry.browserTracingIntegration({
+    MyTraceLight.browserTracingIntegration({
       useEffect,
       useLocation,
       useMatches,
     }),
-    Sentry.replayIntegration(),
+    MyTraceLight.replayIntegration(),
   ],
   // Performance Monitoring
   tracesSampleRate: 1.0, // Capture 100% of the transactions, reduce in production!

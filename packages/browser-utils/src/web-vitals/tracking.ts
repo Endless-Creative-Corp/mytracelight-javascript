@@ -1,5 +1,5 @@
-import type { Client, Measurements, Span } from '@sentry/core';
-import { browserPerformanceTimeOrigin, debug, filterCollectedUrl, setMeasurement, spanToJSON } from '@sentry/core';
+import type { Client, Measurements, Span } from '@mytracelight/core';
+import { browserPerformanceTimeOrigin, debug, filterCollectedUrl, setMeasurement, spanToJSON } from '@mytracelight/core';
 import {
   BROWSER_NAVIGATION_TYPE,
   SENTRY_OP,

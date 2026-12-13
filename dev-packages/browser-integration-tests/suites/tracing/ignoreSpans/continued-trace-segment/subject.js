@@ -1,3 +1,3 @@
 document.getElementById('fetch').addEventListener('click', () => {
-  fetch('http://sentry-test-external.io');
+  fetch('http://mytracelight-test-external.io');
 });

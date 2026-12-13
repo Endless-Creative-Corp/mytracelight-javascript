@@ -1,4 +1,4 @@
-import { _INTERNAL_captureOptionsSetByUser } from '@sentry/core';
+import { _INTERNAL_captureOptionsSetByUser } from '@mytracelight/core';
 import { initBaseSdk } from './baseSdk';
 import type { CloudflareClient, CloudflareOptions } from './client';
 import { setupOpenTelemetryTracer } from './opentelemetry/tracer';
@@ -15,12 +15,12 @@ export { getDefaultIntegrations } from './baseSdk';
 export function init(userOptions: CloudflareOptions): CloudflareClient | undefined {
   const options = _INTERNAL_captureOptionsSetByUser(userOptions);
 
-  // Like most Node-based SDKs, Cloudflare defaults to running without a Sentry OpenTelemetry tracer
+  // Like most Node-based SDKs, Cloudflare defaults to running without a MyTraceLight OpenTelemetry tracer
   // provider. Scope isolation is handled by the entrypoint wrappers' AsyncLocalStorage strategy.
   options.enableOpenTelemetrySetup ??= false;
 
   // Opt-in only: when `enableOpenTelemetrySetup` is `true`, set up a custom trace provider so spans
-  // emitted via `@opentelemetry/api` are captured by Sentry. See the option's docs for the caveats.
+  // emitted via `@opentelemetry/api` are captured by MyTraceLight. See the option's docs for the caveats.
   if (options.enableOpenTelemetrySetup) {
     setupOpenTelemetryTracer();
   }
@@ -30,7 +30,7 @@ export function init(userOptions: CloudflareOptions): CloudflareClient | undefin
 
 /**
  * `wrapRequestHandler` backed by `init`, so the request honors `enableOpenTelemetrySetup`. The
- * `@sentry/cloudflare/request` variant deliberately skips it to stay usable without `nodejs_compat`.
+ * `@mytracelight/cloudflare/request` variant deliberately skips it to stay usable without `nodejs_compat`.
  *
  * For framework SDKs building on the main entry point, e.g. SvelteKit, whose OpenTelemetry spans
  * need the tracer provider.

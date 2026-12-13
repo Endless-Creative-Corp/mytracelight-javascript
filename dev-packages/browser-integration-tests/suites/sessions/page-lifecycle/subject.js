@@ -7,8 +7,8 @@ document.getElementById('navigate').addEventListener('click', () => {
 });
 
 document.getElementById('manual-session').addEventListener('click', () => {
-  Sentry.startSession();
-  Sentry.captureException('Test error from manual session');
+  MyTraceLight.startSession();
+  MyTraceLight.captureException('Test error from manual session');
 });
 
 document.getElementById('error').addEventListener('click', () => {

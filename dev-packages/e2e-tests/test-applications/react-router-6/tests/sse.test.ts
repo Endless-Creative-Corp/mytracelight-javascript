@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
-import { collectStreamedSpans, getSpanOp } from '@sentry-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
+import { collectStreamedSpans, getSpanOp } from '@mytracelight-internal/test-utils';
 
 // Under span streaming the http.client name is only `<METHOD> <domain>`, so the request URL has to
 // come from the `url.full` attribute.

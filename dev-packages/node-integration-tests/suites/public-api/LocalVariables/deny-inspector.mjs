@@ -13,7 +13,7 @@ export async function resolve(specifier, context, nextResolve) {
 );
 
 (async () => {
-  const Sentry = await import('@sentry/node');
+  const MyTraceLight = await import('@mytracelight/node');
 
-  Sentry.init();
+  MyTraceLight.init();
 })();

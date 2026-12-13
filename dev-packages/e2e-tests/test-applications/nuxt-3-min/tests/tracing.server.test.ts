@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 // Parametrization does not work in Nuxt 3.7 yet, so server segments keep a method-only name and
 // have to be selected via their `url.path` attribute.

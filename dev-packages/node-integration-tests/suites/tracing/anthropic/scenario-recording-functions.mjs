@@ -1,12 +1,12 @@
 import Anthropic from '@anthropic-ai/sdk';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
 import {
   anthropicMessage,
   anthropicMessageStream,
   startMockServer,
   streamSseEvents,
-} from '@sentry-internal/node-integration-tests';
+} from '@mytracelight-internal/node-integration-tests';
 
 function startMockAnthropicServer() {
   const app = express();
@@ -29,7 +29,7 @@ function startMockAnthropicServer() {
 async function run() {
   const server = await startMockAnthropicServer();
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     const client = new Anthropic({
       apiKey: 'mock-api-key',
       baseURL: `${server.url}/anthropic`,
@@ -41,18 +41,18 @@ async function run() {
       metadata: { user_id: userId },
     });
 
-    await Sentry.withScope(async scope => {
+    await MyTraceLight.withScope(async scope => {
       scope.setTag('privacy', 'public');
       await client.messages.create(request('public'));
     });
 
-    await Sentry.withScope(async scope => {
+    await MyTraceLight.withScope(async scope => {
       scope.setTag('privacy', 'private');
       await client.messages.create(request('private'));
 
       // Changing the tag after the call started must not change its outputs decision.
       const stream = await client.messages.create({ ...request('public'), stream: true });
-      Sentry.getCurrentScope().setTag('privacy', 'public');
+      MyTraceLight.getCurrentScope().setTag('privacy', 'public');
       for await (const event of stream) {
         void event;
       }

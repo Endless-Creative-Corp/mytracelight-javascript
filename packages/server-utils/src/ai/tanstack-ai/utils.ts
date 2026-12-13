@@ -1,4 +1,4 @@
-import { stringify } from '@sentry/core';
+import { stringify } from '@mytracelight/core';
 import {
   GEN_AI_INPUT_MESSAGES,
   GEN_AI_REQUEST_MAX_TOKENS,

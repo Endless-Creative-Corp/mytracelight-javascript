@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/react';
+import * as MyTraceLight from '@mytracelight/react';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import {
@@ -13,13 +13,13 @@ import Index from './pages/Index';
 import User from './pages/User';
 import Group from './pages/Group';
 
-const replay = Sentry.replayIntegration();
+const replay = MyTraceLight.replayIntegration();
 
-Sentry.init({
+MyTraceLight.init({
   // environment: 'qa', // dynamic sampling bias to keep transactions
   dsn: process.env.REACT_APP_E2E_TEST_DSN,
   integrations: [
-    Sentry.reactRouterV6BrowserTracingIntegration({
+    MyTraceLight.reactRouterV6BrowserTracingIntegration({
       useEffect: React.useEffect,
       useLocation,
       useNavigationType,
@@ -42,9 +42,9 @@ Sentry.init({
   debug: !!process.env.DEBUG,
 });
 
-const sentryCreateHashRouter = Sentry.wrapCreateBrowserRouterV6(createHashRouter);
+const mytracelightCreateHashRouter = MyTraceLight.wrapCreateBrowserRouterV6(createHashRouter);
 
-const router = sentryCreateHashRouter([
+const router = mytracelightCreateHashRouter([
   {
     path: '/',
     element: <Index />,

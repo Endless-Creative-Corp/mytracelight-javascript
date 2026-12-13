@@ -1,6 +1,6 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-Sentry.registerWebWorker({ self });
+MyTraceLight.registerWebWorker({ self });
 
 // Let the main thread know the worker is ready
 self.postMessage({

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForEnvelopeItem, waitForError } from '@sentry-internal/test-utils';
+import { waitForEnvelopeItem, waitForError } from '@mytracelight-internal/test-utils';
 
 test('Cron job triggers send of in_progress envelope', async ({ baseURL }) => {
   const inProgressEnvelopePromise = waitForEnvelopeItem('nestjs-fastify', envelope => {
@@ -62,7 +62,7 @@ test('Cron job triggers send of in_progress envelope', async ({ baseURL }) => {
   await fetch(`${baseURL}/kill-test-cron/test-cron-job`);
 });
 
-test('Sends exceptions to Sentry on error in cron job', async ({ baseURL }) => {
+test('Sends exceptions to MyTraceLight on error in cron job', async ({ baseURL }) => {
   const errorEventPromise = waitForError('nestjs-fastify', event => {
     return (
       !event.type &&

@@ -10,7 +10,7 @@ describe('makeTunnelBasePathPlugin', () => {
     const result = transform('export const basename = "/app";', '\0virtual:react-router/server-build', { ssr: true });
 
     expect(result?.code).toContain("__sentrySetTunnelBasePath(typeof basename === 'string' ? basename : undefined);");
-    expect(result?.code).toContain("from '@sentry/react-router'");
+    expect(result?.code).toContain("from '@mytracelight/react-router'");
   });
 
   it('leaves other modules and the client build alone', () => {

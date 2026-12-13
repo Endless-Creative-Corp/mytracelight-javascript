@@ -52,7 +52,7 @@ export interface SpanBufferOptions {
 }
 
 /**
- * A buffer for serialized streamed span JSON objects that flushes them to Sentry in Span v2 envelopes.
+ * A buffer for serialized streamed span JSON objects that flushes them to MyTraceLight in Span v2 envelopes.
  * Handles per-trace timeout-based flushing, size thresholds, and graceful shutdown.
  * Also handles computation of the Dynamic Sampling Context (DSC) for the trace, if it wasn't yet
  * frozen onto the segment span.

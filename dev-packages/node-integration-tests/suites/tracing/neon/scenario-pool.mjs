@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/node';
-import { waitForConnection } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { waitForConnection } from '@mytracelight-internal/node-integration-tests';
 import { Client, Pool, neonConfig } from '@neondatabase/serverless';
 import ws from 'ws';
 
@@ -20,7 +20,7 @@ async function run() {
   });
 
   const pool = new Pool({ connectionString });
-  await Sentry.startSpan({ name: 'Test Span', op: 'test' }, async () => {
+  await MyTraceLight.startSpan({ name: 'Test Span', op: 'test' }, async () => {
     try {
       await pool.query('SELECT "email", "name" FROM pg_catalog.pg_user LIMIT 1').catch(() => {
         // swallow: pg_user has no "email" column, the span is what matters

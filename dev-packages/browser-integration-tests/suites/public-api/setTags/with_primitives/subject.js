@@ -1,4 +1,4 @@
-Sentry.setTags({
+MyTraceLight.setTags({
   tag_1: 'foo',
   tag_2: Math.PI,
   tag_3: false,
@@ -7,4 +7,4 @@ Sentry.setTags({
   tag_6: -1,
 });
 
-Sentry.captureMessage('primitive_tags');
+MyTraceLight.captureMessage('primitive_tags');

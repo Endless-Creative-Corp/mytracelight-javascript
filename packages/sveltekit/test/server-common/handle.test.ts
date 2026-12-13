@@ -1,22 +1,22 @@
-import type { EventEnvelopeHeaders, Span } from '@sentry/core';
+import type { EventEnvelopeHeaders, Span } from '@mytracelight/core';
 import { SENTRY_SEGMENT_NAME_SOURCE, HTTP_ROUTE } from '@sentry/conventions/attributes';
-import { getCapturedScopesOnSpan, getRootSpan, getSpanDescendants, spanIsSampled, spanToJSON } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
-import { NodeClient, serveTunnelIntegration, setCurrentClient } from '@sentry/node';
-import { resetTunnelDefaults } from '@sentry/core/server';
+import { getCapturedScopesOnSpan, getRootSpan, getSpanDescendants, spanIsSampled, spanToJSON } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
+import { NodeClient, serveTunnelIntegration, setCurrentClient } from '@mytracelight/node';
+import { resetTunnelDefaults } from '@mytracelight/core/server';
 import { TUNNEL_BASE_PATH_GLOBAL } from '../../src/common/tunnel';
 import type { Handle } from '../../src/server-common/handleTypes';
 import { redirect } from '@sveltejs/kit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  addSentryCodeToPage,
+  addMyTraceLightCodeToPage,
   FETCH_PROXY_SCRIPT,
   isFetchProxyRequired,
-  sentryHandle,
+  mytracelightHandle,
 } from '../../src/server-common/handle';
 import { getDefaultNodeClientOptions } from '../utils';
 
-const mockCaptureException = vi.spyOn(SentryCore, 'captureException').mockImplementation(() => 'xx');
+const mockCaptureException = vi.spyOn(MyTraceLightCore, 'captureException').mockImplementation(() => 'xx');
 
 function mockEvent(override: Record<string, unknown> = {}): Parameters<Handle>[0]['event'] {
   const event: Parameters<Handle>[0]['event'] = {
@@ -100,7 +100,7 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-describe('sentryHandle with span streaming', () => {
+describe('mytracelightHandle with span streaming', () => {
   let streamingClient: NodeClient;
 
   beforeEach(() => {
@@ -117,7 +117,7 @@ describe('sentryHandle with span streaming', () => {
       }
     });
 
-    await sentryHandle({ handleUnknownRoutes: true })({ event, resolve: async () => mockResponse });
+    await mytracelightHandle({ handleUnknownRoutes: true })({ event, resolve: async () => mockResponse });
 
     return rootSpan && spanToJSON(rootSpan).name;
   }
@@ -131,9 +131,9 @@ describe('sentryHandle with span streaming', () => {
   });
 
   it("replaces SvelteKit's own root span name when no route resolves", async () => {
-    const kitRootSpan = SentryCore.startInactiveSpan({ name: 'GET http://localhost:3000/users/123' });
+    const kitRootSpan = MyTraceLightCore.startInactiveSpan({ name: 'GET http://localhost:3000/users/123' });
 
-    await sentryHandle({ handleUnknownRoutes: true })({
+    await mytracelightHandle({ handleUnknownRoutes: true })({
       event: mockEvent({ route: { id: null }, tracing: { enabled: true, root: kitRootSpan } }),
       resolve: async () => mockResponse,
     });
@@ -143,11 +143,11 @@ describe('sentryHandle with span streaming', () => {
   });
 });
 
-describe('sentryHandle with the managed tunnel', () => {
-  const DSN = 'https://public@o1.ingest.sentry.io/1337';
+describe('mytracelightHandle with the managed tunnel', () => {
+  const DSN = 'https://public@o1.ingest.mytracelight.my.id/1337';
 
   function makeTunnelRequest(path: string): Request {
-    const body = SentryCore.serializeEnvelope(SentryCore.createEnvelope({ dsn: DSN }, [])) as string;
+    const body = MyTraceLightCore.serializeEnvelope(MyTraceLightCore.createEnvelope({ dsn: DSN }, [])) as string;
 
     return new Request(`http://localhost:3000${path}`, {
       method: 'POST',
@@ -174,8 +174,8 @@ describe('sentryHandle with the managed tunnel', () => {
   it('answers tunnel requests without resolving the route', async () => {
     const mockResolve = vi.fn();
 
-    const response = await sentryHandle()({
-      event: mockEvent({ request: makeTunnelRequest(SentryCore.getTunnelPath(DSN)!), route: { id: null } }),
+    const response = await mytracelightHandle()({
+      event: mockEvent({ request: makeTunnelRequest(MyTraceLightCore.getTunnelPath(DSN)!), route: { id: null } }),
       resolve: mockResolve,
     });
 
@@ -183,17 +183,17 @@ describe('sentryHandle with the managed tunnel', () => {
     expect(mockResolve).not.toHaveBeenCalled();
   });
 
-  it('serves the tunnel under the base path `sentrySvelteKit()` set before the handle was created', async () => {
+  it('serves the tunnel under the base path `mytracelightSvelteKit()` set before the handle was created', async () => {
     vi.stubGlobal(TUNNEL_BASE_PATH_GLOBAL, '/app');
     const mockResolve = vi.fn(() => Promise.resolve(new Response('app')));
-    const handle = sentryHandle();
+    const handle = mytracelightHandle();
 
     const underBasePath = await handle({
-      event: mockEvent({ request: makeTunnelRequest(`/app${SentryCore.getTunnelPath(DSN)!}`), route: { id: null } }),
+      event: mockEvent({ request: makeTunnelRequest(`/app${MyTraceLightCore.getTunnelPath(DSN)!}`), route: { id: null } }),
       resolve: mockResolve,
     });
     const atRoot = await handle({
-      event: mockEvent({ request: makeTunnelRequest(SentryCore.getTunnelPath(DSN)!), route: { id: null } }),
+      event: mockEvent({ request: makeTunnelRequest(MyTraceLightCore.getTunnelPath(DSN)!), route: { id: null } }),
       resolve: mockResolve,
     });
 
@@ -204,13 +204,13 @@ describe('sentryHandle with the managed tunnel', () => {
   it('resolves every other request', async () => {
     const mockResolve = vi.fn(() => Promise.resolve(new Response('app')));
 
-    const response = await sentryHandle()({ event: mockEvent(), resolve: mockResolve });
+    const response = await mytracelightHandle()({ event: mockEvent(), resolve: mockResolve });
 
     expect(await response.text()).toBe('app');
   });
 });
 
-describe('sentryHandle', () => {
+describe('mytracelightHandle', () => {
   describe.each([
     // isSync, isError, expectedResponse
     [Type.Sync, true, undefined],
@@ -221,7 +221,7 @@ describe('sentryHandle', () => {
     it('returns a response', async () => {
       let response: any = undefined;
       try {
-        response = await sentryHandle()({ event: mockEvent(), resolve: resolve(type, isError) });
+        response = await mytracelightHandle()({ event: mockEvent(), resolve: resolve(type, isError) });
       } catch (e) {
         expect(e).toBeInstanceOf(Error);
         expect(e.message).toEqual(type);
@@ -239,7 +239,7 @@ describe('sentryHandle', () => {
       });
 
       try {
-        await sentryHandle()({ event: mockEvent(), resolve: resolve(type, isError) });
+        await mytracelightHandle()({ event: mockEvent(), resolve: resolve(type, isError) });
       } catch {
         //
       }
@@ -259,7 +259,7 @@ describe('sentryHandle', () => {
     });
 
     it("doesn't start a span if sveltekit tracing is enabled", async () => {
-      const kitRootSpan = SentryCore.startInactiveSpan({ name: 'sveltekit.handle.root' });
+      const kitRootSpan = MyTraceLightCore.startInactiveSpan({ name: 'sveltekit.handle.root' });
       let _span: Span | undefined = undefined;
       client.on('spanEnd', span => {
         if (span === getRootSpan(span)) {
@@ -268,7 +268,7 @@ describe('sentryHandle', () => {
       });
 
       try {
-        await sentryHandle()({
+        await mytracelightHandle()({
           event: mockEvent({ tracing: { enabled: true, root: kitRootSpan } }),
           resolve: resolve(type, isError),
         });
@@ -294,11 +294,11 @@ describe('sentryHandle', () => {
       });
 
       try {
-        await sentryHandle()({
+        await mytracelightHandle()({
           event: mockEvent(),
           resolve: async _ => {
             // simulating a nested load call:
-            await sentryHandle()({
+            await mytracelightHandle()({
               event: mockEvent({ route: { id: 'api/users/details/[id]' }, isSubRequest: true }),
               resolve: resolve(type, isError),
             });
@@ -365,7 +365,7 @@ describe('sentryHandle', () => {
       });
 
       try {
-        await sentryHandle()({ event, resolve: resolve(type, isError) });
+        await mytracelightHandle()({ event, resolve: resolve(type, isError) });
       } catch {
         //
       }
@@ -428,7 +428,7 @@ describe('sentryHandle', () => {
       });
 
       try {
-        await sentryHandle()({ event, resolve: resolve(type, isError) });
+        await mytracelightHandle()({ event, resolve: resolve(type, isError) });
       } catch {
         //
       }
@@ -449,9 +449,9 @@ describe('sentryHandle', () => {
       });
     });
 
-    it('send errors to Sentry', async () => {
+    it('send errors to MyTraceLight', async () => {
       try {
-        await sentryHandle()({ event: mockEvent(), resolve: resolve(type, isError) });
+        await mytracelightHandle()({ event: mockEvent(), resolve: resolve(type, isError) });
       } catch {
         expect(mockCaptureException).toBeCalledTimes(1);
         expect(mockCaptureException).toBeCalledWith(expect.any(Error), {
@@ -460,17 +460,17 @@ describe('sentryHandle', () => {
       }
     });
 
-    it("doesn't send redirects in a request handler to Sentry", async () => {
+    it("doesn't send redirects in a request handler to MyTraceLight", async () => {
       try {
-        await sentryHandle()({ event: mockEvent(), resolve: resolve(type, false, 'redirect') });
+        await mytracelightHandle()({ event: mockEvent(), resolve: resolve(type, false, 'redirect') });
       } catch {
         expect(mockCaptureException).toBeCalledTimes(0);
       }
     });
 
-    it("doesn't send Http 4xx errors in a request handler to Sentry", async () => {
+    it("doesn't send Http 4xx errors in a request handler to MyTraceLight", async () => {
       try {
-        await sentryHandle()({ event: mockEvent(), resolve: resolve(type, false, 'http') });
+        await mytracelightHandle()({ event: mockEvent(), resolve: resolve(type, false, 'http') });
       } catch {
         expect(mockCaptureException).toBeCalledTimes(0);
       }
@@ -480,7 +480,7 @@ describe('sentryHandle', () => {
       const mockResolve = vi.fn().mockImplementation(resolve(type, isError));
       const event = mockEvent();
       try {
-        await sentryHandle()({ event, resolve: mockResolve });
+        await mytracelightHandle()({ event, resolve: mockResolve });
       } catch (e) {
         expect(e).toBeInstanceOf(Error);
         // @ts-expect-error - this is fine
@@ -500,7 +500,7 @@ describe('sentryHandle', () => {
       });
 
       try {
-        await sentryHandle()({ event: mockEvent({ route: undefined }), resolve: resolve(type, isError) });
+        await mytracelightHandle()({ event: mockEvent({ route: undefined }), resolve: resolve(type, isError) });
       } catch {
         //
       }
@@ -517,7 +517,7 @@ describe('sentryHandle', () => {
       });
 
       try {
-        await sentryHandle({ handleUnknownRoutes: true })({
+        await mytracelightHandle({ handleUnknownRoutes: true })({
           event: mockEvent({ route: undefined }),
           resolve: resolve(type, isError),
         });
@@ -529,11 +529,11 @@ describe('sentryHandle', () => {
     });
 
     it("doesn't create an isolation scope when the `_sentrySkipRequestIsolation` local is set", async () => {
-      const withIsolationScopeSpy = vi.spyOn(SentryCore, 'withIsolationScope');
-      const continueTraceSpy = vi.spyOn(SentryCore, 'continueTrace');
+      const withIsolationScopeSpy = vi.spyOn(MyTraceLightCore, 'withIsolationScope');
+      const continueTraceSpy = vi.spyOn(MyTraceLightCore, 'continueTrace');
 
       try {
-        await sentryHandle({ handleUnknownRoutes: true })({
+        await mytracelightHandle({ handleUnknownRoutes: true })({
           event: { ...mockEvent({ route: undefined }), locals: { _sentrySkipRequestIsolation: true } },
           resolve: resolve(type, isError),
         });
@@ -547,7 +547,7 @@ describe('sentryHandle', () => {
   });
 });
 
-describe('sentryHandle on Vercel ISR', () => {
+describe('mytracelightHandle on Vercel ISR', () => {
   it('writes the trace of the request span as the cache origin of a request that Vercel marks as an ISR render', async () => {
     const event = mockEvent({
       request: new Request('https://shop.example.com/pricing', { headers: { 'x-vercel-isr': '1' } }),
@@ -557,10 +557,10 @@ describe('sentryHandle on Vercel ISR', () => {
     let html: string | undefined;
     let requestSpan: Span | undefined;
 
-    await sentryHandle({ injectFetchProxyScript: false })({
+    await mytracelightHandle({ injectFetchProxyScript: false })({
       event,
       resolve: async (_event, opts) => {
-        requestSpan = SentryCore.getActiveSpan();
+        requestSpan = MyTraceLightCore.getActiveSpan();
         html =
           (await opts?.transformPageChunk?.({
             html: '<html><head></head><body><script>kit.start(app, element, { node_ids: [0, 1] })</script></body></html>',
@@ -573,12 +573,12 @@ describe('sentryHandle on Vercel ISR', () => {
     const { traceId, spanId } = requestSpan!.spanContext();
     const renderStart = Math.floor(spanToJSON(requestSpan!).start_timestamp);
     expect(html).toBe(
-      `<html><head>\n<meta name="sentry-cache-origin" content="${traceId}-${spanId}-1"/>\n<meta name="sentry-render-start" content="${renderStart}"/></head><body><script>kit.start(app, element, { node_ids: [0, 1] })</script></body></html>`,
+      `<html><head>\n<meta name="mytracelight-cache-origin" content="${traceId}-${spanId}-1"/>\n<meta name="mytracelight-render-start" content="${renderStart}"/></head><body><script>kit.start(app, element, { node_ids: [0, 1] })</script></body></html>`,
     );
   });
 });
 
-describe('addSentryCodeToPage', () => {
+describe('addMyTraceLightCodeToPage', () => {
   const RENDER_START = 1_700_000_000;
   const REQUEST_START = RENDER_START - 100;
 
@@ -617,7 +617,7 @@ describe('addSentryCodeToPage', () => {
   const clientShellHtml = withBootScript('app, element');
 
   it("Adds add meta tags and fetch proxy script if there's no active transaction", () => {
-    const transformPageChunk = addSentryCodeToPage({ injectFetchProxyScript: true, requestStart: REQUEST_START });
+    const transformPageChunk = addMyTraceLightCodeToPage({ injectFetchProxyScript: true, requestStart: REQUEST_START });
     const transformed = transformPageChunk({ html, done: true });
 
     expect(transformed).toContain('<meta name="sentry-trace"');
@@ -627,8 +627,8 @@ describe('addSentryCodeToPage', () => {
   });
 
   it('adds meta tags and the fetch proxy script if there is an active transaction', () => {
-    const transformPageChunk = addSentryCodeToPage({ injectFetchProxyScript: true, requestStart: REQUEST_START });
-    SentryCore.startSpan({ name: 'test' }, () => {
+    const transformPageChunk = addMyTraceLightCodeToPage({ injectFetchProxyScript: true, requestStart: REQUEST_START });
+    MyTraceLightCore.startSpan({ name: 'test' }, () => {
       const transformed = transformPageChunk({ html, done: true }) as string;
 
       expect(transformed).toContain('<meta name="sentry-trace"');
@@ -639,16 +639,16 @@ describe('addSentryCodeToPage', () => {
   });
 
   it('does not add the cache origin marker to a page rendered for a request', () => {
-    const transformPageChunk = addSentryCodeToPage({ injectFetchProxyScript: false, requestStart: REQUEST_START });
+    const transformPageChunk = addMyTraceLightCodeToPage({ injectFetchProxyScript: false, requestStart: REQUEST_START });
 
     const transformed = transformPageChunk({ html: serverRenderedHtml, done: true });
 
     expect(transformed).toContain('<meta name="sentry-trace"');
-    expect(transformed).not.toContain('sentry-cache-origin');
+    expect(transformed).not.toContain('mytracelight-cache-origin');
   });
 
   it('does not add the fetch proxy script if the `injectFetchProxyScript` option is false', () => {
-    const transformPageChunk = addSentryCodeToPage({ injectFetchProxyScript: false, requestStart: REQUEST_START });
+    const transformPageChunk = addMyTraceLightCodeToPage({ injectFetchProxyScript: false, requestStart: REQUEST_START });
     const transformed = transformPageChunk({ html, done: true }) as string;
 
     expect(transformed).toContain('<meta name="sentry-trace"');
@@ -658,7 +658,7 @@ describe('addSentryCodeToPage', () => {
 
   describe('while SvelteKit builds the app', () => {
     beforeEach(() => {
-      vi.stubEnv('_SENTRY_SVELTEKIT_BUILDING', 'true');
+      vi.stubEnv('_MYTRACELIGHT_SVELTEKIT_BUILDING', 'true');
     });
 
     afterEach(() => {
@@ -666,7 +666,7 @@ describe('addSentryCodeToPage', () => {
     });
 
     it('replaces the trace meta tags of a server-rendered page with an empty cache origin marker and the request start', () => {
-      const transformPageChunk = addSentryCodeToPage({
+      const transformPageChunk = addMyTraceLightCodeToPage({
         injectFetchProxyScript: false,
         requestStart: REQUEST_START + 0.9,
       });
@@ -676,13 +676,13 @@ describe('addSentryCodeToPage', () => {
       expect(transformed).toBe(
         serverRenderedHtml.replace(
           '<head>',
-          `<head>\n<meta name="sentry-cache-origin" content=""/>\n<meta name="sentry-render-start" content="${REQUEST_START}"/>`,
+          `<head>\n<meta name="mytracelight-cache-origin" content=""/>\n<meta name="mytracelight-render-start" content="${REQUEST_START}"/>`,
         ),
       );
     });
 
     it('adds no meta tags to a client-side shell, such as an `ssr = false` page or the fallback page', () => {
-      const transformPageChunk = addSentryCodeToPage({ injectFetchProxyScript: false, requestStart: REQUEST_START });
+      const transformPageChunk = addMyTraceLightCodeToPage({ injectFetchProxyScript: false, requestStart: REQUEST_START });
 
       const transformed = transformPageChunk({ html: clientShellHtml, done: true });
 
@@ -690,7 +690,7 @@ describe('addSentryCodeToPage', () => {
     });
 
     it('still adds the fetch proxy script', () => {
-      const transformPageChunk = addSentryCodeToPage({ injectFetchProxyScript: true, requestStart: REQUEST_START });
+      const transformPageChunk = addMyTraceLightCodeToPage({ injectFetchProxyScript: true, requestStart: REQUEST_START });
 
       const transformed = transformPageChunk({ html: clientShellHtml, done: true });
 
@@ -709,7 +709,7 @@ describe('addSentryCodeToPage', () => {
     });
 
     it('adds the escaped release meta tag', () => {
-      const transformPageChunk = addSentryCodeToPage({ injectFetchProxyScript: false, requestStart: REQUEST_START });
+      const transformPageChunk = addMyTraceLightCodeToPage({ injectFetchProxyScript: false, requestStart: REQUEST_START });
 
       const transformed = transformPageChunk({ html, done: true });
 
@@ -720,8 +720,8 @@ describe('addSentryCodeToPage', () => {
 
     // Every visitor gets the same build, so pages SvelteKit renders at build time need the release too
     it('adds the release meta tag to a client-side shell while SvelteKit builds the app', () => {
-      vi.stubEnv('_SENTRY_SVELTEKIT_BUILDING', 'true');
-      const transformPageChunk = addSentryCodeToPage({ injectFetchProxyScript: false, requestStart: REQUEST_START });
+      vi.stubEnv('_MYTRACELIGHT_SVELTEKIT_BUILDING', 'true');
+      const transformPageChunk = addMyTraceLightCodeToPage({ injectFetchProxyScript: false, requestStart: REQUEST_START });
 
       const transformed = transformPageChunk({ html: clientShellHtml, done: true });
 
@@ -736,13 +736,13 @@ describe('addSentryCodeToPage', () => {
 
   describe('while Vercel renders a page for its ISR cache', () => {
     it('replaces the trace meta tags of a server-rendered page with the cache origin of this render', () => {
-      const transformPageChunk = addSentryCodeToPage({
+      const transformPageChunk = addMyTraceLightCodeToPage({
         injectFetchProxyScript: false,
         isVercelIsrRender: true,
         requestStart: REQUEST_START,
       });
 
-      const transformed = SentryCore.startSpan({ name: 'GET /pricing', startTime: RENDER_START }, span => {
+      const transformed = MyTraceLightCore.startSpan({ name: 'GET /pricing', startTime: RENDER_START }, span => {
         const { traceId, spanId } = span.spanContext();
         return { html: transformPageChunk({ html: serverRenderedHtml, done: true }), traceId, spanId };
       });
@@ -750,20 +750,20 @@ describe('addSentryCodeToPage', () => {
       expect(transformed.html).toBe(
         serverRenderedHtml.replace(
           '<head>',
-          `<head>\n<meta name="sentry-cache-origin" content="${transformed.traceId}-${transformed.spanId}-1"/>\n<meta name="sentry-render-start" content="${RENDER_START}"/>`,
+          `<head>\n<meta name="mytracelight-cache-origin" content="${transformed.traceId}-${transformed.spanId}-1"/>\n<meta name="mytracelight-render-start" content="${RENDER_START}"/>`,
         ),
       );
     });
 
     it('uses the root span of the request as the cache origin while a child span is active', () => {
-      const transformPageChunk = addSentryCodeToPage({
+      const transformPageChunk = addMyTraceLightCodeToPage({
         injectFetchProxyScript: false,
         isVercelIsrRender: true,
         requestStart: REQUEST_START,
       });
 
-      const transformed = SentryCore.startSpan({ name: 'GET /pricing', startTime: RENDER_START }, rootSpan =>
-        SentryCore.startSpan({ name: 'sveltekit.resolve', startTime: RENDER_START + 5 }, () => {
+      const transformed = MyTraceLightCore.startSpan({ name: 'GET /pricing', startTime: RENDER_START }, rootSpan =>
+        MyTraceLightCore.startSpan({ name: 'sveltekit.resolve', startTime: RENDER_START + 5 }, () => {
           const { traceId, spanId } = rootSpan.spanContext();
           return { html: transformPageChunk({ html: serverRenderedHtml, done: true }), traceId, spanId };
         }),
@@ -772,13 +772,13 @@ describe('addSentryCodeToPage', () => {
       expect(transformed.html).toBe(
         serverRenderedHtml.replace(
           '<head>',
-          `<head>\n<meta name="sentry-cache-origin" content="${transformed.traceId}-${transformed.spanId}-1"/>\n<meta name="sentry-render-start" content="${RENDER_START}"/>`,
+          `<head>\n<meta name="mytracelight-cache-origin" content="${transformed.traceId}-${transformed.spanId}-1"/>\n<meta name="mytracelight-render-start" content="${RENDER_START}"/>`,
         ),
       );
     });
 
     it('adds no meta tags to a client-side shell', () => {
-      const transformPageChunk = addSentryCodeToPage({
+      const transformPageChunk = addMyTraceLightCodeToPage({
         injectFetchProxyScript: false,
         isVercelIsrRender: true,
         requestStart: REQUEST_START,

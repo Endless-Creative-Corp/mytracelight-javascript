@@ -1,9 +1,9 @@
-import { SDK_VERSION } from '@sentry/browser';
-import * as SentryBrowser from '@sentry/browser';
+import { SDK_VERSION } from '@mytracelight/browser';
+import * as MyTraceLightBrowser from '@mytracelight/browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { init as solidInit } from '../src/sdk';
 
-const browserInit = vi.spyOn(SentryBrowser, 'init');
+const browserInit = vi.spyOn(MyTraceLightBrowser, 'init');
 
 describe('Initialize Solid SDK', () => {
   beforeEach(() => {
@@ -12,15 +12,15 @@ describe('Initialize Solid SDK', () => {
 
   it('has the correct metadata', () => {
     const client = solidInit({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
     });
 
     const expectedMetadata = {
       _metadata: {
         optionsSetByUser: ['dsn'],
         sdk: {
-          name: 'sentry.javascript.solid',
-          packages: [{ name: 'npm:@sentry/solid', version: SDK_VERSION }],
+          name: 'mytracelight.javascript.solid',
+          packages: [{ name: 'npm:@mytracelight/solid', version: SDK_VERSION }],
           version: SDK_VERSION,
           settings: {
             infer_ip: 'auto',

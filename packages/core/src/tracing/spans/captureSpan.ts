@@ -1,7 +1,7 @@
 import type { RawAttributes } from '../../attributes';
 import type { Client } from '../../client';
 import type { ScopeData } from '../../scope';
-import { SEMANTIC_ATTRIBUTE_SENTRY_CUSTOM_SPAN_NAME } from '../../semanticAttributes';
+import { SEMANTIC_ATTRIBUTE_MYTRACELIGHT_CUSTOM_SPAN_NAME } from '../../semanticAttributes';
 import type { SerializedStreamedSpan, Span, SpanAttributeValue, SpanJSON, StreamedSpanJSON } from '../../types/span';
 import { getCombinedScopeData } from '../../utils/scopeData';
 import {
@@ -50,7 +50,7 @@ export function captureSpan(span: Span, client: Client): SerializedStreamedSpanW
   const spanJSON = spanToJSON(span);
   if (spanJSON.attributes) {
     // oxlint-disable-next-line typescript/no-dynamic-delete
-    delete spanJSON.attributes[SEMANTIC_ATTRIBUTE_SENTRY_CUSTOM_SPAN_NAME];
+    delete spanJSON.attributes[SEMANTIC_ATTRIBUTE_MYTRACELIGHT_CUSTOM_SPAN_NAME];
   }
 
   const segmentSpan = INTERNAL_getSegmentSpan(span);

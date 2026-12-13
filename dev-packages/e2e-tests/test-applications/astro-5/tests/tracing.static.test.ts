@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
-import { getSpanOp, waitForStreamedSpan, waitForStreamedSpans } from '@sentry-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan, waitForStreamedSpans } from '@mytracelight-internal/test-utils';
 
 const APP_NAME = 'astro-5';
 
@@ -20,8 +20,8 @@ test.describe('tracing in static/pre-rendered routes', () => {
 
     const clientPageloadSpan = await clientPageloadSpanPromise;
 
-    const sentryTraceMetaTags = await page.locator('meta[name="sentry-trace"]').count();
-    expect(sentryTraceMetaTags).toBe(0);
+    const mytracelightTraceMetaTags = await page.locator('meta[name="sentry-trace"]').count();
+    expect(mytracelightTraceMetaTags).toBe(0);
 
     const baggageMetaTags = await page.locator('meta[name="baggage"]').count();
     expect(baggageMetaTags).toBe(0);

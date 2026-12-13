@@ -1,4 +1,4 @@
-import { GLOBAL_OBJ } from '@sentry/core';
+import { GLOBAL_OBJ } from '@mytracelight/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { getFinalOptions } from '../src/options';
 
@@ -23,23 +23,23 @@ describe('getFinalOptions', () => {
 
   it('merges options from env with user options', () => {
     const userOptions = { dsn: 'test-dsn', release: 'user-release' };
-    const env = { SENTRY_RELEASE: 'env-release' };
+    const env = { MYTRACELIGHT_RELEASE: 'env-release' };
 
     const result = getFinalOptions(userOptions, env);
 
     expect(result).toEqual(expect.objectContaining({ dsn: 'test-dsn', release: 'user-release' }));
   });
 
-  it('uses user options when SENTRY_RELEASE exists but is not a string', () => {
+  it('uses user options when MYTRACELIGHT_RELEASE exists but is not a string', () => {
     const userOptions = { dsn: 'test-dsn', release: 'user-release' };
-    const env = { SENTRY_RELEASE: 123 };
+    const env = { MYTRACELIGHT_RELEASE: 123 };
 
     const result = getFinalOptions(userOptions, env);
 
     expect(result).toEqual(expect.objectContaining(userOptions));
   });
 
-  it('uses user options when SENTRY_RELEASE does not exist', () => {
+  it('uses user options when MYTRACELIGHT_RELEASE does not exist', () => {
     const userOptions = { dsn: 'test-dsn', release: 'user-release' };
     const env = { OTHER_VAR: 'some-value' };
 
@@ -50,7 +50,7 @@ describe('getFinalOptions', () => {
 
   it('takes user options over env options', () => {
     const userOptions = { dsn: 'test-dsn', release: 'user-release' };
-    const env = { SENTRY_RELEASE: 'env-release' };
+    const env = { MYTRACELIGHT_RELEASE: 'env-release' };
 
     const result = getFinalOptions(userOptions, env);
 
@@ -59,79 +59,79 @@ describe('getFinalOptions', () => {
 
   it('adds debug from env when user debug is undefined', () => {
     const userOptions = { dsn: 'test-dsn' };
-    const env = { SENTRY_DEBUG: '1' };
+    const env = { MYTRACELIGHT_DEBUG: '1' };
 
     const result = getFinalOptions(userOptions, env);
 
     expect(result.debug).toBe(true);
   });
 
-  it('uses SENTRY_DSN from env when user dsn is undefined', () => {
+  it('uses MYTRACELIGHT_DSN from env when user dsn is undefined', () => {
     const userOptions = { release: 'user-release' };
-    const env = { SENTRY_DSN: 'https://key@ingest.sentry.io/1' };
+    const env = { MYTRACELIGHT_DSN: 'https://key@ingest.mytracelight.my.id/1' };
 
     const result = getFinalOptions(userOptions, env);
 
-    expect(result.dsn).toBe('https://key@ingest.sentry.io/1');
+    expect(result.dsn).toBe('https://key@ingest.mytracelight.my.id/1');
     expect(result.release).toBe('user-release');
   });
 
-  it('uses SENTRY_ENVIRONMENT from env when user environment is undefined', () => {
+  it('uses MYTRACELIGHT_ENVIRONMENT from env when user environment is undefined', () => {
     const userOptions = { dsn: 'test-dsn' };
-    const env = { SENTRY_ENVIRONMENT: 'staging' };
+    const env = { MYTRACELIGHT_ENVIRONMENT: 'staging' };
 
     const result = getFinalOptions(userOptions, env);
 
     expect(result.environment).toBe('staging');
   });
 
-  it('uses SENTRY_NAME from env when user serverName is undefined', () => {
+  it('uses MYTRACELIGHT_NAME from env when user serverName is undefined', () => {
     const userOptions = { dsn: 'test-dsn' };
-    const env = { SENTRY_NAME: 'my-worker' };
+    const env = { MYTRACELIGHT_NAME: 'my-worker' };
 
     const result = getFinalOptions(userOptions, env);
 
     expect(result.serverName).toBe('my-worker');
   });
 
-  it('prefers user serverName over env SENTRY_NAME', () => {
+  it('prefers user serverName over env MYTRACELIGHT_NAME', () => {
     const userOptions = { dsn: 'test-dsn', serverName: 'user-server' };
-    const env = { SENTRY_NAME: 'my-worker' };
+    const env = { MYTRACELIGHT_NAME: 'my-worker' };
 
     const result = getFinalOptions(userOptions, env);
 
     expect(result.serverName).toBe('user-server');
   });
 
-  it('uses SENTRY_TRACES_SAMPLE_RATE from env when user tracesSampleRate is undefined', () => {
+  it('uses MYTRACELIGHT_TRACES_SAMPLE_RATE from env when user tracesSampleRate is undefined', () => {
     const userOptions = { dsn: 'test-dsn' };
-    const env = { SENTRY_TRACES_SAMPLE_RATE: '0.5' };
+    const env = { MYTRACELIGHT_TRACES_SAMPLE_RATE: '0.5' };
 
     const result = getFinalOptions(userOptions, env);
 
     expect(result.tracesSampleRate).toBe(0.5);
   });
 
-  it('does not use SENTRY_TRACES_SAMPLE_RATE from env when it is gibberish', () => {
-    const env = { SENTRY_TRACES_SAMPLE_RATE: 'ʕっ•ᴥ•ʔっ' };
+  it('does not use MYTRACELIGHT_TRACES_SAMPLE_RATE from env when it is gibberish', () => {
+    const env = { MYTRACELIGHT_TRACES_SAMPLE_RATE: 'ʕっ•ᴥ•ʔっ' };
 
     const result = getFinalOptions(undefined, env);
 
     expect(result.tracesSampleRate).toBeUndefined();
   });
 
-  it('prefers user dsn over env SENTRY_DSN', () => {
+  it('prefers user dsn over env MYTRACELIGHT_DSN', () => {
     const userOptions = { dsn: 'user-dsn', release: 'user-release' };
-    const env = { SENTRY_DSN: 'https://env@ingest.sentry.io/1' };
+    const env = { MYTRACELIGHT_DSN: 'https://env@ingest.mytracelight.my.id/1' };
 
     const result = getFinalOptions(userOptions, env);
 
     expect(result.dsn).toBe('user-dsn');
   });
 
-  it('ignores SENTRY_DSN when not a string', () => {
+  it('ignores MYTRACELIGHT_DSN when not a string', () => {
     const userOptions = { dsn: undefined };
-    const env = { SENTRY_DSN: 123 };
+    const env = { MYTRACELIGHT_DSN: 123 };
 
     const result = getFinalOptions(userOptions, env);
 
@@ -148,10 +148,10 @@ describe('getFinalOptions', () => {
       expect(result).toEqual(expect.objectContaining({ dsn: 'test-dsn', release: 'version-123' }));
     });
 
-    it('prefers SENTRY_RELEASE over CF_VERSION_METADATA.id', () => {
+    it('prefers MYTRACELIGHT_RELEASE over CF_VERSION_METADATA.id', () => {
       const userOptions = { dsn: 'test-dsn' };
       const env = {
-        SENTRY_RELEASE: 'env-release',
+        MYTRACELIGHT_RELEASE: 'env-release',
         CF_VERSION_METADATA: { id: 'version-123' },
       };
 
@@ -169,10 +169,10 @@ describe('getFinalOptions', () => {
       expect(result).toEqual(expect.objectContaining({ dsn: 'test-dsn', release: 'user-release' }));
     });
 
-    it('prefers user release over both SENTRY_RELEASE and CF_VERSION_METADATA.id', () => {
+    it('prefers user release over both MYTRACELIGHT_RELEASE and CF_VERSION_METADATA.id', () => {
       const userOptions = { dsn: 'test-dsn', release: 'user-release' };
       const env = {
-        SENTRY_RELEASE: 'env-release',
+        MYTRACELIGHT_RELEASE: 'env-release',
         CF_VERSION_METADATA: { id: 'version-123' },
       };
 
@@ -211,11 +211,11 @@ describe('getFinalOptions', () => {
 
   describe('injected release', () => {
     afterEach(() => {
-      delete GLOBAL_OBJ.SENTRY_RELEASE;
+      delete GLOBAL_OBJ.MYTRACELIGHT_RELEASE;
     });
 
     it('uses the release that a bundler plugin injected', () => {
-      GLOBAL_OBJ.SENTRY_RELEASE = { id: 'injected-release' };
+      GLOBAL_OBJ.MYTRACELIGHT_RELEASE = { id: 'injected-release' };
 
       const result = getFinalOptions({ dsn: 'test-dsn' }, {});
 
@@ -223,62 +223,62 @@ describe('getFinalOptions', () => {
     });
 
     it('prefers the injected release over CF_VERSION_METADATA.id', () => {
-      GLOBAL_OBJ.SENTRY_RELEASE = { id: 'injected-release' };
+      GLOBAL_OBJ.MYTRACELIGHT_RELEASE = { id: 'injected-release' };
 
       const result = getFinalOptions({ dsn: 'test-dsn' }, { CF_VERSION_METADATA: { id: 'version-123' } });
 
       expect(result).toEqual(expect.objectContaining({ dsn: 'test-dsn', release: 'injected-release' }));
     });
 
-    it('prefers SENTRY_RELEASE and the user release over the injected release', () => {
-      GLOBAL_OBJ.SENTRY_RELEASE = { id: 'injected-release' };
+    it('prefers MYTRACELIGHT_RELEASE and the user release over the injected release', () => {
+      GLOBAL_OBJ.MYTRACELIGHT_RELEASE = { id: 'injected-release' };
 
-      expect(getFinalOptions({ dsn: 'test-dsn' }, { SENTRY_RELEASE: 'env-release' }).release).toBe('env-release');
+      expect(getFinalOptions({ dsn: 'test-dsn' }, { MYTRACELIGHT_RELEASE: 'env-release' }).release).toBe('env-release');
       expect(getFinalOptions({ dsn: 'test-dsn', release: 'user-release' }, {}).release).toBe('user-release');
     });
   });
 
-  describe('SENTRY_SPOTLIGHT', () => {
-    it('reads SENTRY_SPOTLIGHT boolean "true" from env', () => {
-      const result = getFinalOptions({}, { SENTRY_SPOTLIGHT: 'true' });
+  describe('MYTRACELIGHT_SPOTLIGHT', () => {
+    it('reads MYTRACELIGHT_SPOTLIGHT boolean "true" from env', () => {
+      const result = getFinalOptions({}, { MYTRACELIGHT_SPOTLIGHT: 'true' });
       expect(result.spotlight).toBe(true);
     });
 
-    it('reads SENTRY_SPOTLIGHT boolean "false" from env', () => {
-      const result = getFinalOptions({}, { SENTRY_SPOTLIGHT: 'false' });
+    it('reads MYTRACELIGHT_SPOTLIGHT boolean "false" from env', () => {
+      const result = getFinalOptions({}, { MYTRACELIGHT_SPOTLIGHT: 'false' });
       expect(result.spotlight).toBe(false);
     });
 
-    it('reads SENTRY_SPOTLIGHT URL string from env', () => {
-      const result = getFinalOptions({}, { SENTRY_SPOTLIGHT: 'http://localhost:9999/stream' });
+    it('reads MYTRACELIGHT_SPOTLIGHT URL string from env', () => {
+      const result = getFinalOptions({}, { MYTRACELIGHT_SPOTLIGHT: 'http://localhost:9999/stream' });
       expect(result.spotlight).toBe('http://localhost:9999/stream');
     });
 
     it('user option takes precedence over env', () => {
-      const result = getFinalOptions({ spotlight: false }, { SENTRY_SPOTLIGHT: 'true' });
+      const result = getFinalOptions({ spotlight: false }, { MYTRACELIGHT_SPOTLIGHT: 'true' });
       expect(result.spotlight).toBe(false);
     });
 
     it('user option string takes precedence over env', () => {
       const result = getFinalOptions(
         { spotlight: 'http://custom:1234/stream' },
-        { SENTRY_SPOTLIGHT: 'http://other:5678/stream' },
+        { MYTRACELIGHT_SPOTLIGHT: 'http://other:5678/stream' },
       );
       expect(result.spotlight).toBe('http://custom:1234/stream');
     });
 
-    it('returns undefined when SENTRY_SPOTLIGHT is not set', () => {
-      const result = getFinalOptions({}, { SENTRY_DSN: 'test-dsn' });
+    it('returns undefined when MYTRACELIGHT_SPOTLIGHT is not set', () => {
+      const result = getFinalOptions({}, { MYTRACELIGHT_DSN: 'test-dsn' });
       expect(result.spotlight).toBeUndefined();
     });
 
     it('spotlight: true prefers env URL over boolean true', () => {
-      const result = getFinalOptions({ spotlight: true }, { SENTRY_SPOTLIGHT: 'http://custom:1234/stream' });
+      const result = getFinalOptions({ spotlight: true }, { MYTRACELIGHT_SPOTLIGHT: 'http://custom:1234/stream' });
       expect(result.spotlight).toBe('http://custom:1234/stream');
     });
 
     it('spotlight: true stays true when env is boolean "true"', () => {
-      const result = getFinalOptions({ spotlight: true }, { SENTRY_SPOTLIGHT: 'true' });
+      const result = getFinalOptions({ spotlight: true }, { MYTRACELIGHT_SPOTLIGHT: 'true' });
       expect(result.spotlight).toBe(true);
     });
 

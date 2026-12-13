@@ -1,6 +1,6 @@
 import { Controller, Get, Inject, Param } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
-import { flush } from '@sentry/nestjs';
+import { flush } from '@mytracelight/nestjs';
 import { firstValueFrom } from 'rxjs';
 
 @Controller()

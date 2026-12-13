@@ -1,6 +1,6 @@
 /* eslint-disable typescript-eslint/no-deprecated */
-import { captureException, isObjectLike, SPAN_STATUS_ERROR, stringify } from '@sentry/core';
-import type { Span, SpanStatusType } from '@sentry/core';
+import { captureException, isObjectLike, SPAN_STATUS_ERROR, stringify } from '@mytracelight/core';
+import type { Span, SpanStatusType } from '@mytracelight/core';
 import {
   GEN_AI_INPUT_MESSAGES,
   GEN_AI_RESPONSE_ID,

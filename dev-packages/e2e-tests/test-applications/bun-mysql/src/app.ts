@@ -1,9 +1,9 @@
-import * as Sentry from '@sentry/bun';
+import * as MyTraceLight from '@mytracelight/bun';
 
 // @ts-ignore -- `mysql` ships no type declarations; only needed at runtime.
 import mysql from 'mysql';
 
-Sentry.init({
+MyTraceLight.init({
   environment: 'qa',
   dsn: process.env.E2E_TEST_DSN,
   debug: !!process.env.DEBUG,
@@ -20,7 +20,7 @@ interface MysqlModule {
   createConnection(opts: { host: string; port: number; user: string; password: string }): Connection;
 }
 
-// `mysql` was transformed at build time (by `@sentry/bun/plugin`) to publish
+// `mysql` was transformed at build time (by `@mytracelight/bun/plugin`) to publish
 // the `orchestrion:mysql:query` channel. The Bun SDK subscribes to it, so the
 // queries below produce db spans without any OTel require-hook.
 const connection = (mysql as MysqlModule).createConnection({

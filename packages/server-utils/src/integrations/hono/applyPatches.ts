@@ -1,4 +1,4 @@
-import { debug } from '@sentry/core';
+import { debug } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../../debug-build';
 import type { Env, Hono } from './honoTypes';
 import { patchAppRequest } from './patchAppRequest';
@@ -9,11 +9,11 @@ import { type RouteHookHandle, installRouteHookOnPrototype, wrapSubAppMiddleware
 let _routeHook: RouteHookHandle | undefined;
 
 /**
- * Hooks `HonoBase.prototype.route` at import time, before `sentry()` runs.
+ * Hooks `HonoBase.prototype.route` at import time, before `mytracelight()` runs.
  *
  * Collecting sub-app references early ensures nothing is missed if sub-apps are mounted synchronously
- * before the `sentry()` middleware is registered. The `Hono` class is passed in by the caller (the
- * `@sentry/hono` SDK, where `hono` is a peer dependency) so this module never imports `hono` itself;
+ * before the `mytracelight()` middleware is registered. The `Hono` class is passed in by the caller (the
+ * `@mytracelight/hono` SDK, where `hono` is a peer dependency) so this module never imports `hono` itself;
  * `HonoBase.prototype` is one level above the class prototype.
  */
 export function earlyPatchHono(honoClass: { prototype: object }): void {
@@ -21,11 +21,11 @@ export function earlyPatchHono(honoClass: { prototype: object }): void {
 }
 
 /**
- * Instruments a Hono app instance for Sentry tracing in middleware and route handlers.
+ * Instruments a Hono app instance for MyTraceLight tracing in middleware and route handlers.
  *
  * - `use` and `request` are per-instance class fields → must be patched on the instance.
  * - `route` is a prototype method → hooked once globally, covers all instances.
- * - Retroactively instruments sub-apps mounted before `sentry()` was called.
+ * - Retroactively instruments sub-apps mounted before `mytracelight()` was called.
  */
 export function applyPatches<E extends Env>(app: Hono<E>): void {
   // `HonoBase.prototype` (where `route` lives) is two levels up from the app instance:
@@ -48,7 +48,7 @@ export function applyPatches<E extends Env>(app: Hono<E>): void {
   if (pendingSubApps.size > 0) {
     DEBUG_BUILD &&
       debug.log(
-        `[hono] ${pendingSubApps.size} sub-app(s) were mounted before sentry(). Tracing is applied retroactively. Consider registering sentry() before calling app.route().`,
+        `[hono] ${pendingSubApps.size} sub-app(s) were mounted before mytracelight(). Tracing is applied retroactively. Consider registering mytracelight() before calling app.route().`,
       );
   }
 
@@ -61,9 +61,9 @@ export function applyPatches<E extends Env>(app: Hono<E>): void {
 }
 
 /**
- * Applies Sentry's Hono span patches to an app instance.
+ * Applies MyTraceLight's Hono span patches to an app instance.
  *
- * Typed loosely (`object`) so the real `hono` `Hono<E, S, P>` type used by the `@sentry/hono` SDK is
+ * Typed loosely (`object`) so the real `hono` `Hono<E, S, P>` type used by the `@mytracelight/hono` SDK is
  * accepted without a cast; internally it is treated as the vendored {@link Hono} shape.
  */
 export function applyHonoPatches(app: object): void {

@@ -36,7 +36,7 @@ test.describe('Orchestrion build-time injection', () => {
   });
 
   test('injects diagnostics-channel publishers into the server build', () => {
-    expect(serverBundle).toContain('__SENTRY_ORCHESTRION__');
+    expect(serverBundle).toContain('__MYTRACELIGHT_ORCHESTRION__');
     // Each transformed module carries the module-injected snippet that records it
     // on the global marker (and registers its subscriber factory) when evaluated.
     expect(serverBundle).toContain('orchestrionModuleInjected');
@@ -52,23 +52,23 @@ test.describe('Orchestrion build-time injection', () => {
   });
 
   test('does not inject diagnostics-channel publishers into the client build', () => {
-    expect(clientBundle).not.toContain('__SENTRY_ORCHESTRION__');
+    expect(clientBundle).not.toContain('__MYTRACELIGHT_ORCHESTRION__');
     expect(clientBundle).not.toMatch(/orchestrion:/);
   });
 });
 
-const NO_SERVER_CONFIG = 'Cloudflare: `sentry.cloudflare.config.ts` sets up the SDK, not `sentry.server.config.ts`';
+const NO_SERVER_CONFIG = 'Cloudflare: `mytracelight.cloudflare.config.ts` sets up the SDK, not `mytracelight.server.config.ts`';
 
-test.describe('Sentry server config injection', () => {
-  test('evaluates Sentry.init before nitro runs its plugins', () => {
+test.describe('MyTraceLight server config injection', () => {
+  test('evaluates MyTraceLight.init before nitro runs its plugins', () => {
     test.skip(isViteServer, NITRO_ONLY);
     test.skip(RUNTIME === 'cloudflare', NO_SERVER_CONFIG);
 
     const nitroChunk = readFileSync(path.join(process.cwd(), '.output/server/chunks/nitro/nitro.mjs'), 'utf8');
 
-    // The app DSN only appears in the transpiled `Sentry.init` options object, so it marks where
+    // The app DSN only appears in the transpiled `MyTraceLight.init` options object, so it marks where
     // init evaluates inside the chunk.
-    const initIndex = nitroChunk.indexOf('https://public@dsn.ingest.sentry.io/1337');
+    const initIndex = nitroChunk.indexOf('https://public@dsn.ingest.mytracelight.my.id/1337');
     const runPluginsIndex = nitroChunk.indexOf('runNitroPlugins');
 
     expect(initIndex).toBeGreaterThan(-1);
@@ -79,7 +79,7 @@ test.describe('Sentry server config injection', () => {
   test('emits the `--import` compatibility shim at the former config path', () => {
     test.skip(isViteServer, NO_IMPORT_CONFIG);
 
-    const shimPath = path.join(process.cwd(), '.output/server/sentry.server.config.mjs');
+    const shimPath = path.join(process.cwd(), '.output/server/mytracelight.server.config.mjs');
 
     if (RUNTIME === 'cloudflare') {
       // A Worker is never started with `--import`, so there is nothing to keep working.

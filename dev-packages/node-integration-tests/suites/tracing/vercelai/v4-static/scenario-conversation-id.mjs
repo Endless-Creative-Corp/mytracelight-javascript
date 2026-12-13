@@ -1,11 +1,11 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { generateText } from 'ai';
 import { MockLanguageModelV1 } from 'ai/test';
 
-Sentry.setConversationId('conv-a');
+MyTraceLight.setConversationId('conv-a');
 
 async function run() {
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     await generateText({
       experimental_telemetry: { isEnabled: true },
       model: new MockLanguageModelV1({

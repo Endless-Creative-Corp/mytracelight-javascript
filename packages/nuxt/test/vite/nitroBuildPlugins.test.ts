@@ -36,17 +36,17 @@ describe.each([
   [
     'addMiddlewareInstrumentation',
     (nitro: Nitro) => addMiddlewareInstrumentation(nitro, true),
-    'sentry-nuxt-middleware-instrumentation',
+    'mytracelight-nuxt-middleware-instrumentation',
   ],
   [
     'addCacheStorageInstrumentation',
     (nitro: Nitro) => addCacheStorageInstrumentation(nitro),
-    'sentry-nuxt-cache-storage-instrumentation',
+    'mytracelight-nuxt-cache-storage-instrumentation',
   ],
   [
     'addServerConfigToBuild',
-    (nitro: Nitro) => addServerConfigToBuild({}, nitro, '/app/sentry.server.config.ts'),
-    'rollup-plugin-inject-sentry-server-config',
+    (nitro: Nitro) => addServerConfigToBuild({}, nitro, '/app/mytracelight.server.config.ts'),
+    'rollup-plugin-inject-mytracelight-server-config',
   ],
 ])('%s', (_name, addPlugin, pluginName) => {
   // Nitro 3 release candidates warn on every build that a module uses the deprecated `rollup:before` hook.

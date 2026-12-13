@@ -1,4 +1,4 @@
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { eveConversationHook, eveIntegration, eveTracePolicy } from '../src/eve';
 import { isEveGenAiRecordingDefault } from '../src/integrations/vercel-ai/gen-ai-recording-mode';
@@ -15,7 +15,7 @@ describe('eveConversationHook', () => {
   });
 
   test('sets the session id as the conversation id on turn.started', () => {
-    const setConversationId = vi.spyOn(SentryCore, 'setConversationId').mockImplementation(() => undefined);
+    const setConversationId = vi.spyOn(MyTraceLightCore, 'setConversationId').mockImplementation(() => undefined);
 
     eveConversationHook().events['turn.started'](undefined, { session: { id: 'sess_abc' } });
 
@@ -23,7 +23,7 @@ describe('eveConversationHook', () => {
   });
 
   test('sets it on step.started too, so model calls after a parked-turn resume are covered', () => {
-    const setConversationId = vi.spyOn(SentryCore, 'setConversationId').mockImplementation(() => undefined);
+    const setConversationId = vi.spyOn(MyTraceLightCore, 'setConversationId').mockImplementation(() => undefined);
 
     eveConversationHook().events['step.started'](undefined, { session: { id: 'sess_resumed' } });
 
@@ -31,7 +31,7 @@ describe('eveConversationHook', () => {
   });
 
   test('honors a custom getConversationId', () => {
-    const setConversationId = vi.spyOn(SentryCore, 'setConversationId').mockImplementation(() => undefined);
+    const setConversationId = vi.spyOn(MyTraceLightCore, 'setConversationId').mockImplementation(() => undefined);
 
     eveConversationHook({ getConversationId: context => `conv-${context.session.id}` }).events['turn.started'](
       undefined,
@@ -45,7 +45,7 @@ describe('eveConversationHook', () => {
     ['undefined', undefined],
     ['null', null],
   ])('unsets the conversation id when the resolver returns %s', (_label, returnValue) => {
-    const setConversationId = vi.spyOn(SentryCore, 'setConversationId').mockImplementation(() => undefined);
+    const setConversationId = vi.spyOn(MyTraceLightCore, 'setConversationId').mockImplementation(() => undefined);
 
     eveConversationHook({ getConversationId: () => returnValue }).events['turn.started'](undefined, {
       session: { id: 'xyz' },
@@ -61,7 +61,7 @@ describe('eveIntegration', () => {
   });
 
   test('marks the client so the Vercel AI subscriber records gen_ai content by default', () => {
-    const client = {} as SentryCore.Client;
+    const client = {} as MyTraceLightCore.Client;
 
     expect(isEveGenAiRecordingDefault(client)).toBe(false);
 
@@ -72,7 +72,7 @@ describe('eveIntegration', () => {
 });
 
 describe('eveTracePolicy', () => {
-  test('asks for full results, since Sentry filters content itself when it builds spans', () => {
+  test('asks for full results, since MyTraceLight filters content itself when it builds spans', () => {
     expect(eveTracePolicy()).toEqual({ emit: true, recordInputs: true, recordOutputs: true });
   });
 });

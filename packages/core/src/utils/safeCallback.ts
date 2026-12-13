@@ -7,7 +7,7 @@ import { isThenable } from './is';
  * so the call site can report the drop as `callback_error`. Always return it, never throw it: a thrown
  * sentinel would have to be caught at every boundary, and some of those (e.g. `prepareEvent`) are public.
  */
-export const CALLBACK_ERROR = Symbol.for('SentryCallbackError');
+export const CALLBACK_ERROR = Symbol.for('MyTraceLightCallbackError');
 
 /**
  * Invokes a user-provided callback (e.g. `beforeSend`, `tracesSampler`, an integration hook) so that

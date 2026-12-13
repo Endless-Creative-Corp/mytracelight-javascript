@@ -1,12 +1,12 @@
-import type { Client } from '@sentry/core';
+import type { Client } from '@mytracelight/core';
 import {
   debug,
   extractTraceparentData,
   hasSpanStreamingEnabled,
   PAGELOAD_SPAN_NAME_FALLBACK,
   parseBaggageHeader,
-} from '@sentry/core';
-import { startBrowserTracingPageLoadSpan, WINDOW } from '@sentry/react';
+} from '@mytracelight/core';
+import { startBrowserTracingPageLoadSpan, WINDOW } from '@mytracelight/react';
 import type { NEXT_DATA } from 'next/dist/shared/lib/utils';
 import type { ParsedUrlQuery } from 'querystring';
 import { DEBUG_BUILD } from '../../common/debug-build';
@@ -19,7 +19,7 @@ const globalObject = WINDOW;
 /**
  * Describes data located in the __NEXT_DATA__ script tag. This tag is present on every page of a Next.js app.
  */
-interface SentryEnhancedNextData extends NEXT_DATA {
+interface MyTraceLightEnhancedNextData extends NEXT_DATA {
   props: {
     pageProps?: {
       _sentryTraceData?: string; // trace parent info, if injected by a data-fetcher
@@ -35,7 +35,7 @@ interface SentryEnhancedNextData extends NEXT_DATA {
 interface NextDataTagInfo {
   route?: string;
   params?: ParsedUrlQuery;
-  sentryTrace?: string;
+  mytracelightTrace?: string;
   baggage?: string;
 }
 
@@ -51,7 +51,7 @@ interface NextDataTagInfo {
  * This function extracts this information.
  */
 function extractNextDataTagInformation(): NextDataTagInfo {
-  let nextData: SentryEnhancedNextData | undefined;
+  let nextData: MyTraceLightEnhancedNextData | undefined;
   // Let's be on the safe side and actually check first if there is really a __NEXT_DATA__ script tag on the page.
   // Theoretically this should always be the case though.
   const nextDataTag = globalObject.document.getElementById('__NEXT_DATA__');
@@ -80,7 +80,7 @@ function extractNextDataTagInformation(): NextDataTagInfo {
   nextDataTagInfo.params = query;
 
   if (props?.pageProps) {
-    nextDataTagInfo.sentryTrace = props.pageProps._sentryTraceData;
+    nextDataTagInfo.mytracelightTrace = props.pageProps._sentryTraceData;
     nextDataTagInfo.baggage = props.pageProps._sentryBaggage;
   }
 
@@ -96,7 +96,7 @@ function extractNextDataTagInformation(): NextDataTagInfo {
  * transaction names.
  */
 export function pagesRouterInstrumentPageLoad(client: Client): void {
-  const { route, params, sentryTrace, baggage } = extractNextDataTagInformation();
+  const { route, params, mytracelightTrace, baggage } = extractNextDataTagInformation();
   const parsedBaggage = parseBaggageHeader(baggage);
   // With span streaming, span names have to be low cardinality, so we can't fall back to the URL.
   let name = route || (hasSpanStreamingEnabled(client) ? PAGELOAD_SPAN_NAME_FALLBACK : globalObject.location.pathname);
@@ -121,8 +121,8 @@ export function pagesRouterInstrumentPageLoad(client: Client): void {
       },
     },
     // Turbopack does not wrap data fetchers, so `__NEXT_DATA__` has no trace and the header has to tell the tags apart.
-    getForeignTraceMetaTags(sentryTrace || getServerTimingEntry('sentry-trace')?.description) ?? {
-      sentryTrace,
+    getForeignTraceMetaTags(mytracelightTrace || getServerTimingEntry('sentry-trace')?.description) ?? {
+      mytracelightTrace,
       baggage,
     },
   );
@@ -135,9 +135,9 @@ export function pagesRouterInstrumentPageLoad(client: Client): void {
  * continue the trace of the app, when its trace ID differs.
  */
 function getForeignTraceMetaTags(
-  serverSentryTrace: string | undefined,
-): { sentryTrace: string; baggage: string } | undefined {
-  const serverTraceId = extractTraceparentData(serverSentryTrace)?.traceId;
+  serverMyTraceLightTrace: string | undefined,
+): { mytracelightTrace: string; baggage: string } | undefined {
+  const serverTraceId = extractTraceparentData(serverMyTraceLightTrace)?.traceId;
   if (!serverTraceId) {
     return undefined;
   }
@@ -147,8 +147,8 @@ function getForeignTraceMetaTags(
       .map(tag => tag.getAttribute('content'))
       .filter((content): content is string => !!content);
 
-  for (const sentryTrace of metaContents('sentry-trace')) {
-    const traceId = extractTraceparentData(sentryTrace)?.traceId;
+  for (const mytracelightTrace of metaContents('sentry-trace')) {
+    const traceId = extractTraceparentData(mytracelightTrace)?.traceId;
     if (!traceId || traceId === serverTraceId) {
       continue;
     }
@@ -157,7 +157,7 @@ function getForeignTraceMetaTags(
     // document, which can be the one of the server trace, and combine two traces.
     const baggage = metaContents('baggage').find(value => parseBaggageHeader(value)?.['sentry-trace_id'] === traceId);
     if (baggage) {
-      return { sentryTrace, baggage };
+      return { mytracelightTrace, baggage };
     }
   }
 

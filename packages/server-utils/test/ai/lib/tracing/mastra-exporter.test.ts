@@ -32,7 +32,7 @@ import {
   GEN_AI_EXECUTE_TOOL,
   GEN_AI_INVOKE_AGENT,
 } from '@sentry/conventions/op';
-import type { Span } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
 import {
   _INTERNAL_clearAiProviderSkips,
   _INTERNAL_shouldSkipAiProviderWrapping,
@@ -42,8 +42,8 @@ import {
   setConversationId,
   setCurrentClient,
   spanToStaticSpanJSON,
-} from '@sentry/core';
-import { SentryMastraExporter } from '../../../../src/ai/mastra';
+} from '@mytracelight/core';
+import { MyTraceLightMastraExporter } from '../../../../src/ai/mastra';
 import type { ClassifierEvaluationCall } from '../../../../src/ai/mastra/classifier-evaluation';
 import { setStartingClassifierEvaluation } from '../../../../src/ai/mastra/classifier-evaluation';
 import type { MastraExportedSpan, MastraSpanType, MastraTracingEvent } from '../../../../src/ai/mastra/types';
@@ -69,16 +69,16 @@ function ended(span: MastraExportedSpan): MastraTracingEvent {
   return { type: 'span_ended', exportedSpan: span };
 }
 
-describe('SentryMastraExporter', () => {
+describe('MyTraceLightMastraExporter', () => {
   let endedSpans: Span[];
-  let exporter: SentryMastraExporter;
+  let exporter: MyTraceLightMastraExporter;
 
   beforeEach(() => {
     _INTERNAL_clearAiProviderSkips();
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
     const client = new TestClient(
       getDefaultTestClientOptions({
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
         tracesSampleRate: 1,
         traceLifecycle: 'stream',
       }),
@@ -88,12 +88,12 @@ describe('SentryMastraExporter', () => {
 
     endedSpans = [];
     client.on('spanEnd', span => endedSpans.push(span));
-    exporter = new SentryMastraExporter();
+    exporter = new MyTraceLightMastraExporter();
   });
 
   afterEach(() => {
     _INTERNAL_clearAiProviderSkips();
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   async function run(...events: MastraTracingEvent[]): Promise<void> {
@@ -212,7 +212,7 @@ describe('SentryMastraExporter', () => {
   });
 
   it('passes its own recording options to the classifier evaluation call', async () => {
-    exporter = new SentryMastraExporter({ recordInputs: false, recordOutputs: false });
+    exporter = new MyTraceLightMastraExporter({ recordInputs: false, recordOutputs: false });
     const call: ClassifierEvaluationCall = {};
 
     setStartingClassifierEvaluation(call);
@@ -283,7 +283,7 @@ describe('SentryMastraExporter', () => {
   });
 
   it('omits inputs and outputs when recording is disabled', async () => {
-    exporter = new SentryMastraExporter({ recordInputs: false, recordOutputs: false });
+    exporter = new MyTraceLightMastraExporter({ recordInputs: false, recordOutputs: false });
     const span = makeSpan({ entityName: 'agent', input: { secret: 'pii' }, output: { text: 'pii' } });
     await run(started(span), ended(span));
 
@@ -451,7 +451,7 @@ describe('SentryMastraExporter', () => {
     expect(spanToStaticSpanJSON(endedSpans[0]!).data[GEN_AI_CONVERSATION_ID]).toBe(expected);
   });
 
-  it('keeps the conversation id from Sentry.setConversationId when the span updates and ends', async () => {
+  it('keeps the conversation id from MyTraceLight.setConversationId when the span updates and ends', async () => {
     getClient()!.addIntegration(conversationIdIntegration());
     setConversationId('chat-1');
     const span = makeSpan({ entityName: 'agent', metadata: { threadId: 'thread-9' } });
@@ -474,8 +474,8 @@ describe('SentryMastraExporter', () => {
     expect(spanToStaticSpanJSON(endedSpans[0]!).description).toBe('chat');
   });
 
-  it('stays inert when no Sentry client is present', async () => {
-    getMainCarrier().__SENTRY__ = undefined;
+  it('stays inert when no MyTraceLight client is present', async () => {
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
     const span = makeSpan();
     await expect(exporter.exportTracingEvent(started(span))).resolves.toBeUndefined();
   });
@@ -502,7 +502,7 @@ describe('SentryMastraExporter', () => {
     expect(endedSpans.some(span => spanToStaticSpanJSON(span).description === 'invoke_agent agent')).toBe(true);
   });
 
-  it('ends the oldest Sentry span when the tracking map evicts it', async () => {
+  it('ends the oldest MyTraceLight span when the tracking map evicts it', async () => {
     await run(started(makeSpan({ id: 'oldest', entityName: 'oldest' })));
 
     for (let i = 0; i < 1_000; i++) {
@@ -546,7 +546,7 @@ describe('SentryMastraExporter', () => {
     expect(toolJson!.parent_span_id).toBe(agentJson!.span_id);
   });
 
-  it('ends the previous Sentry span when a span id starts twice', async () => {
+  it('ends the previous MyTraceLight span when a span id starts twice', async () => {
     await run(started(makeSpan({ id: 'dup', entityName: 'first' })));
     const second = makeSpan({ id: 'dup', entityName: 'second' });
     await run(started(second), ended(second));

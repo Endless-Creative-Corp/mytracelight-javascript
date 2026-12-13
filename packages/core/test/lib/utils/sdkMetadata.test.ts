@@ -12,10 +12,10 @@ describe('applySdkMetadata', () => {
     expect(options).toEqual({
       _metadata: {
         sdk: {
-          name: 'sentry.javascript.angular',
+          name: 'mytracelight.javascript.angular',
           packages: [
             {
-              name: 'npm:@sentry/angular',
+              name: 'npm:@mytracelight/angular',
               version: expect.any(String),
             },
           ],
@@ -36,10 +36,10 @@ describe('applySdkMetadata', () => {
     expect(options).toEqual({
       _metadata: {
         sdk: {
-          name: 'sentry.javascript.angular',
+          name: 'mytracelight.javascript.angular',
           packages: [
-            { name: 'npm:@sentry/angular', version: expect.any(String) },
-            { name: 'npm:@sentry/browser', version: expect.any(String) },
+            { name: 'npm:@mytracelight/angular', version: expect.any(String) },
+            { name: 'npm:@mytracelight/browser', version: expect.any(String) },
           ],
           version: expect.any(String),
         },
@@ -58,10 +58,10 @@ describe('applySdkMetadata', () => {
     expect(options).toEqual({
       _metadata: {
         sdk: {
-          name: 'sentry.javascript.angular',
+          name: 'mytracelight.javascript.angular',
           packages: [
-            { name: 'cdn:@sentry/angular', version: expect.any(String) },
-            { name: 'cdn:@sentry/browser', version: expect.any(String) },
+            { name: 'cdn:@mytracelight/angular', version: expect.any(String) },
+            { name: 'cdn:@mytracelight/browser', version: expect.any(String) },
           ],
           version: expect.any(String),
         },
@@ -75,7 +75,7 @@ describe('applySdkMetadata', () => {
       dsn: '123',
       _metadata: {
         sdk: {
-          name: 'sentry.javascript.react',
+          name: 'mytracelight.javascript.react',
         },
       },
     };
@@ -85,7 +85,7 @@ describe('applySdkMetadata', () => {
     expect(options).toEqual({
       _metadata: {
         sdk: {
-          name: 'sentry.javascript.react',
+          name: 'mytracelight.javascript.react',
         },
       },
       dsn: '123',
@@ -109,8 +109,8 @@ describe('applySdkMetadata', () => {
     expect(options).toEqual({
       _metadata: {
         sdk: {
-          name: 'sentry.javascript.angular',
-          packages: [{ name: 'npm:@sentry/angular', version: expect.any(String) }],
+          name: 'mytracelight.javascript.angular',
+          packages: [{ name: 'npm:@mytracelight/angular', version: expect.any(String) }],
           version: expect.any(String),
           settings: {
             infer_ip: 'auto' as const,
@@ -132,8 +132,8 @@ describe('applySdkMetadata', () => {
     expect(options).toEqual({
       _metadata: {
         sdk: {
-          name: 'sentry.javascript.angular',
-          packages: [{ name: 'npm:@sentry/angular', version: expect.any(String) }],
+          name: 'mytracelight.javascript.angular',
+          packages: [{ name: 'npm:@mytracelight/angular', version: expect.any(String) }],
           version: expect.any(String),
         },
       },

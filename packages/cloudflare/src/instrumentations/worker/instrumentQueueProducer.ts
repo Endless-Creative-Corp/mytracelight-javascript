@@ -10,7 +10,7 @@ import {
   MESSAGING_SYSTEM,
 } from '@sentry/conventions/attributes';
 import { QUEUE_PUBLISH } from '@sentry/conventions/op';
-import { getTraceData, startSpan, type Span } from '@sentry/core';
+import { getTraceData, startSpan, type Span } from '@mytracelight/core';
 import { addQueueTraceContext } from '../../utils/queueTraceMeta';
 
 const ORIGIN = 'auto.faas.cloudflare.queue';
@@ -129,10 +129,10 @@ export function instrumentQueueProducer<T extends Queue>(
 
           return startPublishSpan({ bindingName, bodySize: undefined, messageCount }, span => {
             // Every message is published by this one span, so they all share its trace context.
-            const sentryTrace = getTraceData()['sentry-trace'];
+            const mytracelightTrace = getTraceData()['sentry-trace'];
             const tracedMessages = messageArray.map(message => ({
               ...message,
-              body: addQueueTraceContext(message.body, sentryTrace),
+              body: addQueueTraceContext(message.body, mytracelightTrace),
             }));
 
             span.setAttribute(MESSAGING_MESSAGE_BODY_SIZE, getBatchBodySize(tracedMessages));

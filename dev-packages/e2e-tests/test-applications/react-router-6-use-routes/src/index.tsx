@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/react';
+import * as MyTraceLight from '@mytracelight/react';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import {
@@ -12,13 +12,13 @@ import {
 import Index from './pages/Index';
 import User from './pages/User';
 
-const replay = Sentry.replayIntegration();
+const replay = MyTraceLight.replayIntegration();
 
-Sentry.init({
+MyTraceLight.init({
   environment: 'qa', // dynamic sampling bias to keep transactions
   dsn: process.env.REACT_APP_E2E_TEST_DSN,
   integrations: [
-    Sentry.reactRouterBrowserTracingIntegration({
+    MyTraceLight.reactRouterBrowserTracingIntegration({
       useEffect: React.useEffect,
       useLocation,
       useNavigationType,
@@ -39,10 +39,10 @@ Sentry.init({
   tunnel: 'http://localhost:3031', // proxy server
 });
 
-const useSentryRoutes = Sentry.wrapUseRoutes(useRoutes);
+const useMyTraceLightRoutes = MyTraceLight.wrapUseRoutes(useRoutes);
 
 function App() {
-  return useSentryRoutes([
+  return useMyTraceLightRoutes([
     { path: '/', element: <Index /> },
     { path: '/user/:id', element: <User /> },
   ]);

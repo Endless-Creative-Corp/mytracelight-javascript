@@ -1,15 +1,15 @@
 import { PAGELOAD } from '@sentry/conventions/op';
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { envelopeRequestParser, shouldSkipTracingTest, waitForTransactionRequest } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('should capture FP vital.', async ({ browserName, getLocalTestUrl, page }) => {
+mytracelightTest('should capture FP vital.', async ({ browserName, getLocalTestUrl, page }) => {
   // FP is not generated on webkit or firefox
   if (browserName !== 'chromium') {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
   const url = await getLocalTestUrl({ testDir: __dirname });
@@ -27,7 +27,7 @@ sentryTest('should capture FP vital.', async ({ browserName, getLocalTestUrl, pa
   expect(fpSpan?.parent_span_id).toBe(eventData.contexts?.trace?.span_id);
 });
 
-sentryTest('should capture FCP vital.', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should capture FCP vital.', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
   const pageloadPromise = waitForTransactionRequest(page, event => event.contexts?.trace?.op === PAGELOAD);
   await page.goto(url);

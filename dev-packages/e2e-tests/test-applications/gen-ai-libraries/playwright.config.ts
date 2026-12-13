@@ -1,9 +1,9 @@
-import { getPlaywrightConfig } from '@sentry-internal/test-utils';
+import { getPlaywrightConfig } from '@mytracelight-internal/test-utils';
 import { RUNTIME } from './tests/constants';
 
-// The same suite runs against both runtimes, selected by the `RUNTIME` env var (see the `sentryTest`
+// The same suite runs against both runtimes, selected by the `RUNTIME` env var (see the `mytracelightTest`
 // variants in package.json): the Node entry (runtime channel injection) or the Cloudflare entry (Vite
-// build + `@sentry/cloudflare/vite` plugin at build time, the prebuilt bundle served by `wrangler dev`).
+// build + `@mytracelight/cloudflare/vite` plugin at build time, the prebuilt bundle served by `wrangler dev`).
 const CF_PORT = 8787;
 const NODE_PORT = 3030;
 

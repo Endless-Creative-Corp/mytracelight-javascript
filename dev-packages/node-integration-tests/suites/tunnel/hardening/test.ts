@@ -1,6 +1,6 @@
-import { getTunnelPath } from '@sentry/core';
-import type { FakeIngests } from '@sentry-internal/test-utils';
-import { EXPECTED_TUNNEL_OUTCOMES, runTunnelHardeningCases, startFakeIngests } from '@sentry-internal/test-utils';
+import { getTunnelPath } from '@mytracelight/core';
+import type { FakeIngests } from '@mytracelight-internal/test-utils';
+import { EXPECTED_TUNNEL_OUTCOMES, runTunnelHardeningCases, startFakeIngests } from '@mytracelight-internal/test-utils';
 import { afterAll, beforeAll, describe, expect } from 'vitest';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../utils/runner';
 

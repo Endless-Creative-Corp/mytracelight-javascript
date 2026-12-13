@@ -1,23 +1,23 @@
-import * as browser from '@sentry/browser';
-import * as core from '@sentry/core';
-import * as coreBrowser from '@sentry/core/browser';
+import * as browser from '@mytracelight/browser';
+import * as core from '@mytracelight/core';
+import * as coreBrowser from '@mytracelight/core/browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  createSentryClientInstrumentation,
+  createMyTraceLightClientInstrumentation,
   isClientInstrumentationApiUsed,
   isNavigateHookInvoked,
 } from '../../src/client/createClientInstrumentation';
 
-vi.mock('@sentry/core/browser', async () => {
-  const actual = await vi.importActual('@sentry/core/browser');
+vi.mock('@mytracelight/core/browser', async () => {
+  const actual = await vi.importActual('@mytracelight/core/browser');
   return {
     ...actual,
     startSpan: vi.fn(),
   };
 });
 
-vi.mock('@sentry/core', async () => {
-  const actual = await vi.importActual('@sentry/core');
+vi.mock('@mytracelight/core', async () => {
+  const actual = await vi.importActual('@mytracelight/core');
   return {
     ...actual,
     captureException: vi.fn(),
@@ -27,12 +27,12 @@ vi.mock('@sentry/core', async () => {
     spanToJSON: vi.fn(),
     updateSpanName: vi.fn(),
     GLOBAL_OBJ: globalThis,
-    SEMANTIC_ATTRIBUTE_SENTRY_OP: 'sentry.op',
-    SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN: 'sentry.origin',
+    SEMANTIC_ATTRIBUTE_MYTRACELIGHT_OP: 'sentry.op',
+    SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN: 'sentry.origin',
   };
 });
 
-vi.mock('@sentry/browser', () => ({
+vi.mock('@mytracelight/browser', () => ({
   startBrowserTracingNavigationSpan: vi.fn().mockReturnValue({ setStatus: vi.fn() }),
   getAbsoluteUrl: vi.fn((urlOrPath: string) => {
     try {
@@ -47,7 +47,7 @@ vi.mock('@sentry/browser', () => ({
 const mockStreamingClient = { getOptions: () => ({ traceLifecycle: 'stream' }) };
 const mockStaticClient = { getOptions: () => ({ traceLifecycle: 'static' }) };
 
-describe('createSentryClientInstrumentation', () => {
+describe('createMyTraceLightClientInstrumentation', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     // Reset global flag
@@ -59,7 +59,7 @@ describe('createSentryClientInstrumentation', () => {
   });
 
   it('should create a valid client instrumentation object', () => {
-    const instrumentation = createSentryClientInstrumentation();
+    const instrumentation = createMyTraceLightClientInstrumentation();
 
     expect(instrumentation).toBeDefined();
     expect(typeof instrumentation.router).toBe('function');
@@ -69,7 +69,7 @@ describe('createSentryClientInstrumentation', () => {
   it('should NOT set the global flag when created (only when router() is called)', () => {
     expect((globalThis as any).__sentryReactRouterClientInstrumentationUsed).toBeUndefined();
 
-    createSentryClientInstrumentation();
+    createMyTraceLightClientInstrumentation();
 
     // Flag should NOT be set just by creating instrumentation
     // This is important for Framework Mode where router() is never called
@@ -80,7 +80,7 @@ describe('createSentryClientInstrumentation', () => {
     expect((globalThis as any).__sentryReactRouterClientInstrumentationUsed).toBeUndefined();
 
     const mockInstrument = vi.fn();
-    const instrumentation = createSentryClientInstrumentation();
+    const instrumentation = createMyTraceLightClientInstrumentation();
 
     // Flag should not be set yet
     expect((globalThis as any).__sentryReactRouterClientInstrumentationUsed).toBeUndefined();
@@ -103,7 +103,7 @@ describe('createSentryClientInstrumentation', () => {
       pathname: '/home',
     };
 
-    const instrumentation = createSentryClientInstrumentation();
+    const instrumentation = createMyTraceLightClientInstrumentation();
     instrumentation.router?.({ instrument: mockInstrument });
 
     expect(mockInstrument).toHaveBeenCalled();
@@ -143,7 +143,7 @@ describe('createSentryClientInstrumentation', () => {
       pathname: '/users/123',
     };
 
-    const instrumentation = createSentryClientInstrumentation();
+    const instrumentation = createMyTraceLightClientInstrumentation();
     instrumentation.router?.({ instrument: mockInstrument });
     const hooks = mockInstrument.mock.calls[0]![0];
 
@@ -173,7 +173,7 @@ describe('createSentryClientInstrumentation', () => {
       pathname: '/home',
     };
 
-    const instrumentation = createSentryClientInstrumentation();
+    const instrumentation = createMyTraceLightClientInstrumentation();
     instrumentation.router?.({ instrument: mockInstrument });
 
     expect(mockInstrument).toHaveBeenCalled();
@@ -209,7 +209,7 @@ describe('createSentryClientInstrumentation', () => {
     (coreBrowser.startSpan as any).mockImplementation((_opts: any, fn: any) => fn());
     (core.getClient as any).mockReturnValue(mockStreamingClient);
 
-    const instrumentation = createSentryClientInstrumentation();
+    const instrumentation = createMyTraceLightClientInstrumentation();
     instrumentation.router?.({ instrument: mockInstrument });
 
     const hooks = mockInstrument.mock.calls[0]![0];
@@ -243,7 +243,7 @@ describe('createSentryClientInstrumentation', () => {
     (coreBrowser.startSpan as any).mockImplementation((_opts: any, fn: any) => fn());
     (core.getClient as any).mockReturnValue(mockStaticClient);
 
-    const instrumentation = createSentryClientInstrumentation();
+    const instrumentation = createMyTraceLightClientInstrumentation();
     instrumentation.router?.({ instrument: mockInstrument });
 
     const hooks = mockInstrument.mock.calls[0]![0];
@@ -266,7 +266,7 @@ describe('createSentryClientInstrumentation', () => {
     (coreBrowser.startSpan as any).mockImplementation((_opts: any, fn: any) => fn());
     (core.getClient as any).mockReturnValue(mockStreamingClient);
 
-    const instrumentation = createSentryClientInstrumentation();
+    const instrumentation = createMyTraceLightClientInstrumentation();
     // Route has id, index, path as required properties
     instrumentation.route?.({
       id: 'test-route',
@@ -308,7 +308,7 @@ describe('createSentryClientInstrumentation', () => {
     (coreBrowser.startSpan as any).mockImplementation((_opts: any, fn: any) => fn());
     (core.getClient as any).mockReturnValue(mockStreamingClient);
 
-    const instrumentation = createSentryClientInstrumentation();
+    const instrumentation = createMyTraceLightClientInstrumentation();
     instrumentation.route?.({
       id: 'test-route',
       index: false,
@@ -353,7 +353,7 @@ describe('createSentryClientInstrumentation', () => {
       pathname: '/home',
     };
 
-    const instrumentation = createSentryClientInstrumentation();
+    const instrumentation = createMyTraceLightClientInstrumentation();
     instrumentation.router?.({ instrument: mockInstrument });
     const hooks = mockInstrument.mock.calls[0]![0];
 
@@ -377,7 +377,7 @@ describe('createSentryClientInstrumentation', () => {
 
     (coreBrowser.startSpan as any).mockImplementation((_opts: any, fn: any) => fn(mockSpan));
 
-    const instrumentation = createSentryClientInstrumentation();
+    const instrumentation = createMyTraceLightClientInstrumentation();
     instrumentation.route?.({
       id: 'test-route',
       index: false,
@@ -411,7 +411,7 @@ describe('createSentryClientInstrumentation', () => {
 
     (coreBrowser.startSpan as any).mockImplementation((_opts: any, fn: any) => fn(mockSpan));
 
-    const instrumentation = createSentryClientInstrumentation({ captureErrors: false });
+    const instrumentation = createMyTraceLightClientInstrumentation({ captureErrors: false });
     instrumentation.route?.({
       id: 'test-route',
       index: false,
@@ -444,7 +444,7 @@ describe('createSentryClientInstrumentation', () => {
     (core.getClient as any).mockReturnValue(mockStreamingClient);
     (browser.startBrowserTracingNavigationSpan as any).mockReturnValue(mockNavigationSpan);
 
-    const instrumentation = createSentryClientInstrumentation();
+    const instrumentation = createMyTraceLightClientInstrumentation();
     instrumentation.router?.({ instrument: mockInstrument });
 
     const hooks = mockInstrument.mock.calls[0]![0];
@@ -495,7 +495,7 @@ describe('createSentryClientInstrumentation', () => {
         (core.getClient as any).mockReturnValue(mockClient);
         (browser.startBrowserTracingNavigationSpan as any).mockReturnValue(mockNavigationSpan);
 
-        const instrumentation = createSentryClientInstrumentation();
+        const instrumentation = createMyTraceLightClientInstrumentation();
         instrumentation.router?.({ instrument: mockInstrument });
         const hooks = mockInstrument.mock.calls[0]![0];
 
@@ -530,7 +530,7 @@ describe('createSentryClientInstrumentation', () => {
 
       (core.getClient as any).mockReturnValue(mockStreamingClient);
 
-      const instrumentation = createSentryClientInstrumentation();
+      const instrumentation = createMyTraceLightClientInstrumentation();
       instrumentation.router?.({ instrument: mockInstrument });
       const hooks = mockInstrument.mock.calls[0]![0];
 
@@ -552,7 +552,7 @@ describe('createSentryClientInstrumentation', () => {
       (core.getClient as any).mockReturnValue(mockClient);
       (browser.startBrowserTracingNavigationSpan as any).mockReturnValue(mockNavigationSpan);
 
-      const instrumentation = createSentryClientInstrumentation();
+      const instrumentation = createMyTraceLightClientInstrumentation();
       instrumentation.router?.({ instrument: mockInstrument });
       const hooks = mockInstrument.mock.calls[0]![0];
 
@@ -577,7 +577,7 @@ describe('createSentryClientInstrumentation', () => {
       (core.getClient as any).mockReturnValue(mockStreamingClient);
       (browser.startBrowserTracingNavigationSpan as any).mockReturnValue(mockNavigationSpan);
 
-      const instrumentation = createSentryClientInstrumentation();
+      const instrumentation = createMyTraceLightClientInstrumentation();
       instrumentation.router?.({ instrument: mockInstrument });
       const hooks = mockInstrument.mock.calls[0]![0];
 
@@ -598,7 +598,7 @@ describe('createSentryClientInstrumentation', () => {
 
       delete (globalThis as any).__sentryReactRouterNavigateHookInvoked;
 
-      const instrumentation = createSentryClientInstrumentation();
+      const instrumentation = createMyTraceLightClientInstrumentation();
       instrumentation.router?.({ instrument: mockInstrument });
       const hooks = mockInstrument.mock.calls[0]![0];
 
@@ -625,7 +625,7 @@ describe('createSentryClientInstrumentation', () => {
     (coreBrowser.startSpan as any).mockImplementation((_opts: any, fn: any) => fn());
     (core.getClient as any).mockReturnValue(mockStaticClient);
 
-    const instrumentation = createSentryClientInstrumentation();
+    const instrumentation = createMyTraceLightClientInstrumentation();
     instrumentation.route?.({
       id: 'test-route',
       index: false,
@@ -658,7 +658,7 @@ describe('createSentryClientInstrumentation', () => {
     (coreBrowser.startSpan as any).mockImplementation((_opts: any, fn: any) => fn());
     (core.getClient as any).mockReturnValue(mockStreamingClient);
 
-    const instrumentation = createSentryClientInstrumentation();
+    const instrumentation = createMyTraceLightClientInstrumentation();
     instrumentation.route?.({
       id: 'test-route',
       index: false,
@@ -690,7 +690,7 @@ describe('createSentryClientInstrumentation', () => {
 
     (coreBrowser.startSpan as any).mockImplementation((_opts: any, fn: any) => fn());
 
-    const instrumentation = createSentryClientInstrumentation();
+    const instrumentation = createMyTraceLightClientInstrumentation();
     instrumentation.route?.({
       id: 'test-route',
       index: false,
@@ -729,7 +729,7 @@ describe('createSentryClientInstrumentation', () => {
 
     (coreBrowser.startSpan as any).mockImplementation((_opts: any, fn: any) => fn());
 
-    const instrumentation = createSentryClientInstrumentation();
+    const instrumentation = createMyTraceLightClientInstrumentation();
     instrumentation.route?.({
       id: 'test-route',
       index: false,
@@ -787,7 +787,7 @@ describe('createSentryClientInstrumentation', () => {
 
     it('should register popstate listener once when router() is called', () => {
       const mockInstrument = vi.fn();
-      const instrumentation = createSentryClientInstrumentation();
+      const instrumentation = createMyTraceLightClientInstrumentation();
 
       instrumentation.router?.({ instrument: mockInstrument });
       instrumentation.router?.({ instrument: mockInstrument });
@@ -801,7 +801,7 @@ describe('createSentryClientInstrumentation', () => {
       (core.getClient as any).mockReturnValue(mockClient);
 
       const mockInstrument = vi.fn();
-      const instrumentation = createSentryClientInstrumentation();
+      const instrumentation = createMyTraceLightClientInstrumentation();
       instrumentation.router?.({ instrument: mockInstrument });
 
       popstateHandler!();
@@ -825,7 +825,7 @@ describe('createSentryClientInstrumentation', () => {
       (core.getClient as any).mockReturnValue(undefined);
 
       const mockInstrument = vi.fn();
-      const instrumentation = createSentryClientInstrumentation();
+      const instrumentation = createMyTraceLightClientInstrumentation();
       instrumentation.router?.({ instrument: mockInstrument });
 
       popstateHandler!();
@@ -852,7 +852,7 @@ describe('createSentryClientInstrumentation', () => {
       });
       const mockInstrument = vi.fn();
 
-      const instrumentation = createSentryClientInstrumentation();
+      const instrumentation = createMyTraceLightClientInstrumentation();
       instrumentation.router?.({ instrument: mockInstrument });
       const hooks = mockInstrument.mock.calls[0]![0];
 
@@ -872,7 +872,7 @@ describe('createSentryClientInstrumentation', () => {
       (core.getClient as any).mockReturnValue(mockClient);
 
       const mockInstrument = vi.fn();
-      const instrumentation = createSentryClientInstrumentation();
+      const instrumentation = createMyTraceLightClientInstrumentation();
       instrumentation.router?.({ instrument: mockInstrument });
 
       // Direct popstate without navigate(-1) - simulates browser back button click
@@ -910,9 +910,9 @@ describe('isClientInstrumentationApiUsed', () => {
     expect(isClientInstrumentationApiUsed()).toBe(true);
   });
 
-  it('should return false after createSentryClientInstrumentation is called (flag set only when router() called)', () => {
+  it('should return false after createMyTraceLightClientInstrumentation is called (flag set only when router() called)', () => {
     expect(isClientInstrumentationApiUsed()).toBe(false);
-    createSentryClientInstrumentation();
+    createMyTraceLightClientInstrumentation();
     // Flag is NOT set just by creating instrumentation - it's set when router() is called
     // This is important for Framework Mode where router() is never called
     expect(isClientInstrumentationApiUsed()).toBe(false);
@@ -921,7 +921,7 @@ describe('isClientInstrumentationApiUsed', () => {
   it('should return true after router() is called', () => {
     const mockInstrument = vi.fn();
     expect(isClientInstrumentationApiUsed()).toBe(false);
-    const instrumentation = createSentryClientInstrumentation();
+    const instrumentation = createMyTraceLightClientInstrumentation();
     expect(isClientInstrumentationApiUsed()).toBe(false);
     instrumentation.router?.({ instrument: mockInstrument });
     expect(isClientInstrumentationApiUsed()).toBe(true);
@@ -952,7 +952,7 @@ describe('isNavigateHookInvoked', () => {
 
     (core.getClient as any).mockReturnValue(undefined);
 
-    const instrumentation = createSentryClientInstrumentation();
+    const instrumentation = createMyTraceLightClientInstrumentation();
     instrumentation.router?.({ instrument: mockInstrument });
 
     expect(isNavigateHookInvoked()).toBe(false);
@@ -979,7 +979,7 @@ describe('navigation root parameterization', () => {
     (core.spanToJSON as any).mockReturnValue({ attributes: { 'sentry.op': 'navigation' } });
 
     const mockInstrument = vi.fn();
-    const instrumentation = createSentryClientInstrumentation();
+    const instrumentation = createMyTraceLightClientInstrumentation();
     instrumentation.route?.({ id: 'r', index: false, path: '/users/:id', instrument: mockInstrument });
     const hooks = mockInstrument.mock.calls[0]![0];
 
@@ -1004,7 +1004,7 @@ describe('navigation root parameterization', () => {
     (core.spanToJSON as any).mockReturnValue({ attributes: { 'sentry.op': 'navigation' } });
 
     const mockInstrument = vi.fn();
-    const instrumentation = createSentryClientInstrumentation();
+    const instrumentation = createMyTraceLightClientInstrumentation();
     instrumentation.route?.({ id: 'r', index: false, path: undefined, instrument: mockInstrument });
     const hooks = mockInstrument.mock.calls[0]![0];
 
@@ -1023,7 +1023,7 @@ describe('navigation root parameterization', () => {
     (core.spanToJSON as any).mockReturnValue({ attributes: { 'sentry.op': 'http.server' } });
 
     const mockInstrument = vi.fn();
-    const instrumentation = createSentryClientInstrumentation();
+    const instrumentation = createMyTraceLightClientInstrumentation();
     instrumentation.route?.({ id: 'r', index: false, path: '/users/:id', instrument: mockInstrument });
     const hooks = mockInstrument.mock.calls[0]![0];
 

@@ -1,8 +1,8 @@
 import { ChatOpenAI } from '@langchain/openai';
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
 // Return a canned response so the `@langchain/openai` model (backed by the
@@ -26,14 +26,14 @@ const mockFetch: typeof fetch = async () =>
     { status: 200, headers: { 'content-type': 'application/json' } },
   );
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1.0,
   }),
   {
     async fetch(_request, _env, _ctx) {
-      const callbackHandler = Sentry.createLangChainCallbackHandler({
+      const callbackHandler = MyTraceLight.createLangChainCallbackHandler({
         recordInputs: false,
         recordOutputs: false,
       });

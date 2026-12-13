@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 
 test.skip(!process.env.PUBLIC_E2E_TEST_SERVER_CONFIG, 'Only runs in the server-config variant');
 
-// The Worker wrapper must not init a client from the (missing) bindings before `sentry.server.config`
+// The Worker wrapper must not init a client from the (missing) bindings before `mytracelight.server.config`
 // runs, or the isolate keeps that client and the user's options never apply. Several requests hit
 // the same isolate to cover the cached client too.
-test('initializes from sentry.server.config on every request to the isolate', async ({ request }) => {
+test('initializes from mytracelight.server.config on every request to the isolate', async ({ request }) => {
   for (let i = 0; i < 4; i++) {
     const errorEventPromise = waitForError('astro-5-cf-workers', errorEvent => {
       return errorEvent?.exception?.values?.[0]?.value === `API route error for request ${i}`;
@@ -32,7 +32,7 @@ test('initializes from sentry.server.config on every request to the isolate', as
         url: expect.stringContaining(`/api/request-error?request=${i}`),
       },
       sdk: {
-        name: 'sentry.javascript.astro',
+        name: 'mytracelight.javascript.astro',
       },
     });
   }

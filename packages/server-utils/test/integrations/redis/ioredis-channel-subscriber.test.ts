@@ -1,5 +1,5 @@
-import type { Span } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import type { Span } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 import { startIORedisCommandSpan } from '../../../src/integrations/redis/ioredis-channel-subscriber';
 
@@ -16,14 +16,14 @@ describe('startIORedisCommandSpan', () => {
   let startInactiveSpanSpy: MockInstance;
 
   beforeEach(() => {
-    startInactiveSpanSpy = vi.spyOn(SentryCore, 'startInactiveSpan').mockReturnValue({} as Span);
+    startInactiveSpanSpy = vi.spyOn(MyTraceLightCore, 'startInactiveSpan').mockReturnValue({} as Span);
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it('builds a db query span with Sentry convention attributes', () => {
+  it('builds a db query span with MyTraceLight convention attributes', () => {
     startIORedisCommandSpan(ctx({ name: 'set', args: ['test-key', 'test-value'] }), {});
 
     expect(startInactiveSpanSpy).toHaveBeenCalledWith(
@@ -62,9 +62,9 @@ describe('startIORedisCommandSpan', () => {
   });
 
   it('names the span from the conventions with span streaming enabled', () => {
-    vi.spyOn(SentryCore, 'getClient').mockReturnValue({
+    vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue({
       getOptions: () => ({ traceLifecycle: 'stream' }),
-    } as unknown as ReturnType<typeof SentryCore.getClient>);
+    } as unknown as ReturnType<typeof MyTraceLightCore.getClient>);
 
     startIORedisCommandSpan(ctx({ name: 'set', args: ['test-key', 'test-value'] }), {});
 
@@ -81,9 +81,9 @@ describe('startIORedisCommandSpan', () => {
   });
 
   it('names the span after the redis function it calls with span streaming enabled', () => {
-    vi.spyOn(SentryCore, 'getClient').mockReturnValue({
+    vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue({
       getOptions: () => ({ traceLifecycle: 'stream' }),
-    } as unknown as ReturnType<typeof SentryCore.getClient>);
+    } as unknown as ReturnType<typeof MyTraceLightCore.getClient>);
 
     startIORedisCommandSpan(ctx({ name: 'fcall', args: ['my_func', '1', 'test-key'] }), {});
 
@@ -100,9 +100,9 @@ describe('startIORedisCommandSpan', () => {
   });
 
   it('leaves the stored procedure unset when the function name was redacted', () => {
-    vi.spyOn(SentryCore, 'getClient').mockReturnValue({
+    vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue({
       getOptions: () => ({ traceLifecycle: 'stream' }),
-    } as unknown as ReturnType<typeof SentryCore.getClient>);
+    } as unknown as ReturnType<typeof MyTraceLightCore.getClient>);
 
     startIORedisCommandSpan(ctx({ name: 'fcall', args: ['?', '1', 'test-key'] }), {});
 
@@ -115,9 +115,9 @@ describe('startIORedisCommandSpan', () => {
   });
 
   it('falls back to the db system name when the client has no host', () => {
-    vi.spyOn(SentryCore, 'getClient').mockReturnValue({
+    vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue({
       getOptions: () => ({ traceLifecycle: 'stream' }),
-    } as unknown as ReturnType<typeof SentryCore.getClient>);
+    } as unknown as ReturnType<typeof MyTraceLightCore.getClient>);
 
     startIORedisCommandSpan(ctx({ name: 'set', args: ['test-key', 'test-value'] }, { port: 6379 }), {});
 

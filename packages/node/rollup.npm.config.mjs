@@ -4,7 +4,7 @@ import {
   makeEsmVariantsFlat,
   makeNPMConfigVariants,
   makeOrchestrionLoader,
-} from '@sentry-internal/rollup-utils';
+} from '@mytracelight-internal/rollup-utils';
 import { createWorkerCodeBuilder } from './rollup.anr-worker.config.mjs';
 
 const [anrWorkerConfig, getAnrBase64Code] = createWorkerCodeBuilder(
@@ -35,7 +35,7 @@ function makeLazyReplacePlugin(replacements, { delimiters: [delimiterStart, deli
 }
 
 export default [
-  // The `@sentry/node/import` entry (`node --import @sentry/node/import app.js`), which registers
+  // The `@mytracelight/node/import` entry (`node --import @mytracelight/node/import app.js`), which registers
   // the orchestrion diagnostics-channel injection before the app loads.
   ...makeOrchestrionLoader('./build'),
   // The workers need to be built first since their output is copied into the main bundle.
@@ -47,8 +47,8 @@ export default [
         makeBaseNPMConfig({
           entrypoints: {
             index: 'src/index.ts',
-            // Combined Sentry bundler plugins + orchestrion code transform, exposed
-            // via the `@sentry/node/{vite,rollup,webpack,esbuild}` subpath exports.
+            // Combined MyTraceLight bundler plugins + orchestrion code transform, exposed
+            // via the `@mytracelight/node/{vite,rollup,webpack,esbuild}` subpath exports.
             'bundler-plugin/vite': 'src/bundler-plugin/vite.ts',
             'bundler-plugin/rollup': 'src/bundler-plugin/rollup.ts',
             'bundler-plugin/webpack': 'src/bundler-plugin/webpack.ts',
@@ -56,7 +56,7 @@ export default [
             nitro: 'src/nitro.ts',
           },
           packageSpecificConfig: {
-            external: [/^@sentry\/opentelemetry/],
+            external: [/^@mytracelight\/opentelemetry/],
             output: {
               // set exports to 'named' or 'auto' so that rollup doesn't warn
               exports: 'named',

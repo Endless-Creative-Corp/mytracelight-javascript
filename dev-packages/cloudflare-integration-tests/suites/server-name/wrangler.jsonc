@@ -4,6 +4,6 @@
   "main": "index.ts",
   "compatibility_flags": ["nodejs_compat"],
   "vars": {
-    "SENTRY_NAME": "my-worker",
+    "MYTRACELIGHT_NAME": "my-worker",
   },
 }

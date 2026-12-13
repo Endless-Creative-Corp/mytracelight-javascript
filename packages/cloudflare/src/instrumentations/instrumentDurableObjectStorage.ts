@@ -1,7 +1,7 @@
 import type { DurableObjectStorage, SyncKvStorage, SqlStorage } from '@cloudflare/workers-types';
 import { SENTRY_OP, SENTRY_ORIGIN, DB_OPERATION_NAME, DB_SYSTEM_NAME } from '@sentry/conventions/attributes';
 import { DB } from '@sentry/conventions/op';
-import { getClient, isThenable, startSpan } from '@sentry/core';
+import { getClient, isThenable, startSpan } from '@mytracelight/core';
 import type { CloudflareClientOptions } from '../client';
 import { getStorageKeys, targetsCloudflareInternalKey } from '../utils/internalStorageKey';
 import { storeSpanContext } from '../utils/traceLinks';
@@ -15,7 +15,7 @@ type StorageMethod = (typeof STORAGE_METHODS_TO_INSTRUMENT)[number];
 type WaitUntil = (promise: Promise<unknown>) => void;
 
 /**
- * Instruments DurableObjectStorage methods with Sentry spans.
+ * Instruments DurableObjectStorage methods with MyTraceLight spans.
  *
  * Wraps the following async methods:
  * - get, put, delete, list (KV API)

@@ -1,3 +1,3 @@
-// Re-exported under `@sentry/sveltekit/opentelemetry-api` so the `sentrySvelteKit()` plugin can point
+// Re-exported under `@mytracelight/sveltekit/opentelemetry-api` so the `mytracelightSvelteKit()` plugin can point
 // SvelteKit's `@opentelemetry/api` import here. See `makeOpenTelemetryApiResolverPlugin`.
 export * from '@opentelemetry/api';

@@ -1,8 +1,8 @@
-# Next.js SDK (`@sentry/nextjs`)
+# Next.js SDK (`@mytracelight/nextjs`)
 
 ## Bundler Architecture: Webpack vs Turbopack
 
-Next.js apps use **either webpack or turbopack** as their bundler. This fundamentally changes how Sentry instruments the application.
+Next.js apps use **either webpack or turbopack** as their bundler. This fundamentally changes how MyTraceLight instruments the application.
 
 - **Webpack** — default bundler through Next.js 15
 - **Turbopack** — default bundler starting Next.js 16
@@ -14,9 +14,9 @@ Detection: `process.env.TURBOPACK` or `--turbo` CLI flag (see `src/config/util.t
 Webpack builds use **loaders and templates** to wrap user code at compile time:
 
 1. **Wrapping loader** (`src/config/loaders/wrappingLoader.ts`) identifies route handlers, API routes, pages, middleware, and server components by file path patterns
-2. **Templates** (`src/config/templates/`) inject Sentry instrumentation around each export — using Rollup internally to expand `export *` statements
+2. **Templates** (`src/config/templates/`) inject MyTraceLight instrumentation around each export — using Rollup internally to expand `export *` statements
 3. **Value injection loader** injects globals (`_sentryNextJsVersion`, route manifest, tunnel path, etc.)
-4. **SentryWebpackPlugin** handles sourcemap upload and release management
+4. **MyTraceLightWebpackPlugin** handles sourcemap upload and release management
 
 Template files and what they wrap:
 
@@ -45,22 +45,22 @@ What turbopack does **NOT** support:
 - `autoInstrument` and the deprecated `webpack.autoInstrument*` options — these are no-ops
 - `excludeServerRoutes` — no-op since routes aren't wrapped
 - React component name annotations
-- SentryWebpackPlugin (no webpack = no webpack plugin)
+- MyTraceLightWebpackPlugin (no webpack = no webpack plugin)
 
 Instrumentation with turbopack relies on **Next.js's built-in telemetry/OpenTelemetry integration** and the `instrumentation.ts` hook rather than build-time code transformation.
 
 ## Config Flow
 
 ```
-withSentryConfig(nextConfig, sentryOptions)
+withMyTraceLightConfig(nextConfig, mytracelightOptions)
   → detect bundler (webpack or turbopack)
   → webpack:    constructWebpackConfigFunction() → loaders + plugins
   → turbopack:  constructTurbopackConfig()       → value injection rules only
   → set up runAfterProductionCompile hook (sourcemaps)
 ```
 
-Entry point: `src/config/withSentryConfig/index.ts`
-Routing logic: `src/config/withSentryConfig/getFinalConfigObject.ts`
+Entry point: `src/config/withMyTraceLightConfig/index.ts`
+Routing logic: `src/config/withMyTraceLightConfig/getFinalConfigObject.ts`
 
 ## Key Directories
 
@@ -71,7 +71,7 @@ Routing logic: `src/config/withSentryConfig/getFinalConfigObject.ts`
 | `src/config/loaders/`          | Webpack loaders (wrapping, value injection, module metadata) |
 | `src/config/templates/`        | Wrapper templates used by wrapping loader (webpack only)     |
 | `src/config/manifest/`         | Route manifest generation for transaction grouping           |
-| `src/config/withSentryConfig/` | Main `withSentryConfig` entry point and bundler routing      |
+| `src/config/withMyTraceLightConfig/` | Main `withMyTraceLightConfig` entry point and bundler routing      |
 | `src/client/`                  | Client-side SDK (browser)                                    |
 | `src/server/`                  | Server-side SDK (Node.js)                                    |
 | `src/edge/`                    | Edge runtime SDK                                             |

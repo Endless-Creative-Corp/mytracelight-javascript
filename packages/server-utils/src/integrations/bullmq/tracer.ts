@@ -1,9 +1,9 @@
 import { MESSAGING_SYSTEM, SENTRY_LINK_TYPE, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { QUEUE, QUEUE_PROCESS, QUEUE_PUBLISH } from '@sentry/conventions/op';
-import type { SpanAttributes } from '@sentry/core';
-import { getCurrentScope, startInactiveSpan, startNewTrace } from '@sentry/core';
-import { SentryBullMQSpan, toSentryAttributes } from './span';
-import type { SpanOptions, TelemetrySpan, Tracer, SentryContext } from './types';
+import type { SpanAttributes } from '@mytracelight/core';
+import { getCurrentScope, startInactiveSpan, startNewTrace } from '@mytracelight/core';
+import { MyTraceLightBullMQSpan, toMyTraceLightAttributes } from './span';
+import type { SpanOptions, TelemetrySpan, Tracer, MyTraceLightContext } from './types';
 
 // BullMQ span names follow OTel messaging semconv: "{operation} {destination}"
 // e.g. "add myQueue", "addBulk myQueue", "process myQueue", "addFlow myQueue"
@@ -43,8 +43,8 @@ function getOriginFromSpanName(name: string): string {
   return 'auto.queue.bullmq';
 }
 
-export class SentryBullMQTracer implements Tracer<SentryContext> {
-  public startSpan(name: string, options?: SpanOptions, context?: SentryContext): TelemetrySpan {
+export class MyTraceLightBullMQTracer implements Tracer<MyTraceLightContext> {
+  public startSpan(name: string, options?: SpanOptions, context?: MyTraceLightContext): TelemetrySpan {
     const op = getOpFromSpanName(name);
     const origin = getOriginFromSpanName(name);
 
@@ -52,7 +52,7 @@ export class SentryBullMQTracer implements Tracer<SentryContext> {
       [SENTRY_OP]: op,
       [SENTRY_ORIGIN]: origin,
       [MESSAGING_SYSTEM]: 'bullmq',
-      ...(options?.attributes && toSentryAttributes(options.attributes)),
+      ...(options?.attributes && toMyTraceLightAttributes(options.attributes)),
     };
 
     // Internal operations such as `moveStalledJobsToWait` run on timers. Without a parent, each tick would start a new root span.
@@ -76,6 +76,6 @@ export class SentryBullMQTracer implements Tracer<SentryContext> {
       });
     }
 
-    return new SentryBullMQSpan(span, getCurrentScope());
+    return new MyTraceLightBullMQSpan(span, getCurrentScope());
   }
 }

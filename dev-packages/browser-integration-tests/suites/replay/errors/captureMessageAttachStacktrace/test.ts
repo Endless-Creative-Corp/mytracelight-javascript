@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequest } from '../../../../utils/helpers';
 import {
   getReplaySnapshot,
@@ -8,9 +8,9 @@ import {
   waitForReplayRunning,
 } from '../../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest(
+mytracelightTest(
   '[error-mode] should flush for captureMessage when attachStacktrace is explicitly enabled',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });

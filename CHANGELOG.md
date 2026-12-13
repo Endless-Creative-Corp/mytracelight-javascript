@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- "You miss 100 percent of the chances you don't take. — Wayne Gretzky" — Michael Scott
+- Rebranded as MyTraceLight (based on upstream 11.27.0, getsentry/sentry-javascript@cdd91dbc3f). Packages are published as `@mytracelight/*`; the build plugins call the external `mytracelight-cli` executable instead of the Sentry CLI.
 
 ## 11.27.0
 
@@ -4663,7 +4663,7 @@ Work in this release was contributed by @zhongrenfei1-hub. Thank you for your co
 
   This release promotes the `@sentry/tanstackstart-react` SDK to beta. For details on how to use it, check out the
   [Sentry TanStack Start SDK docs](https://docs.sentry.io/platforms/javascript/guides/tanstackstart-react/). Please reach out on
-  [GitHub](https://github.com/getsentry/sentry-javascript/issues/new/choose) if you have any feedback or concerns.
+  [GitHub](https://github.com/enrichoalkalas01/mytracelight-javascript/issues/new/choose) if you have any feedback or concerns.
 
 - **feat(hono): Add `shouldHandleError` option to `sentry()` middleware ([#21205](https://github.com/getsentry/sentry-javascript/pull/21205))**
 
@@ -4922,7 +4922,7 @@ Work in this release was contributed by @dmmulroy and @SAY-5. Thank you for your
 
   This release marks the beta release of the `@sentry/hono` Sentry SDK. For details on how to use it, check out the
   [Sentry Hono SDK docs](https://docs.sentry.io/platforms/javascript/guides/hono/). Please reach out on
-  [GitHub](https://github.com/getsentry/sentry-javascript/issues/new/choose) if you have any feedback or concerns.
+  [GitHub](https://github.com/enrichoalkalas01/mytracelight-javascript/issues/new/choose) if you have any feedback or concerns.
 
 - **feat(browser): Add `ingest_settings` to v2 log envelope payload ([#20453](https://github.com/getsentry/sentry-javascript/pull/20453))**
 

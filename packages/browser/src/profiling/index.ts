@@ -1,17 +1,17 @@
-import type { Profiler } from '@sentry/core';
-import { debug, getClient } from '@sentry/core';
+import type { Profiler } from '@mytracelight/core';
+import { debug, getClient } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../debug-build';
 
 /**
- * Starts a manually controlled Sentry UI profiling session.
+ * Starts a manually controlled MyTraceLight UI profiling session.
  *
  * Profiling starts only when the integration sampled the current session and `profileLifecycle` is `manual`.
- * While running, the profiler periodically sends profile chunks to Sentry until `stopProfiler()` is called.
+ * While running, the profiler periodically sends profile chunks to MyTraceLight until `stopProfiler()` is called.
  */
 function startProfiler(): void {
   const client = getClient();
   if (!client) {
-    DEBUG_BUILD && debug.warn('No Sentry client available, profiling is not started');
+    DEBUG_BUILD && debug.warn('No MyTraceLight client available, profiling is not started');
     return;
   }
 
@@ -26,14 +26,14 @@ function startProfiler(): void {
 }
 
 /**
- * Stops a manually controlled Sentry UI profiling session.
+ * Stops a manually controlled MyTraceLight UI profiling session.
  *
- * Calls to stop will stop the profiler and flush the currently collected profile data to Sentry.
+ * Calls to stop will stop the profiler and flush the currently collected profile data to MyTraceLight.
  */
 function stopProfiler(): void {
   const client = getClient();
   if (!client) {
-    DEBUG_BUILD && debug.warn('No Sentry client available, profiling is not started');
+    DEBUG_BUILD && debug.warn('No MyTraceLight client available, profiling is not started');
     return;
   }
 
@@ -49,7 +49,7 @@ function stopProfiler(): void {
 /**
  * Profiler namespace for controlling the JS profiler in 'manual' mode.
  *
- * Requires the `browserProfilingIntegration` from the `@sentry/browser` package.
+ * Requires the `browserProfilingIntegration` from the `@mytracelight/browser` package.
  */
 export const uiProfiler: Profiler = {
   startProfiler,

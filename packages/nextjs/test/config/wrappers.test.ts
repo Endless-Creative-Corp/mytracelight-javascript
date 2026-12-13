@@ -1,15 +1,15 @@
-import type { Client } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import type { Client } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import type { IncomingMessage, ServerResponse } from 'http';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
-  wrapGetInitialPropsWithSentry,
-  wrapGetServerSidePropsWithSentry,
-  wrapMiddlewareWithSentry,
+  wrapGetInitialPropsWithMyTraceLight,
+  wrapGetServerSidePropsWithMyTraceLight,
+  wrapMiddlewareWithMyTraceLight,
 } from '../../src/common';
 import type { EdgeRouteHandler } from '../../src/edge/types';
 
-const startSpanManualSpy = vi.spyOn(SentryCore, 'startSpanManual');
+const startSpanManualSpy = vi.spyOn(MyTraceLightCore, 'startSpanManual');
 
 describe('data-fetching function wrappers should not create manual spans', () => {
   const route = '/tricks/[trickName]';
@@ -20,8 +20,8 @@ describe('data-fetching function wrappers should not create manual spans', () =>
     req = { headers: {}, url: 'http://dogs.are.great/tricks/kangaroo' } as IncomingMessage;
     res = { end: vi.fn() } as unknown as ServerResponse;
 
-    vi.spyOn(SentryCore, 'hasSpansEnabled').mockReturnValue(true);
-    vi.spyOn(SentryCore, 'getClient').mockImplementation(() => {
+    vi.spyOn(MyTraceLightCore, 'hasSpansEnabled').mockReturnValue(true);
+    vi.spyOn(MyTraceLightCore, 'getClient').mockImplementation(() => {
       return {
         getOptions: () => ({}),
         getDsn: () => {},
@@ -33,19 +33,19 @@ describe('data-fetching function wrappers should not create manual spans', () =>
     vi.clearAllMocks();
   });
 
-  test('wrapGetServerSidePropsWithSentry', async () => {
+  test('wrapGetServerSidePropsWithMyTraceLight', async () => {
     const origFunction = vi.fn(async () => ({ props: {} }));
 
-    const wrappedOriginal = wrapGetServerSidePropsWithSentry(origFunction, route);
+    const wrappedOriginal = wrapGetServerSidePropsWithMyTraceLight(origFunction, route);
     await wrappedOriginal({ req, res } as any);
 
     expect(startSpanManualSpy).not.toHaveBeenCalled();
   });
 
-  test('wrapGetInitialPropsWithSentry', async () => {
+  test('wrapGetInitialPropsWithMyTraceLight', async () => {
     const origFunction = vi.fn(async () => ({}));
 
-    const wrappedOriginal = wrapGetInitialPropsWithSentry(origFunction);
+    const wrappedOriginal = wrapGetInitialPropsWithMyTraceLight(origFunction);
     await wrappedOriginal({ req, res, pathname: route } as any);
 
     expect(startSpanManualSpy).not.toHaveBeenCalled();
@@ -54,17 +54,17 @@ describe('data-fetching function wrappers should not create manual spans', () =>
   test('wrapped function sets route backfill attribute when called within an active span', async () => {
     const mockSetAttribute = vi.fn();
     const mockSetAttributes = vi.fn();
-    const mockGetActiveSpan = vi.spyOn(SentryCore, 'getActiveSpan').mockReturnValue({
+    const mockGetActiveSpan = vi.spyOn(MyTraceLightCore, 'getActiveSpan').mockReturnValue({
       setAttribute: mockSetAttribute,
       setAttributes: mockSetAttributes,
     } as any);
-    const mockGetRootSpan = vi.spyOn(SentryCore, 'getRootSpan').mockReturnValue({
+    const mockGetRootSpan = vi.spyOn(MyTraceLightCore, 'getRootSpan').mockReturnValue({
       setAttribute: mockSetAttribute,
       setAttributes: mockSetAttributes,
     } as any);
 
     const origFunction = vi.fn(async () => ({ props: {} }));
-    const wrappedOriginal = wrapGetServerSidePropsWithSentry(origFunction, route);
+    const wrappedOriginal = wrapGetServerSidePropsWithMyTraceLight(origFunction, route);
 
     await wrappedOriginal({ req, res } as any);
 
@@ -76,17 +76,17 @@ describe('data-fetching function wrappers should not create manual spans', () =>
   test('wrapped function does not set route backfill attribute for /_error route', async () => {
     const mockSetAttribute = vi.fn();
     const mockSetAttributes = vi.fn();
-    const mockGetActiveSpan = vi.spyOn(SentryCore, 'getActiveSpan').mockReturnValue({
+    const mockGetActiveSpan = vi.spyOn(MyTraceLightCore, 'getActiveSpan').mockReturnValue({
       setAttribute: mockSetAttribute,
       setAttributes: mockSetAttributes,
     } as any);
-    const mockGetRootSpan = vi.spyOn(SentryCore, 'getRootSpan').mockReturnValue({
+    const mockGetRootSpan = vi.spyOn(MyTraceLightCore, 'getRootSpan').mockReturnValue({
       setAttribute: mockSetAttribute,
       setAttributes: mockSetAttributes,
     } as any);
 
     const origFunction = vi.fn(async () => ({ props: {} }));
-    const wrappedOriginal = wrapGetServerSidePropsWithSentry(origFunction, '/_error');
+    const wrappedOriginal = wrapGetServerSidePropsWithMyTraceLight(origFunction, '/_error');
 
     await wrappedOriginal({ req, res } as any);
 
@@ -96,7 +96,7 @@ describe('data-fetching function wrappers should not create manual spans', () =>
   });
 });
 
-describe('wrapMiddlewareWithSentry', () => {
+describe('wrapMiddlewareWithMyTraceLight', () => {
   afterEach(() => {
     vi.clearAllMocks();
     if ('_sentryTunnelRoute' in globalThis) {
@@ -107,7 +107,7 @@ describe('wrapMiddlewareWithSentry', () => {
   test('should process normal request and call original function', async () => {
     const mockReturnValue = { status: 200 };
     const origFunction: EdgeRouteHandler = vi.fn(async (..._args) => mockReturnValue);
-    const wrappedOriginal = wrapMiddlewareWithSentry(origFunction);
+    const wrappedOriginal = wrapMiddlewareWithMyTraceLight(origFunction);
 
     const mockRequest = new Request('https://example.com/api/users', { method: 'GET' });
 
@@ -120,7 +120,7 @@ describe('wrapMiddlewareWithSentry', () => {
   test('should handle non-Request arguments', async () => {
     const mockReturnValue = { status: 200 };
     const origFunction: EdgeRouteHandler = vi.fn(async (..._args) => mockReturnValue);
-    const wrappedOriginal = wrapMiddlewareWithSentry(origFunction);
+    const wrappedOriginal = wrapMiddlewareWithMyTraceLight(origFunction);
 
     const mockArgs = { someProperty: 'value' };
 
@@ -135,7 +135,7 @@ describe('wrapMiddlewareWithSentry', () => {
     const origFunction: EdgeRouteHandler = vi.fn(async (..._args) => {
       throw testError;
     });
-    const wrappedOriginal = wrapMiddlewareWithSentry(origFunction);
+    const wrappedOriginal = wrapMiddlewareWithMyTraceLight(origFunction);
 
     const mockRequest = new Request('https://example.com/api/users');
 
@@ -148,7 +148,7 @@ describe('wrapMiddlewareWithSentry', () => {
 
     const mockReturnValue = { status: 200 };
     const origFunction: EdgeRouteHandler = vi.fn(async (..._args) => mockReturnValue);
-    const wrappedOriginal = wrapMiddlewareWithSentry(origFunction);
+    const wrappedOriginal = wrapMiddlewareWithMyTraceLight(origFunction);
 
     const mockRequest = new Request('https://example.com/monitoring?o=123&p=456', { method: 'POST' });
 

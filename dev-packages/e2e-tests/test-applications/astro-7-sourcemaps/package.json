@@ -1,11 +1,11 @@
 {
   "name": "astro-7-sourcemaps",
-  "description": "E2E test app asserting what the Astro SDK uploads to Sentry and what it leaves behind in `dist`.",
+  "description": "E2E test app asserting what the Astro SDK uploads to MyTraceLight and what it leaves behind in `dist`.",
   "type": "module",
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "build": "with-mock-sentry-sourcemaps-server astro build",
+    "build": "with-mock-mytracelight-sourcemaps-server astro build",
     "test:build": "pnpm install && pnpm build",
     "test:assert": "node assert-build.ts",
     "test:build:static": "E2E_ASTRO_OUTPUT=static pnpm test:build",
@@ -19,14 +19,14 @@
   },
   "dependencies": {
     "@astrojs/node": "^11.1.4",
-    "@sentry/astro": "file:../../packed/sentry-astro-packed.tgz",
+    "@mytracelight/astro": "file:../../packed/mytracelight-astro-packed.tgz",
     "astro": "^7.2.8"
   },
   "devDependencies": {
-    "@sentry-internal/test-utils": "file:../../packed/sentry-internal-test-utils-packed.tgz",
+    "@mytracelight-internal/test-utils": "file:../../packed/mytracelight-internal-test-utils-packed.tgz",
     "@types/node": "^22.20.0"
   },
-  "sentryTest": {
+  "mytracelightTest": {
     "variants": [
       {
         "build-command": "pnpm test:build:static",

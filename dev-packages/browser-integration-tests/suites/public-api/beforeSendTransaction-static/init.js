@@ -1,11 +1,11 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
-Sentry.init({
+MyTraceLight.init({
   traceLifecycle: 'static',
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
-  integrations: [Sentry.browserTracingIntegration()],
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
+  integrations: [MyTraceLight.browserTracingIntegration()],
   beforeSendTransaction: transactionEvent => {
     const op = transactionEvent.contexts.trace.op;
     if (op === 'pageload' || op === 'navigation') {

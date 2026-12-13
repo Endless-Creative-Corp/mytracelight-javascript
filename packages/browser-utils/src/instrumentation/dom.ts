@@ -1,8 +1,8 @@
-import { addHandler, addNonEnumerableProperty, fill, maybeInstrument, triggerHandlers, uuid4 } from '@sentry/core';
+import { addHandler, addNonEnumerableProperty, fill, maybeInstrument, triggerHandlers, uuid4 } from '@mytracelight/core';
 import type { HandlerDataDom } from '../types';
 import { WINDOW } from '../types';
 
-type SentryWrappedTarget = HTMLElement & { _sentryId?: string };
+type MyTraceLightWrappedTarget = HTMLElement & { _sentryId?: string };
 
 type AddEventListener = (
   type: string,
@@ -183,7 +183,7 @@ function isSimilarToLastCapturedEvent(event: Event): boolean {
   try {
     // If both events have the same type, it's still possible that actions were performed on different targets.
     // e.g. 2 clicks on different buttons.
-    if (!event.target || (event.target as SentryWrappedTarget)._sentryId !== lastCapturedEventTargetId) {
+    if (!event.target || (event.target as MyTraceLightWrappedTarget)._sentryId !== lastCapturedEventTargetId) {
       return false;
     }
   } catch {
@@ -201,7 +201,7 @@ function isSimilarToLastCapturedEvent(event: Event): boolean {
  * Decide whether an event should be captured.
  * @param event event to be captured
  */
-function shouldSkipDOMEvent(eventType: string, target: SentryWrappedTarget | null): boolean {
+function shouldSkipDOMEvent(eventType: string, target: MyTraceLightWrappedTarget | null): boolean {
   // We are only interested in filtering `keypress` events for now.
   if (eventType !== 'keypress') {
     return false;
@@ -271,9 +271,9 @@ function makeDOMEventHandler(
   };
 }
 
-function getEventTarget(event: Event): SentryWrappedTarget | null {
+function getEventTarget(event: Event): MyTraceLightWrappedTarget | null {
   try {
-    return event.target as SentryWrappedTarget | null;
+    return event.target as MyTraceLightWrappedTarget | null;
   } catch {
     // just accessing `target` property can throw an exception in some rare circumstances
     // see: https://github.com/getsentry/sentry-javascript/issues/838

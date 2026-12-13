@@ -5,11 +5,11 @@ import { test } from "./utils";
 test(import.meta.url, ({ runBundler, createTempDir }) => {
   const tempDir = createTempDir();
 
-  runBundler({ SENTRY_TEST_OVERRIDE_TEMP_DIR: tempDir });
+  runBundler({ MYTRACELIGHT_TEST_OVERRIDE_TEMP_DIR: tempDir });
   const files = readAllFiles(tempDir);
   expect(files).toMatchInlineSnapshot(`
     {
-      "33730b8e-5b8d-4795-94b2-666cea28fce6-0.js": "/******/ !function(){try{var e="undefined"!=typeof globalThis?globalThis:"undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof self?self:{};e.SENTRY_RELEASE={id:"CURRENT_SHA"};var n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="00000000-0000-0000-0000-000000000000",e._sentryDebugIdIdentifier="sentry-dbid-00000000-0000-0000-0000-000000000000");}catch(e){}}();(() => { // webpackBootstrap
+      "33730b8e-5b8d-4795-94b2-666cea28fce6-0.js": "/******/ !function(){try{var e="undefined"!=typeof globalThis?globalThis:"undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof self?self:{};e.MYTRACELIGHT_RELEASE={id:"CURRENT_SHA"};var n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="00000000-0000-0000-0000-000000000000",e._sentryDebugIdIdentifier="sentry-dbid-00000000-0000-0000-0000-000000000000");}catch(e){}}();(() => { // webpackBootstrap
     /******/ 	"use strict";
     // eslint-disable-next-line no-console
     console.log("hello world");

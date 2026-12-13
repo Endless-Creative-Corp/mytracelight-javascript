@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Span } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
 import { GEN_AI_RESPONSE_TOOL_CALLS } from '@sentry/conventions/attributes';
 import { instrumentStream } from '../../../../src/ai/openai/streaming';
 import type {

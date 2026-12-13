@@ -1,5 +1,5 @@
-import * as SentryCore from '@sentry/core';
-import type { NodeClient } from '@sentry/node';
+import * as MyTraceLightCore from '@mytracelight/core';
+import type { NodeClient } from '@mytracelight/node';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../src/server/integrations/tracing-channel', () => ({
@@ -13,7 +13,7 @@ function mockClient(
   captureActionFormDataKeys: Record<string, string | boolean> | undefined,
   httpBodies: string[],
 ): void {
-  vi.spyOn(SentryCore, 'getClient').mockReturnValue({
+  vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue({
     getOptions: () => ({ captureActionFormDataKeys }),
     getDataCollectionOptions: () => ({ httpBodies }),
   } as unknown as NodeClient);

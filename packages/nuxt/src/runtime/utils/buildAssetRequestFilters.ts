@@ -1,7 +1,7 @@
 import { URL_PATH } from '@sentry/conventions/attributes';
 import { HTTP_SERVER } from '@sentry/conventions/op';
-import type { Options } from '@sentry/core';
-import { escapeStringForRegex } from '@sentry/core';
+import type { Options } from '@mytracelight/core';
+import { escapeStringForRegex } from '@mytracelight/core';
 
 /**
  * Returns the `ignoreSpans` entries for requests to `buildAssetsPath` (`app.baseURL` + `app.buildAssetsDir`), the

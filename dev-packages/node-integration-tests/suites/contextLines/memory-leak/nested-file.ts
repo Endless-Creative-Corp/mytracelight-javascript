@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 
 export function captureException(i: number): void {
-  Sentry.captureException(new Error(`error in loop ${i}`));
+  MyTraceLight.captureException(new Error(`error in loop ${i}`));
 }

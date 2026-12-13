@@ -1,4 +1,4 @@
-import { createTestServer } from '@sentry-internal/test-utils';
+import { createTestServer } from '@mytracelight-internal/test-utils';
 import { expect, it } from 'vitest';
 import { createRunner } from '../../../../runner';
 import { getSpanOp, getSpansFromEnvelope } from '../../../../spanUtils';

@@ -1,6 +1,6 @@
-import * as Sentry from '@sentry/nestjs';
+import * as MyTraceLight from '@mytracelight/nestjs';
 
-Sentry.init({
+MyTraceLight.init({
   traceLifecycle: process.env.E2E_TEST_TRACE_LIFECYCLE === 'static' ? 'static' : undefined,
   environment: 'qa', // dynamic sampling bias to keep transactions
   dsn: process.env.E2E_TEST_DSN,

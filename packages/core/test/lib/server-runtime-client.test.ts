@@ -3,7 +3,7 @@ import { applySdkMetadata, createTransport, Scope } from '../../src';
 import { captureMetricEvent, getMetricBuffer } from '../../src/metrics/internal';
 import type { ServerRuntimeClientOptions } from '../../src/server-runtime-client';
 import { ServerRuntimeClient } from '../../src/server-runtime-client';
-import { wrapMcpServerWithSentry } from '../../src/integrations/mcp-server';
+import { wrapMcpServerWithMyTraceLight } from '../../src/integrations/mcp-server';
 import { createMockMcpServerWithRegisterApi } from './integrations/mcp-server/testUtils';
 import type { Event, EventHint } from '../../src/types/event';
 
@@ -219,7 +219,7 @@ describe('ServerRuntimeClient', () => {
       client = new ServerRuntimeClient(options);
 
       expect(client.getOptions().transportOptions?.headers).toEqual({
-        'user-agent': 'sentry.javascript.core/0.0.0-unknown.0',
+        'user-agent': 'mytracelight.javascript.core/0.0.0-unknown.0',
       });
     });
 
@@ -411,7 +411,7 @@ describe('ServerRuntimeClient', () => {
   describe('afterWrapMcpServer', () => {
     it('emits the hook in init for MCP servers wrapped before any client existed', () => {
       const server = createMockMcpServerWithRegisterApi();
-      wrapMcpServerWithSentry(server);
+      wrapMcpServerWithMyTraceLight(server);
 
       const onServerWrapped = vi.fn();
       const client = new ServerRuntimeClient(
@@ -434,7 +434,7 @@ describe('ServerRuntimeClient', () => {
 
     it('holds at most 100 servers wrapped before any client existed', () => {
       for (let i = 0; i < 101; i++) {
-        wrapMcpServerWithSentry(createMockMcpServerWithRegisterApi());
+        wrapMcpServerWithMyTraceLight(createMockMcpServerWithRegisterApi());
       }
 
       const onServerWrapped = vi.fn();

@@ -1,4 +1,4 @@
-import { makeBaseBundleConfig } from '@sentry-internal/rollup-utils';
+import { makeBaseBundleConfig } from '@mytracelight-internal/rollup-utils';
 
 export default [
   makeBaseBundleConfig({

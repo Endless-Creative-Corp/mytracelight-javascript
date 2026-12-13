@@ -3,11 +3,11 @@
  * `./orchestrion-diagnostics-channel`, which defers them, and `./orchestrion-deferred-channels`,
  * which flushes them.
  *
- * This module has no runtime imports: the facade must not load `@sentry/core` (its CommonJS build
- * would add a second copy of `@sentry/core` to the bundle), and the request wrapper must not load a
+ * This module has no runtime imports: the facade must not load `@mytracelight/core` (its CommonJS build
+ * would add a second copy of `@mytracelight/core` to the bundle), and the request wrapper must not load a
  * `node:` builtin (it runs on runtimes without `nodejs_compat`).
  */
-import type { InternalGlobal } from '@sentry/core';
+import type { InternalGlobal } from '@mytracelight/core';
 
 export type Ctx = Record<string, unknown>;
 
@@ -27,6 +27,6 @@ export interface DeferredChannelEvent {
 // CommonJS packages (`express`, `mysql`) `require` the facade, so they defer through its CommonJS build, while the
 // request wrapper that flushes is usually the ES module build.
 export function getDeferredEvents(): DeferredChannelEvent[] {
-  const marker = ((globalThis as InternalGlobal).__SENTRY_ORCHESTRION__ ??= {});
+  const marker = ((globalThis as InternalGlobal).__MYTRACELIGHT_ORCHESTRION__ ??= {});
   return (marker.deferredChannelEvents ??= []) as DeferredChannelEvent[];
 }

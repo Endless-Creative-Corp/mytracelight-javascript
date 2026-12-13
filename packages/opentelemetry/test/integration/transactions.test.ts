@@ -2,10 +2,10 @@ import { SENTRY_SEGMENT_NAME_SOURCE, SENTRY_ORIGIN } from '@sentry/conventions/a
 import type { SpanContext } from '@opentelemetry/api';
 import { context, ROOT_CONTEXT, trace, TraceFlags } from '@opentelemetry/api';
 import { TraceState } from '../../src/utils/TraceState';
-import type { Event, TransactionEvent } from '@sentry/core';
-import { addBreadcrumb, setTag, startInactiveSpan, startSpan, withIsolationScope } from '@sentry/core';
+import type { Event, TransactionEvent } from '@mytracelight/core';
+import { addBreadcrumb, setTag, startInactiveSpan, startSpan, withIsolationScope } from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { SENTRY_TRACE_STATE_DSC } from '../../src/constants';
+import { MYTRACELIGHT_TRACE_STATE_DSC } from '../../src/constants';
 import { makeTraceState } from '../../src/utils/makeTraceState';
 import { mockSdkInit } from '../helpers/mockSdkInit';
 
@@ -416,7 +416,7 @@ describe('Integration | Transactions', () => {
       spanId: parentSpanId,
       isRemote: true,
       traceFlags: TraceFlags.SAMPLED,
-      traceState: new TraceState().set(SENTRY_TRACE_STATE_DSC, dscString),
+      traceState: new TraceState().set(MYTRACELIGHT_TRACE_STATE_DSC, dscString),
     };
 
     const client = mockSdkInit({

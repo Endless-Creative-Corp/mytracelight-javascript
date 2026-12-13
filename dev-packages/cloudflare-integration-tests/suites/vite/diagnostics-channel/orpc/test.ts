@@ -46,7 +46,7 @@ it('captures errors thrown by procedures, but not 4xx ORPCErrors', async ({ sign
       expect(event.transaction).toBe('POST planet/crash');
       expect(event.exception?.values?.[0]).toMatchObject({
         type: 'Error',
-        value: 'Sentry Test Error',
+        value: 'MyTraceLight Test Error',
         mechanism: { type: 'auto.rpc.orpc', handled: false },
       });
       expect(event.contexts?.orpc).toMatchObject({ procedure_path: 'planet/crash' });

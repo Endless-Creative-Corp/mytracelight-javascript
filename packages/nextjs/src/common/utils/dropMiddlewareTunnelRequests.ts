@@ -1,11 +1,11 @@
 import { HTTP_TARGET, URL_FULL, URL_PATH, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import type { Client, ClientOptions, RawAttributes } from '@sentry/core';
-import { normalizeTunnelBasePath, escapeStringForRegex, getClient, isSentryRequestUrl, type Span } from '@sentry/core';
-import { getServedTunnel } from '@sentry/core/server';
+import type { Client, ClientOptions, RawAttributes } from '@mytracelight/core';
+import { normalizeTunnelBasePath, escapeStringForRegex, getClient, isMyTraceLightRequestUrl, type Span } from '@mytracelight/core';
+import { getServedTunnel } from '@mytracelight/core/server';
 import { ATTR_NEXT_ROUTE, ATTR_NEXT_SPAN_TYPE } from '../nextSpanAttributes';
 import {
   getTunnelRouteRequestPattern,
-  isPathnameUnderSentryTunnelRoute,
+  isPathnameUnderMyTraceLightTunnelRoute,
   TUNNEL_ROUTE_HANDLER_PATH,
 } from './tunnelPathnameMatch';
 import { TRANSACTION_ATTR_SHOULD_DROP_TRANSACTION } from '../span-attributes-with-logic-attached';
@@ -29,7 +29,7 @@ function getServedTunnelPaths(client: Client | undefined): string[] {
  * Drops spans for tunnel requests from middleware, fetch instrumentation, or BaseServer.handleRequest.
  * This catches:
  * 1. Requests to the local tunnel route (before rewrite) via middleware or BaseServer.handleRequest
- * 2. Requests to Sentry ingest (after rewrite) via fetch spans
+ * 2. Requests to MyTraceLight ingest (after rewrite) via fetch spans
  */
 export function dropMiddlewareTunnelRequests(
   span: Span,
@@ -37,7 +37,7 @@ export function dropMiddlewareTunnelRequests(
   client: Client | undefined = getClient(),
 ): void {
   // When the user brings their own OTel setup (enableOpenTelemetrySetup: false), we should not
-  // mutate their spans with Sentry-internal attributes as it pollutes their tracing backends.
+  // mutate their spans with MyTraceLight-internal attributes as it pollutes their tracing backends.
   if (
     (client?.getOptions() as { enableOpenTelemetrySetup?: boolean } | undefined)?.enableOpenTelemetrySetup === false
   ) {
@@ -58,24 +58,24 @@ export function dropMiddlewareTunnelRequests(
     return;
   }
 
-  // Check if this is either a tunnel route request or a Sentry ingest request
+  // Check if this is either a tunnel route request or a MyTraceLight ingest request
   const isTunnel = isTunnelRouteSpan(attrs || {}, client);
-  const isSentry = isSentryRequestSpan(attrs || {}, client);
+  const isMyTraceLight = isMyTraceLightRequestSpan(attrs || {}, client);
 
-  if (isTunnel || isSentry) {
+  if (isTunnel || isMyTraceLight) {
     // Mark the span to be dropped
     span.setAttribute(TRANSACTION_ATTR_SHOULD_DROP_TRANSACTION, true);
   }
 }
 
-function isSentryRequestSpan(attrs: RawAttributes<Record<string, unknown>>, client: Client | undefined): boolean {
+function isMyTraceLightRequestSpan(attrs: RawAttributes<Record<string, unknown>>, client: Client | undefined): boolean {
   const httpUrl = attrs[URL_FULL];
 
   if (!httpUrl) {
     return false;
   }
 
-  return isSentryRequestUrl(httpUrl.toString(), client);
+  return isMyTraceLightRequestUrl(httpUrl.toString(), client);
 }
 /**
  * Checks if a span's HTTP target matches the tunnel route.
@@ -98,7 +98,7 @@ export function isTunnelRouteSpan(
     // Extract pathname from the target (e.g., "/tunnel?o=123&p=456" -> "/tunnel")
     const pathname = target.split('?')[0] || '';
 
-    return tunnelPaths.some(tunnelPath => isPathnameUnderSentryTunnelRoute(pathname, tunnelPath));
+    return tunnelPaths.some(tunnelPath => isPathnameUnderMyTraceLightTunnelRoute(pathname, tunnelPath));
   }
 
   return false;

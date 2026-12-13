@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { tracingChannel } from 'node:diagnostics_channel';
-import type { Scope, Span } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import type { Scope, Span } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import {
   _INTERNAL_setSpanForScope,
   Client,
@@ -16,7 +16,7 @@ import {
   spanToJSON,
   startInactiveSpan,
   startSpan,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { bindTracingChannelToSpan } from '../src/tracing-channel';
 import { getDefaultTestClientOptions, init } from './mocks/client';
@@ -101,7 +101,7 @@ function installTestAsyncContextStrategy(): void {
 describe('bindTracingChannelToSpan', () => {
   afterEach(() => {
     setAsyncContextStrategy(undefined);
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
     vi.clearAllMocks();
   });
 
@@ -276,7 +276,7 @@ describe('bindTracingChannelToSpan', () => {
       initTestClient();
       const span = startInactiveSpan({ name: 'channel-span' });
       const endSpy = vi.spyOn(span, 'end');
-      const captureExceptionSpy = vi.spyOn(SentryCore, 'captureException').mockReturnValue('event-id');
+      const captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException').mockReturnValue('event-id');
       const { channel } = bindTracingChannelToSpan(tracingChannel<{ operation: string }>(name), () => span);
       return { channel, span, endSpy, captureExceptionSpy };
     }
@@ -544,7 +544,7 @@ describe('bindTracingChannelToSpan', () => {
     it('does not capture the exception when `captureError` is false, but still sets error status', async () => {
       installTestAsyncContextStrategy();
       initTestClient();
-      const captureExceptionSpy = vi.spyOn(SentryCore, 'captureException').mockReturnValue('event-id');
+      const captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException').mockReturnValue('event-id');
 
       const span = startInactiveSpan({ name: 'channel-span' });
       const error = new Error('db-down');
@@ -571,7 +571,7 @@ describe('bindTracingChannelToSpan', () => {
     it('captures the exception with the default mechanism when `captureError` is true', async () => {
       installTestAsyncContextStrategy();
       initTestClient();
-      const captureExceptionSpy = vi.spyOn(SentryCore, 'captureException').mockReturnValue('event-id');
+      const captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException').mockReturnValue('event-id');
 
       const span = startInactiveSpan({ name: 'channel-span' });
       const error = new Error('boom');
@@ -600,7 +600,7 @@ describe('bindTracingChannelToSpan', () => {
     it('captures the exception on the synchronous error path when `captureError` is true', () => {
       installTestAsyncContextStrategy();
       initTestClient();
-      const captureExceptionSpy = vi.spyOn(SentryCore, 'captureException').mockReturnValue('event-id');
+      const captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException').mockReturnValue('event-id');
 
       const span = startInactiveSpan({ name: 'channel-span' });
       const error = new Error('sync-boom');
@@ -629,7 +629,7 @@ describe('bindTracingChannelToSpan', () => {
     it('captures the exception on the callback error path when `captureError` is true', async () => {
       installTestAsyncContextStrategy();
       initTestClient();
-      const captureExceptionSpy = vi.spyOn(SentryCore, 'captureException').mockReturnValue('event-id');
+      const captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException').mockReturnValue('event-id');
 
       const span = startInactiveSpan({ name: 'channel-span' });
       const error = new Error('callback-boom');
@@ -661,7 +661,7 @@ describe('bindTracingChannelToSpan', () => {
     it('captures the exception with the hint returned by a `captureError` function, passing it the thrown error', async () => {
       installTestAsyncContextStrategy();
       initTestClient();
-      const captureExceptionSpy = vi.spyOn(SentryCore, 'captureException').mockReturnValue('event-id');
+      const captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException').mockReturnValue('event-id');
 
       const span = startInactiveSpan({ name: 'channel-span' });
       const error = new Error('boom');
@@ -693,7 +693,7 @@ describe('bindTracingChannelToSpan', () => {
     it('uses the default mechanism when `captureError` is a function on the synchronous error path', () => {
       installTestAsyncContextStrategy();
       initTestClient();
-      const captureExceptionSpy = vi.spyOn(SentryCore, 'captureException').mockReturnValue('event-id');
+      const captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException').mockReturnValue('event-id');
 
       const span = startInactiveSpan({ name: 'channel-span' });
       const error = new Error('sync-boom');
@@ -773,7 +773,7 @@ describe('bindTracingChannelToSpan', () => {
     it('runs on the error path with the error on the context object', async () => {
       installTestAsyncContextStrategy();
       initTestClient();
-      vi.spyOn(SentryCore, 'captureException').mockReturnValue('event-id');
+      vi.spyOn(MyTraceLightCore, 'captureException').mockReturnValue('event-id');
 
       const span = startInactiveSpan({ name: 'channel-span' });
       const error = new Error('boom');
@@ -883,7 +883,7 @@ describe('bindTracingChannelToSpan', () => {
     });
 
     it('captures the error via `end(error)` when `captureError` is set', () => {
-      const captureExceptionSpy = vi.spyOn(SentryCore, 'captureException').mockReturnValue('event-id');
+      const captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException').mockReturnValue('event-id');
       const { end } = setupDeferred('test:defer:capture', { captureError: true });
       const error = new Error('captured-stream');
       end(error);
@@ -978,7 +978,7 @@ describe('bindTracingChannelToSpan', () => {
     it('does not capture the exception on the error path when no span was bound', async () => {
       installTestAsyncContextStrategy();
       initTestClient();
-      const captureExceptionSpy = vi.spyOn(SentryCore, 'captureException').mockReturnValue('event-id');
+      const captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException').mockReturnValue('event-id');
 
       const { channel } = bindTracingChannelToSpan(
         tracingChannel<{ operation: string }>('test:skip:error'),

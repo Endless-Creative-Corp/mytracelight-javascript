@@ -1,11 +1,11 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { LOADER_CONFIGS } from '../../../../utils/generatePlugin';
 
 const bundle = process.env.PW_BUNDLE || '';
 const isLazy = LOADER_CONFIGS[bundle]?.lazy;
 
-sentryTest('always calls onLoad init correctly', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('always calls onLoad init correctly', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   await page.goto(url);
@@ -14,12 +14,12 @@ sentryTest('always calls onLoad init correctly', async ({ getLocalTestUrl, page 
   // But if we are lazy and call `forceLoad`, we also call the onLoad init() correctly
   if (isLazy) {
     expect(await page.evaluate('window.__sentryOnLoad')).toEqual(0);
-    await page.evaluate('Sentry.forceLoad()');
+    await page.evaluate('MyTraceLight.forceLoad()');
   }
 
-  await page.waitForFunction('window.__sentryOnLoad && window.sentryIsLoaded()');
+  await page.waitForFunction('window.__sentryOnLoad && window.mytracelightIsLoaded()');
 
-  expect(await page.evaluate('window.__hadSentry')).toEqual(false);
+  expect(await page.evaluate('window.__hadMyTraceLight')).toEqual(false);
   expect(await page.evaluate('window.__sentryOnLoad')).toEqual(1);
-  expect(await page.evaluate('Sentry.getClient().getOptions().sampleRate')).toEqual(0.5);
+  expect(await page.evaluate('MyTraceLight.getClient().getOptions().sampleRate')).toEqual(0.5);
 });

@@ -1,11 +1,11 @@
 import { Hono } from 'hono';
-import { sentry } from '@sentry/hono/node';
+import { mytracelight } from '@mytracelight/hono/node';
 import { serve } from '@hono/node-server';
 import { addRoutes } from './routes';
 
 const app = new Hono();
 
-app.use(sentry(app));
+app.use(mytracelight(app));
 
 addRoutes(app);
 

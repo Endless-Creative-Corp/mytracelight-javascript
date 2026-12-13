@@ -1,6 +1,6 @@
 /* eslint-disable max-lines */
 import * as diagnosticsChannel from '../utils/diagnosticsChannel';
-import type { IntegrationFn, Span, SpanAttributes } from '@sentry/core';
+import type { IntegrationFn, Span, SpanAttributes } from '@mytracelight/core';
 import {
   continueTrace,
   defineIntegration,
@@ -10,7 +10,7 @@ import {
   SPAN_STATUS_ERROR,
   startInactiveSpan,
   timestampInSeconds,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import {
   MESSAGING_DESTINATION_NAME,
   MESSAGING_MESSAGE_ID,
@@ -285,11 +285,11 @@ function subscribeDispatch(): void {
       const noAck = info?.noAck ?? false;
 
       const headers = msg.properties?.headers;
-      const sentryTrace = getHeaderAsString(headers, 'sentry-trace');
+      const mytracelightTrace = getHeaderAsString(headers, 'sentry-trace');
       const baggage = getHeaderAsString(headers, 'baggage');
 
       // Continue the producer's trace so the consumer span links back to the publishing service.
-      const span = continueTrace({ sentryTrace, baggage }, () => startConsumeSpan(queue, msg, channel));
+      const span = continueTrace({ mytracelightTrace, baggage }, () => startConsumeSpan(queue, msg, channel));
 
       if (!noAck) {
         // Track the message so its span can be ended when the user calls ack/nack/reject (or on
@@ -670,8 +670,8 @@ function getHeaderAsString(headers: Record<string, unknown> | undefined, key: st
 /**
  * Diagnostics-channel-based `amqplib` integration.
  *
- * Subscribes to the `orchestrion:amqplib:*` diagnostics_channels that Sentry's code transform
- * injects into `amqplib`'s channel/connection methods. Requires the Sentry runtime hook or
+ * Subscribes to the `orchestrion:amqplib:*` diagnostics_channels that MyTraceLight's code transform
+ * injects into `amqplib`'s channel/connection methods. Requires the MyTraceLight runtime hook or
  * bundler plugin to be active.
  */
 export const amqplibIntegration = /* @__PURE__ */ defineIntegration(_amqplibIntegration);

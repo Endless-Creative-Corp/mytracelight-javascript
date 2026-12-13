@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
-import { collectStreamedSpansUntilSegment } from '@sentry-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
+import { collectStreamedSpansUntilSegment } from '@mytracelight-internal/test-utils';
 
 const APP_NAME = 'nestjs-with-submodules';
 
@@ -23,7 +23,7 @@ function commonAttributes(segmentSpan: SerializedStreamedSpan): Record<string, u
     'sentry.is_localhost': segmentSpan.attributes['sentry.is_localhost'],
     'sentry.segment.name': { type: 'string', value: segmentSpan.name },
     'sentry.segment.id': { type: 'string', value: segmentSpan.span_id },
-    'sentry.sdk.name': { type: 'string', value: 'sentry.javascript.nestjs' },
+    'sentry.sdk.name': { type: 'string', value: 'mytracelight.javascript.nestjs' },
     'sentry.sdk.version': { type: 'string', value: expect.any(String) },
     'sentry.environment': { type: 'string', value: 'qa' },
     // CI builds the apps with a release, local runs have none. It comes from the client
@@ -157,7 +157,7 @@ test('Sends streamed spans for an API route from module', async ({ baseURL }) =>
   expect(findSpan(spans, 'child-span')).toEqual(manualSpan(segmentSpan, 'child-span', testSpan!.span_id));
 });
 
-test('API route trace includes exception filter span for global filter in module registered after Sentry', async ({
+test('API route trace includes exception filter span for global filter in module registered after MyTraceLight', async ({
   baseURL,
 }) => {
   const spansPromise = collectStreamedSpansUntilSegment(APP_NAME, 'GET /example-module/expected-exception');
@@ -171,7 +171,7 @@ test('API route trace includes exception filter span for global filter in module
   expect(findSpan(spans, 'ExampleExceptionFilter')).toEqual(exceptionFilterSpan(segmentSpan, 'ExampleExceptionFilter'));
 });
 
-test('API route trace includes exception filter span for local filter in module registered after Sentry', async ({
+test('API route trace includes exception filter span for local filter in module registered after MyTraceLight', async ({
   baseURL,
 }) => {
   const spansPromise = collectStreamedSpansUntilSegment(
@@ -190,7 +190,7 @@ test('API route trace includes exception filter span for local filter in module 
   );
 });
 
-test('API route trace includes exception filter span for global filter in module registered before Sentry', async ({
+test('API route trace includes exception filter span for global filter in module registered before MyTraceLight', async ({
   baseURL,
 }) => {
   const spansPromise = collectStreamedSpansUntilSegment(

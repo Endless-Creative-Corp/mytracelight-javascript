@@ -1,6 +1,6 @@
 'use client';
 
-import { startInactiveSpan, Span } from '@sentry/nextjs';
+import { startInactiveSpan, Span } from '@mytracelight/nextjs';
 import { PropsWithChildren, createContext, useState } from 'react';
 
 export const SpanContext = createContext<

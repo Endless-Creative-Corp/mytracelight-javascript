@@ -1,13 +1,13 @@
 /**
- * @sentry/ember - Official Sentry SDK for Ember.js
+ * @mytracelight/ember - Official MyTraceLight SDK for Ember.js
  *
- * @see {@link https://docs.sentry.io/platforms/javascript/guides/ember/ Sentry Ember Documentation}
+ * @see {@link https://docs.mytracelight.my.id/platforms/javascript/guides/ember/ MyTraceLight Ember Documentation}
  */
 
-// Re-export everything from @sentry/browser
-export * from '@sentry/browser';
+// Re-export everything from @mytracelight/browser
+export * from '@mytracelight/browser';
 
-// Sentry-specific utilities
+// MyTraceLight-specific utilities
 export { init } from './init.ts';
 export { instrumentRoutePerformance } from './utils/instrumentRoutePerformance.ts';
 export { browserTracingIntegration, instrumentAppInstancePerformance } from './utils/browserTracingIntegration.ts';

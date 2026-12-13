@@ -5,7 +5,7 @@ import {
   type RewriteRule,
   type RuleContext,
   type TransformPlugin,
-} from '@sentry/bundler-plugins/rewriter';
+} from '@mytracelight/bundler-plugins/rewriter';
 import { createIdResolver, type ResolvedConfig } from 'vite';
 import { collectAgentCandidates, detectAgentClasses } from './agentClass';
 import { buildOptionsImport, ENV_FALLBACK_OPTIONS_FN, resolveInstrumentFile } from './instrumentFile';
@@ -25,14 +25,14 @@ function normalizePath(path: string): string {
 const JS_EXTENSION_REGEX = /\.[cm]?[jt]sx?$/;
 
 // Re-exports everything the generated code uses, and adds the Next.js span handling and OpenTelemetry context.
-const NEXTJS_CLOUDFLARE_MODULE = '@sentry/nextjs/cloudflare';
+const NEXTJS_CLOUDFLARE_MODULE = '@mytracelight/nextjs/cloudflare';
 
 // `@cloudflare/vite-plugin` loads the Worker from this module. `resolveId` prefixes it with `\0`.
 const CLOUDFLARE_WORKER_ENTRY_ID = 'virtual:cloudflare/worker-entry';
 
 /**
- * Whether `@sentry/nextjs/cloudflare` resolves from `importer`. Vite throws instead of returning `null` when
- * `@sentry/nextjs` is installed in a version without that entry.
+ * Whether `@mytracelight/nextjs/cloudflare` resolves from `importer`. Vite throws instead of returning `null` when
+ * `@mytracelight/nextjs` is installed in a version without that entry.
  */
 async function resolvesNextjsCloudflare(plugin: PluginContextLike | undefined, importer: string): Promise<boolean> {
   try {
@@ -71,7 +71,7 @@ function appendedNamedReexports(ast: ProgramBody): string[] {
 
 /**
  * Whether the module re-exports everything from another module of its own file, as the shim
- * `@sentry/tanstackstart-react` loads for the server entry does (`export * from "<entry>?sentry-tunnel-original"`).
+ * `@mytracelight/tanstackstart-react` loads for the server entry does (`export * from "<entry>?mytracelight-tunnel-original"`).
  * That module is transformed as the entry too, and its classes are wrapped there.
  */
 function reexportsAllFromSameFile(ast: ProgramBody, normalizedId: string): boolean {
@@ -87,7 +87,7 @@ type PluginContext = PluginContextLike & {
   environment?: Parameters<ReturnType<typeof createIdResolver>>[0];
 };
 
-export function sentryCloudflareAutoInstrumentPlugin(options: { wranglerConfigPath?: string } = {}) {
+export function mytracelightCloudflareAutoInstrumentPlugin(options: { wranglerConfigPath?: string } = {}) {
   let workerConfig: WorkerConfig | undefined;
   let entryFilePath: string | undefined;
   // A `main` that is not a file path (a package export or virtual module).
@@ -122,24 +122,24 @@ export function sentryCloudflareAutoInstrumentPlugin(options: { wranglerConfigPa
     const names = appendedNamedReexports(ast);
     if (names.length === 0) return;
 
-    // A virtual module has no directory. Resolve options and `@sentry/nextjs/cloudflare` from a real file.
+    // A virtual module has no directory. Resolve options and `@mytracelight/nextjs/cloudflare` from a real file.
     const importer = entryFilePath ?? configPath;
     if (!importer) return;
 
-    const sentryModule =
+    const mytracelightModule =
       isVinext && (await resolvesNextjsCloudflare(plugin, importer)) ? NEXTJS_CLOUDFLARE_MODULE : undefined;
     const { optionsFn, importStmt: optionsImport } = instrumentFilePath
       ? buildOptionsImport(importer, instrumentFilePath, { absolute: true })
       : { optionsFn: ENV_FALLBACK_OPTIONS_FN, importStmt: undefined };
 
-    // Adapters build some entrypoints with a factory, which no static check can see. `withSentry`
+    // Adapters build some entrypoints with a factory, which no static check can see. `withMyTraceLight`
     // checks at run time whether the value extends `WorkerEntrypoint`, and returns any other value,
     // such as a Durable Object, unchanged.
     const classWrappers = new Map<string, ClassWrapperKind>(names.map(name => [name, 'workerEntrypoint']));
     applyAutoInstrumentTransforms(
       code,
       ast,
-      { classWrappers, optionsFn, optionsImport, sentryModule, wrapDefault: false },
+      { classWrappers, optionsFn, optionsImport, mytracelightModule, wrapDefault: false },
       state,
     );
   }
@@ -192,8 +192,8 @@ export function sentryCloudflareAutoInstrumentPlugin(options: { wranglerConfigPa
         ? await detectAgentClasses(ast, normalizedId, agentCandidates, { resolve: plugin?.resolve?.bind(plugin) })
         : undefined;
 
-    // A vinext app with `@sentry/nextjs` installed gets `withSentry` of `@sentry/nextjs/cloudflare`.
-    const sentryModule =
+    // A vinext app with `@mytracelight/nextjs` installed gets `withMyTraceLight` of `@mytracelight/nextjs/cloudflare`.
+    const mytracelightModule =
       isVinext && (await resolvesNextjsCloudflare(plugin, normalizedId)) ? NEXTJS_CLOUDFLARE_MODULE : undefined;
 
     const { optionsFn, importStmt: optionsImport } = instrumentFilePath
@@ -203,12 +203,12 @@ export function sentryCloudflareAutoInstrumentPlugin(options: { wranglerConfigPa
 
     // The TanStack Start server entry shim with a release wraps the default export of the entry it re-exports
     // (`export default addReleaseMetaTag(serverEntry, release)`). That entry is wrapped already, and a second
-    // `withSentry` would start a second trace for each request.
+    // `withMyTraceLight` would start a second trace for each request.
     const reexportsEntry = reexportsAllFromSameFile(ast, normalizedId);
 
     // No registration import is injected here: the orchestrion plugin's
     // subscribe-injection makes each bundled package self-register its channel
-    // subscriber on the global marker, so wrapping the entry with `withSentry`
+    // subscriber on the global marker, so wrapping the entry with `withMyTraceLight`
     // is all this plugin needs to do.
     const result = applyAutoInstrumentTransforms(
       code,
@@ -219,7 +219,7 @@ export function sentryCloudflareAutoInstrumentPlugin(options: { wranglerConfigPa
         optionsFn,
         optionsImport,
         sameWorkerBindings: config.sameWorkerBindings,
-        sentryModule,
+        mytracelightModule,
         workerInfo: { name: config.name, compatibilityDate: config.compatibilityDate },
         wrapDefault: !reexportsEntry,
       },
@@ -230,10 +230,10 @@ export function sentryCloudflareAutoInstrumentPlugin(options: { wranglerConfigPa
     const missing = [...classWrappers.keys()].filter(name => !wrappedClasses.has(name));
     if (missing.length > 0 && !reexportsEntry) {
       plugin?.warn?.(
-        `[sentry] Could not auto-instrument ${missing.join(', ')}. ` +
+        `[mytracelight] Could not auto-instrument ${missing.join(', ')}. ` +
           'The worker entry has no export matching them. ' +
           'Star re-exports (`export * from "./do"`) are not matched. ' +
-          'Export them by name or wrap them manually with corresponding `instrument*WithSentry` helpers.',
+          'Export them by name or wrap them manually with corresponding `instrument*WithMyTraceLight` helpers.',
       );
     }
   }
@@ -250,14 +250,14 @@ export function sentryCloudflareAutoInstrumentPlugin(options: { wranglerConfigPa
       if (!workerConfig || (!entryFilePath && !entrySpecifier)) return;
 
       // Named entrypoints appended to this facade are invoked through `ctx.exports` and never run
-      // the wrapped default export, so `Sentry.init` does not run in that invocation.
+      // the wrapped default export, so `MyTraceLight.init` does not run in that invocation.
       return isCloudflareWorkerEntry(ctx.id) ? instrumentFacadeEntrypoints(ctx) : instrumentEntry(ctx, workerConfig);
     },
   };
 
   return {
     ...(createTransformPlugin('vite', [rule]) as TransformPlugin),
-    name: 'sentry-cloudflare-auto-instrument',
+    name: 'mytracelight-cloudflare-auto-instrument',
     // vinext appends its Workers Cache entrypoints to the worker-entry module in a normal transform.
     // Running after all normal plugins makes them visible here in any plugin order.
     enforce: 'post' as const,
@@ -280,7 +280,7 @@ export function sentryCloudflareAutoInstrumentPlugin(options: { wranglerConfigPa
         } catch (error) {
           const reason = error instanceof Error ? error.message : String(error);
           config.logger?.warn(
-            `[sentry] Could not load \`cloudflare.config.ts\`, auto-instrumentation disabled: ${reason}`,
+            `[mytracelight] Could not load \`cloudflare.config.ts\`, auto-instrumentation disabled: ${reason}`,
           );
           return;
         }
@@ -293,9 +293,9 @@ export function sentryCloudflareAutoInstrumentPlugin(options: { wranglerConfigPa
         // `configPath` handed to @cloudflare/vite-plugin) are discoverable.
         config.logger?.warn(
           options.wranglerConfigPath
-            ? `[sentry] Could not find or parse the wrangler config "${basename(options.wranglerConfigPath)}" ` +
+            ? `[mytracelight] Could not find or parse the wrangler config "${basename(options.wranglerConfigPath)}" ` +
                 '(resolved against the Vite root) — auto-instrumentation disabled.'
-            : '[sentry] Found no `cloudflare.config.ts` and no parseable wrangler config, auto-instrumentation ' +
+            : '[mytracelight] Found no `cloudflare.config.ts` and no parseable wrangler config, auto-instrumentation ' +
                 'disabled. Set `wranglerConfigPath` if your wrangler config uses a custom name.',
         );
         return;
@@ -333,7 +333,7 @@ export function sentryCloudflareAutoInstrumentPlugin(options: { wranglerConfigPa
         return;
       }
 
-      this.warn?.(`[sentry] Could not resolve the Worker entry "${entrySpecifier}". Auto-instrumentation disabled.`);
+      this.warn?.(`[mytracelight] Could not resolve the Worker entry "${entrySpecifier}". Auto-instrumentation disabled.`);
     },
   };
 }

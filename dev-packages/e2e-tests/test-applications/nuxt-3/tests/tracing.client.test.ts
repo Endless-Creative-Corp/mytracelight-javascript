@@ -4,7 +4,7 @@ import {
   getSpanOp,
   waitForStreamedSpan,
   waitForStreamedSpans,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 
 test('sends a pageload root span with a parameterized URL', async ({ page }) => {
   const pageloadSpanPromise = waitForStreamedSpan('nuxt-3', span => {

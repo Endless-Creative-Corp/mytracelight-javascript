@@ -1,4 +1,4 @@
-export const sentryConfig = {
+export const mytracelightConfig = {
   telemetry: false,
   authToken: "fake-auth",
   org: "fake-org",

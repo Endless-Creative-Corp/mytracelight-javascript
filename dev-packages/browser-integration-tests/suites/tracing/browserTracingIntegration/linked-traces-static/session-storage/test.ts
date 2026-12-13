@@ -1,14 +1,14 @@
 import { expect } from '@playwright/test';
 import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
-import { sentryTest } from '../../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../../utils/fixtures';
 import { envelopeRequestParser, shouldSkipTracingTest, waitForTransactionRequest } from '../../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('adds link between hard page reloads when opting into sessionStorage', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('adds link between hard page reloads when opting into sessionStorage', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
-  const pageload1TraceContext = await sentryTest.step('First pageload', async () => {
+  const pageload1TraceContext = await mytracelightTest.step('First pageload', async () => {
     const pageloadRequestPromise = waitForTransactionRequest(page, evt => evt.contexts?.trace?.op === 'pageload');
     await page.goto(url);
     const pageload1Event = envelopeRequestParser(await pageloadRequestPromise);
@@ -18,7 +18,7 @@ sentryTest('adds link between hard page reloads when opting into sessionStorage'
     return pageload1TraceContext;
   });
 
-  const pageload2Event = await sentryTest.step('Hard page reload', async () => {
+  const pageload2Event = await mytracelightTest.step('Hard page reload', async () => {
     const pageload2RequestPromise = waitForTransactionRequest(page, evt => evt.contexts?.trace?.op === 'pageload');
     await page.reload();
     return envelopeRequestParser(await pageload2RequestPromise);

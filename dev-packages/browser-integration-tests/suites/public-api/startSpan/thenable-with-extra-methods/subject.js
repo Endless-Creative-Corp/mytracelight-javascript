@@ -1,9 +1,9 @@
 /**
  * Test that verifies thenable objects with extra methods (like jQuery's jqXHR)
- * preserve those methods when returned from Sentry.startSpan().
+ * preserve those methods when returned from MyTraceLight.startSpan().
  *
  * Example case:
- *   const jqXHR = Sentry.startSpan({ name: "test" }, () => $.ajax(...));
+ *   const jqXHR = MyTraceLight.startSpan({ name: "test" }, () => $.ajax(...));
  *   jqXHR.abort(); // Should work and not throw an error because of missing abort() method
  */
 
@@ -34,7 +34,7 @@ async function runTest() {
       throw new Error('jQuery not loaded');
     }
 
-    const result = Sentry.startSpan({ name: 'test-jqxhr', op: 'http.client' }, () => {
+    const result = MyTraceLight.startSpan({ name: 'test-jqxhr', op: 'http.client' }, () => {
       // Make a real AJAX request with jQuery
       return window.jQuery.ajax({
         url: 'https://httpbin.org/status/200',

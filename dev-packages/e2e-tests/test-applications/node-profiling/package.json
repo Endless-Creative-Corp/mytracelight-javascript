@@ -10,9 +10,9 @@
     "test:assert": "pnpm run typecheck && pnpm run test"
   },
   "dependencies": {
-    "@sentry/core": "file:../../packed/sentry-core-packed.tgz",
-    "@sentry/node": "file:../../packed/sentry-node-packed.tgz",
-    "@sentry/profiling-node": "file:../../packed/sentry-profiling-node-packed.tgz",
+    "@mytracelight/core": "file:../../packed/mytracelight-core-packed.tgz",
+    "@mytracelight/node": "file:../../packed/mytracelight-node-packed.tgz",
+    "@mytracelight/profiling-node": "file:../../packed/mytracelight-profiling-node-packed.tgz",
     "@types/node": "^18.19.1",
     "esbuild": "0.28.2",
     "typescript": "^5.7.3"

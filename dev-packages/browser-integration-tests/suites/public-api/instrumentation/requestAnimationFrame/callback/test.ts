@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../../utils/fixtures';
 
-sentryTest(
+mytracelightTest(
   'wrapped callback should preserve correct context - window (not-bound)',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
@@ -21,7 +21,7 @@ sentryTest(
   },
 );
 
-sentryTest(
+mytracelightTest(
   'wrapped callback should preserve correct context - `bind` bound method',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });

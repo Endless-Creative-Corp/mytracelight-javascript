@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import { createTransport, getCurrentScope, setCurrentClient } from '@sentry/core';
+import { createTransport, getCurrentScope, setCurrentClient } from '@mytracelight/core';
 import { SENTRY_SEGMENT_NAME_SOURCE, URL_TEMPLATE, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { render } from '@testing-library/react';
 import * as React from 'react';
@@ -22,7 +22,7 @@ import { BrowserClient } from '../src';
 import { allRoutes } from '../src/reactrouter-compat-utils/instrumentation';
 import {
   reactRouterV6BrowserTracingIntegration,
-  withSentryReactRouterV6Routing,
+  withMyTraceLightReactRouterV6Routing,
   wrapUseRoutesV6,
 } from '../src/reactrouterv6';
 
@@ -40,7 +40,7 @@ const mockRootSpan = {
   },
 };
 
-vi.mock('@sentry/browser', async requireActual => {
+vi.mock('@mytracelight/browser', async requireActual => {
   const actual = (await requireActual()) as any;
   return {
     ...actual,
@@ -64,8 +64,8 @@ async function coreMock(requireActual: () => Promise<any>) {
   };
 }
 
-vi.mock('@sentry/core', coreMock);
-vi.mock('@sentry/core/browser', coreMock);
+vi.mock('@mytracelight/core', coreMock);
+vi.mock('@mytracelight/core/browser', coreMock);
 
 describe('React Router Descendant Routes', () => {
   function createMockBrowserClient(): BrowserClient {
@@ -83,7 +83,7 @@ describe('React Router Descendant Routes', () => {
     allRoutes.clear();
   });
 
-  describe('withSentryReactRouterV6Routing', () => {
+  describe('withMyTraceLightReactRouterV6Routing', () => {
     it('keeps the parent path prefix for a descendant route with a percent-encoded parameter', () => {
       const client = createMockBrowserClient();
       setCurrentClient(client);
@@ -97,20 +97,20 @@ describe('React Router Descendant Routes', () => {
           matchRoutes,
         }),
       );
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       const ChildRouter = () => (
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path=":id" element={<div id="child">Child</div>} />
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       );
 
       const { container } = render(
         // What a browser's `location.pathname` holds for `/child/한글`
         <MemoryRouter initialEntries={['/child/%ED%95%9C%EA%B8%80']}>
-          <SentryRoutes>
+          <MyTraceLightRoutes>
             <Route path="child/*" element={<ChildRouter />} />
-          </SentryRoutes>
+          </MyTraceLightRoutes>
         </MemoryRouter>,
       );
 
@@ -133,21 +133,21 @@ describe('React Router Descendant Routes', () => {
           matchRoutes,
         }),
       );
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       const ChildRouter = () => (
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path=":id" element={<div id="child">Child</div>} />
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       );
 
       try {
         const { container } = render(
           // `100%25` decodes to `100%`, which React Router cannot decode a second time
           <MemoryRouter initialEntries={['/child/100%25']}>
-            <SentryRoutes>
+            <MyTraceLightRoutes>
               <Route path="child/*" element={<ChildRouter />} />
-            </SentryRoutes>
+            </MyTraceLightRoutes>
           </MemoryRouter>,
         );
 
@@ -172,27 +172,27 @@ describe('React Router Descendant Routes', () => {
           matchRoutes,
         }),
       );
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
-      // A descendant <SentryRoutes> whose matched route (`:id` via its index) sits above further nested
+      // A descendant <MyTraceLightRoutes> whose matched route (`:id` via its index) sits above further nested
       // non-wildcard child routes (`:sub`). The nested subtree must not steal the transaction name from
       // the `child/*` parent (see issue #22194).
       const ChildRouter = () => (
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path=":id">
             <Route index element={<div id="child">Child</div>} />
             <Route path=":sub">
               <Route index element={<div>Sub</div>} />
             </Route>
           </Route>
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       );
 
       const { container } = render(
         <MemoryRouter initialEntries={['/child/abc123']}>
-          <SentryRoutes>
+          <MyTraceLightRoutes>
             <Route path="child/*" element={<ChildRouter />} />
-          </SentryRoutes>
+          </MyTraceLightRoutes>
         </MemoryRouter>,
       );
 
@@ -217,25 +217,25 @@ describe('React Router Descendant Routes', () => {
           matchRoutes,
         }),
       );
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       const ChildRouter = () => (
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path=":id">
             <Route index element={<div id="child">Child</div>} />
             <Route path=":sub">
               <Route index element={<div>Sub</div>} />
             </Route>
           </Route>
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       );
 
       const { container } = render(
         <MemoryRouter initialEntries={['/']}>
-          <SentryRoutes>
+          <MyTraceLightRoutes>
             <Route index element={<Navigate to="/child/abc123" />} />
             <Route path="child/*" element={<ChildRouter />} />
-          </SentryRoutes>
+          </MyTraceLightRoutes>
         </MemoryRouter>,
       );
 
@@ -265,25 +265,25 @@ describe('React Router Descendant Routes', () => {
           matchRoutes,
         }),
       );
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       const ChildRouter = () => (
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path=":id">
             <Route index element={<div id="child">Child</div>} />
             <Route path=":sub">
               <Route index element={<div>Sub</div>} />
             </Route>
           </Route>
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       );
 
       const { container } = render(
         <MemoryRouter initialEntries={['/child/settings']}>
-          <SentryRoutes>
+          <MyTraceLightRoutes>
             <Route path="child/settings" element={<div id="settings">Settings</div>} />
             <Route path="child/*" element={<ChildRouter />} />
-          </SentryRoutes>
+          </MyTraceLightRoutes>
         </MemoryRouter>,
       );
 
@@ -305,26 +305,26 @@ describe('React Router Descendant Routes', () => {
           matchRoutes,
         }),
       );
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       // The descendant parent has a dynamic leading segment (`:orgId/*`). The nested `:sub` subtree must
       // not steal the transaction name - it should stay `/:orgId/:id`, not `/:id/:sub`.
       const OrgRouter = () => (
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path=":id">
             <Route index element={<div id="org">Org</div>} />
             <Route path=":sub">
               <Route index element={<div>Sub</div>} />
             </Route>
           </Route>
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       );
 
       const { container } = render(
         <MemoryRouter initialEntries={['/acme/abc123']}>
-          <SentryRoutes>
+          <MyTraceLightRoutes>
             <Route path=":orgId/*" element={<OrgRouter />} />
-          </SentryRoutes>
+          </MyTraceLightRoutes>
         </MemoryRouter>,
       );
 
@@ -349,25 +349,25 @@ describe('React Router Descendant Routes', () => {
           matchRoutes,
         }),
       );
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       const OrgRouter = () => (
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path=":id">
             <Route index element={<div id="org">Org</div>} />
             <Route path=":sub">
               <Route index element={<div>Sub</div>} />
             </Route>
           </Route>
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       );
 
       const { container } = render(
         <MemoryRouter initialEntries={['/']}>
-          <SentryRoutes>
+          <MyTraceLightRoutes>
             <Route index element={<Navigate to="/acme/abc123" />} />
             <Route path=":orgId/*" element={<OrgRouter />} />
-          </SentryRoutes>
+          </MyTraceLightRoutes>
         </MemoryRouter>,
       );
 
@@ -397,33 +397,33 @@ describe('React Router Descendant Routes', () => {
           matchRoutes,
         }),
       );
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       const DetailsRoutes = () => (
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path=":detailId" element={<div id="details">Details</div>} />
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       );
 
       const ViewsRoutes = () => (
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route index element={<div id="views">Views</div>} />
           <Route path="views/:viewId/*" element={<DetailsRoutes />} />
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       );
 
       const ProjectsRoutes = () => (
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path="projects/:projectId/*" element={<ViewsRoutes />}></Route>
           <Route path="*" element={<div>No Match Page</div>} />
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       );
 
       const { container } = render(
         <MemoryRouter initialEntries={['/projects/000/views/111/222']}>
-          <SentryRoutes>
+          <MyTraceLightRoutes>
             <Route path="/*" element={<ProjectsRoutes />}></Route>
-          </SentryRoutes>
+          </MyTraceLightRoutes>
         </MemoryRouter>,
       );
 
@@ -451,34 +451,34 @@ describe('React Router Descendant Routes', () => {
           matchRoutes,
         }),
       );
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       const DetailsRoutes = () => (
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path=":detailId" element={<div id="details">Details</div>} />
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       );
 
       const ViewsRoutes = () => (
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route index element={<div id="views">Views</div>} />
           <Route path="views/:viewId/*" element={<DetailsRoutes />} />
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       );
 
       const ProjectsRoutes = () => (
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path="projects/:projectId/*" element={<ViewsRoutes />}></Route>
           <Route path="*" element={<div>No Match Page</div>} />
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       );
 
       const { container } = render(
         <MemoryRouter initialEntries={['/']}>
-          <SentryRoutes>
+          <MyTraceLightRoutes>
             <Route index element={<Navigate to="/projects/123/views/234/567" />} />
             <Route path="/*" element={<ProjectsRoutes />}></Route>
-          </SentryRoutes>
+          </MyTraceLightRoutes>
         </MemoryRouter>,
       );
 
@@ -508,38 +508,38 @@ describe('React Router Descendant Routes', () => {
           matchRoutes,
         }),
       );
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       const DetailsRoutes = () => (
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path=":detailId" element={<div id="details">Details</div>} />
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       );
 
       const ViewsRoutes = () => (
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route index element={<div id="views">Views</div>} />
           <Route path="views/:viewId/*" element={<DetailsRoutes />} />
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       );
 
       const ProjectsRoutes = () => (
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path="projects" element={<Outlet />}>
             <Route index element={<div>Project Page Root</div>} />
             <Route path="*" element={<Outlet />}>
               <Route path=":projectId/*" element={<ViewsRoutes />} />
             </Route>
           </Route>
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       );
 
       const { container } = render(
         <MemoryRouter initialEntries={['/']}>
-          <SentryRoutes>
+          <MyTraceLightRoutes>
             <Route index element={<Navigate to="/projects/123/views/234/567" />} />
             <Route path="/*" element={<ProjectsRoutes />}></Route>
-          </SentryRoutes>
+          </MyTraceLightRoutes>
         </MemoryRouter>,
       );
 

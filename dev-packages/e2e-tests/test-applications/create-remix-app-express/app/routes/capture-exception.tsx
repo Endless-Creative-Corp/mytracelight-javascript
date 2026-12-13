@@ -1,7 +1,7 @@
-import * as Sentry from '@sentry/remix';
+import * as MyTraceLight from '@mytracelight/remix';
 
 export default function CaptureException() {
-  Sentry.captureException(new Error('Sentry Manually Captured Error'));
+  MyTraceLight.captureException(new Error('MyTraceLight Manually Captured Error'));
 
   return <div />;
 }

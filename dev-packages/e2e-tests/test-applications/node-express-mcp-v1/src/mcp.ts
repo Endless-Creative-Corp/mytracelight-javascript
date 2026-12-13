@@ -6,7 +6,7 @@ import { z } from 'zod';
 
 const mcpRouter = express.Router();
 
-// Intentionally NOT wrapped with `wrapMcpServerWithSentry`: the `mcpServer` integration
+// Intentionally NOT wrapped with `wrapMcpServerWithMyTraceLight`: the `mcpServer` integration
 // auto-instruments the `McpServer` constructor, so spans must be produced anyway.
 const server = new McpServer({
   name: 'Echo-V1',

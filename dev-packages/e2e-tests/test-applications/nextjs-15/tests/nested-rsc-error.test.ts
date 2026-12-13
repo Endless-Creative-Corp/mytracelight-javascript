@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 const nextPackageJson = require('next/package.json');
 
-test('Should capture errors from nested server components when `Sentry.captureRequestError` is added to the `onRequestError` hook', async ({
+test('Should capture errors from nested server components when `MyTraceLight.captureRequestError` is added to the `onRequestError` hook', async ({
   page,
 }) => {
   const [, minor, patch, canary] = nextPackageJson.version.split('.');

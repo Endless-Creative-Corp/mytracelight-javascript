@@ -1,4 +1,4 @@
-import { createTestServer } from '@sentry-internal/test-utils';
+import { createTestServer } from '@mytracelight-internal/test-utils';
 import { afterAll, describe, expect } from 'vitest';
 import { supports } from '../../../../utils';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../../utils/runner';
@@ -14,10 +14,10 @@ describe('ignoring a continued server segment', () => {
 
       const [SERVER_URL, closeTestServer] = await createTestServer()
         .get('/outgoing', headers => {
-          const sentryTrace = headers['sentry-trace'];
+          const mytracelightTrace = headers['sentry-trace'];
           const baggage = headers['baggage'];
 
-          expect(sentryTrace).toMatch(/12345678901234567890123456789012-[\da-f]{16}-0/);
+          expect(mytracelightTrace).toMatch(/12345678901234567890123456789012-[\da-f]{16}-0/);
           expect(baggage).toBe(
             'sentry-trace_id=12345678901234567890123456789012,sentry-sample_rate=1,sentry-sampled=false,sentry-public_key=public,sentry-sample_rand=0.5',
           );

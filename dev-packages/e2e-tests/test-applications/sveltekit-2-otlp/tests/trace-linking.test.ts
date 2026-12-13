@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { waitForEnvelopeItem, waitForError, waitForMetric, waitForRequest } from '@sentry-internal/test-utils';
-import type { SerializedLogContainer } from '@sentry/core';
+import { waitForEnvelopeItem, waitForError, waitForMetric, waitForRequest } from '@mytracelight-internal/test-utils';
+import type { SerializedLogContainer } from '@mytracelight/core';
 import { triggerTelemetry, waitForExportedSpan } from './otlp';
 
 test('stamps captured exceptions with the trace of the active OpenTelemetry span', async ({ baseURL }) => {
@@ -55,7 +55,7 @@ test('sends no envelope trace header while riding along on an OpenTelemetry span
   const { envelope } = await envelopePromise;
   const [envelopeHeaders] = envelope;
 
-  // The Sentry scope's sampling context describes a different trace than the OpenTelemetry one the
+  // The MyTraceLight scope's sampling context describes a different trace than the OpenTelemetry one the
   // event is stamped with, so no `trace` header is sent rather than one naming the wrong trace.
   expect((envelopeHeaders as { trace?: unknown }).trace).toBeUndefined();
 });

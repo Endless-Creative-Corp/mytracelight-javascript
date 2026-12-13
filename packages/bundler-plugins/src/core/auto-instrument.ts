@@ -1,10 +1,10 @@
-import { consoleSandbox } from '@sentry/core';
+import { consoleSandbox } from '@mytracelight/core';
 
 /** Whether each auto-instrumentation target is on, by the name of the target. */
 export type AutoInstrumentTargets = Record<string, boolean>;
 
 /**
- * The `autoInstrument` option of a Sentry build plugin.
+ * The `autoInstrument` option of a MyTraceLight build plugin.
  *
  * - `true` or not set: every target has its default.
  * - `false`: every target is off.
@@ -53,7 +53,7 @@ const loggedIgnoredOptions = new Set<string>();
  *
  * @param deprecatedOption The name of the ignored option, e.g. `webpack.autoInstrumentMiddleware`.
  * @param replacement The name of the option to use instead, e.g. `autoInstrument.middleware`.
- * @param logWarning Called with the warning message. Defaults to `console.warn` with a `[Sentry]`
+ * @param logWarning Called with the warning message. Defaults to `console.warn` with a `[MyTraceLight]`
  * prefix. Pass a logger that adds its own prefix to route the warning through it.
  */
 export function warnOnIgnoredAutoInstrumentOption(
@@ -61,7 +61,7 @@ export function warnOnIgnoredAutoInstrumentOption(
   replacement: string,
   logWarning: (message: string) => void = message =>
     consoleSandbox(() => {
-      console.warn(`[Sentry] ${message}`);
+      console.warn(`[MyTraceLight] ${message}`);
     }),
 ): void {
   const message = `\`${deprecatedOption}\` is ignored because \`autoInstrument\` is set. Use \`${replacement}\` instead.`;

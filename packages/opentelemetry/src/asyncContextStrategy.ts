@@ -1,5 +1,5 @@
 import * as api from '@opentelemetry/api';
-import type { Scope, TracingChannelBinding } from '@sentry/core';
+import type { Scope, TracingChannelBinding } from '@mytracelight/core';
 import {
   getAsyncContextStrategy,
   _INTERNAL_safeMathRandom,
@@ -9,11 +9,11 @@ import {
   getMainCarrier,
   isContinuingTrace,
   setAsyncContextStrategy,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import {
-  SENTRY_FORK_ISOLATION_SCOPE_CONTEXT_KEY,
-  SENTRY_FORK_SET_ISOLATION_SCOPE_CONTEXT_KEY,
-  SENTRY_FORK_SET_SCOPE_CONTEXT_KEY,
+  MYTRACELIGHT_FORK_ISOLATION_SCOPE_CONTEXT_KEY,
+  MYTRACELIGHT_FORK_SET_ISOLATION_SCOPE_CONTEXT_KEY,
+  MYTRACELIGHT_FORK_SET_SCOPE_CONTEXT_KEY,
 } from './constants';
 import { withActiveSpan } from './trace';
 import type { CurrentScopes } from './types';
@@ -21,7 +21,7 @@ import { getContextFromScope, getScopesFromContext } from './utils/contextData';
 import { getActiveSpan } from './utils/getActiveSpan';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { AsyncLocalStorageLookup } from './asyncLocalStorageContextManager';
-import { SentryAsyncLocalStorageContextManager } from './asyncLocalStorageContextManager';
+import { MyTraceLightAsyncLocalStorageContextManager } from './asyncLocalStorageContextManager';
 
 /**
  * Sets the async context strategy to use follow the OTEL context under the hood.
@@ -57,7 +57,7 @@ export function setOpenTelemetryContextAsyncContextStrategy(): AsyncLocalStorage
     const ctx = api.context.active();
 
     // We depend on the otelContextManager to handle the context/hub
-    // We set the `SENTRY_FORK_ISOLATION_SCOPE_CONTEXT_KEY` context value, which is picked up by
+    // We set the `MYTRACELIGHT_FORK_ISOLATION_SCOPE_CONTEXT_KEY` context value, which is picked up by
     // the OTEL context manager, which uses the presence of this key to determine if it should
     // fork the isolation scope, or not
     // as by default, we don't want to fork this, unless triggered explicitly by `withScope`
@@ -70,9 +70,9 @@ export function setOpenTelemetryContextAsyncContextStrategy(): AsyncLocalStorage
     const ctx = getContextFromScope(scope) || api.context.active();
 
     // We depend on the otelContextManager to handle the context/hub
-    // We set the `SENTRY_FORK_SET_SCOPE_CONTEXT_KEY` context value, which is picked up by
+    // We set the `MYTRACELIGHT_FORK_SET_SCOPE_CONTEXT_KEY` context value, which is picked up by
     // the OTEL context manager, which picks up this scope as the current scope
-    return api.context.with(ctx.setValue(SENTRY_FORK_SET_SCOPE_CONTEXT_KEY, scope), () => {
+    return api.context.with(ctx.setValue(MYTRACELIGHT_FORK_SET_SCOPE_CONTEXT_KEY, scope), () => {
       return callback(scope);
     });
   }
@@ -81,10 +81,10 @@ export function setOpenTelemetryContextAsyncContextStrategy(): AsyncLocalStorage
     const ctx = api.context.active();
 
     // We depend on the otelContextManager to handle the context/hub
-    // We set the `SENTRY_FORK_ISOLATION_SCOPE_CONTEXT_KEY` context value, which is picked up by
+    // We set the `MYTRACELIGHT_FORK_ISOLATION_SCOPE_CONTEXT_KEY` context value, which is picked up by
     // the OTEL context manager, which uses the presence of this key to determine if it should
     // fork the isolation scope, or not
-    return api.context.with(ctx.setValue(SENTRY_FORK_ISOLATION_SCOPE_CONTEXT_KEY, true), () => {
+    return api.context.with(ctx.setValue(MYTRACELIGHT_FORK_ISOLATION_SCOPE_CONTEXT_KEY, true), () => {
       // When forking an isolation scope, unless we are continuing an incoming
       // trace, we give the freshly forked scope its own trace. This way, new
       // root spans in an isolation scope will get separate traces. The
@@ -106,10 +106,10 @@ export function setOpenTelemetryContextAsyncContextStrategy(): AsyncLocalStorage
     const ctx = api.context.active();
 
     // We depend on the otelContextManager to handle the context/hub
-    // We set the `SENTRY_FORK_ISOLATION_SCOPE_CONTEXT_KEY` context value, which is picked up by
+    // We set the `MYTRACELIGHT_FORK_ISOLATION_SCOPE_CONTEXT_KEY` context value, which is picked up by
     // the OTEL context manager, which uses the presence of this key to determine if it should
     // fork the isolation scope, or not
-    return api.context.with(ctx.setValue(SENTRY_FORK_SET_ISOLATION_SCOPE_CONTEXT_KEY, isolationScope), () => {
+    return api.context.with(ctx.setValue(MYTRACELIGHT_FORK_SET_ISOLATION_SCOPE_CONTEXT_KEY, isolationScope), () => {
       return callback(getIsolationScope());
     });
   }
@@ -142,7 +142,7 @@ export function setOpenTelemetryContextAsyncContextStrategy(): AsyncLocalStorage
     getTracingChannelBinding,
   });
 
-  const ctxManager = new SentryAsyncLocalStorageContextManager(asyncLocalStorage);
+  const ctxManager = new MyTraceLightAsyncLocalStorageContextManager(asyncLocalStorage);
   api.context.setGlobalContextManager(ctxManager);
 
   return ctxManager.getAsyncLocalStorageLookup();

@@ -7,9 +7,9 @@ import {
   getRootSpan,
   getTraceData,
   isThenable,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import type { IncomingMessage, ServerResponse } from 'http';
-import { TRANSACTION_ATTR_SENTRY_ROUTE_BACKFILL } from '../span-attributes-with-logic-attached';
+import { TRANSACTION_ATTR_MYTRACELIGHT_ROUTE_BACKFILL } from '../span-attributes-with-logic-attached';
 import { pagesRouterRequestToRequestData } from './pagesRouterRequestToRequestData';
 
 /**
@@ -25,7 +25,7 @@ export function withErrorInstrumentation<F extends (...args: any[]) => any>(
     try {
       return await origFunction.apply(this, origFunctionArguments);
     } catch (e) {
-      // TODO: Extract error logic from `withSentry` in here or create a new wrapper with said logic or something like that.
+      // TODO: Extract error logic from `withMyTraceLight` in here or create a new wrapper with said logic or something like that.
       captureException(e, {
         // TODO: check if origFunction.name actually returns the correct name or minified garbage
         // in this case, we can add another argument to this wrapper with the respective function name
@@ -63,11 +63,11 @@ export function withTracedServerSideDataFetcher<F extends (...args: any[]) => Pr
     /** Name of the data fetching method - will be used for describing the data fetcher's span. */
     dataFetchingMethodName: string;
   },
-): (...params: Parameters<F>) => Promise<{ data: ReturnType<F>; sentryTrace?: string; baggage?: string }> {
+): (...params: Parameters<F>) => Promise<{ data: ReturnType<F>; mytracelightTrace?: string; baggage?: string }> {
   return async function (
     this: unknown,
     ...args: Parameters<F>
-  ): Promise<{ data: ReturnType<F>; sentryTrace?: string; baggage?: string }> {
+  ): Promise<{ data: ReturnType<F>; mytracelightTrace?: string; baggage?: string }> {
     const normalizedRequest = pagesRouterRequestToRequestData(req);
     getCurrentScope().setTransactionName(`${options.dataFetchingMethodName} (${options.dataFetcherRouteName})`);
     getIsolationScope().setSDKProcessingMetadata({ normalizedRequest });
@@ -77,13 +77,13 @@ export function withTracedServerSideDataFetcher<F extends (...args: any[]) => Pr
     // Only set the route backfill if the span is not for /_error
     if (span && options.requestedRouteName !== '/_error') {
       const root = getRootSpan(span);
-      root.setAttribute(TRANSACTION_ATTR_SENTRY_ROUTE_BACKFILL, options.requestedRouteName);
+      root.setAttribute(TRANSACTION_ATTR_MYTRACELIGHT_ROUTE_BACKFILL, options.requestedRouteName);
     }
 
-    const { 'sentry-trace': sentryTrace, baggage } = getTraceData();
+    const { 'sentry-trace': mytracelightTrace, baggage } = getTraceData();
 
     return {
-      sentryTrace: sentryTrace,
+      mytracelightTrace: mytracelightTrace,
       baggage: baggage,
       data: await origDataFetcher.apply(this, args),
     };

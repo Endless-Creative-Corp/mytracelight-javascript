@@ -1,15 +1,15 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { getReplaySnapshot, shouldSkipReplayTest, waitForReplayRunning } from '../../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest(
+mytracelightTest(
   '[error-mode] should not flush if error event is ignored in beforeErrorSampling',
   async ({ getLocalTestUrl, page, browserName, forceFlushReplay }) => {
     // Skipping this in webkit because it is flakey there
     if (browserName === 'webkit') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const url = await getLocalTestUrl({ testDir: __dirname });

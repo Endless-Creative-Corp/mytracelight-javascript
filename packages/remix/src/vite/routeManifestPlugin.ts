@@ -1,21 +1,21 @@
-import { stringifyForCodeInjection } from '@sentry/core';
+import { stringifyForCodeInjection } from '@mytracelight/core';
 import * as path from 'path';
 import type { Plugin } from 'vite';
 import { createRemixRouteManifest } from '../config/createRemixRouteManifest';
-import type { SentryRemixVitePluginOptions } from './types';
+import type { MyTraceLightRemixVitePluginOptions } from './types';
 
 // Global variable key used to store the route manifest
 const MANIFEST_GLOBAL_KEY = '_sentryRemixRouteManifest' as const;
 
 /**
- * Vite plugin to inject Remix route manifest for Sentry client-side route parameterization.
+ * Vite plugin to inject Remix route manifest for MyTraceLight client-side route parameterization.
  */
-export function makeRouteManifestPlugin(options: Pick<SentryRemixVitePluginOptions, 'appDirPath'> = {}): Plugin {
+export function makeRouteManifestPlugin(options: Pick<MyTraceLightRemixVitePluginOptions, 'appDirPath'> = {}): Plugin {
   let routeManifestJson: string = '';
   let isDevMode = false;
 
   return {
-    name: 'sentry-remix-route-manifest',
+    name: 'mytracelight-remix-route-manifest',
     enforce: 'post',
 
     configResolved(config) {
@@ -38,11 +38,11 @@ export function makeRouteManifestPlugin(options: Pick<SentryRemixVitePluginOptio
 
         if (isDevMode) {
           console.log(
-            `[Sentry Remix] Found ${manifest.staticRoutes.length} static and ${manifest.dynamicRoutes.length} dynamic routes`,
+            `[MyTraceLight Remix] Found ${manifest.staticRoutes.length} static and ${manifest.dynamicRoutes.length} dynamic routes`,
           );
         }
       } catch (error) {
-        console.error('[Sentry Remix] Failed to generate route manifest:', error);
+        console.error('[MyTraceLight Remix] Failed to generate route manifest:', error);
         routeManifestJson = JSON.stringify({ dynamicRoutes: [], staticRoutes: [] });
       }
     },
@@ -96,7 +96,7 @@ export function makeRouteManifestPlugin(options: Pick<SentryRemixVitePluginOptio
         // XSS Prevention: Escape HTML-dangerous sequences in addition to JSON escaping
         const safeJsonValue = stringifyForCodeInjection(routeManifestJson);
         const injectedCode = `
-// Sentry Remix Route Manifest - Auto-injected
+// MyTraceLight Remix Route Manifest - Auto-injected
 if (typeof window !== 'undefined') {
   window.${MANIFEST_GLOBAL_KEY} = window.${MANIFEST_GLOBAL_KEY} || ${safeJsonValue};
 }
@@ -114,7 +114,7 @@ ${code}`;
         // XSS Prevention: Escape HTML-dangerous sequences (important if server renders this)
         const safeJsonValue = stringifyForCodeInjection(routeManifestJson);
         const injectedCode = `
-// Sentry Remix Route Manifest - Auto-injected
+// MyTraceLight Remix Route Manifest - Auto-injected
 if (typeof globalThis !== 'undefined') {
   globalThis.${MANIFEST_GLOBAL_KEY} = globalThis.${MANIFEST_GLOBAL_KEY} || ${safeJsonValue};
 }

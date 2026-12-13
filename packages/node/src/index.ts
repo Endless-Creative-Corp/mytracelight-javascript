@@ -3,13 +3,13 @@ export { awsLambdaWebIntegration } from './integrations/awsLambdaWeb';
 export { nativeNodeFetchIntegration } from './integrations/node-fetch';
 export { fsIntegration } from './integrations/fs';
 // oxlint-disable-next-line typescript/no-deprecated
-export { expressErrorHandler, setupExpressErrorHandler } from '@sentry/server-utils';
+export { expressErrorHandler, setupExpressErrorHandler } from '@mytracelight/server-utils';
 export {
   amqplibIntegration,
   anthropicAIIntegration,
   awsIntegration,
   BullMQTelemetry,
-  createSentryWinstonTransport,
+  createMyTraceLightWinstonTransport,
   cron,
   dataloaderIntegration,
   expressIntegration,
@@ -40,7 +40,7 @@ export {
   piAiIntegration,
   piDurableIntegration,
   mcpServerIntegration,
-  SentryMastraExporter,
+  MyTraceLightMastraExporter,
   mongoIntegration,
   mongooseIntegration,
   mysqlIntegration,
@@ -59,7 +59,7 @@ export {
   redisIntegration,
   tediousIntegration,
   vercelAIIntegration,
-} from '@sentry/server-utils';
+} from '@mytracelight/server-utils';
 export {
   openTelemetryIntegration,
   getOtlpTracesEndpoint,
@@ -80,7 +80,7 @@ export {
   setupFastifyErrorHandler,
   // oxlint-disable-next-line typescript/no-deprecated
   setupHapiErrorHandler,
-} from '@sentry/server-utils';
+} from '@mytracelight/server-utils';
 // oxlint-disable-next-line typescript/no-deprecated -- deprecated but still re-exported for backwards compatibility
 export { setupKoaErrorHandler } from './integrations/tracing/koa';
 export {
@@ -104,7 +104,7 @@ export { getAutoPerformanceIntegrations } from './integrations/tracing';
 
 export type { NodeOptions } from './types';
 
-export { setOpenTelemetryContextAsyncContextStrategy } from '@sentry/opentelemetry';
+export { setOpenTelemetryContextAsyncContextStrategy } from '@mytracelight/opentelemetry';
 
 export {
   addBreadcrumb,
@@ -135,10 +135,10 @@ export {
   setUser,
   setConversationId,
   // oxlint-disable-next-line typescript/no-deprecated
-  SEMANTIC_ATTRIBUTE_SENTRY_OP,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_OP,
   // oxlint-disable-next-line typescript/no-deprecated
-  SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN,
-  SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE,
   setCurrentClient,
   Scope,
   setMeasurement,
@@ -190,18 +190,18 @@ export {
   createConsolaReporter,
   featureFlagsIntegration,
   spanStreamingIntegration,
-} from '@sentry/core';
+} from '@mytracelight/core';
 export {
   handleTunnelRequestIfMatched,
   isTunnelRequest,
   trpcMiddleware,
-  wrapMcpServerWithSentry,
-} from '@sentry/core/server';
-export type { TunnelRequestLike } from '@sentry/core/server';
+  wrapMcpServerWithMyTraceLight,
+} from '@mytracelight/core/server';
+export type { TunnelRequestLike } from '@mytracelight/core/server';
 export { serveTunnelIntegration } from './integrations/serveTunnel';
 export { addServerTimingTraceHeader } from './utils/serverTimingHeader';
-export { getTunnelPath, handleTunnelRequest } from '@sentry/core';
-export type { HandleTunnelRequestOptions, ServerTunnelOptions } from '@sentry/core';
+export { getTunnelPath, handleTunnelRequest } from '@mytracelight/core';
+export type { HandleTunnelRequestOptions, ServerTunnelOptions } from '@mytracelight/core';
 
 export type {
   Breadcrumb,
@@ -227,14 +227,14 @@ export type {
   ExclusiveEventHintOrCaptureContext,
   CaptureContext,
   ExhaustiveDataCollection,
-} from '@sentry/core';
+} from '@mytracelight/core';
 
 export {
   metrics,
   withStaticSpan,
   // oxlint-disable-next-line typescript/no-deprecated
   withStreamedSpan,
-} from '@sentry/core';
+} from '@mytracelight/core';
 export { logger } from './logs/exports';
 
 export { childProcessIntegration } from './integrations/childProcess';
@@ -254,11 +254,11 @@ export { spotlightIntegration } from './integrations/spotlight';
 export { systemErrorIntegration } from './integrations/systemError';
 export { workerThreadsIntegration } from './integrations/workerThreads';
 export { NODE_VERSION } from './nodeVersion';
-export { defaultStackParser, getSentryRelease } from './sdk/api';
+export { defaultStackParser, getMyTraceLightRelease } from './sdk/api';
 export { getHttpAgent, makeNodeTransport } from './transports';
-export { createGetModuleFromFilename } from '@sentry/server-utils';
+export { createGetModuleFromFilename } from '@mytracelight/server-utils';
 
-export { eveConversationHook, eveIntegration, getInstrumentedModuleNames } from '@sentry/server-utils';
+export { eveConversationHook, eveIntegration, getInstrumentedModuleNames } from '@mytracelight/server-utils';
 export { eveInstrumentation } from './eve';
 export { httpServerIntegration } from './integrations/http/httpServerIntegration';
 export { httpServerSpansIntegration } from './integrations/http/httpServerSpansIntegration';

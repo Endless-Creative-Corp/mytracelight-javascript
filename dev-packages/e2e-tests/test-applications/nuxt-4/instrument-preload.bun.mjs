@@ -1,10 +1,10 @@
 // Simulates a v10-style `bun --preload` that fully initializes the SDK
-// before the config bundled into the server build runs its own `Sentry.init`.
-import { bunHttpServerIntegration } from '@sentry/bun';
-import * as Sentry from '@sentry/nuxt';
+// before the config bundled into the server build runs its own `MyTraceLight.init`.
+import { bunHttpServerIntegration } from '@mytracelight/bun';
+import * as MyTraceLight from '@mytracelight/nuxt';
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   tracesSampleRate: 1.0,
   tunnel: 'http://localhost:3031/',
   integrations: [bunHttpServerIntegration()],

@@ -1,5 +1,5 @@
 import { Controller, Get, Param, ParseIntPipe, UseFilters, UseGuards, UseInterceptors } from '@nestjs/common';
-import * as Sentry from '@sentry/nestjs';
+import * as MyTraceLight from '@mytracelight/nestjs';
 import { AppService } from './app.service.js';
 import { AsyncInterceptor } from './async-example.interceptor.js';
 import { ExampleInterceptor1 } from './example-1.interceptor.js';
@@ -84,7 +84,7 @@ export class AppController {
 
   @Get('flush')
   async flush() {
-    await Sentry.flush();
+    await MyTraceLight.flush();
   }
 
   @Get('test-param/:param')
@@ -94,10 +94,10 @@ export class AppController {
 
   @Get('test-isolation/:id')
   async testIsolation(@Param('id') id: string) {
-    Sentry.setTag('isolation-id', id);
+    MyTraceLight.setTag('isolation-id', id);
     // Lets the concurrent requests of the isolation test overlap.
     await new Promise(resolve => setTimeout(resolve, 200));
-    Sentry.captureException(new Error(`Isolated error ${id}`));
+    MyTraceLight.captureException(new Error(`Isolated error ${id}`));
     return {};
   }
 
@@ -110,7 +110,7 @@ export class AppController {
 
   @Get('test-log')
   testLog() {
-    Sentry.logger.info('test-log', { route: 'test-log' });
+    MyTraceLight.logger.info('test-log', { route: 'test-log' });
     return {};
   }
 

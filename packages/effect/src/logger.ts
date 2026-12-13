@@ -1,5 +1,5 @@
 import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { isObjectLike, logger as sentryLogger } from '@sentry/core';
+import { isObjectLike, logger as mytracelightLogger } from '@mytracelight/core';
 import type * as Layer from 'effect/Layer';
 import * as EffectLogger from 'effect/Logger';
 import type * as LogLevel from 'effect/LogLevel';
@@ -38,23 +38,23 @@ const effectLogger = EffectLogger.make(({ logLevel, message }) => {
 
   switch (tag) {
     case 'Fatal':
-      sentryLogger.fatal(msg, LOG_ATTRIBUTES);
+      mytracelightLogger.fatal(msg, LOG_ATTRIBUTES);
       break;
     case 'Error':
-      sentryLogger.error(msg, LOG_ATTRIBUTES);
+      mytracelightLogger.error(msg, LOG_ATTRIBUTES);
       break;
     case 'Warning': // Effect v3
     case 'Warn': // Effect v4
-      sentryLogger.warn(msg, LOG_ATTRIBUTES);
+      mytracelightLogger.warn(msg, LOG_ATTRIBUTES);
       break;
     case 'Info':
-      sentryLogger.info(msg, LOG_ATTRIBUTES);
+      mytracelightLogger.info(msg, LOG_ATTRIBUTES);
       break;
     case 'Debug':
-      sentryLogger.debug(msg, LOG_ATTRIBUTES);
+      mytracelightLogger.debug(msg, LOG_ATTRIBUTES);
       break;
     case 'Trace':
-      sentryLogger.trace(msg, LOG_ATTRIBUTES);
+      mytracelightLogger.trace(msg, LOG_ATTRIBUTES);
       break;
     case 'All':
     case 'None':
@@ -65,7 +65,7 @@ const effectLogger = EffectLogger.make(({ logLevel, message }) => {
 });
 
 /**
- * Layer that sends Effect logs to Sentry. It adds the Sentry logger to the loggers in place, so Effect still logs
+ * Layer that sends Effect logs to MyTraceLight. It adds the MyTraceLight logger to the loggers in place, so Effect still logs
  * to the console.
  *
  * Effect v4 builds all layers of a `Layer.mergeAll` from the same loggers, so next to another layer that adds a
@@ -73,7 +73,7 @@ const effectLogger = EffectLogger.make(({ logLevel, message }) => {
  *
  * @example
  * ```typescript
- * const LoggerLayer = Sentry.layerLogger.pipe(Layer.provideMerge(OtlpLoggerLayer));
+ * const LoggerLayer = MyTraceLight.layerLogger.pipe(Layer.provideMerge(OtlpLoggerLayer));
  * ```
  */
 export const layerLogger: Layer.Layer<never> = isEffectV4

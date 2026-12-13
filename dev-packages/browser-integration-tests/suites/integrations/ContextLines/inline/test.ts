@@ -1,8 +1,8 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequestOnUrl } from '../../../../utils/helpers';
 
-sentryTest(
+mytracelightTest(
   'should add source context lines around stack frames from errors in Html inline JS',
   async ({ getLocalTestUrl, page, browserName }) => {
     if (browserName === 'webkit') {
@@ -11,13 +11,13 @@ sentryTest(
       // I don't think there's much value to disable EventFilters defaults for this test,
       // given that most of our users won't do that either.
       // Let's skip it instead for Webkit.
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const url = await getLocalTestUrl({ testDir: __dirname });
 
     const eventReqPromise = waitForErrorRequestOnUrl(page, url);
-    await page.waitForFunction('window.Sentry');
+    await page.waitForFunction('window.MyTraceLight');
 
     const clickPromise = page.locator('#inline-error-btn').click();
 

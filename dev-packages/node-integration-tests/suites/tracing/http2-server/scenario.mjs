@@ -1,15 +1,15 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import http2 from 'node:http2';
 
 const server = http2.createServer((request, response) => {
   if (request.url === '/error') {
-    Sentry.captureException(new Error('error in http2 handler'));
+    MyTraceLight.captureException(new Error('error in http2 handler'));
     response.statusCode = 500;
     response.end();
     return;
   }
 
-  Sentry.startSpan({ name: 'handler-work' }, () => {});
+  MyTraceLight.startSpan({ name: 'handler-work' }, () => {});
   response.end('ok');
 });
 

@@ -1,6 +1,6 @@
 import http from 'node:http';
-import type { TransactionEvent } from '@sentry/core';
-import { getCurrentScope, getIsolationScope, startSpan } from '@sentry/core';
+import type { TransactionEvent } from '@mytracelight/core';
+import { getCurrentScope, getIsolationScope, startSpan } from '@mytracelight/core';
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { init } from '../../src';
 
@@ -42,7 +42,7 @@ function header(headers: http.IncomingHttpHeaders | undefined, name: string): st
 describe('fetchIntegration', () => {
   beforeAll(() => {
     init({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       tracesSampleRate: 1.0,
       traceLifecycle: 'static',
       beforeSendTransaction(event) {
@@ -76,10 +76,10 @@ describe('fetchIntegration', () => {
     expect(clientSpan?.origin).toBe('auto.http.fetch');
 
     const traceId = parent.contexts?.trace?.trace_id;
-    const sentryTrace = header(received, 'sentry-trace');
-    expect(sentryTrace).toBeDefined();
-    expect(sentryTrace!.split('-')[0]).toBe(traceId!);
-    expect(sentryTrace!.split('-')[1]).toBe(clientSpan!.span_id!);
+    const mytracelightTrace = header(received, 'sentry-trace');
+    expect(mytracelightTrace).toBeDefined();
+    expect(mytracelightTrace!.split('-')[0]).toBe(traceId!);
+    expect(mytracelightTrace!.split('-')[1]).toBe(clientSpan!.span_id!);
     expect(header(received, 'baggage')).toContain(`sentry-trace_id=${traceId}`);
   });
 

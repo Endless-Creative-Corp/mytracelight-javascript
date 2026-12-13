@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 
 test('Catches errors caught by error boundary', async ({ page }) => {
   page.on('console', message => {

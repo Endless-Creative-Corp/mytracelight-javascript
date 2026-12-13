@@ -4,10 +4,10 @@ import * as path from 'path';
 import { rollup } from 'rollup';
 import { rolldown } from 'rolldown';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { sentryRollupPlugin } from '../../src/rollup';
-import { sentryVitePlugin } from '../../src/vite';
+import { mytracelightRollupPlugin } from '../../src/rollup';
+import { mytracelightVitePlugin } from '../../src/vite';
 
-const RELEASE_SNIPPET = /SENTRY_RELEASE\s*=\s*\{\s*id:\s*"1\.2\.3"\s*\}/;
+const RELEASE_SNIPPET = /MYTRACELIGHT_RELEASE\s*=\s*\{\s*id:\s*"1\.2\.3"\s*\}/;
 const DEBUG_ID_MARKER = /sentry-dbid-[0-9a-f-]{36}/;
 
 function readChunks(outDir: string): Record<string, string> {
@@ -31,7 +31,7 @@ describe('release injection', () => {
   let entries: string[];
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-rollup-release-injection-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-rollup-release-injection-'));
     entries = [path.join(tmpDir, 'entry.js'), path.join(tmpDir, 'second.js')];
     fs.writeFileSync(
       entries[0] ?? '',
@@ -54,7 +54,7 @@ describe('release injection', () => {
     const outDir = path.join(tmpDir, 'dist');
     const build = await rollup({
       input: entries,
-      plugins: [sentryRollupPlugin({ telemetry: false, release: { name: '1.2.3', create: false } })],
+      plugins: [mytracelightRollupPlugin({ telemetry: false, release: { name: '1.2.3', create: false } })],
     });
     await build.write({ dir: outDir, chunkFileNames: '[name].js' });
 
@@ -80,7 +80,7 @@ describe('release injection', () => {
     const outDir = path.join(tmpDir, 'dist');
     const build = await rolldown({
       input: entries,
-      plugins: sentryVitePlugin({ telemetry: false, release: { name: '1.2.3', create: false } }),
+      plugins: mytracelightVitePlugin({ telemetry: false, release: { name: '1.2.3', create: false } }),
     });
     await build.write({ dir: outDir, chunkFileNames: '[name].js' });
 
@@ -107,7 +107,7 @@ describe('release injection', () => {
     const outDir = path.join(tmpDir, 'dist');
     const build = await rollup({
       input: entries,
-      plugins: [sentryRollupPlugin({ telemetry: false, release: { name: '1.2.3', create: false, inject: 'html' } })],
+      plugins: [mytracelightRollupPlugin({ telemetry: false, release: { name: '1.2.3', create: false, inject: 'html' } })],
     });
     await build.write({ dir: outDir, chunkFileNames: '[name].js' });
 

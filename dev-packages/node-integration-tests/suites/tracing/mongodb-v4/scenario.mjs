@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import mongodb from 'mongodb';
 
 const { MongoClient } = mongodb;
@@ -9,7 +9,7 @@ const { MongoClient } = mongodb;
 const client = new MongoClient(process.env.MONGO_URL || '', { maxPoolSize: 1 });
 
 async function run() {
-  await Sentry.startSpan(
+  await MyTraceLight.startSpan(
     {
       name: 'Test Transaction',
       op: 'transaction',
@@ -36,7 +36,7 @@ async function run() {
         // would parent to a sibling op instead of its own span.
         await Promise.all(
           ['a', 'b', 'c'].map(marker =>
-            Sentry.startSpan({ name: `op-${marker}` }, () => collection.findOne({ marker })),
+            MyTraceLight.startSpan({ name: `op-${marker}` }, () => collection.findOne({ marker })),
           ),
         );
       } finally {

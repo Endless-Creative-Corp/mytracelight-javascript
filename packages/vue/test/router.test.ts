@@ -1,6 +1,6 @@
-import * as SentryBrowser from '@sentry/browser';
-import type { Span, SpanAttributes } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLightBrowser from '@mytracelight/browser';
+import type { Span, SpanAttributes } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import {
   SENTRY_SEGMENT_NAME_SOURCE,
   ROUTER_NAVIGATION_ROUTE_ID,
@@ -15,9 +15,9 @@ const MOCK_SPAN = {
   spanContext: () => ({ traceId: '1234', spanId: '5678' }),
 };
 
-const captureExceptionSpy = vi.spyOn(SentryBrowser, 'captureException');
-vi.mock('@sentry/core', async () => {
-  const actual = await vi.importActual('@sentry/core');
+const captureExceptionSpy = vi.spyOn(MyTraceLightBrowser, 'captureException');
+vi.mock('@mytracelight/core', async () => {
+  const actual = await vi.importActual('@mytracelight/core');
   return {
     ...actual,
     getActiveSpan: vi.fn().mockReturnValue({
@@ -160,7 +160,7 @@ describe('instrumentVueRouter()', () => {
         setAttributes: vi.fn(),
       };
 
-      vi.spyOn(SentryCore, 'getRootSpan').mockImplementation(() => mockRootSpan as unknown as Span);
+      vi.spyOn(MyTraceLightCore, 'getRootSpan').mockImplementation(() => mockRootSpan as unknown as Span);
 
       const mockStartSpan = vi.fn().mockImplementation(_ => {
         return mockRootSpan;
@@ -271,7 +271,7 @@ describe('instrumentVueRouter()', () => {
     const mockStartSpan = vi.fn().mockImplementation(_ => {
       return mockRootSpan;
     });
-    vi.spyOn(SentryCore, 'getRootSpan').mockImplementation(() => mockRootSpan as unknown as Span);
+    vi.spyOn(MyTraceLightCore, 'getRootSpan').mockImplementation(() => mockRootSpan as unknown as Span);
 
     instrumentVueRouter(
       mockVueRouter,
@@ -316,7 +316,7 @@ describe('instrumentVueRouter()', () => {
     const scopeSetTransactionNameSpy = vi.fn();
 
     // @ts-expect-error - only creating a partial scope but that's fine
-    vi.spyOn(SentryCore, 'getCurrentScope').mockImplementation(() => ({
+    vi.spyOn(MyTraceLightCore, 'getCurrentScope').mockImplementation(() => ({
       setTransactionName: scopeSetTransactionNameSpy,
     }));
 
@@ -353,7 +353,7 @@ describe('instrumentVueRouter()', () => {
         getSpanJSON: () => ({ attributes: { 'sentry.op': 'pageload', [SENTRY_SEGMENT_NAME_SOURCE]: 'url' } }),
         getStaticSpanJSON: () => ({ op: 'pageload', data: { [SENTRY_SEGMENT_NAME_SOURCE]: 'url' } }),
       };
-      vi.spyOn(SentryCore, 'getRootSpan').mockImplementation(() => mockRootSpan as unknown as Span);
+      vi.spyOn(MyTraceLightCore, 'getRootSpan').mockImplementation(() => mockRootSpan as unknown as Span);
 
       const mockStartSpan = vi.fn();
       instrumentVueRouter(
@@ -450,13 +450,13 @@ describe('instrumentVueRouter()', () => {
 
   describe('with span streaming enabled', () => {
     beforeEach(() => {
-      vi.mocked(SentryCore.getClient).mockReturnValue({
+      vi.mocked(MyTraceLightCore.getClient).mockReturnValue({
         getOptions: () => ({ traceLifecycle: 'stream' }),
-      } as unknown as SentryCore.Client);
+      } as unknown as MyTraceLightCore.Client);
     });
 
     afterEach(() => {
-      vi.mocked(SentryCore.getClient).mockReturnValue(undefined);
+      vi.mocked(MyTraceLightCore.getClient).mockReturnValue(undefined);
     });
 
     it('falls back to a low cardinality name when the route is not parameterized', () => {

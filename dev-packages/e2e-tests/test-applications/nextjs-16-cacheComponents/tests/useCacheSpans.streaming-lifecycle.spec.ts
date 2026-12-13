@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getSpanOp } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp } from '@mytracelight-internal/test-utils';
 import { findCacheSpan } from './cacheOriginLinks-utils';
 
 test('uses low-cardinality names for `use cache` spans', async ({ request }) => {

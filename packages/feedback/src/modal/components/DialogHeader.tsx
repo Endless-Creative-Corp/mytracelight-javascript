@@ -1,7 +1,7 @@
-import type { FeedbackInternalOptions } from '@sentry/core';
+import type { FeedbackInternalOptions } from '@mytracelight/core';
 import type { VNode } from 'preact';
 import { h } from 'preact'; // eslint-disable-line @typescript-eslint/no-unused-vars
-import { SentryLogo } from './SentryLogo';
+import { MyTraceLightLogo } from './MyTraceLightLogo';
 
 export interface Props {
   options: FeedbackInternalOptions;
@@ -15,11 +15,11 @@ export function DialogHeader({ options }: Props): VNode {
         <a
           class="brand-link"
           target="_blank"
-          href="https://sentry.io/welcome/"
-          title="Powered by Sentry"
+          href="https://mytracelight.my.id/welcome/"
+          title="Powered by MyTraceLight"
           rel="noopener noreferrer"
         >
-          <SentryLogo />
+          <MyTraceLightLogo />
         </a>
       ) : null}
     </h2>

@@ -1,13 +1,13 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 // Import this separately so that generatePlugin can handle it for CDN scenarios
-import { feedbackIntegration } from '@sentry/browser';
+import { feedbackIntegration } from '@mytracelight/browser';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
-Sentry.init({
+MyTraceLight.init({
   traceLifecycle: 'static',
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
-  integrations: [Sentry.browserTracingIntegration(), feedbackIntegration()],
-  tracePropagationTargets: ['http://sentry-test-site.example'],
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
+  integrations: [MyTraceLight.browserTracingIntegration(), feedbackIntegration()],
+  tracePropagationTargets: ['http://mytracelight-test-site.example'],
   tracesSampleRate: 1,
 });

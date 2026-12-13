@@ -1,21 +1,21 @@
 import { expect } from '@playwright/test';
-import { extractTraceparentData } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
+import { extractTraceparentData } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   'attaches traceparent header to fetch requests if `propagateTraceparent` is true',
   async ({ getLocalTestUrl, page }) => {
-    await page.route('http://sentry-test-site.example/*', route => route.fulfill({ body: 'ok' }));
+    await page.route('http://mytracelight-test-site.example/*', route => route.fulfill({ body: 'ok' }));
 
     const url = await getLocalTestUrl({ testDir: __dirname });
 
     const requests = (
       await Promise.all([
         page.goto(url),
-        Promise.all([0, 1, 2].map(idx => page.waitForRequest(`http://sentry-test-site.example/${idx}`))),
+        Promise.all([0, 1, 2].map(idx => page.waitForRequest(`http://mytracelight-test-site.example/${idx}`))),
       ])
     )[1];
 

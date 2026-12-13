@@ -4,7 +4,7 @@ import * as client from '../../src/client/index.js';
 import * as edge from '../../src/edge/index.js';
 import * as server from '../../src/server/index.js';
 
-const TEST_DSN = 'https://public@dsn.ingest.sentry.io/1337';
+const TEST_DSN = 'https://public@dsn.ingest.mytracelight.my.id/1337';
 
 const debugBuild = vi.hoisted(() => ({ value: true }));
 

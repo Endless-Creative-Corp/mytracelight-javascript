@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/aws-serverless';
+import * as MyTraceLight from '@mytracelight/aws-serverless';
 import {
   BedrockRuntimeClient,
   ConverseStreamCommand,
@@ -189,7 +189,7 @@ async function abortedConverseStream() {
 }
 
 async function run() {
-  await Sentry.startSpan({ name: 'Test Transaction' }, async () => {
+  await MyTraceLight.startSpan({ name: 'Test Transaction' }, async () => {
     await converseStream();
     await invokeModelWithResponseStream();
     await failingConverseStream();

@@ -3,7 +3,7 @@
 /* oxlint-disable typescript/no-deprecated */
 
 import * as diagnosticsChannel from '../utils/diagnosticsChannel';
-import type { IntegrationFn, Span, SpanAttributes } from '@sentry/core';
+import type { IntegrationFn, Span, SpanAttributes } from '@mytracelight/core';
 import {
   debug,
   defineIntegration,
@@ -12,7 +12,7 @@ import {
   startInactiveSpan,
   truncate,
   waitForTracingChannelBinding,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import {
   DB_NAMESPACE,
   DB_OPERATION_NAME,
@@ -33,7 +33,7 @@ import { CHANNELS } from '../orchestrion/channels';
 import { bindTracingChannelToSpan } from '../tracing-channel';
 import { getSqlQueryAttributes, getSqlSpanName, toSqlDialect } from '../utils/sql';
 
-// NOTE: this uses the same name as the OTel integration by design. `@sentry/node`'s `knexIntegration`
+// NOTE: this uses the same name as the OTel integration by design. `@mytracelight/node`'s `knexIntegration`
 // picks this subscriber over the vendored OTel path when orchestrion injection is active.
 const INTEGRATION_NAME = 'Knex' as const;
 const ORIGIN = 'auto.db.knex';
@@ -299,8 +299,8 @@ function extractPortFromConnectionString(connectionString: string | undefined): 
 /**
  * Diagnostics-channel-based knex integration.
  *
- * Subscribes to the `orchestrion:knex:*` diagnostics_channels that Sentry's code transform
+ * Subscribes to the `orchestrion:knex:*` diagnostics_channels that MyTraceLight's code transform
  * injects into knex's `Runner.query` (span) and `Client.queryBuilder`/`schemaBuilder`/`raw` (parent-span
- * bookkeeping). Requires the Sentry runtime hook or bundler plugin to be active.
+ * bookkeeping). Requires the MyTraceLight runtime hook or bundler plugin to be active.
  */
 export const knexIntegration = /* @__PURE__ */ defineIntegration(_knexIntegration);

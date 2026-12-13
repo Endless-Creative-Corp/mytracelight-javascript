@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import knex from 'knex';
 
 const pgClient = knex({
@@ -13,7 +13,7 @@ const pgClient = knex({
 });
 
 async function run() {
-  await Sentry.startSpan(
+  await MyTraceLight.startSpan(
     {
       name: 'Test Transaction',
       op: 'transaction',

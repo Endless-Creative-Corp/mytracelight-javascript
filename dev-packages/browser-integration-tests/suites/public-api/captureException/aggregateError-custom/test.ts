@@ -1,8 +1,8 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequestOnUrl } from '../../../../utils/helpers';
 
-sentryTest('captures custom AggregateErrors', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('captures custom AggregateErrors', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
   const req = await waitForErrorRequestOnUrl(page, url);
   const eventData = envelopeRequestParser(req);
@@ -39,7 +39,7 @@ sentryTest('captures custom AggregateErrors', async ({ getLocalTestUrl, page }) 
   ]);
 });
 
-sentryTest(
+mytracelightTest(
   'keeps a custom capture mechanism on the captured error instead of its causes',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });

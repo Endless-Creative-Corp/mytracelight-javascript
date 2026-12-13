@@ -1,5 +1,5 @@
-import type { RequestEventData } from '@sentry/core';
-import { httpRequestToRequestData, parseUrl } from '@sentry/core';
+import type { RequestEventData } from '@mytracelight/core';
+import { httpRequestToRequestData, parseUrl } from '@mytracelight/core';
 import type { IncomingMessage } from 'http';
 
 const NEXT_REQUEST_META = Symbol.for('NextInternalRequestMeta');

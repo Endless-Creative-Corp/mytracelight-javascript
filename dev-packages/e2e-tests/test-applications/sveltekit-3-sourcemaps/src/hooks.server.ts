@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/sveltekit';
+import * as MyTraceLight from '@mytracelight/sveltekit';
 
-export const handleError = Sentry.handleErrorWithSentry();
+export const handleError = MyTraceLight.handleErrorWithMyTraceLight();
 
-export const handle = Sentry.sentryHandle();
+export const handle = MyTraceLight.mytracelightHandle();

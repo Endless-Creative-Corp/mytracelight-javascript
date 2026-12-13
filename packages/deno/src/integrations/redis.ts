@@ -1,4 +1,4 @@
-import { redisIntegration } from '@sentry/server-utils';
+import { redisIntegration } from '@mytracelight/server-utils';
 
 /**
  * @deprecated Use `redisIntegration` instead.

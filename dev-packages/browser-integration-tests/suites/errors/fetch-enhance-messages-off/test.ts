@@ -1,9 +1,9 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequest } from '../../../utils/helpers';
 
-sentryTest(
-  'enhanceFetchErrorMessages: false: enhances error for Sentry while preserving original',
+mytracelightTest(
+  'enhanceFetchErrorMessages: false: enhances error for MyTraceLight while preserving original',
   async ({ getLocalTestUrl, page, browserName }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
     const reqPromise = waitForErrorRequest(page);
@@ -27,7 +27,7 @@ sentryTest(
     const originalError = originalErrorMap[browserName];
 
     expect(pageErrorMessage).toContain(originalError);
-    expect(pageErrorMessage).not.toContain('sentry-test-external.io');
+    expect(pageErrorMessage).not.toContain('mytracelight-test-external.io');
 
     expect(eventData.exception?.values).toHaveLength(1);
     expect(eventData.exception?.values?.[0]).toMatchObject({
@@ -41,7 +41,7 @@ sentryTest(
   },
 );
 
-sentryTest(
+mytracelightTest(
   'enhanceFetchErrorMessages: false: enhances subdomain errors',
   async ({ getLocalTestUrl, page, browserName }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
@@ -63,7 +63,7 @@ sentryTest(
     const originalError = originalErrorMap[browserName];
 
     expect(pageErrorMessage).toContain(originalError);
-    expect(pageErrorMessage).not.toContain('subdomain.sentry-test-external.io');
+    expect(pageErrorMessage).not.toContain('subdomain.mytracelight-test-external.io');
     expect(eventData.exception?.values).toHaveLength(1);
     expect(eventData.exception?.values?.[0]).toMatchObject({
       type: 'TypeError',
@@ -76,7 +76,7 @@ sentryTest(
   },
 );
 
-sentryTest(
+mytracelightTest(
   'enhanceFetchErrorMessages: false: includes port in hostname',
   async ({ getLocalTestUrl, page, browserName }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
@@ -99,7 +99,7 @@ sentryTest(
     const originalError = originalErrorMap[browserName];
 
     expect(pageErrorMessage).toContain(originalError);
-    expect(pageErrorMessage).not.toContain('sentry-test-external.io:3000');
+    expect(pageErrorMessage).not.toContain('mytracelight-test-external.io:3000');
     expect(eventData.exception?.values).toHaveLength(1);
     expect(eventData.exception?.values?.[0]).toMatchObject({
       type: 'TypeError',

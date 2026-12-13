@@ -1,10 +1,10 @@
-import type { browserTracingIntegration } from '@sentry/browser';
-import type { Integration } from '@sentry/core';
-import { defineIntegration } from '@sentry/core';
+import type { browserTracingIntegration } from '@mytracelight/browser';
+import type { Integration } from '@mytracelight/core';
+import { defineIntegration } from '@mytracelight/core';
 import type { ReactRouterOptions } from './reactrouter-compat-utils';
 import {
   createReactRouterV6CompatibleTracingIntegration,
-  createV6CompatibleWithSentryReactRouterRouting,
+  createV6CompatibleWithMyTraceLightReactRouterRouting,
   createV6CompatibleWrapCreateBrowserRouter,
   createV6CompatibleWrapCreateMemoryRouter,
   createV6CompatibleWrapUseRoutes,
@@ -30,7 +30,7 @@ export const reactRouterV6BrowserTracingIntegration: typeof _reactRouterV6Browse
 );
 
 /**
- * A wrapper function that adds Sentry routing instrumentation to a React Router v6 useRoutes hook.
+ * A wrapper function that adds MyTraceLight routing instrumentation to a React Router v6 useRoutes hook.
  * This is used to automatically capture route changes as transactions when using the useRoutes hook.
  *
  * @deprecated Use `wrapUseRoutes` instead.
@@ -40,7 +40,7 @@ export function wrapUseRoutesV6(origUseRoutes: UseRoutes): UseRoutes {
 }
 
 /**
- * A wrapper function that adds Sentry routing instrumentation to a React Router v6 createBrowserRouter function.
+ * A wrapper function that adds MyTraceLight routing instrumentation to a React Router v6 createBrowserRouter function.
  * This is used to automatically capture route changes as transactions when using the createBrowserRouter API.
  *
  * @deprecated Use `wrapCreateBrowserRouter` instead.
@@ -53,7 +53,7 @@ export function wrapCreateBrowserRouterV6<
 }
 
 /**
- * A wrapper function that adds Sentry routing instrumentation to a React Router v6 createMemoryRouter function.
+ * A wrapper function that adds MyTraceLight routing instrumentation to a React Router v6 createMemoryRouter function.
  * This is used to automatically capture route changes as transactions when using the createMemoryRouter API.
  * The difference between createBrowserRouter and createMemoryRouter is that with createMemoryRouter,
  * optional `initialEntries` are also taken into account.
@@ -68,12 +68,12 @@ export function wrapCreateMemoryRouterV6<
 }
 
 /**
- * A higher-order component that adds Sentry routing instrumentation to a React Router v6 Route component.
+ * A higher-order component that adds MyTraceLight routing instrumentation to a React Router v6 Route component.
  * This is used to automatically capture route changes as transactions.
  *
  * @deprecated Use `wrapReactRouterRouting` instead.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function withSentryReactRouterV6Routing<P extends Record<string, any>, R extends React.FC<P>>(routes: R): R {
-  return createV6CompatibleWithSentryReactRouterRouting<P, R>(routes, '6');
+export function withMyTraceLightReactRouterV6Routing<P extends Record<string, any>, R extends React.FC<P>>(routes: R): R {
+  return createV6CompatibleWithMyTraceLightReactRouterRouting<P, R>(routes, '6');
 }

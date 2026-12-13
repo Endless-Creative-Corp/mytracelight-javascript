@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
-import type { SerializedStreamedSpan } from '@sentry/core';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight/core';
 
 // Drives Workers AI through the real Cloudflare Agents SDK + Vercel AI SDK + `workers-ai-provider`
 // stack (the OpenAI-compatible SSE shape, `choices[].delta.content`) from an Agent's `onRequest`.

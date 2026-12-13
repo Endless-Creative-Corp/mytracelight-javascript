@@ -15,7 +15,7 @@ describe('Actor', () => {
 
     const configuredIntegration = feedbackIntegration({});
     mockSdk({
-      sentryOptions: {
+      mytracelightOptions: {
         integrations: [configuredIntegration],
       },
     });
@@ -36,7 +36,7 @@ describe('Actor', () => {
 
     const configuredIntegration = feedbackIntegration({});
     mockSdk({
-      sentryOptions: {
+      mytracelightOptions: {
         integrations: [configuredIntegration],
       },
     });
@@ -70,7 +70,7 @@ describe('Actor', () => {
 
     const configuredIntegration = feedbackIntegration({});
     mockSdk({
-      sentryOptions: {
+      mytracelightOptions: {
         integrations: [configuredIntegration],
       },
     });

@@ -1,3 +1,3 @@
-fetch('http://sentry-test.io/foo').then(() => {
-  Sentry.captureException('test error');
+fetch('http://mytracelight-test.io/foo').then(() => {
+  MyTraceLight.captureException('test error');
 });

@@ -1,4 +1,4 @@
-import type { SpanAttributeValue } from '@sentry/core';
+import type { SpanAttributeValue } from '@mytracelight/core';
 import {
   GEN_AI_COST_TOTAL_TOKENS,
   GEN_AI_USAGE_CACHE_CREATION_INPUT_TOKENS,

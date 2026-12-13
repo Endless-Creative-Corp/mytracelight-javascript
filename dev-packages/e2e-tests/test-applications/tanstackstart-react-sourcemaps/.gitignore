@@ -4,7 +4,7 @@ node_modules
 .tanstack
 src/routeTree.gen.ts
 
-# Mock Sentry server artifacts
+# Mock MyTraceLight server artifacts
 .tmp_mock_uploads.json
 tmp_mock_chunks
 .tmp_build_stdout

@@ -133,7 +133,7 @@ export class Scope {
 
   /**
    * A place to stash data which is needed at some point in the SDK's event processing pipeline but which shouldn't get
-   * sent to Sentry
+   * sent to MyTraceLight
    */
   protected _sdkProcessingMetadata: SdkProcessingMetadata;
 
@@ -429,7 +429,7 @@ export class Scope {
 
   /**
    * Sets the fingerprint on the scope to send with the events.
-   * @param {string[]} fingerprint Fingerprint to group events in Sentry.
+   * @param {string[]} fingerprint Fingerprint to group events in MyTraceLight.
    */
   public setFingerprint(fingerprint: string[]): this {
     this._fingerprint = fingerprint;
@@ -452,7 +452,7 @@ export class Scope {
    *
    * IMPORTANT: Calling this function does NOT change the name of the currently active
    * root span. If you want to change the name of the active root span, use
-   * `Sentry.updateSpanName(rootSpan, 'new name')` instead.
+   * `MyTraceLight.updateSpanName(rootSpan, 'new name')` instead.
    *
    * By default, the SDK updates the scope's transaction name automatically on sensible
    * occasions, such as a page navigation or when handling a new request on the server.
@@ -644,7 +644,7 @@ export class Scope {
   }
 
   /**
-   * Add data which will be accessible during event processing but won't get sent to Sentry.
+   * Add data which will be accessible during event processing but won't get sent to MyTraceLight.
    */
   public setSDKProcessingMetadata(newData: SdkProcessingMetadata): this {
     this._sdkProcessingMetadata = merge(this._sdkProcessingMetadata, newData, 2);
@@ -669,7 +669,7 @@ export class Scope {
   /**
    * Capture an exception for this scope.
    *
-   * @returns {string} The id of the captured Sentry event.
+   * @returns {string} The id of the captured MyTraceLight event.
    */
   public captureException(exception: unknown, hint?: EventHint): string {
     const eventId = hint?.event_id || uuid4();
@@ -679,7 +679,7 @@ export class Scope {
       return eventId;
     }
 
-    const syntheticException = new Error('Sentry syntheticException');
+    const syntheticException = new Error('MyTraceLight syntheticException');
 
     // oxlint-disable-next-line sdk/require-exception-mechanism -- public API, passes the caller's hint through
     this._client.captureException(
@@ -727,7 +727,7 @@ export class Scope {
   }
 
   /**
-   * Capture a Sentry event for this scope.
+   * Capture a MyTraceLight event for this scope.
    *
    * @returns {string} The id of the captured event.
    */

@@ -1,6 +1,6 @@
-import { sentryRollupPlugin } from "@sentry/bundler-plugins/rollup";
+import { mytracelightRollupPlugin } from "@mytracelight/bundler-plugins/rollup";
 import { defineConfig } from "rollup";
-import { sentryConfig } from "../configs/component-annotation-next.config.js";
+import { mytracelightConfig } from "../configs/component-annotation-next.config.js";
 import { babel } from "@rollup/plugin-babel";
 import resolve from "@rollup/plugin-node-resolve";
 
@@ -18,7 +18,7 @@ export default defineConfig({
     resolve({
       extensions: RESOLVABLE_EXTENSIONS,
     }),
-    sentryRollupPlugin(sentryConfig),
+    mytracelightRollupPlugin(mytracelightConfig),
     babel({
       babelHelpers: "bundled",
       presets: [["@babel/preset-react", { runtime: "automatic" }]],

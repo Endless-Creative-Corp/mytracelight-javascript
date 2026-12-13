@@ -16,9 +16,9 @@ const NODE_ONLY = [
   'suites/vercel/keep-alive/test.ts',
 ];
 
-// Bun does not publish `http.server.request.start`, so `@sentry/node` creates no `http.server`
-// span and does not isolate incoming requests. `@sentry/bun` has `bunHttpServerIntegration` for this,
-// so the `@sentry/bun` project runs these suites, except the ones in `SENTRY_BUN_EXCLUDE`.
+// Bun does not publish `http.server.request.start`, so `@mytracelight/node` creates no `http.server`
+// span and does not isolate incoming requests. `@mytracelight/bun` has `bunHttpServerIntegration` for this,
+// so the `@mytracelight/bun` project runs these suites, except the ones in `MYTRACELIGHT_BUN_EXCLUDE`.
 const NO_HTTP_SERVER_SPANS = [
   'suites/sessions/**',
   'suites/tracing/envelope-header/incoming-trace-without-dsc/test.ts',
@@ -40,9 +40,9 @@ const NO_HTTP_SERVER_SPANS = [
   'suites/tracing/traceid-recycling/test.ts',
 ];
 
-// `@sentry/node` instruments `fetch` through undici's diagnostics channels, which Bun's `fetch`
-// does not publish. `@sentry/bun` has its own `fetchIntegration` for this, so the `@sentry/bun`
-// project runs these suites, except the ones in `SENTRY_BUN_EXCLUDE`.
+// `@mytracelight/node` instruments `fetch` through undici's diagnostics channels, which Bun's `fetch`
+// does not publish. `@mytracelight/bun` has its own `fetchIntegration` for this, so the `@mytracelight/bun`
+// project runs these suites, except the ones in `MYTRACELIGHT_BUN_EXCLUDE`.
 const NO_FETCH_INSTRUMENTATION = [
   'suites/tracing/double-baggage/**',
   'suites/tracing/http-client-span/test.ts',
@@ -58,13 +58,13 @@ const NO_FETCH_INSTRUMENTATION = [
   'suites/tracing/requests/fetch-no-tracing-no-spans/test.ts',
   'suites/tracing/requests/fetch-no-tracing/test.ts',
   'suites/tracing/requests/fetch-sampled-no-active-span/test.ts',
-  'suites/tracing/requests/fetch-sentry-requests/test.ts',
+  'suites/tracing/requests/fetch-mytracelight-requests/test.ts',
   'suites/tracing/requests/fetch-unsampled/test.ts',
   'suites/tracing/requests/traceparent/test.ts',
 ];
 
 // Before Bun 1.4.6, `bun run` cannot inject the diagnostics channels into libraries, so framework,
-// database and AI instrumentation creates no spans. Apps must be built with `@sentry/bun/plugin`.
+// database and AI instrumentation creates no spans. Apps must be built with `@mytracelight/bun/plugin`.
 // The `node-suites-bun-build` and `node-suites-bun-run` projects run these suites.
 // See https://github.com/getsentry/sentry-javascript/issues/23882
 export const NO_AUTO_INSTRUMENTATION = [
@@ -149,7 +149,7 @@ export const NO_AUTO_INSTRUMENTATION = [
 // `new`, and the top-level frame of a CommonJS module is `<anonymous>`, not `Object.?`.
 const BUN_STACK_FRAMES_DIFFER = ['suites/contextLines/filename-with-spaces/test.ts'];
 
-// The scenario configures `nativeNodeFetchIntegration`, which `@sentry/bun` does not export.
+// The scenario configures `nativeNodeFetchIntegration`, which `@mytracelight/bun` does not export.
 const NO_NATIVE_NODE_FETCH_INTEGRATION = [
   'suites/tracing/http-client-spans/fetch-forward-request-hook/test.ts',
   'suites/tracing/http-client-spans/fetch-headers-to-span-attributes/test.ts',
@@ -157,7 +157,7 @@ const NO_NATIVE_NODE_FETCH_INTEGRATION = [
   'suites/tracing/requests/fetch-no-tracing-no-spans/test.ts',
 ];
 
-// `@sentry/bun` creates `http.server` spans with `bunHttpServerIntegration`, not `httpIntegration`.
+// `@mytracelight/bun` creates `http.server` spans with `bunHttpServerIntegration`, not `httpIntegration`.
 // Its spans differ: response headers become attributes, there is no `http.response.status_text`,
 // and the span name has no route. A server that sets `emit` back to the `emit` it had before its
 // first request gets no spans after that. And an error that reaches the server does not mark
@@ -167,7 +167,7 @@ const HTTP_SERVER_SPANS_DIFFER = [
   'suites/tracing/httpIntegration/test.ts',
 ];
 
-// With `@sentry/bun`, these suites fail only because they need Express spans or route names,
+// With `@mytracelight/bun`, these suites fail only because they need Express spans or route names,
 // which `bun run` does not create.
 // See https://github.com/getsentry/sentry-javascript/issues/23882
 const NO_EXPRESS_INSTRUMENTATION = [
@@ -189,27 +189,27 @@ export const NODE_SUITES_EXCLUDE = [
   ...BUN_STACK_FRAMES_DIFFER,
 ];
 
-// Excluded only in the `node-suites` project, which runs the suites with `@sentry/node`.
-export const SENTRY_NODE_EXCLUDE = [...NO_HTTP_SERVER_SPANS, ...NO_FETCH_INSTRUMENTATION];
+// Excluded only in the `node-suites` project, which runs the suites with `@mytracelight/node`.
+export const MYTRACELIGHT_NODE_EXCLUDE = [...NO_HTTP_SERVER_SPANS, ...NO_FETCH_INSTRUMENTATION];
 
-// Excluded only in the `node-suites-sentry-bun` project, which maps `@sentry/node` to `@sentry/bun`.
+// Excluded only in the `node-suites-mytracelight-bun` project, which maps `@mytracelight/node` to `@mytracelight/bun`.
 // Bun answers nothing on a connection whose first request awaits anything while a second one is
 // queued behind it, which the pipelined cases need. `packages/bun` runs the same cases against Bun's
 // servers without those.
 const BUN_DROPS_PIPELINED_REQUESTS = ['suites/tunnel/hardening/test.ts'];
 
-// Excluded in `node-suites-sentry-bun` only before Bun 1.4.
+// Excluded in `node-suites-mytracelight-bun` only before Bun 1.4.
 // - `proxy`: `require('../package.json')` in an ES module fails with `Cannot find module
-//   '../package.json' from ''` when `alias-sentry-bun.ts` wraps `Module._resolveFilename`.
+//   '../package.json' from ''` when `alias-mytracelight-bun.ts` wraps `Module._resolveFilename`.
 // - The other two make an outgoing `node:http` request, which gets no `sentry-trace` or `baggage`
 //   header before Bun 1.4 (see `BUN_1_3_NO_HTTP_CLIENT_CHANNEL`).
-export const SENTRY_BUN_BEFORE_1_4_EXCLUDE = [
+export const MYTRACELIGHT_BUN_BEFORE_1_4_EXCLUDE = [
   'suites/proxy/test.ts',
   'suites/tracing/double-baggage/spans-parent/test.ts',
   'suites/tracing/ignoreSpans/continued-trace-http-client/test.ts',
 ];
 
-export const SENTRY_BUN_EXCLUDE = [
+export const MYTRACELIGHT_BUN_EXCLUDE = [
   ...BUN_DROPS_PIPELINED_REQUESTS,
   ...HTTP_SERVER_SPANS_DIFFER,
   ...NO_EXPRESS_INSTRUMENTATION,
@@ -217,7 +217,7 @@ export const SENTRY_BUN_EXCLUDE = [
 ];
 
 // The build project (`node-suites-bun-build`) runs the suites of `NO_AUTO_INSTRUMENTATION` with the
-// scenarios bundled by `@sentry/bun/plugin`. These do not run there.
+// scenarios bundled by `@mytracelight/bun/plugin`. These do not run there.
 
 // On Bun the channel integrations subscribe at `init()` by design, and this suite checks that
 // they wait until their module loads.
@@ -255,12 +255,12 @@ const BUN_BUILD_RUNTIME_LOADED_MODULE = [
   'suites/tracing/mastra/core/observability/test.ts',
 ];
 
-// The suite tests `@sentry/hono/node`, which builds on `@sentry/node` and creates no `http.server`
-// spans on Bun. `@sentry/hono/bun` takes its options in `sentry(app, options)` instead of a separate
-// `init()`, so the scenario cannot use it. `suites/hono-sdk` in this package tests `@sentry/hono/bun`.
+// The suite tests `@mytracelight/hono/node`, which builds on `@mytracelight/node` and creates no `http.server`
+// spans on Bun. `@mytracelight/hono/bun` takes its options in `mytracelight(app, options)` instead of a separate
+// `init()`, so the scenario cannot use it. `suites/hono-sdk` in this package tests `@mytracelight/hono/bun`.
 const HONO_NODE_SDK = ['suites/hono-sdk/test.ts'];
 
-// Before Bun 1.4, Bun does not publish `http.client.request.created`, and `@sentry/node` picks the
+// Before Bun 1.4, Bun does not publish `http.client.request.created`, and `@mytracelight/node` picks the
 // channel from the Node version that Bun reports. So outgoing `node:http` requests get no
 // `sentry-trace` or `baggage` header.
 // See https://github.com/getsentry/sentry-javascript/issues/26614
@@ -300,7 +300,7 @@ export const BUN_BUILD_EXCLUDE = [
 ];
 
 // The `bun run` project (`node-suites-bun-run`) runs the suites of `NO_AUTO_INSTRUMENTATION` with
-// `@sentry/bun/import` preloaded, on Bun 1.4.6 or later. These do not run there.
+// `@mytracelight/bun/import` preloaded, on Bun 1.4.6 or later. These do not run there.
 
 export const BUN_RUN_EXCLUDE = [
   '**/node_modules/**',

@@ -1,10 +1,10 @@
 /* eslint-disable no-unused-vars */
-const Sentry = require('@sentry/node');
-const { loggingTransport } = require('@sentry-internal/node-integration-tests');
+const MyTraceLight = require('@mytracelight/node');
+const { loggingTransport } = require('@mytracelight-internal/node-integration-tests');
 const { waitForLocalVariables } = require('./wait-for-local-variables');
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   includeLocalVariables: true,
   transport: loggingTransport,
 });
@@ -38,6 +38,6 @@ void (async () => {
   try {
     one('some name');
   } catch (e) {
-    Sentry.captureException(e);
+    MyTraceLight.captureException(e);
   }
 })();

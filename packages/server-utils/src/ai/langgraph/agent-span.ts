@@ -1,5 +1,5 @@
-import { stringify } from '@sentry/core';
-import type { Span, SpanAttributes } from '@sentry/core';
+import { stringify } from '@mytracelight/core';
+import type { Span, SpanAttributes } from '@mytracelight/core';
 import {
   GEN_AI_AGENT_NAME,
   GEN_AI_INPUT_MESSAGES,
@@ -55,7 +55,7 @@ export function getAgentSpanOptions(
   return {
     name: 'invoke_agent',
     attributes: {
-      // Set before `spanStart`, so an id from `Sentry.setConversationId()` wins, as on the child spans
+      // Set before `spanStart`, so an id from `MyTraceLight.setConversationId()` wins, as on the child spans
       ...getConversationIdFromMetadata(config?.configurable as Record<string, unknown> | undefined),
       [SENTRY_ORIGIN]: LANGGRAPH_ORIGIN,
       [SENTRY_OP]: GEN_AI_INVOKE_AGENT,
@@ -86,7 +86,7 @@ export function prepareAgentSpan(
   compileOptions: Record<string, unknown>,
   recording: Required<GenAiOptions>,
   llm: BaseChatModel | null | undefined,
-  sentryCallbackHandler: unknown,
+  mytracelightCallbackHandler: unknown,
 ): LangChainMessage[] | null {
   const graphName = compileOptions?.name;
 
@@ -110,7 +110,7 @@ export function prepareAgentSpan(
     config.callbacks = callbacks;
   }
 
-  if (sentryCallbackHandler) {
+  if (mytracelightCallbackHandler) {
     const existingMetadata = (config.metadata ?? {}) as Record<string, unknown>;
     config.metadata = {
       ...getConversationIdMetadataFromConfig(config),
@@ -120,7 +120,7 @@ export function prepareAgentSpan(
       ...(typeof graphName === 'string' ? { lc_agent_name: graphName } : {}),
     };
 
-    config.callbacks = _INTERNAL_mergeLangChainCallbackHandler(config.callbacks, sentryCallbackHandler);
+    config.callbacks = _INTERNAL_mergeLangChainCallbackHandler(config.callbacks, mytracelightCallbackHandler);
   }
 
   const { recordInputs } = recording;

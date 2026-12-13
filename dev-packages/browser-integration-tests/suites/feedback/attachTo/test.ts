@@ -1,8 +1,8 @@
 import { expect } from '@playwright/test';
-import { sentryTest, TEST_HOST } from '../../../utils/fixtures';
+import { mytracelightTest, TEST_HOST } from '../../../utils/fixtures';
 import { envelopeRequestParser, getEnvelopeType } from '../../../utils/helpers';
 
-sentryTest('should capture feedback with custom button', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should capture feedback with custom button', async ({ getLocalTestUrl, page }) => {
   const feedbackRequestPromise = page.waitForResponse(res => {
     const req = res.request();
 
@@ -28,7 +28,7 @@ sentryTest('should capture feedback with custom button', async ({ getLocalTestUr
   await page.locator('[name="name"]').fill('Jane Doe');
   await page.locator('[name="email"]').fill('janedoe@example.org');
   await page.locator('[name="message"]').fill('my example feedback');
-  await page.locator('[data-sentry-feedback] .btn--primary').click();
+  await page.locator('[data-mytracelight-feedback] .btn--primary').click();
 
   const feedbackEvent = envelopeRequestParser((await feedbackRequestPromise).request());
   expect(feedbackEvent).toEqual({
@@ -60,7 +60,7 @@ sentryTest('should capture feedback with custom button', async ({ getLocalTestUr
     sdk: {
       integrations: expect.arrayContaining(['Feedback']),
       version: expect.any(String),
-      name: 'sentry.javascript.browser',
+      name: 'mytracelight.javascript.browser',
       packages: expect.anything(),
       settings: {
         infer_ip: 'auto',

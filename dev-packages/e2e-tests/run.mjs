@@ -16,14 +16,14 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 /**
  * `runtime` is the runtime of the variant (`bun`, `deno` or `cloudflare`). It sets `RUNTIME` and selects the
  * runtime-specific files.
- * @typedef {{ 'build-command': string; 'assert-command'?: string; label?: string; skip?: boolean; runtime?: string }} SentryTestVariant
+ * @typedef {{ 'build-command': string; 'assert-command'?: string; label?: string; skip?: boolean; runtime?: string }} MyTraceLightTestVariant
  */
 
-/** @typedef {{ sentryTest?: { baseVariant?: SentryTestVariant; variants?: SentryTestVariant[]; optionalVariants?: SentryTestVariant[]; canaryVariants?: SentryTestVariant[] } }} PackageJson */
+/** @typedef {{ mytracelightTest?: { baseVariant?: MyTraceLightTestVariant; variants?: MyTraceLightTestVariant[]; optionalVariants?: MyTraceLightTestVariant[]; canaryVariants?: MyTraceLightTestVariant[] } }} PackageJson */
 
 const DEFAULT_DSN = 'https://username@domain/123';
-const DEFAULT_SENTRY_ORG_SLUG = 'sentry-javascript-sdks';
-const DEFAULT_SENTRY_PROJECT = 'sentry-javascript-e2e-tests';
+const DEFAULT_MYTRACELIGHT_ORG_SLUG = 'mytracelight-javascript-sdks';
+const DEFAULT_MYTRACELIGHT_PROJECT = 'mytracelight-javascript-e2e-tests';
 
 /**
  * @param {string | string[]} command
@@ -75,9 +75,9 @@ function asyncExec(command, options) {
 }
 
 /**
- * @param {SentryTestVariant[]} variants
+ * @param {MyTraceLightTestVariant[]} variants
  * @param {string} variantLabel
- * @returns {SentryTestVariant | undefined}
+ * @returns {MyTraceLightTestVariant | undefined}
  */
 function findMatchingVariant(variants, variantLabel) {
   const variantLabelLower = variantLabel.toLowerCase();
@@ -98,10 +98,10 @@ async function getVariantBuildCommand(packageJsonPath, variantLabel, testAppPath
     const packageJson = JSON.parse(packageJsonContent);
 
     const allVariants = [
-      ...(packageJson.sentryTest?.baseVariant ? [packageJson.sentryTest.baseVariant] : []),
-      ...(packageJson.sentryTest?.variants || []),
-      ...(packageJson.sentryTest?.optionalVariants || []),
-      ...(packageJson.sentryTest?.canaryVariants || []),
+      ...(packageJson.mytracelightTest?.baseVariant ? [packageJson.mytracelightTest.baseVariant] : []),
+      ...(packageJson.mytracelightTest?.variants || []),
+      ...(packageJson.mytracelightTest?.optionalVariants || []),
+      ...(packageJson.mytracelightTest?.canaryVariants || []),
     ];
 
     const matchingVariant = findMatchingVariant(allVariants, variantLabel);
@@ -192,10 +192,10 @@ async function run() {
     NEXT_PUBLIC_E2E_TEST_DSN: dsn,
     PUBLIC_E2E_TEST_DSN: dsn,
     REACT_APP_E2E_TEST_DSN: dsn,
-    E2E_TEST_SENTRY_ORG_SLUG: process.env.E2E_TEST_SENTRY_ORG_SLUG || DEFAULT_SENTRY_ORG_SLUG,
-    E2E_TEST_SENTRY_PROJECT: process.env.E2E_TEST_SENTRY_PROJECT || DEFAULT_SENTRY_PROJECT,
+    E2E_TEST_MYTRACELIGHT_ORG_SLUG: process.env.E2E_TEST_MYTRACELIGHT_ORG_SLUG || DEFAULT_MYTRACELIGHT_ORG_SLUG,
+    E2E_TEST_MYTRACELIGHT_PROJECT: process.env.E2E_TEST_MYTRACELIGHT_PROJECT || DEFAULT_MYTRACELIGHT_PROJECT,
     // Pass workspace root so tests copied to temp dirs can find local packages
-    SENTRY_E2E_WORKSPACE_ROOT: resolve(__dirname, '../..'),
+    MYTRACELIGHT_E2E_WORKSPACE_ROOT: resolve(__dirname, '../..'),
   };
 
   const env = { ...process.env, ...envVarsToInject };
@@ -209,7 +209,7 @@ async function run() {
   console.log('');
 
   await asyncExec('pnpm run clean:test-applications', { env, cwd: __dirname });
-  await asyncExec('pnpm cache delete "@sentry/*"', { env, cwd: __dirname });
+  await asyncExec('pnpm cache delete "@mytracelight/*"', { env, cwd: __dirname });
 
   const testAppPaths = appName
     ? [appName.trim()]
@@ -224,18 +224,18 @@ async function run() {
 
   for (const testAppPath of testAppPaths) {
     const originalPath = resolve('test-applications', testAppPath);
-    const tmpDirPath = await mkdtemp(join(tmpdir(), `sentry-e2e-tests-${appName}-`));
+    const tmpDirPath = await mkdtemp(join(tmpdir(), `mytracelight-e2e-tests-${appName}-`));
 
     await copyToTemp(originalPath, tmpDirPath);
     await addPnpmOverrides(tmpDirPath, packedDirPath);
 
-    // The Sentry CLI keeps its config and a SQLite cache in `~/.sentry`, so without this every
+    // The MyTraceLight CLI keeps its config and a SQLite cache in `~/.mytracelight`, so without this every
     // build reads and writes the machine's global CLI state. That leaks a developer's real auth
     // config into the run, and any state the natively installed CLI leaves behind - notably a
     // `cli.db` it has switched to WAL journal mode, which the CLI's wasm SQLite build cannot open
     // at all - breaks the build with `unable to open database file`. Give each app its own.
-    const sentryConfigDir = join(tmpDirPath, '.tmp_sentry_home');
-    await mkdir(sentryConfigDir, { recursive: true });
+    const mytracelightConfigDir = join(tmpDirPath, '.tmp_sentry_home');
+    await mkdir(mytracelightConfigDir, { recursive: true });
 
     const cwd = tmpDirPath;
     // Resolve variant if needed
@@ -259,7 +259,7 @@ async function run() {
 
     const appEnv = {
       ...env,
-      SENTRY_CONFIG_DIR: sentryConfigDir,
+      MYTRACELIGHT_CONFIG_DIR: mytracelightConfigDir,
       ...(runtime ? { RUNTIME: runtime } : {}),
     };
 

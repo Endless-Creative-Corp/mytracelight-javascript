@@ -1,5 +1,5 @@
-import type { Scope } from '@sentry/core';
-import { addExceptionMechanism, isString } from '@sentry/core';
+import type { Scope } from '@mytracelight/core';
+import { addExceptionMechanism, isString } from '@mytracelight/core';
 import type { Handler } from 'aws-lambda';
 
 type HandlerEvent = Parameters<Handler<{ headers?: Record<string, string> }>>[0];
@@ -23,10 +23,10 @@ export function markEventUnhandled(scope: Scope, type: string): Scope {
 }
 
 /**
- * Extracts sentry trace data from the handler `context` if available and falls
+ * Extracts mytracelight trace data from the handler `context` if available and falls
  * back to the `event`.
  *
- * When instrumenting the Lambda function with Sentry, the sentry trace data
+ * When instrumenting the Lambda function with MyTraceLight, the mytracelight trace data
  * is placed on `context.clientContext.custom`. Users are free to modify context
  * tho and provide this data via `event` or `context`.
  */
@@ -40,10 +40,10 @@ export function getAwsTraceData(event: HandlerEvent, context?: HandlerContext): 
 
   if (context?.clientContext?.custom) {
     const customContext: Record<string, unknown> = context.clientContext.custom;
-    const sentryTrace = isString(customContext['sentry-trace']) ? customContext['sentry-trace'] : undefined;
+    const mytracelightTrace = isString(customContext['sentry-trace']) ? customContext['sentry-trace'] : undefined;
 
-    if (sentryTrace) {
-      traceData['sentry-trace'] = sentryTrace;
+    if (mytracelightTrace) {
+      traceData['sentry-trace'] = mytracelightTrace;
       traceData.baggage = isString(customContext.baggage) ? customContext.baggage : undefined;
     }
   }

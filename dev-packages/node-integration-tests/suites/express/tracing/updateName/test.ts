@@ -26,7 +26,7 @@ describe('express tracing - updateName', () => {
     });
 
     // This test documents the correct way to update the span name (and implicitly the source) in Node:
-    test('calling `Sentry.updateSpanName` updates the final name and source in express', async () => {
+    test('calling `MyTraceLight.updateSpanName` updates the final name and source in express', async () => {
       const runner = createRunner()
         .expect({
           span: container => {
@@ -46,7 +46,7 @@ describe('express tracing - updateName', () => {
     });
 
     // This test documents the correct way to update the span name (and implicitly the source) in Node:
-    test('calling `Sentry.updateSpanName` and setting source subsequently updates the final name and sets correct source', async () => {
+    test('calling `MyTraceLight.updateSpanName` and setting source subsequently updates the final name and sets correct source', async () => {
       const runner = createRunner()
         .expect({
           span: container => {

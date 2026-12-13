@@ -2,7 +2,7 @@
  * Copyright Prisma
  * SPDX-License-Identifier: Apache-2.0
  *
- * NOTICE from the Sentry authors:
+ * NOTICE from the MyTraceLight authors:
  * - Vendored from: https://github.com/prisma/prisma/tree/b6feea5565ec577545a79547d24273ccdd11b4c7/packages/instrumentation-contract
  * - Upstream version: @prisma/instrumentation-contract@7.8.0
  * - Replaced `import packageJson from '../package.json'` with hardcoded major version

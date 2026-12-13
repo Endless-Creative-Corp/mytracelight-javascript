@@ -49,8 +49,8 @@ interface DetectContext {
  * [`agents`](https://www.npmjs.com/package/agents) Agents.
  *
  * An Agent is a Durable Object under the hood, so wrangler configures it as one and the transform
- * would otherwise reach for `instrumentDurableObjectWithSentry`. Detecting the Agent base chain lets
- * it pick `instrumentAgentWithSentry` instead, which adds the Agent-specific telemetry on top.
+ * would otherwise reach for `instrumentDurableObjectWithMyTraceLight`. Detecting the Agent base chain lets
+ * it pick `instrumentAgentWithMyTraceLight` instead, which adds the Agent-specific telemetry on top.
  *
  * Unlike `WorkerEntrypoint` detection, the chain is followed *across* modules: base classes commonly
  * live in their own file (`import { MyBase } from './base'`), and there is no runtime fallback that

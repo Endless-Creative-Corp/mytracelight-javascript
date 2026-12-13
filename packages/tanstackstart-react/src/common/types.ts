@@ -10,7 +10,7 @@ export type TanStackMiddlewareBase = {
  * rather than `any`: TanStack Start merges middleware context types through these fields, so an
  * `any` here would turn the inferred `context` of every subsequent middleware and handler into `any`.
  */
-type SentryRequestMiddlewareTypes = {
+type MyTraceLightRequestMiddlewareTypes = {
   type: 'request';
   middlewares: undefined;
   allInput: undefined;
@@ -21,9 +21,9 @@ type SentryRequestMiddlewareTypes = {
 
 /**
  * Structurally mirrors TanStack Start's `FunctionMiddlewareTypes` for a middleware that contributes
- * nothing to the middleware chain (see `SentryRequestMiddlewareTypes`).
+ * nothing to the middleware chain (see `MyTraceLightRequestMiddlewareTypes`).
  */
-type SentryFunctionMiddlewareTypes = {
+type MyTraceLightFunctionMiddlewareTypes = {
   type: 'function';
   middlewares: undefined;
   input: undefined;
@@ -44,29 +44,29 @@ type SentryFunctionMiddlewareTypes = {
 };
 
 /**
- * Type of the `sentryGlobalRequestMiddleware` export.
+ * Type of the `mytracelightGlobalRequestMiddleware` export.
  *
  * Declares the middleware type information under both `~types` (TanStack Start >=1.143) and
  * `_types` (older versions) so the middleware satisfies `AnyRequestMiddleware` across the
  * supported version range.
  */
-export type SentryGlobalRequestMiddleware = {
-  '~types': SentryRequestMiddlewareTypes;
-  _types: SentryRequestMiddlewareTypes;
+export type MyTraceLightGlobalRequestMiddleware = {
+  '~types': MyTraceLightRequestMiddlewareTypes;
+  _types: MyTraceLightRequestMiddlewareTypes;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   options: { server?: (...args: any[]) => any };
 };
 
 /**
- * Type of the `sentryGlobalFunctionMiddleware` export.
+ * Type of the `mytracelightGlobalFunctionMiddleware` export.
  *
  * Declares the middleware type information under both `~types` (TanStack Start >=1.143) and
  * `_types` (older versions) so the middleware satisfies `AnyFunctionMiddleware` across the
  * supported version range.
  */
-export type SentryGlobalFunctionMiddleware = {
-  '~types': SentryFunctionMiddlewareTypes;
-  _types: SentryFunctionMiddlewareTypes;
+export type MyTraceLightGlobalFunctionMiddleware = {
+  '~types': MyTraceLightFunctionMiddlewareTypes;
+  _types: MyTraceLightFunctionMiddlewareTypes;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   options: { server?: (...args: any[]) => any };
 };

@@ -1,21 +1,21 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { envelopeRequestParser } from '../../../../utils/helpers';
 import { getReplaySnapshot, isReplayEvent, shouldSkipReplayTest } from '../../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest(
+mytracelightTest(
   '[error-mode] should not start recording if an error occurred when the error was dropped',
   async ({ getLocalTestUrl, page, forceFlushReplay }) => {
-    let callsToSentry = 0;
+    let callsToMyTraceLight = 0;
 
-    await page.route(/^https:\/\/dsn\.ingest\.sentry\.io\//, route => {
+    await page.route(/^https:\/\/dsn\.ingest\.mytracelight\.io\//, route => {
       const req = route.request();
       const event = envelopeRequestParser(req);
 
       if (isReplayEvent(event)) {
-        callsToSentry++;
+        callsToMyTraceLight++;
       }
 
       return route.fulfill({
@@ -29,14 +29,14 @@ sentryTest(
 
     await page.goto(url);
     await forceFlushReplay();
-    expect(callsToSentry).toEqual(0);
+    expect(callsToMyTraceLight).toEqual(0);
 
     await page.locator('#error').click();
 
     await page.locator('#log').click();
     await forceFlushReplay();
 
-    expect(callsToSentry).toEqual(0);
+    expect(callsToMyTraceLight).toEqual(0);
 
     const replay = await getReplaySnapshot(page);
     expect(replay.recordingMode).toBe('buffer');

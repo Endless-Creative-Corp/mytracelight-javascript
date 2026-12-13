@@ -1,5 +1,5 @@
-import { _INTERNAL_getReleaseMetaTag as getReleaseMetaTag } from '@sentry/core/server';
-import type { ServerEntry } from './wrapFetchWithSentry';
+import { _INTERNAL_getReleaseMetaTag as getReleaseMetaTag } from '@mytracelight/core/server';
+import type { ServerEntry } from './wrapFetchWithMyTraceLight';
 
 const HEAD_CLOSING_TAG = new TextEncoder().encode('</head>');
 
@@ -9,7 +9,7 @@ const MAX_BYTES_BEFORE_HEAD_END = 1024 * 1024;
 
 /**
  * Writes the release at the end of the `<head>` of each page the server entry renders, where the client SDK reads it.
- * The `sentryTanstackStart` Vite plugin wraps the server entry with this when it builds the app.
+ * The `mytracelightTanstackStart` Vite plugin wraps the server entry with this when it builds the app.
  *
  * @internal Only the code the Vite plugin generates calls this, so its parameters can change at any time.
  */

@@ -4,13 +4,13 @@ import * as path from 'path';
 import { rollup } from 'rollup';
 import { rolldown } from 'rolldown';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { sentryRollupPlugin } from '../../src/rollup';
+import { mytracelightRollupPlugin } from '../../src/rollup';
 import type { Options } from '../../src/core';
 
 const { mockSourcemapUpload } = vi.hoisted(() => ({ mockSourcemapUpload: vi.fn() }));
 
-vi.mock('sentry', () => ({
-  createSentrySDK: () => ({
+vi.mock('../../src/core/mytracelight-cli', () => ({
+  createMyTraceLightSDK: () => ({
     release: { create: vi.fn(), finalize: vi.fn(), 'set-commits': vi.fn(), deploy: vi.fn() },
     sourcemap: { upload: mockSourcemapUpload, inject: vi.fn() },
     run: vi.fn(),
@@ -40,8 +40,8 @@ describe.each([
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubEnv('SENTRY_AUTH_TOKEN', '');
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-rollup-sourcemap-options-'));
+    vi.stubEnv('MYTRACELIGHT_AUTH_TOKEN', '');
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-rollup-sourcemap-options-'));
     entry = path.join(tmpDir, 'entry.js');
     outDir = path.join(tmpDir, 'dist');
     fs.writeFileSync(entry, 'export const answer = 42;\nconsole.log(answer);\n');
@@ -53,7 +53,7 @@ describe.each([
   });
 
   async function build(options: Options, sourcemap?: boolean | 'hidden'): Promise<{ files: string[]; chunk: string }> {
-    const result = await bundle({ input: entry, plugins: [sentryRollupPlugin(options)] });
+    const result = await bundle({ input: entry, plugins: [mytracelightRollupPlugin(options)] });
     await result.write({ dir: outDir, sourcemap });
     return { files: fs.readdirSync(outDir).sort(), chunk: fs.readFileSync(path.join(outDir, 'entry.js'), 'utf8') };
   }

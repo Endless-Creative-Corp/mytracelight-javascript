@@ -1,14 +1,14 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import {
   envelopeRequestParser,
   shouldSkipTracingTest,
   waitForTransactionRequestOnUrl,
 } from '../../../../utils/helpers';
 
-sentryTest('should handle custom added browserTracingIntegration instances', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should handle custom added browserTracingIntegration instances', async ({ getLocalTestUrl, page }) => {
   if (shouldSkipTracingTest()) {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
   const url = await getLocalTestUrl({ testDir: __dirname });

@@ -1,5 +1,5 @@
-import type { Client, IntegrationFn } from '@sentry/core';
-import { captureMessage, defineIntegration, getClient, GLOBAL_OBJ, withScope } from '@sentry/core';
+import type { Client, IntegrationFn } from '@mytracelight/core';
+import { captureMessage, defineIntegration, getClient, GLOBAL_OBJ, withScope } from '@mytracelight/core';
 
 const WINDOW = GLOBAL_OBJ as typeof GLOBAL_OBJ & Window;
 

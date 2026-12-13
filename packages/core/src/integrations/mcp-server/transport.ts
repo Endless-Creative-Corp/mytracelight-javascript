@@ -225,7 +225,7 @@ export function wrapTransportSend(
         if (isJsonRpcNotification(message)) {
           const resolvedOptions = resolveMcpOptions(options);
           // The MCP SDK sends a notification inside the scope of its own span, so when that span reaches
-          // Sentry it is the active one. The method check tells it apart from e.g. the request span of the
+          // MyTraceLight it is the active one. The method check tells it apart from e.g. the request span of the
           // handler that sends the notification.
           const upstreamSpan = hasUpstreamInstrumentation ? getActiveSpan() : undefined;
           if (upstreamSpan && spanToJSON(upstreamSpan).attributes[MCP_METHOD_NAME] === message.method) {

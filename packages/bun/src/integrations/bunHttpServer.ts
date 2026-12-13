@@ -1,17 +1,17 @@
 import { errorMonitor } from 'node:events';
 import * as http from 'node:http';
 import * as https from 'node:https';
-import type { Client, Integration, IntegrationFn, Span } from '@sentry/core';
-import { defineIntegration } from '@sentry/core';
+import type { Client, Integration, IntegrationFn, Span } from '@mytracelight/core';
+import { defineIntegration } from '@mytracelight/core';
 import type {
   AssertTrue,
   CheckServerRequestOptions,
   HttpIncomingMessage,
   HttpServerResponse,
   ServerRequestOptions,
-} from '@sentry/core/server';
-import { getHttpServerSubscriptions, HTTP_ON_SERVER_REQUEST } from '@sentry/core/server';
-import { isBun } from '@sentry/server-utils';
+} from '@mytracelight/core/server';
+import { getHttpServerSubscriptions, HTTP_ON_SERVER_REQUEST } from '@mytracelight/core/server';
+import { isBun } from '@mytracelight/server-utils';
 
 const INTEGRATION_NAME = 'BunHttpServer' as const;
 
@@ -29,7 +29,7 @@ interface BunHttpServerOptions {
   spans?: boolean;
 
   /**
-   * Whether the integration should create [Sessions](https://docs.sentry.io/product/releases/health/#sessions) for incoming requests.
+   * Whether the integration should create [Sessions](https://docs.mytracelight.my.id/product/releases/health/#sessions) for incoming requests.
    *
    * @default true
    */
@@ -144,16 +144,16 @@ const _bunHttpServerIntegration = ((options: BunHttpServerOptions = {}) => {
  * This closes that gap by patching `http.Server.prototype.emit` and, on the first `'request'` event
  * of each server, handing that server to the same core instrumentation the Node SDK uses
  * (`getHttpServerSubscriptions` → `instrumentServer`). We patch the prototype (not `createServer`)
- * because the server is typically created before Sentry is initialized — e.g. Next.js creates and
+ * because the server is typically created before MyTraceLight is initialized — e.g. Next.js creates and
  * `listen()`s its server before running the `instrumentation.ts` `register()` hook that loads the
- * Sentry config.
+ * MyTraceLight config.
  *
  * This is intended for `node:http`-based servers. For `Bun.serve`, use {@link bunServerIntegration}.
  *
  * ```js
- * Sentry.init({
+ * MyTraceLight.init({
  *   integrations: [
- *     Sentry.bunHttpServerIntegration(),
+ *     MyTraceLight.bunHttpServerIntegration(),
  *   ],
  * })
  * ```

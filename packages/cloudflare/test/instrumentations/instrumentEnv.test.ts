@@ -1,5 +1,5 @@
 import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { instrumentEnv } from '../../src/instrumentations/worker/instrumentEnv';
 
@@ -20,7 +20,7 @@ describe('instrumentEnv', () => {
   });
 
   it('detects and instruments D1Database bindings', async () => {
-    const startSpanSpy = vi.spyOn(SentryCore, 'startSpan');
+    const startSpanSpy = vi.spyOn(MyTraceLightCore, 'startSpan');
     const mockStatement = {
       bind: vi.fn(),
       first: vi.fn().mockResolvedValue(null),
@@ -60,10 +60,10 @@ describe('instrumentEnv', () => {
   });
 
   it('returns primitive values unchanged', () => {
-    const env = { SENTRY_DSN: 'https://key@sentry.io/123', PORT: 8080, DEBUG: true };
+    const env = { MYTRACELIGHT_DSN: 'https://key@mytracelight.my.id/123', PORT: 8080, DEBUG: true };
     const instrumented = instrumentEnv(env);
 
-    expect(instrumented.SENTRY_DSN).toBe('https://key@sentry.io/123');
+    expect(instrumented.MYTRACELIGHT_DSN).toBe('https://key@mytracelight.my.id/123');
     expect(instrumented.PORT).toBe(8080);
     expect(instrumented.DEBUG).toBe(true);
   });
@@ -224,7 +224,7 @@ describe('instrumentEnv', () => {
   });
 
   it('propagates Queue trace context only to the configured bindings', async () => {
-    vi.spyOn(SentryCore, 'getTraceData').mockReturnValue({
+    vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
       'sentry-trace': '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
       baggage: 'sentry-release=1.0.0',
     });
@@ -279,7 +279,7 @@ describe('instrumentEnv', () => {
   });
 
   it('instruments Workers KV and R2 bindings as their own binding types', async () => {
-    const startSpanSpy = vi.spyOn(SentryCore, 'startSpan');
+    const startSpanSpy = vi.spyOn(MyTraceLightCore, 'startSpan');
     const kv = { get: vi.fn().mockResolvedValue(null), put: vi.fn(), list: vi.fn(), getWithMetadata: vi.fn() };
     const r2 = {
       head: vi.fn().mockResolvedValue(null),
@@ -389,7 +389,7 @@ describe('instrumentEnv', () => {
     }
 
     it('instruments mTLS Fetcher fetch when rpcTracePropagationBindings is empty', async () => {
-      vi.spyOn(SentryCore, '_INTERNAL_getTracingHeadersForFetchRequest').mockReturnValue({
+      vi.spyOn(MyTraceLightCore, '_INTERNAL_getTracingHeadersForFetchRequest').mockReturnValue({
         'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
       });
 
@@ -409,7 +409,7 @@ describe('instrumentEnv', () => {
     });
 
     it('preserves existing headers and response on mTLS Fetcher fetch', async () => {
-      vi.spyOn(SentryCore, '_INTERNAL_getTracingHeadersForFetchRequest').mockReturnValue({
+      vi.spyOn(MyTraceLightCore, '_INTERNAL_getTracingHeadersForFetchRequest').mockReturnValue({
         Authorization: 'Bearer client-cert-token',
         'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
         baggage: 'sentry-environment=production',
@@ -435,8 +435,8 @@ describe('instrumentEnv', () => {
   });
 
   describe('JSRPC RPC method instrumentation', () => {
-    it('does not inject Sentry RPC meta by default (rpcTracePropagationBindings not set)', () => {
-      vi.spyOn(SentryCore, 'getTraceData').mockReturnValue({
+    it('does not inject MyTraceLight RPC meta by default (rpcTracePropagationBindings not set)', () => {
+      vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
         'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
         baggage: 'sentry-environment=production',
       });
@@ -462,8 +462,8 @@ describe('instrumentEnv', () => {
       expect(rpcMethod).toHaveBeenCalledWith('arg1', 42);
     });
 
-    it('injects Sentry RPC meta when rpcTracePropagationBindings matches', () => {
-      vi.spyOn(SentryCore, 'getTraceData').mockReturnValue({
+    it('injects MyTraceLight RPC meta when rpcTracePropagationBindings matches', () => {
+      vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
         'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
         baggage: 'sentry-environment=production',
       });
@@ -518,7 +518,7 @@ describe('instrumentEnv', () => {
     });
 
     it('does not inject meta into JSRPC fetch calls', () => {
-      vi.spyOn(SentryCore, 'getTraceData').mockReturnValue({
+      vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
         'sentry-trace': 'abc-def-1',
         baggage: 'sentry-baggage=value',
       });
@@ -546,7 +546,7 @@ describe('instrumentEnv', () => {
     });
 
     it('does not inject meta into JSRPC RPC calls when no active trace', () => {
-      vi.spyOn(SentryCore, 'getTraceData').mockReturnValue({});
+      vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({});
 
       const rpcMethod = vi.fn().mockReturnValue('result');
       const jsrpcProxy = new Proxy(
@@ -568,11 +568,11 @@ describe('instrumentEnv', () => {
       expect(rpcMethod).toHaveBeenCalledWith('arg1');
     });
 
-    // A receiver without Sentry never strips the trailing metadata argument, so a caller has to be
+    // A receiver without MyTraceLight never strips the trailing metadata argument, so a caller has to be
     // able to limit propagation to the bindings it knows are instrumented.
     // See https://github.com/getsentry/sentry-javascript/issues/23233.
     it('injects meta only into JSRPC calls on allowlisted bindings', () => {
-      vi.spyOn(SentryCore, 'getTraceData').mockReturnValue({
+      vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
         'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
         baggage: 'sentry-environment=production',
       });

@@ -1,4 +1,4 @@
-import { defineIntegration, type IntegrationFn } from '@sentry/core';
+import { defineIntegration, type IntegrationFn } from '@mytracelight/core';
 
 import { setShouldHandleError, type ShouldHandleError } from './errorFilter';
 import { instrumentRemixV3 } from './instrument';
@@ -20,7 +20,7 @@ const _remixV3Integration = ((options: RemixV3IntegrationOptions = {}) => {
       setShouldHandleError(options.shouldHandleError);
 
       // Usually a no-op: `createRouter()` runs while the app's modules are imported, before any
-      // `init()`, so `--import @sentry/remix/v3/node` has already subscribed. This covers setups that
+      // `init()`, so `--import @mytracelight/remix/v3/node` has already subscribed. This covers setups that
       // register the module hook from `init()` instead.
       instrumentRemixV3();
     },
@@ -28,7 +28,7 @@ const _remixV3Integration = ((options: RemixV3IntegrationOptions = {}) => {
 }) satisfies IntegrationFn;
 
 /**
- * Names the `http.server` spans `@sentry/node` opens after the matched Remix 3 route, and reports the
+ * Names the `http.server` spans `@mytracelight/node` opens after the matched Remix 3 route, and reports the
  * errors the spans alone would not show.
  */
 export const remixV3Integration = defineIntegration(_remixV3Integration);

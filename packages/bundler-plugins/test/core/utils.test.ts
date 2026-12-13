@@ -238,7 +238,7 @@ describe('generateReleaseInjectorCode', () => {
       injectBuildInformation: false,
     });
 
-    expect(generatedCode.code()).toMatch(/e\.SENTRY_RELEASE=\{id:"1\.2\.3"\};/);
+    expect(generatedCode.code()).toMatch(/e\.MYTRACELIGHT_RELEASE=\{id:"1\.2\.3"\};/);
   });
 
   it('generates code with release and build information', () => {
@@ -259,11 +259,11 @@ describe('generateReleaseInjectorCode', () => {
       injectBuildInformation: true,
     });
 
-    expect(generatedCode.code()).toMatch(/e\.SENTRY_RELEASE=\{id:"1\.2\.3"\};/);
+    expect(generatedCode.code()).toMatch(/e\.MYTRACELIGHT_RELEASE=\{id:"1\.2\.3"\};/);
     // `nodeVersion` is environment-dependent, so match it loosely while asserting the
     // deterministic build-information parts derived from the mocked package.json.
     expect(generatedCode.code()).toMatch(
-      /e\.SENTRY_BUILD_INFO=\{"deps":\["myDep","rollup"\],"depsVersions":\{"rollup":3\},"nodeVersion":\d+\};/,
+      /e\.MYTRACELIGHT_BUILD_INFO=\{"deps":\["myDep","rollup"\],"depsVersions":\{"rollup":3\},"nodeVersion":\d+\};/,
     );
   });
 });
@@ -306,8 +306,8 @@ describe('code injection in HTML', () => {
     injection.append(generateModuleMetadataInjectorCode(metadata));
     const code = injection.code();
     const context: {
-      SENTRY_RELEASE?: { id: string };
-      SENTRY_BUILD_INFO?: { deps: string[]; depsVersions: Record<string, number>; nodeVersion: number };
+      MYTRACELIGHT_RELEASE?: { id: string };
+      MYTRACELIGHT_BUILD_INFO?: { deps: string[]; depsVersions: Record<string, number>; nodeVersion: number };
       _sentryModuleMetadata?: Record<string, unknown>;
     } = {};
 
@@ -320,8 +320,8 @@ describe('code injection in HTML', () => {
 
     runInNewContext(code, context);
 
-    expect(context.SENTRY_RELEASE).toEqual({ id: value });
-    expect(context.SENTRY_BUILD_INFO).toEqual({
+    expect(context.MYTRACELIGHT_RELEASE).toEqual({ id: value });
+    expect(context.MYTRACELIGHT_BUILD_INFO).toEqual({
       deps: [value],
       depsVersions: {},
       nodeVersion: Number(process.versions.node.split('.')[0]),
@@ -407,12 +407,12 @@ describe('resolveReleaseName', () => {
   });
 
   it('prefers the configured name', () => {
-    process.env = { SENTRY_RELEASE: 'from-env', HEROKU_BUILD_COMMIT: 'from-commit' };
+    process.env = { MYTRACELIGHT_RELEASE: 'from-env', HEROKU_BUILD_COMMIT: 'from-commit' };
     expect(resolveReleaseName('configured')).toBe('configured');
   });
 
-  it('falls back to SENTRY_RELEASE', () => {
-    process.env = { SENTRY_RELEASE: 'from-env', HEROKU_BUILD_COMMIT: 'from-commit' };
+  it('falls back to MYTRACELIGHT_RELEASE', () => {
+    process.env = { MYTRACELIGHT_RELEASE: 'from-env', HEROKU_BUILD_COMMIT: 'from-commit' };
     expect(resolveReleaseName()).toBe('from-env');
   });
 

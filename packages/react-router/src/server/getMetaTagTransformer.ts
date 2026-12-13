@@ -1,10 +1,10 @@
 import type { PassThrough } from 'node:stream';
 import { Transform } from 'node:stream';
-import { getTraceMetaTags } from '@sentry/core';
+import { getTraceMetaTags } from '@mytracelight/core';
 import { createHeadTagInjector } from './headTagInjector';
 
 /**
- * Injects Sentry trace meta tags into the HTML response by piping through a transform stream.
+ * Injects MyTraceLight trace meta tags into the HTML response by piping through a transform stream.
  * This enables distributed tracing by adding trace context to the HTML document head.
  *
  * @param body - PassThrough stream containing the HTML response body to modify

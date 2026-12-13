@@ -89,6 +89,6 @@ describe('warnOnRemovedBuildOptions', () => {
       logWarning,
     );
 
-    expect(logWarning).toHaveBeenCalledWith(expect.stringContaining('Sentry build options'));
+    expect(logWarning).toHaveBeenCalledWith(expect.stringContaining('MyTraceLight build options'));
   });
 });

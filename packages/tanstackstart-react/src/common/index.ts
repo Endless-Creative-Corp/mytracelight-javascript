@@ -1,6 +1,6 @@
 export type {
   TanStackMiddlewareBase,
   MiddlewareWrapperOptions,
-  SentryGlobalFunctionMiddleware,
-  SentryGlobalRequestMiddleware,
+  MyTraceLightGlobalFunctionMiddleware,
+  MyTraceLightGlobalRequestMiddleware,
 } from './types';

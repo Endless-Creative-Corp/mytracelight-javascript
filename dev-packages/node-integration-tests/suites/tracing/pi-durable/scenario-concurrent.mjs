@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { BACKGROUND_CONTEXT } from '@earendil-works/chord/context';
 import { Type } from '@earendil-works/pi-ai';
 import { createModels } from '@earendil-works/pi-ai/models';
@@ -52,7 +52,7 @@ const b = await harness.createConversation({ ownership: { kind: 'ownerless' }, a
 
 // Each request has its own isolation scope, as it would in a server, with data of its own.
 const ask = (conversation, request) =>
-  Sentry.withIsolationScope(async isolationScope => {
+  MyTraceLight.withIsolationScope(async isolationScope => {
     isolationScope.setTag('request', request);
     isolationScope.setConversationId(`scope-of-${request}`);
     await (await conversation.submit({ type: 'input', content: request }, context)).wait(context);

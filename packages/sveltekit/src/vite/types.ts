@@ -1,16 +1,16 @@
-import type { AutoInstrumentOption } from '@sentry/bundler-plugins/core';
-import type { BuildTimeOptionsBase } from '@sentry/core';
-import type { SentryVitePluginOptions } from '@sentry/bundler-plugins/vite';
+import type { AutoInstrumentOption } from '@mytracelight/bundler-plugins/core';
+import type { BuildTimeOptionsBase } from '@mytracelight/core';
+import type { MyTraceLightVitePluginOptions } from '@mytracelight/bundler-plugins/vite';
 import type { AutoInstrumentSelection } from './autoInstrument';
 import type { SupportedSvelteKitAdapters } from './detectAdapter';
 
-/** Options for the Custom Sentry Vite plugin */
-export type CustomSentryVitePluginOptions = SentryVitePluginOptions;
+/** Options for the Custom MyTraceLight Vite plugin */
+export type CustomMyTraceLightVitePluginOptions = MyTraceLightVitePluginOptions;
 
-/** Options for the Sentry SvelteKit plugin */
-export type SentrySvelteKitPluginOptions = BuildTimeOptionsBase & {
+/** Options for the MyTraceLight SvelteKit plugin */
+export type MyTraceLightSvelteKitPluginOptions = BuildTimeOptionsBase & {
   /**
-   * The Sentry plugin will automatically instrument certain parts of your SvelteKit application at build time.
+   * The MyTraceLight plugin will automatically instrument certain parts of your SvelteKit application at build time.
    * Set this option to `false` to disable this behavior or what is intrumented by passing an object.
    *
    * Auto instrumentation includes:
@@ -40,7 +40,7 @@ export type SentrySvelteKitPluginOptions = BuildTimeOptionsBase & {
   adapter?: SupportedSvelteKitAdapters;
 
   /**
-   * If this flag is `true`, the Sentry plugins will automatically upload source maps to Sentry.
+   * If this flag is `true`, the MyTraceLight plugins will automatically upload source maps to MyTraceLight.
    * @default true`.
    */
   autoUploadSourceMaps?: boolean;

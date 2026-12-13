@@ -1,20 +1,20 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-window.Sentry = Sentry;
-window.Replay = Sentry.replayIntegration({
+window.MyTraceLight = MyTraceLight;
+window.Replay = MyTraceLight.replayIntegration({
   flushMinDelay: 200,
   flushMaxDelay: 200,
   minReplayDuration: 0,
 });
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   sampleRate: 1,
   replaysSessionSampleRate: 0.0,
   replaysOnErrorSampleRate: 1.0,
   integrations: [window.Replay],
   transport: options => {
-    const transport = new Sentry.makeFetchTransport(options);
+    const transport = new MyTraceLight.makeFetchTransport(options);
 
     delete transport.send.__sentry__baseTransport__;
 

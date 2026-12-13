@@ -4,11 +4,11 @@ import { GLOBAL_KEY } from '../server/serverBuild';
 export const SERVER_BUILD_MODULE_ID = 'virtual:react-router/server-build';
 
 /**
- * A Sentry plugin for React Router to capture the server build for middleware name resolution.
+ * A MyTraceLight plugin for React Router to capture the server build for middleware name resolution.
  */
 export function makeServerBuildCapturePlugin(): Plugin {
   return {
-    name: 'sentry-react-router-server-build-capture',
+    name: 'mytracelight-react-router-server-build-capture',
     enforce: 'post',
 
     transform(code, id, options) {

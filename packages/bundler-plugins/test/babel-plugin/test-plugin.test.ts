@@ -1118,9 +1118,9 @@ it('skips components marked in ignoredComponents', () => {
           style: {
             padding: 10
           },
-          dataSentryElement: "View",
-          dataSentryComponent: "PizzaTranslator",
-          dataSentrySourceFile: "filename-test.js"
+          dataMyTraceLightElement: "View",
+          dataMyTraceLightComponent: "PizzaTranslator",
+          dataMyTraceLightSourceFile: "filename-test.js"
         }, /*#__PURE__*/React.createElement(TextInput, {
           style: {
             backgroundColor: '#000',
@@ -1133,33 +1133,33 @@ it('skips components marked in ignoredComponents', () => {
             text
           }),
           value: this.state.text,
-          dataSentryElement: "TextInput",
-          dataSentrySourceFile: "filename-test.js"
+          dataMyTraceLightElement: "TextInput",
+          dataMyTraceLightSourceFile: "filename-test.js"
         }), /*#__PURE__*/React.createElement(Text, {
           style: {
             padding: 10,
             fontSize: 42
           },
-          dataSentryElement: "Text",
-          dataSentrySourceFile: "filename-test.js"
+          dataMyTraceLightElement: "Text",
+          dataMyTraceLightSourceFile: "filename-test.js"
         }, this.state.text.split(' ').map(word => word && '🍕').join(' ')));
       }
     }
     export default function App() {
       return /*#__PURE__*/React.createElement(View, {
         style: styles.container,
-        dataSentryElement: "View",
-        dataSentryComponent: "App",
-        dataSentrySourceFile: "filename-test.js"
+        dataMyTraceLightElement: "View",
+        dataMyTraceLightComponent: "App",
+        dataMyTraceLightSourceFile: "filename-test.js"
       }, /*#__PURE__*/React.createElement(Text, {
         style: {
           color: '#eee'
         },
-        dataSentryElement: "Text",
-        dataSentrySourceFile: "filename-test.js"
+        dataMyTraceLightElement: "Text",
+        dataMyTraceLightSourceFile: "filename-test.js"
       }, "FullStory ReactNative testing app"), /*#__PURE__*/React.createElement(Bananas, null), /*#__PURE__*/React.createElement(PizzaTranslator, {
-        dataSentryElement: "PizzaTranslator",
-        dataSentrySourceFile: "filename-test.js"
+        dataMyTraceLightElement: "PizzaTranslator",
+        dataMyTraceLightSourceFile: "filename-test.js"
       }));
     }
     const styles = StyleSheet.create({
@@ -1220,9 +1220,9 @@ export default function TestComponent() {
 
   // The component should be transformed but Tab.* components should not have annotations
   expect(result?.code).toContain('React.createElement(Tab.Group');
-  expect(result?.code).not.toContain('"data-sentry-element": "Tab.Group"');
+  expect(result?.code).not.toContain('"data-mytracelight-element": "Tab.Group"');
   expect(result?.code).toContain('React.createElement(Tab.List');
-  expect(result?.code).not.toContain('"data-sentry-element": "Tab.List"');
+  expect(result?.code).not.toContain('"data-mytracelight-element": "Tab.List"');
   expect(result?.code).toMatchSnapshot();
 });
 
@@ -1249,9 +1249,9 @@ export default function TestComponent() {
 
   // Components.UI.Button should be ignored but Components.UI.Card.Header should be annotated
   expect(result?.code).toContain('React.createElement(Components.UI.Button');
-  expect(result?.code).not.toContain('"data-sentry-element": "Components.UI.Button"');
+  expect(result?.code).not.toContain('"data-mytracelight-element": "Components.UI.Button"');
   expect(result?.code).toContain('React.createElement(Components.UI.Card.Header');
-  expect(result?.code).toContain('"data-sentry-element": "Components.UI.Card.Header"');
+  expect(result?.code).toContain('"data-mytracelight-element": "Components.UI.Card.Header"');
   expect(result?.code).toMatchSnapshot();
 });
 
@@ -1276,7 +1276,7 @@ describe('Fragment Detection', () => {
     );
 
     expect(result?.code).toContain('React.createElement(React.Fragment');
-    expect(result?.code).not.toContain('"data-sentry-element": "React.Fragment"');
+    expect(result?.code).not.toContain('"data-mytracelight-element": "React.Fragment"');
     expect(result?.code).toMatchSnapshot();
   });
 
@@ -1299,7 +1299,7 @@ describe('Fragment Detection', () => {
     );
 
     expect(result?.code).toContain('React.createElement(React.Fragment');
-    expect(result?.code).not.toContain('"data-sentry-element": "Fragment"');
+    expect(result?.code).not.toContain('"data-mytracelight-element": "Fragment"');
     expect(result?.code).toMatchSnapshot();
   });
 
@@ -1323,7 +1323,7 @@ export default function TestComponent() {
     );
 
     expect(result?.code).toContain('React.createElement(F');
-    expect(result?.code).not.toContain('"data-sentry-element": "F"');
+    expect(result?.code).not.toContain('"data-mytracelight-element": "F"');
     expect(result?.code).toMatchSnapshot();
   });
 
@@ -1349,7 +1349,7 @@ export default function TestComponent() {
     );
 
     expect(result?.code).toContain('React.createElement(MyFragment');
-    expect(result?.code).not.toContain('"data-sentry-element": "MyFragment"');
+    expect(result?.code).not.toContain('"data-mytracelight-element": "MyFragment"');
     expect(result?.code).toMatchSnapshot();
   });
 
@@ -1373,7 +1373,7 @@ export default function TestComponent() {
     );
 
     expect(result?.code).toContain('React.createElement(MyReact.Fragment');
-    expect(result?.code).not.toContain('"data-sentry-element": "MyReact.Fragment"');
+    expect(result?.code).not.toContain('"data-mytracelight-element": "MyReact.Fragment"');
     expect(result?.code).toMatchSnapshot();
   });
 
@@ -1397,7 +1397,7 @@ export default function TestComponent() {
     );
 
     expect(result?.code).toContain('React.createElement(MyReact.Fragment');
-    expect(result?.code).not.toContain('"data-sentry-element": "MyReact.Fragment"');
+    expect(result?.code).not.toContain('"data-mytracelight-element": "MyReact.Fragment"');
     expect(result?.code).toMatchSnapshot();
   });
 
@@ -1436,9 +1436,9 @@ export default function TestComponent() {
       },
     );
 
-    expect(result?.code).not.toContain('"data-sentry-element": "Fragment"');
-    expect(result?.code).not.toContain('"data-sentry-element": "MyFragment"');
-    expect(result?.code).not.toContain('"data-sentry-element": "React.Fragment"');
+    expect(result?.code).not.toContain('"data-mytracelight-element": "Fragment"');
+    expect(result?.code).not.toContain('"data-mytracelight-element": "MyFragment"');
+    expect(result?.code).not.toContain('"data-mytracelight-element": "React.Fragment"');
     expect(result?.code).toMatchSnapshot();
   });
 
@@ -1464,8 +1464,8 @@ export default function TestComponent() {
       },
     );
 
-    expect(result?.code).not.toContain('"data-sentry-element": "MyFragment"');
-    expect(result?.code).not.toContain('"data-sentry-element": "AnotherFragment"');
+    expect(result?.code).not.toContain('"data-mytracelight-element": "MyFragment"');
+    expect(result?.code).not.toContain('"data-mytracelight-element": "AnotherFragment"');
     expect(result?.code).toMatchSnapshot();
   });
 
@@ -1488,7 +1488,7 @@ export default function TestComponent() {
       },
     );
 
-    expect(result?.code).not.toContain('"data-sentry-element": "F"');
+    expect(result?.code).not.toContain('"data-mytracelight-element": "F"');
     expect(result?.code).toMatchSnapshot();
   });
 
@@ -1511,7 +1511,7 @@ export default function TestComponent() {
       },
     );
 
-    expect(result?.code).not.toContain('"data-sentry-element": "F"');
+    expect(result?.code).not.toContain('"data-mytracelight-element": "F"');
     expect(result?.code).toMatchSnapshot();
   });
 
@@ -1536,7 +1536,7 @@ export default function TestComponent() {
       },
     );
 
-    expect(result?.code).not.toContain('"data-sentry-element": "Fragment"');
+    expect(result?.code).not.toContain('"data-mytracelight-element": "Fragment"');
     expect(result?.code).toMatchSnapshot();
   });
 
@@ -1561,7 +1561,7 @@ export default function TestComponent() {
       },
     );
 
-    expect(result?.code).not.toContain('"data-sentry-element": "MyFragment"');
+    expect(result?.code).not.toContain('"data-mytracelight-element": "MyFragment"');
     expect(result?.code).toMatchSnapshot();
   });
 
@@ -1586,7 +1586,7 @@ export default function TestComponent() {
       },
     );
 
-    expect(result?.code).not.toContain('"data-sentry-element": "Fragment"');
+    expect(result?.code).not.toContain('"data-mytracelight-element": "Fragment"');
     expect(result?.code).toMatchSnapshot();
   });
 
@@ -1611,7 +1611,7 @@ export default function TestComponent() {
       },
     );
 
-    expect(result?.code).not.toContain('"data-sentry-element": "Fragment"');
+    expect(result?.code).not.toContain('"data-mytracelight-element": "Fragment"');
     expect(result?.code).toMatchSnapshot();
   });
 
@@ -1636,7 +1636,7 @@ export default function TestComponent() {
       },
     );
 
-    expect(result?.code).not.toContain('"data-sentry-element": "F"');
+    expect(result?.code).not.toContain('"data-mytracelight-element": "F"');
     expect(result?.code).toMatchSnapshot();
   });
 
@@ -1669,8 +1669,8 @@ export default function TestComponent() {
       },
     );
 
-    expect(result?.code).not.toContain('"data-sentry-element": "Fragment"');
-    expect(result?.code).not.toContain('"data-sentry-element": "AliasedFrag"');
+    expect(result?.code).not.toContain('"data-mytracelight-element": "Fragment"');
+    expect(result?.code).not.toContain('"data-mytracelight-element": "AliasedFrag"');
     expect(result?.code).toMatchSnapshot();
   });
 
@@ -1731,12 +1731,12 @@ export default function TestComponent() {
       },
     );
 
-    expect(result?.code).not.toContain('"data-sentry-element": "ImportedF"');
-    expect(result?.code).not.toContain('"data-sentry-element": "DestructuredF"');
-    expect(result?.code).not.toContain('"data-sentry-element": "Fragment"');
-    expect(result?.code).not.toContain('"data-sentry-element": "AssignedF"');
-    expect(result?.code).not.toContain('"data-sentry-element": "React.Fragment"');
-    expect(result?.code).not.toContain('"data-sentry-element": "MyReact.Fragment"');
+    expect(result?.code).not.toContain('"data-mytracelight-element": "ImportedF"');
+    expect(result?.code).not.toContain('"data-mytracelight-element": "DestructuredF"');
+    expect(result?.code).not.toContain('"data-mytracelight-element": "Fragment"');
+    expect(result?.code).not.toContain('"data-mytracelight-element": "AssignedF"');
+    expect(result?.code).not.toContain('"data-mytracelight-element": "React.Fragment"');
+    expect(result?.code).not.toContain('"data-mytracelight-element": "MyReact.Fragment"');
     expect(result?.code).toMatchSnapshot();
   });
 
@@ -1751,7 +1751,7 @@ function TestComponent() {
   // Use Fragment alias - should be ignored
   return (
     <F>
-      <div>This should NOT have data-sentry-element (Fragment)</div>
+      <div>This should NOT have data-mytracelight-element (Fragment)</div>
     </F>
   );
 }
@@ -1762,7 +1762,7 @@ function AnotherComponent() {
   
   return (
     <F>
-      <div>This SHOULD have data-sentry-element (not Fragment)</div>
+      <div>This SHOULD have data-mytracelight-element (not Fragment)</div>
     </F>
   );
 }
@@ -1775,7 +1775,7 @@ function AnotherComponent() {
       },
     );
 
-    expect(result?.code).not.toContain('"data-sentry-element": "F"');
+    expect(result?.code).not.toContain('"data-mytracelight-element": "F"');
     expect(result?.code).toMatchSnapshot();
   });
 });

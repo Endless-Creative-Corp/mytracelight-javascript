@@ -1,12 +1,12 @@
 import type { CfProperties, IncomingRequestCfProperties } from '@cloudflare/workers-types';
 import { NETWORK_PROTOCOL_NAME, NETWORK_PROTOCOL_VERSION } from '@sentry/conventions/attributes';
-import type { SpanAttributes } from '@sentry/core';
-import { getIsolationScope, safeCallback } from '@sentry/core';
+import type { SpanAttributes } from '@mytracelight/core';
+import { getIsolationScope, safeCallback } from '@mytracelight/core';
 import {
   handleServedTunnelRequest,
   _INTERNAL_setScopeFlushedByRuntime as setScopeFlushedByRuntime,
-} from '@sentry/core/server';
-import { wrapServerRequestHandler } from '@sentry/server-utils/request-handler';
+} from '@mytracelight/core/server';
+import { wrapServerRequestHandler } from '@mytracelight/server-utils/request-handler';
 import { DEBUG_BUILD } from './debug-build';
 import { getHttpServerRequestOptions } from './integrations/httpServer';
 import { flushDeferredChannelEvents } from './orchestrion-deferred-channels';
@@ -19,7 +19,7 @@ import { getInvocationState, getInvocationWaitUntil } from './utils/invocationCo
 import { withInvocationIsolationScope } from './utils/invocationScope';
 
 function isDurableObjectContext(context: ExecutionContextCompat | undefined): boolean {
-  // Durable Object fetch handlers use DO state as context (see instrumentDurableObjectWithSentry)
+  // Durable Object fetch handlers use DO state as context (see instrumentDurableObjectWithMyTraceLight)
   return !!context && 'storage' in context;
 }
 
@@ -63,7 +63,7 @@ export interface RequestHandlerWrapperOptions {
   request: Request<unknown, IncomingRequestCfProperties<unknown> | CfProperties<unknown>>;
   context: ExecutionContextCompat | undefined;
   /**
-   * If true, errors will be captured, rethrown and sent to Sentry.
+   * If true, errors will be captured, rethrown and sent to MyTraceLight.
    * Otherwise, errors are rethrown but not captured.
    *
    * You most likely don't want to set this to `false`, if you use `wrapRequestHandler` directly.

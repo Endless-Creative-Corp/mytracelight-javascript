@@ -3,9 +3,9 @@ import {
   browserTracingIntegration as originalBrowserTracingIntegration,
   startBrowserTracingNavigationSpan,
   startBrowserTracingPageLoadSpan,
-} from '@sentry/browser';
-import type { Integration } from '@sentry/core';
-import { defineIntegration } from '@sentry/core';
+} from '@mytracelight/browser';
+import type { Integration } from '@mytracelight/core';
+import { defineIntegration } from '@mytracelight/core';
 import type ApplicationInstance from '@ember/application/instance';
 import { instrumentEmberAppInstanceForPerformance } from './instrumentEmberAppInstanceForPerformance.ts';
 import { instrumentGlobalsForPerformance } from './instrumentEmberGlobals.ts';
@@ -86,7 +86,7 @@ export function instrumentAppInstancePerformance(
   appInstance: ApplicationInstance,
   options?: Partial<Parameters<typeof browserTracingIntegration>[0]>,
 ): void {
-  // Disable in FastBoot — we only want to run Sentry client-side
+  // Disable in FastBoot — we only want to run MyTraceLight client-side
   const fastboot = appInstance.lookup('service:fastboot') as { isFastBoot: boolean } | undefined;
   if (fastboot?.isFastBoot) {
     return;

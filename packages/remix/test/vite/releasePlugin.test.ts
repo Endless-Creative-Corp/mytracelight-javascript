@@ -57,7 +57,7 @@ describe('makeReleasePlugin', () => {
     const result = callHook(plugin.transform, undefined, SERVER_BUILD_CODE, SERVER_BUILD_ID) as { code: string };
 
     expect(result.code).toBe(
-      `import { wrapHandleRequest as __sentryWrapHandleRequest } from "virtual:sentry-remix-release";${SERVER_BUILD_CODE}
+      `import { wrapHandleRequest as __sentryWrapHandleRequest } from "virtual:mytracelight-remix-release";${SERVER_BUILD_CODE}
 entry.module = { ...entry.module, default: __sentryWrapHandleRequest(entry.module.default) };
 `,
     );
@@ -69,20 +69,20 @@ entry.module = { ...entry.module, default: __sentryWrapHandleRequest(entry.modul
     expect(callHook(plugin.transform, undefined, SERVER_BUILD_CODE, '/app/root.tsx')).toBeNull();
   });
 
-  it('falls back to the `SENTRY_RELEASE` environment variable', () => {
-    vi.stubEnv('SENTRY_RELEASE', 'env-release');
+  it('falls back to the `MYTRACELIGHT_RELEASE` environment variable', () => {
+    vi.stubEnv('MYTRACELIGHT_RELEASE', 'env-release');
     const plugin = makeResolvedPlugin({});
 
-    expect(callHook(plugin.load, undefined, '\0virtual:sentry-remix-release')).toContain('"env-release"');
+    expect(callHook(plugin.load, undefined, '\0virtual:mytracelight-remix-release')).toContain('"env-release"');
   });
 
   it('resolves and loads the release module', () => {
     const plugin = makeResolvedPlugin();
 
-    expect(callHook(plugin.resolveId, undefined, 'virtual:sentry-remix-release')).toBe(
-      '\0virtual:sentry-remix-release',
+    expect(callHook(plugin.resolveId, undefined, 'virtual:mytracelight-remix-release')).toBe(
+      '\0virtual:mytracelight-remix-release',
     );
-    expect(callHook(plugin.load, undefined, '\0virtual:sentry-remix-release')).toBe(getReleaseModuleCode('my-release'));
+    expect(callHook(plugin.load, undefined, '\0virtual:mytracelight-remix-release')).toBe(getReleaseModuleCode('my-release'));
   });
 
   it('warns when an SSR build never loaded the Remix server build', () => {
@@ -92,7 +92,7 @@ entry.module = { ...entry.module, default: __sentryWrapHandleRequest(entry.modul
     callHook(plugin.buildEnd, { warn });
 
     expect(warn).toHaveBeenCalledWith(
-      'Could not find the Remix server build, so the release "my-release" does not reach the browser SDK. Pass `release` to `Sentry.init` in your client entry.',
+      'Could not find the Remix server build, so the release "my-release" does not reach the browser SDK. Pass `release` to `MyTraceLight.init` in your client entry.',
     );
   });
 
@@ -129,18 +129,18 @@ entry.module = { ...entry.module, default: __sentryWrapHandleRequest(entry.modul
 
 describe('getReleaseModuleCode', () => {
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-remix-release-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-remix-release-'));
   });
 
   afterEach(() => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
-    delete (globalThis as { SENTRY_RELEASE?: unknown }).SENTRY_RELEASE;
+    delete (globalThis as { MYTRACELIGHT_RELEASE?: unknown }).MYTRACELIGHT_RELEASE;
   });
 
-  it('sets `SENTRY_RELEASE` for the server SDK', async () => {
+  it('sets `MYTRACELIGHT_RELEASE` for the server SDK', async () => {
     await importReleaseModule('server-release');
 
-    expect((globalThis as { SENTRY_RELEASE?: unknown }).SENTRY_RELEASE).toEqual({ id: 'server-release' });
+    expect((globalThis as { MYTRACELIGHT_RELEASE?: unknown }).MYTRACELIGHT_RELEASE).toEqual({ id: 'server-release' });
   });
 
   it('adds the release to the server handoff and calls the original handler with the same arguments', async () => {
@@ -155,7 +155,7 @@ describe('getReleaseModuleCode', () => {
 
     expect(result).toBe('response');
     expect(handleRequest).toHaveBeenCalledWith(request, 200, headers, context, loadContext);
-    expect(JSON.parse(context.serverHandoffString)).toEqual({ sentryRelease: 'my-release', basename: '/', future: {} });
+    expect(JSON.parse(context.serverHandoffString)).toEqual({ mytracelightRelease: 'my-release', basename: '/', future: {} });
   });
 
   it('adds the release to an empty handoff', async () => {
@@ -164,7 +164,7 @@ describe('getReleaseModuleCode', () => {
 
     wrapHandleRequest(vi.fn())({}, 200, {}, context);
 
-    expect(JSON.parse(context.serverHandoffString)).toEqual({ sentryRelease: 'my-release' });
+    expect(JSON.parse(context.serverHandoffString)).toEqual({ mytracelightRelease: 'my-release' });
   });
 
   // The handoff is rendered verbatim into an inline `<script>`.
@@ -175,7 +175,7 @@ describe('getReleaseModuleCode', () => {
     wrapHandleRequest(vi.fn())({}, 200, {}, context);
 
     expect(context.serverHandoffString).not.toContain('<');
-    expect(JSON.parse(context.serverHandoffString)).toEqual({ sentryRelease: '</script><script>alert(1)</script>' });
+    expect(JSON.parse(context.serverHandoffString)).toEqual({ mytracelightRelease: '</script><script>alert(1)</script>' });
   });
 
   it('leaves a context without a handoff string alone', async () => {

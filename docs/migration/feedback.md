@@ -1,6 +1,6 @@
 # End of Feedback Beta
 
-With the release of 8.0.0, Sentry Feedback is now out of Beta. This means that the usual stability guarantees apply.
+With the release of 8.0.0, MyTraceLight Feedback is now out of Beta. This means that the usual stability guarantees apply.
 
 Feedback 8.0.0 requires server version 24.4.2 and above.
 
@@ -16,7 +16,7 @@ existed in 7.x and a description of how they have changed in v8.
 
 | Method Name                                                   | Replacement                                                    | Notes                                                                                                                                                                                                                             |
 | ------------------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Sentry.getClient<BrowserClient>()?.getIntegration(Feedback)` | `const feedback = Sentry.getFeedback()`                        | Get a type-safe reference to the configured feedbackIntegration instance.                                                                                                                                                         |
+| `MyTraceLight.getClient<BrowserClient>()?.getIntegration(Feedback)` | `const feedback = MyTraceLight.getFeedback()`                        | Get a type-safe reference to the configured feedbackIntegration instance.                                                                                                                                                         |
 | `feedback.getWidget()`                                        | `const widget = feedback.createWidget(); widget.appendToDom()` | The SDK no longer maintains a stack of form instances. If you call `createWidget()` a new widget will be inserted into the DOM and an `ActorComponent` returned allows you control over the lifecycle of the widget.              |
 | `feedback.openDialog()`                                       | `widget.open()`                                                | Make the form inside the widget visible.                                                                                                                                                                                          |
 | `feedback.closeDialog()`                                      | `widget.close()`                                               | Make the form inside the widget hidden in the page. Success/Error messages will still be rendered and will hide themselves if the form was recently submitted.                                                                    |
@@ -34,7 +34,7 @@ feedback form.
 In your SDK setup:
 
 ```javascript
-Sentry.init({
+MyTraceLight.init({
   integrations: [
     feedbackIntegration({
       autoInject: true,
@@ -55,7 +55,7 @@ First, get a reference to the feedback integration instance:
 ```javascript
 // Option 1: Keep a reference when you setup the sdk:
 const feedbackInstance = feedbackIntegration();
-Sentry.init({
+MyTraceLight.init({
   integrations: [feedbackInstance],
 });
 
@@ -145,5 +145,5 @@ users.
 | -                | `successMessageText`    | `"Thank you for your report!"` |
 
 Some theme/color configuration values have been added & changed to make it easier to style the widget. Refer to the
-[Feedback Configuration docs](https://docs.sentry.io/platforms/javascript/user-feedback/configuration/#user-feedback-widget)
+[Feedback Configuration docs](https://docs.mytracelight.my.id/platforms/javascript/user-feedback/configuration/#user-feedback-widget)
 to see the supported fields and their default values.

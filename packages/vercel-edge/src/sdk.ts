@@ -1,5 +1,5 @@
 import { diag, DiagLogLevel, propagation, trace } from '@opentelemetry/api';
-import type { Client, Integration } from '@sentry/core';
+import type { Client, Integration } from '@mytracelight/core';
 import {
   _INTERNAL_captureOptionsSetByUser,
   consoleIntegration,
@@ -17,13 +17,13 @@ import {
   requestDataIntegration,
   stackParserFromStackParserOptions,
   warnIfClientIsActive,
-} from '@sentry/core';
-import { _INTERNAL_getReleaseFromCommitEnv as getReleaseFromCommitEnv, nodeStackLineParser } from '@sentry/core/server';
+} from '@mytracelight/core';
+import { _INTERNAL_getReleaseFromCommitEnv as getReleaseFromCommitEnv, nodeStackLineParser } from '@mytracelight/core/server';
 import {
-  SentryPropagator,
-  SentryTracerProvider,
+  MyTraceLightPropagator,
+  MyTraceLightTracerProvider,
   setOpenTelemetryContextAsyncContextStrategy,
-} from '@sentry/opentelemetry';
+} from '@mytracelight/opentelemetry';
 import { VercelEdgeClient } from './client';
 import { winterCGFetchIntegration } from './integrations/wintercg-fetch';
 import { makeEdgeTransport } from './transports';
@@ -49,7 +49,7 @@ export function getDefaultIntegrations(): Integration[] {
   ];
 }
 
-/** Inits the Sentry NextJS SDK on the Edge Runtime. */
+/** Inits the MyTraceLight NextJS SDK on the Edge Runtime. */
 export function init(userOptions: VercelEdgeOptions = {}): Client {
   const options = _INTERNAL_captureOptionsSetByUser(userOptions);
 
@@ -62,27 +62,27 @@ export function init(userOptions: VercelEdgeOptions = {}): Client {
     options.defaultIntegrations = getDefaultIntegrations();
   }
 
-  if (options.dsn === undefined && process.env.SENTRY_DSN) {
-    options.dsn = process.env.SENTRY_DSN;
+  if (options.dsn === undefined && process.env.MYTRACELIGHT_DSN) {
+    options.dsn = process.env.MYTRACELIGHT_DSN;
   }
 
-  if (options.tracesSampleRate === undefined && process.env.SENTRY_TRACES_SAMPLE_RATE) {
-    const tracesSampleRate = parseFloat(process.env.SENTRY_TRACES_SAMPLE_RATE);
+  if (options.tracesSampleRate === undefined && process.env.MYTRACELIGHT_TRACES_SAMPLE_RATE) {
+    const tracesSampleRate = parseFloat(process.env.MYTRACELIGHT_TRACES_SAMPLE_RATE);
     if (isFinite(tracesSampleRate)) {
       options.tracesSampleRate = tracesSampleRate;
     }
   }
 
   if (options.release === undefined) {
-    const detectedRelease = getSentryRelease();
+    const detectedRelease = getMyTraceLightRelease();
     if (detectedRelease !== undefined) {
       options.release = detectedRelease;
     }
   }
 
-  options.environment = options.environment || process.env.SENTRY_ENVIRONMENT || getVercelEnv() || process.env.NODE_ENV;
+  options.environment = options.environment || process.env.MYTRACELIGHT_ENVIRONMENT || getVercelEnv() || process.env.NODE_ENV;
 
-  options.traceLifecycle = options.traceLifecycle ?? getTraceLifecycleFromEnv(process.env.SENTRY_TRACE_LIFECYCLE);
+  options.traceLifecycle = options.traceLifecycle ?? getTraceLifecycleFromEnv(process.env.MYTRACELIGHT_TRACE_LIFECYCLE);
 
   warnIfClientIsActive();
 
@@ -113,10 +113,10 @@ export function setupOtel(client: VercelEdgeClient): void {
     setupOpenTelemetryLogger();
   }
 
-  const provider = new SentryTracerProvider();
+  const provider = new MyTraceLightTracerProvider();
 
   trace.setGlobalTracerProvider(provider);
-  propagation.setGlobalPropagator(new SentryPropagator());
+  propagation.setGlobalPropagator(new MyTraceLightPropagator());
 
   client.traceProvider = provider;
 }
@@ -142,15 +142,15 @@ function setupOpenTelemetryLogger(): void {
 /**
  * Returns a release dynamically from environment variables.
  */
-export function getSentryRelease(fallback?: string): string | undefined {
-  // Always read first as Sentry takes this as precedence
-  if (process.env.SENTRY_RELEASE) {
-    return process.env.SENTRY_RELEASE;
+export function getMyTraceLightRelease(fallback?: string): string | undefined {
+  // Always read first as MyTraceLight takes this as precedence
+  if (process.env.MYTRACELIGHT_RELEASE) {
+    return process.env.MYTRACELIGHT_RELEASE;
   }
 
-  // This supports the variable that sentry-webpack-plugin injects
-  if (GLOBAL_OBJ.SENTRY_RELEASE?.id) {
-    return GLOBAL_OBJ.SENTRY_RELEASE.id;
+  // This supports the variable that mytracelight-webpack-plugin injects
+  if (GLOBAL_OBJ.MYTRACELIGHT_RELEASE?.id) {
+    return GLOBAL_OBJ.MYTRACELIGHT_RELEASE.id;
   }
 
   return getReleaseFromCommitEnv() || fallback;

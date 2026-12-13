@@ -1,15 +1,15 @@
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { renderToString } from '@solidjs/web';
 import { createComponent, createMemo, Errored } from 'solid-js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { solidServerErrorsIntegration } from '../../../src/solid2/server';
 
-const captureException = vi.spyOn(SentryCore, 'captureException').mockReturnValue('event-id');
+const captureException = vi.spyOn(MyTraceLightCore, 'captureException').mockReturnValue('event-id');
 
 describe('solidServerErrorsIntegration', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    solidServerErrorsIntegration().setup!({} as SentryCore.Client);
+    solidServerErrorsIntegration().setup!({} as MyTraceLightCore.Client);
   });
 
   it('captures an error an <Errored> boundary renders a fallback for', () => {

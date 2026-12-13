@@ -1,8 +1,8 @@
-import { withSentry } from '@sentry/solidstart/vite';
+import { withMyTraceLight } from '@mytracelight/solidstart/vite';
 import { defineConfig } from '@solidjs/start/config';
 
 export default defineConfig(
-  withSentry(
+  withMyTraceLight(
     {
       ssr: false,
       middleware: './src/middleware.ts',

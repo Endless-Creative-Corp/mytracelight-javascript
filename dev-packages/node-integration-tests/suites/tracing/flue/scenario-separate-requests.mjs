@@ -1,9 +1,9 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { __flueBindAgentModule, init, instrument, useModel } from '@flue/runtime';
 import { start } from '@flue/runtime/node';
 import { fauxAssistantMessage, fauxProvider } from '@earendil-works/pi-ai/providers/faux';
 
-instrument(Sentry.createFlueInstrumentation());
+instrument(MyTraceLight.createFlueInstrumentation());
 
 const faux = fauxProvider({
   provider: 'faux',
@@ -22,9 +22,9 @@ const flue = await start({ agents: [Hello], providers: [faux.provider] });
 // Each request gets its own isolation scope and trace, as the http integration gives a real one. The
 // first dispatch starts Flue's claim loop, which keeps request-a's context for every later run.
 for (const name of ['request-a', 'request-b']) {
-  await Sentry.withIsolationScope(() =>
-    Sentry.startNewTrace(() =>
-      Sentry.startSpan({ name, op: 'http.server' }, async () => {
+  await MyTraceLight.withIsolationScope(() =>
+    MyTraceLight.startNewTrace(() =>
+      MyTraceLight.startSpan({ name, op: 'http.server' }, async () => {
         const agent = init(Hello, { id: name });
         const receipt = await agent.dispatch('Say hello.');
         await agent.read(receipt);
@@ -34,4 +34,4 @@ for (const name of ['request-a', 'request-b']) {
 }
 
 await flue[Symbol.asyncDispose]?.();
-await Sentry.flush(2000);
+await MyTraceLight.flush(2000);

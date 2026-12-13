@@ -2,7 +2,7 @@ import type { InternalOptions } from '../core';
 import { _createRollupPluginInternals } from '../rollup';
 import { createRequire } from 'node:module';
 
-interface SentryVitePlugin {
+interface MyTraceLightVitePlugin {
   name: string;
   enforce: 'pre' | 'post';
   [hook: string]: unknown;
@@ -22,14 +22,14 @@ function getViteMajorVersion(): string | undefined {
   return undefined;
 }
 
-export const sentryVitePlugin = (options?: InternalOptions): SentryVitePlugin[] => {
+export const mytracelightVitePlugin = (options?: InternalOptions): MyTraceLightVitePlugin[] => {
   const { main, transform, post, moduleVersions } = _createRollupPluginInternals(
     options,
     'vite',
     getViteMajorVersion(),
   );
 
-  const plugins: SentryVitePlugin[] = [{ enforce: 'pre', ...main }];
+  const plugins: MyTraceLightVitePlugin[] = [{ enforce: 'pre', ...main }];
 
   if (transform) {
     plugins.push({ enforce: 'pre', ...transform });
@@ -46,4 +46,4 @@ export const sentryVitePlugin = (options?: InternalOptions): SentryVitePlugin[] 
   return plugins;
 };
 
-export type { Options as SentryVitePluginOptions, InternalOptions as SentryVitePluginInternalOptions } from '../core';
+export type { Options as MyTraceLightVitePluginOptions, InternalOptions as MyTraceLightVitePluginInternalOptions } from '../core';

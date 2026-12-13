@@ -1,6 +1,6 @@
-import { getPlaywrightConfig } from '@sentry-internal/test-utils';
+import { getPlaywrightConfig } from '@mytracelight-internal/test-utils';
 
-// `vite build` (where the Sentry SvelteKit plugin's orchestrion transform runs) produces the
+// `vite build` (where the MyTraceLight SvelteKit plugin's orchestrion transform runs) produces the
 // worker; `pnpm preview` (`wrangler pages dev`) serves the built output. `globalSetup` spins up
 // the MySQL container the worker connects to.
 const config = getPlaywrightConfig(

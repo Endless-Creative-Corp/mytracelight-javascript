@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { _INTERNAL_wrapUnlessInstrumented, getInstrumented, markAsInstrumented } from '../src/instrument';
 
 // Clean up the global WeakMap between tests to avoid cross-test pollution
-const GLOBAL_KEY = '__SENTRY_INSTRUMENTED_MAP__' as const;
+const GLOBAL_KEY = '__MYTRACELIGHT_INSTRUMENTED_MAP__' as const;
 
 describe('instrument', () => {
   beforeEach(() => {

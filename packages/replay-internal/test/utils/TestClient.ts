@@ -4,8 +4,8 @@ import type {
   Event,
   ParameterizedString,
   SeverityLevel,
-} from '@sentry/core';
-import { Client, createTransport, initAndBind, resolvedSyncPromise } from '@sentry/core';
+} from '@mytracelight/core';
+import { Client, createTransport, initAndBind, resolvedSyncPromise } from '@mytracelight/core';
 
 export interface TestClientOptions extends ClientOptions, BrowserClientReplayOptions {}
 

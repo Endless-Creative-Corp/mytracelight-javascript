@@ -1,6 +1,6 @@
-import { getCapturedScopesOnSpan, getCurrentScope, getClient } from '@sentry/core';
+import { getCapturedScopesOnSpan, getCurrentScope, getClient } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import * as Sentry from '../../src/';
+import * as MyTraceLight from '../../src/';
 import type { NodeClient } from '../../src/sdk/client';
 import { cleanupOtel, mockSdkInit, resetGlobals } from '../helpers/mockSdkInit';
 
@@ -13,7 +13,7 @@ describe('Integration | Scope', () => {
     ['with tracing', true],
     ['without tracing', false],
   ])('%s', (_name, tracingEnabled) => {
-    it('correctly syncs OTEL context & Sentry hub/scope', async () => {
+    it('correctly syncs OTEL context & MyTraceLight hub/scope', async () => {
       const beforeSend = vi.fn(() => null);
       const beforeSendTransaction = vi.fn(() => null);
 
@@ -29,18 +29,18 @@ describe('Integration | Scope', () => {
 
       rootScope.setTag('tag1', 'val1');
 
-      Sentry.withScope(scope1 => {
+      MyTraceLight.withScope(scope1 => {
         scope1.setTag('tag2', 'val2');
 
-        Sentry.withScope(scope2b => {
+        MyTraceLight.withScope(scope2b => {
           scope2b.setTag('tag3-b', 'val3-b');
         });
 
-        Sentry.withScope(scope2 => {
+        MyTraceLight.withScope(scope2 => {
           scope2.setTag('tag3', 'val3');
 
-          Sentry.startSpan({ name: 'outer' }, span => {
-            // The SentryTracerProvider captures a snapshot (clone) of the active scope at span
+          MyTraceLight.startSpan({ name: 'outer' }, span => {
+            // The MyTraceLightTracerProvider captures a snapshot (clone) of the active scope at span
             // start — for both sampled and non-recording spans — rather than the live instance, so
             // assert the captured scope's data instead of instance identity.
             expect(getCapturedScopesOnSpan(span).scope?.getScopeData().tags).toEqual({
@@ -52,9 +52,9 @@ describe('Integration | Scope', () => {
             spanId = span.spanContext().spanId;
             traceId = span.spanContext().traceId;
 
-            Sentry.setTag('tag4', 'val4');
+            MyTraceLight.setTag('tag4', 'val4');
 
-            Sentry.captureException(error);
+            MyTraceLight.captureException(error);
           });
         });
       });
@@ -152,36 +152,36 @@ describe('Integration | Scope', () => {
 
       rootScope.setTag('tag1', 'val1');
 
-      Sentry.withScope(scope1 => {
+      MyTraceLight.withScope(scope1 => {
         scope1.setTag('tag2', 'val2a');
 
-        Sentry.withScope(scope2 => {
+        MyTraceLight.withScope(scope2 => {
           scope2.setTag('tag3', 'val3a');
 
-          Sentry.startSpan({ name: 'outer' }, span => {
+          MyTraceLight.startSpan({ name: 'outer' }, span => {
             spanId1 = span.spanContext().spanId;
             traceId1 = span.spanContext().traceId;
 
-            Sentry.setTag('tag4', 'val4a');
+            MyTraceLight.setTag('tag4', 'val4a');
 
-            Sentry.captureException(error1);
+            MyTraceLight.captureException(error1);
           });
         });
       });
 
-      Sentry.withScope(scope1 => {
+      MyTraceLight.withScope(scope1 => {
         scope1.setTag('tag2', 'val2b');
 
-        Sentry.withScope(scope2 => {
+        MyTraceLight.withScope(scope2 => {
           scope2.setTag('tag3', 'val3b');
 
-          Sentry.startSpan({ name: 'outer' }, span => {
+          MyTraceLight.startSpan({ name: 'outer' }, span => {
             spanId2 = span.spanContext().spanId;
             traceId2 = span.spanContext().traceId;
 
-            Sentry.setTag('tag4', 'val4b');
+            MyTraceLight.setTag('tag4', 'val4b');
 
-            Sentry.captureException(error2);
+            MyTraceLight.captureException(error2);
           });
         });
       });
@@ -249,12 +249,12 @@ describe('Integration | Scope', () => {
     });
 
     it('works before calling init', () => {
-      const globalScope = Sentry.getGlobalScope();
+      const globalScope = MyTraceLight.getGlobalScope();
       expect(globalScope).toBeDefined();
       // No client attached
       expect(globalScope.getClient()).toBeUndefined();
       // Repeatedly returns the same instance
-      expect(Sentry.getGlobalScope()).toBe(globalScope);
+      expect(MyTraceLight.getGlobalScope()).toBe(globalScope);
 
       globalScope.setTag('tag1', 'val1');
       globalScope.setTag('tag2', 'val2');
@@ -262,24 +262,24 @@ describe('Integration | Scope', () => {
       expect(globalScope.getScopeData().tags).toEqual({ tag1: 'val1', tag2: 'val2' });
 
       // Now when we call init, the global scope remains intact
-      Sentry.init({ traceLifecycle: 'static', dsn: 'https://username@domain/123', defaultIntegrations: false });
+      MyTraceLight.init({ traceLifecycle: 'static', dsn: 'https://username@domain/123', defaultIntegrations: false });
 
       expect(globalScope.getClient()).toBeUndefined();
-      expect(Sentry.getGlobalScope()).toBe(globalScope);
+      expect(MyTraceLight.getGlobalScope()).toBe(globalScope);
       expect(globalScope.getScopeData().tags).toEqual({ tag1: 'val1', tag2: 'val2' });
     });
 
     it('is applied to events', async () => {
       const beforeSend = vi.fn();
       mockSdkInit({ beforeSend });
-      const client = Sentry.getClient();
+      const client = MyTraceLight.getClient();
 
-      const globalScope = Sentry.getGlobalScope();
+      const globalScope = MyTraceLight.getGlobalScope();
       globalScope.setTag('tag1', 'val1');
       globalScope.setTag('tag2', 'val2');
 
       const error = new Error('test error');
-      Sentry.captureException(error);
+      MyTraceLight.captureException(error);
 
       await client?.flush();
 
@@ -306,12 +306,12 @@ describe('Integration | Scope', () => {
     });
 
     it('works before calling init', () => {
-      const isolationScope = Sentry.getIsolationScope();
+      const isolationScope = MyTraceLight.getIsolationScope();
       expect(isolationScope).toBeDefined();
       // No client attached
       expect(isolationScope.getClient()).toBeUndefined();
       // Repeatedly returns the same instance
-      expect(Sentry.getIsolationScope()).toBe(isolationScope);
+      expect(MyTraceLight.getIsolationScope()).toBe(isolationScope);
 
       isolationScope.setTag('tag1', 'val1');
       isolationScope.setTag('tag2', 'val2');
@@ -319,25 +319,25 @@ describe('Integration | Scope', () => {
       expect(isolationScope.getScopeData().tags).toEqual({ tag1: 'val1', tag2: 'val2' });
 
       // Now when we call init, the isolation scope remains intact
-      Sentry.init({ traceLifecycle: 'static', dsn: 'https://username@domain/123', defaultIntegrations: false });
+      MyTraceLight.init({ traceLifecycle: 'static', dsn: 'https://username@domain/123', defaultIntegrations: false });
 
       // client is only attached to global scope by default
       expect(isolationScope.getClient()).toBeUndefined();
-      expect(Sentry.getIsolationScope()).toBe(isolationScope);
+      expect(MyTraceLight.getIsolationScope()).toBe(isolationScope);
       expect(isolationScope.getScopeData().tags).toEqual({ tag1: 'val1', tag2: 'val2' });
     });
 
     it('is applied to events', async () => {
       const beforeSend = vi.fn();
       mockSdkInit({ beforeSend });
-      const client = Sentry.getClient();
+      const client = MyTraceLight.getClient();
 
-      const isolationScope = Sentry.getIsolationScope();
+      const isolationScope = MyTraceLight.getIsolationScope();
       isolationScope.setTag('tag1', 'val1');
       isolationScope.setTag('tag2', 'val2');
 
       const error = new Error('test error');
-      Sentry.captureException(error);
+      MyTraceLight.captureException(error);
 
       await client?.flush();
 
@@ -360,30 +360,30 @@ describe('Integration | Scope', () => {
     it('withIsolationScope works', async () => {
       const beforeSend = vi.fn();
       mockSdkInit({ beforeSend });
-      const client = Sentry.getClient();
+      const client = MyTraceLight.getClient();
 
-      const initialIsolationScope = Sentry.getIsolationScope();
+      const initialIsolationScope = MyTraceLight.getIsolationScope();
       initialIsolationScope.setTag('tag1', 'val1');
       initialIsolationScope.setTag('tag2', 'val2');
 
-      const initialCurrentScope = Sentry.getCurrentScope();
+      const initialCurrentScope = MyTraceLight.getCurrentScope();
 
       const error = new Error('test error');
 
-      Sentry.withIsolationScope(newIsolationScope => {
+      MyTraceLight.withIsolationScope(newIsolationScope => {
         newIsolationScope.setTag('tag4', 'val4');
       });
 
-      Sentry.withIsolationScope(newIsolationScope => {
-        expect(Sentry.getCurrentScope()).not.toBe(initialCurrentScope);
-        expect(Sentry.getIsolationScope()).toBe(newIsolationScope);
+      MyTraceLight.withIsolationScope(newIsolationScope => {
+        expect(MyTraceLight.getCurrentScope()).not.toBe(initialCurrentScope);
+        expect(MyTraceLight.getIsolationScope()).toBe(newIsolationScope);
         expect(newIsolationScope).not.toBe(initialIsolationScope);
 
         // Data is forked off original isolation scope
         expect(newIsolationScope.getScopeData().tags).toEqual({ tag1: 'val1', tag2: 'val2' });
         newIsolationScope.setTag('tag3', 'val3');
 
-        Sentry.captureException(error);
+        MyTraceLight.captureException(error);
       });
 
       expect(initialIsolationScope.getScopeData().tags).toEqual({ tag1: 'val1', tag2: 'val2' });
@@ -410,24 +410,24 @@ describe('Integration | Scope', () => {
     it('can be deeply nested', async () => {
       const beforeSend = vi.fn();
       mockSdkInit({ beforeSend });
-      const client = Sentry.getClient();
+      const client = MyTraceLight.getClient();
 
-      const initialIsolationScope = Sentry.getIsolationScope();
+      const initialIsolationScope = MyTraceLight.getIsolationScope();
       initialIsolationScope.setTag('tag1', 'val1');
 
       const error = new Error('test error');
 
-      Sentry.withIsolationScope(newIsolationScope => {
+      MyTraceLight.withIsolationScope(newIsolationScope => {
         newIsolationScope.setTag('tag2', 'val2');
 
-        Sentry.withIsolationScope(newIsolationScope => {
+        MyTraceLight.withIsolationScope(newIsolationScope => {
           newIsolationScope.setTag('tag3', 'val3');
 
-          Sentry.withIsolationScope(newIsolationScope => {
+          MyTraceLight.withIsolationScope(newIsolationScope => {
             newIsolationScope.setTag('tag4', 'val4');
           });
 
-          Sentry.captureException(error);
+          MyTraceLight.captureException(error);
         });
       });
 
@@ -457,12 +457,12 @@ describe('Integration | Scope', () => {
     });
 
     it('works before calling init', () => {
-      const currentScope = Sentry.getCurrentScope();
+      const currentScope = MyTraceLight.getCurrentScope();
       expect(currentScope).toBeDefined();
       // No client attached
       expect(currentScope.getClient()).toBeUndefined();
       // Repeatedly returns the same instance
-      expect(Sentry.getCurrentScope()).toBe(currentScope);
+      expect(MyTraceLight.getCurrentScope()).toBe(currentScope);
 
       currentScope.setTag('tag1', 'val1');
       currentScope.setTag('tag2', 'val2');
@@ -470,26 +470,26 @@ describe('Integration | Scope', () => {
       expect(currentScope.getScopeData().tags).toEqual({ tag1: 'val1', tag2: 'val2' });
 
       // Now when we call init, the current scope remains intact
-      Sentry.init({ traceLifecycle: 'static', dsn: 'https://username@domain/123', defaultIntegrations: false });
+      MyTraceLight.init({ traceLifecycle: 'static', dsn: 'https://username@domain/123', defaultIntegrations: false });
 
       // client is attached to current scope
       expect(currentScope.getClient()).toBeDefined();
 
-      expect(Sentry.getCurrentScope()).toBe(currentScope);
+      expect(MyTraceLight.getCurrentScope()).toBe(currentScope);
       expect(currentScope.getScopeData().tags).toEqual({ tag1: 'val1', tag2: 'val2' });
     });
 
     it('is applied to events', async () => {
       const beforeSend = vi.fn();
       mockSdkInit({ beforeSend });
-      const client = Sentry.getClient();
+      const client = MyTraceLight.getClient();
 
-      const currentScope = Sentry.getCurrentScope();
+      const currentScope = MyTraceLight.getCurrentScope();
       currentScope.setTag('tag1', 'val1');
       currentScope.setTag('tag2', 'val2');
 
       const error = new Error('test error');
-      Sentry.captureException(error);
+      MyTraceLight.captureException(error);
 
       await client?.flush();
 
@@ -512,29 +512,29 @@ describe('Integration | Scope', () => {
     it('withScope works', async () => {
       const beforeSend = vi.fn();
       mockSdkInit({ beforeSend });
-      const client = Sentry.getClient();
+      const client = MyTraceLight.getClient();
 
-      const isolationScope = Sentry.getIsolationScope();
-      const initialCurrentScope = Sentry.getCurrentScope();
+      const isolationScope = MyTraceLight.getIsolationScope();
+      const initialCurrentScope = MyTraceLight.getCurrentScope();
       initialCurrentScope.setTag('tag1', 'val1');
       initialCurrentScope.setTag('tag2', 'val2');
 
       const error = new Error('test error');
 
-      Sentry.withScope(newCurrentScope => {
+      MyTraceLight.withScope(newCurrentScope => {
         newCurrentScope.setTag('tag4', 'val4');
       });
 
-      Sentry.withScope(newCurrentScope => {
-        expect(Sentry.getCurrentScope()).toBe(newCurrentScope);
-        expect(Sentry.getIsolationScope()).toBe(isolationScope);
+      MyTraceLight.withScope(newCurrentScope => {
+        expect(MyTraceLight.getCurrentScope()).toBe(newCurrentScope);
+        expect(MyTraceLight.getIsolationScope()).toBe(isolationScope);
         expect(newCurrentScope).not.toBe(initialCurrentScope);
 
         // Data is forked off original isolation scope
         expect(newCurrentScope.getScopeData().tags).toEqual({ tag1: 'val1', tag2: 'val2' });
         newCurrentScope.setTag('tag3', 'val3');
 
-        Sentry.captureException(error);
+        MyTraceLight.captureException(error);
       });
 
       expect(initialCurrentScope.getScopeData().tags).toEqual({ tag1: 'val1', tag2: 'val2' });
@@ -561,27 +561,27 @@ describe('Integration | Scope', () => {
     it('can be deeply nested', async () => {
       const beforeSend = vi.fn();
       mockSdkInit({ beforeSend });
-      const client = Sentry.getClient();
+      const client = MyTraceLight.getClient();
 
-      const initialCurrentScope = Sentry.getCurrentScope();
+      const initialCurrentScope = MyTraceLight.getCurrentScope();
       initialCurrentScope.setTag('tag1', 'val1');
 
       const error = new Error('test error');
 
-      Sentry.withScope(currentScope => {
+      MyTraceLight.withScope(currentScope => {
         currentScope.setTag('tag2', 'val2');
-        expect(Sentry.getCurrentScope()).toBe(currentScope);
+        expect(MyTraceLight.getCurrentScope()).toBe(currentScope);
 
-        Sentry.withScope(currentScope => {
+        MyTraceLight.withScope(currentScope => {
           currentScope.setTag('tag3', 'val3');
-          expect(Sentry.getCurrentScope()).toBe(currentScope);
+          expect(MyTraceLight.getCurrentScope()).toBe(currentScope);
 
-          Sentry.withScope(currentScope => {
+          MyTraceLight.withScope(currentScope => {
             currentScope.setTag('tag4', 'val4');
-            expect(Sentry.getCurrentScope()).toBe(currentScope);
+            expect(MyTraceLight.getCurrentScope()).toBe(currentScope);
           });
 
-          Sentry.captureException(error);
+          MyTraceLight.captureException(error);
         });
       });
 
@@ -607,24 +607,24 @@ describe('Integration | Scope', () => {
     it('automatically forks with OTEL context', async () => {
       const beforeSend = vi.fn();
       mockSdkInit({ beforeSend });
-      const client = Sentry.getClient();
+      const client = MyTraceLight.getClient();
 
-      const initialCurrentScope = Sentry.getCurrentScope();
+      const initialCurrentScope = MyTraceLight.getCurrentScope();
       initialCurrentScope.setTag('tag1', 'val1');
 
       const error = new Error('test error');
 
-      Sentry.startSpan({ name: 'outer' }, () => {
-        Sentry.getCurrentScope().setTag('tag2', 'val2');
+      MyTraceLight.startSpan({ name: 'outer' }, () => {
+        MyTraceLight.getCurrentScope().setTag('tag2', 'val2');
 
-        Sentry.startSpan({ name: 'inner 1' }, () => {
-          Sentry.getCurrentScope().setTag('tag3', 'val3');
+        MyTraceLight.startSpan({ name: 'inner 1' }, () => {
+          MyTraceLight.getCurrentScope().setTag('tag3', 'val3');
 
-          Sentry.startSpan({ name: 'inner 2' }, () => {
-            Sentry.getCurrentScope().setTag('tag4', 'val4');
+          MyTraceLight.startSpan({ name: 'inner 2' }, () => {
+            MyTraceLight.getCurrentScope().setTag('tag4', 'val4');
           });
 
-          Sentry.captureException(error);
+          MyTraceLight.captureException(error);
         });
       });
 
@@ -656,21 +656,21 @@ describe('Integration | Scope', () => {
     it('merges data from global, isolation and current scope', async () => {
       const beforeSend = vi.fn();
       mockSdkInit({ beforeSend });
-      const client = Sentry.getClient();
+      const client = MyTraceLight.getClient();
 
-      Sentry.getGlobalScope().setTag('tag1', 'val1');
+      MyTraceLight.getGlobalScope().setTag('tag1', 'val1');
 
       const error = new Error('test error');
 
-      Sentry.withIsolationScope(isolationScope => {
-        Sentry.getCurrentScope().setTag('tag2', 'val2a');
+      MyTraceLight.withIsolationScope(isolationScope => {
+        MyTraceLight.getCurrentScope().setTag('tag2', 'val2a');
         isolationScope.setTag('tag2', 'val2b');
         isolationScope.setTag('tag3', 'val3');
 
-        Sentry.withScope(currentScope => {
+        MyTraceLight.withScope(currentScope => {
           currentScope.setTag('tag4', 'val4');
 
-          Sentry.captureException(error);
+          MyTraceLight.captureException(error);
         });
       });
 

@@ -1,11 +1,11 @@
-import { debug, getOriginalFunction } from '@sentry/core';
-import type { WrappedFunction } from '@sentry/core';
+import { debug, getOriginalFunction } from '@mytracelight/core';
+import type { WrappedFunction } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../../debug-build';
 import type { Hono, HonoRoute } from './honoTypes';
 import { getMiddlewareFlags } from './isMiddleware';
 import { patchAppRequest } from './patchAppRequest';
 import { wrapMiddlewareWithSpan } from './wrapMiddlewareSpan';
-import { sentryOriginalTraps } from './sentryOriginalTraps';
+import { mytracelightOriginalTraps } from './mytracelightOriginalTraps';
 
 export type { HonoRoute };
 
@@ -89,7 +89,7 @@ export function installRouteHookOnPrototype(honoBaseProto: HonoBaseProto): Route
 
       return Reflect.apply(_target, thisArg, args);
     },
-    ...sentryOriginalTraps(originalRoute),
+    ...mytracelightOriginalTraps(originalRoute),
   });
   honoBaseProto.__sentryRouteHook__ = handle;
 

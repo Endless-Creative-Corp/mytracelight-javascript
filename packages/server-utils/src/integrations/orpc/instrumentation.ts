@@ -22,7 +22,7 @@ import {
   startInactiveSpan,
   updateSpanName,
   withScope,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { CHANNELS } from '../../orchestrion/channels';
 import type { OrchestrionChannelContext } from '../../orchestrion/types';
 import { bindTracingChannelToSpan, safeChannelCallback } from '../../tracing-channel';

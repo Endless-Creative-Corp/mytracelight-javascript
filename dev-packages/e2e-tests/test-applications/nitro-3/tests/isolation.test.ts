@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('Isolation scope prevents tag leaking between requests', async ({ request }) => {
   const segmentSpanPromise = waitForStreamedSpan('nitro-3', span => {

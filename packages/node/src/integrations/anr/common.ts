@@ -1,4 +1,4 @@
-import type { Contexts, DsnComponents, Primitive, SdkMetadata } from '@sentry/core';
+import type { Contexts, DsnComponents, Primitive, SdkMetadata } from '@mytracelight/core';
 
 /**
  * Configuration options for the ANR (Application Not Responding) integration.
@@ -6,7 +6,7 @@ import type { Contexts, DsnComponents, Primitive, SdkMetadata } from '@sentry/co
  * These options control how the ANR detection system monitors the Node.js event loop
  * and reports blocking events.
  *
- * @deprecated The ANR integration has been deprecated. Use `eventLoopBlockIntegration` from `@sentry/node-native` instead.
+ * @deprecated The ANR integration has been deprecated. Use `eventLoopBlockIntegration` from `@mytracelight/node-native` instead.
  */
 export interface AnrIntegrationOptions {
   /**
@@ -47,7 +47,7 @@ export interface AnrIntegrationOptions {
    * Maximum number of ANR events to send per application session.
    *
    * Once this limit is reached, the ANR worker thread will exit to prevent
-   * sending duplicate events. This helps avoid spamming Sentry with repeated
+   * sending duplicate events. This helps avoid spamming MyTraceLight with repeated
    * ANR events from the same blocking issue.
    *
    * @default 1
@@ -58,7 +58,7 @@ export interface AnrIntegrationOptions {
    * Static tags to include with all ANR events.
    *
    * These tags will be attached to every ANR event sent by this integration,
-   * useful for categorizing or filtering ANR events in Sentry.
+   * useful for categorizing or filtering ANR events in MyTraceLight.
    */
   staticTags: { [key: string]: Primitive };
 

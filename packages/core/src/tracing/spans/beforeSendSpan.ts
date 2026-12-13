@@ -12,7 +12,7 @@ import { safeCallback } from '../../utils/safeCallback';
  *
  * @example
  *
- * Sentry.init({
+ * MyTraceLight.init({
  *   traceLifecycle: 'static',
  *   beforeSendSpan: withStaticSpan((span) => {
  *     // span is of type SpanJSON

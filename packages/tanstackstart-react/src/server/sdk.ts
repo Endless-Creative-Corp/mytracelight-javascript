@@ -1,7 +1,7 @@
-import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata, consoleSandbox, debug, getClient } from '@sentry/core';
-import type { NodeClient, NodeOptions } from '@sentry/node';
-import { getDefaultIntegrations as getDefaultNodeIntegrations, init as initNodeSdk } from '@sentry/node';
-import { instrumentTunnelServers } from '@sentry/server-utils';
+import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata, consoleSandbox, debug, getClient } from '@mytracelight/core';
+import type { NodeClient, NodeOptions } from '@mytracelight/node';
+import { getDefaultIntegrations as getDefaultNodeIntegrations, init as initNodeSdk } from '@mytracelight/node';
+import { instrumentTunnelServers } from '@mytracelight/server-utils';
 
 /**
  * Initializes the server side of the TanStack Start React SDK
@@ -9,7 +9,7 @@ import { instrumentTunnelServers } from '@sentry/server-utils';
 export function init(options: NodeOptions): NodeClient | undefined {
   // TanStack Start prerenders by running the server at build time.
   if (process.env.TSS_PRERENDERING === 'true') {
-    debug.log('Detected a TanStack Start prerender build. Skipping Sentry server initialization.');
+    debug.log('Detected a TanStack Start prerender build. Skipping MyTraceLight server initialization.');
     return undefined;
   }
 
@@ -19,28 +19,28 @@ export function init(options: NodeOptions): NodeClient | undefined {
   if (activeClient) {
     consoleSandbox(() => {
       console.log(
-        '[Sentry] The Sentry server SDK is already initialized, skipping a second initialization. With Nitro, the server build loads `instrument.server` when the server starts, so a `node --import` preload of it or an import of it in the server entry is no longer needed and can be removed.',
+        '[MyTraceLight] The MyTraceLight server SDK is already initialized, skipping a second initialization. With Nitro, the server build loads `instrument.server` when the server starts, so a `node --import` preload of it or an import of it in the server entry is no longer needed and can be removed.',
       );
     });
     return activeClient;
   }
 
-  const sentryOptions: NodeOptions = {
+  const mytracelightOptions: NodeOptions = {
     defaultIntegrations: [...getDefaultNodeIntegrations(options)],
     ..._INTERNAL_captureOptionsSetByUser(options),
   };
 
-  applySdkMetadata(sentryOptions, 'tanstackstart-react', ['tanstackstart-react', 'node']);
+  applySdkMetadata(mytracelightOptions, 'tanstackstart-react', ['tanstackstart-react', 'node']);
 
-  sentryOptions.ignoreSpans = [
-    ...(sentryOptions.ignoreSpans || []),
+  mytracelightOptions.ignoreSpans = [
+    ...(mytracelightOptions.ignoreSpans || []),
     /\/node_modules\//,
     /\/@id\//,
     /\/@react-refresh/,
     /\/@vite\//,
   ];
 
-  const client = initNodeSdk(sentryOptions);
+  const client = initNodeSdk(mytracelightOptions);
   // `tunnelRoute` enables the tunnel when the server entry loads, after this preload, so the servers must be ready to
   // answer it already.
   instrumentTunnelServers();

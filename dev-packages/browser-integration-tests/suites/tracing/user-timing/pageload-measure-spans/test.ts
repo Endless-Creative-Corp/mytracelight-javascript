@@ -1,18 +1,18 @@
 import { URL_FULL, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 import { collectStreamedSpans, getSpanOp, waitForStreamedSpan } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('clamps pre-SDK measures to the document request start', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('clamps pre-SDK measures to the document request start', async ({ getLocalTestUrl, page }) => {
   const spans = collectStreamedSpans(page);
   const pageloadPromise = waitForStreamedSpan(page, span => span.is_segment && getSpanOp(span) === 'pageload');
   const url = await getLocalTestUrl({ testDir: __dirname });
   await page.goto(url);
   const pageload = await pageloadPromise;
-  await page.evaluate(() => (window as any).Sentry.flush());
+  await page.evaluate(() => (window as any).MyTraceLight.flush());
 
   const browserSpans = spans.filter(span => getSpanOp(span)?.startsWith('browser'));
   expect(browserSpans.length).toBeGreaterThanOrEqual(4);

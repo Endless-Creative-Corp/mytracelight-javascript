@@ -1,5 +1,5 @@
-import * as SentryCore from '@sentry/core';
-import * as SentryCoreServer from '@sentry/core/server';
+import * as MyTraceLightCore from '@mytracelight/core';
+import * as MyTraceLightCoreServer from '@mytracelight/core/server';
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 import { captureNitroRequestError, captureNitroTaskError } from '../../../src/integrations/nitro/captureErrors';
 
@@ -20,8 +20,8 @@ describe('nitro error capture', () => {
   let flushSpy: MockInstance;
 
   beforeEach(() => {
-    captureExceptionSpy = vi.spyOn(SentryCore, 'captureException').mockImplementation(() => 'id');
-    flushSpy = vi.spyOn(SentryCoreServer, 'flushIfServerless').mockResolvedValue(undefined);
+    captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException').mockImplementation(() => 'id');
+    flushSpy = vi.spyOn(MyTraceLightCoreServer, 'flushIfServerless').mockResolvedValue(undefined);
   });
 
   afterEach(() => {
@@ -113,10 +113,10 @@ describe('nitro error capture', () => {
     describe('with `shouldHandleError` set on `nitroIntegration`', () => {
       function mockShouldHandleError(shouldHandleError: (error: unknown) => boolean): MockInstance {
         const shouldHandleErrorSpy = vi.fn(shouldHandleError);
-        vi.spyOn(SentryCore, 'getClient').mockReturnValue({
+        vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue({
           getIntegrationByName: (name: string) =>
             name === 'Nitro' ? { name, getShouldHandleError: () => shouldHandleErrorSpy } : undefined,
-        } as unknown as SentryCore.Client);
+        } as unknown as MyTraceLightCore.Client);
         return shouldHandleErrorSpy;
       }
 
@@ -154,10 +154,10 @@ describe('nitro error capture', () => {
       });
 
       it('does not capture any error when it is `false`', async () => {
-        vi.spyOn(SentryCore, 'getClient').mockReturnValue({
+        vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue({
           getIntegrationByName: (name: string) =>
             name === 'Nitro' ? { name, getShouldHandleError: () => false } : undefined,
-        } as unknown as SentryCore.Client);
+        } as unknown as MyTraceLightCore.Client);
 
         await captureNitroRequestError(new Error('Database unavailable'));
 
@@ -207,10 +207,10 @@ describe('nitro error capture', () => {
 
     it('does not pass the error to `shouldHandleError`', async () => {
       const shouldHandleError = vi.fn(() => false);
-      vi.spyOn(SentryCore, 'getClient').mockReturnValue({
+      vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue({
         getIntegrationByName: (name: string) =>
           name === 'Nitro' ? { name, getShouldHandleError: () => shouldHandleError } : undefined,
-      } as unknown as SentryCore.Client);
+      } as unknown as MyTraceLightCore.Client);
 
       await captureNitroTaskError(new Error('Task failed'), task);
 
@@ -220,10 +220,10 @@ describe('nitro error capture', () => {
 
     describe('with `shouldHandleTaskError` set on `nitroIntegration`', () => {
       function mockShouldHandleTaskError(shouldHandleTaskError: ((error: unknown) => boolean) | false): void {
-        vi.spyOn(SentryCore, 'getClient').mockReturnValue({
+        vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue({
           getIntegrationByName: (name: string) =>
             name === 'Nitro' ? { name, getShouldHandleTaskError: () => shouldHandleTaskError } : undefined,
-        } as unknown as SentryCore.Client);
+        } as unknown as MyTraceLightCore.Client);
       }
 
       it('passes the error and the task event', async () => {

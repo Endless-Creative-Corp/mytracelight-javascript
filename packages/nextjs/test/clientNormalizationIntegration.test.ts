@@ -1,5 +1,5 @@
-import type { StackFrame } from '@sentry/core';
-import * as SentryReact from '@sentry/react';
+import type { StackFrame } from '@mytracelight/core';
+import * as MyTraceLightReact from '@mytracelight/react';
 import { JSDOM } from 'jsdom';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { nextjsClientStackFrameNormalizationIntegration } from '../src/client/clientNormalizationIntegration';
@@ -16,7 +16,7 @@ type Iteratee = (frame: StackFrame) => StackFrame;
 
 function captureIteratee(options: Parameters<typeof nextjsClientStackFrameNormalizationIntegration>[0]): Iteratee {
   let iteratee: Iteratee | undefined;
-  const spy = vi.spyOn(SentryReact, 'rewriteFramesIntegration').mockImplementation(rewriteFramesOptions => {
+  const spy = vi.spyOn(MyTraceLightReact, 'rewriteFramesIntegration').mockImplementation(rewriteFramesOptions => {
     iteratee = rewriteFramesOptions?.iteratee as Iteratee;
     return { name: 'RewriteFrames', processEvent: e => e };
   });

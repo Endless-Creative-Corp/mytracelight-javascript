@@ -1,6 +1,6 @@
-import * as Sentry from '@sentry/nextjs';
+import * as MyTraceLight from '@mytracelight/nextjs';
 
-Sentry.init({
+MyTraceLight.init({
   traceLifecycle: process.env.NEXT_PUBLIC_E2E_TEST_TRACE_LIFECYCLE === 'static' ? 'static' : undefined,
   environment: 'qa', // dynamic sampling bias to keep transactions
   dsn: process.env.NEXT_PUBLIC_E2E_TEST_DSN,
@@ -8,4 +8,4 @@ Sentry.init({
   tracesSampleRate: 1.0,
 });
 
-export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
+export const onRouterTransitionStart = MyTraceLight.captureRouterTransitionStart;

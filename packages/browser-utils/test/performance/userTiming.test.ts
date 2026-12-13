@@ -1,20 +1,20 @@
-import type * as SentryCore from '@sentry/core';
-import type { Span } from '@sentry/core';
+import type * as MyTraceLightCore from '@mytracelight/core';
+import type { Span } from '@mytracelight/core';
 import {
   getMainCarrier,
   _INTERNAL_performanceTimeToSeconds,
-  SentrySpan,
+  MyTraceLightSpan,
   setCurrentClient,
   spanToJSON,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { _addUserTimingSpan, userTimingIntegration } from '../../src/performance/userTiming';
 import * as utils from '../../src/performance/utils';
 import * as webVitalsUtils from '../../src/web-vitals/utils';
 import { getDefaultClientOptions, TestClient } from '../utils/TestClient';
 
-vi.mock('@sentry/core', async importOriginal => {
-  const actual = await importOriginal<typeof SentryCore>();
+vi.mock('@mytracelight/core', async importOriginal => {
+  const actual = await importOriginal<typeof MyTraceLightCore>();
   return { ...actual, _INTERNAL_performanceTimeToSeconds: vi.fn(actual._INTERNAL_performanceTimeToSeconds) };
 });
 
@@ -26,7 +26,7 @@ describe('userTimingIntegration', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     vi.mocked(_INTERNAL_performanceTimeToSeconds).mockReset();
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
 
     client = new TestClient(getDefaultClientOptions({ tracesSampleRate: 1 }));
     setCurrentClient(client);
@@ -50,7 +50,7 @@ describe('userTimingIntegration', () => {
     );
 
     userTimingIntegration().setup?.(client);
-    const parentSpan = new SentrySpan({ op: 'pageload', name: '/', sampled: true });
+    const parentSpan = new MyTraceLightSpan({ op: 'pageload', name: '/', sampled: true });
 
     client.emit('beforeIdleSpanEnd', parentSpan);
 
@@ -66,11 +66,11 @@ describe('userTimingIntegration', () => {
     userTimingIntegration().setup?.(client);
     performanceEntries.push(createPerformanceEntry('mark', 'initial-render', 12, 0));
 
-    client.emit('beforeIdleSpanEnd', new SentrySpan({ op: 'pageload', name: '/', sampled: true }));
+    client.emit('beforeIdleSpanEnd', new MyTraceLightSpan({ op: 'pageload', name: '/', sampled: true }));
     performanceEntries.push(createPerformanceEntry('measure', 'route-render', 30, 10));
     client.emit(
       'beforeIdleSpanEnd',
-      new SentrySpan({
+      new MyTraceLightSpan({
         op: 'navigation',
         name: '/settings',
         sampled: true,
@@ -84,7 +84,7 @@ describe('userTimingIntegration', () => {
 
   it('reads the latest entries immediately before the segment ends', () => {
     userTimingIntegration().setup?.(client);
-    const parentSpan = new SentrySpan({ op: 'pageload', name: '/', sampled: true });
+    const parentSpan = new MyTraceLightSpan({ op: 'pageload', name: '/', sampled: true });
 
     performanceEntries.push(createPerformanceEntry('measure', 'last-moment-work', 14, 25));
     client.emit('beforeIdleSpanEnd', parentSpan);
@@ -95,7 +95,7 @@ describe('userTimingIntegration', () => {
 
   it('does not capture entries for unrelated idle spans', () => {
     userTimingIntegration().setup?.(client);
-    const idleSpan = new SentrySpan({ op: 'ui.action', name: 'click', sampled: true });
+    const idleSpan = new MyTraceLightSpan({ op: 'ui.action', name: 'click', sampled: true });
     performanceEntries.push(createPerformanceEntry('measure', 'work', 14, 25));
 
     client.emit('beforeIdleSpanEnd', idleSpan);
@@ -105,7 +105,7 @@ describe('userTimingIntegration', () => {
 
   it('ignores entries matching strings and regular expressions', () => {
     userTimingIntegration({ ignore: ['extension-mark', /^framework-/] }).setup?.(client);
-    const parentSpan = new SentrySpan({ op: 'pageload', name: '/', sampled: true });
+    const parentSpan = new MyTraceLightSpan({ op: 'pageload', name: '/', sampled: true });
 
     performanceEntries.push(
       createPerformanceEntry('mark', 'extension-mark', 10, 0),
@@ -122,7 +122,7 @@ describe('userTimingIntegration', () => {
   it('does not attach entries preceding a navigation span', () => {
     userTimingIntegration().setup?.(client);
     const timeOrigin = performance.timeOrigin / 1000;
-    const parentSpan = new SentrySpan({
+    const parentSpan = new MyTraceLightSpan({
       op: 'navigation',
       name: '/settings',
       sampled: true,
@@ -151,7 +151,7 @@ describe('userTimingIntegration', () => {
       } as PerformanceNavigationTiming);
       performanceEntries.push(createPerformanceEntry('measure', `before-request-${i}`, 0, 1000));
 
-      client.emit('beforeIdleSpanEnd', new SentrySpan({ op: 'pageload', name: '/', sampled: true }));
+      client.emit('beforeIdleSpanEnd', new MyTraceLightSpan({ op: 'pageload', name: '/', sampled: true }));
 
       expect(spanToJSON(spans[i]!).start_timestamp).toBe(_INTERNAL_performanceTimeToSeconds(requestStart, 0));
     }
@@ -171,7 +171,7 @@ describe('userTimingIntegration', () => {
 
     userTimingIntegration().setup?.(client);
     performanceEntries.push(createPerformanceEntry('measure', 'after-correction', 2000, 10));
-    client.emit('beforeIdleSpanEnd', new SentrySpan({ op: 'pageload', name: '/', sampled: true }));
+    client.emit('beforeIdleSpanEnd', new MyTraceLightSpan({ op: 'pageload', name: '/', sampled: true }));
 
     expect(spans).toHaveLength(1);
     expect(spanToJSON(spans[0]!).start_timestamp).toBe((timeOrigin - 60_000 + 2000) / 1000);
@@ -185,13 +185,13 @@ describe('_addUserTimingSpan', () => {
 
   beforeEach(() => {
     vi.restoreAllMocks();
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
 
     const client = new TestClient(getDefaultClientOptions({ tracesSampleRate: 1 }));
     setCurrentClient(client);
     client.init();
 
-    parentSpan = new SentrySpan({ op: 'pageload', name: '/', sampled: true });
+    parentSpan = new MyTraceLightSpan({ op: 'pageload', name: '/', sampled: true });
     spans = [];
     client.on('spanEnd', span => {
       spans.push(span);

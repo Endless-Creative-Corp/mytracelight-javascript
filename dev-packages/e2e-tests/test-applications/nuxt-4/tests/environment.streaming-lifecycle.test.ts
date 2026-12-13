@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 import { isDevMode } from './isDevMode';
 import { isViteServer, NITRO_ONLY } from './isViteServer';
 import { waitForHydration } from './waitForHydration';

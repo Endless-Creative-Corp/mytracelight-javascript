@@ -1,5 +1,5 @@
-import { defineIntegration } from '@sentry/core';
-import { rewriteFramesIntegration } from '@sentry/react';
+import { defineIntegration } from '@mytracelight/core';
+import { rewriteFramesIntegration } from '@mytracelight/react';
 
 // The 8 hex char names come from Next.js' `lib` split chunks cache group, which only holds single large
 // `node_modules` modules. App Router builds ship React DOM in such a chunk instead of the `framework` chunk.
@@ -22,7 +22,7 @@ export const nextjsClientStackFrameNormalizationIntegration = defineIntegration(
       // Turn `<origin>/<path>/_next/static/...` into `app:///_next/static/...`
       iteratee: frame => {
         if (experimentalThirdPartyOriginStackFrames) {
-          // Not sure why but access to global WINDOW from @sentry/Browser causes hideous ci errors
+          // Not sure why but access to global WINDOW from @mytracelight/Browser causes hideous ci errors
           // oxlint-disable-next-line typescript/prefer-optional-chain no-restricted-globals
           const windowOrigin = typeof window !== 'undefined' && window.location ? window.location.origin : '';
           // A filename starting with the local origin and not ending with JS is most likely JS in HTML which we do not want to rewrite

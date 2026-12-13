@@ -1,6 +1,6 @@
-import { addNonEnumerableProperty, isPlainObject } from '@sentry/core';
+import { addNonEnumerableProperty, isPlainObject } from '@mytracelight/core';
 import type { Context, HonoRoute, MatchedHandler } from './honoTypes';
-import { sentryOriginalTraps } from './sentryOriginalTraps';
+import { mytracelightOriginalTraps } from './mytracelightOriginalTraps';
 
 // `routeIndex` of the route handler that started last. `Symbol.for` shares it between SDK copies.
 const ROUTE_HANDLER_INDEX = Symbol.for('sentry.hono.routeHandlerIndex');
@@ -90,7 +90,7 @@ function recordRouteHandlerIndex(handler: HonoRoute['handler']): HonoRoute['hand
     return handler;
   }
 
-  const originalTraps = sentryOriginalTraps<HonoRoute['handler']>(handler);
+  const originalTraps = mytracelightOriginalTraps<HonoRoute['handler']>(handler);
   return new Proxy(handler, {
     apply(target, thisArg, args: [Context, ...unknown[]]) {
       const [context] = args;

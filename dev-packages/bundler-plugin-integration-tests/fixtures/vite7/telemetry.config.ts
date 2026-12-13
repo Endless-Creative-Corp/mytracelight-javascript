@@ -1,6 +1,6 @@
-import { sentryVitePlugin } from "@sentry/bundler-plugins/vite";
+import { mytracelightVitePlugin } from "@mytracelight/bundler-plugins/vite";
 import { defineConfig } from "vite";
-import { sentryConfig } from "../configs/telemetry.config.js";
+import { mytracelightConfig } from "../configs/telemetry.config.js";
 
 export default defineConfig({
   build: {
@@ -15,5 +15,5 @@ export default defineConfig({
     // We already delete the directory and don't want our telemetry file to be deleted
     emptyOutDir: false,
   },
-  plugins: [sentryVitePlugin(sentryConfig)],
+  plugins: [mytracelightVitePlugin(mytracelightConfig)],
 });

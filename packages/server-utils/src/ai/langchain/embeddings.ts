@@ -1,5 +1,5 @@
-import { getClient, hasSpanStreamingEnabled, SPAN_STATUS_ERROR, startSpan, stringify } from '@sentry/core';
-import type { SpanAttributeValue } from '@sentry/core';
+import { getClient, hasSpanStreamingEnabled, SPAN_STATUS_ERROR, startSpan, stringify } from '@mytracelight/core';
+import type { SpanAttributeValue } from '@mytracelight/core';
 import {
   GEN_AI_EMBEDDINGS_INPUT,
   GEN_AI_OPERATION_NAME,
@@ -90,7 +90,7 @@ export function _INTERNAL_getLangChainEmbeddingsSpanOptions(
 }
 
 /**
- * Wraps a LangChain embedding method (embedQuery or embedDocuments) to create Sentry spans.
+ * Wraps a LangChain embedding method (embedQuery or embedDocuments) to create MyTraceLight spans.
  *
  * Used internally by the Node.js auto-instrumentation to patch embedding class prototypes.
  */
@@ -119,16 +119,16 @@ export function instrumentEmbeddingMethod(
 }
 
 /**
- * Wraps a LangChain embeddings instance to create Sentry spans for `embedQuery` and `embedDocuments` calls.
+ * Wraps a LangChain embeddings instance to create MyTraceLight spans for `embedQuery` and `embedDocuments` calls.
  *
  * Use this in non-Node runtimes (Cloudflare, browser, etc.) where auto-instrumentation is not available.
  *
  * @example
  * ```javascript
- * import * as Sentry from '@sentry/cloudflare';
+ * import * as MyTraceLight from '@mytracelight/cloudflare';
  * import { OpenAIEmbeddings } from '@langchain/openai';
  *
- * const embeddings = Sentry.instrumentLangChainEmbeddings(
+ * const embeddings = MyTraceLight.instrumentLangChainEmbeddings(
  *   new OpenAIEmbeddings({ model: 'text-embedding-3-small' })
  * );
  *

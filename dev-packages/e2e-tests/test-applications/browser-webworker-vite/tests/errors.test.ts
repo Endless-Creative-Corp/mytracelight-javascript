@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 function waitForPageloadSpan() {
   return waitForStreamedSpan('browser-webworker-vite', span => {
@@ -147,7 +147,7 @@ test('emits exactly one event for an error thrown during worker startup', async 
   expect(values).toHaveLength(1);
 });
 
-test("user worker message handlers don't trigger for sentry messages", async ({ page }) => {
+test("user worker message handlers don't trigger for mytracelight messages", async ({ page }) => {
   const workerReadyPromise = new Promise<number>(resolve => {
     let workerMessageCount = 0;
     page.on('console', msg => {

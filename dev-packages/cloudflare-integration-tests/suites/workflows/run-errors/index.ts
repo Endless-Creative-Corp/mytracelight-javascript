@@ -1,10 +1,10 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import { WorkflowEntrypoint } from 'cloudflare:workers';
 import type { WorkflowEvent, WorkflowStep } from 'cloudflare:workers';
 import { NonRetryableError } from 'cloudflare:workflows';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   RUN_ERRORS_WORKFLOW: Workflow;
 }
 
@@ -88,7 +88,7 @@ export default {
     }
 
     if (url.pathname === '/flush-marker') {
-      Sentry.captureMessage('flush-marker');
+      MyTraceLight.captureMessage('flush-marker');
       return Response.json({ ok: true });
     }
 

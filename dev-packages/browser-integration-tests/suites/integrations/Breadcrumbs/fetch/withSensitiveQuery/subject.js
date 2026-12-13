@@ -1,3 +1,3 @@
-fetch('http://sentry-test.io/foo?token=sensitive-token-value&page=1').then(() => {
-  Sentry.captureException('test error');
+fetch('http://mytracelight-test.io/foo?token=sensitive-token-value&page=1').then(() => {
+  MyTraceLight.captureException('test error');
 });

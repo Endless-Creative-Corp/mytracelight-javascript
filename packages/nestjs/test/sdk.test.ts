@@ -1,9 +1,9 @@
-import { SDK_VERSION } from '@sentry/core';
-import * as SentryNode from '@sentry/node';
+import { SDK_VERSION } from '@mytracelight/core';
+import * as MyTraceLightNode from '@mytracelight/node';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { init as nestInit } from '../src/sdk';
 
-const nodeInit = vi.spyOn(SentryNode, 'init');
+const nodeInit = vi.spyOn(MyTraceLightNode, 'init');
 const PUBLIC_DSN = 'https://username@domain/123';
 
 describe('Initialize Nest SDK', () => {
@@ -20,10 +20,10 @@ describe('Initialize Nest SDK', () => {
       _metadata: {
         optionsSetByUser: ['dsn'],
         sdk: {
-          name: 'sentry.javascript.nestjs',
+          name: 'mytracelight.javascript.nestjs',
           packages: [
-            { name: 'npm:@sentry/nestjs', version: SDK_VERSION },
-            { name: 'npm:@sentry/node', version: SDK_VERSION },
+            { name: 'npm:@mytracelight/nestjs', version: SDK_VERSION },
+            { name: 'npm:@mytracelight/node', version: SDK_VERSION },
           ],
           version: SDK_VERSION,
         },

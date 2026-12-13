@@ -2,7 +2,7 @@ import { DurableObject, WorkflowEntrypoint } from 'cloudflare:workers';
 import type { WorkflowEvent, WorkflowStep } from 'cloudflare:workers';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   COUNTER: DurableObjectNamespace;
   MY_WORKFLOW: Workflow;
 }

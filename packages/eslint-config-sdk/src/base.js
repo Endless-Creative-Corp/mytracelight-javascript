@@ -3,7 +3,7 @@ module.exports = {
     node: true,
   },
   extends: ['eslint:recommended'],
-  plugins: ['@sentry/sdk'],
+  plugins: ['@mytracelight/sdk'],
   overrides: [
     {
       // Configuration for JavaScript files
@@ -24,7 +24,7 @@ module.exports = {
       parser: '@typescript-eslint/parser',
       rules: {
         // We want to guard against using the equality operator with empty arrays
-        '@sentry/sdk/no-eq-empty': 'error',
+        '@mytracelight/sdk/no-eq-empty': 'error',
 
         // Unused variables should be removed unless they are marked with and underscore (ex. _varName).
         '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
@@ -146,7 +146,7 @@ module.exports = {
         // We want to avoid using the RegExp constructor as it can lead to invalid or dangerous regular expressions
         // if end user input is used in the constructor. It's fine to ignore this rule if it is safe to use the RegExp.
         // However, we want to flag each use case so that we're aware of the potential danger.
-        '@sentry/sdk/no-regexp-constructor': 'error',
+        '@mytracelight/sdk/no-regexp-constructor': 'error',
 
         // JSDOC comments are required for classes and methods. As we have a public facing codebase, documentation,
         // even if it may seems excessive at times, is important to emphasize. Turned off in tests.
@@ -160,7 +160,7 @@ module.exports = {
         ],
 
         // Do not allow usage of class field initializers
-        '@sentry/sdk/no-class-field-initializers': 'error',
+        '@mytracelight/sdk/no-class-field-initializers': 'error',
       },
     },
     {
@@ -185,8 +185,8 @@ module.exports = {
         '@typescript-eslint/no-explicit-any': 'off',
         '@typescript-eslint/no-non-null-assertion': 'off',
         '@typescript-eslint/no-floating-promises': 'off',
-        '@sentry/sdk/no-focused-tests': 'error',
-        '@sentry/sdk/no-skipped-tests': 'error',
+        '@mytracelight/sdk/no-focused-tests': 'error',
+        '@mytracelight/sdk/no-skipped-tests': 'error',
       },
     },
     {

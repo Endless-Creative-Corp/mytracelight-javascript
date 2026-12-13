@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test.describe('Rendering Modes with Cached HTML', () => {
   test('changes tracing meta tags with multiple requests on Client-Side only page', async ({ page }) => {
@@ -70,8 +70,8 @@ export async function testChangingTracingMetaTagsOnISRPage(
   ]);
 
   const baggageMetaTagContent1 = await page.locator('meta[name="baggage"]').getAttribute('content');
-  const sentryTraceMetaTagContent1 = await page.locator('meta[name="sentry-trace"]').getAttribute('content');
-  const [htmlMetaTraceId1] = sentryTraceMetaTagContent1?.split('-') || [];
+  const mytracelightTraceMetaTagContent1 = await page.locator('meta[name="sentry-trace"]').getAttribute('content');
+  const [htmlMetaTraceId1] = mytracelightTraceMetaTagContent1?.split('-') || [];
 
   // === 2. Request ===
 
@@ -86,8 +86,8 @@ export async function testChangingTracingMetaTagsOnISRPage(
   ]);
 
   const baggageMetaTagContent2 = await page.locator('meta[name="baggage"]').getAttribute('content');
-  const sentryTraceMetaTagContent2 = await page.locator('meta[name="sentry-trace"]').getAttribute('content');
-  const [htmlMetaTraceId2] = sentryTraceMetaTagContent2?.split('-') || [];
+  const mytracelightTraceMetaTagContent2 = await page.locator('meta[name="sentry-trace"]').getAttribute('content');
+  const [htmlMetaTraceId2] = mytracelightTraceMetaTagContent2?.split('-') || [];
 
   const serverSpan1TraceId = serverSpan1.trace_id;
   const serverSpan2TraceId = serverSpan2.trace_id;

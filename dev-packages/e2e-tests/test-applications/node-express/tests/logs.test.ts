@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { waitForEnvelopeItem } from '@sentry-internal/test-utils';
-import type { SerializedLogContainer } from '@sentry/core';
+import { waitForEnvelopeItem } from '@mytracelight-internal/test-utils';
+import type { SerializedLogContainer } from '@mytracelight/core';
 
 test('should send logs', async ({ baseURL }) => {
   const logEnvelopePromise = waitForEnvelopeItem('node-express', envelope => {

@@ -1,4 +1,4 @@
-import type { Integration, Options } from '@sentry/core';
+import type { Integration, Options } from '@mytracelight/core';
 import {
   _INTERNAL_captureOptionsSetByUser,
   applySdkMetadata,
@@ -17,9 +17,9 @@ import {
   requestDataIntegration,
   stackParserFromStackParserOptions,
   warnIfClientIsActive,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { isMainThread, parentPort } from 'node:worker_threads';
-import { detectOrchestrionSetup, getErrorIntegrations, getTracingIntegrations } from '@sentry/server-utils';
+import { detectOrchestrionSetup, getErrorIntegrations, getTracingIntegrations } from '@mytracelight/server-utils';
 import { DEBUG_BUILD } from '../debug-build';
 import { awsLambdaWebIntegration } from '../integrations/awsLambdaWeb';
 import { childProcessIntegration } from '../integrations/childProcess';
@@ -40,7 +40,7 @@ import { makeNodeTransport } from '../transports';
 import type { NodeClientOptions, NodeOptions } from '../types';
 import { getEntryPointType } from '../utils/entry-point';
 import { getSpotlightConfig } from '../utils/spotlight';
-import { defaultStackParser, getSentryRelease } from './api';
+import { defaultStackParser, getMyTraceLightRelease } from './api';
 import { NodeClient } from './client';
 import { initOpenTelemetry } from './initOtel';
 import { setupVercelKeepAlive } from './vercel';
@@ -96,14 +96,14 @@ export function getDefaultIntegrations(options: Options): Integration[] {
 }
 
 /**
- * Initialize Sentry for Node.
+ * Initialize MyTraceLight for Node.
  */
 export function init(options: NodeOptions | undefined = {}): NodeClient | undefined {
   return _init(options, getDefaultIntegrations);
 }
 
 /**
- * Initialize Sentry for Node, without any integrations added by default.
+ * Initialize MyTraceLight for Node, without any integrations added by default.
  */
 export function initWithoutDefaultIntegrations(options: NodeOptions | undefined = {}): NodeClient | undefined {
   return _init(options, () => []);
@@ -128,7 +128,7 @@ function _init(
   if (getEntryPointType() === 'require') {
     consoleSandbox(() => {
       console.warn(
-        '[Sentry] Initializing the SDK via the Node `--require` flag is no longer supported, because Node re-runs `--require` preloads on its module loader thread. Use `--import` instead: `node --import ./instrument.js app.js`',
+        '[MyTraceLight] Initializing the SDK via the Node `--require` flag is no longer supported, because Node re-runs `--require` preloads on its module loader thread. Use `--import` instead: `node --import ./instrument.js app.js`',
       );
     });
   }
@@ -140,18 +140,18 @@ function _init(
   // channel-injection registration finding no available Node hook API, or dep-resolution errors)
   // actually surface. `getClientOptions` resolves `debug` the same way for the client; resolving it
   // here as well keeps the two in agreement.
-  if (envToBool(options.debug ?? process.env.SENTRY_DEBUG)) {
+  if (envToBool(options.debug ?? process.env.MYTRACELIGHT_DEBUG)) {
     if (DEBUG_BUILD) {
       debug.enable();
     } else {
       // use `console.warn` rather than `debug.warn` since non-debug bundles have all `debug.x` statements stripped
       consoleSandbox(() => {
-        console.warn('[Sentry] Cannot initialize SDK with `debug` option using a non-debug bundle.');
+        console.warn('[MyTraceLight] Cannot initialize SDK with `debug` option using a non-debug bundle.');
       });
     }
   }
 
-  // Resolve the tracing-affecting options (e.g. `SENTRY_TRACES_SAMPLE_RATE`) up front so that
+  // Resolve the tracing-affecting options (e.g. `MYTRACELIGHT_TRACES_SAMPLE_RATE`) up front so that
   // default-integration selection sees the final values. Without this, enabling tracing purely via
   // env would leave `hasSpansEnabled` false at this point and skip the performance integrations.
   // `getClientOptions` resolves the remaining options later.
@@ -200,8 +200,8 @@ function _init(
   }
 
   // Add Node SDK specific OpenTelemetry setup. `setupEventContextTrace` reads the active span from the
-  // OpenTelemetry context, so it only belongs here: without a Sentry tracer provider a foreign OTel
-  // span could otherwise override the Sentry trace on error events.
+  // OpenTelemetry context, so it only belongs here: without a MyTraceLight tracer provider a foreign OTel
+  // span could otherwise override the MyTraceLight trace on error events.
   if (clientOptions.enableOpenTelemetrySetup) {
     initOpenTelemetry(client);
   }
@@ -226,8 +226,8 @@ function getClientOptions(
 
   const mergedOptions = {
     ...options,
-    dsn: options.dsn ?? process.env.SENTRY_DSN,
-    environment: options.environment ?? process.env.SENTRY_ENVIRONMENT,
+    dsn: options.dsn ?? process.env.MYTRACELIGHT_DSN,
+    environment: options.environment ?? process.env.MYTRACELIGHT_ENVIRONMENT,
     sendClientReports: options.sendClientReports ?? true,
     transport: options.transport ?? makeNodeTransport,
     stackParser: stackParserFromStackParserOptions(options.stackParser || defaultStackParser),
@@ -235,10 +235,10 @@ function getClientOptions(
     tracesSampleRate,
     spotlight,
     traceLifecycle,
-    // Most Node-based SDKs default to running without a Sentry OpenTelemetry tracer provider. SDKs
-    // that need OTel spans surfaced in Sentry (nextjs, sveltekit) opt back in by passing `true`.
+    // Most Node-based SDKs default to running without a MyTraceLight OpenTelemetry tracer provider. SDKs
+    // that need OTel spans surfaced in MyTraceLight (nextjs, sveltekit) opt back in by passing `true`.
     enableOpenTelemetrySetup: options.enableOpenTelemetrySetup ?? false,
-    debug: envToBool(options.debug ?? process.env.SENTRY_DEBUG),
+    debug: envToBool(options.debug ?? process.env.MYTRACELIGHT_DEBUG),
   };
 
   const integrations = options.integrations;
@@ -260,7 +260,7 @@ function getRelease(release: NodeOptions['release']): string | undefined {
     return release;
   }
 
-  const detectedRelease = getSentryRelease();
+  const detectedRelease = getMyTraceLightRelease();
   if (detectedRelease !== undefined) {
     return detectedRelease;
   }
@@ -273,7 +273,7 @@ function getTracesSampleRate(tracesSampleRate: NodeOptions['tracesSampleRate']):
     return tracesSampleRate;
   }
 
-  const sampleRateFromEnv = process.env.SENTRY_TRACES_SAMPLE_RATE;
+  const sampleRateFromEnv = process.env.MYTRACELIGHT_TRACES_SAMPLE_RATE;
   if (!sampleRateFromEnv) {
     return undefined;
   }
@@ -287,7 +287,7 @@ function getTraceLifecycle(traceLifecycle: NodeOptions['traceLifecycle']): 'stre
     return traceLifecycle;
   }
 
-  const lifecycleFromEnv = process.env.SENTRY_TRACE_LIFECYCLE;
+  const lifecycleFromEnv = process.env.MYTRACELIGHT_TRACE_LIFECYCLE;
 
   if (lifecycleFromEnv === 'stream' || lifecycleFromEnv === 'static') {
     return lifecycleFromEnv;
@@ -303,10 +303,10 @@ function getTraceLifecycle(traceLifecycle: NodeOptions['traceLifecycle']): 'stre
  * for more details.
  */
 function updateScopeFromEnvVariables(): void {
-  if (envToBool(process.env.SENTRY_USE_ENVIRONMENT) !== false) {
-    const sentryTraceEnv = process.env.SENTRY_TRACE;
-    const baggageEnv = process.env.SENTRY_BAGGAGE;
-    const propagationContext = propagationContextFromHeaders(sentryTraceEnv, baggageEnv);
+  if (envToBool(process.env.MYTRACELIGHT_USE_ENVIRONMENT) !== false) {
+    const mytracelightTraceEnv = process.env.MYTRACELIGHT_TRACE;
+    const baggageEnv = process.env.MYTRACELIGHT_BAGGAGE;
+    const propagationContext = propagationContextFromHeaders(mytracelightTraceEnv, baggageEnv);
     getCurrentScope().setPropagationContext(propagationContext);
   }
 }

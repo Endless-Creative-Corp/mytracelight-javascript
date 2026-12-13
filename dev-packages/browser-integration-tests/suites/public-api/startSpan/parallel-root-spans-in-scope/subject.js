@@ -1,4 +1,4 @@
-Sentry.withScope(() => {
-  Sentry.startSpan({ name: 'test_span_1' }, () => undefined);
-  Sentry.startSpan({ name: 'test_span_2' }, () => undefined);
+MyTraceLight.withScope(() => {
+  MyTraceLight.startSpan({ name: 'test_span_1' }, () => undefined);
+  MyTraceLight.startSpan({ name: 'test_span_2' }, () => undefined);
 });

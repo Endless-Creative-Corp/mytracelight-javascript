@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpansUntilSegment } from '@sentry-internal/test-utils';
+import { collectStreamedSpansUntilSegment } from '@mytracelight-internal/test-utils';
 
 test('Should allow for async context isolation in the edge SDK', async ({ request }) => {
   // The inner and outer spans are children of the segment span, which ends last, so accumulate until

@@ -1,4 +1,4 @@
-import { getIsolationScope } from '@sentry/core';
+import { getIsolationScope } from '@mytracelight/core';
 
 /**
  * Runs `call` like core's MCP transport runs a request: with a new `mcpRequest` for `server` on the isolation scope.
@@ -15,7 +15,7 @@ export async function asMcpRequest<T>(server: object, call: () => T): Promise<Aw
 }
 
 /**
- * Runs a tool callback like `wrapMcpServerWithSentry` does: recording on the request that it ran, and what it threw.
+ * Runs a tool callback like `wrapMcpServerWithMyTraceLight` does: recording on the request that it ran, and what it threw.
  */
 export async function runToolCallback(callback: () => unknown): Promise<unknown> {
   const request = getIsolationScope().getScopeData().sdkProcessingMetadata['mcpRequest'] as

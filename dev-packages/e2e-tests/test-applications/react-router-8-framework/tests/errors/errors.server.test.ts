@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 import { APP_NAME, RUNTIME } from '../constants';
 
 test.describe('server-side errors', () => {
@@ -32,12 +32,12 @@ test.describe('server-side errors', () => {
         headers: expect.any(Object),
       },
       level: 'error',
-      // Only Node inits `@sentry/react-router`. Bun, Deno and Cloudflare init their runtime's own SDK.
+      // Only Node inits `@mytracelight/react-router`. Bun, Deno and Cloudflare init their runtime's own SDK.
       platform: RUNTIME === 'cloudflare' || RUNTIME === 'deno' ? 'javascript' : 'node',
       environment: 'qa',
       sdk: {
         integrations: expect.any(Array<string>),
-        name: RUNTIME === 'node' ? 'sentry.javascript.react-router' : `sentry.javascript.${RUNTIME}`,
+        name: RUNTIME === 'node' ? 'mytracelight.javascript.react-router' : `mytracelight.javascript.${RUNTIME}`,
         version: expect.any(String),
       },
       ...(RUNTIME === 'node' ? { tags: { runtime: 'node' } } : {}),
@@ -84,7 +84,7 @@ test.describe('server-side errors', () => {
       environment: 'qa',
       sdk: {
         integrations: expect.any(Array<string>),
-        name: RUNTIME === 'node' ? 'sentry.javascript.react-router' : `sentry.javascript.${RUNTIME}`,
+        name: RUNTIME === 'node' ? 'mytracelight.javascript.react-router' : `mytracelight.javascript.${RUNTIME}`,
         version: expect.any(String),
       },
       ...(RUNTIME === 'node' ? { tags: { runtime: 'node' } } : {}),

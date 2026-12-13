@@ -1,12 +1,12 @@
-import { sentryBunPlugin } from '@sentry/bun/plugin';
-import { startMockSentryServer } from '@sentry-internal/test-utils';
+import { mytracelightBunPlugin } from '@mytracelight/bun/plugin';
+import { startMockMyTraceLightServer } from '@mytracelight-internal/test-utils';
 
-// `kept`: the app turns source maps on itself, and Sentry keeps them after the upload.
-// `delete-all`: the app turns source maps on itself, and Sentry removes them.
+// `kept`: the app turns source maps on itself, and MyTraceLight keeps them after the upload.
+// `delete-all`: the app turns source maps on itself, and MyTraceLight removes them.
 const variant = process.env.E2E_VARIANT;
 
 // Bun builds faster than a separate server process starts, so the server runs in this process.
-const mockSentryServer = startMockSentryServer({ org: 'test-org' });
+const mockMyTraceLightServer = startMockMyTraceLightServer({ org: 'test-org' });
 
 try {
   await Bun.build({
@@ -17,8 +17,8 @@ try {
     splitting: true,
     sourcemap: variant ? 'linked' : undefined,
     plugins: [
-      sentryBunPlugin({
-        url: mockSentryServer.url,
+      mytracelightBunPlugin({
+        url: mockMyTraceLightServer.url,
         authToken: 'fake-auth-token',
         org: 'test-org',
         project: 'test-project',
@@ -29,5 +29,5 @@ try {
     ],
   });
 } finally {
-  mockSentryServer.close();
+  mockMyTraceLightServer.close();
 }

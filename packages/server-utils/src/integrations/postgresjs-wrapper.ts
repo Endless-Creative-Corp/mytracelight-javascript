@@ -12,7 +12,7 @@ import {
   type SpanAttributes,
   SPAN_STATUS_ERROR,
   startSpanManual,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { DEBUG_BUILD } from '../debug-build';
 import { getSqlQueryAttributes, getSqlSpanName } from '../utils/sql';
 import { setReturnedRows } from '../utils/returned-rows';
@@ -59,7 +59,7 @@ export interface PostgresJsSqlInstrumentationOptions {
   requestHook?: (span: Span, sanitizedSqlQuery: string, postgresConnectionContext?: PostgresConnectionContext) => void;
 }
 
-const CONNECTION_CONTEXT_SYMBOL = Symbol('sentryPostgresConnectionContext');
+const CONNECTION_CONTEXT_SYMBOL = Symbol('mytracelightPostgresConnectionContext');
 
 // Use the same Symbol.for() markers as the Node.js OTel instrumentation
 // so that both approaches recognize each other and prevent double-wrapping.
@@ -73,7 +73,7 @@ const QUERY_FROM_INSTRUMENTED_SQL = Symbol.for('sentry.query.from.instrumented.s
 const POSTGRESJS_WRAPPER_SPAN = Symbol.for('sentry.postgresjs.wrapper.span');
 
 /**
- * Instruments a postgres.js `sql` instance with Sentry tracing.
+ * Instruments a postgres.js `sql` instance with MyTraceLight tracing.
  *
  * This is a portable instrumentation function that works in any environment
  * (Node.js, Cloudflare Workers, etc.) without depending on OpenTelemetry.
@@ -81,13 +81,13 @@ const POSTGRESJS_WRAPPER_SPAN = Symbol.for('sentry.postgresjs.wrapper.span');
  * @example
  * ```javascript
  * import postgres from 'postgres';
- * import * as Sentry from '@sentry/cloudflare'; // or '@sentry/deno'
+ * import * as MyTraceLight from '@mytracelight/cloudflare'; // or '@mytracelight/deno'
  *
- * const sql = Sentry.instrumentPostgresJsSql(
+ * const sql = MyTraceLight.instrumentPostgresJsSql(
  *   postgres({ host: 'localhost', database: 'mydb' })
  * );
  *
- * // All queries now create Sentry spans
+ * // All queries now create MyTraceLight spans
  * await sql`SELECT * FROM users WHERE id = ${userId}`;
  * ```
  */

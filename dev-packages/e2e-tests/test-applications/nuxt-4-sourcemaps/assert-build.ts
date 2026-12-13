@@ -17,24 +17,24 @@ import {
   getSourcemapSources,
   loadMockServerResults,
   startNodeServer,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 
-/** This variant omits `sourcemaps.filesToDeleteAfterUpload`, so Sentry must upload but not delete. */
+/** This variant omits `sourcemaps.filesToDeleteAfterUpload`, so MyTraceLight must upload but not delete. */
 const keepClientSourceMaps = process.env.E2E_KEEP_CLIENT_SOURCEMAPS === 'true';
 
-/** This variant has no auth token, so Sentry uploads nothing but still removes the client maps it enabled. */
+/** This variant has no auth token, so MyTraceLight uploads nothing but still removes the client maps it enabled. */
 const noUpload = process.env.E2E_NO_UPLOAD === 'true';
 
 /** `nuxt generate` emits no `.output/server`. Keyed on the command so a missing one under `nuxt build` still fails. */
 const isStaticBuild = process.env.NUXT_COMMAND === 'generate';
 
-/** With `upload: false` and `delete: false`, Sentry uploads nothing and keeps the maps it enabled. */
+/** With `upload: false` and `delete: false`, MyTraceLight uploads nothing and keeps the maps it enabled. */
 const manualUpload = process.env.E2E_VARIANT === 'manual-upload';
 
 /** The Vite server runs no Nitro, so Nuxt builds no `server/` routes. It also sets `delete: true`. */
 const viteServer = process.env.E2E_VITE_SERVER === 'true';
 
-/** With `delete: true`, Sentry removes the client maps the app enabled and the server maps Nuxt enables. */
+/** With `delete: true`, MyTraceLight removes the client maps the app enabled and the server maps Nuxt enables. */
 const deleteAll = process.env.E2E_VARIANT === 'delete-all' || viteServer;
 
 const nitroPreset = process.env.NITRO_PRESET ?? 'node-server';
@@ -144,14 +144,14 @@ if (manualUpload) {
     markers: viteServer
       ? { 'client source (Vite plugin)': CLIENT_MARKER }
       : { 'client source (Vite plugin)': CLIENT_MARKER, 'server source (Rollup plugin)': SERVER_MARKER },
-    // Written by a plugin in `nuxt.config.ts`, because Sentry removes the client maps it enabled from the bundle.
+    // Written by a plugin in `nuxt.config.ts`, because MyTraceLight removes the client maps it enabled from the bundle.
     debugIdsWithoutSourceMap: '.tmp_debug_ids_without_source_map',
   });
   console.log(`Found ${bundles.length} artifact bundle(s)\n`);
 
   // --- Nuxt-specific checks on the upload ---
 
-  // Sentry rejects a release that names no project with a 400, and the mock server accepts anything,
+  // MyTraceLight rejects a release that names no project with a 400, and the mock server accepts anything,
   // so assert on the body rather than on the call alone.
   const releaseCreates = requests.filter(r => r.url?.includes('/releases') && r.method === 'POST');
   assert.ok(releaseCreates.length > 0, 'Expected a POST to create the release');
@@ -186,7 +186,7 @@ if (manualUpload) {
     }
   }
 
-  // `rewriteSources` normalizes `../../../foo` to `./foo` so paths stay resolvable in Sentry.
+  // `rewriteSources` normalizes `../../../foo` to `./foo` so paths stay resolvable in MyTraceLight.
   const unnormalizedSources = [...new Set(sourcemaps.flatMap(map => map.sourcemap.sources ?? []))].filter(
     source => source.startsWith('../') || path.isAbsolute(source),
   );
@@ -211,7 +211,7 @@ if (manualUpload) {
     );
   }
 
-  // If both builds upload a map under a borrowed debug ID, Sentry can resolve with the wrong one.
+  // If both builds upload a map under a borrowed debug ID, MyTraceLight can resolve with the wrong one.
   const conflictingDebugIds = findDebugIdsWithConflictingSourcemaps(sourcemaps);
   assert.deepEqual(conflictingDebugIds, [], 'Expected every uploaded debug ID to resolve to exactly one source map');
 
@@ -234,7 +234,7 @@ if (manualUpload) {
 const clientSourceMaps = findSourceMapFiles({ outputDir: CLIENT_OUTPUT }).filter(isClientFile);
 
 if (keepClientSourceMaps || manualUpload) {
-  assert.ok(clientSourceMaps.length > 0, `Expected Sentry to leave the source maps in ${CLIENT_OUTPUT}`);
+  assert.ok(clientSourceMaps.length > 0, `Expected MyTraceLight to leave the source maps in ${CLIENT_OUTPUT}`);
   // Hidden maps: nothing in the served bundles points to them.
   const references = findSourceMappingUrlComments({ outputDir: CLIENT_OUTPUT }).filter(isClientFile);
   assert.deepEqual(references, [], `Expected no sourceMappingURL comments in ${CLIENT_OUTPUT}`);
@@ -273,7 +273,7 @@ if (viteServer) {
 
 // --- What the build leaves behind in the server output ---
 
-// Nuxt enables the server maps by default, so they are the user's and Sentry must keep them, unless
+// Nuxt enables the server maps by default, so they are the user's and MyTraceLight must keep them, unless
 // `sourcemaps.delete` is `true`.
 if (!isStaticBuild && deleteAll) {
   assert.deepEqual(findSourceMapFiles({ outputDir: SERVER_OUTPUT }), [], `Expected no source maps in ${SERVER_OUTPUT}`);
@@ -285,7 +285,7 @@ if (!isStaticBuild && deleteAll) {
   console.log(`  ${SERVER_OUTPUT} is free of source maps and sourceMappingURL comments\n`);
 } else if (!isStaticBuild) {
   const serverSourceMaps = findSourceMapFiles({ outputDir: SERVER_OUTPUT });
-  assert.ok(serverSourceMaps.length > 0, `Expected Sentry to keep the server source maps in ${SERVER_OUTPUT}`);
+  assert.ok(serverSourceMaps.length > 0, `Expected MyTraceLight to keep the server source maps in ${SERVER_OUTPUT}`);
   console.log(`  ${serverSourceMaps.length} source map(s) kept in ${SERVER_OUTPUT}, as Nuxt enables them\n`);
 }
 
@@ -340,7 +340,7 @@ if (!isStaticBuild && nitroPreset === 'node-server') {
 
 // --- SRI hashes in the prerendered pages ---
 
-// `nuxt-security` hashes the client files after the Vite build, so they must already carry the Sentry injection.
+// `nuxt-security` hashes the client files after the Vite build, so they must already carry the MyTraceLight injection.
 if (isStaticBuild) {
   const integrities = findHtmlIntegrities(CLIENT_OUTPUT);
   assert.ok(Object.keys(integrities).length > 0, `Expected integrity attributes in the pages in ${CLIENT_OUTPUT}`);
@@ -353,7 +353,7 @@ if (isStaticBuild) {
     Object.keys(integrities).some(file =>
       fs.readFileSync(path.join(CLIENT_OUTPUT, file), 'utf8').includes('sentry-dbid-'),
     ),
-    'Expected hashed client files with a Sentry debug ID',
+    'Expected hashed client files with a MyTraceLight debug ID',
   );
   console.log(`  ${Object.keys(integrities).length} SRI hash(es) in the prerendered pages match the client files\n`);
 }

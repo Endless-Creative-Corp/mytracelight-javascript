@@ -17,7 +17,7 @@ import {
   MCP_SERVER,
 } from '@sentry/conventions/op';
 import { setCurrentClient } from '../../../../src';
-import { wrapMcpServerWithSentry } from '../../../../src/integrations/mcp-server';
+import { wrapMcpServerWithMyTraceLight } from '../../../../src/integrations/mcp-server';
 import { MCP_FUNCTION_ORIGIN_VALUE } from '../../../../src/integrations/mcp-server/attributes';
 import { withActiveSpan } from '../../../../src/tracing';
 import { startInactiveSpan, startSpan } from '../../../../src/tracing/trace';
@@ -43,11 +43,11 @@ interface Instrumentation {
   receive?: (operation: Operation) => Scope | undefined;
 }
 
-// Mirrors the MCP SDK instrumentation under the Sentry tracer provider: one span per operation,
+// Mirrors the MCP SDK instrumentation under the MyTraceLight tracer provider: one span per operation,
 // ended before the response is sent.
 // `activatesSpan: false` mirrors runtimes without an OpenTelemetry context manager, where the SDK's
-// `context.with` does not make its span active in Sentry.
-function sentryTracedInstrumentation({ activatesSpan = true } = {}): Instrumentation {
+// `context.with` does not make its span active in MyTraceLight.
+function mytracelightTracedInstrumentation({ activatesSpan = true } = {}): Instrumentation {
   const start = (operation: Operation, kind: 'client' | 'server'): Scope => {
     const span = startInactiveSpan({
       name: operation.method,
@@ -165,7 +165,7 @@ describe('MCP server hand-off to the MCP SDK instrumentation', () => {
   });
 
   it('enriches the span the MCP SDK starts instead of starting a second one', async () => {
-    const server = wrapMcpServerWithSentry(createServer(sentryTracedInstrumentation()));
+    const server = wrapMcpServerWithMyTraceLight(createServer(mytracelightTracedInstrumentation()));
     let handlerParent: Span | undefined;
     server.registerTool('echo', {}, async ({ message }) => {
       handlerParent = getActiveSpan();
@@ -193,7 +193,7 @@ describe('MCP server hand-off to the MCP SDK instrumentation', () => {
   });
 
   it('makes the MCP SDK span active for the handler when the SDK scope does not', async () => {
-    const server = wrapMcpServerWithSentry(createServer(sentryTracedInstrumentation({ activatesSpan: false })));
+    const server = wrapMcpServerWithMyTraceLight(createServer(mytracelightTracedInstrumentation({ activatesSpan: false })));
     let handlerParent: Span | undefined;
     server.registerTool('echo', {}, async () => {
       handlerParent = getActiveSpan();
@@ -210,7 +210,7 @@ describe('MCP server hand-off to the MCP SDK instrumentation', () => {
   });
 
   it('links the MCP SDK span to the transport span when continuing the trace from `_meta`', async () => {
-    const server = wrapMcpServerWithSentry(createServer(sentryTracedInstrumentation()));
+    const server = wrapMcpServerWithMyTraceLight(createServer(mytracelightTracedInstrumentation()));
     server.registerTool('echo', {}, async () => ({ content: [{ type: 'text', text: 'echo' }] }));
     const transport = new InMemoryTransport();
     await server.connect(transport);
@@ -241,7 +241,7 @@ describe('MCP server hand-off to the MCP SDK instrumentation', () => {
   });
 
   it('records initialize session data on the MCP SDK span', async () => {
-    const server = wrapMcpServerWithSentry(createServer(sentryTracedInstrumentation()));
+    const server = wrapMcpServerWithMyTraceLight(createServer(mytracelightTracedInstrumentation()));
     const transport = new InMemoryTransport();
     await server.connect(transport);
 
@@ -267,7 +267,7 @@ describe('MCP server hand-off to the MCP SDK instrumentation', () => {
   });
 
   it('enriches the MCP SDK span of an incoming notification', async () => {
-    const server = wrapMcpServerWithSentry(createServer(sentryTracedInstrumentation()));
+    const server = wrapMcpServerWithMyTraceLight(createServer(mytracelightTracedInstrumentation()));
     const transport = new InMemoryTransport();
     await server.connect(transport);
 
@@ -282,7 +282,7 @@ describe('MCP server hand-off to the MCP SDK instrumentation', () => {
   });
 
   it('enriches the MCP SDK span of an outgoing notification', async () => {
-    const server = wrapMcpServerWithSentry(createServer(sentryTracedInstrumentation()));
+    const server = wrapMcpServerWithMyTraceLight(createServer(mytracelightTracedInstrumentation()));
     const transport = new InMemoryTransport();
     await server.connect(transport);
 
@@ -297,7 +297,7 @@ describe('MCP server hand-off to the MCP SDK instrumentation', () => {
   });
 
   it('enriches the MCP SDK span of an outgoing notification when the SDK scope does not activate it', async () => {
-    const server = wrapMcpServerWithSentry(createServer(sentryTracedInstrumentation({ activatesSpan: false })));
+    const server = wrapMcpServerWithMyTraceLight(createServer(mytracelightTracedInstrumentation({ activatesSpan: false })));
     const transport = new InMemoryTransport();
     await server.connect(transport);
 
@@ -308,8 +308,8 @@ describe('MCP server hand-off to the MCP SDK instrumentation', () => {
     expect(spans[0]!.attributes).toMatchObject({ [SENTRY_OP]: MCP_NOTIFICATION_SERVER_TO_CLIENT });
   });
 
-  it('starts its own span when the MCP SDK span does not reach Sentry', async () => {
-    const server = wrapMcpServerWithSentry(createServer(foreignTracedInstrumentation()));
+  it('starts its own span when the MCP SDK span does not reach MyTraceLight', async () => {
+    const server = wrapMcpServerWithMyTraceLight(createServer(foreignTracedInstrumentation()));
     let handlerSpan: Span | undefined;
     server.registerTool('echo', {}, async () => {
       handlerSpan = getActiveSpan();
@@ -328,7 +328,7 @@ describe('MCP server hand-off to the MCP SDK instrumentation', () => {
   });
 
   it('starts its own span for a request the MCP SDK rejects without running a handler', async () => {
-    const server = wrapMcpServerWithSentry(createServer(foreignTracedInstrumentation()));
+    const server = wrapMcpServerWithMyTraceLight(createServer(foreignTracedInstrumentation()));
     const transport = new InMemoryTransport();
     await server.connect(transport);
     await callTool(transport, 'missing', {});
@@ -338,8 +338,8 @@ describe('MCP server hand-off to the MCP SDK instrumentation', () => {
     expect(spans[0]!.attributes).toMatchObject({ [SENTRY_OP]: MCP_SERVER, [MCP_TOOL_NAME]: 'missing' });
   });
 
-  it('starts its own span for an incoming notification when the MCP SDK span does not reach Sentry', async () => {
-    const server = wrapMcpServerWithSentry(createServer(foreignTracedInstrumentation()));
+  it('starts its own span for an incoming notification when the MCP SDK span does not reach MyTraceLight', async () => {
+    const server = wrapMcpServerWithMyTraceLight(createServer(foreignTracedInstrumentation()));
     const transport = new InMemoryTransport();
     await server.connect(transport);
 
@@ -351,7 +351,7 @@ describe('MCP server hand-off to the MCP SDK instrumentation', () => {
   });
 
   it('keeps starting its own spans when the MCP SDK has no instrumentation', async () => {
-    const server = wrapMcpServerWithSentry(createServer(undefined));
+    const server = wrapMcpServerWithMyTraceLight(createServer(undefined));
     server.registerTool('echo', {}, async () => ({ content: [{ type: 'text', text: 'echo' }] }));
 
     const transport = new InMemoryTransport();

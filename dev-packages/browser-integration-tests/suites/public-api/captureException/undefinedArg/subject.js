@@ -1,1 +1,1 @@
-Sentry.captureException();
+MyTraceLight.captureException();

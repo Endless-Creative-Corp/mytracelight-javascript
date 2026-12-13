@@ -1,4 +1,4 @@
-import { isObjectLike } from '@sentry/core';
+import { isObjectLike } from '@mytracelight/core';
 
 /**
  * Determines if the exception is an expected NestJS control flow error.
@@ -9,7 +9,7 @@ import { isObjectLike } from '@sentry/core';
  * from the main entry point (via decorators.ts), and importing @nestjs/common at that
  * point would load it before OpenTelemetry instrumentation can patch it, breaking instrumentations.
  *
- * @returns `true` if the exception is expected and should not be reported to Sentry, otherwise `false`.
+ * @returns `true` if the exception is expected and should not be reported to MyTraceLight, otherwise `false`.
  */
 export function isExpectedError(exception: unknown): boolean {
   if (!isObjectLike(exception)) {

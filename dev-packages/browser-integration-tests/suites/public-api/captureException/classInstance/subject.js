@@ -3,4 +3,4 @@ class MyTestClass {
   prop2 = 2;
 }
 
-Sentry.captureException(new MyTestClass());
+MyTraceLight.captureException(new MyTestClass());

@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/nextjs';
+import * as MyTraceLight from '@mytracelight/nextjs';
 import { headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 
@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 export default function ServerActionPage() {
   async function myServerAction(formData: FormData) {
     'use server';
-    return await Sentry.withServerActionInstrumentation(
+    return await MyTraceLight.withServerActionInstrumentation(
       'myServerAction',
       { formData, headers: await headers(), recordResponse: true },
       async () => {
@@ -19,7 +19,7 @@ export default function ServerActionPage() {
 
   async function notFoundServerAction(formData: FormData) {
     'use server';
-    return await Sentry.withServerActionInstrumentation(
+    return await MyTraceLight.withServerActionInstrumentation(
       'notFoundServerAction',
       { formData, headers: await headers(), recordResponse: true },
       () => {
@@ -30,7 +30,7 @@ export default function ServerActionPage() {
 
   async function redirectServerAction(formData: FormData) {
     'use server';
-    return await Sentry.withServerActionInstrumentation(
+    return await MyTraceLight.withServerActionInstrumentation(
       'redirectServerAction',
       { formData, headers: await headers(), recordResponse: true },
       () => {

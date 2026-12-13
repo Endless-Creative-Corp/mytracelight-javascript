@@ -1,6 +1,6 @@
 import { installGlobals } from '@remix-run/node';
 import { vitePlugin as remix } from '@remix-run/dev';
-import { sentryRemixVitePlugin } from '@sentry/remix/vite';
+import { mytracelightRemixVitePlugin } from '@mytracelight/remix/vite';
 import { defineConfig } from 'vite';
 import tsconfigPaths from 'vite-tsconfig-paths';
 
@@ -9,7 +9,7 @@ installGlobals();
 export default defineConfig({
   plugins: [
     remix(),
-    sentryRemixVitePlugin({
+    mytracelightRemixVitePlugin({
       release: { name: 'create-remix-app-express-release', create: false },
     }),
     tsconfigPaths({

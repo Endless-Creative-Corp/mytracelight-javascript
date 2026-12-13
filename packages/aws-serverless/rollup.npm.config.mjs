@@ -1,9 +1,9 @@
-import { makeBaseNPMConfig, makeNPMConfigVariants, makeOrchestrionLoader } from '@sentry-internal/rollup-utils';
+import { makeBaseNPMConfig, makeNPMConfigVariants, makeOrchestrionLoader } from '@mytracelight-internal/rollup-utils';
 
 // The handler shim (loaded by the AWS Lambda runtime via the redirected `_HANDLER`) is
 // built as a standalone, ESM-only bundle: it uses top-level await to load the user's
 // handler module, which cannot be expressed in the CJS variant. Relative imports are
-// bundled into the file; bare imports (`@sentry/*`, node builtins) stay external and
+// bundled into the file; bare imports (`@mytracelight/*`, node builtins) stay external and
 // resolve against the installed package at runtime.
 function makeHandlerShimConfig() {
   const baseConfig = makeBaseNPMConfig({

@@ -80,7 +80,7 @@ type CreateMockSupabaseClientOptions = {
   body?: unknown;
   /** Defaults to the plain-object shape used by `postgrest-js` v1. Pass a `Headers` instance to emulate v2. */
   headers?: PostgRESTHeaders;
-  /** When set, configures the mocked Sentry client's `dataCollection.databaseQueryData`. Omit to leave `getClient` to the test file `beforeEach`. */
+  /** When set, configures the mocked MyTraceLight client's `dataCollection.databaseQueryData`. Omit to leave `getClient` to the test file `beforeEach`. */
   dataCollectionDatabaseQueryData?: boolean;
   /** Defaults to `'static'`, so span names keep the full description. */
   traceLifecycle?: 'static' | 'stream';

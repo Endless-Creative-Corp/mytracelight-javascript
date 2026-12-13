@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 import { io } from 'socket.io-client';
 
 test('Captures manually reported error in WebSocket gateway handler', async ({ baseURL }) => {
@@ -45,9 +45,9 @@ test('Automatically captures unexpected errors in WebSocket gateway handlers', a
   socket.disconnect();
 });
 
-// There is no good mechanism to verify that an event was NOT sent to Sentry.
+// There is no good mechanism to verify that an event was NOT sent to MyTraceLight.
 // The idea here is that we first send a message that triggers an expected exception which won't be auto-captured,
-// and then send a message that triggers a manually captured error which will be sent to Sentry.
+// and then send a message that triggers a manually captured error which will be sent to MyTraceLight.
 // If the manually captured error arrives, we can deduce that the first exception was not sent,
 // because Socket.IO guarantees message ordering: https://socket.io/docs/v4/delivery-guarantees
 test('Does not automatically capture expected WebSocket exceptions', async ({ baseURL }) => {

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForStreamedSpan, getSpanOp } from '@sentry-internal/test-utils';
+import { waitForStreamedSpan, getSpanOp } from '@mytracelight-internal/test-utils';
 import { randomBytes } from 'node:crypto';
 import { APP_NAME, RUNTIME, type Runtime } from './constants';
 
@@ -110,7 +110,7 @@ test('propagates the trace to an outgoing fetch request', async ({ baseURL }) =>
   const [segment, fetchSpan] = await Promise.all([segmentPromise, fetchSpanPromise]);
   expect(fetchSpan.trace_id).toBe(segment.trace_id);
   expect(fetchSpan.parent_span_id).toBe(segment.span_id);
-  expect(headers.sentryTrace).toBe(`${segment.trace_id}-${fetchSpan.span_id}-1`);
+  expect(headers.mytracelightTrace).toBe(`${segment.trace_id}-${fetchSpan.span_id}-1`);
   expect(headers.baggage).toContain(`sentry-trace_id=${segment.trace_id}`);
   expect(headers.baggage).toContain('sentry-environment=qa');
 });

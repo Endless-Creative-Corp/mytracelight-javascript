@@ -7,10 +7,10 @@ import {
   SENTRY_OP,
 } from '@sentry/conventions/attributes';
 import { FUNCTION } from '@sentry/conventions/op';
-import type { Span } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
-import * as SentryCoreServer from '@sentry/core/server';
-import type { WrappedFunction } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
+import * as MyTraceLightCoreServer from '@mytracelight/core/server';
+import type { WrappedFunction } from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { instrumentBuild, instrumentServer } from '../../src/server/instrumentServer';
 
@@ -22,7 +22,7 @@ describe('instrumentServer', () => {
   it('wraps `createRequestHandler` only once when called again', () => {
     const createRequestHandler = vi.fn();
     const pkg = { createRequestHandler };
-    vi.spyOn(SentryCoreServer, 'loadModule').mockReturnValue(pkg);
+    vi.spyOn(MyTraceLightCoreServer, 'loadModule').mockReturnValue(pkg);
 
     instrumentServer();
     const wrapped = pkg.createRequestHandler;
@@ -43,9 +43,9 @@ describe('instrumentBuild', () => {
       setAttribute: vi.fn(),
       updateName: vi.fn(),
     } as unknown as Span;
-    vi.spyOn(SentryCore, 'getActiveSpan').mockReturnValue(rootSpan);
-    vi.spyOn(SentryCore, 'getRootSpan').mockReturnValue(rootSpan);
-    vi.spyOn(SentryCore, 'spanToJSON').mockReturnValue({ name: 'GET /users/42' });
+    vi.spyOn(MyTraceLightCore, 'getActiveSpan').mockReturnValue(rootSpan);
+    vi.spyOn(MyTraceLightCore, 'getRootSpan').mockReturnValue(rootSpan);
+    vi.spyOn(MyTraceLightCore, 'spanToJSON').mockReturnValue({ name: 'GET /users/42' });
     const build = {
       entry: { module: {} },
       routes: {
@@ -75,9 +75,9 @@ describe('instrumentBuild', () => {
   describe('documentRequest span', () => {
     function instrumentDocumentRequest(): (request: Request) => Promise<Response> {
       const rootSpan = { setAttribute: vi.fn(), updateName: vi.fn() } as unknown as Span;
-      vi.spyOn(SentryCore, 'getActiveSpan').mockReturnValue(rootSpan);
-      vi.spyOn(SentryCore, 'getRootSpan').mockReturnValue(rootSpan);
-      vi.spyOn(SentryCore, 'spanToJSON').mockReturnValue({ name: 'GET /users/:id' });
+      vi.spyOn(MyTraceLightCore, 'getActiveSpan').mockReturnValue(rootSpan);
+      vi.spyOn(MyTraceLightCore, 'getRootSpan').mockReturnValue(rootSpan);
+      vi.spyOn(MyTraceLightCore, 'spanToJSON').mockReturnValue({ name: 'GET /users/:id' });
 
       const build = {
         entry: { module: { default: vi.fn(async () => new Response('ok')) } },
@@ -91,10 +91,10 @@ describe('instrumentBuild', () => {
       { lifecycle: 'streaming', streamed: true, expectedName: 'documentRequest' },
       { lifecycle: 'static', streamed: false, expectedName: 'GET /users/:id' },
     ])('names the span $expectedName with $lifecycle spans', async ({ streamed, expectedName }) => {
-      vi.spyOn(SentryCore, 'getClient').mockReturnValue({} as never);
-      vi.spyOn(SentryCore, 'hasSpanStreamingEnabled').mockReturnValue(streamed);
+      vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue({} as never);
+      vi.spyOn(MyTraceLightCore, 'hasSpanStreamingEnabled').mockReturnValue(streamed);
       const startSpan = vi
-        .spyOn(SentryCore, 'startSpan')
+        .spyOn(MyTraceLightCore, 'startSpan')
         .mockImplementation((_options, callback) => callback(undefined as unknown as Span));
 
       await instrumentDocumentRequest()(new Request('https://example.com/users/42'));
@@ -136,10 +136,10 @@ describe('instrumentBuild', () => {
       { lifecycle: 'streaming', streamed: true, expectedName: 'loader' },
       { lifecycle: 'static', streamed: false, expectedName: 'routes/users.$id' },
     ])('names the span $expectedName with $lifecycle spans', async ({ streamed, expectedName }) => {
-      vi.spyOn(SentryCore, 'getClient').mockReturnValue({} as never);
-      vi.spyOn(SentryCore, 'hasSpanStreamingEnabled').mockReturnValue(streamed);
+      vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue({} as never);
+      vi.spyOn(MyTraceLightCore, 'hasSpanStreamingEnabled').mockReturnValue(streamed);
       const startSpan = vi
-        .spyOn(SentryCore, 'startSpan')
+        .spyOn(MyTraceLightCore, 'startSpan')
         .mockImplementation((_options, callback) => callback(undefined as unknown as Span));
 
       await instrumentRouteLoader()({

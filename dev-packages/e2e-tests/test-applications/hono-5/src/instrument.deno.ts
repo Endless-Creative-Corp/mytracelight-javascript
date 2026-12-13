@@ -1,6 +1,6 @@
-import * as Sentry from '@sentry/deno';
+import * as MyTraceLight from '@mytracelight/deno';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: Deno.env.get('E2E_TEST_DSN'),
   environment: 'qa',
   dataCollection: {},

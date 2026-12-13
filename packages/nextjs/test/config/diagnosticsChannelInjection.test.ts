@@ -9,11 +9,11 @@ import {
   filterInstrumentedExternals,
   getOrchestrionForwarderSpecifier,
 } from '../../src/config/diagnosticsChannelInjection';
-import type { BundlerInfo } from '../../src/config/withSentryConfig/getFinalConfigObjectBundlerUtils';
+import type { BundlerInfo } from '../../src/config/withMyTraceLightConfig/getFinalConfigObjectBundlerUtils';
 import {
   getServerExternalPackagesPatch,
   resolveBuildTimeInstrumentationOption,
-} from '../../src/config/withSentryConfig/getFinalConfigObjectBundlerUtils';
+} from '../../src/config/withMyTraceLightConfig/getFinalConfigObjectBundlerUtils';
 
 describe('filterInstrumentedExternals', () => {
   it('removes the given packages, keeps the rest', () => {
@@ -41,7 +41,7 @@ describe('getServerExternalPackagesPatch (build-time instrumentation)', () => {
     expect(externals).toContain('pg');
     expect(externals).toContain('pg-pool');
     // The runtime injection package must be external for the runtime hook to work.
-    expect(externals).toContain('@sentry/server-runtime-injection');
+    expect(externals).toContain('@mytracelight/server-runtime-injection');
   });
 
   it('respects user-provided externals even for bundle-safe packages', () => {
@@ -65,44 +65,44 @@ describe('getServerExternalPackagesPatch (Bun and Deno)', () => {
     Object.defineProperty(process, 'versions', originalVersions);
   });
 
-  it('makes @sentry/nextjs external when the build runs on Bun', () => {
+  it('makes @mytracelight/nextjs external when the build runs on Bun', () => {
     Object.defineProperty(process, 'versions', { ...originalVersions, value: { ...process.versions, bun: '1.4.2' } });
 
     const patch = getServerExternalPackagesPatch({}, 16, false);
 
-    expect(patch.serverExternalPackages).toContain('@sentry/nextjs');
+    expect(patch.serverExternalPackages).toContain('@mytracelight/nextjs');
   });
 
-  it('makes @sentry/nextjs external when the build runs on Deno', () => {
+  it('makes @mytracelight/nextjs external when the build runs on Deno', () => {
     Object.defineProperty(process, 'versions', { ...originalVersions, value: { ...process.versions, deno: '2.9.0' } });
 
     const patch = getServerExternalPackagesPatch({}, 16, false);
 
-    expect(patch.serverExternalPackages).toContain('@sentry/nextjs');
+    expect(patch.serverExternalPackages).toContain('@mytracelight/nextjs');
   });
 
-  it('keeps @sentry/nextjs bundled on Bun when it is in transpilePackages', () => {
+  it('keeps @mytracelight/nextjs bundled on Bun when it is in transpilePackages', () => {
     Object.defineProperty(process, 'versions', { ...originalVersions, value: { ...process.versions, bun: '1.4.2' } });
 
-    const patch = getServerExternalPackagesPatch({ transpilePackages: ['@sentry/nextjs'] }, 16, false);
+    const patch = getServerExternalPackagesPatch({ transpilePackages: ['@mytracelight/nextjs'] }, 16, false);
 
-    expect(patch.serverExternalPackages).not.toContain('@sentry/nextjs');
+    expect(patch.serverExternalPackages).not.toContain('@mytracelight/nextjs');
   });
 
-  it('keeps @sentry/nextjs bundled when the build runs on Node.js', () => {
+  it('keeps @mytracelight/nextjs bundled when the build runs on Node.js', () => {
     Object.defineProperty(process, 'versions', { ...originalVersions, value: { ...process.versions, bun: undefined } });
 
     const patch = getServerExternalPackagesPatch({}, 16, false);
 
-    expect(patch.serverExternalPackages).not.toContain('@sentry/nextjs');
+    expect(patch.serverExternalPackages).not.toContain('@mytracelight/nextjs');
   });
 });
 
 describe('externalizeOrchestrionRuntimePackages', () => {
   // An absolute path here breaks every deploy that relocates the output, so it has to stay bare.
   it.each([
-    ['@sentry/server-runtime-injection', '@sentry/nextjs/orchestrion-runtime/index'],
-    ['@sentry/server-runtime-injection/register', '@sentry/nextjs/orchestrion-runtime/register'],
+    ['@mytracelight/server-runtime-injection', '@mytracelight/nextjs/orchestrion-runtime/index'],
+    ['@mytracelight/server-runtime-injection/register', '@mytracelight/nextjs/orchestrion-runtime/register'],
   ])('externalizes %s as the relocatable bare specifier %s', async (request, expected) => {
     const external = await externalizeOrchestrionRuntimePackages({ request });
 
@@ -110,19 +110,19 @@ describe('externalizeOrchestrionRuntimePackages', () => {
     expect(isAbsolute(expected)).toBe(false);
   });
 
-  it('does not externalize @sentry/server-utils — it is meant to be bundled', async () => {
+  it('does not externalize @mytracelight/server-utils — it is meant to be bundled', async () => {
     await expect(
-      externalizeOrchestrionRuntimePackages({ request: '@sentry/server-utils/orchestrion/config' }),
+      externalizeOrchestrionRuntimePackages({ request: '@mytracelight/server-utils/orchestrion/config' }),
     ).resolves.toBeUndefined();
   });
 
   // A `commonjs` external could never load these, so webpack gets to report them instead.
-  it('ignores subpaths @sentry/server-runtime-injection does not expose to require()', async () => {
+  it('ignores subpaths @mytracelight/server-runtime-injection does not expose to require()', async () => {
     await expect(
-      externalizeOrchestrionRuntimePackages({ request: '@sentry/server-runtime-injection/hook' }),
+      externalizeOrchestrionRuntimePackages({ request: '@mytracelight/server-runtime-injection/hook' }),
     ).resolves.toBeUndefined();
     await expect(
-      externalizeOrchestrionRuntimePackages({ request: '@sentry/server-runtime-injection/does-not-exist' }),
+      externalizeOrchestrionRuntimePackages({ request: '@mytracelight/server-runtime-injection/does-not-exist' }),
     ).resolves.toBeUndefined();
   });
 
@@ -137,21 +137,21 @@ describe('externalizeOrchestrionRuntimePackages', () => {
 });
 
 // Exercises the generated artifacts, so it needs the package built — as does this file's import of
-// `@sentry/server-runtime-injection`.
+// `@mytracelight/server-runtime-injection`.
 describe('orchestrion runtime forwarders (generated)', () => {
   const nodeRequire = createRequire(import.meta.url);
   const forwarderDir = fileURLToPath(new URL('../../build/orchestrion-runtime/', import.meta.url));
 
-  /** Every `@sentry/server-runtime-injection` entrypoint that a `commonjs` external could load. */
+  /** Every `@mytracelight/server-runtime-injection` entrypoint that a `commonjs` external could load. */
   const requireableSubpaths = Object.entries(
-    (nodeRequire('@sentry/server-runtime-injection/package.json') as { exports: Record<string, { require?: string }> })
+    (nodeRequire('@mytracelight/server-runtime-injection/package.json') as { exports: Record<string, { require?: string }> })
       .exports,
   )
     .filter(([key, conditions]) => key !== './package.json' && conditions.require)
     .map(([key]) => key);
 
   it.each(requireableSubpaths)('generates a forwarder for %s that re-exports it unchanged', subpath => {
-    const request = `@sentry/server-runtime-injection${subpath.slice(1)}`;
+    const request = `@mytracelight/server-runtime-injection${subpath.slice(1)}`;
     const forwarderFile = `${forwarderDir}${subpath === '.' ? 'index' : subpath.slice(2)}.js`;
 
     expect(existsSync(forwarderFile)).toBe(true);
@@ -161,8 +161,8 @@ describe('orchestrion runtime forwarders (generated)', () => {
   // The emitted specifier must resolve the way it will from a chunk: through the package exports.
   it.each(requireableSubpaths)('exposes the forwarder for %s through the package exports', subpath => {
     const specifier = getOrchestrionForwarderSpecifier(
-      `@sentry/server-runtime-injection${subpath.slice(1)}`,
-      '@sentry/server-runtime-injection',
+      `@mytracelight/server-runtime-injection${subpath.slice(1)}`,
+      '@mytracelight/server-runtime-injection',
     );
 
     expect(nodeRequire.resolve(specifier)).toBe(`${forwarderDir}${subpath === '.' ? 'index' : subpath.slice(2)}.js`);
@@ -195,9 +195,9 @@ describe('resolveBuildTimeInstrumentationOption', () => {
     expect(resolveBuildTimeInstrumentationOption({}, webpack, undefined)).toBe(true);
   });
 
-  // Same reasoning as the Turbopack gate: without Sentry's webpack config there is no transform.
-  it("stays off on webpack when Sentry's webpack config is disabled", () => {
-    expect(resolveBuildTimeInstrumentationOption({ webpack: { disableSentryConfig: true } }, webpack, '15.0.0')).toBe(
+  // Same reasoning as the Turbopack gate: without MyTraceLight's webpack config there is no transform.
+  it("stays off on webpack when MyTraceLight's webpack config is disabled", () => {
+    expect(resolveBuildTimeInstrumentationOption({ webpack: { disableMyTraceLightConfig: true } }, webpack, '15.0.0')).toBe(
       false,
     );
   });

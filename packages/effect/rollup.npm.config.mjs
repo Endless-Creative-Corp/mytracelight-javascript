@@ -1,4 +1,4 @@
-import { makeBaseNPMConfig, makeNPMConfigVariants } from '@sentry-internal/rollup-utils';
+import { makeBaseNPMConfig, makeNPMConfigVariants } from '@mytracelight-internal/rollup-utils';
 
 const baseConfig = makeBaseNPMConfig({
   entrypoints: ['src/index.server.ts', 'src/index.client.ts'],
@@ -17,7 +17,7 @@ baseConfig.external = id => {
     return true;
   }
 
-  if (id === 'effect' || id.startsWith('effect/') || id.startsWith('@sentry/')) {
+  if (id === 'effect' || id.startsWith('effect/') || id.startsWith('@mytracelight/')) {
     return true;
   }
 

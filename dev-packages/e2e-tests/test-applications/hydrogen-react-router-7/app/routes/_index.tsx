@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router';
-import * as Sentry from '@sentry/react-router/cloudflare';
+import * as MyTraceLight from '@mytracelight/react-router/cloudflare';
 
 declare global {
   interface Window {
@@ -11,7 +11,7 @@ export default function Index() {
   const [searchParams] = useSearchParams();
 
   if (searchParams.get('tag')) {
-    Sentry.setTags({
+    MyTraceLight.setTags({
       sentry_test: searchParams.get('tag'),
     });
   }
@@ -23,7 +23,7 @@ export default function Index() {
         value="Capture Exception"
         id="exception-button"
         onClick={() => {
-          const eventId = Sentry.captureException(new Error('I am an error!'));
+          const eventId = MyTraceLight.captureException(new Error('I am an error!'));
           window.capturedExceptionId = eventId;
         }}
       />

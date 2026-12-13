@@ -1,7 +1,7 @@
-import { defineCloudflareOptions } from '@sentry/cloudflare';
+import { defineCloudflareOptions } from '@mytracelight/cloudflare';
 
-// The Sentry Vite plugin picks this file up by convention, next to the worker entry named in
-// wrangler's `main`, and hands its default export to `withSentry`.
+// The MyTraceLight Vite plugin picks this file up by convention, next to the worker entry named in
+// wrangler's `main`, and hands its default export to `withMyTraceLight`.
 export default defineCloudflareOptions((env: Env) => ({
   dsn: env.E2E_TEST_DSN,
   environment: 'qa',

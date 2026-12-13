@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpansUntilSegment, getSpanOp, waitForError } from '@sentry-internal/test-utils';
+import { collectStreamedSpansUntilSegment, getSpanOp, waitForError } from '@mytracelight-internal/test-utils';
 
 async function collectRequestSpans() {
   const spans = await collectStreamedSpansUntilSegment(
@@ -129,7 +129,7 @@ test.describe('Server Middleware Instrumentation', () => {
       }),
     );
 
-    // Type and handled change depending on whether Nitro wraps the error before Sentry sees it.
+    // Type and handled change depending on whether Nitro wraps the error before MyTraceLight sees it.
     expect(exception?.mechanism?.type).toMatch(/^(auto\.middleware\.nuxt|chained)$/);
     if (exception?.mechanism?.type === 'chained') {
       expect(exception?.mechanism?.handled).toBe(true);

@@ -1,6 +1,6 @@
 import { type ExecutionContext } from '@cloudflare/workers-types';
-import * as sentryCore from '@sentry/core';
-import { type Client } from '@sentry/core';
+import * as mytracelightCore from '@mytracelight/core';
+import { type Client } from '@mytracelight/core';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { flushAndDispose, getOriginalWaitUntil, makeFlushLock } from '../src/flush';
 
@@ -92,7 +92,7 @@ describe('flushAndDispose', () => {
   });
 
   it('should fall back to global flush when no client is provided', async () => {
-    const flushSpy = vi.spyOn(sentryCore, 'flush').mockResolvedValue(true);
+    const flushSpy = vi.spyOn(mytracelightCore, 'flush').mockResolvedValue(true);
 
     await flushAndDispose(undefined);
 
@@ -101,7 +101,7 @@ describe('flushAndDispose', () => {
   });
 
   it('should not call dispose when no client is provided', async () => {
-    const flushSpy = vi.spyOn(sentryCore, 'flush').mockResolvedValue(true);
+    const flushSpy = vi.spyOn(mytracelightCore, 'flush').mockResolvedValue(true);
 
     await flushAndDispose(undefined);
 
@@ -133,7 +133,7 @@ describe('flushAndDispose', () => {
   });
 
   it('should not reject when the global flush rejects', async () => {
-    const flushSpy = vi.spyOn(sentryCore, 'flush').mockRejectedValue(new Error('flush failed'));
+    const flushSpy = vi.spyOn(mytracelightCore, 'flush').mockRejectedValue(new Error('flush failed'));
 
     await expect(flushAndDispose(undefined)).resolves.toBeUndefined();
     flushSpy.mockRestore();

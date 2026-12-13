@@ -2,10 +2,10 @@
  * Copyright The OpenTelemetry Authors
  * SPDX-License-Identifier: Apache-2.0
  *
- * NOTICE from the Sentry authors:
+ * NOTICE from the MyTraceLight authors:
  * - Vendored from: https://github.com/open-telemetry/opentelemetry-js-contrib/tree/15ef7506553f631ea4181391e0c5725a56f0d082/packages/instrumentation-fs
  * - Upstream version: @opentelemetry/instrumentation-fs@0.37.0
- * - The `createHook`/`endHook`/`requireParentSpan` config options were removed in favor of Sentry-specific options.
+ * - The `createHook`/`endHook`/`requireParentSpan` config options were removed in favor of MyTraceLight-specific options.
  */
 
 import type * as fs from 'fs';

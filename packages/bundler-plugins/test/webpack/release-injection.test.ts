@@ -5,11 +5,11 @@ import { runInNewContext } from 'node:vm';
 import { Compilation, sources, webpack } from 'webpack';
 import type { Compiler, Configuration, Stats } from 'webpack';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { sentryWebpackPlugin } from '../../src/webpack/index';
+import { mytracelightWebpackPlugin } from '../../src/webpack/index';
 
-const RELEASE_SNIPPET = /SENTRY_RELEASE\s*=\s*\{\s*id:\s*"1\.2\.3"\s*\}/;
+const RELEASE_SNIPPET = /MYTRACELIGHT_RELEASE\s*=\s*\{\s*id:\s*"1\.2\.3"\s*\}/;
 const DEBUG_ID_MARKER = /sentry-dbid-[0-9a-f-]{36}/;
-const INLINE_SCRIPT = /<script>(?<code>[^<]*SENTRY_RELEASE[^<]*)<\/script>/;
+const INLINE_SCRIPT = /<script>(?<code>[^<]*MYTRACELIGHT_RELEASE[^<]*)<\/script>/;
 
 type TagObject = { tagName: string; attributes: Record<string, string | boolean>; innerHTML?: string };
 type TagGroups = { headTags: TagObject[]; bodyTags: TagObject[] };
@@ -17,7 +17,7 @@ type TagGroupsCallback = (data: TagGroups) => TagGroups;
 
 /**
  * Stands in for `html-webpack-plugin`, which is not a dependency of this package. Mirrors the
- * parts of its API the Sentry plugin uses: the static `getHooks(compilation)` with an
+ * parts of its API the MyTraceLight plugin uses: the static `getHooks(compilation)` with an
  * `alterAssetTagGroups` waterfall hook, called before the page is rendered.
  */
 class HtmlWebpackPlugin {
@@ -79,7 +79,7 @@ describe('release injection', () => {
   let tmpDir: string;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-webpack-release-injection-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-webpack-release-injection-'));
     fs.writeFileSync(
       path.join(tmpDir, 'entry.js'),
       'import { shared } from "./shared.js";\nconsole.log("entry", shared);\nimport(/* webpackChunkName: "route" */ "./route.js");\n',
@@ -104,7 +104,7 @@ describe('release injection', () => {
       context: tmpDir,
       entry: './entry.js',
       output: { path: outDir, filename: '[name].js', chunkFilename: '[name].js' },
-      plugins: [sentryWebpackPlugin({ telemetry: false, release: { name: '1.2.3', create: false } })],
+      plugins: [mytracelightWebpackPlugin({ telemetry: false, release: { name: '1.2.3', create: false } })],
     });
 
     const mainChunk = fs.readFileSync(path.join(outDir, 'main.js'), 'utf8');
@@ -131,7 +131,7 @@ describe('release injection', () => {
         },
         plugins: [
           ...(options.html === false ? [] : [new HtmlWebpackPlugin()]),
-          sentryWebpackPlugin({ telemetry: false, release: { name: release, create: false, inject: options.inject } }),
+          mytracelightWebpackPlugin({ telemetry: false, release: { name: release, create: false, inject: options.inject } }),
         ],
       });
     }
@@ -156,13 +156,13 @@ describe('release injection', () => {
         const script = html.match(INLINE_SCRIPT);
         expect(script).not.toBeNull();
         expect(script?.index).toBeLessThan(html.indexOf('<script defer'));
-        const context: { SENTRY_RELEASE?: unknown } = {};
+        const context: { MYTRACELIGHT_RELEASE?: unknown } = {};
         runInNewContext(script?.groups?.code ?? '', context);
-        expect(context.SENTRY_RELEASE).toEqual({ id: '1.2.3' });
+        expect(context.MYTRACELIGHT_RELEASE).toEqual({ id: '1.2.3' });
 
         expect(Object.keys(chunks)).toHaveLength(2);
         for (const chunk of Object.values(chunks)) {
-          expect(chunk).not.toContain('SENTRY_RELEASE');
+          expect(chunk).not.toContain('MYTRACELIGHT_RELEASE');
           expect(chunk).toMatch(DEBUG_ID_MARKER);
         }
       },
@@ -182,7 +182,7 @@ describe('release injection', () => {
       await buildApp('release-b');
 
       expect(Object.keys(readOutput().chunks).sort()).not.toEqual(firstNames);
-      expect(readOutput().html).not.toContain('SENTRY_RELEASE');
+      expect(readOutput().html).not.toContain('MYTRACELIGHT_RELEASE');
     });
 
     it(

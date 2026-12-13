@@ -1,11 +1,11 @@
-import type { Client, Event } from '@sentry/core';
-import { thirdPartyErrorFilterIntegration } from '@sentry/core';
+import type { Client, Event } from '@mytracelight/core';
+import { thirdPartyErrorFilterIntegration } from '@mytracelight/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { defaultStackParser } from '../../src/stack-parsers';
 
 // The stacks in these tests were recorded with Playwright in real browsers.
 //
-// `app.js` is a minified first-party bundle that holds the SDK, so `sentryWrapped` is named `r`.
+// `app.js` is a minified first-party bundle that holds the SDK, so `mytracelightWrapped` is named `r`.
 // `third.js` is a third-party script, loaded as-is:
 //
 //   setTimeout(wrap(function thirdPartyTimeout() { throw new Error('timeout'); }), 0);
@@ -17,12 +17,12 @@ import { defaultStackParser } from '../../src/stack-parsers';
 //   setup();
 //
 // `errorStack` is the stack of the thrown error.
-// `catchSiteStack` is the stack of the error that `sentryWrapped` creates in its `catch` block.
+// `catchSiteStack` is the stack of the error that `mytracelightWrapped` creates in its `catch` block.
 
 const APP_METADATA = { '_sentryBundlerPluginAppKey:my-app': true };
 const client = { getOptions: () => ({ stackParser: defaultStackParser }) } as unknown as Client;
 
-describe('thirdPartyErrorFilterIntegration with ignoreSentryInternalFrames', () => {
+describe('thirdPartyErrorFilterIntegration with ignoreMyTraceLightInternalFrames', () => {
   const originalStackTraceLimit = Error.stackTraceLimit;
 
   afterEach(() => {
@@ -34,7 +34,7 @@ describe('thirdPartyErrorFilterIntegration with ignoreSentryInternalFrames', () 
       const errorStack = [
         'Error: timeout',
         '    at thirdPartyTimeout (http://example.com/third.js:2:54)',
-        '    at r (http://example.com/app.js:3:69)', // sentryWrapped
+        '    at r (http://example.com/app.js:3:69)', // mytracelightWrapped
       ];
       const catchSiteStack = ['Error', '    at r (http://example.com/app.js:3:118)'];
 
@@ -48,9 +48,9 @@ describe('thirdPartyErrorFilterIntegration with ignoreSentryInternalFrames', () 
       const integration = thirdPartyErrorFilterIntegration({
         behaviour: 'apply-tag-if-exclusively-contains-third-party-frames',
         filterKeys: ['my-app'],
-        ignoreSentryInternalFrames: true,
+        ignoreMyTraceLightInternalFrames: true,
       });
-      const result = await integration.processEvent?.(event, { sentryWrappedCatchSite: catchSite }, client);
+      const result = await integration.processEvent?.(event, { mytracelightWrappedCatchSite: catchSite }, client);
 
       expect(result?.tags).toEqual({ third_party_code: true });
     });
@@ -60,7 +60,7 @@ describe('thirdPartyErrorFilterIntegration with ignoreSentryInternalFrames', () 
       const errorStack = [
         'Error: async',
         '    at Image.thirdPartyAsyncListener (http://example.com/third.js:5:79)',
-        '    at Image.r (http://example.com/app.js:3:69)', // sentryWrapped
+        '    at Image.r (http://example.com/app.js:3:69)', // mytracelightWrapped
       ];
       const catchSiteStack = ['Error', '    at Image.r (http://example.com/app.js:3:118)'];
 
@@ -74,9 +74,9 @@ describe('thirdPartyErrorFilterIntegration with ignoreSentryInternalFrames', () 
       const integration = thirdPartyErrorFilterIntegration({
         behaviour: 'apply-tag-if-exclusively-contains-third-party-frames',
         filterKeys: ['my-app'],
-        ignoreSentryInternalFrames: true,
+        ignoreMyTraceLightInternalFrames: true,
       });
-      const result = await integration.processEvent?.(event, { sentryWrappedCatchSite: catchSite }, client);
+      const result = await integration.processEvent?.(event, { mytracelightWrappedCatchSite: catchSite }, client);
 
       expect(result?.tags).toEqual({ third_party_code: true });
     });
@@ -86,7 +86,7 @@ describe('thirdPartyErrorFilterIntegration with ignoreSentryInternalFrames', () 
       const errorStack = [
         'Error: sync',
         '    at HTMLIFrameElement.thirdPartyListener (http://example.com/third.js:9:78)',
-        '    at HTMLIFrameElement.r (http://example.com/app.js:3:69)', // sentryWrapped
+        '    at HTMLIFrameElement.r (http://example.com/app.js:3:69)', // mytracelightWrapped
         '    at setup (http://example.com/third.js:10:17)',
         '    at http://example.com/third.js:12:1',
       ];
@@ -107,9 +107,9 @@ describe('thirdPartyErrorFilterIntegration with ignoreSentryInternalFrames', () 
       const integration = thirdPartyErrorFilterIntegration({
         behaviour: 'apply-tag-if-exclusively-contains-third-party-frames',
         filterKeys: ['my-app'],
-        ignoreSentryInternalFrames: true,
+        ignoreMyTraceLightInternalFrames: true,
       });
-      const result = await integration.processEvent?.(event, { sentryWrappedCatchSite: catchSite }, client);
+      const result = await integration.processEvent?.(event, { mytracelightWrappedCatchSite: catchSite }, client);
 
       expect(result?.tags).toEqual({ third_party_code: true });
     });
@@ -134,7 +134,7 @@ describe('thirdPartyErrorFilterIntegration with ignoreSentryInternalFrames', () 
         '    at thirdPartyDeep (http://example.com/third.js:1:70)',
         '    at thirdPartyDeep (http://example.com/third.js:1:70)',
         '    at thirdPartyDeep (http://example.com/third.js:1:70)',
-        '    at r (http://example.com/app.js:5:40)', // appTask, not sentryWrapped
+        '    at r (http://example.com/app.js:5:40)', // appTask, not mytracelightWrapped
       ];
       const catchSiteStack = ['Error', '    at r (http://example.com/app.js:3:118)'];
 
@@ -148,9 +148,9 @@ describe('thirdPartyErrorFilterIntegration with ignoreSentryInternalFrames', () 
       const integration = thirdPartyErrorFilterIntegration({
         behaviour: 'apply-tag-if-exclusively-contains-third-party-frames',
         filterKeys: ['my-app'],
-        ignoreSentryInternalFrames: true,
+        ignoreMyTraceLightInternalFrames: true,
       });
-      const result = await integration.processEvent?.(event, { sentryWrappedCatchSite: catchSite }, client);
+      const result = await integration.processEvent?.(event, { mytracelightWrappedCatchSite: catchSite }, client);
 
       expect(result?.tags).toBeUndefined();
     });
@@ -161,7 +161,7 @@ describe('thirdPartyErrorFilterIntegration with ignoreSentryInternalFrames', () 
       // Firefox adds the `setTimeout` call as an async frame, so the wrapper is not the oldest frame.
       const errorStack = [
         'thirdPartyTimeout@http://example.com/third.js:2:54',
-        'r@http://example.com/app.js:3:69', // sentryWrapped
+        'r@http://example.com/app.js:3:69', // mytracelightWrapped
         'setTimeout handler*@http://example.com/third.js:2:11',
       ];
       const catchSiteStack = [
@@ -179,9 +179,9 @@ describe('thirdPartyErrorFilterIntegration with ignoreSentryInternalFrames', () 
       const integration = thirdPartyErrorFilterIntegration({
         behaviour: 'apply-tag-if-exclusively-contains-third-party-frames',
         filterKeys: ['my-app'],
-        ignoreSentryInternalFrames: true,
+        ignoreMyTraceLightInternalFrames: true,
       });
-      const result = await integration.processEvent?.(event, { sentryWrappedCatchSite: catchSite }, client);
+      const result = await integration.processEvent?.(event, { mytracelightWrappedCatchSite: catchSite }, client);
 
       expect(result?.tags).toEqual({ third_party_code: true });
     });
@@ -190,7 +190,7 @@ describe('thirdPartyErrorFilterIntegration with ignoreSentryInternalFrames', () 
       // Firefox adds the `addEventListener` call as an async frame, so the wrapper is not the oldest frame.
       const errorStack = [
         'thirdPartyAsyncListener@http://example.com/third.js:5:79',
-        'r@http://example.com/app.js:3:69', // sentryWrapped
+        'r@http://example.com/app.js:3:69', // mytracelightWrapped
         'EventListener.handleEvent*@http://example.com/third.js:5:5',
       ];
       const catchSiteStack = [
@@ -208,9 +208,9 @@ describe('thirdPartyErrorFilterIntegration with ignoreSentryInternalFrames', () 
       const integration = thirdPartyErrorFilterIntegration({
         behaviour: 'apply-tag-if-exclusively-contains-third-party-frames',
         filterKeys: ['my-app'],
-        ignoreSentryInternalFrames: true,
+        ignoreMyTraceLightInternalFrames: true,
       });
-      const result = await integration.processEvent?.(event, { sentryWrappedCatchSite: catchSite }, client);
+      const result = await integration.processEvent?.(event, { mytracelightWrappedCatchSite: catchSite }, client);
 
       expect(result?.tags).toEqual({ third_party_code: true });
     });
@@ -218,7 +218,7 @@ describe('thirdPartyErrorFilterIntegration with ignoreSentryInternalFrames', () 
     it('skips the wrapper frame of a sync event listener', async () => {
       const errorStack = [
         'thirdPartyListener@http://example.com/third.js:9:78',
-        'r@http://example.com/app.js:3:69', // sentryWrapped
+        'r@http://example.com/app.js:3:69', // mytracelightWrapped
         'setup@http://example.com/third.js:10:17',
         '@http://example.com/third.js:12:1',
       ];
@@ -238,9 +238,9 @@ describe('thirdPartyErrorFilterIntegration with ignoreSentryInternalFrames', () 
       const integration = thirdPartyErrorFilterIntegration({
         behaviour: 'apply-tag-if-exclusively-contains-third-party-frames',
         filterKeys: ['my-app'],
-        ignoreSentryInternalFrames: true,
+        ignoreMyTraceLightInternalFrames: true,
       });
-      const result = await integration.processEvent?.(event, { sentryWrappedCatchSite: catchSite }, client);
+      const result = await integration.processEvent?.(event, { mytracelightWrappedCatchSite: catchSite }, client);
 
       expect(result?.tags).toEqual({ third_party_code: true });
     });
@@ -250,7 +250,7 @@ describe('thirdPartyErrorFilterIntegration with ignoreSentryInternalFrames', () 
     it('skips the wrapper frame of a setTimeout callback', async () => {
       const errorStack = [
         'thirdPartyTimeout@http://example.com/third.js:2:63',
-        'r@http://example.com/app.js:3:74', // sentryWrapped
+        'r@http://example.com/app.js:3:74', // mytracelightWrapped
       ];
       const catchSiteStack = ['r@http://example.com/app.js:3:127'];
 
@@ -264,9 +264,9 @@ describe('thirdPartyErrorFilterIntegration with ignoreSentryInternalFrames', () 
       const integration = thirdPartyErrorFilterIntegration({
         behaviour: 'apply-tag-if-exclusively-contains-third-party-frames',
         filterKeys: ['my-app'],
-        ignoreSentryInternalFrames: true,
+        ignoreMyTraceLightInternalFrames: true,
       });
-      const result = await integration.processEvent?.(event, { sentryWrappedCatchSite: catchSite }, client);
+      const result = await integration.processEvent?.(event, { mytracelightWrappedCatchSite: catchSite }, client);
 
       expect(result?.tags).toEqual({ third_party_code: true });
     });
@@ -274,7 +274,7 @@ describe('thirdPartyErrorFilterIntegration with ignoreSentryInternalFrames', () 
     it('skips the wrapper frame of an async event listener', async () => {
       const errorStack = [
         'thirdPartyAsyncListener@http://example.com/third.js:5:88',
-        'r@http://example.com/app.js:3:74', // sentryWrapped
+        'r@http://example.com/app.js:3:74', // mytracelightWrapped
       ];
       const catchSiteStack = ['r@http://example.com/app.js:3:127'];
 
@@ -288,9 +288,9 @@ describe('thirdPartyErrorFilterIntegration with ignoreSentryInternalFrames', () 
       const integration = thirdPartyErrorFilterIntegration({
         behaviour: 'apply-tag-if-exclusively-contains-third-party-frames',
         filterKeys: ['my-app'],
-        ignoreSentryInternalFrames: true,
+        ignoreMyTraceLightInternalFrames: true,
       });
-      const result = await integration.processEvent?.(event, { sentryWrappedCatchSite: catchSite }, client);
+      const result = await integration.processEvent?.(event, { mytracelightWrappedCatchSite: catchSite }, client);
 
       expect(result?.tags).toEqual({ third_party_code: true });
     });
@@ -299,7 +299,7 @@ describe('thirdPartyErrorFilterIntegration with ignoreSentryInternalFrames', () 
       // The listener runs inside `appendChild`, so the wrapper is not the oldest frame.
       const errorStack = [
         'thirdPartyListener@http://example.com/third.js:9:87',
-        'r@http://example.com/app.js:3:74', // sentryWrapped
+        'r@http://example.com/app.js:3:74', // mytracelightWrapped
         'appendChild@[native code]',
         'setup@http://example.com/third.js:10:28',
         'global code@http://example.com/third.js:12:6',
@@ -321,9 +321,9 @@ describe('thirdPartyErrorFilterIntegration with ignoreSentryInternalFrames', () 
       const integration = thirdPartyErrorFilterIntegration({
         behaviour: 'apply-tag-if-exclusively-contains-third-party-frames',
         filterKeys: ['my-app'],
-        ignoreSentryInternalFrames: true,
+        ignoreMyTraceLightInternalFrames: true,
       });
-      const result = await integration.processEvent?.(event, { sentryWrappedCatchSite: catchSite }, client);
+      const result = await integration.processEvent?.(event, { mytracelightWrappedCatchSite: catchSite }, client);
 
       expect(result?.tags).toEqual({ third_party_code: true });
     });

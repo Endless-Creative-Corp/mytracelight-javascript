@@ -8,14 +8,14 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
-import { SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
+import { SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 import { getSpanOp, waitForStreamedSpan } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('should create a navigation span that aborts an ongoing pageload', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should create a navigation span that aborts an ongoing pageload', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const pageloadSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'pageload');
@@ -25,7 +25,7 @@ sentryTest('should create a navigation span that aborts an ongoing pageload', as
 
   const pageloadSpan = await pageloadSpanPromise;
   const navigationSpan = await navigationSpanPromise;
-  await page.evaluate(() => (window as any).Sentry.flush());
+  await page.evaluate(() => (window as any).MyTraceLight.flush());
 
   expect(getSpanOp(pageloadSpan)).toBe('pageload');
   expect(getSpanOp(navigationSpan)).toBe('navigation');
@@ -46,24 +46,24 @@ sentryTest('should create a navigation span that aborts an ongoing pageload', as
 
   expect(pageloadSpan.attributes).toMatchObject({
     [SENTRY_ORIGIN]: { type: 'string', value: 'auto.pageload.browser' },
-    [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: { type: 'integer', value: 1 },
+    [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: { type: 'integer', value: 1 },
     [SENTRY_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'url' },
     [SENTRY_OP]: { type: 'string', value: 'pageload' },
     [SENTRY_IDLE_SPAN_FINISH_REASON]: { type: 'string', value: 'cancelled' },
   });
   expect(navigationSpan.attributes).toMatchObject({
     [SENTRY_ORIGIN]: { type: 'string', value: 'auto.navigation.browser' },
-    [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: { type: 'integer', value: 1 },
+    [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: { type: 'integer', value: 1 },
     [SENTRY_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'url' },
     [SENTRY_OP]: { type: 'string', value: 'navigation' },
     [SENTRY_IDLE_SPAN_FINISH_REASON]: { type: 'string', value: 'idleTimeout' },
   });
   expect(pageloadSpan.attributes).toMatchObject({
     [USER_AGENT_ORIGINAL]: { type: 'string', value: expect.any(String) },
-    [URL_FULL]: { type: 'string', value: 'http://sentry-test.io/index.html' },
+    [URL_FULL]: { type: 'string', value: 'http://mytracelight-test.io/index.html' },
   });
   expect(navigationSpan.attributes).toMatchObject({
     [USER_AGENT_ORIGINAL]: { type: 'string', value: expect.any(String) },
-    [URL_FULL]: { type: 'string', value: 'http://sentry-test.io/sub-page' },
+    [URL_FULL]: { type: 'string', value: 'http://mytracelight-test.io/sub-page' },
   });
 });

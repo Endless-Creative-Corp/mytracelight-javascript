@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 
-module.exports = async function run({ Client, InMemoryTransport, McpServer, Sentry }) {
-  await Sentry.startSpan({ name: 'handler-regression' }, async span => {
+module.exports = async function run({ Client, InMemoryTransport, McpServer, MyTraceLight }) {
+  await MyTraceLight.startSpan({ name: 'handler-regression' }, async span => {
     const calls = { tool: 0, resource: 0, prompt: 0, existingResource: 0 };
     const failOnce = (name, result) => () => {
       calls[name] += 1;
@@ -17,7 +17,7 @@ module.exports = async function run({ Client, InMemoryTransport, McpServer, Sent
       {},
       failOnce('existingResource', { contents: [{ uri: 'test://existing-resource', text: 'unexpected retry' }] }),
     );
-    Sentry.wrapMcpServerWithSentry(server);
+    MyTraceLight.wrapMcpServerWithMyTraceLight(server);
     server.registerTool('tool', {}, failOnce('tool', { content: [{ type: 'text', text: 'unexpected retry' }] }));
     server.registerResource(
       'resource',

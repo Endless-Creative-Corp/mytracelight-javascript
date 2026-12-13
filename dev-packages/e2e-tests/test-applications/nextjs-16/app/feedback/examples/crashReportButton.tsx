@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sentry from '@sentry/nextjs';
+import * as MyTraceLight from '@mytracelight/nextjs';
 
 export default function CrashReportButton() {
   return (
@@ -9,7 +9,7 @@ export default function CrashReportButton() {
       type="button"
       data-testid="crash-report-button"
       onClick={() => {
-        Sentry.captureException(new Error('Crash Report Button Clicked'), {
+        MyTraceLight.captureException(new Error('Crash Report Button Clicked'), {
           data: { useCrashReport: true },
         });
       }}

@@ -1,10 +1,10 @@
-import { startInactiveSpan } from '@sentry/core';
-import { makeSentryTracer, makeTracerLayer } from '../tracer';
+import { startInactiveSpan } from '@mytracelight/core';
+import { makeMyTraceLightTracer, makeTracerLayer } from '../tracer';
 
 /**
- * Effect `Tracer` that records Effect spans as Sentry spans on the server.
+ * Effect `Tracer` that records Effect spans as MyTraceLight spans on the server.
  *
- * Deliberately the plain `@sentry/core` variant, not `@sentry/core/browser`: the browser one guards
+ * Deliberately the plain `@mytracelight/core` variant, not `@mytracelight/core/browser`: the browser one guards
  * every span start with a `getClient()` lookup to lazily install `spanStreamingIntegration`, which on
  * the server is pure overhead — `ServerRuntimeClient` already installs it eagerly.
  *
@@ -14,9 +14,9 @@ import { makeSentryTracer, makeTracerLayer } from '../tracer';
  *
  * See `./client/tracer.ts` for why the call is wrapped in an arrow.
  */
-export const Tracer = makeSentryTracer(options => startInactiveSpan(options), true);
+export const Tracer = makeMyTraceLightTracer(options => startInactiveSpan(options), true);
 
 /**
- * Layer that records Effect spans as Sentry spans in the server.
+ * Layer that records Effect spans as MyTraceLight spans in the server.
  */
 export const layerTracer = makeTracerLayer(Tracer);

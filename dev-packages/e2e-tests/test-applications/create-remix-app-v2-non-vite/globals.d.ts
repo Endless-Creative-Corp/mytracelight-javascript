@@ -2,6 +2,6 @@ interface Window {
   recordedTransactions?: string[];
   capturedExceptionId?: string;
   ENV: {
-    SENTRY_DSN: string;
+    MYTRACELIGHT_DSN: string;
   };
 }

@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import { DurableObject } from 'cloudflare:workers';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   CACHE_DO: DurableObjectNamespace;
   NO_CACHE_DO: DurableObjectNamespace;
 }
@@ -28,10 +28,10 @@ function runStorageOps(ctx: DurableObjectState): { listSize: number; rows: numbe
 function startDetachedWork(message: string): string {
   void (async () => {
     await new Promise(r => setTimeout(r, 3000));
-    await Sentry.startSpan({ name: 'do.detached-task', op: 'task' }, async () => {
-      Sentry.logger.info(`Detached log: ${message}`);
-      Sentry.metrics.count('do.detached', 1);
-      Sentry.captureException(new Error(message));
+    await MyTraceLight.startSpan({ name: 'do.detached-task', op: 'task' }, async () => {
+      MyTraceLight.logger.info(`Detached log: ${message}`);
+      MyTraceLight.metrics.count('do.detached', 1);
+      MyTraceLight.captureException(new Error(message));
     });
   })();
   return `Detached work started: ${message}`;
@@ -48,16 +48,16 @@ class CacheDurableObjectBase extends DurableObject<Env> {
   }
 
   async dedupe(errorMessage: string): Promise<string> {
-    Sentry.captureException(new Error(errorMessage));
+    MyTraceLight.captureException(new Error(errorMessage));
     return 'dedupe test';
   }
 
   async scopeCheck(seed: boolean): Promise<string> {
     if (seed) {
-      Sentry.setTag('seeded_tag', 'from-seeding-call');
-      Sentry.setUser({ id: 'user-from-seeding-call' });
+      MyTraceLight.setTag('seeded_tag', 'from-seeding-call');
+      MyTraceLight.setUser({ id: 'user-from-seeding-call' });
     }
-    Sentry.captureException(new Error(seed ? 'Cache scope seed' : 'Cache scope probe'));
+    MyTraceLight.captureException(new Error(seed ? 'Cache scope seed' : 'Cache scope probe'));
     return 'ok';
   }
 
@@ -92,7 +92,7 @@ class NoCacheDurableObjectBase extends DurableObject<Env> {
   }
 
   async dedupe(errorMessage: string): Promise<string> {
-    Sentry.captureException(new Error(errorMessage));
+    MyTraceLight.captureException(new Error(errorMessage));
     return 'dedupe test';
   }
 
@@ -110,26 +110,26 @@ class NoCacheDurableObjectBase extends DurableObject<Env> {
   }
 }
 
-export const CacheDurableObject = Sentry.instrumentDurableObjectWithSentry(
+export const CacheDurableObject = MyTraceLight.instrumentDurableObjectWithMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1,
   }),
   CacheDurableObjectBase,
 );
 
-export const NoCacheDurableObject = Sentry.instrumentDurableObjectWithSentry(
+export const NoCacheDurableObject = MyTraceLight.instrumentDurableObjectWithMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1,
     cacheClient: false,
   }),
   NoCacheDurableObjectBase,
 );
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1,
     rpcTracePropagationBindings: ['CACHE_DO', 'NO_CACHE_DO'],
   }),
@@ -144,13 +144,13 @@ export default Sentry.withSentry(
       // half of the #22545 lifecycle (the DO-side half is /detached).
       if (url.pathname === '/post-response') {
         ctx.waitUntil(
-          Sentry.startSpan({ name: 'checkout.post-response', op: 'task' }, async () => {
-            Sentry.logger.info('checkout post-response log');
-            Sentry.metrics.count('checkout.processed', 1);
+          MyTraceLight.startSpan({ name: 'checkout.post-response', op: 'task' }, async () => {
+            MyTraceLight.logger.info('checkout post-response log');
+            MyTraceLight.metrics.count('checkout.processed', 1);
             await new Promise(r => setTimeout(r, 50));
-            await Sentry.startSpan({ name: 'checkout.notify-webhook', op: 'http.client' }, async () => {
+            await MyTraceLight.startSpan({ name: 'checkout.notify-webhook', op: 'http.client' }, async () => {
               await new Promise(r => setTimeout(r, 25));
-              Sentry.captureException(new Error('Webhook delivery failed'));
+              MyTraceLight.captureException(new Error('Webhook delivery failed'));
             });
           }),
         );

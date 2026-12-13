@@ -1,19 +1,19 @@
-import { getActiveSpan, startInactiveSpan } from '@sentry/browser';
-import type * as SentryCore from '@sentry/core';
+import { getActiveSpan, startInactiveSpan } from '@mytracelight/browser';
+import type * as MyTraceLightCore from '@mytracelight/core';
 import type { Mock } from 'vitest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_HOOKS } from '../../src/constants';
 import { createTracingMixins } from '../../src/tracing';
 
 const clock = vi.hoisted(() => ({ now: 0 }));
-vi.mock('@sentry/core', async importOriginal => {
+vi.mock('@mytracelight/core', async importOriginal => {
   return {
-    ...(await importOriginal<typeof SentryCore>()),
+    ...(await importOriginal<typeof MyTraceLightCore>()),
     timestampInSeconds: () => clock.now,
   };
 });
 
-vi.mock('@sentry/browser', () => {
+vi.mock('@mytracelight/browser', () => {
   return {
     getActiveSpan: vi.fn(),
     getClient: vi.fn(),
@@ -25,7 +25,7 @@ vi.mock('@sentry/browser', () => {
         op,
       };
     }),
-    SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN: 'sentry.origin',
+    SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN: 'sentry.origin',
   };
 });
 

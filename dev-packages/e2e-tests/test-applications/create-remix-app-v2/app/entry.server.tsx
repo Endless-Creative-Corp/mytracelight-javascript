@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/remix';
+import * as MyTraceLight from '@mytracelight/remix';
 
 /**
  * By default, Remix will handle generating the HTTP Response for you.
@@ -20,10 +20,10 @@ installGlobals();
 const ABORT_DELAY = 5_000;
 
 const handleErrorImpl = () => {
-  Sentry.setTag('remix-test-tag', 'remix-test-value');
+  MyTraceLight.setTag('remix-test-tag', 'remix-test-value');
 };
 
-export const handleError = Sentry.wrapHandleErrorWithSentry(handleErrorImpl);
+export const handleError = MyTraceLight.wrapHandleErrorWithMyTraceLight(handleErrorImpl);
 
 export default function handleRequest(
   request: Request,

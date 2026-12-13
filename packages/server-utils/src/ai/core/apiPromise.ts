@@ -1,4 +1,4 @@
-import { isObjectLike } from '@sentry/core';
+import { isObjectLike } from '@mytracelight/core';
 
 interface ApiPromise {
   parseResponse: (...args: unknown[]) => unknown;

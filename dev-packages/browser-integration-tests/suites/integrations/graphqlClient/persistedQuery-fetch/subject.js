@@ -9,7 +9,7 @@ const requestBody = JSON.stringify({
   },
 });
 
-fetch('http://sentry-test.io/graphql', {
+fetch('http://mytracelight-test.io/graphql', {
   method: 'POST',
   headers: {
     Accept: 'application/json',

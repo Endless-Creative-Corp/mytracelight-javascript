@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { waitForEnvelopeItem, waitForError, waitForMetric, waitForRequest } from '@sentry-internal/test-utils';
-import type { SerializedLogContainer } from '@sentry/core';
+import { waitForEnvelopeItem, waitForError, waitForMetric, waitForRequest } from '@mytracelight-internal/test-utils';
+import type { SerializedLogContainer } from '@mytracelight/core';
 
 interface ExportedTrace {
   traceId: string;
   spanIds: string[];
-  sentryAuthHeader?: string;
+  mytracelightAuthHeader?: string;
 }
 
 async function waitForExportedTrace(baseURL: string, traceId: string): Promise<ExportedTrace> {
@@ -59,7 +59,7 @@ test('sends no envelope trace header while riding along on an OpenTelemetry span
   const { envelope } = await envelopePromise;
   const [envelopeHeaders] = envelope;
 
-  // The Sentry scope's sampling context describes a different trace than the OpenTelemetry one the
+  // The MyTraceLight scope's sampling context describes a different trace than the OpenTelemetry one the
   // event is stamped with, so no `trace` header is sent rather than one naming the wrong trace.
   expect((envelopeHeaders as { trace?: unknown }).trace).toBeUndefined();
 });
@@ -96,5 +96,5 @@ test('exports spans over OTLP with the DSN-derived auth header', async ({ baseUR
   const exportedTrace = await waitForExportedTrace(baseURL as string, traceId);
 
   expect(exportedTrace.spanIds).toContain(spanId);
-  expect(exportedTrace.sentryAuthHeader).toMatch(/^Sentry sentry_version=7, sentry_key=\w+$/);
+  expect(exportedTrace.mytracelightAuthHeader).toMatch(/^Sentry sentry_version=7, sentry_key=\w+$/);
 });

@@ -1,11 +1,11 @@
 import EmberApp from 'ember-strict-application-resolver';
 import EmberRouter from '@ember/routing/router';
 import PageTitleService from 'ember-page-title/services/page-title';
-import * as Sentry from '@sentry/ember';
+import * as MyTraceLight from '@mytracelight/ember';
 
-// Initialize Sentry
-Sentry.init({
-  dsn: 'https://examplePublicKey@o0.ingest.sentry.io/0',
+// Initialize MyTraceLight
+MyTraceLight.init({
+  dsn: 'https://examplePublicKey@o0.ingest.mytracelight.my.id/0',
   // Set by the `ember-strict-resolver (streamed)` test variant, which rebuilds the app to cover
   // span streaming. Vite inlines this at build time, so it can't be flipped at runtime.
   traceLifecycle: import.meta.env.VITE_TRACE_LIFECYCLE === 'stream' ? 'stream' : 'static',

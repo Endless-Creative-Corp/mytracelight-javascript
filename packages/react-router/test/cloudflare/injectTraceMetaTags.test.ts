@@ -1,11 +1,11 @@
 // @vitest-environment node
-import type * as SentryCore from '@sentry/core';
-import { getTraceMetaTags } from '@sentry/core';
+import type * as MyTraceLightCore from '@mytracelight/core';
+import { getTraceMetaTags } from '@mytracelight/core';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { injectTraceMetaTags } from '../../src/cloudflare/index';
 
-vi.mock('@sentry/core', async importOriginal => ({
-  ...(await importOriginal<typeof SentryCore>()),
+vi.mock('@mytracelight/core', async importOriginal => ({
+  ...(await importOriginal<typeof MyTraceLightCore>()),
   getTraceMetaTags: vi.fn(),
 }));
 

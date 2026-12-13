@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/node';
-import { loggingTransport } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { loggingTransport } from '@mytracelight-internal/node-integration-tests';
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   release: '1.0',
   tracesSampleRate: 1.0,
   // The casing here intentionally disagrees with the casing of the requested URLs below.
@@ -14,7 +14,7 @@ Sentry.init({
 import * as http from 'http';
 
 // eslint-disable-next-line @typescript-eslint/no-floating-promises
-Sentry.startSpan({ name: 'test_span' }, async () => {
+MyTraceLight.startSpan({ name: 'test_span' }, async () => {
   await makeHttpRequest(`${process.env.SERVER_URL}/api/regex`);
   await makeHttpRequest(`${process.env.SERVER_URL}/API/STRING`);
   await makeHttpRequest(`${process.env.SERVER_URL}/api/no-match`);

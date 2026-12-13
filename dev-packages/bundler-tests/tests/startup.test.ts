@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 /**
  * Node resolves, reads and evaluates each published file on its own, so
- * the number of files that `@sentry/node` loads sets most of its startup
+ * the number of files that `@mytracelight/node` loads sets most of its startup
  * cost. Node loads flat builds: one file per entry, with a few shared
  * chunks. Browser bundlers resolve the per-module ESM build through the
  * `module` condition. A count is stable in CI, where a timing is not.
@@ -22,7 +22,7 @@ const MAX_FILES_PER_PACKAGE = 10;
 // bundlers can drop them: the entry, the hook chunk, the runtime, the helpers, and two files for
 // each of the four libraries.
 const MAX_FILES: Record<string, number> = {
-  '@sentry/server-runtime-injection': 12,
+  '@mytracelight/server-runtime-injection': 12,
 };
 
 const COUNTER = `import { writeSync } from 'node:fs';
@@ -58,20 +58,20 @@ function packageOf(file: string): string {
     return scope?.startsWith('@') ? `${scope}/${name}` : (scope as string);
   }
   const workspace = file.match(/\/packages\/([^/]+)\//);
-  return workspace ? `@sentry/${workspace[1]}` : file;
+  return workspace ? `@mytracelight/${workspace[1]}` : file;
 }
 
-describe('@sentry/node startup', () => {
+describe('@mytracelight/node startup', () => {
   test.each([
-    { specifier: '@sentry/node', format: 'cjs' },
-    { specifier: '@sentry/node', format: 'esm' },
+    { specifier: '@mytracelight/node', format: 'cjs' },
+    { specifier: '@mytracelight/node', format: 'esm' },
   ] as const)(
-    `$specifier ($format) loads at most ${MAX_FILES_PER_PACKAGE} files per Sentry package`,
+    `$specifier ($format) loads at most ${MAX_FILES_PER_PACKAGE} files per MyTraceLight package`,
     ({ specifier, format }) => {
       const counts: Record<string, number> = {};
       for (const file of loadedFiles(specifier, format)) {
         const pkg = packageOf(file);
-        if (pkg.startsWith('@sentry/')) {
+        if (pkg.startsWith('@mytracelight/')) {
           counts[pkg] = (counts[pkg] ?? 0) + 1;
         }
       }
@@ -84,9 +84,9 @@ describe('@sentry/node startup', () => {
   );
 
   // A package that loads both builds runs its module-scope code twice, with separate state.
-  test("importing @sentry/node loads only the flat builds of the SDK's packages", () => {
+  test("importing @mytracelight/node loads only the flat builds of the SDK's packages", () => {
     const builds = new Set<string>();
-    for (const file of loadedFiles('@sentry/node', 'esm')) {
+    for (const file of loadedFiles('@mytracelight/node', 'esm')) {
       const build = file.match(/\/packages\/[^/]+\/build\/([^/]+)\//)?.[1];
       if (build) {
         builds.add(build);
@@ -96,7 +96,7 @@ describe('@sentry/node startup', () => {
   });
 
   test('the flat ESM build exposes the same exports as the per-module one', async () => {
-    const flatUrl = import.meta.resolve('@sentry/node');
+    const flatUrl = import.meta.resolve('@mytracelight/node');
     expect(flatUrl).toContain('/build/esm-flat/');
     const [flat, perModule] = await Promise.all([import(flatUrl), import(flatUrl.replace('/esm-flat/', '/esm/'))]);
     expect(Object.keys(flat).sort()).toEqual(Object.keys(perModule).sort());

@@ -1,3 +1,3 @@
-Sentry.startSpan({ name: 'test span' }, () => {
+MyTraceLight.startSpan({ name: 'test span' }, () => {
   // noop
 });

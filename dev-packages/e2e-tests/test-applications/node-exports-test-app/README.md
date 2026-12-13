@@ -1,7 +1,7 @@
 # Consistent Node Export Test
 
-This test "app" ensures that we consistently re-export exports from `@sentry/node` in packages depending on
-`@sentry/node`.
+This test "app" ensures that we consistently re-export exports from `@mytracelight/node` in packages depending on
+`@mytracelight/node`.
 
 ## How to add new package
 

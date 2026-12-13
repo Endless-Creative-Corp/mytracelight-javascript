@@ -1,11 +1,11 @@
-import type { Span } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
 import type { MastraExportedSpan, MastraSpanOutputProcessor } from './types';
 
 /**
- * Links a `Classifier.evaluate()` call to the Sentry span the exporter opens for its
+ * Links a `Classifier.evaluate()` call to the MyTraceLight span the exporter opens for its
  * `classifier_evaluation` span. Mastra's span carries no input or output, so the integration adds
  * them from the call. Mastra ends its span before `evaluate()` returns the answers, so the exporter
- * leaves the Sentry span open and the integration ends it once the call settles.
+ * leaves the MyTraceLight span open and the integration ends it once the call settles.
  */
 export interface ClassifierEvaluationCall {
   span?: Span;

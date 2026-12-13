@@ -1,8 +1,8 @@
 import { HTTP_REQUEST_METHOD, SENTRY_SEGMENT_NAME_SOURCE, URL_FULL, URL_PATH } from '@sentry/conventions/attributes';
-import type { Client, Span } from '@sentry/core';
+import type { Client, Span } from '@mytracelight/core';
 
-import * as SentryCore from '@sentry/core';
-import * as SentryCoreServer from '@sentry/core/server';
+import * as MyTraceLightCore from '@mytracelight/core';
+import * as MyTraceLightCoreServer from '@mytracelight/core/server';
 import type { APIContext } from 'astro';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { handleRequest, interpolateRouteFromUrlAndParams } from '../../src/server/middleware';
@@ -33,12 +33,12 @@ const STATIC_REQUEST_CONTEXT = {
   url: new URL('https://myDomain.io/users/'),
 };
 
-describe('sentryMiddleware with the managed tunnel', () => {
+describe('mytracelightMiddleware with the managed tunnel', () => {
   it('answers tunnel requests without calling the rest of the middleware chain', async () => {
-    const getClientSpy = vi.spyOn(SentryCore, 'getClient').mockReturnValue({} as Client);
+    const getClientSpy = vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue({} as Client);
     const tunnelResponse = new Response('forwarded');
     const matcherSpy = vi
-      .spyOn(SentryCoreServer, 'handleServedTunnelRequest')
+      .spyOn(MyTraceLightCoreServer, 'handleServedTunnelRequest')
       .mockReturnValue(Promise.resolve(tunnelResponse));
     const next = vi.fn();
     const request = new Request('https://myDomain.io/abc123', { method: 'POST' });
@@ -54,8 +54,8 @@ describe('sentryMiddleware with the managed tunnel', () => {
   });
 });
 
-describe('sentryMiddleware', () => {
-  const startSpanSpy = vi.spyOn(SentryCore, 'startSpan');
+describe('mytracelightMiddleware', () => {
+  const startSpanSpy = vi.spyOn(MyTraceLightCore, 'startSpan');
 
   const getSpanMock = vi.fn(() => {
     return {
@@ -82,7 +82,7 @@ describe('sentryMiddleware', () => {
   };
 
   function mockClientWith(dataCollection: Partial<typeof DATA_COLLECTION_DEFAULTS>): void {
-    vi.spyOn(SentryCore, 'getClient').mockImplementation(
+    vi.spyOn(MyTraceLightCore, 'getClient').mockImplementation(
       () =>
         ({
           getOptions: () => ({}),
@@ -92,7 +92,7 @@ describe('sentryMiddleware', () => {
   }
 
   beforeEach(() => {
-    vi.spyOn(SentryCore, 'getCurrentScope').mockImplementation(() => {
+    vi.spyOn(MyTraceLightCore, 'getCurrentScope').mockImplementation(() => {
       return {
         setPropagationContext: vi.fn(),
         getSpan: getSpanMock,
@@ -100,20 +100,20 @@ describe('sentryMiddleware', () => {
         getPropagationContext: () => ({}),
       } as any;
     });
-    vi.spyOn(SentryCore, 'getActiveSpan').mockImplementation(getSpanMock);
+    vi.spyOn(MyTraceLightCore, 'getActiveSpan').mockImplementation(getSpanMock);
     mockClientWith({ userInfo: false });
-    vi.spyOn(SentryCore, 'getTraceMetaTags').mockImplementation(
+    vi.spyOn(MyTraceLightCore, 'getTraceMetaTags').mockImplementation(
       () => `
     <meta name="sentry-trace" content="123">
     <meta name="baggage" content="abc">
     `,
     );
-    vi.spyOn(SentryCore, 'getDynamicSamplingContextFromSpan').mockImplementation(() => ({
+    vi.spyOn(MyTraceLightCore, 'getDynamicSamplingContextFromSpan').mockImplementation(() => ({
       transaction: 'test',
     }));
 
     // Ensure this is wiped
-    SentryCore.setUser(null);
+    MyTraceLightCore.setUser(null);
   });
 
   const nextResult = Promise.resolve(new Response(null, { status: 200, headers: new Headers() }));
@@ -170,7 +170,7 @@ describe('sentryMiddleware', () => {
     }
 
     beforeEach(() => {
-      vi.spyOn(SentryCore, 'getClient').mockImplementation(
+      vi.spyOn(MyTraceLightCore, 'getClient').mockImplementation(
         () =>
           ({
             getOptions: () => ({ traceLifecycle: 'stream' }),
@@ -229,11 +229,11 @@ describe('sentryMiddleware', () => {
 
   it('sets the Astro SDK name on a client that another SDK inited', async () => {
     const sdk = {
-      name: 'sentry.javascript.cloudflare',
-      packages: [{ name: 'npm:@sentry/cloudflare', version: SentryCore.SDK_VERSION }],
-      version: SentryCore.SDK_VERSION,
+      name: 'mytracelight.javascript.cloudflare',
+      packages: [{ name: 'npm:@mytracelight/cloudflare', version: MyTraceLightCore.SDK_VERSION }],
+      version: MyTraceLightCore.SDK_VERSION,
     };
-    vi.spyOn(SentryCore, 'getClient').mockImplementation(
+    vi.spyOn(MyTraceLightCore, 'getClient').mockImplementation(
       () =>
         ({
           getOptions: () => ({ _metadata: { sdk } }),
@@ -249,12 +249,12 @@ describe('sentryMiddleware', () => {
     await middleware(ctx, () => Promise.resolve(new Response('ok')));
 
     expect(sdk).toEqual({
-      name: 'sentry.javascript.astro',
+      name: 'mytracelight.javascript.astro',
       packages: [
-        { name: 'npm:@sentry/astro', version: SentryCore.SDK_VERSION },
-        { name: 'npm:@sentry/cloudflare', version: SentryCore.SDK_VERSION },
+        { name: 'npm:@mytracelight/astro', version: MyTraceLightCore.SDK_VERSION },
+        { name: 'npm:@mytracelight/cloudflare', version: MyTraceLightCore.SDK_VERSION },
       ],
-      version: SentryCore.SDK_VERSION,
+      version: MyTraceLightCore.SDK_VERSION,
     });
   });
 
@@ -295,8 +295,8 @@ describe('sentryMiddleware', () => {
     expect(resultFromNext).toStrictEqual(nextResult);
   });
 
-  it('throws and sends an error to sentry if `next()` throws', async () => {
-    const captureExceptionSpy = vi.spyOn(SentryCore, 'captureException');
+  it('throws and sends an error to mytracelight if `next()` throws', async () => {
+    const captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException');
 
     const middleware = handleRequest();
     const ctx = {
@@ -317,8 +317,8 @@ describe('sentryMiddleware', () => {
     });
   });
 
-  it('throws and sends an error to sentry if response streaming throws', async () => {
-    const captureExceptionSpy = vi.spyOn(SentryCore, 'captureException');
+  it('throws and sends an error to mytracelight if response streaming throws', async () => {
+    const captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException');
 
     const middleware = handleRequest();
     const ctx = {
@@ -363,7 +363,7 @@ describe('sentryMiddleware', () => {
 
       // @ts-expect-error, a partial ctx object is fine here
       await middleware(ctx, async () => {
-        expect(SentryCore.getIsolationScope().getScopeData().user).toEqual({ ip_address: '192.168.0.1' });
+        expect(MyTraceLightCore.getIsolationScope().getScopeData().user).toEqual({ ip_address: '192.168.0.1' });
         return nextResult;
       });
     });
@@ -377,7 +377,7 @@ describe('sentryMiddleware', () => {
 
       // @ts-expect-error, a partial ctx object is fine here
       await middleware(ctx, async () => {
-        expect(SentryCore.getIsolationScope().getScopeData().user?.ip_address).toBe('192.168.0.1');
+        expect(MyTraceLightCore.getIsolationScope().getScopeData().user?.ip_address).toBe('192.168.0.1');
         return nextResult;
       });
     });
@@ -391,7 +391,7 @@ describe('sentryMiddleware', () => {
 
       // @ts-expect-error, a partial ctx object is fine here
       await middleware(ctx, async () => {
-        expect(SentryCore.getIsolationScope().getScopeData().user?.ip_address).toBeUndefined();
+        expect(MyTraceLightCore.getIsolationScope().getScopeData().user?.ip_address).toBeUndefined();
         return nextResult;
       });
     });
@@ -405,7 +405,7 @@ describe('sentryMiddleware', () => {
 
       // @ts-expect-error, a partial ctx object is fine here
       await middleware(ctx, async () => {
-        expect(SentryCore.getIsolationScope().getScopeData().user?.ip_address).toBeUndefined();
+        expect(MyTraceLightCore.getIsolationScope().getScopeData().user?.ip_address).toBeUndefined();
         return nextResult;
       });
     });
@@ -417,7 +417,7 @@ describe('sentryMiddleware', () => {
 
       // @ts-expect-error, a partial ctx object is fine here
       await middleware(ctx, async () => {
-        expect(SentryCore.getIsolationScope().getScopeData().user).toEqual({
+        expect(MyTraceLightCore.getIsolationScope().getScopeData().user).toEqual({
           email: undefined,
           id: undefined,
           ip_address: undefined,
@@ -493,9 +493,9 @@ describe('sentryMiddleware', () => {
     expect(html).toContain('<head>');
     expect(html).toContain('<meta name="something" content=""/></head>');
     // parametrized route is injected
-    expect(html).toContain('<meta name="sentry-route-name" content="%2Fusers"/>');
-    expect(html).toContain('<meta name="sentry-cache-origin" content=""/>');
-    expect(html).toMatch(/<meta name="sentry-render-start" content="\d+"\/>/);
+    expect(html).toContain('<meta name="mytracelight-route-name" content="%2Fusers"/>');
+    expect(html).toContain('<meta name="mytracelight-cache-origin" content=""/>');
+    expect(html).toMatch(/<meta name="mytracelight-render-start" content="\d+"\/>/);
     expect(html).not.toContain('<meta name="sentry-trace" content="');
     expect(html).not.toContain('<meta name="baggage" content="');
   });
@@ -522,12 +522,12 @@ describe('sentryMiddleware', () => {
     // @ts-expect-error, a partial ctx object is fine here
     const html = await (await middleware(ctx, next))?.text();
 
-    expect(html?.includes('<meta name="sentry-cache-origin" content=""/>')).toBe(isPrerendered);
+    expect(html?.includes('<meta name="mytracelight-cache-origin" content=""/>')).toBe(isPrerendered);
     expect(html?.includes('<meta name="sentry-trace" content="')).toBe(!isPrerendered);
   });
 
-  it('injects routing <meta> tag into the HTML of a pageload response without Sentry being initialized', async () => {
-    vi.spyOn(SentryCore, 'getClient').mockImplementation(() => undefined);
+  it('injects routing <meta> tag into the HTML of a pageload response without MyTraceLight being initialized', async () => {
+    vi.spyOn(MyTraceLightCore, 'getClient').mockImplementation(() => undefined);
 
     const middleware = handleRequest();
 
@@ -551,12 +551,12 @@ describe('sentryMiddleware', () => {
 
     expect(html).toContain('<head>');
     expect(html).toContain('<meta name="something" content=""/></head>');
-    expect(html).not.toContain('<meta name="sentry-route-name" content="%2Fusers"/>');
+    expect(html).not.toContain('<meta name="mytracelight-route-name" content="%2Fusers"/>');
     expect(html).not.toContain('<meta name="sentry-trace" content="');
     expect(html).not.toContain('<meta name="baggage" content="');
   });
 
-  it('injects tracing <meta> tags into the HTML of a pageload response when Sentry is initialized', async () => {
+  it('injects tracing <meta> tags into the HTML of a pageload response when MyTraceLight is initialized', async () => {
     const middleware = handleRequest();
 
     const ctx = {
@@ -579,11 +579,11 @@ describe('sentryMiddleware', () => {
 
     expect(html).toContain('<head>');
     expect(html).toContain('<meta name="something" content=""/></head>');
-    expect(html).toContain('<meta name="sentry-route-name" content="%2Fusers"/>');
+    expect(html).toContain('<meta name="mytracelight-route-name" content="%2Fusers"/>');
     expect(html).toContain('<meta name="sentry-trace" content="');
     expect(html).toContain('<meta name="baggage" content="');
-    expect(html).not.toContain('sentry-cache-origin');
-    expect(html).not.toContain('sentry-render-start');
+    expect(html).not.toContain('mytracelight-cache-origin');
+    expect(html).not.toContain('mytracelight-render-start');
   });
 
   it('preserves response status, statusText, and all headers when injecting meta tags', async () => {
@@ -665,8 +665,8 @@ describe('sentryMiddleware', () => {
     const resultFromNext = await middleware(ctx, next);
     const html = await resultFromNext?.text();
 
-    expect(html).toContain('<meta name="sentry-route-name" content="%2Fusers"/>');
-    expect(html).not.toContain('data-code="&lt;html&gt;&lt;head&gt;<meta name="sentry-route-name"');
+    expect(html).toContain('<meta name="mytracelight-route-name" content="%2Fusers"/>');
+    expect(html).not.toContain('data-code="&lt;html&gt;&lt;head&gt;<meta name="mytracelight-route-name"');
   });
 
   it('does not inject meta tags into <head> inside quoted attribute values in the same chunk', async () => {
@@ -689,7 +689,7 @@ describe('sentryMiddleware', () => {
     const resultFromNext = await middleware(ctx, next);
     const html = await resultFromNext?.text();
 
-    expect(html).toContain('<meta name="sentry-route-name" content="%2Fusers"/>');
+    expect(html).toContain('<meta name="mytracelight-route-name" content="%2Fusers"/>');
     expect(html).toContain('data-content="<head>should not be modified"');
   });
 
@@ -717,7 +717,7 @@ describe('sentryMiddleware', () => {
   });
 
   describe('async context isolation', () => {
-    const withIsolationScopeSpy = vi.spyOn(SentryCore, 'withIsolationScope');
+    const withIsolationScopeSpy = vi.spyOn(MyTraceLightCore, 'withIsolationScope');
     afterEach(() => {
       vi.clearAllMocks();
       withIsolationScopeSpy.mockRestore();
@@ -775,10 +775,10 @@ describe('sentryMiddleware', () => {
 });
 
 describe('parametrized route resolution', () => {
-  const startSpanSpy = vi.spyOn(SentryCore, 'startSpan');
+  const startSpanSpy = vi.spyOn(MyTraceLightCore, 'startSpan');
 
   beforeEach(() => {
-    vi.spyOn(SentryCore, 'getCurrentScope').mockImplementation(
+    vi.spyOn(MyTraceLightCore, 'getCurrentScope').mockImplementation(
       () =>
         ({
           setPropagationContext: vi.fn(),
@@ -787,15 +787,15 @@ describe('parametrized route resolution', () => {
           getPropagationContext: () => ({}),
         }) as any,
     );
-    vi.spyOn(SentryCore, 'getActiveSpan').mockImplementation(() => undefined);
-    vi.spyOn(SentryCore, 'getClient').mockImplementation(
+    vi.spyOn(MyTraceLightCore, 'getActiveSpan').mockImplementation(() => undefined);
+    vi.spyOn(MyTraceLightCore, 'getClient').mockImplementation(
       () =>
         ({
           getOptions: () => ({}),
           getDataCollectionOptions: () => ({ httpHeaders: { request: false, response: false } }),
         }) as unknown as Client,
     );
-    vi.spyOn(SentryCore, 'getTraceMetaTags').mockImplementation(() => '');
+    vi.spyOn(MyTraceLightCore, 'getTraceMetaTags').mockImplementation(() => '');
   });
 
   afterEach(() => {

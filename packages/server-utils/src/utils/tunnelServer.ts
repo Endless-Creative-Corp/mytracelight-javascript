@@ -1,5 +1,5 @@
-import { debug } from '@sentry/core';
-import { handleServedNodeTunnelRequest, httpServerHandlesTunnel } from '@sentry/core/server';
+import { debug } from '@mytracelight/core';
+import { handleServedNodeTunnelRequest, httpServerHandlesTunnel } from '@mytracelight/core/server';
 import { DEBUG_BUILD } from '../debug-build';
 
 type TunnelServer = { emit(event: string, ...data: unknown[]): boolean };
@@ -33,6 +33,6 @@ export function instrumentTunnelServer(message: unknown): void {
       return originalEmit.call(this, event, ...data);
     };
   } catch (error) {
-    DEBUG_BUILD && debug.error('Sentry tunnel: failed to instrument a server', error);
+    DEBUG_BUILD && debug.error('MyTraceLight tunnel: failed to instrument a server', error);
   }
 }

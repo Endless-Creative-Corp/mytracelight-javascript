@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequest } from '../../../utils/helpers';
 import {
   getReplayEvent,
@@ -10,13 +10,13 @@ import {
   waitForReplayRunning,
 } from '../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest(
+mytracelightTest(
   'buffer mode remains after interrupting error event ingest',
   async ({ getLocalTestUrl, page, browserName }) => {
     if (browserName === 'webkit') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     let errorCount = 0;
@@ -31,7 +31,7 @@ sentryTest(
 
     const url = await getLocalTestUrl({ testDir: __dirname, skipDsnRouteHandler: true });
 
-    await page.route(/^https:\/\/dsn\.ingest\.sentry\.io\//, async route => {
+    await page.route(/^https:\/\/dsn\.ingest\.mytracelight\.io\//, async route => {
       const event = envelopeRequestParser(route.request());
 
       // Track error events
@@ -93,9 +93,9 @@ sentryTest(
   },
 );
 
-sentryTest('buffer mode remains after interrupting replay flush', async ({ getLocalTestUrl, page, browserName }) => {
+mytracelightTest('buffer mode remains after interrupting replay flush', async ({ getLocalTestUrl, page, browserName }) => {
   if (browserName === 'webkit') {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
   let errorCount = 0;
@@ -110,7 +110,7 @@ sentryTest('buffer mode remains after interrupting replay flush', async ({ getLo
 
   const url = await getLocalTestUrl({ testDir: __dirname, skipDsnRouteHandler: true });
 
-  await page.route(/^https:\/\/dsn\.ingest\.sentry\.io\//, async route => {
+  await page.route(/^https:\/\/dsn\.ingest\.mytracelight\.io\//, async route => {
     const event = envelopeRequestParser(route.request());
 
     // Track error events
@@ -177,11 +177,11 @@ sentryTest('buffer mode remains after interrupting replay flush', async ({ getLo
   expect(resumedReplayEvent.segment_id).toBe(1);
 });
 
-sentryTest(
+mytracelightTest(
   'starts a new session after interrupting replay flush and session "expires"',
   async ({ getLocalTestUrl, page, browserName }) => {
     if (browserName === 'webkit') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     let errorCount = 0;
@@ -196,7 +196,7 @@ sentryTest(
 
     const url = await getLocalTestUrl({ testDir: __dirname, skipDsnRouteHandler: true });
 
-    await page.route(/^https:\/\/dsn\.ingest\.sentry\.io\//, async route => {
+    await page.route(/^https:\/\/dsn\.ingest\.mytracelight\.io\//, async route => {
       const event = envelopeRequestParser(route.request());
 
       // Track error events
@@ -259,7 +259,7 @@ sentryTest(
         replay.session.started = fifteenMinutesAgo;
 
         // Also update session storage if sticky sessions are enabled
-        const sessionKey = 'sentryReplaySession';
+        const sessionKey = 'mytracelightReplaySession';
         const sessionData = sessionStorage.getItem(sessionKey);
         if (sessionData) {
           const session = JSON.parse(sessionData);

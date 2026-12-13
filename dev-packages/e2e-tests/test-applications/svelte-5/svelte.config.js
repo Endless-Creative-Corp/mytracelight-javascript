@@ -1,4 +1,4 @@
-import { withSentryConfig } from '@sentry/svelte';
+import { withMyTraceLightConfig } from '@mytracelight/svelte';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 
 const config = {
@@ -7,8 +7,8 @@ const config = {
   preprocess: vitePreprocess(),
 };
 
-const configWithSentry = withSentryConfig(config, {
+const configWithMyTraceLight = withMyTraceLightConfig(config, {
   componentTracking: { trackComponents: true, trackInit: true },
 });
 
-export default configWithSentry;
+export default configWithMyTraceLight;

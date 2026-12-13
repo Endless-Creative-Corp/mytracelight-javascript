@@ -3,9 +3,9 @@
 // separately for workers and Durable Objects, but they share the same global scope.
 // The WeakMap stores original -> instrumented mappings so we can retrieve the
 // instrumented version even if we only have a reference to the original.
-import { isObjectLike } from '@sentry/core';
+import { isObjectLike } from '@mytracelight/core';
 
-const GLOBAL_KEY = '__SENTRY_INSTRUMENTED_MAP__' as const;
+const GLOBAL_KEY = '__MYTRACELIGHT_INSTRUMENTED_MAP__' as const;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function getInstrumentedMap(): WeakMap<any, any> {
@@ -89,7 +89,7 @@ export function ensureInstrumented<T>(original: T, instrumentFn: (original: T) =
  * Applies `wrap` to `Class` unless `Class` is already an instrumented wrapper.
  *
  * Emitted by the Vite auto-instrumentation transform for classes the worker entry only re-exports:
- * such a class may already be hand-wrapped with `instrument*WithSentry` in the module it comes
+ * such a class may already be hand-wrapped with `instrument*WithMyTraceLight` in the module it comes
  * from, which the build cannot see. Wrapping again would nest two proxies and instrument the same
  * work twice, duplicated child spans, so the hand-wrapped class is returned as-is. Not part of the
  * public API, hand-written wrapper calls are deliberately left untouched by this guard.

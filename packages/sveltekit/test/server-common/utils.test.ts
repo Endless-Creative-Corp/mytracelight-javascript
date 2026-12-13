@@ -28,12 +28,12 @@ const MOCK_REQUEST_EVENT: any = {
 };
 
 describe('getTracePropagationData', () => {
-  it('returns sentryTrace & baggage strings if both are available', () => {
+  it('returns mytracelightTrace & baggage strings if both are available', () => {
     const event: any = MOCK_REQUEST_EVENT;
 
-    const { sentryTrace, baggage } = getTracePropagationData(event);
+    const { mytracelightTrace, baggage } = getTracePropagationData(event);
 
-    expect(sentryTrace).toEqual('1234567890abcdef1234567890abcdef-1234567890abcdef-1');
+    expect(mytracelightTrace).toEqual('1234567890abcdef1234567890abcdef-1234567890abcdef-1');
     expect(baggage?.split(',').sort()).toEqual([
       'sentry-environment=production',
       'sentry-public_key=dogsarebadatkeepingsecrets',
@@ -46,9 +46,9 @@ describe('getTracePropagationData', () => {
 
   it('returns empty if the necessary header is not available', () => {
     const event: any = { request: { headers: { get: () => undefined } } };
-    const { sentryTrace, baggage } = getTracePropagationData(event);
+    const { mytracelightTrace, baggage } = getTracePropagationData(event);
 
-    expect(sentryTrace).toBe('');
+    expect(mytracelightTrace).toBe('');
     expect(baggage).toBeUndefined();
   });
 });

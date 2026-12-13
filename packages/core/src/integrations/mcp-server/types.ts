@@ -226,7 +226,7 @@ export type McpServerWrapperOptions = {
   /**
    * Resolves the registered OAuth client name for each incoming MCP request, without caching.
    * Receives transport authentication metadata when available; may also read an external request-scoped context.
-   * Return a name synchronously to record the Sentry extension `mcp.auth.client.name`, separately from `mcp.client.name`.
+   * Return a name synchronously to record the MyTraceLight extension `mcp.auth.client.name`, separately from `mcp.client.name`.
    * Returning `undefined` or throwing omits the attribute. Tokens and other auth fields are not recorded.
    * @see https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/client-registration
    */

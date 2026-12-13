@@ -1,19 +1,19 @@
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../../../utils/fixtures';
-import { getFirstSentryEnvelopeRequest, runScriptInSandbox } from '../../../../../utils/helpers';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../../utils/fixtures';
+import { getFirstMyTraceLightEnvelopeRequest, runScriptInSandbox } from '../../../../../utils/helpers';
 
-sentryTest('should catch syntax errors', async ({ getLocalTestUrl, page, browserName }) => {
+mytracelightTest('should catch syntax errors', async ({ getLocalTestUrl, page, browserName }) => {
   if (browserName === 'webkit') {
-    // This test fails on Webkit as errors thrown from `runScriptInSandbox` are Script Errors and skipped by Sentry
-    sentryTest.skip();
+    // This test fails on Webkit as errors thrown from `runScriptInSandbox` are Script Errors and skipped by MyTraceLight
+    mytracelightTest.skip();
   }
 
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   await page.goto(url);
 
-  const errorEventPromise = getFirstSentryEnvelopeRequest<Event>(page);
+  const errorEventPromise = getFirstMyTraceLightEnvelopeRequest<Event>(page);
 
   await runScriptInSandbox(page, {
     content: `

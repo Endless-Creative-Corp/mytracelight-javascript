@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
-import type { ClientReport } from '@sentry/core';
-import { extractTraceparentData, parseBaggageHeader } from '@sentry/core';
-import { sentryTest } from '../../../../../../utils/fixtures';
+import type { ClientReport } from '@mytracelight/core';
+import { extractTraceparentData, parseBaggageHeader } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../../../utils/fixtures';
 import {
   envelopeRequestParser,
   eventAndTraceHeaderRequestParser,
@@ -12,39 +12,39 @@ import {
   waitForTransactionRequest,
 } from '../../../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
 const metaTagSampleRand = 0.9;
 const metaTagSampleRate = 0.2;
 const metaTagTraceIdIndex = '12345678901234567890123456789012';
 const metaTagTraceIdPage1 = 'a2345678901234567890123456789012';
 
-sentryTest.describe('When `consistentTraceSampling` is `true` and page contains <meta> tags', () => {
-  sentryTest(
+mytracelightTest.describe('When `consistentTraceSampling` is `true` and page contains <meta> tags', () => {
+  mytracelightTest(
     'meta tag decision has precedence over sampling decision from previous trace in session storage',
     async ({ getLocalTestUrl, page }) => {
       const url = await getLocalTestUrl({ testDir: __dirname });
 
       const clientReportPromise = waitForClientReportRequest(page);
 
-      await sentryTest.step('Initial pageload', async () => {
+      await mytracelightTest.step('Initial pageload', async () => {
         // negative sampling decision -> no pageload txn
         await page.goto(url);
       });
 
-      await sentryTest.step('Make fetch request', async () => {
+      await mytracelightTest.step('Make fetch request', async () => {
         // The fetch requests starts a new trace on purpose. So we only want the
         // sampling decision and rand to be the same as from the meta tag but not the trace id or DSC
-        const tracingHeadersPromise = waitForTracingHeadersOnUrl(page, 'http://sentry-test-external.io');
+        const tracingHeadersPromise = waitForTracingHeadersOnUrl(page, 'http://mytracelight-test-external.io');
 
         await page.locator('#btn2').click();
 
-        const { baggage, sentryTrace } = await tracingHeadersPromise;
+        const { baggage, mytracelightTrace } = await tracingHeadersPromise;
 
-        expect(sentryTrace).toBeDefined();
+        expect(mytracelightTrace).toBeDefined();
         expect(baggage).toBeDefined();
 
-        expect(extractTraceparentData(sentryTrace)).toEqual({
+        expect(extractTraceparentData(mytracelightTrace)).toEqual({
           traceId: expect.not.stringContaining(metaTagTraceIdIndex),
           parentSpanId: expect.stringMatching(/^[\da-f]{16}$/),
           parentSampled: false,
@@ -61,7 +61,7 @@ sentryTest.describe('When `consistentTraceSampling` is `true` and page contains 
         });
       });
 
-      await sentryTest.step('Client report', async () => {
+      await mytracelightTest.step('Client report', async () => {
         await hidePage(page);
 
         const clientReport = envelopeRequestParser<ClientReport>(await clientReportPromise);
@@ -82,7 +82,7 @@ sentryTest.describe('When `consistentTraceSampling` is `true` and page contains 
         });
       });
 
-      await sentryTest.step('Navigate to another page with meta tags', async () => {
+      await mytracelightTest.step('Navigate to another page with meta tags', async () => {
         const page1Pageload = waitForTransactionRequest(page, evt => evt.contexts?.trace?.op === 'pageload');
         await page.locator('a').click();
 
@@ -94,7 +94,7 @@ sentryTest.describe('When `consistentTraceSampling` is `true` and page contains 
         expect(pageloadTraceContext?.trace_id).toEqual(metaTagTraceIdPage1);
       });
 
-      await sentryTest.step('Navigate to another page without meta tags', async () => {
+      await mytracelightTest.step('Navigate to another page without meta tags', async () => {
         const page2Pageload = waitForTransactionRequest(page, evt => evt.contexts?.trace?.op === 'pageload');
         await page.locator('a').click();
 

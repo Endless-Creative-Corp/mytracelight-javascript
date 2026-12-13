@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 
-sentryTest('calls `onError` when the dialog script is blocked', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('calls `onError` when the dialog script is blocked', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   // Registered after `getLocalTestUrl` so it takes precedence over the fixture's ingest route

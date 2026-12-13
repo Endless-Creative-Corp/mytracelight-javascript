@@ -1,7 +1,7 @@
 /// <reference lib="deno.ns" />
 
-import type { Event, TransactionEvent } from '@sentry/core';
-import { getMainCarrier } from '@sentry/core';
+import type { Event, TransactionEvent } from '@mytracelight/core';
+import { getMainCarrier } from '@mytracelight/core';
 import { assert } from 'https://deno.land/std@0.212.0/assert/assert.ts';
 import { assertEquals } from 'https://deno.land/std@0.212.0/assert/assert_equals.ts';
 import { assertExists } from 'https://deno.land/std@0.212.0/assert/assert_exists.ts';
@@ -10,7 +10,7 @@ import { breadcrumbsIntegration, captureMessage, init, startSpan } from '../buil
 import { makeTestTransport } from './transport.ts';
 
 function resetGlobals(): void {
-  getMainCarrier().__SENTRY__ = undefined;
+  getMainCarrier().__MYTRACELIGHT__ = undefined;
 }
 
 function withTimeout<T>(promise: Promise<T>, ms: number, description: string): Promise<T> {
@@ -86,12 +86,12 @@ Deno.test({
       assertExists(httpClientSpan);
 
       assertExists(receivedHeaders);
-      const sentryTrace = receivedHeaders.get('sentry-trace');
+      const mytracelightTrace = receivedHeaders.get('sentry-trace');
       const baggage = receivedHeaders.get('baggage');
-      assertExists(sentryTrace);
+      assertExists(mytracelightTrace);
       assertExists(baggage);
-      assertEquals(sentryTrace.split('-')[0], parent.contexts?.trace?.trace_id);
-      assertEquals(sentryTrace.split('-')[1], httpClientSpan.span_id);
+      assertEquals(mytracelightTrace.split('-')[0], parent.contexts?.trace?.trace_id);
+      assertEquals(mytracelightTrace.split('-')[1], httpClientSpan.span_id);
       assert(baggage.includes(`sentry-trace_id=${parent.contexts?.trace?.trace_id}`));
 
       captureMessage('capture fetch breadcrumb');

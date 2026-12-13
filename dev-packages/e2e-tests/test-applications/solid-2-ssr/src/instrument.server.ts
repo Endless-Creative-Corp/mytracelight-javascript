@@ -1,6 +1,6 @@
-import * as Sentry from '@sentry/solid/solid2';
+import * as MyTraceLight from '@mytracelight/solid/solid2';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: process.env.E2E_TEST_DSN,
   environment: 'qa', // dynamic sampling bias to keep transactions
   release: 'e2e-test',

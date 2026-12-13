@@ -1,5 +1,5 @@
 import { SENTRY_KIND } from '@sentry/conventions/attributes';
-import { SDK_VERSION } from '@sentry/core';
+import { SDK_VERSION } from '@mytracelight/core';
 import { afterAll, expect, test } from 'vitest';
 import { cleanupChildProcesses, createRunner } from '../../../node-integration-tests/utils/runner';
 
@@ -9,7 +9,7 @@ afterAll(() => {
 
 test('Hono app captures parametrized errors (Hono SDK on Bun)', async () => {
   const runner = createRunner(__dirname, 'index.ts')
-    .withMockSentryServer()
+    .withMockMyTraceLightServer()
     .unordered()
     .expect({
       span: container => {
@@ -70,10 +70,10 @@ test('Hono app captures parametrized errors (Hono SDK on Bun)', async () => {
           },
         ]),
         sdk: expect.objectContaining({
-          name: 'sentry.javascript.hono',
+          name: 'mytracelight.javascript.hono',
           packages: [
-            { name: 'npm:@sentry/hono', version: SDK_VERSION },
-            { name: 'npm:@sentry/bun', version: SDK_VERSION },
+            { name: 'npm:@mytracelight/hono', version: SDK_VERSION },
+            { name: 'npm:@mytracelight/bun', version: SDK_VERSION },
           ],
         }),
         contexts: expect.objectContaining({
@@ -89,11 +89,11 @@ test('Hono app captures parametrized errors (Hono SDK on Bun)', async () => {
 
 test('sends the Hono error with the transaction name in the trace envelope header', async () => {
   const runner = createRunner(__dirname, 'index.ts')
-    .withMockSentryServer()
+    .withMockMyTraceLightServer()
     .ignore('span')
     .expectHeader({
       event: {
-        sdk: { name: 'sentry.javascript.hono', version: SDK_VERSION },
+        sdk: { name: 'mytracelight.javascript.hono', version: SDK_VERSION },
         trace: expect.objectContaining({
           environment: 'production',
           public_key: 'public',
@@ -112,7 +112,7 @@ test('sends the Hono error with the transaction name in the trace envelope heade
 
 test('Hono app captures parametrized route names on Bun', async () => {
   const runner = createRunner(__dirname, 'index.ts')
-    .withMockSentryServer()
+    .withMockMyTraceLightServer()
     .expect({
       span: container => {
         const segmentSpan = container.items.find(span => span.is_segment);

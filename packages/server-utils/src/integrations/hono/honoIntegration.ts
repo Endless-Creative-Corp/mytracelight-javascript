@@ -1,8 +1,8 @@
 import * as diagnosticsChannel from '../../utils/diagnosticsChannel';
 import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { HTTP_SERVER } from '@sentry/conventions/op';
-import type { IntegrationFn } from '@sentry/core';
-import { defineIntegration, startInactiveSpan } from '@sentry/core';
+import type { IntegrationFn } from '@mytracelight/core';
+import { defineIntegration, startInactiveSpan } from '@mytracelight/core';
 import type { HonoRuntime } from './connInfo';
 import type { Env, Hono, MatchedHandler, MiddlewareHandler } from './honoTypes';
 import type { OrchestrionChannelContext } from '../../orchestrion/types';
@@ -18,25 +18,25 @@ import { getMiddlewareFlags } from './isMiddleware';
 import { isMatchedHandlerList, wrapRouteHandlers } from './matchResult';
 import { extractPathname, isInternalRequestSpanActive } from './patchAppRequest';
 import { wrapMiddlewareWithSpan } from './wrapMiddlewareSpan';
-import type { SentryHonoMiddlewareOptions } from './types';
+import type { MyTraceLightHonoMiddlewareOptions } from './types';
 
-// Matches the `@sentry/hono` SDK's integration name, so the SDK filters its own out of the
+// Matches the `@mytracelight/hono` SDK's integration name, so the SDK filters its own out of the
 // forwarded defaults and the two never stack.
 const INTEGRATION_NAME = 'Hono' as const;
 
-export interface HonoIntegrationOptions extends SentryHonoMiddlewareOptions {}
+export interface HonoIntegrationOptions extends MyTraceLightHonoMiddlewareOptions {}
 
 function getHonoRuntime(): HonoRuntime {
   return isBun() ? 'bun' : isDeno() ? 'deno' : isCloudflareWorkers() ? 'cloudflare' : 'node';
 }
 
 /**
- * Manually instruments a Hono app and returns the Sentry request/response middleware to register
+ * Manually instruments a Hono app and returns the MyTraceLight request/response middleware to register
  * first: `app.use(honoMiddleware(app))`.
  *
- * Only needed when neither the Sentry runtime hook nor the bundler plugin is active — otherwise
+ * Only needed when neither the MyTraceLight runtime hook nor the bundler plugin is active — otherwise
  * {@link honoIntegration} does this automatically. Safe to combine with the automatic instrumentation
- * (request handling is deduplicated per request, `applyPatches` is idempotent). `Sentry.init(...)`
+ * (request handling is deduplicated per request, `applyPatches` is idempotent). `MyTraceLight.init(...)`
  * must still be called separately.
  */
 export function honoMiddleware<E extends Env>(app: Hono<E>, options: HonoIntegrationOptions = {}): MiddlewareHandler {
@@ -62,7 +62,7 @@ function wrapMatchedMiddleware(handlers: MatchedHandler[], middlewareFlags: bool
  *  1. wrap the matched middleware handlers for spans (route handlers are covered by the request span);
  *  2. wrap the matched route handlers if more than one matched, so the route name follows the handler
  *     that responds;
- *  3. prepend the Sentry request/response middleware — it drives route naming, request data and error
+ *  3. prepend the MyTraceLight request/response middleware — it drives route naming, request data and error
  *     capture from inside the chain, and forces the ≥2-handler `compose` path so the fast-path is
  *     never taken.
  *
@@ -86,7 +86,7 @@ function injectHonoInstrumentation(
     wrapRouteHandlers(handlers, middlewareFlags);
   }
 
-  // Prepend the Sentry request/response middleware. Its arity marks it as a middleware, so its `/*`
+  // Prepend the MyTraceLight request/response middleware. Its arity marks it as a middleware, so its `/*`
   // never becomes the route name.
   const routeMeta = { basePath: '/', path: '/*', method: 'ALL', handler: requestMiddleware };
   handlers.unshift([[requestMiddleware, routeMeta], {}]);
@@ -127,13 +127,13 @@ function instrumentInternalRequests(): void {
  * channel.
  *
  * Note:
- * Because the Sentry request/response middleware is prepended into the matched-handler list (`matchResult[0]`),
+ * Because the MyTraceLight request/response middleware is prepended into the matched-handler list (`matchResult[0]`),
  * it also shows up in `c.req.matchedRoutes` — apps that inspect `matchedRoutes`
- * will see an extra `ALL /*` entry (the Sentry middleware) that they did not register themselves.
+ * will see an extra `ALL /*` entry (the MyTraceLight middleware) that they did not register themselves.
  */
 function instrumentHono(options: HonoIntegrationOptions): void {
   // `router.match` may hand back a cached handler array for a route, so track the lists we've already
-  // prepended into and never inject the Sentry middleware twice.
+  // prepended into and never inject the MyTraceLight middleware twice.
   const injectedHandlerLists = new WeakSet<object>();
 
   // The request/response middleware is stateless (per-request state lives on the request scope) and
@@ -164,14 +164,14 @@ const _honoIntegration = ((options: HonoIntegrationOptions = {}) => {
 }) satisfies IntegrationFn;
 
 /**
- * Automatically instruments Hono applications for Sentry tracing.
+ * Automatically instruments Hono applications for MyTraceLight tracing.
  *
  * Hooks Hono's per-request internals (the `Context` constructor and `app.request`) via the
  * orchestrion diagnostics channel — so instrumentation happens per request, never at module scope,
  * which is what lets it work on Cloudflare Workers with no manual middleware. Enabled by default in
- * the Node, Bun, Deno and Cloudflare SDKs; requires the Sentry runtime hook or bundler plugin.
+ * the Node, Bun, Deno and Cloudflare SDKs; requires the MyTraceLight runtime hook or bundler plugin.
  *
- * Registering `@sentry/hono`'s `sentry()` middleware manually alongside it is safe — request handling
+ * Registering `@mytracelight/hono`'s `mytracelight()` middleware manually alongside it is safe — request handling
  * is deduplicated per request.
  */
 export const honoIntegration = /* @__PURE__ */ defineIntegration(_honoIntegration);

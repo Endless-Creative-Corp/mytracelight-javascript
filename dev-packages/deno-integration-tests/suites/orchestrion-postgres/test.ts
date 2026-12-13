@@ -5,10 +5,10 @@ import { assertEquals } from 'https://deno.land/std@0.212.0/assert/assert_equals
 
 // Covers the import form of the hook. The `--preload` form the README
 // documents is covered by the `deno` E2E app.
-Deno.test('@sentry/deno/import: transforms pg so it publishes the orchestrion channel', async () => {
+Deno.test('@mytracelight/deno/import: transforms pg so it publishes the orchestrion channel', async () => {
   const scenario = new URL('./scenario.mjs', import.meta.url);
 
-  // The package root — where `node_modules` (and thus `@sentry/deno` / `pg`)
+  // The package root — where `node_modules` (and thus `@mytracelight/deno` / `pg`)
   // resolves for the spawned `deno run`.
   const cwd = new URL('../../', import.meta.url);
 

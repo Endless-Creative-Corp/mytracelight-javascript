@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import * as path from 'node:path';
 import type { BuildEnvironmentOptions, Plugin, ResolvedConfig } from 'vite';
-import { sentryEnablesSourceMaps } from './sentryEnablesSourceMaps';
-import type { SentryTanstackStartOptions } from './sentryTanstackStart';
+import { mytracelightEnablesSourceMaps } from './mytracelightEnablesSourceMaps';
+import type { MyTraceLightTanstackStartOptions } from './mytracelightTanstackStart';
 import type { SourceMapState } from './sourceMaps';
 
 /** `nitro/vite` builds the final server in an environment with this name. */
@@ -47,7 +47,7 @@ export function isNitroService(environment: PluginEnvironment): boolean {
  * source or `build.rolldownOptions.output.sourcemap` of the Vite config sets them, or the Vite config disables them.
  */
 export function makeEnableNitroSourceMapsPlugin(
-  options: SentryTanstackStartOptions,
+  options: MyTraceLightTanstackStartOptions,
   state: SourceMapState,
 ): Plugin & {
   nitro: { name: string; setup: (nitro: Nitro) => void };
@@ -55,7 +55,7 @@ export function makeEnableNitroSourceMapsPlugin(
   let viteConfigPreventsSourceMaps = false;
 
   return {
-    name: 'sentry-tanstackstart-nitro-source-maps',
+    name: 'mytracelight-tanstackstart-nitro-source-maps',
     apply: 'build',
     // The `config` hook must run before the one of `nitro/vite`, which runs the Nitro modules.
     enforce: 'pre',
@@ -67,19 +67,19 @@ export function makeEnableNitroSourceMapsPlugin(
     },
     // `nitro/vite` installs the Nitro module of each Vite plugin after it merged all config sources.
     nitro: {
-      name: 'sentry-tanstackstart-nitro-source-maps',
+      name: 'mytracelight-tanstackstart-nitro-source-maps',
       setup(nitro) {
         // Otherwise Nitro removes `sourcesContent` from its source maps, and `mappings` from maps with only
         // `node_modules` sources. Nitro only allows `false`.
         nitro.options.experimental.sourcemapMinify = false;
 
         const layers = nitro.options._c12?.layers;
-        // Without the config sources, Sentry cannot tell if the user disabled source maps.
+        // Without the config sources, MyTraceLight cannot tell if the user disabled source maps.
         if (
           !layers ||
           viteConfigPreventsSourceMaps ||
           layers.some(layer => hasNitroSourceMapSetting(layer.config)) ||
-          !sentryEnablesSourceMaps(options)
+          !mytracelightEnablesSourceMaps(options)
         ) {
           return;
         }
@@ -101,7 +101,7 @@ export function makeEnableNitroSourceMapsPlugin(
  */
 export function makeComposeNitroServiceSourceMapsPlugin(): Plugin {
   return {
-    name: 'sentry-tanstackstart-nitro-service-source-maps',
+    name: 'mytracelight-tanstackstart-nitro-service-source-maps',
     apply: 'build',
     applyToEnvironment: environment => environment.name === NITRO_ENVIRONMENT,
     async load(id) {
@@ -163,6 +163,6 @@ function hasNitroSourceMapSetting(config: NitroSourceMapConfig | null | undefine
 /** Logs a message when the `debug` option is enabled. */
 export function logDebug(debug: boolean | undefined, message: string): void {
   if (debug) {
-    console.log(`[Sentry] ${message}`);
+    console.log(`[MyTraceLight] ${message}`);
   }
 }

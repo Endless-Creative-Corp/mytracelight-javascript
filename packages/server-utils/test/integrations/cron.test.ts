@@ -1,5 +1,5 @@
-import type { MonitorConfig } from '@sentry/core';
-import { setCurrentClient } from '@sentry/core';
+import type { MonitorConfig } from '@mytracelight/core';
+import { setCurrentClient } from '@mytracelight/core';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { onSetTime } from '../../src/integrations/cron';
 import { cronExpressionToMonitorConfig, wrapScheduledJob } from '../../src/utils/cronMonitoring';

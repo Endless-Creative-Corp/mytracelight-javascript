@@ -4,8 +4,8 @@ import {
   handleCallbackErrors,
   hasSpanStreamingEnabled,
   objectify,
-} from '@sentry/core';
-import { startSpan } from '@sentry/core/browser';
+} from '@mytracelight/core';
+import { startSpan } from '@mytracelight/core/browser';
 import {
   SENTRY_SEGMENT_NAME_SOURCE,
   CODE_FUNCTION_NAME,
@@ -16,14 +16,14 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { FUNCTION } from '@sentry/conventions/op';
-import { captureException } from '@sentry/svelte';
+import { captureException } from '@mytracelight/svelte';
 import type { LoadEvent } from '@sveltejs/kit';
-import type { SentryWrappedFlag } from '../common/utils';
+import type { MyTraceLightWrappedFlag } from '../common/utils';
 import { getPathname, getRouteId, isHttpError, isRedirect } from '../common/utils';
 
-type PatchedLoadEvent = LoadEvent & Partial<SentryWrappedFlag>;
+type PatchedLoadEvent = LoadEvent & Partial<MyTraceLightWrappedFlag>;
 
-function sendErrorToSentry(e: unknown): unknown {
+function sendErrorToMyTraceLight(e: unknown): unknown {
   // In case we have a primitive, wrap it in the equivalent wrapper class (string -> String, etc.) so that we can
   // store a seen flag on it.
   const objectifiedErr = objectify(e);
@@ -48,7 +48,7 @@ function sendErrorToSentry(e: unknown): unknown {
 }
 
 /**
- * Wrap load function with Sentry. This wrapper will
+ * Wrap load function with MyTraceLight. This wrapper will
  *
  * - catch errors happening during the execution of `load`
  * - create a load span if performance monitoring is enabled
@@ -65,7 +65,7 @@ function sendErrorToSentry(e: unknown): unknown {
 // because SvelteKit generates the narrowed down `PageLoad` or `LayoutLoad` types
 // at build time for every route.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function wrapLoadWithSentry<T extends (...args: any) => any>(origLoad: T): T {
+export function wrapLoadWithMyTraceLight<T extends (...args: any) => any>(origLoad: T): T {
   return new Proxy(origLoad, {
     apply: (wrappingTarget, thisArg, args: Parameters<T>) => {
       // Type casting here because `T` cannot extend `Load` (see comment above function signature)
@@ -104,7 +104,7 @@ export function wrapLoadWithSentry<T extends (...args: any) => any>(origLoad: T)
             ...(hasSpanStreaming && { [SENTRY_DESCRIPTION]: routeOrPathname }),
           },
         },
-        () => handleCallbackErrors(() => wrappingTarget.apply(thisArg, [patchedEvent]), sendErrorToSentry),
+        () => handleCallbackErrors(() => wrappingTarget.apply(thisArg, [patchedEvent]), sendErrorToMyTraceLight),
       );
     },
   });

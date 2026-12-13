@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 import { APP_NAME } from './constants';
 
 type ErrorEvent = Awaited<ReturnType<typeof waitForError>>;

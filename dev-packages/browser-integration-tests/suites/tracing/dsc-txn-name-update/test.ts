@@ -1,21 +1,21 @@
 import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
-import type { DynamicSamplingContext } from '@sentry/core';
-import { sentryTest } from '../../../utils/fixtures';
+import type { DynamicSamplingContext } from '@mytracelight/core';
+import { mytracelightTest } from '../../../utils/fixtures';
 import type { EventAndTraceHeader } from '../../../utils/helpers';
 import {
   eventAndTraceHeaderRequestParser,
-  getMultipleSentryEnvelopeRequests,
+  getMultipleMyTraceLightEnvelopeRequests,
   shouldSkipTracingTest,
 } from '../../../utils/helpers';
 import { waitForStreamedSpanAndTraceHeader } from '../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('updates the DSC when the txn name is updated and high-quality', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('updates the DSC when the txn name is updated and high-quality', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
-  await page.route('https://sentry-test-site.example/**/*', route => {
+  await page.route('https://mytracelight-test-site.example/**/*', route => {
     return route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -151,7 +151,7 @@ sentryTest('updates the DSC when the txn name is updated and high-quality', asyn
   // 11
   const requestSpanPromise = waitForStreamedSpanAndTraceHeader(
     page,
-    span => span.is_segment && span.name === 'GET sentry-test-site.example',
+    span => span.is_segment && span.name === 'GET mytracelight-test-site.example',
   );
   const baggageItemsAfterEnd = await makeRequestAndGetBaggageItems(page);
   expect(baggageItemsAfterEnd).toEqual([
@@ -179,7 +179,7 @@ sentryTest('updates the DSC when the txn name is updated and high-quality', asyn
 });
 
 async function makeRequestAndGetBaggageItems(page: Page): Promise<string[]> {
-  const requestPromise = page.waitForRequest('https://sentry-test-site.example/*');
+  const requestPromise = page.waitForRequest('https://mytracelight-test-site.example/*');
   await page.locator('#btnMakeRequest').click();
   const request = await requestPromise;
 
@@ -189,7 +189,7 @@ async function makeRequestAndGetBaggageItems(page: Page): Promise<string[]> {
 }
 
 async function captureErrorAndGetEnvelopeTraceHeader(page: Page): Promise<Partial<DynamicSamplingContext> | undefined> {
-  const errorEventPromise = getMultipleSentryEnvelopeRequests<EventAndTraceHeader>(
+  const errorEventPromise = getMultipleMyTraceLightEnvelopeRequests<EventAndTraceHeader>(
     page,
     1,
     { envelopeType: 'event' },

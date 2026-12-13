@@ -1,6 +1,6 @@
 import type { ExecutionContext } from '@cloudflare/workers-types';
-import type { Scope } from '@sentry/core';
-import { debug, getDefaultIsolationScope, getIsolationScope } from '@sentry/core';
+import type { Scope } from '@mytracelight/core';
+import { debug, getDefaultIsolationScope, getIsolationScope } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../debug-build';
 import type { ExecutionContextCompat } from '../executionContext';
 import { getOriginalWaitUntil } from '../flush';
@@ -41,7 +41,7 @@ export interface InvocationState {
   waitUntil?: ExecutionContext['waitUntil'] | null;
 }
 
-const INVOCATION_STATE: unique symbol = Symbol('sentryInvocationState');
+const INVOCATION_STATE: unique symbol = Symbol('mytracelightInvocationState');
 
 /**
  * Returns the invocation's original (un-instrumented) `waitUntil`, bound to its context,
@@ -77,7 +77,7 @@ export function setInvocationState(scope: Scope, state: InvocationState): void {
   if (scope === getDefaultIsolationScope()) {
     DEBUG_BUILD &&
       debug.warn(
-        '[Sentry] Cannot track this invocation. Telemetry captured after the invocation ends may not be delivered.',
+        '[MyTraceLight] Cannot track this invocation. Telemetry captured after the invocation ends may not be delivered.',
       );
     return;
   }

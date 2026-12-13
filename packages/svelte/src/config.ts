@@ -1,35 +1,35 @@
 import { componentTrackingPreprocessor, defaultComponentTrackingOptions } from './preprocessors';
-import type { PreprocessorGroup, SentryPreprocessorGroup, SentrySvelteConfigOptions, SvelteConfig } from './types';
+import type { PreprocessorGroup, MyTraceLightPreprocessorGroup, MyTraceLightSvelteConfigOptions, SvelteConfig } from './types';
 
-const defaultSentryOptions: SentrySvelteConfigOptions = {
+const defaultMyTraceLightOptions: MyTraceLightSvelteConfigOptions = {
   componentTracking: defaultComponentTrackingOptions,
 };
 
 /**
- * Add Sentry options to the Svelte config to be exported from the user's `svelte.config.js` file.
+ * Add MyTraceLight options to the Svelte config to be exported from the user's `svelte.config.js` file.
  *
- * @param originalConfig The existing config to be exported prior to adding Sentry
- * @param sentryOptions The configuration of the Sentry-added options
+ * @param originalConfig The existing config to be exported prior to adding MyTraceLight
+ * @param mytracelightOptions The configuration of the MyTraceLight-added options
  *
  * @return The wrapped and modified config to be exported
  */
-export function withSentryConfig(
+export function withMyTraceLightConfig(
   originalConfig: SvelteConfig,
-  sentryOptions?: SentrySvelteConfigOptions,
+  mytracelightOptions?: MyTraceLightSvelteConfigOptions,
 ): SvelteConfig {
   const mergedOptions = {
-    ...defaultSentryOptions,
-    ...sentryOptions,
+    ...defaultMyTraceLightOptions,
+    ...mytracelightOptions,
     componentTracking: {
-      ...defaultSentryOptions.componentTracking,
-      ...sentryOptions?.componentTracking,
+      ...defaultMyTraceLightOptions.componentTracking,
+      ...mytracelightOptions?.componentTracking,
     },
   };
 
   const originalPreprocessors = getOriginalPreprocessorArray(originalConfig);
 
   // Bail if users already added the preprocessor
-  if (originalPreprocessors.find((p: PreprocessorGroup) => !!(p as SentryPreprocessorGroup).sentryId)) {
+  if (originalPreprocessors.find((p: PreprocessorGroup) => !!(p as MyTraceLightPreprocessorGroup).mytracelightId)) {
     return originalConfig;
   }
 

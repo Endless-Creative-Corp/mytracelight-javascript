@@ -1,8 +1,8 @@
 import { expect } from '@playwright/test';
-import type * as SentrySDK from '@sentry/browser';
-import { sentryTest } from '../../../utils/fixtures';
+import type * as MyTraceLightSDK from '@mytracelight/browser';
+import { mytracelightTest } from '../../../utils/fixtures';
 
-sentryTest.beforeEach(async ({ getLocalTestUrl, page }) => {
+mytracelightTest.beforeEach(async ({ getLocalTestUrl, page }) => {
   await page.goto(await getLocalTestUrl({ testDir: __dirname, handleLazyLoadedFeedback: true }));
 });
 
@@ -12,7 +12,7 @@ const keyboardDismissals = [
 ] as const;
 
 for (const { description, role, name, key } of keyboardDismissals) {
-  sentryTest(`names the native modal and restores focus after ${description} @firefox`, async ({ page }) => {
+  mytracelightTest(`names the native modal and restores focus after ${description} @firefox`, async ({ page }) => {
     const launcher = page.getByRole('button', { name: 'Report a Bug', exact: true });
     const dialog = page.locator('dialog');
     const messageInput = page.getByRole('textbox', { name: 'Description' });
@@ -38,15 +38,15 @@ for (const { description, role, name, key } of keyboardDismissals) {
   });
 }
 
-sentryTest('returns to a custom launcher inside another native modal @firefox', async ({ page }) => {
+mytracelightTest('returns to a custom launcher inside another native modal @firefox', async ({ page }) => {
   await page.evaluate(() => {
-    const { Sentry } = window as unknown as { Sentry: typeof SentrySDK };
+    const { MyTraceLight } = window as unknown as { MyTraceLight: typeof MyTraceLightSDK };
     const parent = document.createElement('dialog');
     parent.id = 'parent-modal';
     document.body.appendChild(parent);
     parent.appendChild(document.querySelector('#background')!);
     parent.showModal();
-    Sentry.getFeedback()!.attachTo('#background', {
+    MyTraceLight.getFeedback()!.attachTo('#background', {
       formTitle: 'Custom feedback title',
       showName: false,
       showEmail: false,
@@ -63,7 +63,7 @@ sentryTest('returns to a custom launcher inside another native modal @firefox', 
   expect(await page.locator('#parent-modal').evaluate(el => el.matches(':modal'))).toBe(true);
 });
 
-sentryTest('dismisses on backdrop click and restores focus @firefox', async ({ page }) => {
+mytracelightTest('dismisses on backdrop click and restores focus @firefox', async ({ page }) => {
   const launcher = page.getByRole('button', { name: 'Report a Bug', exact: true });
   await launcher.focus();
   await page.keyboard.press('Enter');
@@ -73,13 +73,13 @@ sentryTest('dismisses on backdrop click and restores focus @firefox', async ({ p
 });
 
 for (const method of ['close', 'removeFromDom'] as const) {
-  sentryTest(`${method}() releases modal state and preserves body overflow @firefox`, async ({ page }) => {
+  mytracelightTest(`${method}() releases modal state and preserves body overflow @firefox`, async ({ page }) => {
     const launcher = page.locator('#background');
     await launcher.focus();
     const form = await page.evaluateHandle(async () => {
-      const { Sentry } = window as unknown as { Sentry: typeof SentrySDK };
+      const { MyTraceLight } = window as unknown as { MyTraceLight: typeof MyTraceLightSDK };
       document.body.style.overflow = 'scroll';
-      const form = await Sentry.getFeedback()!.createForm();
+      const form = await MyTraceLight.getFeedback()!.createForm();
       form.appendToDom();
       return form;
     });
@@ -102,7 +102,7 @@ for (const method of ['close', 'removeFromDom'] as const) {
   });
 }
 
-sentryTest('restores the launcher after successful submission @firefox', async ({ page }) => {
+mytracelightTest('restores the launcher after successful submission @firefox', async ({ page }) => {
   const launcher = page.getByRole('button', { name: 'Report a Bug', exact: true });
   await launcher.focus();
   await page.keyboard.press('Enter');
@@ -116,8 +116,8 @@ sentryTest('restores the launcher after successful submission @firefox', async (
   await expect(page.getByRole('textbox', { name: 'Description' })).toBeFocused();
 });
 
-sentryTest('preserves input border overrides @firefox', async ({ page }) => {
-  await page.locator('#sentry-feedback').evaluate(el => {
+mytracelightTest('preserves input border overrides @firefox', async ({ page }) => {
+  await page.locator('#mytracelight-feedback').evaluate(el => {
     (el as HTMLElement).style.setProperty('--input-border', '2px solid rgb(0, 0, 255)');
   });
   await page.getByRole('button', { name: 'Report a Bug', exact: true }).click();
@@ -126,7 +126,7 @@ sentryTest('preserves input border overrides @firefox', async ({ page }) => {
 });
 
 for (const key of ['Escape', 'Enter'] as const) {
-  sentryTest(`keeps the form usable without native dialog methods, closing with ${key} @firefox`, async ({ page }) => {
+  mytracelightTest(`keeps the form usable without native dialog methods, closing with ${key} @firefox`, async ({ page }) => {
     await page.evaluate(() => {
       Object.defineProperty(HTMLDialogElement.prototype, 'showModal', { value: undefined });
       Object.defineProperty(HTMLDialogElement.prototype, 'close', { value: undefined });
@@ -144,10 +144,10 @@ for (const key of ['Escape', 'Enter'] as const) {
 }
 
 for (const scheme of ['light', 'dark'] as const) {
-  sentryTest(`enabled input boundaries have 3:1 contrast in ${scheme} mode @firefox`, async ({ page }) => {
+  mytracelightTest(`enabled input boundaries have 3:1 contrast in ${scheme} mode @firefox`, async ({ page }) => {
     await page.evaluate(scheme => {
-      const { Sentry } = window as unknown as { Sentry: typeof SentrySDK };
-      Sentry.getFeedback()!.setTheme(scheme);
+      const { MyTraceLight } = window as unknown as { MyTraceLight: typeof MyTraceLightSDK };
+      MyTraceLight.getFeedback()!.setTheme(scheme);
     }, scheme);
     await page.getByRole('button', { name: 'Report a Bug', exact: true }).click();
     await page.getByRole('button', { name: 'Cancel', exact: true }).focus();
@@ -175,21 +175,21 @@ for (const scheme of ['light', 'dark'] as const) {
   });
 }
 
-sentryTest('names each dialog after its own title @firefox', async ({ page }) => {
+mytracelightTest('names each dialog after its own title @firefox', async ({ page }) => {
   await page.evaluate(async () => {
-    const { Sentry } = window as unknown as { Sentry: typeof SentrySDK };
-    const first = await Sentry.getFeedback()!.createForm({ formTitle: 'First form' });
+    const { MyTraceLight } = window as unknown as { MyTraceLight: typeof MyTraceLightSDK };
+    const first = await MyTraceLight.getFeedback()!.createForm({ formTitle: 'First form' });
     first.appendToDom();
     first.open();
     first.close();
-    const second = await Sentry.getFeedback()!.createForm({ formTitle: 'Second form' });
+    const second = await MyTraceLight.getFeedback()!.createForm({ formTitle: 'Second form' });
     second.appendToDom();
     second.open();
   });
   await expect(page.getByRole('dialog', { name: 'Second form' })).toBeVisible();
 });
 
-sentryTest('falls back to a non-modal dialog when showModal throws @firefox', async ({ page }) => {
+mytracelightTest('falls back to a non-modal dialog when showModal throws @firefox', async ({ page }) => {
   await page.evaluate(() => {
     HTMLDialogElement.prototype.showModal = () => {
       throw new DOMException('The document is sandboxed', 'InvalidStateError');
@@ -208,7 +208,7 @@ sentryTest('falls back to a non-modal dialog when showModal throws @firefox', as
   await expect(page.getByRole('dialog', { name: 'Report a Bug' })).toBeVisible();
 });
 
-sentryTest('does not take focus back when the success message times out @firefox', async ({ page }) => {
+mytracelightTest('does not take focus back when the success message times out @firefox', async ({ page }) => {
   await page.getByRole('button', { name: 'Report a Bug', exact: true }).click();
   await page.getByRole('textbox', { name: 'Description' }).fill('Feedback sent to the local test transport');
   await page.getByRole('button', { name: 'Send Bug Report' }).click();
@@ -220,12 +220,12 @@ sentryTest('does not take focus back when the success message times out @firefox
   await expect(background).toBeFocused();
 });
 
-sentryTest('calls onFormClose once when Escape closes the modal @firefox', async ({ page }) => {
+mytracelightTest('calls onFormClose once when Escape closes the modal @firefox', async ({ page }) => {
   await page.evaluate(async () => {
-    const { Sentry } = window as unknown as { Sentry: typeof SentrySDK };
+    const { MyTraceLight } = window as unknown as { MyTraceLight: typeof MyTraceLightSDK };
     const win = window as unknown as { closeCount: number };
     win.closeCount = 0;
-    const form = await Sentry.getFeedback()!.createForm({
+    const form = await MyTraceLight.getFeedback()!.createForm({
       onFormClose: () => {
         win.closeCount++;
       },

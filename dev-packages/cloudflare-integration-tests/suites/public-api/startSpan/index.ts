@@ -1,30 +1,30 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1.0,
     release: '1.0.0',
   }),
   {
     async fetch(_request, _env, _ctx) {
-      Sentry.startSpan({ name: 'test-span', op: 'test' }, segmentSpan => {
-        Sentry.startSpan({ name: 'test-child-span', op: 'test-child' }, () => {
+      MyTraceLight.startSpan({ name: 'test-span', op: 'test' }, segmentSpan => {
+        MyTraceLight.startSpan({ name: 'test-child-span', op: 'test-child' }, () => {
           // noop
         });
 
-        const inactiveSpan = Sentry.startInactiveSpan({ name: 'test-inactive-span' });
+        const inactiveSpan = MyTraceLight.startInactiveSpan({ name: 'test-inactive-span' });
         inactiveSpan.addLink({
           context: segmentSpan.spanContext(),
           attributes: { 'sentry.link.type': 'some_relation' },
         });
         inactiveSpan.end();
 
-        Sentry.startSpanManual({ name: 'test-manual-span' }, span => {
+        MyTraceLight.startSpanManual({ name: 'test-manual-span' }, span => {
           span.end();
         });
       });

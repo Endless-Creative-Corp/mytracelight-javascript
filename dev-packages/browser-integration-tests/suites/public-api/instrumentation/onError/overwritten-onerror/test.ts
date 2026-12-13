@@ -1,13 +1,13 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../../utils/fixtures';
 import { envelopeRequestParser, runScriptInSandbox, waitForErrorRequest } from '../../../../../utils/helpers';
 
-sentryTest(
+mytracelightTest(
   'should catch thrown errors when `window.onerror` is overwritten after init',
   async ({ getLocalTestUrl, page, browserName }) => {
     if (browserName === 'webkit') {
-      // This test fails on Webkit as errors thrown from `runScriptInSandbox` are Script Errors and skipped by Sentry
-      sentryTest.skip();
+      // This test fails on Webkit as errors thrown from `runScriptInSandbox` are Script Errors and skipped by MyTraceLight
+      mytracelightTest.skip();
     }
 
     const url = await getLocalTestUrl({ testDir: __dirname });

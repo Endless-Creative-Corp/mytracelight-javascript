@@ -22,16 +22,16 @@ const loggedWarnings = new Set<string>();
  *
  * @param sourcemaps The user's `sourcemaps` options, if any.
  * @param logWarning Called with each warning message. Defaults to `console.warn` with a
- * `[Sentry]` prefix. Pass a logger that adds its own prefix to route the warnings through it.
+ * `[MyTraceLight]` prefix. Pass a logger that adds its own prefix to route the warnings through it.
  *
- * @internal Only meant for Sentry-internal SDK usage.
+ * @internal Only meant for MyTraceLight-internal SDK usage.
  * @hidden
  */
 export function warnOnConflictingSourceMapOptions(
   sourcemaps: ConflictingSourceMapOptions | undefined,
   logWarning: (message: string) => void = message =>
     consoleSandbox(() => {
-      console.warn(`[Sentry] ${message}`);
+      console.warn(`[MyTraceLight] ${message}`);
     }),
 ): void {
   if (!sourcemaps) {

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getMainCarrier, setCurrentClient, spanToStaticSpanJSON } from '@sentry/core';
-import type { Span } from '@sentry/core';
+import { getMainCarrier, setCurrentClient, spanToStaticSpanJSON } from '@mytracelight/core';
+import type { Span } from '@mytracelight/core';
 import { instrumentAnthropicAiClient } from '../../../../src/ai/anthropic-ai';
 import { instrumentGoogleGenAIClient } from '../../../../src/ai/google-genai';
 import { instrumentMistralAiClient } from '../../../../src/ai/mistral';
@@ -86,10 +86,10 @@ describe.each(providers)('$name caller aborts', ({ call }) => {
   let endedSpans: Span[];
 
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
     const client = new TestClient(
       getDefaultTestClientOptions({
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
         tracesSampleRate: 1,
         traceLifecycle: 'static',
       }),
@@ -101,7 +101,7 @@ describe.each(providers)('$name caller aborts', ({ call }) => {
   });
 
   afterEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   async function statusAfterRejection(signal: AbortSignal, stream: boolean): Promise<string | undefined> {

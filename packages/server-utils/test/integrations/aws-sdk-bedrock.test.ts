@@ -16,8 +16,8 @@ import {
   GEN_AI_USAGE_TOTAL_TOKENS,
 } from '@sentry/conventions/attributes';
 import { GEN_AI_GENERATE_CONTENT } from '@sentry/conventions/op';
-import type { Span } from '@sentry/core';
-import { setCurrentClient, spanToJSON, startInactiveSpan } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
+import { setCurrentClient, spanToJSON, startInactiveSpan } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { BedrockRuntimeOptions } from '../../src/integrations/aws-sdk/services/bedrock-runtime';
 import { BedrockRuntimeServiceExtension } from '../../src/integrations/aws-sdk/services/bedrock-runtime';

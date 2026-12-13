@@ -1,6 +1,6 @@
-import type { DynamicSamplingContext } from '@sentry/core';
-import { addEventProcessor, getClient } from '@sentry/core';
-import { addClickKeypressInstrumentationHandler, addHistoryInstrumentationHandler } from '@sentry/browser-utils';
+import type { DynamicSamplingContext } from '@mytracelight/core';
+import { addEventProcessor, getClient } from '@mytracelight/core';
+import { addClickKeypressInstrumentationHandler, addHistoryInstrumentationHandler } from '@mytracelight/browser-utils';
 import { handleProcessSegmentSpan } from '../coreHandlers/handleProcessSegmentSpan';
 import { handleAfterSendEvent } from '../coreHandlers/handleAfterSendEvent';
 import { handleBeforeSendEvent } from '../coreHandlers/handleBeforeSendEvent';
@@ -25,7 +25,7 @@ export function addGlobalListeners(replay: ReplayContainer): void {
   handleBreadcrumbs(replay);
   handleNetworkBreadcrumbs(replay);
 
-  // Tag all (non replay) events that get sent to Sentry with the current
+  // Tag all (non replay) events that get sent to MyTraceLight with the current
   // replay ID so that we can reference them later in the UI
   const eventProcessor = handleGlobalEventListener(replay);
   addEventProcessor(eventProcessor);

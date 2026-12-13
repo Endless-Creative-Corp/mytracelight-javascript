@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/react';
+import * as MyTraceLight from '@mytracelight/react';
 import {
   Link,
   Outlet,
@@ -69,7 +69,7 @@ const postIdRoute = createRoute({
     }
   },
   loader: ({ params }) => {
-    return Sentry.startSpan({ name: `loading-post-${params.postId}` }, async () => {
+    return MyTraceLight.startSpan({ name: `loading-post-${params.postId}` }, async () => {
       await new Promise(resolve => setTimeout(resolve, 1000));
     });
   },
@@ -109,10 +109,10 @@ const router = createRouter({ routeTree, ...(__APP_BASEPATH__ ? { basepath: __AP
 
 declare const __APP_DSN__: string;
 
-Sentry.init({
+MyTraceLight.init({
   environment: 'qa', // dynamic sampling bias to keep transactions
   dsn: __APP_DSN__,
-  integrations: [Sentry.tanstackRouterBrowserTracingIntegration(router)],
+  integrations: [MyTraceLight.tanstackRouterBrowserTracingIntegration(router)],
   // We recommend adjusting this value in production, or using tracesSampler
   // for finer control
   tracesSampleRate: 1.0,

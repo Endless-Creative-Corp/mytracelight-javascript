@@ -1,21 +1,21 @@
-import type { ServerRuntimeClientOptions } from '@sentry/core/server';
-import { applySdkMetadata } from '@sentry/core';
-import { ServerRuntimeClient } from '@sentry/core/server';
+import type { ServerRuntimeClientOptions } from '@mytracelight/core/server';
+import { applySdkMetadata } from '@mytracelight/core';
+import { ServerRuntimeClient } from '@mytracelight/core/server';
 import type { VercelEdgeClientOptions } from './types';
-import { registerPrepareSpanScope, type SentryTracerProvider } from '@sentry/opentelemetry';
+import { registerPrepareSpanScope, type MyTraceLightTracerProvider } from '@mytracelight/opentelemetry';
 
 declare const process: {
   env: Record<string, string>;
 };
 
 /**
- * The Sentry Vercel Edge Runtime SDK Client.
+ * The MyTraceLight Vercel Edge Runtime SDK Client.
  *
  * @see VercelEdgeClientOptions for documentation on configuration options.
  * @see ServerRuntimeClient for usage documentation.
  */
 export class VercelEdgeClient extends ServerRuntimeClient<VercelEdgeClientOptions> {
-  public traceProvider: SentryTracerProvider | undefined;
+  public traceProvider: MyTraceLightTracerProvider | undefined;
 
   /**
    * Creates a new Vercel Edge Runtime SDK instance.
@@ -30,7 +30,7 @@ export class VercelEdgeClient extends ServerRuntimeClient<VercelEdgeClientOption
       platform: 'javascript',
       // Use provided runtime or default to 'vercel-edge'
       runtime: options.runtime || { name: 'vercel-edge' },
-      serverName: options.serverName || process.env.SENTRY_NAME,
+      serverName: options.serverName || process.env.MYTRACELIGHT_NAME,
       _flushInterval: 0,
     };
 

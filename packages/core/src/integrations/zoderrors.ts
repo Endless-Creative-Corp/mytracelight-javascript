@@ -7,13 +7,13 @@ import { truncate } from '../utils/string';
 interface ZodErrorsOptions {
   key?: string;
   /**
-   * Limits the number of Zod errors inlined in each Sentry event.
+   * Limits the number of Zod errors inlined in each MyTraceLight event.
    *
    * @default 10
    */
   limit?: number;
   /**
-   * Save full list of Zod issues as an attachment in Sentry
+   * Save full list of Zod issues as an attachment in MyTraceLight
    *
    * @default false
    */
@@ -60,9 +60,9 @@ type SingleLevelZodIssue<T extends ZodIssue> = {
 
 /**
  * Formats child objects or arrays to a string
- * that is preserved when sent to Sentry.
+ * that is preserved when sent to MyTraceLight.
  *
- * Without this, we end up with something like this in Sentry:
+ * Without this, we end up with something like this in MyTraceLight:
  *
  * [
  *  [Object],
@@ -84,7 +84,7 @@ export function flattenIssue(issue: ZodIssue): SingleLevelZodIssue<ZodIssue> {
 
 /**
  * Takes ZodError issue path array and returns a flattened version as a string.
- * This makes it easier to display paths within a Sentry error message.
+ * This makes it easier to display paths within a MyTraceLight error message.
  *
  * Array indexes are normalized to reduce duplicate entries
  *
@@ -108,7 +108,7 @@ export function flattenIssuePath(path: Array<string | number>): string {
 
 /**
  * Zod error message is a stringified version of ZodError.issues
- * This doesn't display well in the Sentry UI. Replace it with something shorter.
+ * This doesn't display well in the MyTraceLight UI. Replace it with something shorter.
  */
 export function formatIssueMessage(zodError: ZodError): string {
   const errorKeyMap = new Set<string | number | symbol>();
@@ -199,7 +199,7 @@ export function applyZodErrorsToEvent(
       ...event,
       extra: {
         ...event.extra,
-        'zoderrors sentry integration parse error': {
+        'zoderrors mytracelight integration parse error': {
           message: 'an exception was thrown while processing ZodError within applyZodErrorsToEvent()',
           error: e instanceof Error ? `${e.name}: ${e.message}\n${e.stack}` : 'unknown',
         },
@@ -221,6 +221,6 @@ const _zodErrorsIntegration = ((options: ZodErrorsOptions = {}) => {
 }) satisfies IntegrationFn;
 
 /**
- * Sentry integration to process Zod errors, making them easier to work with in Sentry.
+ * MyTraceLight integration to process Zod errors, making them easier to work with in MyTraceLight.
  */
 export const zodErrorsIntegration = defineIntegration(_zodErrorsIntegration);

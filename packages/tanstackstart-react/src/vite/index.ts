@@ -1,3 +1,3 @@
-export { sentryTanstackStart } from './sentryTanstackStart';
-export type { SentryTanstackStartOptions } from './sentryTanstackStart';
+export { mytracelightTanstackStart } from './mytracelightTanstackStart';
+export type { MyTraceLightTanstackStartOptions } from './mytracelightTanstackStart';
 export type { TunnelRouteOptions } from './tunnelRoute';

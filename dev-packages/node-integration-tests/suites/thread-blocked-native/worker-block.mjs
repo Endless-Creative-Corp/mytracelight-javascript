@@ -1,14 +1,14 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { longWork } from './long-work.js';
 
-// Wait for Sentry to be fully initialized before blocking.
+// Wait for MyTraceLight to be fully initialized before blocking.
 // This prevents flaky tests on slow CI where the fixed 10s delay
 // might fire before the native polling has started.
-async function waitForSentryReady(timeoutMs = 30_000) {
+async function waitForMyTraceLightReady(timeoutMs = 30_000) {
   const start = Date.now();
 
   while (Date.now() - start < timeoutMs) {
-    const client = Sentry.getClient();
+    const client = MyTraceLight.getClient();
     if (client?.getIntegrationByName('ThreadBlocked')) {
       // Integration is installed, wait a bit for polling to start
       // (polling starts via setImmediate in afterAllSetup)
@@ -21,6 +21,6 @@ async function waitForSentryReady(timeoutMs = 30_000) {
   // Timeout - the test will fail anyway since no event will be sent
 }
 
-waitForSentryReady().then(() => {
+waitForMyTraceLightReady().then(() => {
   longWork();
 });

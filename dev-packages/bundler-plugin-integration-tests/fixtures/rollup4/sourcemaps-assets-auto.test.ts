@@ -2,7 +2,7 @@ import { expect } from "vitest";
 import { test } from "./utils";
 
 test(import.meta.url, ({ runBundler, readOutputFiles }) => {
-  runBundler({ SENTRY_TEST_RECORD_UPLOADED_SOURCES: "1" });
+  runBundler({ MYTRACELIGHT_TEST_RECORD_UPLOADED_SOURCES: "1" });
   const files = readOutputFiles();
 
   expect(Object.keys(files).sort()).toMatchInlineSnapshot(`
@@ -10,22 +10,22 @@ test(import.meta.url, ({ runBundler, readOutputFiles }) => {
       "common.js",
       "entry1.js",
       "entry2.js",
-      "sentry-cli-mock.json",
-      "sentry-uploaded-sources.json",
+      "mytracelight-cli-mock.json",
+      "mytracelight-uploaded-sources.json",
     ]
   `);
-  expect(JSON.parse(files["sentry-uploaded-sources.json"]!)).toMatchInlineSnapshot(`
+  expect(JSON.parse(files["mytracelight-uploaded-sources.json"]!)).toMatchInlineSnapshot(`
     [
       [
         "../../src/entry1.js",
       ],
     ]
   `);
-  expect(files["sentry-cli-mock.json"]).toMatchInlineSnapshot(`
+  expect(files["mytracelight-cli-mock.json"]).toMatchInlineSnapshot(`
     "["release","create","CURRENT_SHA","--project","fake-project"],
     ["release","set-commits","CURRENT_SHA"],
     ["release","finalize","CURRENT_SHA"],
-    ["sourcemap","upload","-p","fake-project","--release","CURRENT_SHA","sentry-bundler-plugin-upload-path"],
+    ["sourcemap","upload","-p","fake-project","--release","CURRENT_SHA","mytracelight-bundler-plugin-upload-path"],
     "
   `);
 });

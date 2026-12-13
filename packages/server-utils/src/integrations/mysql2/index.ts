@@ -1,6 +1,6 @@
 import * as diagnosticsChannel from '../../utils/diagnosticsChannel';
-import type { IntegrationFn, SpanAttributes } from '@sentry/core';
-import { defineIntegration, isObjectLike, startInactiveSpan, waitForTracingChannelBinding } from '@sentry/core';
+import type { IntegrationFn, SpanAttributes } from '@mytracelight/core';
+import { defineIntegration, isObjectLike, startInactiveSpan, waitForTracingChannelBinding } from '@mytracelight/core';
 import { getSqlQueryAttributes, getSqlSpanName } from '../../utils/sql';
 import { getMysql2QueryLifecycle, subscribeMysql2DiagnosticChannels } from './mysql2-dc-subscriber';
 import type { OrchestrionChannelContext } from '../../orchestrion/types';
@@ -56,7 +56,7 @@ interface Mysql2Connection {
  *   - mysql2's native `node:diagnostics_channel` tracing channels
  *     (mysql2 `>= 3.20.0`), which the transform intentionally leaves alone.
  *
- * The two version ranges never overlap, so no query is double-counted. Requires the Sentry
+ * The two version ranges never overlap, so no query is double-counted. Requires the MyTraceLight
  * runtime hook or bundler plugin to be active.
  */
 function instrumentMysql2Orchestrion(): void {
@@ -142,7 +142,7 @@ const _mysql2Integration = (() => {
 /**
  * Diagnostics-channel-based mysql2 integration.
  *
- * Adds Sentry tracing instrumentation for the
+ * Adds MyTraceLight tracing instrumentation for the
  * [mysql2](https://www.npmjs.com/package/mysql2) library via diagnostics-channel
  * injection. See {@link instrumentMysql2} for how the two mysql2 version ranges
  * are covered.

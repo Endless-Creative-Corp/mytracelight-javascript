@@ -1,4 +1,4 @@
-import type { Span } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
 import type { GenAiSpanResult } from '../core/span-hooks';
 import { getToolCallKey } from '../core/streaming-tool-calls';
 import { endStreamSpan, getErrorStatus, type StreamResponseState } from '../core/utils';

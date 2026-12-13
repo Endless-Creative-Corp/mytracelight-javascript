@@ -3,17 +3,17 @@ import { defineCloudflareOptions } from '../src/defineCloudflareOptions';
 
 describe('defineCloudflareOptions', () => {
   it('returns the callback unchanged', () => {
-    const callback = (env: { SENTRY_DSN: string }) => ({ dsn: env.SENTRY_DSN });
+    const callback = (env: { MYTRACELIGHT_DSN: string }) => ({ dsn: env.MYTRACELIGHT_DSN });
     expect(defineCloudflareOptions(callback)).toBe(callback);
   });
 
   it('passes env through to the callback', () => {
-    const callback = defineCloudflareOptions((env: { SENTRY_DSN: string }) => ({
-      dsn: env.SENTRY_DSN,
+    const callback = defineCloudflareOptions((env: { MYTRACELIGHT_DSN: string }) => ({
+      dsn: env.MYTRACELIGHT_DSN,
       tracesSampleRate: 1.0,
     }));
 
-    expect(callback({ SENTRY_DSN: 'https://example' })).toEqual({
+    expect(callback({ MYTRACELIGHT_DSN: 'https://example' })).toEqual({
       dsn: 'https://example',
       tracesSampleRate: 1.0,
     });

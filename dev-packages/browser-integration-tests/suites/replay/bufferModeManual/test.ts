@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
-import type { replayIntegration as actualReplayIntegration } from '@sentry/replay';
-import type { ReplayContainer } from '@sentry/replay/build/npm/types/types';
-import { sentryTest } from '../../../utils/fixtures';
+import type { replayIntegration as actualReplayIntegration } from '@mytracelight/replay';
+import type { ReplayContainer } from '@mytracelight/replay/build/npm/types/types';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequest } from '../../../utils/helpers';
 import { expectedClickBreadcrumb, getExpectedReplayEvent } from '../../../utils/replayEventTemplates';
 import {
@@ -12,23 +12,23 @@ import {
   waitForReplayRequest,
 } from '../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest(
+mytracelightTest(
   '[buffer-mode] manually start buffer mode and capture buffer',
   async ({ getLocalTestUrl, page, browserName }) => {
     // This was sometimes flaky on webkit, so skipping for now
     if (browserName === 'webkit') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
-    let callsToSentry = 0;
+    let callsToMyTraceLight = 0;
     let errorEventId: string | undefined;
     const reqPromise0 = waitForReplayRequest(page, 0);
     const reqPromise1 = waitForReplayRequest(page, 1);
     const reqErrorPromise = waitForErrorRequest(page);
 
-    await page.route(/^https:\/\/dsn\.ingest\.sentry\.io\//, route => {
+    await page.route(/^https:\/\/dsn\.ingest\.mytracelight\.io\//, route => {
       const event = envelopeRequestParser(route.request());
       // error events have no type field
       if (event && !event.type && event.event_id) {
@@ -36,7 +36,7 @@ sentryTest(
       }
       // We only want to count errors & replays here
       if (event && (!event.type || isReplayEvent(event))) {
-        callsToSentry++;
+        callsToMyTraceLight++;
       }
 
       return route.fulfill({
@@ -55,7 +55,7 @@ sentryTest(
 
     // error, no replays
     await reqErrorPromise;
-    expect(callsToSentry).toEqual(1);
+    expect(callsToMyTraceLight).toEqual(1);
 
     expect(
       await page.evaluate(() => {
@@ -84,7 +84,7 @@ sentryTest(
 
     // 2 errors
     await reqErrorPromise;
-    expect(callsToSentry).toEqual(2);
+    expect(callsToMyTraceLight).toEqual(2);
 
     const [req0] = await Promise.all([
       reqPromise0,
@@ -97,14 +97,14 @@ sentryTest(
 
     // 2 errors, 1 flush
     await reqErrorPromise;
-    expect(callsToSentry).toBeGreaterThanOrEqual(3);
+    expect(callsToMyTraceLight).toBeGreaterThanOrEqual(3);
 
     await page.locator('#log').click();
     await page.locator('#go-background').click();
 
     // Switches to session mode and then goes to background
     const req1 = await reqPromise1;
-    expect(callsToSentry).toBeGreaterThanOrEqual(4);
+    expect(callsToMyTraceLight).toBeGreaterThanOrEqual(4);
 
     const event0 = getReplayEvent(req0);
     const content0 = getReplayRecordingContent(req0);
@@ -160,20 +160,20 @@ sentryTest(
   },
 );
 
-sentryTest(
+mytracelightTest(
   '[buffer-mode] manually start buffer mode and capture buffer, but do not continue as session',
   async ({ getLocalTestUrl, page, browserName }) => {
     // This was sometimes flaky on webkit, so skipping for now
     if (browserName === 'webkit') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
-    let callsToSentry = 0;
+    let callsToMyTraceLight = 0;
     let errorEventId: string | undefined;
     const reqPromise0 = waitForReplayRequest(page, 0);
     const reqErrorPromise = waitForErrorRequest(page);
 
-    await page.route(/^https:\/\/dsn\.ingest\.sentry\.io\//, route => {
+    await page.route(/^https:\/\/dsn\.ingest\.mytracelight\.io\//, route => {
       const event = envelopeRequestParser(route.request());
       // error events have no type field
       if (event && !event.type && event.event_id) {
@@ -181,7 +181,7 @@ sentryTest(
       }
       // We only want to count errors & replays here
       if (event && (!event.type || isReplayEvent(event))) {
-        callsToSentry++;
+        callsToMyTraceLight++;
       }
 
       return route.fulfill({
@@ -200,7 +200,7 @@ sentryTest(
 
     // error, no replays
     await reqErrorPromise;
-    expect(callsToSentry).toEqual(1);
+    expect(callsToMyTraceLight).toEqual(1);
 
     expect(
       await page.evaluate(() => {
@@ -228,7 +228,7 @@ sentryTest(
 
     // 2 errors
     await reqErrorPromise;
-    expect(callsToSentry).toEqual(2);
+    expect(callsToMyTraceLight).toEqual(2);
 
     const [req0] = await Promise.all([
       reqPromise0,
@@ -241,13 +241,13 @@ sentryTest(
 
     // 2 errors, 1 flush
     await reqErrorPromise;
-    expect(callsToSentry).toEqual(3);
+    expect(callsToMyTraceLight).toEqual(3);
 
     await page.locator('#log').click();
     await page.locator('#go-background').click();
 
-    // Has stopped recording, should make no more calls to Sentry
-    expect(callsToSentry).toEqual(3);
+    // Has stopped recording, should make no more calls to MyTraceLight
+    expect(callsToMyTraceLight).toEqual(3);
 
     const event0 = getReplayEvent(req0);
     const content0 = getReplayRecordingContent(req0);
@@ -288,12 +288,12 @@ sentryTest(
   },
 );
 
-sentryTest(
+mytracelightTest(
   '[buffer-mode] manually starting replay ignores earlier performance entries',
   async ({ getLocalTestUrl, page, browserName }) => {
     // This was sometimes flaky on webkit, so skipping for now
     if (browserName === 'webkit') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const reqPromise0 = waitForReplayRequest(page, 0);
@@ -342,12 +342,12 @@ sentryTest(
   },
 );
 
-sentryTest(
+mytracelightTest(
   '[buffer-mode] manually starting replay ignores earlier performance entries when starting immediately',
   async ({ getLocalTestUrl, page, browserName }) => {
     // This was sometimes flaky on webkit, so skipping for now
     if (browserName === 'webkit') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const reqPromise0 = waitForReplayRequest(page, 0);
@@ -393,21 +393,21 @@ sentryTest(
 
 // Doing this in buffer mode to test changing error sample rate after first
 // error happens.
-sentryTest(
+mytracelightTest(
   '[buffer-mode] can sample on each error event',
   async ({ getLocalTestUrl, page, browserName, enableConsole }) => {
     if (browserName === 'webkit') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     enableConsole();
 
-    let callsToSentry = 0;
+    let callsToMyTraceLight = 0;
     const errorEventIds: string[] = [];
     const reqPromise0 = waitForReplayRequest(page, 0);
     const reqErrorPromise0 = waitForErrorRequest(page);
 
-    await page.route(/^https:\/\/dsn\.ingest\.sentry\.io\//, route => {
+    await page.route(/^https:\/\/dsn\.ingest\.mytracelight\.io\//, route => {
       const event = envelopeRequestParser(route.request());
       // error events have no type field
       if (event && !event.type && event.event_id) {
@@ -415,7 +415,7 @@ sentryTest(
       }
       // We only want to count errors & replays here
       if (event && (!event.type || isReplayEvent(event))) {
-        callsToSentry++;
+        callsToMyTraceLight++;
       }
 
       return route.fulfill({
@@ -446,7 +446,7 @@ sentryTest(
     // 1 unsampled error, no replay
     const reqError0 = await reqErrorPromise0;
     const errorEvent0 = envelopeRequestParser(reqError0);
-    expect(callsToSentry).toEqual(1);
+    expect(callsToMyTraceLight).toEqual(1);
     expect(errorEvent0.tags?.replayId).toBeUndefined();
 
     await page.evaluate(async () => {
@@ -465,7 +465,7 @@ sentryTest(
 
     const reqError1 = await reqErrorPromise1;
     const errorEvent1 = envelopeRequestParser(reqError1);
-    expect(callsToSentry).toEqual(3);
+    expect(callsToMyTraceLight).toEqual(3);
     expect(errorEvent0.event_id).not.toEqual(errorEvent1.event_id);
     expect(errorEvent1.tags?.replayId).toBeDefined();
 

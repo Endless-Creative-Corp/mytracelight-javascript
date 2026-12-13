@@ -9,8 +9,8 @@ import {
   UI_ELEMENT_WIDTH,
 } from '@sentry/conventions/attributes';
 import { UI_ELEMENT_LOAD_TIME, UI_ELEMENT_RENDER_TIME } from '@sentry/conventions/metrics';
-import type { IntegrationFn } from '@sentry/core';
-import { browserPerformanceTimeOrigin, defineIntegration, filterCollectedUrl, metrics } from '@sentry/core';
+import type { IntegrationFn } from '@mytracelight/core';
+import { browserPerformanceTimeOrigin, defineIntegration, filterCollectedUrl, metrics } from '@mytracelight/core';
 import { addPerformanceInstrumentationHandler } from '../instrumentation/performanceObserver';
 import { getBrowserPerformanceAPI } from './utils';
 
@@ -101,7 +101,7 @@ const _elementTimingIntegration = (() => {
 
 /**
  * Captures [Element Timing API](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceElementTiming)
- * data as Sentry metrics.
+ * data as MyTraceLight metrics.
  *
  * To mark an element for tracking, add the `elementtiming` HTML attribute:
  * ```html

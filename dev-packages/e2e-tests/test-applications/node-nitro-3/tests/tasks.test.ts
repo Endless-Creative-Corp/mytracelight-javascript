@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('captures an error thrown in a task, in the trace of the request that ran it', async ({ request }) => {
   const errorEventPromise = waitForError('node-nitro-3', event => {

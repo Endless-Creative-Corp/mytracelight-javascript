@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 const isProductionBuild = process.env.TEST_ENV === 'production' || process.env.TEST_ENV === 'prod-turbopack';
 
@@ -71,7 +71,7 @@ test.describe('prerendered ISR pages', () => {
 
     await expect(page.locator('meta[name="sentry-trace"]')).toHaveCount(0);
     await expect(page.locator('meta[name="baggage"]')).toHaveCount(0);
-    await expect(page.locator('meta[name="sentry-cache-origin"]')).toHaveCount(1);
+    await expect(page.locator('meta[name="mytracelight-cache-origin"]')).toHaveCount(1);
   });
 });
 

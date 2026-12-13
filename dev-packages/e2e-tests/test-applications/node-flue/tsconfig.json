@@ -11,5 +11,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src/**/*.ts", "sentry-init.ts", "flue.config.ts", "vite.config.ts"]
+  "include": ["src/**/*.ts", "mytracelight-init.ts", "flue.config.ts", "vite.config.ts"]
 }

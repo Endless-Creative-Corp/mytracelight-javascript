@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import { DurableObject } from 'cloudflare:workers';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   SCOPE_DO: DurableObjectNamespace;
 }
 
@@ -14,11 +14,11 @@ class ScopeDurableObjectBase extends DurableObject<Env> {
    */
   async scopeCheck(seed: boolean): Promise<string> {
     if (seed) {
-      Sentry.setTag('seeded_tag', 'from-seeding-invocation');
-      Sentry.setUser({ id: 'user-from-seeding-invocation' });
+      MyTraceLight.setTag('seeded_tag', 'from-seeding-invocation');
+      MyTraceLight.setUser({ id: 'user-from-seeding-invocation' });
     }
 
-    Sentry.captureException(new Error(seed ? 'Scope seed' : 'Scope probe'));
+    MyTraceLight.captureException(new Error(seed ? 'Scope seed' : 'Scope probe'));
 
     return 'ok';
   }
@@ -29,18 +29,18 @@ class ScopeDurableObjectBase extends DurableObject<Env> {
    * if the nested call ran in its own scope, the outer event would miss `inner_tag` and the user.
    */
   async nestedScopeCheck(): Promise<string> {
-    Sentry.setTag('outer_tag', 'from-outer-method');
+    MyTraceLight.setTag('outer_tag', 'from-outer-method');
 
     await this.innerScopeHelper();
 
-    Sentry.captureException(new Error('Nested outer'));
+    MyTraceLight.captureException(new Error('Nested outer'));
 
     return 'ok';
   }
 
   async innerScopeHelper(): Promise<void> {
-    Sentry.setTag('inner_tag', 'from-inner-method');
-    Sentry.setUser({ id: 'user-from-inner-method' });
+    MyTraceLight.setTag('inner_tag', 'from-inner-method');
+    MyTraceLight.setUser({ id: 'user-from-inner-method' });
   }
 
   /**
@@ -52,8 +52,8 @@ class ScopeDurableObjectBase extends DurableObject<Env> {
    * client down on the way out, so a capture in the calling method would have no transport left.
    */
   async reentrantScopeCheck(): Promise<string> {
-    Sentry.setTag('reentrant_outer_tag', 'from-rpc-method');
-    Sentry.setUser({ id: 'user-from-rpc-method' });
+    MyTraceLight.setTag('reentrant_outer_tag', 'from-rpc-method');
+    MyTraceLight.setUser({ id: 'user-from-rpc-method' });
 
     await this.fetch(new Request('https://durable-object.invalid/inner'));
 
@@ -61,8 +61,8 @@ class ScopeDurableObjectBase extends DurableObject<Env> {
   }
 
   async fetch(_request: Request): Promise<Response> {
-    Sentry.setTag('fetch_tag', 'from-nested-fetch');
-    Sentry.captureException(new Error('Reentrant inner'));
+    MyTraceLight.setTag('fetch_tag', 'from-nested-fetch');
+    MyTraceLight.captureException(new Error('Reentrant inner'));
 
     // Deliberately bodyless. A `text/plain` body without a `content-length` is classified as
     // streaming, and nothing here ever reads the nested response, so the span would stay open and
@@ -71,17 +71,17 @@ class ScopeDurableObjectBase extends DurableObject<Env> {
   }
 }
 
-export const ScopeDurableObject = Sentry.instrumentDurableObjectWithSentry(
+export const ScopeDurableObject = MyTraceLight.instrumentDurableObjectWithMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1,
   }),
   ScopeDurableObjectBase,
 );
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1,
     rpcTracePropagationBindings: ['SCOPE_DO'],
   }),

@@ -1,9 +1,9 @@
-const Sentry = require('@sentry/node');
-const { loggingTransport } = require('@sentry-internal/node-integration-tests');
+const MyTraceLight = require('@mytracelight/node');
+const { loggingTransport } = require('@mytracelight-internal/node-integration-tests');
 const { waitForLocalVariables } = require('./wait-for-local-variables');
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   includeLocalVariables: true,
   transport: loggingTransport,
 });
@@ -15,12 +15,12 @@ process.on('uncaughtException', () => {
 // Testing GraphQL resolver: https://github.com/getsentry/sentry-javascript/issues/16701
 const resolvers = {
   Query: {
-    testSentry: args => {
+    testMyTraceLight: args => {
       try {
         args.foo.map(x => x);
         return true;
       } catch (error) {
-        Sentry.captureException(error);
+        MyTraceLight.captureException(error);
         return false;
       }
     },
@@ -28,7 +28,7 @@ const resolvers = {
 };
 
 function regularFunction() {
-  resolvers.Query.testSentry({ foo: undefined });
+  resolvers.Query.testMyTraceLight({ foo: undefined });
 }
 
 void (async () => {

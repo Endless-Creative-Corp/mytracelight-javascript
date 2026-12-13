@@ -9,8 +9,8 @@ import {
   dsnToString,
   getEnvelopeEndpointWithUrlEncodedAuth,
   makeDsn,
-} from '@sentry/core';
-import { getHttpAgent } from '@sentry/node';
+} from '@mytracelight/core';
+import { getHttpAgent } from '@mytracelight/node';
 import { DEBUG_BUILD } from './debug-build';
 
 /**
@@ -36,7 +36,7 @@ export class AwsLambdaExtension {
       }),
       headers: {
         'Content-Type': 'application/json',
-        'Lambda-Extension-Name': 'sentry-extension',
+        'Lambda-Extension-Name': 'mytracelight-extension',
       },
     });
 
@@ -117,16 +117,16 @@ export class AwsLambdaExtension {
   }
 
   /**
-   * Starts the Sentry tunnel.
+   * Starts the MyTraceLight tunnel.
    */
-  public startSentryTunnel(port = 9000): http.Server {
-    const allowedDsnComponents = getSentryDSNFromEnv();
+  public startMyTraceLightTunnel(port = 9000): http.Server {
+    const allowedDsnComponents = getMyTraceLightDSNFromEnv();
 
     if (!allowedDsnComponents) {
       consoleSandbox(() => {
         console.warn(
-          'Sentry Lambda extension: SENTRY_DSN is not set or is invalid. The /envelope tunnel will forward ' +
-            'any DSN in the envelope header without allowlist validation. Set SENTRY_DSN to the same DSN as ' +
+          'MyTraceLight Lambda extension: MYTRACELIGHT_DSN is not set or is invalid. The /envelope tunnel will forward ' +
+            'any DSN in the envelope header without allowlist validation. Set MYTRACELIGHT_DSN to the same DSN as ' +
             'your SDK to restrict outbound requests.',
         );
       });
@@ -148,12 +148,12 @@ export class AwsLambdaExtension {
             return;
           }
 
-          // When SENTRY_DSN is set, same allowlist check as handleTunnelRequest in @sentry/core (SSRF protection).
+          // When MYTRACELIGHT_DSN is set, same allowlist check as handleTunnelRequest in @mytracelight/core (SSRF protection).
           // If not set, we allow any DSN (but warn about this once, above)
           if (allowedDsnComponents) {
             if (dsnToString(allowedDsnComponents) !== envelopeDsn) {
               DEBUG_BUILD &&
-                debug.warn(`Sentry Lambda extension tunnel: rejected request with unauthorized DSN (${envelopeDsn})`);
+                debug.warn(`MyTraceLight Lambda extension tunnel: rejected request with unauthorized DSN (${envelopeDsn})`);
               res.writeHead(403, { 'Content-Type': 'application/json' });
               res.end(JSON.stringify({ error: 'DSN not allowed' }));
               return;
@@ -171,9 +171,9 @@ export class AwsLambdaExtension {
           res.writeHead(200, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({}));
         } catch (e) {
-          DEBUG_BUILD && debug.error('Error tunneling to Sentry', e);
+          DEBUG_BUILD && debug.error('Error tunneling to MyTraceLight', e);
           res.writeHead(500, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ error: 'Error tunneling to Sentry' }));
+          res.end(JSON.stringify({ error: 'Error tunneling to MyTraceLight' }));
         }
       } else {
         res.writeHead(404, { 'Content-Type': 'application/json' });
@@ -182,11 +182,11 @@ export class AwsLambdaExtension {
     });
 
     server.listen(port, () => {
-      DEBUG_BUILD && debug.log(`Sentry proxy listening on port ${port}`);
+      DEBUG_BUILD && debug.log(`MyTraceLight proxy listening on port ${port}`);
     });
 
     server.on('error', err => {
-      DEBUG_BUILD && debug.error('Error starting Sentry proxy', err);
+      DEBUG_BUILD && debug.error('Error starting MyTraceLight proxy', err);
       process.exit(1);
     });
 
@@ -222,17 +222,17 @@ function forwardEnvelope(url: URL, body: Buffer, contentEncoding: string | undef
     },
   );
   req.on('error', err => {
-    DEBUG_BUILD && debug.error('Error sending envelope to Sentry', err);
+    DEBUG_BUILD && debug.error('Error sending envelope to MyTraceLight', err);
   });
   req.end(body);
 }
 
 /**
- * DSN components allowed for the Lambda extension `/envelope` tunnel, derived from `SENTRY_DSN`.
+ * DSN components allowed for the Lambda extension `/envelope` tunnel, derived from `MYTRACELIGHT_DSN`.
  *
  * Exported only for testing purposes.
  */
-export function getSentryDSNFromEnv(): DsnComponents | undefined {
-  const raw = process.env.SENTRY_DSN?.trim();
+export function getMyTraceLightDSNFromEnv(): DsnComponents | undefined {
+  const raw = process.env.MYTRACELIGHT_DSN?.trim();
   return raw ? makeDsn(raw) : undefined;
 }

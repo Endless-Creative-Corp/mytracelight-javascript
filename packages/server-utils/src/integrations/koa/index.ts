@@ -1,5 +1,5 @@
 import * as diagnosticsChannel from '../../utils/diagnosticsChannel';
-import type { IntegrationFn } from '@sentry/core';
+import type { IntegrationFn } from '@mytracelight/core';
 import {
   addNonEnumerableProperty,
   debug,
@@ -11,7 +11,7 @@ import {
   hasSpanStreamingEnabled,
   ROUTER_SPAN_NAME_FALLBACK,
   startSpan,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { CODE_FUNCTION_NAME, HTTP_ROUTE, KOA_TYPE, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { MIDDLEWARE, ROUTER } from '@sentry/conventions/op';
 import { DEBUG_BUILD } from '../../debug-build';
@@ -264,6 +264,6 @@ function getMiddlewareMetadata(
  * Diagnostics-channel-based koa integration. Subscribes to the
  * `orchestrion:koa:use` channel injected into `Application.prototype.use` and
  * wraps each registered middleware/router layer in a span-creating proxy.
- * Requires the Sentry runtime hook or bundler plugin.
+ * Requires the MyTraceLight runtime hook or bundler plugin.
  */
 export const koaIntegration = /* @__PURE__ */ defineIntegration(_koaIntegration);

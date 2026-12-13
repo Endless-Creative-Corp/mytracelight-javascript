@@ -1,11 +1,11 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 import { collectStreamedSpans, getSpanOp, waitForStreamedSpan } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('does not capture mark and measure spans by default', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('does not capture mark and measure spans by default', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
   const spans = collectStreamedSpans(page);
   const pageloadPromise = waitForStreamedSpan(page, span => span.is_segment && getSpanOp(span) === 'pageload');
@@ -13,7 +13,7 @@ sentryTest('does not capture mark and measure spans by default', async ({ getLoc
   await page.goto(url);
 
   await pageloadPromise;
-  await page.evaluate(() => (window as any).Sentry.flush());
+  await page.evaluate(() => (window as any).MyTraceLight.flush());
   const userTimingSpans = spans.filter(span => ['mark', 'measure'].includes(getSpanOp(span) ?? ''));
 
   expect(userTimingSpans).toHaveLength(0);

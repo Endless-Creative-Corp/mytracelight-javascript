@@ -1,5 +1,5 @@
 /* eslint-disable max-lines */
-import type { Client, RequestHookInfo, ResponseHookInfo, Span, SpanTimeInput } from '@sentry/core';
+import type { Client, RequestHookInfo, ResponseHookInfo, Span, SpanTimeInput } from '@mytracelight/core';
 import {
   addFetchInstrumentationHandler,
   getActiveSpan,
@@ -13,28 +13,28 @@ import {
   instrumentFetchRequest,
   matchesTracePropagationTargets,
   parseUrl,
-  SentryNonRecordingSpan,
+  MyTraceLightNonRecordingSpan,
   setHttpStatus,
   spanIsIgnored,
   spanToJSON,
   stripDataUrlContent,
   stripUrlQueryAndFragment,
   timestampInSeconds,
-} from '@sentry/core';
-import { startInactiveSpan } from '@sentry/core/browser';
-import type { HandlerDataXhr, SentryWrappedXMLHttpRequest, XhrHint } from '@sentry/browser-utils';
-import { filterCollectedUrl, filterCollectedUrlFragment, filterCollectedUrlQuery } from '@sentry/core';
+} from '@mytracelight/core';
+import { startInactiveSpan } from '@mytracelight/core/browser';
+import type { HandlerDataXhr, MyTraceLightWrappedXMLHttpRequest, XhrHint } from '@mytracelight/browser-utils';
+import { filterCollectedUrl, filterCollectedUrlFragment, filterCollectedUrlQuery } from '@mytracelight/core';
 import {
   addPerformanceInstrumentationHandler,
   addXhrInstrumentationHandler,
   getLocationHref,
   parseXhrResponseHeaders,
   resourceTimingToSpanAttributes,
-  SENTRY_XHR_DATA_KEY,
-} from '@sentry/browser-utils';
+  MYTRACELIGHT_XHR_DATA_KEY,
+} from '@mytracelight/browser-utils';
 import type { BrowserClient } from '../client';
 import { WINDOW } from '../helpers';
-import { baggageHeaderHasSentryValues, createHeadersSafely, getFullURL, isPerformanceResourceTiming } from './utils';
+import { baggageHeaderHasMyTraceLightValues, createHeadersSafely, getFullURL, isPerformanceResourceTiming } from './utils';
 import {
   HTTP_REQUEST_METHOD,
   SENTRY_KIND,
@@ -97,7 +97,7 @@ export interface RequestInstrumentationOptions {
   traceXHR: boolean;
 
   /**
-   * If true, Sentry will capture http timings and add them to the corresponding http spans.
+   * If true, MyTraceLight will capture http timings and add them to the corresponding http spans.
    *
    * Default: true
    */
@@ -357,13 +357,13 @@ function xhrCallback(
   onRequestSpanEnd?: RequestInstrumentationOptions['onRequestSpanEnd'],
 ): Span | undefined {
   const xhr = handlerData.xhr;
-  const sentryXhrData = xhr?.[SENTRY_XHR_DATA_KEY];
+  const mytracelightXhrData = xhr?.[MYTRACELIGHT_XHR_DATA_KEY];
 
-  if (!xhr || xhr.__sentry_own_request__ || !sentryXhrData) {
+  if (!xhr || xhr.__sentry_own_request__ || !mytracelightXhrData) {
     return undefined;
   }
 
-  const { url, method } = sentryXhrData;
+  const { url, method } = mytracelightXhrData;
 
   const shouldCreateSpanResult = hasSpansEnabled() && shouldCreateSpan(url);
 
@@ -375,12 +375,12 @@ function xhrCallback(
     const span = spans[spanId];
 
     if (span) {
-      if (shouldCreateSpanResult && sentryXhrData.status_code !== undefined) {
-        setHttpStatus(span, sentryXhrData.status_code);
+      if (shouldCreateSpanResult && mytracelightXhrData.status_code !== undefined) {
+        setHttpStatus(span, mytracelightXhrData.status_code);
         span.end();
 
         onRequestSpanEnd?.(span, {
-          headers: createHeadersSafely(parseXhrResponseHeaders(xhr as XMLHttpRequest & SentryWrappedXMLHttpRequest)),
+          headers: createHeadersSafely(parseXhrResponseHeaders(xhr as XMLHttpRequest & MyTraceLightWrappedXMLHttpRequest)),
           error: handlerData.error,
         });
       }
@@ -431,7 +431,7 @@ function xhrCallback(
             [URL_FRAGMENT]: filterCollectedUrlFragment(getUrlFragment(parsedUrl?.hash)),
           },
         })
-      : new SentryNonRecordingSpan();
+      : new MyTraceLightNonRecordingSpan();
 
   // If the span is ignored, we don't want to continue the trace from it (NonRecordingSpan) but rather
   // from the active span. Passing `undefined` here will make `getTraceData` use the active span instead.
@@ -463,21 +463,21 @@ function xhrCallback(
 }
 
 function addTracingHeadersToXhrRequest(
-  xhr: SentryWrappedXMLHttpRequest,
+  xhr: MyTraceLightWrappedXMLHttpRequest,
   span?: Span,
   propagateTraceparent?: boolean,
 ): void {
-  const { 'sentry-trace': sentryTrace, baggage, traceparent } = getTraceData({ span, propagateTraceparent });
+  const { 'sentry-trace': mytracelightTrace, baggage, traceparent } = getTraceData({ span, propagateTraceparent });
 
-  if (sentryTrace) {
-    setHeaderOnXhr(xhr, sentryTrace, baggage, traceparent);
+  if (mytracelightTrace) {
+    setHeaderOnXhr(xhr, mytracelightTrace, baggage, traceparent);
   }
 }
 
 function setHeaderOnXhr(
-  xhr: SentryWrappedXMLHttpRequest,
-  sentryTraceHeader: string,
-  sentryBaggageHeader: string | undefined,
+  xhr: MyTraceLightWrappedXMLHttpRequest,
+  mytracelightTraceHeader: string,
+  mytracelightBaggageHeader: string | undefined,
   traceparentHeader: string | undefined,
 ): void {
   const originalHeaders = xhr.__sentry_xhr_v3__?.request_headers;
@@ -488,22 +488,22 @@ function setHeaderOnXhr(
   }
 
   try {
-    xhr.setRequestHeader('sentry-trace', sentryTraceHeader);
+    xhr.setRequestHeader('sentry-trace', mytracelightTraceHeader);
 
     if (traceparentHeader && !originalHeaders?.['traceparent']) {
       xhr.setRequestHeader('traceparent', traceparentHeader);
     }
 
-    if (sentryBaggageHeader) {
+    if (mytracelightBaggageHeader) {
       // only add our headers if
       // - no pre-existing baggage header exists
-      // - or it is set and doesn't yet contain sentry values
+      // - or it is set and doesn't yet contain mytracelight values
       const originalBaggageHeader = originalHeaders?.['baggage'];
-      if (!originalBaggageHeader || !baggageHeaderHasSentryValues(originalBaggageHeader)) {
+      if (!originalBaggageHeader || !baggageHeaderHasMyTraceLightValues(originalBaggageHeader)) {
         // From MDN: "If this method is called several times with the same header, the values are merged into one single request header."
         // We can therefore simply set a baggage header without checking what was there before
         // https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest/setRequestHeader
-        xhr.setRequestHeader('baggage', sentryBaggageHeader);
+        xhr.setRequestHeader('baggage', mytracelightBaggageHeader);
       }
     }
   } catch {

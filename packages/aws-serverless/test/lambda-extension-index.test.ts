@@ -18,7 +18,7 @@ afterEach(() => {
 async function setupExtension() {
   const { AwsLambdaExtension } = await import('../src/lambda-extension/aws-lambda-extension');
   vi.spyOn(AwsLambdaExtension.prototype, 'register').mockResolvedValue();
-  vi.spyOn(AwsLambdaExtension.prototype, 'startSentryTunnel').mockReturnValue({} as Server);
+  vi.spyOn(AwsLambdaExtension.prototype, 'startMyTraceLightTunnel').mockReturnValue({} as Server);
   const next = vi.spyOn(AwsLambdaExtension.prototype, 'next').mockImplementation(() => new Promise(() => {}));
   const log = vi.spyOn(console, 'error').mockImplementation(() => {});
   const exit = vi.spyOn(process, 'exit').mockImplementation(() => undefined as never);

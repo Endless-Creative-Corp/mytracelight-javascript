@@ -1,7 +1,7 @@
 import type { NitroAppPlugin } from 'nitro/types';
 import { useStorage } from 'nitro/storage';
 // @ts-expect-error - This is a virtual module
-import { userStorageMounts } from '#sentry/storage-config.mjs';
+import { userStorageMounts } from '#mytracelight/storage-config.mjs';
 import { createStoragePlugin } from '../utils/instrumentStorage';
 
 /**

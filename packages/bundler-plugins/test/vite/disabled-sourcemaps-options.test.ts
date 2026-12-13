@@ -3,7 +3,7 @@ import * as path from 'path';
 import { createBuilder } from 'vite';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getDisabledSourcemapsOptions } from '../../src/core';
-import { sentryVitePlugin } from '../../src/vite';
+import { mytracelightVitePlugin } from '../../src/vite';
 import { createModuleVersionsProject, INJECTED_MODULES, runAndReadModules } from '../utils/module-versions-project';
 
 const { sdk } = vi.hoisted(() => ({
@@ -14,7 +14,7 @@ const { sdk } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('sentry', () => ({ createSentrySDK: () => sdk }));
+vi.mock('../../src/core/mytracelight-cli', () => ({ createMyTraceLightSDK: () => sdk }));
 
 function readFiles(dir: string): Record<string, string> {
   return Object.fromEntries(
@@ -30,7 +30,7 @@ describe('getDisabledSourcemapsOptions (vite)', () => {
 
   beforeEach(() => {
     root = createModuleVersionsProject();
-    vi.stubEnv('SENTRY_RELEASE', '1.2.3');
+    vi.stubEnv('MYTRACELIGHT_RELEASE', '1.2.3');
   });
 
   afterEach(() => {
@@ -40,11 +40,11 @@ describe('getDisabledSourcemapsOptions (vite)', () => {
   });
 
   it.each([
-    ['without credentials', { SENTRY_AUTH_TOKEN: undefined }],
+    ['without credentials', { MYTRACELIGHT_AUTH_TOKEN: undefined }],
     // Credentials in the environment must not make the plugin create a release or upload anything.
     [
       'with credentials in the environment',
-      { SENTRY_AUTH_TOKEN: 'token', SENTRY_ORG: 'org', SENTRY_PROJECT: 'project' },
+      { MYTRACELIGHT_AUTH_TOKEN: 'token', MYTRACELIGHT_ORG: 'org', MYTRACELIGHT_PROJECT: 'project' },
     ],
   ])('only injects module versions into the server build %s', async (_, env: Record<string, string | undefined>) => {
     for (const [name, value] of Object.entries(env)) {
@@ -59,7 +59,7 @@ describe('getDisabledSourcemapsOptions (vite)', () => {
       configFile: false,
       logLevel: 'silent',
       root,
-      plugins: sentryVitePlugin(getDisabledSourcemapsOptions()),
+      plugins: mytracelightVitePlugin(getDisabledSourcemapsOptions()),
       environments: {
         client: { build: { outDir: clientOutDir, rollupOptions: { input: path.join(root, 'entry.js') } } },
         ssr: {
@@ -80,7 +80,7 @@ describe('getDisabledSourcemapsOptions (vite)', () => {
     expect(runAndReadModules(Object.values(serverFiles).join('\n'))).toEqual(INJECTED_MODULES);
     expect(runAndReadModules(Object.values(clientFiles).join('\n'))).toBeUndefined();
     expect(Object.keys({ ...clientFiles, ...serverFiles }).filter(file => file.endsWith('.map'))).toEqual([]);
-    expect(allCode).not.toContain('SENTRY_RELEASE');
+    expect(allCode).not.toContain('MYTRACELIGHT_RELEASE');
     expect(allCode).not.toContain('sentry-dbid');
     expect(sdk.release.create).not.toHaveBeenCalled();
     expect(sdk.release.finalize).not.toHaveBeenCalled();

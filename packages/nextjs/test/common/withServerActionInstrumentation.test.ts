@@ -1,10 +1,10 @@
-import type { Client, Span, StartSpanOptions } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import type { Client, Span, StartSpanOptions } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { withServerActionInstrumentation } from '../../src/common/withServerActionInstrumentation';
 
 function mockClient(traceLifecycle: 'stream' | 'static'): void {
-  vi.spyOn(SentryCore, 'getClient').mockReturnValue({
+  vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue({
     getOptions: () => ({ traceLifecycle }),
     getDataCollectionOptions: () => ({ httpBodies: [] }),
   } as unknown as Client);
@@ -12,7 +12,7 @@ function mockClient(traceLifecycle: 'stream' | 'static'): void {
 
 function mockStartSpan() {
   return vi
-    .spyOn(SentryCore, 'startSpan')
+    .spyOn(MyTraceLightCore, 'startSpan')
     .mockImplementation(<T>(_options: StartSpanOptions, callback: (span: Span) => T): T =>
       callback({ setStatus: vi.fn(), end: vi.fn() } as unknown as Span),
     );

@@ -3,20 +3,20 @@
 
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import type { CloudflareOptions } from '../src/client';
-import { sentryPagesPlugin } from '../src/pages-plugin';
+import { mytracelightPagesPlugin } from '../src/pages-plugin';
 
 const MOCK_OPTIONS: CloudflareOptions = {
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
 };
 
-describe('sentryPagesPlugin', () => {
+describe('mytracelightPagesPlugin', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   test('calls handler function if a function is provided', async () => {
     const mockOptionsHandler = vi.fn().mockReturnValue(MOCK_OPTIONS);
-    const mockOnRequest = sentryPagesPlugin(mockOptionsHandler);
+    const mockOnRequest = mytracelightPagesPlugin(mockOptionsHandler);
 
     const MOCK_CONTEXT = {
       request: new Request('https://example.com'),
@@ -38,7 +38,7 @@ describe('sentryPagesPlugin', () => {
 
   test('passes through the response from the handler', async () => {
     const response = new Response('test');
-    const mockOnRequest = sentryPagesPlugin(MOCK_OPTIONS);
+    const mockOnRequest = mytracelightPagesPlugin(MOCK_OPTIONS);
 
     const result = await mockOnRequest({
       request: new Request('https://example.com'),
@@ -59,7 +59,7 @@ describe('sentryPagesPlugin', () => {
 
   test('OPTIONS requests bypass SDK instrumentation', async () => {
     const mockOptionsHandler = vi.fn().mockReturnValue(MOCK_OPTIONS);
-    const mockOnRequest = sentryPagesPlugin(mockOptionsHandler);
+    const mockOnRequest = mytracelightPagesPlugin(mockOptionsHandler);
     const mockNext = vi.fn().mockResolvedValue(new Response('options response'));
 
     const result = await mockOnRequest({
@@ -81,7 +81,7 @@ describe('sentryPagesPlugin', () => {
 
   test('HEAD requests bypass SDK instrumentation', async () => {
     const mockOptionsHandler = vi.fn().mockReturnValue(MOCK_OPTIONS);
-    const mockOnRequest = sentryPagesPlugin(mockOptionsHandler);
+    const mockOnRequest = mytracelightPagesPlugin(mockOptionsHandler);
     const mockNext = vi.fn().mockResolvedValue(new Response('head response'));
 
     const result = await mockOnRequest({
@@ -103,7 +103,7 @@ describe('sentryPagesPlugin', () => {
 
   test('GET requests are instrumented', async () => {
     const mockOptionsHandler = vi.fn().mockReturnValue(MOCK_OPTIONS);
-    const mockOnRequest = sentryPagesPlugin(mockOptionsHandler);
+    const mockOnRequest = mytracelightPagesPlugin(mockOptionsHandler);
     const mockNext = vi.fn().mockResolvedValue(new Response('get response'));
 
     await mockOnRequest({

@@ -1,8 +1,8 @@
 import { setFlagsFromString } from 'node:v8';
 import { runInNewContext } from 'node:vm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { MaybeWeakRef, Span } from '@sentry/core';
-import { derefWeakRef, getMainCarrier, makeWeakRef, setCurrentClient, spanToJSON } from '@sentry/core';
+import type { MaybeWeakRef, Span } from '@mytracelight/core';
+import { derefWeakRef, getMainCarrier, makeWeakRef, setCurrentClient, spanToJSON } from '@mytracelight/core';
 import { createRuns, startRun } from '../../../../src/ai/pi-durable/runs';
 import { instrumentTool } from '../../../../src/ai/pi-durable/tools';
 import { getDefaultTestClientOptions, TestClient } from '../../../mocks/client';
@@ -22,16 +22,16 @@ describe('pi-durable memory retention', () => {
   let client: TestClient;
 
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
     client = new TestClient(
-      getDefaultTestClientOptions({ dsn: 'https://public@dsn.ingest.sentry.io/1337', tracesSampleRate: 1 }),
+      getDefaultTestClientOptions({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', tracesSampleRate: 1 }),
     );
     setCurrentClient(client);
     client.init();
   });
 
   afterEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   it('does not keep the span of a tool call alive for a conversation whose first run has not started', async () => {

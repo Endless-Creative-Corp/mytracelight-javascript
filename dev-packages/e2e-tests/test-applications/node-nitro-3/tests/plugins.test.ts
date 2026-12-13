@@ -1,11 +1,11 @@
 import { spawn } from 'node:child_process';
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 
 const ERROR_MESSAGE = 'Error while a Nitro plugin initializes';
 
 // Nitro passes an error thrown while a plugin initializes to the `error` hook and then rethrows it, so the server does
-// not start. The error is captured only if Sentry's plugin ran before this plugin and registered the hook.
+// not start. The error is captured only if MyTraceLight's plugin ran before this plugin and registered the hook.
 test('captures an error thrown while an app plugin initializes', async () => {
   test.skip(process.env.TEST_ENV !== 'production', 'Starts the production build');
 

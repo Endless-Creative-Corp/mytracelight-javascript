@@ -1,7 +1,7 @@
 import { E2E_TEST_DSN } from '$env/static/private';
-import * as Sentry from '@sentry/sveltekit';
+import * as MyTraceLight from '@mytracelight/sveltekit';
 
-Sentry.init({
+MyTraceLight.init({
   traceLifecycle: process.env.E2E_TEST_TRACE_LIFECYCLE === 'static' ? 'static' : undefined,
   environment: 'qa', // dynamic sampling bias to keep transactions
   dsn: E2E_TEST_DSN,
@@ -11,6 +11,6 @@ Sentry.init({
 });
 
 // not logging anything to console to avoid noise in the test output
-export const handleError = Sentry.handleErrorWithSentry(() => {});
+export const handleError = MyTraceLight.handleErrorWithMyTraceLight(() => {});
 
-export const handle = Sentry.sentryHandle();
+export const handle = MyTraceLight.mytracelightHandle();

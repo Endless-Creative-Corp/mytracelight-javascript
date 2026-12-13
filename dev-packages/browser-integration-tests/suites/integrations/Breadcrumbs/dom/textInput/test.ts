@@ -1,9 +1,9 @@
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../../../utils/fixtures';
-import { getFirstSentryEnvelopeRequest } from '../../../../../utils/helpers';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../../utils/fixtures';
+import { getFirstMyTraceLightEnvelopeRequest } from '../../../../../utils/helpers';
 
-sentryTest('captures Breadcrumb for events on inputs & debounced them', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('captures Breadcrumb for events on inputs & debounced them', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   await page.route('**/foo', route => {
@@ -18,7 +18,7 @@ sentryTest('captures Breadcrumb for events on inputs & debounced them', async ({
     });
   });
 
-  const promise = getFirstSentryEnvelopeRequest<Event>(page);
+  const promise = getFirstMyTraceLightEnvelopeRequest<Event>(page);
 
   await page.goto(url);
 
@@ -35,7 +35,7 @@ sentryTest('captures Breadcrumb for events on inputs & debounced them', async ({
   await page.waitForTimeout(1000);
   await page.locator('#input2').pressSequentially('John', { delay: 1 });
 
-  await page.evaluate('Sentry.captureException("test exception")');
+  await page.evaluate('MyTraceLight.captureException("test exception")');
 
   const eventData = await promise;
 
@@ -60,7 +60,7 @@ sentryTest('captures Breadcrumb for events on inputs & debounced them', async ({
   ]);
 });
 
-sentryTest(
+mytracelightTest(
   'includes the annotated component name within the breadcrumb message and data',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
@@ -77,14 +77,14 @@ sentryTest(
       });
     });
 
-    const promise = getFirstSentryEnvelopeRequest<Event>(page);
+    const promise = getFirstMyTraceLightEnvelopeRequest<Event>(page);
 
     await page.goto(url);
 
     await page.locator('#annotated-input').pressSequentially('John', { delay: 1 });
     await page.locator('#annotated-input-2').pressSequentially('John', { delay: 1 });
 
-    await page.evaluate('Sentry.captureException("test exception")');
+    await page.evaluate('MyTraceLight.captureException("test exception")');
     const eventData = await promise;
     expect(eventData.exception?.values).toHaveLength(1);
 

@@ -1,11 +1,11 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import amqp from 'amqplib';
 
 // A topic exchange, so the routing key and the queue name differ.
 const exchangeName = 'orders';
 const routingKey = 'order.created.12345';
-const amqpUsername = 'sentry';
-const amqpPassword = 'sentry';
+const amqpUsername = 'mytracelight';
+const amqpPassword = 'mytracelight';
 
 const AMQP_URL = `amqp://${amqpUsername}:${amqpPassword}@localhost:5672/`;
 
@@ -24,7 +24,7 @@ const NO_ACKNOWLEDGEMENT = { noAck: true };
   await channel.bindQueue(queueName, exchangeName, 'order.created.#');
 
   // Publish before consuming, so the broker sends `BasicConsumeOk` and the delivery back to back.
-  await Sentry.startSpan({ name: 'root span' }, async () => {
+  await MyTraceLight.startSpan({ name: 'root span' }, async () => {
     channel.publish(exchangeName, routingKey, Buffer.from(JSON.stringify({ foo: 'bar01' })));
   });
 

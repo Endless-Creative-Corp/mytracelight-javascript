@@ -1,5 +1,5 @@
 import { FAAS_CRON, FAAS_TRIGGER, HTTP_RESPONSE_STATUS_CODE } from '@sentry/conventions/attributes';
-import type { IntegrationFn, MonitorConfig, RequestEventData, Scope, Span } from '@sentry/core';
+import type { IntegrationFn, MonitorConfig, RequestEventData, Scope, Span } from '@mytracelight/core';
 import {
   _INTERNAL_safeDateNow,
   captureCheckIn,
@@ -11,12 +11,12 @@ import {
   parseStringToURLObject,
   spanToJSON,
   stripUrlQueryAndFragment,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { DEBUG_BUILD } from '../debug-build';
 
 const INTEGRATION_NAME = 'VercelCrons' as const;
 
-// Same as in `@sentry/nextjs`. The integration does not know the `maxDuration` of the function, so the limit is high.
+// Same as in `@mytracelight/nextjs`. The integration does not know the `maxDuration` of the function, so the limit is high.
 export const MAX_RUNTIME_MINUTES = 60 * 12;
 
 type GlobalWithVercelCrons = typeof GLOBAL_OBJ & {
@@ -128,7 +128,7 @@ function toMonitoredCron({ path, schedule }: { path: string; schedule: string })
     path,
     pathname: stripUrlQueryAndFragment(path),
     schedule,
-    // Same slug as in `@sentry/nextjs`.
+    // Same slug as in `@mytracelight/nextjs`.
     monitorSlug: path,
     monitorConfig: { maxRuntime: MAX_RUNTIME_MINUTES, schedule: { type: 'crontab', value: schedule } },
   };

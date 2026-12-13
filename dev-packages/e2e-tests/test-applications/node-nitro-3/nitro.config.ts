@@ -1,16 +1,16 @@
 import { fileURLToPath } from 'node:url';
-import { sentryNitro } from '@sentry/node/nitro';
+import { mytracelightNitro } from '@mytracelight/node/nitro';
 import { defineConfig } from 'nitro';
 
-// `E2E_SENTRY_SETUP=vite` sets Sentry up with `sentryVitePlugin` alone, see `vite.config.ts`.
+// `E2E_MYTRACELIGHT_SETUP=vite` sets MyTraceLight up with `mytracelightVitePlugin` alone, see `vite.config.ts`.
 export default defineConfig({
   modules:
-    process.env.E2E_SENTRY_SETUP === 'vite'
+    process.env.E2E_MYTRACELIGHT_SETUP === 'vite'
       ? []
       : [
-          // `with-mock-sentry-sourcemaps-server` in the build script starts the mock Sentry server that receives the upload.
-          sentryNitro({
-            sentryUrl: 'http://localhost:3032',
+          // `with-mock-mytracelight-sourcemaps-server` in the build script starts the mock MyTraceLight server that receives the upload.
+          mytracelightNitro({
+            mytracelightUrl: 'http://localhost:3032',
             authToken: 'fake-auth-token',
             org: 'test-org',
             project: 'test-project',

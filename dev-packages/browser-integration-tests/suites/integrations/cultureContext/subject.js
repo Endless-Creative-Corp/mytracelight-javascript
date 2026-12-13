@@ -1,1 +1,1 @@
-window.Sentry.captureException(new Error('test error'));
+window.MyTraceLight.captureException(new Error('test error'));

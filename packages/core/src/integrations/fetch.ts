@@ -12,7 +12,7 @@ import type { Integration, IntegrationFn } from '../types/integration';
 import type { Span, SpanOrigin } from '../types/span';
 import { getBreadcrumbLogLevelFromHttpStatusCode } from '../utils/breadcrumb-log-level';
 import { filterCollectedUrlFragment, filterCollectedUrlQuery } from '../utils/data-collection/filterCollectedUrl';
-import { isSentryRequestUrl } from '../utils/isSentryRequestUrl';
+import { isMyTraceLightRequestUrl } from '../utils/isMyTraceLightRequestUrl';
 import { LRUMap } from '../utils/lru';
 import { shouldPropagateTraceForUrl } from '../utils/tracePropagationTargets';
 import { getSanitizedUrlString, getUrlFragment, getUrlQuery, parseUrl } from '../utils/url';
@@ -94,7 +94,7 @@ export function createFetchIntegration({
           }
 
           // Like Node's http and undici instrumentation: SDK-internal requests leave no breadcrumb.
-          if (isTracingSuppressed() || isSentryRequestUrl(handlerData.fetchData.url, client)) {
+          if (isTracingSuppressed() || isMyTraceLightRequestUrl(handlerData.fetchData.url, client)) {
             return;
           }
 

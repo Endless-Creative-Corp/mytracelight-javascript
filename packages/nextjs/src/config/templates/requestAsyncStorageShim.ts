@@ -1,4 +1,4 @@
-import type { WebFetchHeaders } from '@sentry/core';
+import type { WebFetchHeaders } from '@mytracelight/core';
 
 export interface RequestAsyncStorage {
   getStore: () =>

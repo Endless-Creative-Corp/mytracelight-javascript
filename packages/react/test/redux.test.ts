@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/browser';
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLight from '@mytracelight/browser';
+import * as MyTraceLightCore from '@mytracelight/core';
 import * as Redux from 'redux';
 import type { Mock } from 'vitest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -8,7 +8,7 @@ import { createReduxEnhancer } from '../src/redux';
 const mockSetContext = vi.fn();
 const mockGlobalScopeAddEventProcessor = vi.fn();
 
-vi.mock('@sentry/core', async requireActual => ({
+vi.mock('@mytracelight/core', async requireActual => ({
   ...(await requireActual()),
   getCurrentScope() {
     return {
@@ -33,7 +33,7 @@ describe('createReduxEnhancer', () => {
   let mockAddBreadcrumb: Mock;
 
   beforeEach(() => {
-    mockAddBreadcrumb = SentryCore.addBreadcrumb as unknown as Mock;
+    mockAddBreadcrumb = MyTraceLightCore.addBreadcrumb as unknown as Mock;
     mockAddBreadcrumb.mockReset();
   });
 
@@ -251,7 +251,7 @@ describe('createReduxEnhancer', () => {
       value: 'latest',
     });
 
-    const scopeRef = Sentry.getCurrentScope();
+    const scopeRef = MyTraceLight.getCurrentScope();
 
     expect(configureScopeWithState).toBeCalledWith(scopeRef, {
       value: 'latest',
@@ -259,7 +259,7 @@ describe('createReduxEnhancer', () => {
   });
 
   describe('Redux State Attachments', () => {
-    it('attaches Redux state to Sentry scope', () => {
+    it('attaches Redux state to MyTraceLight scope', () => {
       const enhancer = createReduxEnhancer();
 
       const initialState = {

@@ -1,11 +1,11 @@
-const Sentry = require('@sentry/node');
+const MyTraceLight = require('@mytracelight/node');
 const { tracingChannel } = require('node:diagnostics_channel');
 
-Sentry.init({ tracesSampleRate: 0 });
+MyTraceLight.init({ tracesSampleRate: 0 });
 
 let loads = 0;
 let injections = 0;
-Sentry.getClient().on('orchestrion.module-injected', moduleName => {
+MyTraceLight.getClient().on('orchestrion.module-injected', moduleName => {
   if (moduleName === 'dataloader') {
     injections++;
   }
@@ -22,7 +22,7 @@ async function run() {
     observations.push({ value, loads, injections });
     delete require.cache[require.resolve('dataloader')];
   }
-  await Sentry.close(1000);
+  await MyTraceLight.close(1000);
   process.stdout.write(JSON.stringify(observations));
 }
 

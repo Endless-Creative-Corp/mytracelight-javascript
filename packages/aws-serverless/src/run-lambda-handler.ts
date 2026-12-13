@@ -13,15 +13,15 @@ import { instrumentHandler } from './instrumentHandler';
 
 function fail(message: string): never {
   throw new Error(
-    `[Sentry] Failed to load the Lambda handler: ${message} If this error persists, remove the Sentry integration and contact us at https://github.com/getsentry/sentry-javascript/issues`,
+    `[MyTraceLight] Failed to load the Lambda handler: ${message} If this error persists, remove the MyTraceLight integration and contact us at https://github.com/enrichoalkalas01/mytracelight-javascript/issues`,
   );
 }
 
 const taskRoot = process.env.LAMBDA_TASK_ROOT;
-const originalHandlerString = process.env.SENTRY_ORIGINAL_HANDLER;
+const originalHandlerString = process.env.MYTRACELIGHT_ORIGINAL_HANDLER;
 
 if (!taskRoot || !originalHandlerString) {
-  fail('LAMBDA_TASK_ROOT or SENTRY_ORIGINAL_HANDLER is not set.');
+  fail('LAMBDA_TASK_ROOT or MYTRACELIGHT_ORIGINAL_HANDLER is not set.');
 }
 
 const parsedHandler = parseHandlerString(originalHandlerString);

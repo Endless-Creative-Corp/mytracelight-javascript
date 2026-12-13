@@ -29,13 +29,13 @@
  * channel: lifecycle channels (spans, context binding) behave exactly as on Node.
  *
  * Transformed CommonJS packages (`express`, `mysql`) `require` this module, so a bundle takes its
- * CommonJS build. That is why this module must not import `@sentry/core` at runtime: it would add the
- * CommonJS build of `@sentry/core` next to the ES module build that the SDK already uses.
+ * CommonJS build. That is why this module must not import `@mytracelight/core` at runtime: it would add the
+ * CommonJS build of `@mytracelight/core` next to the ES module build that the SDK already uses.
  */
 import * as realDc from 'node:diagnostics_channel';
 import { type Ctx, getDeferredEvents } from './orchestrion-deferred-queue';
 
-const DEFERRED = Symbol('sentryOrchestrionDeferred');
+const DEFERRED = Symbol('mytracelightOrchestrionDeferred');
 
 /** workerd's global-scope guard is the only error we degrade on; anything else is a real fault. */
 function isGlobalScopeError(error: unknown): boolean {
@@ -84,7 +84,7 @@ function wrapSubChannel(tracing: realDc.TracingChannel, real: realDc.Channel): r
           throw error;
         }
         // We're at module scope (workerd throws here even with no subscribers). If someone was
-        // already subscribed — top-level `Sentry.init()` — workerd delivered to them before
+        // already subscribed — top-level `MyTraceLight.init()` — workerd delivered to them before
         // throwing, so they got it exactly once; don't defer. Otherwise — the common per-request
         // cached-init case — nobody received it, so defer for a subscriber that registers later
         // (at `init()`), which then gets it exactly once. In a request `publish` doesn't throw,

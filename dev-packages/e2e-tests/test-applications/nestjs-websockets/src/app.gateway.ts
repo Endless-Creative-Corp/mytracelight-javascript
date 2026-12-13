@@ -1,9 +1,9 @@
 import { UseFilters } from '@nestjs/common';
 import { MessageBody, SubscribeMessage, WebSocketGateway, WsException } from '@nestjs/websockets';
-import * as Sentry from '@sentry/nestjs';
-import { SentryGlobalFilter } from '@sentry/nestjs/setup';
+import * as MyTraceLight from '@mytracelight/nestjs';
+import { MyTraceLightGlobalFilter } from '@mytracelight/nestjs/setup';
 
-@UseFilters(new SentryGlobalFilter())
+@UseFilters(new MyTraceLightGlobalFilter())
 @WebSocketGateway()
 export class AppGateway {
   @SubscribeMessage('test-exception')
@@ -21,7 +21,7 @@ export class AppGateway {
     try {
       throw new Error('Manually captured WebSocket error');
     } catch (e) {
-      Sentry.captureException(e);
+      MyTraceLight.captureException(e);
     }
     return { event: 'capture-response', data: { success: true } };
   }

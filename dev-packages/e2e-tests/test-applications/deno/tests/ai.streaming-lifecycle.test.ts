@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getSpanOp } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp } from '@mytracelight-internal/test-utils';
 
 test('should create AI pipeline spans with Vercel AI SDK', async ({ baseURL }) => {
   // The `ai-test` span wraps all AI calls, so once the trace's segment has arrived every AI span has too.
@@ -37,7 +37,7 @@ test('should create AI pipeline spans with Vercel AI SDK', async ({ baseURL }) =
     if (span.attributes['sentry.origin']?.value === 'auto.vercelai.otel') {
       return true;
     }
-    // Raw Vercel AI OTel span names / attributes before or without full Sentry mapping
+    // Raw Vercel AI OTel span names / attributes before or without full MyTraceLight mapping
     if (span.name.startsWith('ai.')) {
       return true;
     }

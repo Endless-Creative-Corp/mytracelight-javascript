@@ -99,7 +99,7 @@ async function runDockerCompose(options: DockerOptions): Promise<VoidFunction> {
   // still starting, producing "network <name>_default not found". Deriving a
   // unique, stable project name from the full working directory isolates every
   // suite from each other.
-  const projectName = `sentry-it-${createHash('sha1').update(cwd).digest('hex').slice(0, 12)}`;
+  const projectName = `mytracelight-it-${createHash('sha1').update(cwd).digest('hex').slice(0, 12)}`;
   const composeArgs = (...args: string[]): string[] => ['compose', '-p', projectName, ...args];
 
   const close = (): void => {

@@ -1,4 +1,4 @@
-import { type Package } from '@sentry/core';
+import { type Package } from '@mytracelight/core';
 import fs from 'fs';
 import HtmlWebpackPlugin, { createHtmlTagObject } from 'html-webpack-plugin';
 import path from 'path';
@@ -17,15 +17,15 @@ const bundleKey = process.env.PW_BUNDLE || '';
 // `esm` and `cjs` builds are modules that can be imported / aliased by webpack
 const useCompiledModule = bundleKey === 'esm' || bundleKey === 'cjs';
 
-// Bundles need to be injected into HTML before Sentry initialization.
+// Bundles need to be injected into HTML before MyTraceLight initialization.
 const useBundleOrLoader = bundleKey && !useCompiledModule;
 export const useLoader = bundleKey.startsWith('loader');
 
 // These are imports that, when using CDN bundles, are not included in the main CDN bundle.
 // In this case, if we encounter this import, we want to add this CDN bundle file instead
 // IMPORTANT NOTE: In order for this to work, you need to import this from browser like this:
-// import { httpClientIntegration } from '@sentry/browser';
-// You cannot use e.g. Sentry.httpClientIntegration, as this will not be detected
+// import { httpClientIntegration } from '@mytracelight/browser';
+// You cannot use e.g. MyTraceLight.httpClientIntegration, as this will not be detected
 const IMPORTED_INTEGRATION_CDN_BUNDLE_PATHS: Record<string, string> = {
   httpClientIntegration: 'httpclient',
   captureConsoleIntegration: 'captureconsole',
@@ -134,15 +134,15 @@ export const LOADER_CONFIGS: Record<string, { options: Record<string, unknown>; 
  * Generate webpack aliases based on packages in monorepo
  *
  * When using compiled versions of the tracing and browser packages, their aliases look for example like
- *     '@sentry/browser': 'path/to/sentry-javascript/packages/browser/esm/index.js'
+ *     '@mytracelight/browser': 'path/to/mytracelight-javascript/packages/browser/esm/index.js'
  * and all other monorepo packages' aliases look for example like
- *     '@sentry/react': 'path/to/sentry-javascript/packages/react'
+ *     '@mytracelight/react': 'path/to/mytracelight-javascript/packages/react'
  *
  * When using bundled versions of the tracing and browser packages, all aliases look for example like
- *     '@sentry/browser': false
+ *     '@mytracelight/browser': false
  * so that the compiled versions aren't included
  */
-function generateSentryAlias(): Record<string, string> {
+function generateMyTraceLightAlias(): Record<string, string> {
   if (!useBundleOrLoader) {
     return {};
   }
@@ -177,28 +177,28 @@ function generateSentryAlias(): Record<string, string> {
   );
 }
 
-class SentryScenarioGenerationPlugin {
+class MyTraceLightScenarioGenerationPlugin {
   public requiredIntegrations: string[] = [];
   public requiresWASMIntegration: boolean = false;
   public localOutPath: string;
 
-  private _name: string = 'SentryScenarioGenerationPlugin';
+  private _name: string = 'MyTraceLightScenarioGenerationPlugin';
 
   public constructor(localOutPath: string) {
     this.localOutPath = localOutPath;
   }
 
   public apply(compiler: Compiler): void {
-    const sentryAlias = generateSentryAlias();
-    if (Object.keys(sentryAlias).length > 0) {
-      compiler.options.resolve.alias = sentryAlias;
+    const mytracelightAlias = generateMyTraceLightAlias();
+    if (Object.keys(mytracelightAlias).length > 0) {
+      compiler.options.resolve.alias = mytracelightAlias;
     }
     compiler.options.externals = useBundleOrLoader
       ? {
-          // To help Webpack resolve Sentry modules in `import` statements in cases where they're provided in bundles rather than in `node_modules`
-          '@sentry/browser': 'Sentry',
-          '@sentry/replay': 'Sentry',
-          '@sentry/wasm': 'Sentry',
+          // To help Webpack resolve MyTraceLight modules in `import` statements in cases where they're provided in bundles rather than in `node_modules`
+          '@mytracelight/browser': 'MyTraceLight',
+          '@mytracelight/replay': 'MyTraceLight',
+          '@mytracelight/wasm': 'MyTraceLight',
         }
       : {};
 
@@ -213,7 +213,7 @@ class SentryScenarioGenerationPlugin {
             const bundleName = imported && IMPORTED_INTEGRATION_CDN_BUNDLE_PATHS[imported];
             if (bundleName) {
               this.requiredIntegrations.push(bundleName);
-            } else if (source === '@sentry/wasm') {
+            } else if (source === '@mytracelight/wasm') {
               this.requiresWASMIntegration = true;
             }
           },
@@ -252,7 +252,7 @@ class SentryScenarioGenerationPlugin {
                 .replace(
                   '__LOADER_OPTIONS__',
                   JSON.stringify({
-                    dsn: 'https://public@dsn.ingest.sentry.io/1337',
+                    dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
                     ...loaderConfig?.options,
                   }),
                 )
@@ -342,4 +342,4 @@ class SentryScenarioGenerationPlugin {
   }
 }
 
-export default SentryScenarioGenerationPlugin;
+export default MyTraceLightScenarioGenerationPlugin;

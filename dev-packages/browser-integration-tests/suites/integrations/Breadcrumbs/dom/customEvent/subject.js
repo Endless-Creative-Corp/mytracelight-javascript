@@ -6,4 +6,4 @@ input.addEventListener('build', function (evt) {
 const customEvent = new CustomEvent('build', { detail: 1 });
 input.dispatchEvent(customEvent);
 
-Sentry.captureException('test exception');
+MyTraceLight.captureException('test exception');

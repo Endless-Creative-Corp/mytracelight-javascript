@@ -11,18 +11,18 @@ import {
   findSourceMappingUrlComments,
   getAssembleRequests,
   startNodeServer,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 
-/** This variant omits `sourcemaps.filesToDeleteAfterUpload`, so Sentry must upload but not delete. */
+/** This variant omits `sourcemaps.filesToDeleteAfterUpload`, so MyTraceLight must upload but not delete. */
 const keepClientSourceMaps = process.env.E2E_KEEP_CLIENT_SOURCEMAPS === 'true';
 
-/** This variant has no auth token, so Sentry uploads nothing but still removes the client maps it enabled. */
+/** This variant has no auth token, so MyTraceLight uploads nothing but still removes the client maps it enabled. */
 const noUpload = process.env.E2E_NO_UPLOAD === 'true';
 
 /** `nuxt generate` emits no `.output/server`. Keyed on the command so a missing one under `nuxt build` still fails. */
 const isStaticBuild = process.env.NUXT_COMMAND === 'generate';
 
-/** Nuxt 5 writes the client build here directly, so Sentry deletes the maps in Vite's only output directory. */
+/** Nuxt 5 writes the client build here directly, so MyTraceLight deletes the maps in Vite's only output directory. */
 const CLIENT_OUTPUT = path.join('.output', 'public');
 const SERVER_OUTPUT = path.join('.output', 'server');
 
@@ -66,7 +66,7 @@ console.log(
 );
 
 if (!noUpload) {
-  // Nuxt 5 writes the client build to `CLIENT_OUTPUT` directly. After Sentry deletes the client maps there, a chunk
+  // Nuxt 5 writes the client build to `CLIENT_OUTPUT` directly. After MyTraceLight deletes the client maps there, a chunk
   // that never had a map looks the same as one whose map was deleted. So the client upload is checked only when the
   // maps are kept. The upload is the same in all variants.
   const outputDirsWithSourceMaps = [
@@ -92,7 +92,7 @@ if (!noUpload) {
 
   // --- Nuxt-specific checks on the upload ---
 
-  // Sentry rejects a release that names no project with a 400, and the mock server accepts anything,
+  // MyTraceLight rejects a release that names no project with a 400, and the mock server accepts anything,
   // so assert on the body rather than on the call alone.
   const releaseCreates = requests.filter(r => r.url?.includes('/releases') && r.method === 'POST');
   assert.ok(releaseCreates.length > 0, 'Expected a POST to create the release');
@@ -127,7 +127,7 @@ if (!noUpload) {
     }
   }
 
-  // `rewriteSources` normalizes `../../../foo` to `./foo` so paths stay resolvable in Sentry.
+  // `rewriteSources` normalizes `../../../foo` to `./foo` so paths stay resolvable in MyTraceLight.
   const unnormalizedSources = [...new Set(sourcemaps.flatMap(map => map.sourcemap.sources ?? []))].filter(
     source => source.startsWith('../') || path.isAbsolute(source),
   );
@@ -165,7 +165,7 @@ if (!noUpload) {
     );
   }
 
-  // If both builds upload a map under a borrowed debug ID, Sentry can resolve with the wrong one.
+  // If both builds upload a map under a borrowed debug ID, MyTraceLight can resolve with the wrong one.
   const conflictingDebugIds = findDebugIdsWithConflictingSourcemaps(sourcemaps);
   assert.deepEqual(conflictingDebugIds, [], 'Expected every uploaded debug ID to resolve to exactly one source map');
 
@@ -185,7 +185,7 @@ if (!noUpload) {
 const clientSourceMaps = findSourceMapFiles({ outputDir: CLIENT_OUTPUT });
 
 if (keepClientSourceMaps) {
-  assert.ok(clientSourceMaps.length > 0, `Expected Sentry to leave the user-enabled maps in ${CLIENT_OUTPUT}`);
+  assert.ok(clientSourceMaps.length > 0, `Expected MyTraceLight to leave the user-enabled maps in ${CLIENT_OUTPUT}`);
   console.log(`  ${clientSourceMaps.length} source map(s) kept in ${CLIENT_OUTPUT}, as configured\n`);
 } else {
   // This directory is served to the internet, so a surviving `.map` hands out the original source.

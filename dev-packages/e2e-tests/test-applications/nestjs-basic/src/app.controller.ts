@@ -1,5 +1,5 @@
 import { Controller, Get, Param, ParseIntPipe, UseFilters, UseGuards, UseInterceptors } from '@nestjs/common';
-import { flush, getActiveSpan, getIsolationScope, getRootSpan } from '@sentry/nestjs';
+import { flush, getActiveSpan, getIsolationScope, getRootSpan } from '@mytracelight/nestjs';
 import { AppService } from './app.service';
 import { AsyncInterceptor } from './async-example.interceptor';
 import { ScheduleService } from './schedule.service';

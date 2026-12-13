@@ -1,15 +1,15 @@
 import type { Page, Request, Response } from '@playwright/test';
-import type { ReplayEventWithTime } from '@sentry/browser';
-import type { Breadcrumb, Event, ReplayEvent, ReplayRecordingMode } from '@sentry/core';
+import type { ReplayEventWithTime } from '@mytracelight/browser';
+import type { Breadcrumb, Event, ReplayEvent, ReplayRecordingMode } from '@mytracelight/core';
 import type {
   InternalEventContext,
   RecordingEvent,
   ReplayContainer,
   ReplayPluginOptions,
   Session,
-} from '@sentry/replay/build/npm/types/types';
+} from '@mytracelight/replay/build/npm/types/types';
 /* eslint-disable max-lines */
-import type { ReplayCanvasIntegrationOptions } from '@sentry/replay-canvas';
+import type { ReplayCanvasIntegrationOptions } from '@mytracelight/replay-canvas';
 import type { fullSnapshotEvent, incrementalSnapshotEvent } from '@sentry/rrweb';
 import { EventType } from '@sentry/rrweb';
 import { decompressSync, strFromU8 } from 'fflate';

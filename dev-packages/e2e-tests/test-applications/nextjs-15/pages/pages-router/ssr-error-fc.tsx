@@ -1,7 +1,7 @@
-import * as Sentry from '@sentry/nextjs';
+import * as MyTraceLight from '@mytracelight/nextjs';
 
 export default function Page() {
-  Sentry.setTag('my-isolated-tag', true);
+  MyTraceLight.setTag('my-isolated-tag', true);
 
   throw new Error('Pages SSR Error FC');
   return <div>Hello world!</div>;

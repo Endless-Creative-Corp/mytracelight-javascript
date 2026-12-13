@@ -1,15 +1,15 @@
 import { subscribe } from 'node:diagnostics_channel';
 import { errorMonitor } from 'node:events';
 import type { RequestOptions } from 'node:http';
-import type { Event, Integration, IntegrationFn, Span } from '@sentry/core';
-import { defineIntegration } from '@sentry/core';
+import type { Event, Integration, IntegrationFn, Span } from '@mytracelight/core';
+import { defineIntegration } from '@mytracelight/core';
 import type {
   AssertTrue,
   CheckServerRequestOptions,
   HttpClientRequest,
   HttpIncomingMessage,
   HttpServerResponse,
-} from '@sentry/core/server';
+} from '@mytracelight/core/server';
 import {
   DEFAULT_IGNORE_STATUS_CODES,
   getHttpClientSubscriptions,
@@ -18,7 +18,7 @@ import {
   HTTP_ON_CLIENT_REQUEST,
   HTTP_ON_SERVER_REQUEST,
   processHttpServerTransactionEvent,
-} from '@sentry/core/server';
+} from '@mytracelight/core/server';
 
 const INTEGRATION_NAME = 'DenoHttp' as const;
 
@@ -37,8 +37,8 @@ export interface DenoHttpIntegrationOptions {
   spans?: boolean;
 
   /**
-   * Whether the integration should create [Sessions](https://docs.sentry.io/product/releases/health/#sessions) for
-   * incoming requests to track the health and crash-free rate of your releases in Sentry.
+   * Whether the integration should create [Sessions](https://docs.mytracelight.my.id/product/releases/health/#sessions) for
+   * incoming requests to track the health and crash-free rate of your releases in MyTraceLight.
    *
    * @default `true`
    */
@@ -54,7 +54,7 @@ export interface DenoHttpIntegrationOptions {
   /**
    * Whether to inject trace propagation headers (sentry-trace, baggage) into outgoing HTTP requests.
    *
-   * When set to `false`, Sentry will not inject any trace propagation headers, but will still create breadcrumbs
+   * When set to `false`, MyTraceLight will not inject any trace propagation headers, but will still create breadcrumbs
    * (if `breadcrumbs` is enabled).
    *
    * Covers `node:http` requests only. Outgoing `fetch` has its own switch,
@@ -207,7 +207,7 @@ const _denoHttpIntegration = ((options: DenoHttpIntegrationOptions = {}) => {
  * Instruments incoming and outgoing HTTP requests handled via the `node:http` module in Deno.
  *
  * Listens on Deno's `node:diagnostics_channel` for `http.server.request.start` and
- * `http.client.request.created`, then routes them through Sentry core's portable subscription
+ * `http.client.request.created`, then routes them through MyTraceLight core's portable subscription
  * helpers (`getHttpServerSubscriptions`, `getHttpClientSubscriptions`) to create root server
  * spans, instrument client requests, and propagate distributed trace headers.
  *

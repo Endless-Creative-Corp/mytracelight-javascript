@@ -92,7 +92,7 @@ storefrontApp.get('/product/:productId/availability', async c => {
 });
 
 // Degraded response: the inner route throws, but the outer handler swallows the failed internal
-// response and returns a 200 instead of propagating. The inner error should still reach Sentry (auto
+// response and returns a 200 instead of propagating. The inner error should still reach MyTraceLight (auto
 // instrumentation); the outer request stays healthy.
 storefrontApp.get('/product/:productId/degraded', async c => {
   const res = await inventoryApp.request(`/item/${c.req.param('productId')}/db-error`);

@@ -1,4 +1,4 @@
-import { getMainCarrier, getSentryCarrier } from '../carrier';
+import { getMainCarrier, getMyTraceLightCarrier } from '../carrier';
 import type { Scope } from '../scope';
 import type { TransactionEvent } from '../types/event';
 import type { Span } from '../types/span';
@@ -18,7 +18,7 @@ export type SegmentSpanConverter = (options?: SegmentSpanCaptureConvertOptions) 
 
 /**
  * Assembles segment spans into transactions. Registered by SDKs that defer capture (see
- * `_INTERNAL_setDeferSegmentSpanCapture`); when unset, `SentrySpan` captures synchronously. Living
+ * `_INTERNAL_setDeferSegmentSpanCapture`); when unset, `MyTraceLightSpan` captures synchronously. Living
  * behind this seam tree-shakes the deferral machinery out of SDKs that never register one (e.g. browser).
  */
 export interface SegmentSpanCaptureStrategy {
@@ -34,10 +34,10 @@ export interface SegmentSpanCaptureStrategy {
  * Set the global segment-span capture strategy (or clear it with `undefined`).
  */
 export function setSegmentSpanCaptureStrategy(strategy: SegmentSpanCaptureStrategy | undefined): void {
-  getSentryCarrier(getMainCarrier()).segmentSpanCaptureStrategy = strategy;
+  getMyTraceLightCarrier(getMainCarrier()).segmentSpanCaptureStrategy = strategy;
 }
 
 /** Get the global segment-span capture strategy, or `undefined` when none is registered. */
 export function getSegmentSpanCaptureStrategy(): SegmentSpanCaptureStrategy | undefined {
-  return getSentryCarrier(getMainCarrier()).segmentSpanCaptureStrategy;
+  return getMyTraceLightCarrier(getMainCarrier()).segmentSpanCaptureStrategy;
 }

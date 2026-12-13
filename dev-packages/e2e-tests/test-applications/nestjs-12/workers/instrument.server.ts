@@ -1,5 +1,5 @@
-import { defineCloudflareOptions } from '@sentry/cloudflare';
-import { nestIntegration } from '@sentry/nestjs';
+import { defineCloudflareOptions } from '@mytracelight/cloudflare';
+import { nestIntegration } from '@mytracelight/nestjs';
 
 export default defineCloudflareOptions({
   environment: 'qa', // dynamic sampling bias to keep transactions

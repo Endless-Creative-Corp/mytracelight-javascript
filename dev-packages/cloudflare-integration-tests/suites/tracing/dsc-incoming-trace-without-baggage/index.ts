@@ -2,7 +2,7 @@ interface Env {
   SERVER_URL: string;
 }
 
-// A plain worker. The `@sentry/cloudflare/vite` plugin wraps it with `withSentry` at build time,
+// A plain worker. The `@mytracelight/cloudflare/vite` plugin wraps it with `withMyTraceLight` at build time,
 // with the options from `instrument.server.ts`.
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {

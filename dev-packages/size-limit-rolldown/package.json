@@ -1,5 +1,5 @@
 {
-  "name": "@sentry-internal/size-limit-rolldown",
+  "name": "@mytracelight-internal/size-limit-rolldown",
   "description": "Measures the bundle sizes in .size-limit.js by bundling them with rolldown.",
   "version": "11.27.0",
   "license": "MIT",

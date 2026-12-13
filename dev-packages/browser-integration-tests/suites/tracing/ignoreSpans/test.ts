@@ -1,11 +1,11 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../utils/helpers';
 import { collectStreamedSpans, getSpanOp, waitForStreamedSpan } from '../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   'adjusts the end timestamp of the root idle span if child spans are ignored',
   async ({ getLocalTestUrl, page }) => {
     const spans = collectStreamedSpans(page);
@@ -18,7 +18,7 @@ sentryTest(
     const { start_timestamp: startTimestamp, end_timestamp: endTimestamp } = eventData;
     const durationSeconds = endTimestamp! - startTimestamp!;
 
-    await page.evaluate(() => (window as any).Sentry.flush());
+    await page.evaluate(() => (window as any).MyTraceLight.flush());
 
     expect(durationSeconds).toBeGreaterThan(0);
     expect(durationSeconds).toBeLessThan(1.5);

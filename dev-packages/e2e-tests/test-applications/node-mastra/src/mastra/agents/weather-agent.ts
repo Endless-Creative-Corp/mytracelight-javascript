@@ -8,7 +8,7 @@ import { openrouter } from '../openrouter.js';
 
 // An in-memory libsql store is enough for the test: Mastra requires a storage
 // provider before `generate(..., { memory: { thread, resource } })` is accepted,
-// and that thread id is what the Sentry exporter maps to `gen_ai.conversation.id`.
+// and that thread id is what the MyTraceLight exporter maps to `gen_ai.conversation.id`.
 const memory = new Memory({
   storage: new LibSQLStore({ id: 'libsql-storage', url: ':memory:' }),
 });

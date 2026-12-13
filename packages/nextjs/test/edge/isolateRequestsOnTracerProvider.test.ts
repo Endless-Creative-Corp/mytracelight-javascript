@@ -1,7 +1,7 @@
 import type { Span, Tracer, TracerProvider } from '@opentelemetry/api';
 import { trace } from '@opentelemetry/api';
-import type { Scope } from '@sentry/core';
-import { getIsolationScope } from '@sentry/core';
+import type { Scope } from '@mytracelight/core';
+import { getIsolationScope } from '@mytracelight/core';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { ATTR_NEXT_SPAN_TYPE } from '../../src/common/nextSpanAttributes';
 import { init } from '../../src/edge';
@@ -15,7 +15,7 @@ describe('isolateRequestsOnTracerProvider', () => {
   let tracer: Tracer;
 
   beforeAll(() => {
-    init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+    init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
     // Next.js gets its tracer from the global OpenTelemetry API.
     tracer = trace.getTracer('next.js');
   });

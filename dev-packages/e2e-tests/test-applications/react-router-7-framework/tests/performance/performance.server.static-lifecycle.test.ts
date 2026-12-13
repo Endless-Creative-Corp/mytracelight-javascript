@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForTransaction } from '@mytracelight-internal/test-utils';
 import { APP_NAME } from '../constants';
 
 test.describe('server - performance', () => {
@@ -41,11 +41,11 @@ test.describe('server - performance', () => {
       environment: 'qa',
       sdk: {
         integrations: expect.arrayContaining([expect.any(String)]),
-        name: 'sentry.javascript.react-router',
+        name: 'mytracelight.javascript.react-router',
         version: expect.any(String),
         packages: [
-          { name: 'npm:@sentry/react-router', version: expect.any(String) },
-          { name: 'npm:@sentry/node', version: expect.any(String) },
+          { name: 'npm:@mytracelight/react-router', version: expect.any(String) },
+          { name: 'npm:@mytracelight/node', version: expect.any(String) },
         ],
       },
       tags: {
@@ -95,11 +95,11 @@ test.describe('server - performance', () => {
       environment: 'qa',
       sdk: {
         integrations: expect.arrayContaining([expect.any(String)]),
-        name: 'sentry.javascript.react-router',
+        name: 'mytracelight.javascript.react-router',
         version: expect.any(String),
         packages: [
-          { name: 'npm:@sentry/react-router', version: expect.any(String) },
-          { name: 'npm:@sentry/node', version: expect.any(String) },
+          { name: 'npm:@mytracelight/react-router', version: expect.any(String) },
+          { name: 'npm:@mytracelight/node', version: expect.any(String) },
         ],
       },
       tags: {

@@ -176,7 +176,7 @@ describe('FunctionToString', () => {
     const fts = functionToStringIntegration();
     getClient()?.addIntegration(fts);
 
-    // Simulate a `SecurityError` thrown while reading the Sentry carrier off a cross-origin `WindowProxy`.
+    // Simulate a `SecurityError` thrown while reading the MyTraceLight carrier off a cross-origin `WindowProxy`.
     vi.mocked(currentScopes.getClient).mockImplementation(() => {
       throw new Error('SecurityError: Blocked a frame from accessing a cross-origin frame.');
     });

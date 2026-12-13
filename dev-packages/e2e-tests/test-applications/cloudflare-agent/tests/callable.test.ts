@@ -4,13 +4,13 @@ import {
   collectStreamedSpansUntilSegment,
   getSpanOp,
   waitForStreamedSpan,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 
 // The agent request segment is the Durable Object's `http.server` span. It has a parent because
 // the worker propagates its trace over the RPC binding; the worker's own segment for the same URL
 // does not. With span streaming the name is the method only, so the segment is picked by `url.path`.
 
-test('@callable() methods work correctly with Sentry instrumentAgentWithSentry', async ({ page, baseURL }) => {
+test('@callable() methods work correctly with MyTraceLight instrumentAgentWithMyTraceLight', async ({ page, baseURL }) => {
   const requestSpanPromise = waitForStreamedSpan(
     'cloudflare-agent',
     span =>

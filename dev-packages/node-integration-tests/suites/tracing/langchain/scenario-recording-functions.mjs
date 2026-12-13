@@ -1,6 +1,6 @@
 import { ChatAnthropic } from '@langchain/anthropic';
-import * as Sentry from '@sentry/node';
-import { anthropicMessage, startMockServer } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { anthropicMessage, startMockServer } from '@mytracelight-internal/node-integration-tests';
 import express from 'express';
 
 let scopeToFlip;
@@ -25,7 +25,7 @@ function startMockAnthropicApi() {
 async function run() {
   const server = await startMockAnthropicApi();
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     const model = new ChatAnthropic({
       model: 'claude-3-5-sonnet-20241022',
       apiKey: 'mock-api-key',
@@ -33,7 +33,7 @@ async function run() {
     });
 
     for (const privacy of ['public', 'private']) {
-      await Sentry.withScope(async scope => {
+      await MyTraceLight.withScope(async scope => {
         scope.setTag('privacy', privacy);
         scopeToFlip = scope;
         await model.invoke(privacy, { metadata: { privacy } });
@@ -41,7 +41,7 @@ async function run() {
     }
   });
 
-  await Sentry.flush(2000);
+  await MyTraceLight.flush(2000);
   server.close();
 }
 

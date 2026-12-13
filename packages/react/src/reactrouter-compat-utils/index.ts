@@ -4,7 +4,7 @@
 export type { ReactRouterOptions } from './instrumentation';
 export {
   createReactRouterV6CompatibleTracingIntegration,
-  createV6CompatibleWithSentryReactRouterRouting,
+  createV6CompatibleWithMyTraceLightReactRouterRouting,
   createV6CompatibleWrapCreateBrowserRouter,
   createV6CompatibleWrapCreateMemoryRouter,
   createV6CompatibleWrapUseRoutes,

@@ -1,7 +1,7 @@
-import type { Integration } from '@sentry/core';
-import { debug, originalConsoleMethods, SDK_VERSION } from '@sentry/core';
-import * as SentryOpentelemetry from '@sentry/opentelemetry';
-import * as SentryServerUtils from '@sentry/server-utils';
+import type { Integration } from '@mytracelight/core';
+import { debug, originalConsoleMethods, SDK_VERSION } from '@mytracelight/core';
+import * as MyTraceLightOpentelemetry from '@mytracelight/opentelemetry';
+import * as MyTraceLightServerUtils from '@mytracelight/server-utils';
 import { afterEach, beforeEach, describe, expect, it, type Mock, type MockInstance, vi } from 'vitest';
 import { close, getClient, NodeClient, serveTunnelIntegration } from '../../src/';
 import { init } from '../../src/sdk';
@@ -26,12 +26,12 @@ describe('init()', () => {
   let mockGetTracingIntegrations: MockInstance = vi.fn(() => []);
 
   beforeEach(() => {
-    global.__SENTRY__ = {};
+    global.__MYTRACELIGHT__ = {};
 
     // prevent the debug from being enabled, resulting in console.log calls
     vi.spyOn(debug, 'enable').mockImplementation(() => {});
 
-    mockGetTracingIntegrations = vi.spyOn(SentryServerUtils, 'getTracingIntegrations').mockImplementation(() => []);
+    mockGetTracingIntegrations = vi.spyOn(MyTraceLightServerUtils, 'getTracingIntegrations').mockImplementation(() => []);
   });
 
   afterEach(() => {
@@ -67,9 +67,9 @@ describe('init()', () => {
       expect(client?.getSdkMetadata()).toEqual(
         expect.objectContaining({
           sdk: {
-            name: 'sentry.javascript.node',
+            name: 'mytracelight.javascript.node',
             version: SDK_VERSION,
-            packages: [{ name: 'npm:@sentry/node', version: SDK_VERSION }],
+            packages: [{ name: 'npm:@mytracelight/node', version: SDK_VERSION }],
           },
         }),
       );
@@ -160,16 +160,16 @@ describe('init()', () => {
       );
     });
 
-    it('installs performance default instrumentations if tracing is enabled via `SENTRY_TRACES_SAMPLE_RATE`', () => {
+    it('installs performance default instrumentations if tracing is enabled via `MYTRACELIGHT_TRACES_SAMPLE_RATE`', () => {
       const autoPerformanceIntegration = new MockIntegration('Some mock integration 4.5');
       mockGetTracingIntegrations.mockReset().mockImplementation(() => [autoPerformanceIntegration]);
 
-      process.env.SENTRY_TRACES_SAMPLE_RATE = '1';
+      process.env.MYTRACELIGHT_TRACES_SAMPLE_RATE = '1';
 
       try {
         init({ dsn: PUBLIC_DSN });
       } finally {
-        delete process.env.SENTRY_TRACES_SAMPLE_RATE;
+        delete process.env.MYTRACELIGHT_TRACES_SAMPLE_RATE;
       }
 
       expect(autoPerformanceIntegration.setupOnce).toHaveBeenCalledTimes(1);
@@ -227,8 +227,8 @@ describe('init()', () => {
     });
 
     it('uses the AsyncLocalStorage context strategy by default', () => {
-      const alsStrategySpy = vi.spyOn(SentryServerUtils, 'setAsyncLocalStorageAsyncContextStrategy');
-      const otelStrategySpy = vi.spyOn(SentryOpentelemetry, 'setOpenTelemetryContextAsyncContextStrategy');
+      const alsStrategySpy = vi.spyOn(MyTraceLightServerUtils, 'setAsyncLocalStorageAsyncContextStrategy');
+      const otelStrategySpy = vi.spyOn(MyTraceLightOpentelemetry, 'setOpenTelemetryContextAsyncContextStrategy');
 
       init({ dsn: PUBLIC_DSN });
 
@@ -241,12 +241,12 @@ describe('init()', () => {
 
       const client = getClient<NodeClient>();
 
-      expect(client?.traceProvider).toBeInstanceOf(SentryOpentelemetry.SentryTracerProvider);
+      expect(client?.traceProvider).toBeInstanceOf(MyTraceLightOpentelemetry.MyTraceLightTracerProvider);
     });
 
     it('uses the OpenTelemetry context strategy when opting in', () => {
-      const alsStrategySpy = vi.spyOn(SentryServerUtils, 'setAsyncLocalStorageAsyncContextStrategy');
-      const otelStrategySpy = vi.spyOn(SentryOpentelemetry, 'setOpenTelemetryContextAsyncContextStrategy');
+      const alsStrategySpy = vi.spyOn(MyTraceLightServerUtils, 'setAsyncLocalStorageAsyncContextStrategy');
+      const otelStrategySpy = vi.spyOn(MyTraceLightOpentelemetry, 'setOpenTelemetryContextAsyncContextStrategy');
 
       init({ dsn: PUBLIC_DSN, enableOpenTelemetrySetup: true });
 
@@ -254,7 +254,7 @@ describe('init()', () => {
       expect(alsStrategySpy).not.toHaveBeenCalled();
     });
 
-    it('carries non-Sentry slots of a version-mismatched OTel API registry over into the recreated one', () => {
+    it('carries non-MyTraceLight slots of a version-mismatched OTel API registry over into the recreated one', () => {
       // Must be a complete DiagLogger: once carried over, the SDK's api copy resolves it and
       // calls it for its own diag output.
       const diagLogger = { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn(), verbose: vi.fn() };
@@ -274,7 +274,7 @@ describe('init()', () => {
       expect(registry?.trace).toBeDefined();
       expect(registry?.diag).toBe(diagLogger);
       expect(registry?.metrics).toBe(meterProvider);
-      // propagation is claimed by Sentry's own propagator, not carried over
+      // propagation is claimed by MyTraceLight's own propagator, not carried over
       expect(registry?.propagation).not.toBe(propagator);
     });
 
@@ -325,7 +325,7 @@ describe('init()', () => {
       const second = init({ dsn: PUBLIC_DSN, enableOpenTelemetrySetup: false });
 
       expect(warnSpy).toHaveBeenCalledTimes(1);
-      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('`Sentry.init()` was called more than once'));
+      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('`MyTraceLight.init()` was called more than once'));
       expect(second).not.toBe(first);
       expect(getClient()).toBe(second);
     });
@@ -415,13 +415,13 @@ describe('init()', () => {
 
     afterEach(() => {
       process.env = originalProcessEnv;
-      global.__SENTRY__ = {};
+      global.__MYTRACELIGHT__ = {};
       cleanupOtel();
       vi.clearAllMocks();
     });
 
-    it('sets debug from `SENTRY_DEBUG` env variable', () => {
-      process.env.SENTRY_DEBUG = '1';
+    it('sets debug from `MYTRACELIGHT_DEBUG` env variable', () => {
+      process.env.MYTRACELIGHT_DEBUG = '1';
 
       const client = init({ dsn: PUBLIC_DSN });
 
@@ -432,8 +432,8 @@ describe('init()', () => {
       );
     });
 
-    it('prefers `debug` option over `SENTRY_DEBUG` env variable', () => {
-      process.env.SENTRY_DEBUG = '1';
+    it('prefers `debug` option over `MYTRACELIGHT_DEBUG` env variable', () => {
+      process.env.MYTRACELIGHT_DEBUG = '1';
 
       const client = init({ dsn: PUBLIC_DSN, debug: false });
 
@@ -444,8 +444,8 @@ describe('init()', () => {
       );
     });
 
-    it('sets tracesSampleRate from `SENTRY_TRACES_SAMPLE_RATE` env variable', () => {
-      process.env.SENTRY_TRACES_SAMPLE_RATE = '0.5';
+    it('sets tracesSampleRate from `MYTRACELIGHT_TRACES_SAMPLE_RATE` env variable', () => {
+      process.env.MYTRACELIGHT_TRACES_SAMPLE_RATE = '0.5';
 
       const client = init({ dsn: PUBLIC_DSN });
 
@@ -456,8 +456,8 @@ describe('init()', () => {
       );
     });
 
-    it('prefers `tracesSampleRate` option over `SENTRY_TRACES_SAMPLE_RATE` env variable', () => {
-      process.env.SENTRY_TRACES_SAMPLE_RATE = '0.5';
+    it('prefers `tracesSampleRate` option over `MYTRACELIGHT_TRACES_SAMPLE_RATE` env variable', () => {
+      process.env.MYTRACELIGHT_TRACES_SAMPLE_RATE = '0.5';
 
       const client = init({ dsn: PUBLIC_DSN, tracesSampleRate: 0.1 });
 
@@ -468,8 +468,8 @@ describe('init()', () => {
       );
     });
 
-    it('sets release from `SENTRY_RELEASE` env variable', () => {
-      process.env.SENTRY_RELEASE = '1.0.0';
+    it('sets release from `MYTRACELIGHT_RELEASE` env variable', () => {
+      process.env.MYTRACELIGHT_RELEASE = '1.0.0';
 
       const client = init({ dsn: PUBLIC_DSN });
 
@@ -480,8 +480,8 @@ describe('init()', () => {
       );
     });
 
-    it('prefers `release` option over `SENTRY_RELEASE` env variable', () => {
-      process.env.SENTRY_RELEASE = '1.0.0';
+    it('prefers `release` option over `MYTRACELIGHT_RELEASE` env variable', () => {
+      process.env.MYTRACELIGHT_RELEASE = '1.0.0';
 
       const client = init({ dsn: PUBLIC_DSN, release: '2.0.0' });
 
@@ -492,8 +492,8 @@ describe('init()', () => {
       );
     });
 
-    it('sets environment from `SENTRY_ENVIRONMENT` env variable', () => {
-      process.env.SENTRY_ENVIRONMENT = 'production';
+    it('sets environment from `MYTRACELIGHT_ENVIRONMENT` env variable', () => {
+      process.env.MYTRACELIGHT_ENVIRONMENT = 'production';
 
       const client = init({ dsn: PUBLIC_DSN });
 
@@ -504,8 +504,8 @@ describe('init()', () => {
       );
     });
 
-    it('prefers `environment` option over `SENTRY_ENVIRONMENT` env variable', () => {
-      process.env.SENTRY_ENVIRONMENT = 'production';
+    it('prefers `environment` option over `MYTRACELIGHT_ENVIRONMENT` env variable', () => {
+      process.env.MYTRACELIGHT_ENVIRONMENT = 'production';
 
       const client = init({ dsn: PUBLIC_DSN, environment: 'staging' });
 
@@ -518,11 +518,11 @@ describe('init()', () => {
 
     describe('spotlight configuration', () => {
       afterEach(() => {
-        delete process.env.SENTRY_SPOTLIGHT;
+        delete process.env.MYTRACELIGHT_SPOTLIGHT;
       });
 
-      it('enables spotlight with default URL from `SENTRY_SPOTLIGHT` env variable (truthy value)', () => {
-        process.env.SENTRY_SPOTLIGHT = 'true';
+      it('enables spotlight with default URL from `MYTRACELIGHT_SPOTLIGHT` env variable (truthy value)', () => {
+        process.env.MYTRACELIGHT_SPOTLIGHT = 'true';
 
         const client = init({ dsn: PUBLIC_DSN });
 
@@ -530,8 +530,8 @@ describe('init()', () => {
         expect(client?.getOptions().integrations.some(integration => integration.name === 'Spotlight')).toBe(true);
       });
 
-      it('disables spotlight from `SENTRY_SPOTLIGHT` env variable (falsy value)', () => {
-        process.env.SENTRY_SPOTLIGHT = 'false';
+      it('disables spotlight from `MYTRACELIGHT_SPOTLIGHT` env variable (falsy value)', () => {
+        process.env.MYTRACELIGHT_SPOTLIGHT = 'false';
 
         const client = init({ dsn: PUBLIC_DSN });
 
@@ -539,8 +539,8 @@ describe('init()', () => {
         expect(client?.getOptions().integrations.some(integration => integration.name === 'Spotlight')).toBe(false);
       });
 
-      it('enables spotlight with custom URL from `SENTRY_SPOTLIGHT` env variable', () => {
-        process.env.SENTRY_SPOTLIGHT = 'http://localhost:3000/stream';
+      it('enables spotlight with custom URL from `MYTRACELIGHT_SPOTLIGHT` env variable', () => {
+        process.env.MYTRACELIGHT_SPOTLIGHT = 'http://localhost:3000/stream';
 
         const client = init({ dsn: PUBLIC_DSN });
 
@@ -569,8 +569,8 @@ describe('init()', () => {
         expect(client?.getOptions().integrations.some(integration => integration.name === 'Spotlight')).toBe(true);
       });
 
-      it('config `false` overrides `SENTRY_SPOTLIGHT` env variable URL', () => {
-        process.env.SENTRY_SPOTLIGHT = 'http://localhost:3000/stream';
+      it('config `false` overrides `MYTRACELIGHT_SPOTLIGHT` env variable URL', () => {
+        process.env.MYTRACELIGHT_SPOTLIGHT = 'http://localhost:3000/stream';
 
         const client = init({ dsn: PUBLIC_DSN, spotlight: false });
 
@@ -578,8 +578,8 @@ describe('init()', () => {
         expect(client?.getOptions().integrations.some(integration => integration.name === 'Spotlight')).toBe(false);
       });
 
-      it('config `false` overrides `SENTRY_SPOTLIGHT` env variable truthy value', () => {
-        process.env.SENTRY_SPOTLIGHT = 'true';
+      it('config `false` overrides `MYTRACELIGHT_SPOTLIGHT` env variable truthy value', () => {
+        process.env.MYTRACELIGHT_SPOTLIGHT = 'true';
 
         const client = init({ dsn: PUBLIC_DSN, spotlight: false });
 
@@ -587,8 +587,8 @@ describe('init()', () => {
         expect(client?.getOptions().integrations.some(integration => integration.name === 'Spotlight')).toBe(false);
       });
 
-      it('config `false` with `SENTRY_SPOTLIGHT` env variable falsy value keeps spotlight disabled', () => {
-        process.env.SENTRY_SPOTLIGHT = 'false';
+      it('config `false` with `MYTRACELIGHT_SPOTLIGHT` env variable falsy value keeps spotlight disabled', () => {
+        process.env.MYTRACELIGHT_SPOTLIGHT = 'false';
 
         const client = init({ dsn: PUBLIC_DSN, spotlight: false });
 
@@ -596,8 +596,8 @@ describe('init()', () => {
         expect(client?.getOptions().integrations.some(integration => integration.name === 'Spotlight')).toBe(false);
       });
 
-      it('config URL overrides `SENTRY_SPOTLIGHT` env variable URL', () => {
-        process.env.SENTRY_SPOTLIGHT = 'http://env:3000/stream';
+      it('config URL overrides `MYTRACELIGHT_SPOTLIGHT` env variable URL', () => {
+        process.env.MYTRACELIGHT_SPOTLIGHT = 'http://env:3000/stream';
 
         const client = init({ dsn: PUBLIC_DSN, spotlight: 'http://config:8888/stream' });
 
@@ -606,7 +606,7 @@ describe('init()', () => {
       });
 
       it('config `true` with env var URL uses env var URL', () => {
-        process.env.SENTRY_SPOTLIGHT = 'http://localhost:3000/stream';
+        process.env.MYTRACELIGHT_SPOTLIGHT = 'http://localhost:3000/stream';
 
         const client = init({ dsn: PUBLIC_DSN, spotlight: true });
 
@@ -615,7 +615,7 @@ describe('init()', () => {
       });
 
       it('config `true` with env var truthy value uses default URL', () => {
-        process.env.SENTRY_SPOTLIGHT = 'true';
+        process.env.MYTRACELIGHT_SPOTLIGHT = 'true';
 
         const client = init({ dsn: PUBLIC_DSN, spotlight: true });
 

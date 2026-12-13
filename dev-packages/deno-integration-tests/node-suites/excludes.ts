@@ -26,13 +26,13 @@ const NOT_TRIAGED = [
   'suites/tracing/orchestrion-lazy-registration/test.ts',
 ];
 
-// The scenarios import `@sentry/deno` in place of `@sentry/node`, see `import-map.json` and
-// `alias-sentry-deno.ts`. The suites below fail only because of that.
+// The scenarios import `@mytracelight/deno` in place of `@mytracelight/node`, see `import-map.json` and
+// `alias-mytracelight-deno.ts`. The suites below fail only because of that.
 
-// The scenario uses an `@sentry/node` export that `@sentry/deno` does not have, such as
+// The scenario uses an `@mytracelight/node` export that `@mytracelight/deno` does not have, such as
 // `httpIntegration`, `nativeNodeFetchIntegration`, `cron` or the Node logging and queue
 // integrations.
-const NO_SENTRY_DENO_EXPORT = [
+const NO_MYTRACELIGHT_DENO_EXPORT = [
   'suites/cron/cron/test.ts',
   'suites/cron/node-cron/base/test.ts',
   'suites/cron/node-cron/isolateTrace/test.ts',
@@ -58,12 +58,12 @@ const NO_SENTRY_DENO_EXPORT = [
 // `NodeClient` has.
 const NO_CLIENT_TRACER = ['suites/tracing/tracer-start-active-span-error/test.ts'];
 
-// The `logger` of `@sentry/node` also takes a `printf`-style message with an array of parameters
-// (`logger.info('test info with %d', [1])`). `@sentry/deno` has the `logger` of `@sentry/core`,
+// The `logger` of `@mytracelight/node` also takes a `printf`-style message with an array of parameters
+// (`logger.info('test info with %d', [1])`). `@mytracelight/deno` has the `logger` of `@mytracelight/core`,
 // which does not.
 const NO_NODE_LOGGER_PARAMETERS = ['suites/public-api/logs/test.ts'];
 
-// The test expects data that a default integration of `@sentry/node` adds and `@sentry/deno` does
+// The test expects data that a default integration of `@mytracelight/node` adds and `@mytracelight/deno` does
 // not have: process sessions, child process breadcrumbs, the `node_system_error` context, and the
 // context attributes of `nodeContextIntegration` on spans.
 const NO_NODE_DEFAULT_INTEGRATION = [
@@ -75,7 +75,7 @@ const NO_NODE_DEFAULT_INTEGRATION = [
   'suites/system-error/test.ts',
 ];
 
-// `@sentry/deno` does not send client reports: unlike `NodeClient`, `DenoClient` never flushes the
+// `@mytracelight/deno` does not send client reports: unlike `NodeClient`, `DenoClient` never flushes the
 // outcomes it records.
 const NO_CLIENT_REPORTS = [
   'suites/client-reports/**',
@@ -96,7 +96,7 @@ export const NODE_SUITES_EXCLUDE = [
   ...NODE_ONLY,
   ...REQUIRE_OF_ESM_ONLY_DEPENDENCY,
   ...NOT_TRIAGED,
-  ...NO_SENTRY_DENO_EXPORT,
+  ...NO_MYTRACELIGHT_DENO_EXPORT,
   ...NO_CLIENT_TRACER,
   ...NO_NODE_LOGGER_PARAMETERS,
   ...NO_NODE_DEFAULT_INTEGRATION,

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
 test('Transaction includes span and correct value for decorated async function', async ({ baseURL }) => {
   const transactionEventPromise = waitForTransaction('nestjs-11', transactionEvent => {

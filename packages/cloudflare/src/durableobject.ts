@@ -1,7 +1,7 @@
 /* eslint-disable max-lines */
 /* eslint-disable @typescript-eslint/unbound-method */
 import { RPC } from '@sentry/conventions/op';
-import { getDefaultIsolationScope, getIsolationScope, isObjectLike, startNewTrace } from '@sentry/core';
+import { getDefaultIsolationScope, getIsolationScope, isObjectLike, startNewTrace } from '@mytracelight/core';
 import type { DurableObject } from 'cloudflare:workers';
 import { setAsyncLocalStorageAsyncContextStrategyForWorker } from './utils/asyncContextStrategy';
 import type { CloudflareOptions } from './client';
@@ -16,7 +16,7 @@ import { withConstructionIsolationScope } from './utils/invocationScope';
 import { hasRpcMeta } from './utils/rpcMeta';
 import { instrumentCloudflareAgent } from './instrumentations/agents';
 import type { DefaultEnv, ResolveEnv, StrictCloudflareOptions } from './types';
-import { type UncheckedMethod, wrapMethodWithSentry } from './wrapMethodWithSentry';
+import { type UncheckedMethod, wrapMethodWithMyTraceLight } from './wrapMethodWithMyTraceLight';
 
 /**
  * The instrumented context passed between the shared construction helpers.
@@ -24,7 +24,7 @@ import { type UncheckedMethod, wrapMethodWithSentry } from './wrapMethodWithSent
  * This is intentionally `any` rather than `ReturnType<typeof instrumentContext<DurableObjectState>>`.
  * A concrete `DurableObjectState` here forces `tsc` to structurally relate its `storage: SqlStorage`
  * graph against the `ExecutionContext | InstrumentedDurableObjectState` parameter of
- * `wrapMethodWithSentry`, while the RPC-branded `DurableObject` from `cloudflare:workers` is also in
+ * `wrapMethodWithMyTraceLight`, while the RPC-branded `DurableObject` from `cloudflare:workers` is also in
  * scope. That union comparison explodes (1296×1296) and hangs the type build. The original inline
  * implementation avoided this only incidentally, because `ctx` reached it as `any` through the Proxy
  * `construct` trap. Keeping the shared context `any` preserves that behavior.
@@ -36,8 +36,8 @@ type InstrumentedDurableObjectContext = any;
  * Constructs a Durable Object instance and instruments its built-in handler methods
  * (`fetch`, `alarm`, `webSocketMessage`, `webSocketClose`, `webSocketError`).
  *
- * This is the shared construction path used by both {@link instrumentDurableObjectWithSentry}
- * and {@link instrumentAgentWithSentry}. It intentionally does NOT apply the RPC prototype-method
+ * This is the shared construction path used by both {@link instrumentDurableObjectWithMyTraceLight}
+ * and {@link instrumentAgentWithMyTraceLight}. It intentionally does NOT apply the RPC prototype-method
  * instrumentation — callers apply that last via {@link finalizeWithRpcInstrumentation}, after any
  * additional per-instance instrumentation has been layered onto the returned object.
  *
@@ -284,7 +284,7 @@ function instrumentPrototypeRpcMethods(obj: object, excludedMethods?: ReadonlySe
         Object.defineProperty(prototype, methodName, { ...descriptor, value: wrapped });
       } catch {}
 
-      // Only the wrapper is marked, not the original method: `wrapMethodWithSentry` resolves
+      // Only the wrapper is marked, not the original method: `wrapMethodWithMyTraceLight` resolves
       // through the same global map and must not resolve the original to this wrapper,
       // which would recurse.
       markAsInstrumented(wrapped);
@@ -306,7 +306,7 @@ function getInstrumentedRpcMethod(
   let instrumented = instrumentedMethods.get(methodName);
 
   if (!instrumented) {
-    instrumented = wrapMethodWithSentry(
+    instrumented = wrapMethodWithMyTraceLight(
       {
         options: state.options,
         context: state.context,
@@ -328,7 +328,7 @@ function getInstrumentedRpcMethod(
  * Creates a prototype wrapper that instruments external RPC calls.
  *
  * The wrapper looks up SDK state from its receiver, allowing one prototype function to serve every
- * instance. A call carrying Sentry metadata continues that trace in an `rpc` span. A call without it
+ * instance. A call carrying MyTraceLight metadata continues that trace in an `rpc` span. A call without it
  * still gets a client, so its errors, logs and metrics are captured, but no span. Calls the instance
  * makes to its own methods run the original method directly. The original function name and arity
  * are preserved because frameworks may inspect them for dispatch. With `isAsync`, the wrapper is an
@@ -406,16 +406,16 @@ function createRpcPrototypeWrapper(
  *   }
  * }
  *
- * export const MyDurableObject = instrumentDurableObjectWithSentry(
+ * export const MyDurableObject = instrumentDurableObjectWithMyTraceLight(
  *   env => ({
- *     dsn: env.SENTRY_DSN,
+ *     dsn: env.MYTRACELIGHT_DSN,
  *     tracesSampleRate: 1.0,
  *   }),
  *   MyDurableObjectBase,
  * );
  * ```
  */
-export function instrumentDurableObjectWithSentry<
+export function instrumentDurableObjectWithMyTraceLight<
   Env = DefaultEnv,
   // oxlint-disable-next-line typescript/no-explicit-any
   T extends DurableObject<any> = DurableObject<Env>,
@@ -442,10 +442,10 @@ export function instrumentDurableObjectWithSentry<
 }
 
 /**
- * Instruments a Cloudflare [`agents`](https://www.npmjs.com/package/agents) Agent class with Sentry.
+ * Instruments a Cloudflare [`agents`](https://www.npmjs.com/package/agents) Agent class with MyTraceLight.
  *
  * An `Agent` is a Durable Object under the hood, so this applies the same instrumentation as
- * {@link instrumentDurableObjectWithSentry} (request transactions, `alarm`, WebSocket handlers, RPC
+ * {@link instrumentDurableObjectWithMyTraceLight} (request transactions, `alarm`, WebSocket handlers, RPC
  * trace propagation, SQL spans) and additionally captures Agent-specific telemetry via
  * `instrumentCloudflareAgent`:
  *
@@ -462,7 +462,7 @@ export function instrumentDurableObjectWithSentry<
  * @example
  * ```ts
  * import { Agent, callable, routeAgentRequest } from 'agents';
- * import * as Sentry from '@sentry/cloudflare';
+ * import * as MyTraceLight from '@mytracelight/cloudflare';
  *
  * class MyAgentBase extends Agent<Env> {
  *   @callable()
@@ -471,16 +471,16 @@ export function instrumentDurableObjectWithSentry<
  *   }
  * }
  *
- * export const MyAgent = Sentry.instrumentAgentWithSentry(
+ * export const MyAgent = MyTraceLight.instrumentAgentWithMyTraceLight(
  *   env => ({
- *     dsn: env.SENTRY_DSN,
+ *     dsn: env.MYTRACELIGHT_DSN,
  *     tracesSampleRate: 1.0,
  *   }),
  *   MyAgentBase,
  * );
  * ```
  */
-export function instrumentAgentWithSentry<
+export function instrumentAgentWithMyTraceLight<
   Env = DefaultEnv,
   // oxlint-disable-next-line typescript/no-explicit-any
   T extends DurableObject<any> = DurableObject<Env>,

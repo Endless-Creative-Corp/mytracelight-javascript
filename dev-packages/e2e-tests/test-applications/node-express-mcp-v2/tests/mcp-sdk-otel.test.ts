@@ -9,7 +9,7 @@ import {
   SENTRY_KIND,
 } from '@sentry/conventions/attributes';
 import { HTTP_SERVER, MCP_SERVER } from '@sentry/conventions/op';
-import { collectStreamedSpans, getSpanOp, type SerializedStreamedSpan } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp, type SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 
 test.skip(process.env.MCP_SDK_OTEL !== '1', 'Only runs in the MCP SDK OpenTelemetry variant');

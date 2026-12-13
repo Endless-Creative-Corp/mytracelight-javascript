@@ -1,4 +1,4 @@
-import { consoleSandbox, debug, GLOBAL_OBJ } from '@sentry/core';
+import { consoleSandbox, debug, GLOBAL_OBJ } from '@mytracelight/core';
 import { isBun } from '../utils/runtime';
 
 /**
@@ -12,7 +12,7 @@ import { isBun } from '../utils/runtime';
  * another SDK copy or version may have written a non-Set flag here.
  */
 export function getOrchestrionInjectedModules(): string[] {
-  const { runtime, bundler } = GLOBAL_OBJ.__SENTRY_ORCHESTRION__ ?? {};
+  const { runtime, bundler } = GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ ?? {};
   return [...(runtime ?? []), ...(bundler instanceof Set ? bundler : [])];
 }
 
@@ -33,7 +33,7 @@ export function getOrchestrionInjectedModules(): string[] {
  * is fine.
  */
 export function detectOrchestrionSetup(): void {
-  const marker = GLOBAL_OBJ.__SENTRY_ORCHESTRION__ ?? {};
+  const marker = GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ ?? {};
   const { runtime, bundler, channelIntegrations } = marker;
 
   if (!runtime && !bundler) {
@@ -42,9 +42,9 @@ export function detectOrchestrionSetup(): void {
         marker.warnedBunRunNotInjected = true;
         consoleSandbox(() => {
           console.warn(
-            '[Sentry] No diagnostics-channel injection detected. Channel-based integrations will not record ' +
-              'spans or capture errors. On Bun 1.4.6 or later, run your app with `bun --preload @sentry/bun/import`. ' +
-              'Or build your app with `@sentry/bun/plugin`.',
+            '[MyTraceLight] No diagnostics-channel injection detected. Channel-based integrations will not record ' +
+              'spans or capture errors. On Bun 1.4.6 or later, run your app with `bun --preload @mytracelight/bun/import`. ' +
+              'Or build your app with `@mytracelight/bun/plugin`.',
           );
         });
       }
@@ -52,7 +52,7 @@ export function detectOrchestrionSetup(): void {
     }
 
     debug.warn(
-      '[Sentry] No diagnostics-channel injection detected. Channel-based integrations ' +
+      '[MyTraceLight] No diagnostics-channel injection detected. Channel-based integrations ' +
         'will not record spans. Make sure the diagnostics channels are injected ' +
         'via the runtime `--import` hook or a bundler plugin before the instrumented modules load.',
     );
@@ -61,14 +61,14 @@ export function detectOrchestrionSetup(): void {
 
   debug.log(
     runtime
-      ? `[Sentry] Runtime hook registered, injected libraries=${JSON.stringify(runtime)}`
-      : '[Sentry] Runtime hook not registered',
+      ? `[MyTraceLight] Runtime hook registered, injected libraries=${JSON.stringify(runtime)}`
+      : '[MyTraceLight] Runtime hook not registered',
   );
   debug.log(
     bundler
-      ? `[Sentry] Bundler plugin ran, injected libraries=${JSON.stringify(
+      ? `[MyTraceLight] Bundler plugin ran, injected libraries=${JSON.stringify(
           bundler instanceof Set ? [...bundler] : bundler,
         )}`
-      : '[Sentry] Bundler plugin did not run',
+      : '[MyTraceLight] Bundler plugin did not run',
   );
 }

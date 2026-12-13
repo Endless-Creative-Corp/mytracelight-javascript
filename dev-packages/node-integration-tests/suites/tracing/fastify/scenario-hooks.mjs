@@ -1,15 +1,15 @@
-import * as Sentry from '@sentry/node';
-import { sendPortToRunner } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { sendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 import Fastify from 'fastify';
 
 const app = Fastify();
 
 app.addHook('onRequest', async function authenticate() {
-  Sentry.startSpan({ name: 'verify-session' }, () => {});
+  MyTraceLight.startSpan({ name: 'verify-session' }, () => {});
 });
 
 app.addHook('onSend', async function signResponse() {
-  Sentry.startSpan({ name: 'sign-response' }, () => {});
+  MyTraceLight.startSpan({ name: 'sign-response' }, () => {});
 });
 
 app.get('/orders', { preHandler: async function loadOrders() {} }, async () => {

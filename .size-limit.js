@@ -4,136 +4,136 @@ const nodePrefixedBuiltinModules = builtinModules.map(m => `node:${m}`);
 module.exports = [
   // Browser SDK (ESM)
   {
-    name: '@sentry/browser',
+    name: '@mytracelight/browser',
     path: 'packages/browser/build/npm/esm/prod/index.js',
     import: createImport('init'),
     gzip: true,
   },
   {
-    name: '@sentry/browser - with treeshaking flags',
-    path: 'packages/browser/build/npm/esm/prod/index.js',
-    import: createImport('init'),
-    gzip: true,
-    define: {
-      __SENTRY_DEBUG__: false,
-      __RRWEB_EXCLUDE_SHADOW_DOM__: true,
-      __RRWEB_EXCLUDE_IFRAME__: true,
-      __SENTRY_EXCLUDE_REPLAY_WORKER__: true,
-    },
-  },
-  {
-    name: '@sentry/browser - with treeshaking flags tracing without tracing',
+    name: '@mytracelight/browser - with treeshaking flags',
     path: 'packages/browser/build/npm/esm/prod/index.js',
     import: createImport('init'),
     gzip: true,
     define: {
-      __SENTRY_DEBUG__: false,
+      __MYTRACELIGHT_DEBUG__: false,
       __RRWEB_EXCLUDE_SHADOW_DOM__: true,
       __RRWEB_EXCLUDE_IFRAME__: true,
-      __SENTRY_EXCLUDE_REPLAY_WORKER__: true,
-      __SENTRY_TRACING__: false,
+      __MYTRACELIGHT_EXCLUDE_REPLAY_WORKER__: true,
     },
   },
   {
-    name: '@sentry/browser (incl. Tracing)',
+    name: '@mytracelight/browser - with treeshaking flags tracing without tracing',
+    path: 'packages/browser/build/npm/esm/prod/index.js',
+    import: createImport('init'),
+    gzip: true,
+    define: {
+      __MYTRACELIGHT_DEBUG__: false,
+      __RRWEB_EXCLUDE_SHADOW_DOM__: true,
+      __RRWEB_EXCLUDE_IFRAME__: true,
+      __MYTRACELIGHT_EXCLUDE_REPLAY_WORKER__: true,
+      __MYTRACELIGHT_TRACING__: false,
+    },
+  },
+  {
+    name: '@mytracelight/browser (incl. Tracing)',
     path: 'packages/browser/build/npm/esm/prod/index.js',
     import: createImport('init', 'browserTracingIntegration'),
     gzip: true,
   },
   {
-    name: '@sentry/browser (incl. Tracing Core)',
+    name: '@mytracelight/browser (incl. Tracing Core)',
     path: 'packages/browser/build/npm/esm/prod/index.js',
     import: createImport('init', 'browserTracingCoreIntegration'),
     gzip: true,
   },
   {
-    name: '@sentry/browser (incl. Tracing + Span Streaming)',
+    name: '@mytracelight/browser (incl. Tracing + Span Streaming)',
     path: 'packages/browser/build/npm/esm/prod/index.js',
     import: createImport('init', 'browserTracingIntegration', 'spanStreamingIntegration'),
     gzip: true,
   },
   {
-    name: '@sentry/browser (incl. Tracing, Profiling)',
+    name: '@mytracelight/browser (incl. Tracing, Profiling)',
     path: 'packages/browser/build/npm/esm/prod/index.js',
     import: createImport('init', 'browserTracingIntegration', 'browserProfilingIntegration'),
     gzip: true,
   },
   {
-    name: '@sentry/browser (incl. Tracing, Replay)',
+    name: '@mytracelight/browser (incl. Tracing, Replay)',
     path: 'packages/browser/build/npm/esm/prod/index.js',
     import: createImport('init', 'browserTracingIntegration', 'replayIntegration'),
     gzip: true,
   },
   {
-    name: '@sentry/browser (incl. Tracing, Replay) - with treeshaking flags',
+    name: '@mytracelight/browser (incl. Tracing, Replay) - with treeshaking flags',
     path: 'packages/browser/build/npm/esm/prod/index.js',
     import: createImport('init', 'browserTracingIntegration', 'replayIntegration'),
     gzip: true,
     define: {
-      __SENTRY_DEBUG__: false,
+      __MYTRACELIGHT_DEBUG__: false,
       __RRWEB_EXCLUDE_SHADOW_DOM__: true,
       __RRWEB_EXCLUDE_IFRAME__: true,
-      __SENTRY_EXCLUDE_REPLAY_WORKER__: true,
+      __MYTRACELIGHT_EXCLUDE_REPLAY_WORKER__: true,
     },
   },
   {
-    name: '@sentry/browser (incl. Tracing, Replay with Canvas)',
+    name: '@mytracelight/browser (incl. Tracing, Replay with Canvas)',
     path: 'packages/browser/build/npm/esm/prod/index.js',
     import: createImport('init', 'browserTracingIntegration', 'replayIntegration', 'replayCanvasIntegration'),
     gzip: true,
   },
   {
-    name: '@sentry/browser (incl. Tracing, Replay, Feedback)',
+    name: '@mytracelight/browser (incl. Tracing, Replay, Feedback)',
     path: 'packages/browser/build/npm/esm/prod/index.js',
     import: createImport('init', 'browserTracingIntegration', 'replayIntegration', 'feedbackIntegration'),
     gzip: true,
   },
   {
-    name: '@sentry/browser (incl. Feedback)',
+    name: '@mytracelight/browser (incl. Feedback)',
     path: 'packages/browser/build/npm/esm/prod/index.js',
     import: createImport('init', 'feedbackIntegration'),
     gzip: true,
   },
   {
-    name: '@sentry/browser (incl. sendFeedback)',
+    name: '@mytracelight/browser (incl. sendFeedback)',
     path: 'packages/browser/build/npm/esm/prod/index.js',
     import: createImport('init', 'sendFeedback'),
     gzip: true,
   },
   {
-    name: '@sentry/browser (incl. FeedbackAsync)',
+    name: '@mytracelight/browser (incl. FeedbackAsync)',
     path: 'packages/browser/build/npm/esm/prod/index.js',
     import: createImport('init', 'feedbackAsyncIntegration'),
     gzip: true,
   },
   {
-    name: '@sentry/browser (incl. Metrics)',
+    name: '@mytracelight/browser (incl. Metrics)',
     path: 'packages/browser/build/npm/esm/prod/index.js',
     import: createImport('init', 'metrics'),
     gzip: true,
   },
   {
-    name: '@sentry/browser (incl. Logs)',
+    name: '@mytracelight/browser (incl. Logs)',
     path: 'packages/browser/build/npm/esm/prod/index.js',
     import: createImport('init', 'logger'),
     gzip: true,
   },
   {
-    name: '@sentry/browser (incl. Metrics & Logs)',
+    name: '@mytracelight/browser (incl. Metrics & Logs)',
     path: 'packages/browser/build/npm/esm/prod/index.js',
     import: createImport('init', 'metrics', 'logger'),
     gzip: true,
   },
   // React SDK (ESM)
   {
-    name: '@sentry/react',
+    name: '@mytracelight/react',
     path: 'packages/react/build/esm/index.js',
     import: createImport('init', 'ErrorBoundary'),
     ignore: ['react/jsx-runtime'],
     gzip: true,
   },
   {
-    name: '@sentry/react (incl. Tracing)',
+    name: '@mytracelight/react (incl. Tracing)',
     path: 'packages/react/build/esm/index.js',
     import: createImport('init', 'ErrorBoundary', 'reactRouterV6BrowserTracingIntegration'),
     ignore: ['react/jsx-runtime'],
@@ -141,39 +141,39 @@ module.exports = [
   },
   // Vue SDK (ESM)
   {
-    name: '@sentry/vue',
+    name: '@mytracelight/vue',
     path: 'packages/vue/build/esm/index.js',
     import: createImport('init'),
     gzip: true,
   },
   {
-    name: '@sentry/vue (incl. Tracing)',
+    name: '@mytracelight/vue (incl. Tracing)',
     path: 'packages/vue/build/esm/index.js',
     import: createImport('init', 'browserTracingIntegration'),
     gzip: true,
   },
   // Svelte SDK (ESM)
   {
-    name: '@sentry/svelte',
+    name: '@mytracelight/svelte',
     path: 'packages/svelte/build/esm/index.js',
     import: createImport('init'),
     gzip: true,
   },
   // Effect SDK (ESM), measured with the parts of Effect it pulls in
   {
-    name: '@sentry/effect (client)',
+    name: '@mytracelight/effect (client)',
     path: 'packages/effect/build/esm/index.client.js',
     import: createImport('layer'),
     gzip: true,
   },
   {
-    name: '@sentry/effect (client, incl. Tracing)',
+    name: '@mytracelight/effect (client, incl. Tracing)',
     path: 'packages/effect/build/esm/index.client.js',
     import: createImport('layer', 'layerTracer'),
     gzip: true,
   },
   {
-    name: '@sentry/effect (client, incl. Tracing, Logs, Metrics)',
+    name: '@mytracelight/effect (client, incl. Tracing, Logs, Metrics)',
     path: 'packages/effect/build/esm/index.client.js',
     import: createImport('layer', 'layerTracer', 'layerLogger', 'layerMetrics'),
     gzip: true,
@@ -182,9 +182,9 @@ module.exports = [
   {
     // Every export, not a named import: Remix 3 has no bundler, so an app ships every byte of this
     // file. The budget is what keeps `src/v3/index.client.ts` a named list. One added
-    // `export * from '@sentry/browser'` measures 134 KB here, and more on the wire, because a real app
+    // `export * from '@mytracelight/browser'` measures 134 KB here, and more on the wire, because a real app
     // has no bundler to shake it.
-    name: '@sentry/remix (Remix 3 client bundle)',
+    name: '@mytracelight/remix (Remix 3 client bundle)',
     path: 'packages/remix/build/esm/v3/client-bundle.js',
     import: '*',
     gzip: true,
@@ -292,7 +292,7 @@ module.exports = [
   },
   // Next.js SDK (ESM)
   {
-    name: '@sentry/nextjs (client)',
+    name: '@mytracelight/nextjs (client)',
     path: 'packages/nextjs/build/esm/client/index.js',
     import: createImport('init'),
     ignore: ['next/router', 'next/constants'],
@@ -300,7 +300,7 @@ module.exports = [
   },
   // SvelteKit SDK (ESM)
   {
-    name: '@sentry/sveltekit (client)',
+    name: '@mytracelight/sveltekit (client)',
     path: 'packages/sveltekit/build/esm/client/index.js',
     import: createImport('init'),
     ignore: ['$app/stores'],
@@ -308,37 +308,37 @@ module.exports = [
   },
   // Astro SDK (ESM). Vite 8 bundles with rolldown, which before 1.3.4 kept the web vitals code with tracing excluded.
   {
-    name: '@sentry/astro (client) - rolldown, without tracing',
+    name: '@mytracelight/astro (client) - rolldown, without tracing',
     path: 'packages/astro/build/esm/index.client.js',
     import: createImport('init'),
     gzip: true,
     define: {
-      __SENTRY_TRACING__: false,
+      __MYTRACELIGHT_TRACING__: false,
     },
   },
   // Core SDK subpath entry points (ESM)
   {
-    name: '@sentry/core/server',
+    name: '@mytracelight/core/server',
     path: 'packages/core/build/esm/server.js',
     import: '*',
     gzip: true,
   },
   {
-    name: '@sentry/core/browser',
+    name: '@mytracelight/core/browser',
     path: 'packages/core/build/esm/browser.js',
     import: '*',
     gzip: true,
   },
   // Node SDK (ESM)
   {
-    name: '@sentry/node',
+    name: '@mytracelight/node',
     path: 'packages/node/build/esm/index.js',
     import: createImport('init'),
     ignore: [...builtinModules, ...nodePrefixedBuiltinModules],
     gzip: true,
   },
   {
-    name: '@sentry/node/import (ESM hook with diagnostics-channel injection)',
+    name: '@mytracelight/node/import (ESM hook with diagnostics-channel injection)',
     path: ['packages/server-runtime-injection/build/esm/hook.js', 'packages/node/build/import-hook.mjs'],
     ignore: [...builtinModules, ...nodePrefixedBuiltinModules],
     gzip: true,
@@ -353,28 +353,28 @@ module.exports = [
     },
   },
   {
-    name: '@sentry/node - without tracing',
+    name: '@mytracelight/node - without tracing',
     path: 'packages/node/build/esm/index.js',
     import: createImport('initWithoutDefaultIntegrations', 'getDefaultIntegrationsWithoutPerformance'),
     gzip: true,
     ignore: [...builtinModules, ...nodePrefixedBuiltinModules],
     define: {
-      __SENTRY_TRACING__: false,
+      __MYTRACELIGHT_TRACING__: false,
     },
   },
   {
-    name: '@sentry/node - without channel injection',
+    name: '@mytracelight/node - without channel injection',
     path: 'packages/node/build/esm/index.js',
     import: createImport('init'),
     gzip: true,
     ignore: [...builtinModules, ...nodePrefixedBuiltinModules],
     define: {
-      __SENTRY_CHANNEL_INJECTION__: false,
+      __MYTRACELIGHT_CHANNEL_INJECTION__: false,
     },
   },
   // AWS SDK (ESM)
   {
-    name: '@sentry/aws-serverless',
+    name: '@mytracelight/aws-serverless',
     path: 'packages/aws-serverless/build/npm/esm/index.js',
     import: createImport('init'),
     ignore: [...builtinModules, ...nodePrefixedBuiltinModules],
@@ -382,9 +382,9 @@ module.exports = [
   },
   // Cloudflare SDK (ESM) - compressed, minified to match `wrangler deploy --dry-run --minify` output
   {
-    name: '@sentry/cloudflare (withSentry) - minified',
+    name: '@mytracelight/cloudflare (withMyTraceLight) - minified',
     path: 'packages/cloudflare/build/esm/prod/index.js',
-    import: createImport('withSentry', 'instrumentDurableObjectWithSentry', 'instrumentWorkflowWithSentry'),
+    import: createImport('withMyTraceLight', 'instrumentDurableObjectWithMyTraceLight', 'instrumentWorkflowWithMyTraceLight'),
     ignore: [...builtinModules, ...nodePrefixedBuiltinModules],
     gzip: false,
     brotli: false,
@@ -402,9 +402,9 @@ module.exports = [
   },
   // Cloudflare SDK (ESM) - uncompressed, unminified to match `wrangler deploy --dry-run` output
   {
-    name: '@sentry/cloudflare (withSentry)',
+    name: '@mytracelight/cloudflare (withMyTraceLight)',
     path: 'packages/cloudflare/build/esm/prod/index.js',
-    import: createImport('withSentry', 'instrumentDurableObjectWithSentry', 'instrumentWorkflowWithSentry'),
+    import: createImport('withMyTraceLight', 'instrumentDurableObjectWithMyTraceLight', 'instrumentWorkflowWithMyTraceLight'),
     ignore: [...builtinModules, ...nodePrefixedBuiltinModules],
     gzip: false,
     brotli: false,
@@ -424,20 +424,20 @@ module.exports = [
       return config;
     },
   },
-  // Cloudflare SDK with an instrumented CommonJS package (`express`, `mysql`). `sentryCloudflareVitePlugin` makes such a
+  // Cloudflare SDK with an instrumented CommonJS package (`express`, `mysql`). `mytracelightCloudflareVitePlugin` makes such a
   // package `require` the orchestrion `diagnostics_channel` facade, so the Worker gets the CommonJS build of the facade
   // next to the ES module build of the SDK. Everything that the facade loads at runtime is added to the bundle.
   {
-    name: '@sentry/cloudflare (withSentry, instrumented CommonJS package) - minified',
+    name: '@mytracelight/cloudflare (withMyTraceLight, instrumented CommonJS package) - minified',
     path: [
       'packages/cloudflare/build/esm/prod/index.js',
       'packages/cloudflare/build/cjs/prod/orchestrion-diagnostics-channel.js',
     ],
     import: {
       'packages/cloudflare/build/esm/prod/index.js': createImport(
-        'withSentry',
-        'instrumentDurableObjectWithSentry',
-        'instrumentWorkflowWithSentry',
+        'withMyTraceLight',
+        'instrumentDurableObjectWithMyTraceLight',
+        'instrumentWorkflowWithMyTraceLight',
       ),
       'packages/cloudflare/build/cjs/prod/orchestrion-diagnostics-channel.js': createImport('tracingChannel'),
     },
@@ -457,11 +457,11 @@ module.exports = [
     },
   },
   // Next.js on Cloudflare Workers (ESM) - minified to match `wrangler deploy --dry-run --minify` output. An import of
-  // `@sentry/node` in this entry more than doubles its size.
+  // `@mytracelight/node` in this entry more than doubles its size.
   {
-    name: '@sentry/nextjs/cloudflare (withSentry) - minified',
+    name: '@mytracelight/nextjs/cloudflare (withMyTraceLight) - minified',
     path: 'packages/nextjs/build/esm/cloudflare/index.js',
-    import: createImport('withSentry'),
+    import: createImport('withMyTraceLight'),
     ignore: [...builtinModules, ...nodePrefixedBuiltinModules],
     gzip: false,
     brotli: false,

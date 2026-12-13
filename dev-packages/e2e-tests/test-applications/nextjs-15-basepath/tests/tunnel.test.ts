@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 import { randomUUID } from 'node:crypto';
 
 // The event proxy's DSN, so the forwarded envelopes arrive at the proxy.

@@ -2,10 +2,10 @@
  * @vitest-environment jsdom
  */
 
-import type { Client } from '@sentry/core';
-import { SentrySpan, spanToJSON } from '@sentry/core';
-import type { FetchHint, XhrHint } from '@sentry/browser-utils';
-import { SENTRY_XHR_DATA_KEY } from '@sentry/browser-utils';
+import type { Client } from '@mytracelight/core';
+import { MyTraceLightSpan, spanToJSON } from '@mytracelight/core';
+import type { FetchHint, XhrHint } from '@mytracelight/browser-utils';
+import { MYTRACELIGHT_XHR_DATA_KEY } from '@mytracelight/browser-utils';
 import { URL_FULL } from '@sentry/conventions/attributes';
 import { describe, expect, test } from 'vitest';
 import {
@@ -162,7 +162,7 @@ describe('GraphqlClient', () => {
     test('should parse xhr payload', () => {
       const hint: XhrHint = {
         xhr: {
-          [SENTRY_XHR_DATA_KEY]: {
+          [MYTRACELIGHT_XHR_DATA_KEY]: {
             method: 'POST',
             url: 'http://example.com/test',
             status_code: 200,
@@ -318,10 +318,10 @@ describe('GraphqlClient', () => {
       endpoints: Array<string | RegExp>,
       graphQLDocument = true,
       traceLifecycle: 'static' | 'stream' = 'static',
-    ): (span: SentrySpan, hint: FetchHint | XhrHint) => void {
-      let capturedListener: ((span: SentrySpan, hint: FetchHint | XhrHint) => void) | undefined;
+    ): (span: MyTraceLightSpan, hint: FetchHint | XhrHint) => void {
+      let capturedListener: ((span: MyTraceLightSpan, hint: FetchHint | XhrHint) => void) | undefined;
       const mockClient = {
-        on: (eventName: string, cb: (span: SentrySpan, hint: FetchHint | XhrHint) => void) => {
+        on: (eventName: string, cb: (span: MyTraceLightSpan, hint: FetchHint | XhrHint) => void) => {
           if (eventName === 'beforeOutgoingRequestSpan') {
             capturedListener = cb;
           }
@@ -357,7 +357,7 @@ describe('GraphqlClient', () => {
 
     test('enriches http.client span for absolute URLs', () => {
       const handler = setupHandler([/\/graphql$/]);
-      const span = new SentrySpan({
+      const span = new MyTraceLightSpan({
         name: 'POST http://localhost:4000/graphql',
         op: 'http.client',
         attributes: {
@@ -378,7 +378,7 @@ describe('GraphqlClient', () => {
 
     test('keeps the low-cardinality span name with span streaming enabled', () => {
       const handler = setupHandler([/\/graphql$/], true, 'stream');
-      const span = new SentrySpan({
+      const span = new MyTraceLightSpan({
         name: 'POST localhost:4000',
         op: 'http.client',
         attributes: {
@@ -398,7 +398,7 @@ describe('GraphqlClient', () => {
 
     test('records the operation on a persisted request, which has no query document', () => {
       const handler = setupHandler([/\/graphql$/], true, 'stream');
-      const span = new SentrySpan({
+      const span = new MyTraceLightSpan({
         name: 'POST localhost:4000',
         op: 'http.client',
         attributes: {
@@ -423,7 +423,7 @@ describe('GraphqlClient', () => {
 
     test('enriches http.client span when only url.full is present', () => {
       const handler = setupHandler([/\/graphql$/]);
-      const span = new SentrySpan({
+      const span = new MyTraceLightSpan({
         name: 'POST http://localhost:4000/graphql',
         op: 'http.client',
         attributes: {
@@ -441,7 +441,7 @@ describe('GraphqlClient', () => {
 
     test('enriches http.client span for relative URLs', () => {
       const handler = setupHandler([/\/graphql$/]);
-      const span = new SentrySpan({
+      const span = new MyTraceLightSpan({
         name: 'POST /graphql',
         op: 'http.client',
         attributes: {
@@ -459,7 +459,7 @@ describe('GraphqlClient', () => {
 
     test('does nothing when no URL attribute is present', () => {
       const handler = setupHandler([/\/graphql$/]);
-      const span = new SentrySpan({
+      const span = new MyTraceLightSpan({
         name: 'POST',
         op: 'http.client',
         attributes: {
@@ -476,7 +476,7 @@ describe('GraphqlClient', () => {
 
     test('does nothing when span op is not http.client', () => {
       const handler = setupHandler([/\/graphql$/]);
-      const span = new SentrySpan({
+      const span = new MyTraceLightSpan({
         name: 'custom span',
         op: 'custom',
         attributes: {
@@ -494,7 +494,7 @@ describe('GraphqlClient', () => {
 
     test('omits graphql.document when dataCollection.graphQL.document is false', () => {
       const handler = setupHandler([/\/graphql$/], false);
-      const span = new SentrySpan({
+      const span = new MyTraceLightSpan({
         name: 'POST http://localhost:4000/graphql',
         op: 'http.client',
         attributes: {

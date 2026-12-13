@@ -1,5 +1,5 @@
-import type { Client, IntegrationFn } from '@sentry/core';
-import { defineIntegration, getClient, withMonitor } from '@sentry/core';
+import type { Client, IntegrationFn } from '@mytracelight/core';
+import { defineIntegration, getClient, withMonitor } from '@mytracelight/core';
 import { parseScheduleToString } from './deno-cron-format';
 
 type CronOptions = { backoffSchedule?: number[]; signal?: AbortSignal };
@@ -64,9 +64,9 @@ const _denoCronIntegration = (() => {
  * Enabled by default in the Deno SDK.
  *
  * ```js
- * Sentry.init({
+ * MyTraceLight.init({
  *   integrations: [
- *     Sentry.denoCronIntegration(),
+ *     MyTraceLight.denoCronIntegration(),
  *   ],
  * })
  * ```

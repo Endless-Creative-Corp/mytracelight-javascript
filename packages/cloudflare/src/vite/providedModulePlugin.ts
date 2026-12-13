@@ -14,7 +14,7 @@ interface ResolveContext {
   warn(message: string): void;
 }
 
-/** The plugin shape `sentryCloudflareVitePlugin` composes. */
+/** The plugin shape `mytracelightCloudflareVitePlugin` composes. */
 export interface ProvidedModulePlugin {
   name: string;
   applyToEnvironment(environment: { config: { consumer: string } }): boolean;
@@ -24,26 +24,26 @@ export interface ProvidedModulePlugin {
 }
 
 export interface ProvidedModulePluginOptions {
-  /** Vite plugin name, e.g. `sentry-cloudflare-mastra-observability-provider`. */
+  /** Vite plugin name, e.g. `mytracelight-cloudflare-mastra-observability-provider`. */
   name: string;
   /** Bare specifier of the package to provide, e.g. `@mastra/observability`. */
   moduleName: string;
-  /** Namespace binding the injected import uses, e.g. `__SENTRY_MASTRA_OBSERVABILITY__`. */
+  /** Namespace binding the injected import uses, e.g. `__MYTRACELIGHT_MASTRA_OBSERVABILITY__`. */
   identifier: string;
-  /** Basename of the `@sentry/server-utils` integration module to inject into, e.g. `mastra`. */
+  /** Basename of the `@mytracelight/server-utils` integration module to inject into, e.g. `mastra`. */
   integrationModule: string;
 }
 
 /**
- * Build the matcher for one `@sentry/server-utils` integration module.
+ * Build the matcher for one `@mytracelight/server-utils` integration module.
  *
  * Plain `endsWith`, not a `RegExp`: nothing here needs pattern matching, and building one from
  * a caller-supplied string would need escaping, which is the only reason this file would have to
- * import from `@sentry/core`. A build-time plugin should not drag the SDK into the build.
+ * import from `@mytracelight/core`. A build-time plugin should not drag the SDK into the build.
  */
 export function createIntegrationModuleMatcher(integrationModule: string): (id: string) => boolean {
   // The ESM build only: a worker never loads the CJS one.
-  const suffix = `@sentry/server-utils/build/esm/integrations/${integrationModule}.js`;
+  const suffix = `@mytracelight/server-utils/build/esm/integrations/${integrationModule}.js`;
 
   return (id: string): boolean =>
     id
@@ -53,9 +53,9 @@ export function createIntegrationModuleMatcher(integrationModule: string): (id: 
 }
 
 function buildProviderSnippet({ moduleName, identifier }: ProvidedModulePluginOptions): string {
-  const marker = 'globalThis.__SENTRY_ORCHESTRION__';
+  const marker = 'globalThis.__MYTRACELIGHT_ORCHESTRION__';
 
-  // A getter: Sentry's module can evaluate before the provided package has initialized.
+  // A getter: MyTraceLight's module can evaluate before the provided package has initialized.
   return (
     `import * as ${identifier} from '${moduleName}';\n` +
     `(${marker} = ${marker} || {});\n` +
@@ -66,18 +66,18 @@ function buildProviderSnippet({ moduleName, identifier }: ProvidedModulePluginOp
 }
 
 /**
- * Build a Vite plugin that hands a package to one of Sentry's integration modules in a bundled
+ * Build a Vite plugin that hands a package to one of MyTraceLight's integration modules in a bundled
  * worker, which has no `node_modules` to resolve it from. For Mastra, this prepends roughly the
- * following to `@sentry/server-utils/build/esm/integrations/mastra.js`:
+ * following to `@mytracelight/server-utils/build/esm/integrations/mastra.js`:
  *
  * ```js
- * import * as __SENTRY_MASTRA_OBSERVABILITY__ from '@mastra/observability';
- * globalThis.__SENTRY_ORCHESTRION__.providedModules['@mastra/observability'] = __SENTRY_MASTRA_OBSERVABILITY__; // as a getter
+ * import * as __MYTRACELIGHT_MASTRA_OBSERVABILITY__ from '@mastra/observability';
+ * globalThis.__MYTRACELIGHT_ORCHESTRION__.providedModules['@mastra/observability'] = __MYTRACELIGHT_MASTRA_OBSERVABILITY__; // as a getter
  * ```
  *
  * Only for packages the app doesn't import itself: this import is what brings them into the bundle.
  * A package the app loads anyway publishes itself instead (`selfProvidedModules`), which adds no
- * edge to Sentry's module and so can't close a cycle.
+ * edge to MyTraceLight's module and so can't close a cycle.
  */
 export function createProvidedModulePlugin(options: ProvidedModulePluginOptions): ProvidedModulePlugin {
   const isIntegrationModuleId = createIntegrationModuleMatcher(options.integrationModule);
@@ -108,7 +108,7 @@ export function createProvidedModulePlugin(options: ProvidedModulePluginOptions)
       try {
         // The environment's own resolver, so the probe uses the conditions the injected import
         // will. That is what a `require.resolve` probe cannot do: an ESM-only package has no
-        // `require` condition and reads as missing. Resolved from the app root, not from Sentry's
+        // `require` condition and reads as missing. Resolved from the app root, not from MyTraceLight's
         // own install.
         const resolved = await this.resolve(options.moduleName, resolve(root, 'noop.js'));
         if (!resolved) return;
@@ -117,7 +117,7 @@ export function createProvidedModulePlugin(options: ProvidedModulePluginOptions)
         // rather than silently shipping a worker with no instrumentation, and surface the original
         // cause: the import error Vite raises next says nothing about why resolution broke.
         this.warn(
-          `[Sentry] could not resolve ${options.moduleName} while probing for it; injecting the provider anyway. ${
+          `[MyTraceLight] could not resolve ${options.moduleName} while probing for it; injecting the provider anyway. ${
             (error as Error | undefined)?.message ?? error
           }`,
         );

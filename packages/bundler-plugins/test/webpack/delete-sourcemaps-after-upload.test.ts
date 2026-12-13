@@ -4,7 +4,7 @@ import * as path from 'path';
 import { EntryPlugin, SourceMapDevToolPlugin, webpack } from 'webpack';
 import type { Compiler, Configuration, Stats } from 'webpack';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { sentryWebpackPlugin } from '../../src/webpack/index';
+import { mytracelightWebpackPlugin } from '../../src/webpack/index';
 import type { InternalOptions, Options } from '../../src/core';
 
 const { mockSourcemapUpload, mockReleaseCreate } = vi.hoisted(() => ({
@@ -12,8 +12,8 @@ const { mockSourcemapUpload, mockReleaseCreate } = vi.hoisted(() => ({
   mockReleaseCreate: vi.fn(),
 }));
 
-vi.mock('sentry', () => ({
-  createSentrySDK: () => ({
+vi.mock('../../src/core/mytracelight-cli', () => ({
+  createMyTraceLightSDK: () => ({
     release: { create: mockReleaseCreate, finalize: vi.fn(), 'set-commits': vi.fn(), deploy: vi.fn() },
     sourcemap: { upload: mockSourcemapUpload, inject: vi.fn() },
     run: vi.fn(),
@@ -87,7 +87,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (webpack)', () => {
       uploads.push({ directory, files });
     });
 
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-webpack-delete-maps-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-webpack-delete-maps-'));
     outDir = path.join(tmpDir, 'dist');
     fs.writeFileSync(path.join(tmpDir, 'entry.js'), 'export const answer = 42;\nconsole.log(answer);\n');
     fs.writeFileSync(path.join(tmpDir, 'worker.js'), 'globalThis.workerLoaded = true;\n');
@@ -104,7 +104,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (webpack)', () => {
       context: tmpDir,
       entry: './entry.js',
       output: { path: outDir, filename: 'bundle.js' },
-      plugins: [sentryWebpackPlugin({ ...credentials, ...pluginOptions })],
+      plugins: [mytracelightWebpackPlugin({ ...credentials, ...pluginOptions })],
       ...overrides,
     };
   }
@@ -222,7 +222,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (webpack)', () => {
       devtool: false,
       plugins: [
         new SourceMapDevToolPlugin({ filename: '[file].map' }),
-        sentryWebpackPlugin({ ...credentials, silent: false }),
+        mytracelightWebpackPlugin({ ...credentials, silent: false }),
       ],
     });
 
@@ -306,7 +306,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (webpack)', () => {
 
   it('serves every compiler of a MultiCompiler on its own', async () => {
     const otherOutDir = path.join(tmpDir, 'dist-other');
-    const plugin = sentryWebpackPlugin(credentials);
+    const plugin = mytracelightWebpackPlugin(credentials);
 
     await build([
       { ...config(), plugins: [plugin] },
@@ -319,7 +319,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (webpack)', () => {
   });
 
   it('stages the bundles of child compilers with the parent compilation', async () => {
-    await build({ ...config(), plugins: [sentryWebpackPlugin(credentials), createChildCompilerPlugin(tmpDir)] });
+    await build({ ...config(), plugins: [mytracelightWebpackPlugin(credentials), createChildCompilerPlugin(tmpDir)] });
 
     expect(fs.readdirSync(outDir).sort()).toEqual(['bundle.js', 'worker.js']);
     expect(uploads).toHaveLength(1);
@@ -352,7 +352,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (webpack)', () => {
     };
 
     await expect(
-      build({ ...config(), plugins: [failingPlugin, sentryWebpackPlugin({ ...credentials, silent: false })] }),
+      build({ ...config(), plugins: [failingPlugin, mytracelightWebpackPlugin({ ...credentials, silent: false })] }),
     ).rejects.toThrow('afterEmit failed');
 
     try {
@@ -360,7 +360,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (webpack)', () => {
       expect(uploads).toHaveLength(0);
       expect(createdFolders).toHaveLength(1);
       expect(fs.existsSync(createdFolders[0]!)).toBe(true);
-      expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining(`sentry sourcemap upload ${createdFolders[0]}`));
+      expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining(`mytracelight sourcemap upload ${createdFolders[0]}`));
     } finally {
       fs.rmSync(createdFolders[0]!, { recursive: true, force: true });
     }
@@ -388,7 +388,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (webpack)', () => {
       expect(uploads).toHaveLength(0);
       expect(createdFolders).toHaveLength(1);
       expect(fs.existsSync(createdFolders[0]!)).toBe(true);
-      expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining(`sentry sourcemap upload ${createdFolders[0]}`));
+      expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining(`mytracelight sourcemap upload ${createdFolders[0]}`));
     } finally {
       fs.rmSync(createdFolders[0]!, { recursive: true, force: true });
     }
@@ -409,7 +409,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (webpack)', () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     await build({
       ...config({ silent: false }),
-      plugins: [sentryWebpackPlugin({ ...credentials, silent: false }), breakSourceMap],
+      plugins: [mytracelightWebpackPlugin({ ...credentials, silent: false }), breakSourceMap],
     });
 
     expect(fs.readdirSync(outDir).sort()).toEqual(['bundle.js']);
@@ -422,7 +422,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (webpack)', () => {
     await build({
       ...config({ silent: false }, { devtool: 'hidden-source-map' }),
       plugins: [
-        sentryWebpackPlugin({ ...credentials, silent: false, sourcemaps: { deleteSourcemapsAfterUpload: true } }),
+        mytracelightWebpackPlugin({ ...credentials, silent: false, sourcemaps: { deleteSourcemapsAfterUpload: true } }),
         breakSourceMap,
       ],
     });

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { findAbsolutePathImports } from '@sentry-internal/test-utils';
+import { findAbsolutePathImports } from '@mytracelight-internal/test-utils';
 import { spawnSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -23,7 +23,7 @@ test('emits no absolute-path imports into the relocated standalone output', () =
 // spans through its own wrapping either way. The runner's Node takes the `Module.registerHooks` path,
 // which never loads the hook, so force the `Module.register()` path that Node < 24.13 takes.
 test('registers the orchestrion loader hook from the standalone output', () => {
-  const registerSuffix = path.join('@sentry', 'server-runtime-injection', 'build', 'cjs', 'register.js');
+  const registerSuffix = path.join('@mytracelight', 'server-runtime-injection', 'build', 'cjs', 'register.js');
   const registerPath = fs
     .readdirSync(path.join(process.cwd(), '.next', 'standalone'), { recursive: true, withFileTypes: true })
     .map(entry => path.join(entry.parentPath, entry.name))
@@ -33,7 +33,7 @@ test('registers the orchestrion loader hook from the standalone output', () => {
   const script = `
     require('node:module').registerHooks = undefined;
     require(${JSON.stringify(registerPath)}).registerDiagnosticsChannelInjection();
-    const marker = globalThis.__SENTRY__?.__SENTRY_ORCHESTRION__ ?? globalThis.__SENTRY_ORCHESTRION__;
+    const marker = globalThis.__MYTRACELIGHT__?.__MYTRACELIGHT_ORCHESTRION__ ?? globalThis.__MYTRACELIGHT_ORCHESTRION__;
     process.stdout.write(JSON.stringify(marker));
   `;
   const { stdout, stderr } = spawnSync(process.execPath, ['-e', script], { encoding: 'utf8' });

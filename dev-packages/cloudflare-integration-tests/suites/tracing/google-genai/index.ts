@@ -1,13 +1,13 @@
 import { GoogleGenAI } from '@google/genai';
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
 // `@google/genai` has no per-client fetch option — it calls the global `fetch`
 // directly. Override it (gated to the Gemini host) so the SDK runs on
-// workerd without hitting the network, while Sentry envelope delivery still
+// workerd without hitting the network, while MyTraceLight envelope delivery still
 // uses the original fetch.
 const originalFetch = globalThis.fetch;
 globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -39,9 +39,9 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   );
 }) as typeof fetch;
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1.0,
     dataCollection: { genAI: { inputs: true } },
   }),
@@ -49,7 +49,7 @@ export default Sentry.withSentry(
     async fetch(_request, _env, _ctx) {
       // Wrapped in-request so the SDK is initialized when recording options are resolved, which is
       // also the only place a real Worker can read its API key from `env`.
-      const client = Sentry.instrumentGoogleGenAIClient(new GoogleGenAI({ apiKey: 'mock-api-key' }));
+      const client = MyTraceLight.instrumentGoogleGenAIClient(new GoogleGenAI({ apiKey: 'mock-api-key' }));
 
       // Test 1: chats.create and sendMessage flow
       // Every field here is read back off the chat instance for each message the chat sends, so

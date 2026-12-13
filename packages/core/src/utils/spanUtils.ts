@@ -11,8 +11,8 @@ import {
   SENTRY_OP,
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
-import { SEMANTIC_ATTRIBUTE_SENTRY_CUSTOM_SPAN_NAME } from '../semanticAttributes';
-import type { SentrySpan } from '../tracing/sentrySpan';
+import { SEMANTIC_ATTRIBUTE_MYTRACELIGHT_CUSTOM_SPAN_NAME } from '../semanticAttributes';
+import type { MyTraceLightSpan } from '../tracing/mytracelightSpan';
 import { isStatusErrorMessageValid, SPAN_STATUS_OK, SPAN_STATUS_UNSET } from '../tracing/spanstatus';
 import { getCapturedScopesOnSpan } from '../tracing/utils';
 import type { TraceContext } from '../types/context';
@@ -31,7 +31,7 @@ import type { SpanStatus } from '../types/spanStatus';
 import { addNonEnumerableProperty } from '../utils/object';
 import { generateSpanId } from '../utils/propagationContext';
 import { performanceTimeToSeconds, timestampInSeconds } from '../utils/time';
-import { generateSentryTraceHeader, generateTraceparentHeader } from '../utils/tracing';
+import { generateMyTraceLightTraceHeader, generateTraceparentHeader } from '../utils/tracing';
 import { _getSpanForScope } from './spanOnScope';
 
 // These are aligned with OpenTelemetry trace flags
@@ -80,12 +80,12 @@ export function spanToTraceContext(span: Span): TraceContext {
 }
 
 /**
- * Convert a Span to a Sentry trace header.
+ * Convert a Span to a MyTraceLight trace header.
  */
 export function spanToTraceHeader(span: Span): string {
   const { traceId, spanId } = span.spanContext();
   const sampled = spanIsSampled(span);
-  return generateSentryTraceHeader(traceId, spanId, sampled);
+  return generateMyTraceLightTraceHeader(traceId, spanId, sampled);
 }
 
 /**
@@ -188,7 +188,7 @@ export function otelTimeInputToSeconds(input: SpanTimeInput | undefined): number
 // This is not avoidable as we need `spanToJSON` in `spanUtils.ts`, which in turn is needed by `span.ts` for backwards compatibility.
 // And `spanToJSON` needs the Span class from `span.ts` to check here.
 export function spanToStaticSpanJSON(span: Span): SpanJSON {
-  if (spanIsSentrySpan(span)) {
+  if (spanIsMyTraceLightSpan(span)) {
     return span.getStaticSpanJSON();
   }
 
@@ -229,7 +229,7 @@ export function spanToStaticSpanJSON(span: Span): SpanJSON {
  * Convert a span to a JSON representation.
  */
 export function spanToJSON(span: Span): StreamedSpanJSON {
-  if (spanIsSentrySpan(span)) {
+  if (spanIsMyTraceLightSpan(span)) {
     return span.getSpanJSON();
   }
 
@@ -283,7 +283,7 @@ function getOtelParentSpanId(span: OpenTelemetrySdkTraceBaseSpan): string | unde
 
 /**
  * Converts a {@link StreamedSpanJSON} to a {@link SerializedSpan}.
- * This is the final serialized span format that is sent to Sentry.
+ * This is the final serialized span format that is sent to MyTraceLight.
  * The returned serilaized spans must not be consumed by users or SDK integrations.
  */
 export function streamedSpanJsonToSerializedSpan(spanJson: StreamedSpanJSON): SerializedStreamedSpan {
@@ -320,8 +320,8 @@ export interface OpenTelemetrySdkTraceBaseSpan extends Span {
  * Sadly, due to circular dependency checks we cannot actually import the Span class here and check for instanceof.
  * :( So instead we approximate this by checking if it has the `getSpanJSON` method.
  */
-export function spanIsSentrySpan(span: Span): span is SentrySpan {
-  return typeof (span as SentrySpan).getSpanJSON === 'function';
+export function spanIsMyTraceLightSpan(span: Span): span is MyTraceLightSpan {
+  return typeof (span as MyTraceLightSpan).getSpanJSON === 'function';
 }
 
 /**
@@ -351,7 +351,7 @@ export function getStatusMessage(status: SpanStatus | undefined): string {
 }
 
 /**
- * Convert the various statuses to the simple ones expected by Sentry for streamed spans ('ok' is default).
+ * Convert the various statuses to the simple ones expected by MyTraceLight for streamed spans ('ok' is default).
  */
 export function getSimpleStatus(status: SpanStatus | undefined): 'ok' | 'error' {
   return !status ||
@@ -492,11 +492,11 @@ export function getActiveSpan(scope?: Scope): Span | undefined {
 
 /**
  * Updates the name of the given span and ensures that the span name is not
- * overwritten by the Sentry SDK.
+ * overwritten by the MyTraceLight SDK.
  *
  * Use this function instead of `span.updateName()` if you want to make sure that
  * your name is kept. For some spans, for example root `http.server` spans the
- * Sentry SDK would otherwise overwrite the span name with a high-quality name
+ * MyTraceLight SDK would otherwise overwrite the span name with a high-quality name
  * it infers when the span ends.
  *
  * Use this function in server code or when your span is started on the server
@@ -509,7 +509,7 @@ export function getActiveSpan(scope?: Scope): Span | undefined {
 export function updateSpanName(span: Span, name: string): void {
   span.updateName(name);
   span.setAttributes({
-    [SEMANTIC_ATTRIBUTE_SENTRY_CUSTOM_SPAN_NAME]: name,
+    [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_CUSTOM_SPAN_NAME]: name,
   });
   INTERNAL_setSegmentNameSourceIfSegment(span, 'custom');
 }

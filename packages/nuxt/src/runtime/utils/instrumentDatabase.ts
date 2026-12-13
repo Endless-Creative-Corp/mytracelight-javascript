@@ -11,9 +11,9 @@ import {
   SPAN_STATUS_ERROR,
   startSpan,
   type StartSpanOptions,
-} from '@sentry/core';
-import { flushIfServerless } from '@sentry/core/server';
-import { getSqlQueryAttributes, getSqlSpanName, sanitizeSqlQuery, type SqlDialect } from '@sentry/server-utils';
+} from '@mytracelight/core';
+import { flushIfServerless } from '@mytracelight/core/server';
+import { getSqlQueryAttributes, getSqlSpanName, sanitizeSqlQuery, type SqlDialect } from '@mytracelight/server-utils';
 import type { Database, PreparedStatement } from 'db0';
 import { type DatabaseConnectionConfig, type DatabaseSpanData, getDatabaseSpanData } from './database-span-data';
 import { DB_QUERY_TEXT, DB_RESPONSE_RETURNED_ROWS, DB_SYSTEM_NAME } from '@sentry/conventions/attributes';
@@ -28,7 +28,7 @@ type MaybeInstrumentedDatabase = Database & {
 const patchedStatement = new WeakSet<PreparedStatement>();
 
 /**
- * The Sentry origin for the database plugin.
+ * The MyTraceLight origin for the database plugin.
  */
 const NUXT_DATABASE_ORIGIN = 'auto.db.nuxt';
 
@@ -65,7 +65,7 @@ export function createDatabasePlugin(
 }
 
 /**
- * Instruments a database instance with Sentry.
+ * Instruments a database instance with MyTraceLight.
  */
 function instrumentDatabase(db: MaybeInstrumentedDatabase, config?: DatabaseConnectionConfig): void {
   if (db.__sentry_instrumented__) {
@@ -158,7 +158,7 @@ function buildSqlTemplateQuery(strings: TemplateStringsArray, values: unknown[])
 }
 
 /**
- * Instruments a DB prepared statement with Sentry.
+ * Instruments a DB prepared statement with MyTraceLight.
  *
  * This is meant to be used as a top-level call, under the hood it calls `instrumentPreparedStatementQueries`
  * to patch the query methods. The reason for this abstraction is to ensure that the `bind` method is also patched.
@@ -181,7 +181,7 @@ function instrumentPreparedStatement(
 }
 
 /**
- * Patches the query methods of a DB prepared statement with Sentry.
+ * Patches the query methods of a DB prepared statement with MyTraceLight.
  */
 function instrumentPreparedStatementQueries(
   statement: PreparedStatement,

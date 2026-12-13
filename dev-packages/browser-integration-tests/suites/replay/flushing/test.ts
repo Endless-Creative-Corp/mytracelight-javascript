@@ -1,9 +1,9 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { getExpectedReplayEvent } from '../../../utils/replayEventTemplates';
 import { getReplayEvent, shouldSkipReplayTest, waitForReplayRequest } from '../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
 /*
  * In this test we're explicitly not forcing a flush by triggering a visibility change.
@@ -13,7 +13,7 @@ sentryTest.skip(shouldSkipReplayTest());
  * assert on the flush timestamps. Therefore we only assert that events were eventually
  * sent (i.e. flushed).
  */
-sentryTest('replay events are flushed after max flush delay was reached', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('replay events are flushed after max flush delay was reached', async ({ getLocalTestUrl, page }) => {
   const reqPromise0 = waitForReplayRequest(page, 0);
   const reqPromise1 = waitForReplayRequest(page, 1);
   const reqPromise2 = waitForReplayRequest(page, 2);

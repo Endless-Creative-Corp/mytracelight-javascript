@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn } from 'node:child_process';
 import { expect, test } from '@playwright/test';
-import { getRuntime, getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getRuntime, getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 import { URL_FULL, URL_PATH } from '@sentry/conventions/attributes';
 import { HTTP_SERVER } from '@sentry/conventions/op';
 

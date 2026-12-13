@@ -1,17 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequest } from '../../../utils/helpers';
 
 const bundle = process.env.PW_BUNDLE || '';
 // We only want to run this in non-CDN bundle mode because
 // thirdPartyErrorFilterIntegration is only available in the NPM package
 if (bundle.startsWith('bundle')) {
-  sentryTest.skip();
+  mytracelightTest.skip();
 }
 
-sentryTest('tags event if contains at least one third-party frame', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('tags event if contains at least one third-party frame', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const errorEventPromise = waitForErrorRequest(page, e => {
@@ -40,7 +40,7 @@ sentryTest('tags event if contains at least one third-party frame', async ({ get
  *
  * see https://github.com/getsentry/sentry-javascript/issues/17674
  */
-sentryTest(
+mytracelightTest(
   "doesn't tag event if doesn't contain third-party frames",
   async ({ getLocalTestUrl, page, browserName }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });

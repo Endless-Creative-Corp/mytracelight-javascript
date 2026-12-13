@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import {
   getFullRecordingSnapshots,
   normalize,
@@ -7,9 +7,9 @@ import {
   waitForReplayRequest,
 } from '../../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest('replay should handle unicode characters', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('replay should handle unicode characters', async ({ getLocalTestUrl, page }) => {
   const reqPromise0 = waitForReplayRequest(page, 0);
 
   const url = await getLocalTestUrl({ testDir: __dirname });

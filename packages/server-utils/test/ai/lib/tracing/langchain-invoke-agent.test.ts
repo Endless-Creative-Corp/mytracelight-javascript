@@ -18,24 +18,24 @@ import {
   spanToJSON,
   spanToStaticSpanJSON,
   startSpan,
-} from '@sentry/core';
-import type { ClientOptions, Span } from '@sentry/core';
+} from '@mytracelight/core';
+import type { ClientOptions, Span } from '@mytracelight/core';
 import { createLangChainCallbackHandler } from '../../../../src/ai/langchain';
 import { MAX_TRACKED_LANGCHAIN_RUNS } from '../../../../src/ai/langchain/constants';
 import { getDefaultTestClientOptions, TestClient } from '../../../mocks/client';
 
 beforeEach(() => {
-  getMainCarrier().__SENTRY__ = undefined;
+  getMainCarrier().__MYTRACELIGHT__ = undefined;
 });
 
 afterEach(() => {
-  getMainCarrier().__SENTRY__ = undefined;
+  getMainCarrier().__MYTRACELIGHT__ = undefined;
 });
 
 function setupClient(traceLifecycle: 'static' | 'stream' = 'static', options: Partial<ClientOptions> = {}): Span[] {
   const client = new TestClient(
     getDefaultTestClientOptions({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       tracesSampleRate: 1,
       traceLifecycle,
       ...options,
@@ -355,7 +355,7 @@ describe('LangChain callback handler run tree', () => {
     expect(chainNames).toEqual(['chain inner', 'chain outer']);
   });
 
-  it('lets an id from Sentry.setConversationId() win over one from a child run', () => {
+  it('lets an id from MyTraceLight.setConversationId() win over one from a child run', () => {
     const endedSpans = setupClient();
     getClient()!.addIntegration(conversationIdIntegration());
     const handler = createLangChainCallbackHandler();

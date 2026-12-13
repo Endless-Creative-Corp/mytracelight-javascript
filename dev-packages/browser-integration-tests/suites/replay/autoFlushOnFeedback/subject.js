@@ -1,9 +1,9 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
 document.getElementById('open').addEventListener('click', () => {
-  Sentry.getClient().emit('openFeedbackWidget');
+  MyTraceLight.getClient().emit('openFeedbackWidget');
 });
 
 document.getElementById('send').addEventListener('click', () => {
-  Sentry.getClient().emit('beforeSendFeedback');
+  MyTraceLight.getClient().emit('beforeSendFeedback');
 });

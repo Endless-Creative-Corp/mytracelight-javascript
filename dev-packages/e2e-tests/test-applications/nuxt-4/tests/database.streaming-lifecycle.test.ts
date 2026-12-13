@@ -1,13 +1,13 @@
 import { URL_PATH } from '@sentry/conventions/attributes';
 import { DB_QUERY } from '@sentry/conventions/op';
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpansUntilSegment, getSpanOp, waitForError } from '@sentry-internal/test-utils';
+import { collectStreamedSpansUntilSegment, getSpanOp, waitForError } from '@mytracelight-internal/test-utils';
 import { isViteServer, NITRO_ONLY } from './isViteServer';
 import { DB_ORIGIN, DB_SYSTEM_NAME, RUNTIME } from './runtime';
 
 test.skip(isViteServer, NITRO_ONLY);
 
-// `@sentry/cloudflare` does not capture D1 errors, so the error hook of Nitro captures them on Cloudflare. The D1
+// `@mytracelight/cloudflare` does not capture D1 errors, so the error hook of Nitro captures them on Cloudflare. The D1
 // error has a `cause`, so the event links the errors with an `exception_id`.
 const DB_ERROR_MECHANISM =
   RUNTIME === 'cloudflare'
@@ -38,7 +38,7 @@ test.describe('database integration', () => {
     const dbSpans = await dbSpansPromise;
     const dbSpan = dbSpans.find(span => span.name === 'SELECT users');
 
-    // On Cloudflare, `@sentry/cloudflare` and the database instrumentation of `@sentry/nuxt` must not both create a
+    // On Cloudflare, `@mytracelight/cloudflare` and the database instrumentation of `@mytracelight/nuxt` must not both create a
     // span for the same D1 query.
     expect(dbSpans.filter(span => span.name === 'SELECT users')).toHaveLength(1);
     expect(dbSpan?.status).toBe('ok');

@@ -1,1 +1,1 @@
-export const sentryConfig = {};
+export const mytracelightConfig = {};

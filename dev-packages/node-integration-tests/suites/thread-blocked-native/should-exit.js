@@ -1,9 +1,9 @@
-const Sentry = require('@sentry/node');
-const { eventLoopBlockIntegration } = require('@sentry/node-native');
+const MyTraceLight = require('@mytracelight/node');
+const { eventLoopBlockIntegration } = require('@mytracelight/node-native');
 
-function configureSentry() {
-  Sentry.init({
-    dsn: 'https://public@dsn.ingest.sentry.io/1337',
+function configureMyTraceLight() {
+  MyTraceLight.init({
+    dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
     release: '1.0',
     debug: true,
     integrations: [eventLoopBlockIntegration()],
@@ -11,7 +11,7 @@ function configureSentry() {
 }
 
 async function main() {
-  configureSentry();
+  configureMyTraceLight();
   await new Promise(resolve => setTimeout(resolve, 1000));
 }
 

@@ -1,9 +1,9 @@
 {
   "imports": {
-    "@sentry/hono": "npm:@sentry/hono",
-    "@sentry/hono/deno": "npm:@sentry/hono/deno",
-    "@sentry/deno": "npm:@sentry/deno",
-    "@sentry/core": "npm:@sentry/core",
+    "@mytracelight/hono": "npm:@mytracelight/hono",
+    "@mytracelight/hono/deno": "npm:@mytracelight/hono/deno",
+    "@mytracelight/deno": "npm:@mytracelight/deno",
+    "@mytracelight/core": "npm:@mytracelight/core",
     "@opentelemetry/api": "npm:@opentelemetry/api@^1.9.0",
     "hono": "npm:hono@^4.13.1"
   },

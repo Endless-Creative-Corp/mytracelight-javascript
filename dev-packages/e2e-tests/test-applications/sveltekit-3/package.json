@@ -10,17 +10,17 @@
     "clean": "npx rimraf node_modules pnpm-lock.yaml",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-    "check:sentry-types": "svelte-kit sync && tsc -p tsconfig.sentry-types.json",
+    "check:mytracelight-types": "svelte-kit sync && tsc -p tsconfig.mytracelight-types.json",
     "test:prod": "TEST_ENV=production playwright test",
-    "test:build": "pnpm install && pnpm check:sentry-types && pnpm build",
+    "test:build": "pnpm install && pnpm check:mytracelight-types && pnpm build",
     "test:assert": "pnpm test:prod"
   },
   "dependencies": {
-    "@sentry/sveltekit": "file:../../packed/sentry-sveltekit-packed.tgz"
+    "@mytracelight/sveltekit": "file:../../packed/mytracelight-sveltekit-packed.tgz"
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",
-    "@sentry-internal/test-utils": "file:../../packed/sentry-internal-test-utils-packed.tgz",
+    "@mytracelight-internal/test-utils": "file:../../packed/mytracelight-internal-test-utils-packed.tgz",
     "@sentry/conventions": "0.38.0",
     "@sveltejs/adapter-node": "^6.0.0",
     "@sveltejs/kit": "^3.0.0",

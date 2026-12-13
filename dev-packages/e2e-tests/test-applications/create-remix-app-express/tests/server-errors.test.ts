@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
-test('Sends a loader error to Sentry', async ({ page }) => {
+test('Sends a loader error to MyTraceLight', async ({ page }) => {
   const loaderErrorPromise = waitForError('create-remix-app-express', errorEvent => {
     return errorEvent?.exception?.values?.[0]?.value === 'Loader Error';
   });
@@ -104,7 +104,7 @@ test('Reports an error thrown from an action', async ({ request }) => {
 
 test('Reports a thrown json() error response with statusText', async ({ request }) => {
   const errorPromise = waitForError('create-remix-app-express', errorEvent => {
-    return errorEvent.exception?.values?.[0]?.value === 'Sentry Test Error';
+    return errorEvent.exception?.values?.[0]?.value === 'MyTraceLight Test Error';
   });
 
   await request.post('/action-json-response/-3').catch(() => {});
@@ -132,7 +132,7 @@ test('Reports a thrown json() error response with object body', async ({ request
 
 test('Reports a thrown json() error response with string body', async ({ request }) => {
   const errorPromise = waitForError('create-remix-app-express', errorEvent => {
-    return errorEvent.exception?.values?.[0]?.value === 'Sentry Test Error [string body]';
+    return errorEvent.exception?.values?.[0]?.value === 'MyTraceLight Test Error [string body]';
   });
 
   await request.post('/action-json-response/-5').catch(() => {});
@@ -178,12 +178,12 @@ test('Reports a thrown plain object from an action', async ({ request }) => {
   expect(errorEvent.exception?.values?.[0]?.mechanism?.data?.function).toBe('remix.server.handleError');
 });
 
-test('Reports an SSR error and applies tags from wrapHandleErrorWithSentry', async ({ page }) => {
+test('Reports an SSR error and applies tags from wrapHandleErrorWithMyTraceLight', async ({ page }) => {
   const spanPromise = waitForStreamedSpan('create-remix-app-express', span => {
     return getSpanOp(span) === 'http.server' && span.name === 'GET ssr-error' && span.status === 'error';
   });
   const errorPromise = waitForError('create-remix-app-express', errorEvent => {
-    return errorEvent.exception?.values?.[0]?.value === 'Sentry SSR Test Error';
+    return errorEvent.exception?.values?.[0]?.value === 'MyTraceLight SSR Test Error';
   });
 
   await page.goto('/ssr-error').catch(() => {});
@@ -192,7 +192,7 @@ test('Reports an SSR error and applies tags from wrapHandleErrorWithSentry', asy
   const errorEvent = await errorPromise;
 
   expect(span.attributes['http.response.status_code']?.value).toBe(500);
-  // `wrapHandleErrorWithSentry` sets the tag on the scope, which only events carry.
+  // `wrapHandleErrorWithMyTraceLight` sets the tag on the scope, which only events carry.
   expect(errorEvent.tags?.['remix-test-tag']).toBe('remix-test-value');
   expect(errorEvent.exception?.values?.[0]?.mechanism).toMatchObject({
     handled: false,

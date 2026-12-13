@@ -1,12 +1,12 @@
-import type { PropagationContext, Span } from '@sentry/core';
+import type { PropagationContext, Span } from '@mytracelight/core';
 import {
   addChildSpanToSpan,
   debug,
-  SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE,
-  SentrySpan,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE,
+  MyTraceLightSpan,
   spanToJSON,
   timestampInSeconds,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BrowserClient } from '../../src';
 import type { PreviousTraceInfo } from '../../src/tracing/linkedTraces';
@@ -46,7 +46,7 @@ describe('linkTraces', () => {
     });
 
     it("doesn't add a link if the passed span is not the root span", () => {
-      const rootSpan = new SentrySpan({
+      const rootSpan = new MyTraceLightSpan({
         name: 'test',
         parentSpanId: undefined,
         sampled: true,
@@ -54,7 +54,7 @@ describe('linkTraces', () => {
         traceId: '456',
       });
 
-      const childSpan = new SentrySpan({
+      const childSpan = new MyTraceLightSpan({
         name: 'test',
         parentSpanId: '123',
         spanId: '456',
@@ -70,7 +70,7 @@ describe('linkTraces', () => {
     });
 
     it('adds a link from the first trace root span to the second trace root span', () => {
-      const rootSpanTrace1 = new SentrySpan({
+      const rootSpanTrace1 = new MyTraceLightSpan({
         name: 'test',
         parentSpanId: undefined,
         sampled: true,
@@ -82,7 +82,7 @@ describe('linkTraces', () => {
 
       expect(spanToJSON(rootSpanTrace1).links).toBeUndefined();
 
-      const rootSpanTrace2 = new SentrySpan({
+      const rootSpanTrace2 = new MyTraceLightSpan({
         name: 'test',
         parentSpanId: undefined,
         sampled: true,
@@ -105,7 +105,7 @@ describe('linkTraces', () => {
     });
 
     it("doesn't add a link to the second root span if it is part of the same trace", () => {
-      const rootSpanTrace1 = new SentrySpan({
+      const rootSpanTrace1 = new MyTraceLightSpan({
         name: 'test',
         parentSpanId: undefined,
         sampled: true,
@@ -117,7 +117,7 @@ describe('linkTraces', () => {
 
       expect(spanToJSON(rootSpanTrace1).links).toBeUndefined();
 
-      const rootSpan2Trace = new SentrySpan({
+      const rootSpan2Trace = new MyTraceLightSpan({
         name: 'test',
         parentSpanId: undefined,
         sampled: true,
@@ -165,7 +165,7 @@ describe('addPreviousTraceSpanLink', () => {
       sampleRate: 0.5,
     };
 
-    const currentSpan = new SentrySpan({
+    const currentSpan = new MyTraceLightSpan({
       name: 'test',
       startTimestamp: currentSpanStart,
       parentSpanId: '789',
@@ -220,7 +220,7 @@ describe('addPreviousTraceSpanLink', () => {
         sampleRate: sampleRate as number,
       };
 
-      const currentSpan = new SentrySpan({
+      const currentSpan = new MyTraceLightSpan({
         name: 'test',
         startTimestamp: currentSpanStart,
         parentSpanId: '789',
@@ -257,7 +257,7 @@ describe('addPreviousTraceSpanLink', () => {
       sampleRate: 0,
     };
 
-    const currentSpan = new SentrySpan({
+    const currentSpan = new MyTraceLightSpan({
       name: 'test',
       startTimestamp: currentSpanStart,
       parentSpanId: '789',
@@ -265,7 +265,7 @@ describe('addPreviousTraceSpanLink', () => {
       traceId: 'def',
       sampled: true,
       attributes: {
-        [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: sampleRate,
+        [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: sampleRate,
       },
     });
 
@@ -296,7 +296,7 @@ describe('addPreviousTraceSpanLink', () => {
       sampleRate: 0.4,
     };
 
-    const currentSpan = new SentrySpan({
+    const currentSpan = new MyTraceLightSpan({
       name: 'test',
       startTimestamp: currentSpanStart,
       parentSpanId: '789',
@@ -304,7 +304,7 @@ describe('addPreviousTraceSpanLink', () => {
       traceId: 'def',
       sampled: true,
       attributes: {
-        [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: 0.5,
+        [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 0.5,
       },
     });
 
@@ -337,7 +337,7 @@ describe('addPreviousTraceSpanLink', () => {
       sampleRate: 0.5,
     };
 
-    const currentSpan = new SentrySpan({
+    const currentSpan = new MyTraceLightSpan({
       name: 'test',
       op: 'navigation',
       startTimestamp: currentSpanStart,
@@ -380,7 +380,7 @@ describe('addPreviousTraceSpanLink', () => {
       sampleRate: 0.5,
     };
 
-    const currentSpan = new SentrySpan({
+    const currentSpan = new MyTraceLightSpan({
       name: '/dashboard',
       startTimestamp: currentSpanStart,
     });
@@ -430,7 +430,7 @@ describe('addPreviousTraceSpanLink', () => {
 
     const currentSpanStart = timestampInSeconds();
 
-    const currentSpan = new SentrySpan({
+    const currentSpan = new MyTraceLightSpan({
       name: '/dashboard',
       links: [
         {
@@ -478,7 +478,7 @@ describe('addPreviousTraceSpanLink', () => {
 
   it("doesn't add a link and returns the current span's data as previous trace info, if previous trace info was undefined", () => {
     const currentSpanStart = timestampInSeconds();
-    const currentSpan = new SentrySpan({ name: 'test', startTimestamp: currentSpanStart });
+    const currentSpan = new MyTraceLightSpan({ name: 'test', startTimestamp: currentSpanStart });
 
     const oldPropagationContext = {
       sampleRand: 0.0126,
@@ -503,7 +503,7 @@ describe('addPreviousTraceSpanLink', () => {
 
   it("doesn't add a link and returns the unchanged previous trace info if the current span is part of the same trace", () => {
     const currentSpanStart = timestampInSeconds();
-    const currentSpan = new SentrySpan({
+    const currentSpan = new MyTraceLightSpan({
       name: 'test',
       startTimestamp: currentSpanStart,
       traceId: '123',

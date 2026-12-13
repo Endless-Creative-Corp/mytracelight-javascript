@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { sentryBunPlugin } from '../src/plugin';
+import { mytracelightBunPlugin } from '../src/plugin';
 
 const DEBUG_ID_MARKER = /sentry-dbid-([0-9a-f-]{36})/;
 const BUN_DEBUG_ID = /\/\/# debugId=([0-9A-F]{32})/;
@@ -19,11 +19,11 @@ function toUuid(bunDebugId: string): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-describe('sentryBunPlugin', () => {
+describe('mytracelightBunPlugin', () => {
   let tmpDir: string;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-bun-plugin-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-bun-plugin-'));
     fs.mkdirSync(path.join(tmpDir, 'src'));
     fs.writeFileSync(
       path.join(tmpDir, 'src', 'index.ts'),
@@ -46,7 +46,7 @@ describe('sentryBunPlugin', () => {
         target: 'bun',
         sourcemap,
         splitting: true,
-        plugins: [sentryBunPlugin({ telemetry: false, sourcemaps: { disable: 'disable-upload' } })],
+        plugins: [mytracelightBunPlugin({ telemetry: false, sourcemaps: { disable: 'disable-upload' } })],
       });
 
       expect(result.success).toBe(true);
@@ -84,7 +84,7 @@ describe('sentryBunPlugin', () => {
       target: 'bun',
       sourcemap,
       splitting: true,
-      plugins: [sentryBunPlugin({ telemetry: false, sourcemaps: { delete: deleteSourceMaps } })],
+      plugins: [mytracelightBunPlugin({ telemetry: false, sourcemaps: { delete: deleteSourceMaps } })],
     });
 
     expect(result.success).toBe(true);
@@ -143,7 +143,7 @@ describe('sentryBunPlugin', () => {
       entrypoints: [path.join(tmpDir, 'src', 'index.ts')],
       target: 'bun',
       sourcemap: 'external',
-      plugins: [sentryBunPlugin({ telemetry: false, sourcemaps: { disable: 'disable-upload' } })],
+      plugins: [mytracelightBunPlugin({ telemetry: false, sourcemaps: { disable: 'disable-upload' } })],
     });
 
     expect(result.success).toBe(true);

@@ -1,20 +1,20 @@
-import type { Integration } from '@sentry/core';
-import { getMainCarrier } from '@sentry/core';
-import type { NodeClient } from '@sentry/node';
-import * as SentryNode from '@sentry/node';
-import { SDK_VERSION } from '@sentry/node';
+import type { Integration } from '@mytracelight/core';
+import { getMainCarrier } from '@mytracelight/core';
+import type { NodeClient } from '@mytracelight/node';
+import * as MyTraceLightNode from '@mytracelight/node';
+import { SDK_VERSION } from '@mytracelight/node';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as LowQualityModule from '../../src/server/integration/lowQualityTransactionsFilterIntegration';
 import { init as reactRouterInit } from '../../src/server/sdk';
 
-const nodeInit = vi.spyOn(SentryNode, 'init');
+const nodeInit = vi.spyOn(MyTraceLightNode, 'init');
 
 describe('React Router server SDK', () => {
   describe('init', () => {
     afterEach(() => {
       vi.clearAllMocks();
 
-      getMainCarrier().__SENTRY__ = undefined;
+      getMainCarrier().__MYTRACELIGHT__ = undefined;
     });
 
     it('adds React Router metadata to the SDK options', () => {
@@ -28,11 +28,11 @@ describe('React Router server SDK', () => {
           _metadata: {
             optionsSetByUser: [],
             sdk: {
-              name: 'sentry.javascript.react-router',
+              name: 'mytracelight.javascript.react-router',
               version: SDK_VERSION,
               packages: [
-                { name: 'npm:@sentry/react-router', version: SDK_VERSION },
-                { name: 'npm:@sentry/node', version: SDK_VERSION },
+                { name: 'npm:@mytracelight/react-router', version: SDK_VERSION },
+                { name: 'npm:@mytracelight/node', version: SDK_VERSION },
               ],
             },
           },
@@ -42,7 +42,7 @@ describe('React Router server SDK', () => {
 
     it('returns client from init', () => {
       const client = reactRouterInit({
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       }) as NodeClient;
       expect(client).not.toBeUndefined();
     });
@@ -71,7 +71,7 @@ describe('React Router server SDK', () => {
       const filterSpy = vi.spyOn(LowQualityModule, 'lowQualityTransactionsFilterIntegration');
 
       reactRouterInit({
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       });
 
       expect(filterSpy).toHaveBeenCalled();
@@ -93,7 +93,7 @@ describe('React Router server SDK', () => {
 
     it('adds reactRouterServer integration by default', () => {
       reactRouterInit({
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       });
 
       expect(nodeInit).toHaveBeenCalledTimes(1);

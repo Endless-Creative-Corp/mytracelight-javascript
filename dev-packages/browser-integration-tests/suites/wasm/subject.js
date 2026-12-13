@@ -14,7 +14,7 @@ window.getEvent = async () => {
   try {
     instance.exports.internal_func();
   } catch (err) {
-    Sentry.captureException(err);
+    MyTraceLight.captureException(err);
     return window.events.pop();
   }
 };

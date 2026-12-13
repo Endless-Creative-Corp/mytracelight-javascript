@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { sentryAstro } from '../../src/integration';
+import { mytracelightAstro } from '../../src/integration';
 
 vi.mock('fs', async requireActual => {
   return {
@@ -9,7 +9,7 @@ vi.mock('fs', async requireActual => {
 });
 
 // Without a configured name, the real resolver falls back to the git revision of this checkout.
-vi.mock('@sentry/bundler-plugins/core', async importOriginal => ({
+vi.mock('@mytracelight/bundler-plugins/core', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   resolveReleaseName: (name?: string) => name,
 }));
@@ -21,13 +21,13 @@ const config = {
   outDir: new URL('file://path/to/project/out'),
 };
 
-describe('sentryAstro integration', () => {
+describe('mytracelightAstro integration', () => {
   afterEach(() => {
     vi.clearAllMocks();
   });
 
   it('injects client and server init scripts from default paths if they exist', () => {
-    const integration = sentryAstro({});
+    const integration = mytracelightAstro({});
 
     expect(integration.hooks['astro:config:setup']).toBeDefined();
 
@@ -35,30 +35,30 @@ describe('sentryAstro integration', () => {
     integration.hooks['astro:config:setup']({ updateConfig, injectScript, config });
 
     expect(injectScript).toHaveBeenCalledTimes(2);
-    expect(injectScript).toHaveBeenCalledWith('page', expect.stringMatching(/^import ".*\/sentry.client.config.js"/));
+    expect(injectScript).toHaveBeenCalledWith('page', expect.stringMatching(/^import ".*\/mytracelight.client.config.js"/));
     const serverInitPlugin = updateConfig.mock.calls
       .flatMap(([viteConfig]) => viteConfig.vite?.plugins ?? [])
-      .find(plugin => plugin?.name === 'sentry-astro-server-init');
-    expect(serverInitPlugin.load(serverInitPlugin.resolveId('virtual:@sentry/astro/server-init'))).toMatch(
-      /^import ".*\/sentry.server.config.js"/,
+      .find(plugin => plugin?.name === 'mytracelight-astro-server-init');
+    expect(serverInitPlugin.load(serverInitPlugin.resolveId('virtual:@mytracelight/astro/server-init'))).toMatch(
+      /^import ".*\/mytracelight.server.config.js"/,
     );
   });
 
   it('imports the default server init file from the middleware entrypoint', async () => {
     const addMiddleware = vi.fn();
     const updateConfig = vi.fn();
-    const setup = sentryAstro({}).hooks['astro:config:setup'] as (params: unknown) => Promise<void>;
+    const setup = mytracelightAstro({}).hooks['astro:config:setup'] as (params: unknown) => Promise<void>;
 
     await setup({ updateConfig, injectScript, addMiddleware, config: { output: 'server' } });
 
     expect(addMiddleware).toHaveBeenCalledWith({
       order: 'pre',
-      entrypoint: 'virtual:@sentry/astro/middleware',
+      entrypoint: 'virtual:@mytracelight/astro/middleware',
     });
 
     const plugin = updateConfig.mock.calls
       .flatMap(([updatedConfig]) => updatedConfig.vite?.plugins ?? [])
-      .find((vitePlugin: { name?: string }) => vitePlugin?.name === 'sentry-astro-server-init');
-    expect(plugin.load('\0virtual:@sentry/astro/server-init')).toMatch(/^import ".*\/sentry.server.config.js";$/);
+      .find((vitePlugin: { name?: string }) => vitePlugin?.name === 'mytracelight-astro-server-init');
+    expect(plugin.load('\0virtual:@mytracelight/astro/server-init')).toMatch(/^import ".*\/mytracelight.server.config.js";$/);
   });
 });

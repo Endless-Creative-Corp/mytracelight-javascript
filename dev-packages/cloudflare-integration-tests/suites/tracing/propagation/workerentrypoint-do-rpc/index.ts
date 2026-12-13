@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import { DurableObject, WorkerEntrypoint } from 'cloudflare:workers';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   MY_DURABLE_OBJECT: DurableObjectNamespace<MyDurableObjectBase>;
 }
 
@@ -16,9 +16,9 @@ class MyDurableObjectBase extends DurableObject<Env> {
   }
 }
 
-export const MyDurableObject = Sentry.instrumentDurableObjectWithSentry(
+export const MyDurableObject = MyTraceLight.instrumentDurableObjectWithMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1.0,
   }),
   MyDurableObjectBase,
@@ -44,9 +44,9 @@ class MyWorkerEntrypointBase extends WorkerEntrypoint {
   }
 }
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1.0,
     rpcTracePropagationBindings: ['MY_DURABLE_OBJECT'],
   }),

@@ -1,4 +1,4 @@
-import { sentrySvelteKit } from '@sentry/sveltekit/vite';
+import { mytracelightSvelteKit } from '@mytracelight/sveltekit/vite';
 import adapter from '@sveltejs/adapter-cloudflare';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
@@ -6,7 +6,7 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [
-    sentrySvelteKit({
+    mytracelightSvelteKit({
       autoUploadSourceMaps: false,
     }),
     // SvelteKit 3 no longer reads `svelte.config.js` — configuration is passed

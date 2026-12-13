@@ -1,5 +1,5 @@
-import type { MonitorConfig } from '@sentry/core';
-import { setCurrentClient } from '@sentry/core';
+import type { MonitorConfig } from '@mytracelight/core';
+import { setCurrentClient } from '@mytracelight/core';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { beforeSchedule, getMonitorConfig, isOneOffSpec, onSchedule } from '../../src/integrations/node-schedule';
 import { getDefaultTestClientOptions, TestClient } from '../mocks/client';

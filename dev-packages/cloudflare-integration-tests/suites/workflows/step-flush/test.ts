@@ -1,4 +1,4 @@
-import type { SerializedStreamedSpanContainer } from '@sentry/core';
+import type { SerializedStreamedSpanContainer } from '@mytracelight/core';
 import { expect, it } from 'vitest';
 import { createRunner } from '../../../runner';
 

@@ -1,27 +1,27 @@
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import type { EventAndTraceHeader } from '../../../../utils/helpers';
 import {
   eventAndTraceHeaderRequestParser,
-  getFirstSentryEnvelopeRequest,
-  getMultipleSentryEnvelopeRequests,
+  getFirstMyTraceLightEnvelopeRequest,
+  getMultipleMyTraceLightEnvelopeRequests,
   shouldSkipTracingTest,
 } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   'should create a new trace for a navigation after the initial pageload',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
 
-    const [pageloadEvent, pageloadTraceHeaders] = await getFirstSentryEnvelopeRequest<EventAndTraceHeader>(
+    const [pageloadEvent, pageloadTraceHeaders] = await getFirstMyTraceLightEnvelopeRequest<EventAndTraceHeader>(
       page,
       url,
       eventAndTraceHeaderRequestParser,
     );
-    const [navigationEvent, navigationTraceHeaders] = await getFirstSentryEnvelopeRequest<EventAndTraceHeader>(
+    const [navigationEvent, navigationTraceHeaders] = await getFirstMyTraceLightEnvelopeRequest<EventAndTraceHeader>(
       page,
       `${url}#foo`,
       eventAndTraceHeaderRequestParser,
@@ -69,10 +69,10 @@ sentryTest(
   },
 );
 
-sentryTest('error after pageload has pageload traceId', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('error after pageload has pageload traceId', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
-  const [pageloadEvent, pageloadTraceHeader] = await getFirstSentryEnvelopeRequest<EventAndTraceHeader>(
+  const [pageloadEvent, pageloadTraceHeader] = await getFirstMyTraceLightEnvelopeRequest<EventAndTraceHeader>(
     page,
     url,
     eventAndTraceHeaderRequestParser,
@@ -96,7 +96,7 @@ sentryTest('error after pageload has pageload traceId', async ({ getLocalTestUrl
     sample_rand: expect.any(String),
   });
 
-  const errorEventPromise = getFirstSentryEnvelopeRequest<EventAndTraceHeader>(
+  const errorEventPromise = getFirstMyTraceLightEnvelopeRequest<EventAndTraceHeader>(
     page,
     undefined,
     eventAndTraceHeaderRequestParser,
@@ -122,10 +122,10 @@ sentryTest('error after pageload has pageload traceId', async ({ getLocalTestUrl
   });
 });
 
-sentryTest('error during pageload has pageload traceId', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('error during pageload has pageload traceId', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
-  const envelopeRequestsPromise = getMultipleSentryEnvelopeRequests<EventAndTraceHeader>(
+  const envelopeRequestsPromise = getMultipleMyTraceLightEnvelopeRequests<EventAndTraceHeader>(
     page,
     2,
     undefined,
@@ -177,12 +177,12 @@ sentryTest('error during pageload has pageload traceId', async ({ getLocalTestUr
   });
 });
 
-sentryTest(
+mytracelightTest(
   'outgoing fetch request during pageload has pageload traceId in headers',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
 
-    await page.route('http://sentry-test-site.example/**', route => {
+    await page.route('http://mytracelight-test-site.example/**', route => {
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -190,12 +190,12 @@ sentryTest(
       });
     });
 
-    const pageloadEventPromise = getFirstSentryEnvelopeRequest<EventAndTraceHeader>(
+    const pageloadEventPromise = getFirstMyTraceLightEnvelopeRequest<EventAndTraceHeader>(
       page,
       undefined,
       eventAndTraceHeaderRequestParser,
     );
-    const requestPromise = page.waitForRequest('http://sentry-test-site.example/*');
+    const requestPromise = page.waitForRequest('http://mytracelight-test-site.example/*');
     await page.goto(url);
     await page.locator('#fetchBtn').click();
     const [[pageloadEvent, pageloadTraceHeader], request] = await Promise.all([pageloadEventPromise, requestPromise]);
@@ -230,12 +230,12 @@ sentryTest(
   },
 );
 
-sentryTest(
+mytracelightTest(
   'outgoing XHR request during pageload has pageload traceId in headers',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
 
-    await page.route('http://sentry-test-site.example/**', route => {
+    await page.route('http://mytracelight-test-site.example/**', route => {
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -243,12 +243,12 @@ sentryTest(
       });
     });
 
-    const pageloadEventPromise = getFirstSentryEnvelopeRequest<EventAndTraceHeader>(
+    const pageloadEventPromise = getFirstMyTraceLightEnvelopeRequest<EventAndTraceHeader>(
       page,
       undefined,
       eventAndTraceHeaderRequestParser,
     );
-    const requestPromise = page.waitForRequest('http://sentry-test-site.example/*');
+    const requestPromise = page.waitForRequest('http://mytracelight-test-site.example/*');
     await page.goto(url);
     await page.locator('#xhrBtn').click();
     const [[pageloadEvent, pageloadTraceHeader], request] = await Promise.all([pageloadEventPromise, requestPromise]);
@@ -283,16 +283,16 @@ sentryTest(
   },
 );
 
-// sentryTest(
+// mytracelightTest(
 //   'outgoing fetch request after pageload has pageload traceId in headers',
 //   async ({ getLocalTestUrl, page }) => {
 //     if (shouldSkipTracingTest()) {
-//       sentryTest.skip();
+//       mytracelightTest.skip();
 //     }
 
 //     const url = await getLocalTestUrl({ testDir: __dirname });
 
-//     await page.route('http://sentry-test-site.example/**', route => {
+//     await page.route('http://mytracelight-test-site.example/**', route => {
 //       return route.fulfill({
 //         status: 200,
 //         contentType: 'application/json',
@@ -300,7 +300,7 @@ sentryTest(
 //       });
 //     });
 
-//     const pageloadEventPromise = getFirstSentryEnvelopeRequest<EventAndTraceHeader>(
+//     const pageloadEventPromise = getFirstMyTraceLightEnvelopeRequest<EventAndTraceHeader>(
 //       page,
 //       undefined,
 //       eventAndTraceHeaderRequestParser,
@@ -327,7 +327,7 @@ sentryTest(
 //       trace_id: pageloadTraceId,
 //     });
 
-//     const requestPromise = page.waitForRequest('http://sentry-test-site.example/*');
+//     const requestPromise = page.waitForRequest('http://mytracelight-test-site.example/*');
 //     await page.locator('#xhrBtn').click();
 //     const request = await requestPromise;
 
@@ -341,16 +341,16 @@ sentryTest(
 //   },
 // )
 
-// sentryTest(
+// mytracelightTest(
 //   'custom span and request headers after pageload have pageload traceId ',
 //   async ({ getLocalTestUrl, page }) => {
 //     if (shouldSkipTracingTest()) {
-//       sentryTest.skip();
+//       mytracelightTest.skip();
 //     }
 
 //     const url = await getLocalTestUrl({ testDir: __dirname });
 
-//     await page.route('http://sentry-test-site.example/**', route => {
+//     await page.route('http://mytracelight-test-site.example/**', route => {
 //       return route.fulfill({
 //         status: 200,
 //         contentType: 'application/json',
@@ -358,7 +358,7 @@ sentryTest(
 //       });
 //     });
 
-//     const pageloadEventPromise = getFirstSentryEnvelopeRequest<EventAndTraceHeader>(
+//     const pageloadEventPromise = getFirstMyTraceLightEnvelopeRequest<EventAndTraceHeader>(
 //       page,
 //       undefined,
 //       eventAndTraceHeaderRequestParser,
@@ -387,8 +387,8 @@ sentryTest(
 //       trace_id: pageloadTraceId,
 //     });
 
-//     const requestPromise = page.waitForRequest('http://sentry-test-site.example/**');
-//     const customTransactionEventPromise = getFirstSentryEnvelopeRequest<EventAndTraceHeader>(
+//     const requestPromise = page.waitForRequest('http://mytracelight-test-site.example/**');
+//     const customTransactionEventPromise = getFirstMyTraceLightEnvelopeRequest<EventAndTraceHeader>(
 //       page,
 //       undefined,
 //       eventAndTraceHeaderRequestParser,
@@ -426,10 +426,10 @@ sentryTest(
 //   },
 // );
 
-sentryTest('user feedback event after pageload has pageload traceId in headers', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('user feedback event after pageload has pageload traceId in headers', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname, handleLazyLoadedFeedback: true });
 
-  const pageloadEvent = await getFirstSentryEnvelopeRequest<Event>(page, url);
+  const pageloadEvent = await getFirstMyTraceLightEnvelopeRequest<Event>(page, url);
   const pageloadTraceContext = pageloadEvent.contexts?.trace;
 
   expect(pageloadTraceContext).toMatchObject({
@@ -439,14 +439,14 @@ sentryTest('user feedback event after pageload has pageload traceId in headers',
   });
   expect(pageloadTraceContext).not.toHaveProperty('parent_span_id');
 
-  const feedbackEventsPromise = getMultipleSentryEnvelopeRequests<Event>(page, 1, { envelopeType: 'feedback' });
+  const feedbackEventsPromise = getMultipleMyTraceLightEnvelopeRequests<Event>(page, 1, { envelopeType: 'feedback' });
 
   await page.getByText('Report a Bug').click();
   expect(await page.locator(':visible:text-is("Report a Bug")').count()).toEqual(1);
   await page.locator('[name="name"]').fill('Jane Doe');
   await page.locator('[name="email"]').fill('janedoe@example.org');
   await page.locator('[name="message"]').fill('my example feedback');
-  await page.locator('[data-sentry-feedback] .btn--primary').click();
+  await page.locator('[data-mytracelight-feedback] .btn--primary').click();
 
   const [feedbackEvent] = await feedbackEventsPromise;
 

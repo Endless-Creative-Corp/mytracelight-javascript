@@ -1,5 +1,5 @@
 import node from '@astrojs/node';
-import sentry from '@sentry/astro/integration';
+import mytracelight from '@mytracelight/astro/integration';
 import { defineConfig } from 'astro/config';
 
 import spotlightjs from '@spotlightjs/astro';
@@ -8,7 +8,7 @@ import spotlightjs from '@spotlightjs/astro';
 export default defineConfig({
   output: 'hybrid',
   integrations: [
-    sentry({
+    mytracelight({
       debug: true,
       sourcemaps: {
         disable: true,

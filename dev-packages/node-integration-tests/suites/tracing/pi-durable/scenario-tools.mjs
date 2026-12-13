@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -104,5 +104,5 @@ await (await root.submit({ type: 'input', content: 'Run the tools.' }, context))
 await harness.close(context);
 
 // Everything captured during the run is sent before this sentinel.
-await Sentry.flush(2000);
-Sentry.captureMessage('pi-durable tools done');
+await MyTraceLight.flush(2000);
+MyTraceLight.captureMessage('pi-durable tools done');

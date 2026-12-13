@@ -1,10 +1,10 @@
 {
-  "name": "@sentry/nextjs",
+  "name": "@mytracelight/nextjs",
   "version": "11.27.0",
-  "description": "Official Sentry SDK for Next.js",
-  "repository": "git://github.com/getsentry/sentry-javascript.git",
-  "homepage": "https://github.com/getsentry/sentry-javascript/tree/master/packages/nextjs",
-  "author": "Sentry",
+  "description": "Official MyTraceLight SDK for Next.js",
+  "repository": "git://github.com/enrichoalkalas01/mytracelight-javascript.git",
+  "homepage": "https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/nextjs",
+  "author": "MyTraceLight",
   "license": "MIT",
   "engines": {
     "node": ">=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0"
@@ -92,38 +92,38 @@
   "dependencies": {
     "@opentelemetry/api": "^1.9.1",
     "@rollup/plugin-commonjs": "28.0.1",
-    "@sentry/browser-utils": "11.27.0",
-    "@sentry/bundler-plugins": "11.27.0",
-    "@sentry/cloudflare": "11.27.0",
+    "@mytracelight/browser-utils": "11.27.0",
+    "@mytracelight/bundler-plugins": "11.27.0",
+    "@mytracelight/cloudflare": "11.27.0",
     "@sentry/conventions": "^0.38.0",
-    "@sentry/core": "11.27.0",
-    "@sentry/node": "11.27.0",
-    "@sentry/opentelemetry": "11.27.0",
-    "@sentry/react": "11.27.0",
-    "@sentry/server-runtime-injection": "11.27.0",
-    "@sentry/server-utils": "11.27.0",
-    "@sentry/vercel-edge": "11.27.0",
+    "@mytracelight/core": "11.27.0",
+    "@mytracelight/node": "11.27.0",
+    "@mytracelight/opentelemetry": "11.27.0",
+    "@mytracelight/react": "11.27.0",
+    "@mytracelight/server-runtime-injection": "11.27.0",
+    "@mytracelight/server-utils": "11.27.0",
+    "@mytracelight/vercel-edge": "11.27.0",
     "rollup": "^4.60.3"
   },
   "devDependencies": {
-    "@sentry-internal/rollup-utils": "11.27.0",
-    "@sentry/bun": "11.27.0",
-    "@sentry/deno": "11.27.0",
+    "@mytracelight-internal/rollup-utils": "11.27.0",
+    "@mytracelight/bun": "11.27.0",
+    "@mytracelight/deno": "11.27.0",
     "cjs-module-lexer": "^2.2.0",
     "next": "15.5.29",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "peerDependencies": {
-    "@sentry/bun": "11.27.0",
-    "@sentry/deno": "11.27.0",
+    "@mytracelight/bun": "11.27.0",
+    "@mytracelight/deno": "11.27.0",
     "next": "^14.0 || ^15.0.0-rc.0 || ^16.0.0-0"
   },
   "peerDependenciesMeta": {
-    "@sentry/bun": {
+    "@mytracelight/bun": {
       "optional": true
     },
-    "@sentry/deno": {
+    "@mytracelight/deno": {
       "optional": true
     }
   },
@@ -133,7 +133,7 @@
     "build:transpile": "tsx --tsconfig tsconfig.tsnode.json scripts/buildRollup.ts",
     "build:types": "tsc -p tsconfig.types.json",
     "build:tarball": "pnpm pack",
-    "clean": "node ../../scripts/rm.mjs build coverage sentry-nextjs-*.tgz",
+    "clean": "node ../../scripts/rm.mjs build coverage mytracelight-nextjs-*.tgz",
     "lint:fix": "oxlint . --fix --type-aware",
     "lint": "oxlint . --type-aware",
     "lint:types": "oxlint src --type-aware --type-check",

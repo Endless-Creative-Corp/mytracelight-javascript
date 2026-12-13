@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { flush } from '@sentry/tanstackstart-react';
+import { flush } from '@mytracelight/tanstackstart-react';
 
 export const Route = createFileRoute('/api/flush')({
   server: {

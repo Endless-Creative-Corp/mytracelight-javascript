@@ -132,7 +132,7 @@ const eventWithOnlyThirdPartyFrames: Event = {
   },
 };
 
-const eventWithThirdPartyAndSentryInternalFrames: Event = {
+const eventWithThirdPartyAndMyTraceLightInternalFrames: Event = {
   exception: {
     values: [
       {
@@ -140,14 +140,14 @@ const eventWithThirdPartyAndSentryInternalFrames: Event = {
           frames: [
             {
               colno: 2,
-              filename: '@sentry/browser/build/npm/esm/helpers.js',
-              function: 'sentryWrapped',
+              filename: '@mytracelight/browser/build/npm/esm/helpers.js',
+              function: 'mytracelightWrapped',
               lineno: 117,
               context_line: '      return fn.apply(this, wrappedArguments);',
               pre_context: [
                 '      // Attempt to invoke user-land function',
-                '      // NOTE: If you are a Sentry user, and you are seeing this stack frame, it',
-                '      //       means the sentry.javascript SDK caught an error invoking your application code. This',
+                '      // NOTE: If you are a MyTraceLight user, and you are seeing this stack frame, it',
+                '      //       means the mytracelight.javascript SDK caught an error invoking your application code. This',
               ],
             },
             {
@@ -165,7 +165,7 @@ const eventWithThirdPartyAndSentryInternalFrames: Event = {
   },
 };
 
-const eventWithThirdPartySentryInternalAndFirstPartyFrames: Event = {
+const eventWithThirdPartyMyTraceLightInternalAndFirstPartyFrames: Event = {
   exception: {
     values: [
       {
@@ -179,14 +179,14 @@ const eventWithThirdPartySentryInternalAndFirstPartyFrames: Event = {
             },
             {
               colno: 2,
-              filename: '@sentry/browser/build/npm/esm/helpers.js',
-              function: 'sentryWrapped',
+              filename: '@mytracelight/browser/build/npm/esm/helpers.js',
+              function: 'mytracelightWrapped',
               lineno: 117,
               context_line: '      return fn.apply(this, wrappedArguments);',
               pre_context: [
                 '      // Attempt to invoke user-land function',
-                '      // NOTE: If you are a Sentry user, and you are seeing this stack frame, it',
-                '      //       means the sentry.javascript SDK caught an error invoking your application code. This',
+                '      // NOTE: If you are a MyTraceLight user, and you are seeing this stack frame, it',
+                '      //       means the mytracelight.javascript SDK caught an error invoking your application code. This',
               ],
             },
             {
@@ -218,8 +218,8 @@ describe('ThirdPartyErrorFilter', () => {
     addMetadataToStackFrames(stackParser, eventWithThirdAndFirstPartyFrames);
     addMetadataToStackFrames(stackParser, eventWithOnlyFirstPartyFrames);
     addMetadataToStackFrames(stackParser, eventWithOnlyThirdPartyFrames);
-    addMetadataToStackFrames(stackParser, eventWithThirdPartyAndSentryInternalFrames);
-    addMetadataToStackFrames(stackParser, eventWithThirdPartySentryInternalAndFirstPartyFrames);
+    addMetadataToStackFrames(stackParser, eventWithThirdPartyAndMyTraceLightInternalFrames);
+    addMetadataToStackFrames(stackParser, eventWithThirdPartyMyTraceLightInternalAndFirstPartyFrames);
   });
 
   describe('drop-error-if-contains-third-party-frames', () => {
@@ -362,40 +362,40 @@ describe('ThirdPartyErrorFilter', () => {
     });
   });
 
-  describe('ignoreSentryInternalFrames', () => {
+  describe('ignoreMyTraceLightInternalFrames', () => {
     describe('drop-error-if-exclusively-contains-third-party-frames', () => {
-      it('drops event with only third-party + Sentry internal frames when option is enabled', async () => {
+      it('drops event with only third-party + MyTraceLight internal frames when option is enabled', async () => {
         const integration = thirdPartyErrorFilterIntegration({
           behaviour: 'drop-error-if-exclusively-contains-third-party-frames',
           filterKeys: ['some-key'],
-          ignoreSentryInternalFrames: true,
+          ignoreMyTraceLightInternalFrames: true,
         });
 
-        const event = clone(eventWithThirdPartyAndSentryInternalFrames);
+        const event = clone(eventWithThirdPartyAndMyTraceLightInternalFrames);
         const result = await integration.processEvent?.(event, {}, MOCK_CLIENT);
         expect(result).toBe(null);
       });
 
-      it('keeps event with third-party + Sentry internal + first-party frames when option is enabled', async () => {
+      it('keeps event with third-party + MyTraceLight internal + first-party frames when option is enabled', async () => {
         const integration = thirdPartyErrorFilterIntegration({
           behaviour: 'drop-error-if-exclusively-contains-third-party-frames',
           filterKeys: ['some-key'],
-          ignoreSentryInternalFrames: true,
+          ignoreMyTraceLightInternalFrames: true,
         });
 
-        const event = clone(eventWithThirdPartySentryInternalAndFirstPartyFrames);
+        const event = clone(eventWithThirdPartyMyTraceLightInternalAndFirstPartyFrames);
         const result = await integration.processEvent?.(event, {}, MOCK_CLIENT);
         expect(result).toBeDefined();
       });
 
-      it('does not drop event with only third-party + Sentry internal frames when option is disabled', async () => {
+      it('does not drop event with only third-party + MyTraceLight internal frames when option is disabled', async () => {
         const integration = thirdPartyErrorFilterIntegration({
           behaviour: 'drop-error-if-exclusively-contains-third-party-frames',
           filterKeys: ['some-key'],
-          ignoreSentryInternalFrames: false,
+          ignoreMyTraceLightInternalFrames: false,
         });
 
-        const event = clone(eventWithThirdPartyAndSentryInternalFrames);
+        const event = clone(eventWithThirdPartyAndMyTraceLightInternalFrames);
         const result = await integration.processEvent?.(event, {}, MOCK_CLIENT);
         expect(result).toBeDefined();
       });
@@ -406,33 +406,33 @@ describe('ThirdPartyErrorFilter', () => {
           filterKeys: ['some-key'],
         });
 
-        const event = clone(eventWithThirdPartyAndSentryInternalFrames);
+        const event = clone(eventWithThirdPartyAndMyTraceLightInternalFrames);
         const result = await integration.processEvent?.(event, {}, MOCK_CLIENT);
         expect(result).toBeDefined();
       });
     });
 
     describe('drop-error-if-contains-third-party-frames', () => {
-      it('drops event with third-party + Sentry internal frames when option is enabled', async () => {
+      it('drops event with third-party + MyTraceLight internal frames when option is enabled', async () => {
         const integration = thirdPartyErrorFilterIntegration({
           behaviour: 'drop-error-if-contains-third-party-frames',
           filterKeys: ['some-key'],
-          ignoreSentryInternalFrames: true,
+          ignoreMyTraceLightInternalFrames: true,
         });
 
-        const event = clone(eventWithThirdPartyAndSentryInternalFrames);
+        const event = clone(eventWithThirdPartyAndMyTraceLightInternalFrames);
         const result = await integration.processEvent?.(event, {}, MOCK_CLIENT);
         expect(result).toBe(null);
       });
 
-      it('keeps event with third-party + Sentry internal + first-party frames when option is enabled', async () => {
+      it('keeps event with third-party + MyTraceLight internal + first-party frames when option is enabled', async () => {
         const integration = thirdPartyErrorFilterIntegration({
           behaviour: 'drop-error-if-contains-third-party-frames',
           filterKeys: ['some-key'],
-          ignoreSentryInternalFrames: true,
+          ignoreMyTraceLightInternalFrames: true,
         });
 
-        const event = clone(eventWithThirdPartySentryInternalAndFirstPartyFrames);
+        const event = clone(eventWithThirdPartyMyTraceLightInternalAndFirstPartyFrames);
         const result = await integration.processEvent?.(event, {}, MOCK_CLIENT);
         // Should drop because it contains third-party frames (even with first-party frames)
         expect(result).toBe(null);
@@ -443,7 +443,7 @@ describe('ThirdPartyErrorFilter', () => {
       const integration = thirdPartyErrorFilterIntegration({
         behaviour: 'apply-tag-if-exclusively-contains-third-party-frames',
         filterKeys: ['some-key'],
-        ignoreSentryInternalFrames: true,
+        ignoreMyTraceLightInternalFrames: true,
       });
 
       const event: Event = {
@@ -483,7 +483,7 @@ describe('ThirdPartyErrorFilter', () => {
     });
 
     describe('comment pattern detection', () => {
-      it('detects Sentry internal frame by context_line with both patterns', async () => {
+      it('detects MyTraceLight internal frame by context_line with both patterns', async () => {
         const eventWithContextLine: Event = {
           exception: {
             values: [
@@ -492,13 +492,13 @@ describe('ThirdPartyErrorFilter', () => {
                   frames: [
                     {
                       colno: 2,
-                      filename: '@sentry/browser/build/npm/esm/helpers.js',
-                      function: 'sentryWrapped',
+                      filename: '@mytracelight/browser/build/npm/esm/helpers.js',
+                      function: 'mytracelightWrapped',
                       lineno: 117,
                       context_line: '      return fn.apply(this, wrappedArguments);',
                       pre_context: [
                         '      // Attempt to invoke user-land function',
-                        '      // NOTE: If you are a Sentry user, and you are seeing this stack frame, it',
+                        '      // NOTE: If you are a MyTraceLight user, and you are seeing this stack frame, it',
                       ],
                     },
                     {
@@ -519,7 +519,7 @@ describe('ThirdPartyErrorFilter', () => {
         const integration = thirdPartyErrorFilterIntegration({
           behaviour: 'drop-error-if-exclusively-contains-third-party-frames',
           filterKeys: ['some-key'],
-          ignoreSentryInternalFrames: true,
+          ignoreMyTraceLightInternalFrames: true,
         });
 
         const event = clone(eventWithContextLine);
@@ -527,7 +527,7 @@ describe('ThirdPartyErrorFilter', () => {
         expect(result).toBe(null);
       });
 
-      it('detects Sentry internal frame by pre_context with both patterns', async () => {
+      it('detects MyTraceLight internal frame by pre_context with both patterns', async () => {
         const eventWithPreContext: Event = {
           exception: {
             values: [
@@ -536,13 +536,13 @@ describe('ThirdPartyErrorFilter', () => {
                   frames: [
                     {
                       colno: 2,
-                      filename: '@sentry/browser/build/npm/esm/helpers.js',
-                      function: 'sentryWrapped',
+                      filename: '@mytracelight/browser/build/npm/esm/helpers.js',
+                      function: 'mytracelightWrapped',
                       lineno: 117,
                       context_line: '      return fn.apply(this, wrappedArguments);',
                       pre_context: [
                         '      // Attempt to invoke user-land function',
-                        '      // NOTE: If you are a Sentry user, and you are seeing this stack frame, it',
+                        '      // NOTE: If you are a MyTraceLight user, and you are seeing this stack frame, it',
                       ],
                     },
                     {
@@ -563,7 +563,7 @@ describe('ThirdPartyErrorFilter', () => {
         const integration = thirdPartyErrorFilterIntegration({
           behaviour: 'drop-error-if-exclusively-contains-third-party-frames',
           filterKeys: ['some-key'],
-          ignoreSentryInternalFrames: true,
+          ignoreMyTraceLightInternalFrames: true,
         });
 
         const event = clone(eventWithPreContext);
@@ -571,7 +571,7 @@ describe('ThirdPartyErrorFilter', () => {
         expect(result).toBe(null);
       });
 
-      it('does not detect Sentry internal frame when fn.apply pattern is missing', async () => {
+      it('does not detect MyTraceLight internal frame when fn.apply pattern is missing', async () => {
         const eventWithoutFnApply: Event = {
           exception: {
             values: [
@@ -580,13 +580,13 @@ describe('ThirdPartyErrorFilter', () => {
                   frames: [
                     {
                       colno: 2,
-                      filename: '@sentry/browser/build/npm/esm/helpers.js',
-                      function: 'sentryWrapped',
+                      filename: '@mytracelight/browser/build/npm/esm/helpers.js',
+                      function: 'mytracelightWrapped',
                       lineno: 115,
                       context_line: '      const wrappedArguments = args.map(arg => wrap(arg, options));',
                       post_context: [
                         '      // Attempt to invoke user-land function',
-                        '      // NOTE: If you are a Sentry user',
+                        '      // NOTE: If you are a MyTraceLight user',
                       ],
                     },
                     {
@@ -607,7 +607,7 @@ describe('ThirdPartyErrorFilter', () => {
         const integration = thirdPartyErrorFilterIntegration({
           behaviour: 'drop-error-if-exclusively-contains-third-party-frames',
           filterKeys: ['some-key'],
-          ignoreSentryInternalFrames: true,
+          ignoreMyTraceLightInternalFrames: true,
         });
 
         const event = clone(eventWithoutFnApply);
@@ -616,8 +616,8 @@ describe('ThirdPartyErrorFilter', () => {
         expect(result).toBeDefined();
       });
 
-      it('does not match when Sentry internal frame is not the last frame', async () => {
-        const eventWithSentryFrameNotLast: Event = {
+      it('does not match when MyTraceLight internal frame is not the last frame', async () => {
+        const eventWithMyTraceLightFrameNotLast: Event = {
           exception: {
             values: [
               {
@@ -631,13 +631,13 @@ describe('ThirdPartyErrorFilter', () => {
                     },
                     {
                       colno: 2,
-                      filename: '@sentry/browser/build/npm/esm/helpers.js',
-                      function: 'sentryWrapped',
+                      filename: '@mytracelight/browser/build/npm/esm/helpers.js',
+                      function: 'mytracelightWrapped',
                       lineno: 117,
                       context_line: '      return fn.apply(this, wrappedArguments);',
                       pre_context: [
                         '      // Attempt to invoke user-land function',
-                        '      // NOTE: If you are a Sentry user, and you are seeing this stack frame, it',
+                        '      // NOTE: If you are a MyTraceLight user, and you are seeing this stack frame, it',
                       ],
                     },
                     {
@@ -658,16 +658,16 @@ describe('ThirdPartyErrorFilter', () => {
         const integration = thirdPartyErrorFilterIntegration({
           behaviour: 'drop-error-if-exclusively-contains-third-party-frames',
           filterKeys: ['some-key'],
-          ignoreSentryInternalFrames: true,
+          ignoreMyTraceLightInternalFrames: true,
         });
 
-        const event = clone(eventWithSentryFrameNotLast);
+        const event = clone(eventWithMyTraceLightFrameNotLast);
         const result = await integration.processEvent?.(event, {}, MOCK_CLIENT);
-        // Should not drop because Sentry frame is not the last frame
+        // Should not drop because MyTraceLight frame is not the last frame
         expect(result).toBeDefined();
       });
 
-      it('does not match when filename does not contain both helpers and sentry and function name is not sentryWrapped', async () => {
+      it('does not match when filename does not contain both helpers and mytracelight and function name is not mytracelightWrapped', async () => {
         const eventWithWrongFilename: Event = {
           exception: {
             values: [
@@ -682,7 +682,7 @@ describe('ThirdPartyErrorFilter', () => {
                       context_line: '      return fn.apply(this, wrappedArguments);',
                       pre_context: [
                         '      // Attempt to invoke user-land function',
-                        '      // NOTE: If you are a Sentry user, and you are seeing this stack frame, it',
+                        '      // NOTE: If you are a MyTraceLight user, and you are seeing this stack frame, it',
                       ],
                     },
                     {
@@ -703,18 +703,18 @@ describe('ThirdPartyErrorFilter', () => {
         const integration = thirdPartyErrorFilterIntegration({
           behaviour: 'drop-error-if-exclusively-contains-third-party-frames',
           filterKeys: ['some-key'],
-          ignoreSentryInternalFrames: true,
+          ignoreMyTraceLightInternalFrames: true,
         });
 
         const event = clone(eventWithWrongFilename);
         const result = await integration.processEvent?.(event, {}, MOCK_CLIENT);
-        // Should not drop because filename doesn't contain "sentry" and function name is not "sentryWrapped"
+        // Should not drop because filename doesn't contain "mytracelight" and function name is not "mytracelightWrapped"
         expect(result).toBeDefined();
       });
     });
 
     describe('function name detection', () => {
-      it('detects Sentry internal frame by function name sentryWrapped even without source patterns', async () => {
+      it('detects MyTraceLight internal frame by function name mytracelightWrapped even without source patterns', async () => {
         const eventWithFunctionName: Event = {
           exception: {
             values: [
@@ -724,7 +724,7 @@ describe('ThirdPartyErrorFilter', () => {
                     {
                       colno: 12345,
                       filename: 'https://example.com/assets/app-abc123.js',
-                      function: 'sentryWrapped',
+                      function: 'mytracelightWrapped',
                       lineno: 1,
                     },
                     {
@@ -745,7 +745,7 @@ describe('ThirdPartyErrorFilter', () => {
         const integration = thirdPartyErrorFilterIntegration({
           behaviour: 'drop-error-if-exclusively-contains-third-party-frames',
           filterKeys: ['some-key'],
-          ignoreSentryInternalFrames: true,
+          ignoreMyTraceLightInternalFrames: true,
         });
 
         const event = clone(eventWithFunctionName);
@@ -755,8 +755,8 @@ describe('ThirdPartyErrorFilter', () => {
     });
 
     // Real browser stacks are covered in the browser package. These tests cover the matching rules.
-    // The client's stack parser returns the frames of the catch-site error that `sentryWrapped` passes in the hint.
-    describe('sentryWrapped catch site detection', () => {
+    // The client's stack parser returns the frames of the catch-site error that `mytracelightWrapped` passes in the hint.
+    describe('mytracelightWrapped catch site detection', () => {
       const originalStackTraceLimit = Error.stackTraceLimit;
 
       afterEach(() => {
@@ -773,7 +773,7 @@ describe('ThirdPartyErrorFilter', () => {
                   frames: [
                     {
                       filename: 'https://example.com/app.js',
-                      function: 'r', // sentryWrapped
+                      function: 'r', // mytracelightWrapped
                       lineno: 1,
                       colno: 69,
                       module_metadata: { '_sentryBundlerPluginAppKey:some-key': true },
@@ -794,9 +794,9 @@ describe('ThirdPartyErrorFilter', () => {
         const integration = thirdPartyErrorFilterIntegration({
           behaviour: 'apply-tag-if-exclusively-contains-third-party-frames',
           filterKeys: ['some-key'],
-          ignoreSentryInternalFrames: true,
+          ignoreMyTraceLightInternalFrames: true,
         });
-        const result = await integration.processEvent?.(event, { sentryWrappedCatchSite: new Error() }, client);
+        const result = await integration.processEvent?.(event, { mytracelightWrappedCatchSite: new Error() }, client);
 
         expect(result?.tags).toEqual({ third_party_code: true });
       });
@@ -813,7 +813,7 @@ describe('ThirdPartyErrorFilter', () => {
                     { filename: 'https://example.com/third-party.js', function: 'setup', lineno: 1, colno: 17 },
                     {
                       filename: 'https://example.com/app.js',
-                      function: 'HTMLIFrameElement.r', // sentryWrapped
+                      function: 'HTMLIFrameElement.r', // mytracelightWrapped
                       lineno: 1,
                       colno: 69,
                       module_metadata: { '_sentryBundlerPluginAppKey:some-key': true },
@@ -838,9 +838,9 @@ describe('ThirdPartyErrorFilter', () => {
         const integration = thirdPartyErrorFilterIntegration({
           behaviour: 'apply-tag-if-exclusively-contains-third-party-frames',
           filterKeys: ['some-key'],
-          ignoreSentryInternalFrames: true,
+          ignoreMyTraceLightInternalFrames: true,
         });
-        const result = await integration.processEvent?.(event, { sentryWrappedCatchSite: new Error() }, client);
+        const result = await integration.processEvent?.(event, { mytracelightWrappedCatchSite: new Error() }, client);
 
         expect(result?.tags).toEqual({ third_party_code: true });
       });
@@ -880,9 +880,9 @@ describe('ThirdPartyErrorFilter', () => {
         const integration = thirdPartyErrorFilterIntegration({
           behaviour: 'apply-tag-if-exclusively-contains-third-party-frames',
           filterKeys: ['some-key'],
-          ignoreSentryInternalFrames: true,
+          ignoreMyTraceLightInternalFrames: true,
         });
-        const result = await integration.processEvent?.(event, { sentryWrappedCatchSite: new Error() }, client);
+        const result = await integration.processEvent?.(event, { mytracelightWrappedCatchSite: new Error() }, client);
 
         expect(result?.tags).toBeUndefined();
       });
@@ -918,9 +918,9 @@ describe('ThirdPartyErrorFilter', () => {
         const integration = thirdPartyErrorFilterIntegration({
           behaviour: 'apply-tag-if-exclusively-contains-third-party-frames',
           filterKeys: ['some-key'],
-          ignoreSentryInternalFrames: true,
+          ignoreMyTraceLightInternalFrames: true,
         });
-        const result = await integration.processEvent?.(event, { sentryWrappedCatchSite: new Error() }, client);
+        const result = await integration.processEvent?.(event, { mytracelightWrappedCatchSite: new Error() }, client);
 
         expect(result?.tags).toBeUndefined();
       });
@@ -956,9 +956,9 @@ describe('ThirdPartyErrorFilter', () => {
         const integration = thirdPartyErrorFilterIntegration({
           behaviour: 'apply-tag-if-exclusively-contains-third-party-frames',
           filterKeys: ['some-key'],
-          ignoreSentryInternalFrames: true,
+          ignoreMyTraceLightInternalFrames: true,
         });
-        const result = await integration.processEvent?.(event, { sentryWrappedCatchSite: new Error() }, client);
+        const result = await integration.processEvent?.(event, { mytracelightWrappedCatchSite: new Error() }, client);
 
         expect(result?.tags).toBeUndefined();
       });
@@ -1001,9 +1001,9 @@ describe('ThirdPartyErrorFilter', () => {
         const integration = thirdPartyErrorFilterIntegration({
           behaviour: 'apply-tag-if-exclusively-contains-third-party-frames',
           filterKeys: ['some-key'],
-          ignoreSentryInternalFrames: true,
+          ignoreMyTraceLightInternalFrames: true,
         });
-        const result = await integration.processEvent?.(event, { sentryWrappedCatchSite: new Error() }, client);
+        const result = await integration.processEvent?.(event, { mytracelightWrappedCatchSite: new Error() }, client);
 
         expect(result?.tags).toBeUndefined();
       });
@@ -1046,9 +1046,9 @@ describe('ThirdPartyErrorFilter', () => {
         const integration = thirdPartyErrorFilterIntegration({
           behaviour: 'apply-tag-if-exclusively-contains-third-party-frames',
           filterKeys: ['some-key'],
-          ignoreSentryInternalFrames: true,
+          ignoreMyTraceLightInternalFrames: true,
         });
-        const result = await integration.processEvent?.(event, { sentryWrappedCatchSite: new Error() }, client);
+        const result = await integration.processEvent?.(event, { mytracelightWrappedCatchSite: new Error() }, client);
 
         expect(result?.tags).toBeUndefined();
       });
@@ -1086,9 +1086,9 @@ describe('ThirdPartyErrorFilter', () => {
         const integration = thirdPartyErrorFilterIntegration({
           behaviour: 'apply-tag-if-exclusively-contains-third-party-frames',
           filterKeys: ['some-key'],
-          ignoreSentryInternalFrames: true,
+          ignoreMyTraceLightInternalFrames: true,
         });
-        const result = await integration.processEvent?.(event, { sentryWrappedCatchSite: new Error() }, client);
+        const result = await integration.processEvent?.(event, { mytracelightWrappedCatchSite: new Error() }, client);
 
         expect(result).toBe(event);
         expect(result?.tags).toBeUndefined();
@@ -1125,14 +1125,14 @@ describe('ThirdPartyErrorFilter', () => {
         const integration = thirdPartyErrorFilterIntegration({
           behaviour: 'apply-tag-if-exclusively-contains-third-party-frames',
           filterKeys: ['some-key'],
-          ignoreSentryInternalFrames: true,
+          ignoreMyTraceLightInternalFrames: true,
         });
         const result = await integration.processEvent?.(event, {}, client);
 
         expect(result?.tags).toBeUndefined();
       });
 
-      it('does not skip a frame when ignoreSentryInternalFrames is disabled', async () => {
+      it('does not skip a frame when ignoreMyTraceLightInternalFrames is disabled', async () => {
         const event: Event = {
           exception: {
             values: [
@@ -1163,9 +1163,9 @@ describe('ThirdPartyErrorFilter', () => {
         const integration = thirdPartyErrorFilterIntegration({
           behaviour: 'apply-tag-if-exclusively-contains-third-party-frames',
           filterKeys: ['some-key'],
-          ignoreSentryInternalFrames: false,
+          ignoreMyTraceLightInternalFrames: false,
         });
-        const result = await integration.processEvent?.(event, { sentryWrappedCatchSite: new Error() }, client);
+        const result = await integration.processEvent?.(event, { mytracelightWrappedCatchSite: new Error() }, client);
 
         expect(result?.tags).toBeUndefined();
       });
@@ -1207,9 +1207,9 @@ describe('ThirdPartyErrorFilter', () => {
         const integration = thirdPartyErrorFilterIntegration({
           behaviour: 'apply-tag-if-exclusively-contains-third-party-frames',
           filterKeys: ['some-key'],
-          ignoreSentryInternalFrames: true,
+          ignoreMyTraceLightInternalFrames: true,
         });
-        const result = await integration.processEvent?.(event, { sentryWrappedCatchSite: new Error() }, client);
+        const result = await integration.processEvent?.(event, { mytracelightWrappedCatchSite: new Error() }, client);
 
         expect(result?.tags).toBeUndefined();
       });
@@ -1226,7 +1226,7 @@ describe('ThirdPartyErrorFilter', () => {
       const longFilename = `https://example.com/_next/static/chunks/${'a'.repeat(200)}.js`;
 
       // Simulate a module metadata entry with a realistic stack containing a long filename
-      const fakeStack = [`Error: Sentry Module Metadata`, `    at Object.<anonymous> (${longFilename}:1:1)`].join('\n');
+      const fakeStack = [`Error: MyTraceLight Module Metadata`, `    at Object.<anonymous> (${longFilename}:1:1)`].join('\n');
       GLOBAL_OBJ._sentryModuleMetadata![fakeStack] = { '_sentryBundlerPluginAppKey:long-url-key': true };
 
       const event: Event = {

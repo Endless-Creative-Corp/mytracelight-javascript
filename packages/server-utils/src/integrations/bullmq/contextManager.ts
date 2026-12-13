@@ -6,18 +6,18 @@ import {
   spanToTraceHeader,
   withActiveSpan,
   withIsolationScope,
-} from '@sentry/core';
-import type { ContextManager, SentryContext } from './types';
+} from '@mytracelight/core';
+import type { ContextManager, MyTraceLightContext } from './types';
 
-export class SentryBullMQContextManager implements ContextManager<SentryContext> {
-  public active(): SentryContext {
+export class MyTraceLightBullMQContextManager implements ContextManager<MyTraceLightContext> {
+  public active(): MyTraceLightContext {
     return {
       span: getActiveSpan(),
       scope: getCurrentScope(),
     };
   }
 
-  public with<A extends (...args: unknown[]) => unknown>(context: SentryContext, fn: A): ReturnType<A> {
+  public with<A extends (...args: unknown[]) => unknown>(context: MyTraceLightContext, fn: A): ReturnType<A> {
     if (context.span) {
       return withIsolationScope(() => {
         return withActiveSpan(context.span as Span, fn) as ReturnType<A>;
@@ -30,21 +30,21 @@ export class SentryBullMQContextManager implements ContextManager<SentryContext>
    * Returns a context without a span. BullMQ 6.3.11+ runs the stalled jobs checker in it, so the
    * checker does not stay attached to the span that was active when the worker started.
    */
-  public root(): SentryContext {
+  public root(): MyTraceLightContext {
     return {
       span: undefined,
       scope: getCurrentScope(),
     };
   }
 
-  public getMetadata(context: SentryContext): string {
+  public getMetadata(context: MyTraceLightContext): string {
     if (context.span) {
       return spanToTraceHeader(context.span);
     }
     return '';
   }
 
-  public fromMetadata(activeContext: SentryContext, metadata: string): SentryContext {
+  public fromMetadata(activeContext: MyTraceLightContext, metadata: string): MyTraceLightContext {
     const traceparent = extractTraceparentData(metadata);
     if (!traceparent?.traceId || !traceparent?.parentSpanId) {
       return activeContext;

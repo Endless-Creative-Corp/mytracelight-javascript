@@ -2,20 +2,20 @@
 // Although this is not ideal, this is the best we can do until we have a better way to test cloudflare workers.
 
 import type { ExecutionContext, ForwardableEmailMessage } from '@cloudflare/workers-types';
-import type { Event } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import type { Event } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { CloudflareClient } from '../../../src/client';
-import { withSentry } from '../../../src/withSentry';
+import { withMyTraceLight } from '../../../src/withMyTraceLight';
 import { resetSdk } from '../../testUtils';
 
 const MOCK_ENV = {
-  SENTRY_DSN: 'https://public@dsn.ingest.sentry.io/1337',
-  SENTRY_RELEASE: '1.1.1',
+  MYTRACELIGHT_DSN: 'https://public@dsn.ingest.mytracelight.my.id/1337',
+  MYTRACELIGHT_RELEASE: '1.1.1',
 };
 
 const MOCK_ENV_WITHOUT_DSN = {
-  SENTRY_RELEASE: '1.1.1',
+  MYTRACELIGHT_RELEASE: '1.1.1',
 };
 
 function createMockExecutionContext(): ExecutionContext {
@@ -48,18 +48,18 @@ describe('instrumentEmail', () => {
     resetSdk();
   });
 
-  test('does not double-wrap when withSentry is called twice', async () => {
+  test('does not double-wrap when withMyTraceLight is called twice', async () => {
     const originalEmail = vi.fn();
     const handler = {
       email: originalEmail,
     } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-    const optionsCallback = vi.fn().mockReturnValue({ dsn: MOCK_ENV.SENTRY_DSN });
+    const optionsCallback = vi.fn().mockReturnValue({ dsn: MOCK_ENV.MYTRACELIGHT_DSN });
 
-    const wrappedHandler1 = withSentry(optionsCallback, handler);
+    const wrappedHandler1 = withMyTraceLight(optionsCallback, handler);
     const firstEmail = wrappedHandler1.email;
 
-    const wrappedHandler2 = withSentry(optionsCallback, handler);
+    const wrappedHandler2 = withMyTraceLight(optionsCallback, handler);
     const secondEmail = wrappedHandler2.email;
 
     expect(firstEmail).toBe(secondEmail);
@@ -74,7 +74,7 @@ describe('instrumentEmail', () => {
 
     const optionsCallback = vi.fn().mockReturnValue({});
 
-    const wrappedHandler = withSentry(optionsCallback, handler);
+    const wrappedHandler = withMyTraceLight(optionsCallback, handler);
     await wrappedHandler.email?.(createMockEmailMessage(), MOCK_ENV, createMockExecutionContext());
 
     expect(optionsCallback).toHaveBeenCalledTimes(1);
@@ -84,17 +84,17 @@ describe('instrumentEmail', () => {
   test('merges options from env and callback', async () => {
     const handler = {
       email(_message, _env, _context) {
-        SentryCore.captureMessage('cloud_resource');
+        MyTraceLightCore.captureMessage('cloud_resource');
         return;
       },
     } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-    let sentryEvent: Event = {};
-    const wrappedHandler = withSentry(
+    let mytracelightEvent: Event = {};
+    const wrappedHandler = withMyTraceLight(
       env => ({
-        dsn: env.SENTRY_DSN,
+        dsn: env.MYTRACELIGHT_DSN,
         beforeSend(event) {
-          sentryEvent = event;
+          mytracelightEvent = event;
           return null;
         },
       }),
@@ -102,24 +102,24 @@ describe('instrumentEmail', () => {
     );
     await wrappedHandler.email?.(createMockEmailMessage(), MOCK_ENV, createMockExecutionContext());
 
-    expect(sentryEvent.release).toBe('1.1.1');
+    expect(mytracelightEvent.release).toBe('1.1.1');
   });
 
   test('callback options take precedence over env options', async () => {
     const handler = {
       email(_message, _env, _context) {
-        SentryCore.captureMessage('cloud_resource');
+        MyTraceLightCore.captureMessage('cloud_resource');
         return;
       },
     } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-    let sentryEvent: Event = {};
-    const wrappedHandler = withSentry(
+    let mytracelightEvent: Event = {};
+    const wrappedHandler = withMyTraceLight(
       env => ({
-        dsn: env.SENTRY_DSN,
+        dsn: env.MYTRACELIGHT_DSN,
         release: '2.0.0',
         beforeSend(event) {
-          sentryEvent = event;
+          mytracelightEvent = event;
           return null;
         },
       }),
@@ -127,7 +127,7 @@ describe('instrumentEmail', () => {
     );
     await wrappedHandler.email?.(createMockEmailMessage(), MOCK_ENV, createMockExecutionContext());
 
-    expect(sentryEvent.release).toEqual('2.0.0');
+    expect(mytracelightEvent.release).toEqual('2.0.0');
   });
 
   test('flushes the event after the handler is done using the cloudflare context.waitUntil', async () => {
@@ -139,7 +139,7 @@ describe('instrumentEmail', () => {
 
     const context = createMockExecutionContext();
     const waitUntilSpy = vi.spyOn(context, 'waitUntil');
-    const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN }), handler);
+    const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN }), handler);
     await wrappedHandler.email?.(createMockEmailMessage(), MOCK_ENV, context);
 
     expect(waitUntilSpy).toHaveBeenCalledTimes(1);
@@ -147,14 +147,14 @@ describe('instrumentEmail', () => {
   });
 
   test('creates a cloudflare client and sets it on the handler', async () => {
-    const initAndBindSpy = vi.spyOn(SentryCore, 'initAndBind');
+    const initAndBindSpy = vi.spyOn(MyTraceLightCore, 'initAndBind');
     const handler = {
       email(_message, _env, _context) {
         return;
       },
     } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-    const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN }), handler);
+    const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN }), handler);
     await wrappedHandler.email?.(createMockEmailMessage(), MOCK_ENV, createMockExecutionContext());
 
     expect(initAndBindSpy).toHaveBeenCalledTimes(1);
@@ -165,17 +165,17 @@ describe('instrumentEmail', () => {
     test('adds cloud resource context', async () => {
       const handler = {
         email(_message, _env, _context) {
-          SentryCore.captureMessage('cloud_resource');
+          MyTraceLightCore.captureMessage('cloud_resource');
           return;
         },
       } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-      let sentryEvent: Event = {};
-      const wrappedHandler = withSentry(
+      let mytracelightEvent: Event = {};
+      const wrappedHandler = withMyTraceLight(
         env => ({
-          dsn: env.SENTRY_DSN,
+          dsn: env.MYTRACELIGHT_DSN,
           beforeSend(event) {
-            sentryEvent = event;
+            mytracelightEvent = event;
             return null;
           },
         }),
@@ -183,13 +183,13 @@ describe('instrumentEmail', () => {
       );
       await wrappedHandler.email?.(createMockEmailMessage(), MOCK_ENV, createMockExecutionContext());
 
-      expect(sentryEvent.contexts?.cloud_resource).toEqual({ 'cloud.provider': 'cloudflare' });
+      expect(mytracelightEvent.contexts?.cloud_resource).toEqual({ 'cloud.provider': 'cloudflare' });
     });
   });
 
   describe('error instrumentation', () => {
     test('captures errors thrown by the handler', async () => {
-      const captureExceptionSpy = vi.spyOn(SentryCore, 'captureException');
+      const captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException');
       const error = new Error('test');
 
       expect(captureExceptionSpy).not.toHaveBeenCalled();
@@ -200,7 +200,7 @@ describe('instrumentEmail', () => {
         },
       } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-      const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN }), handler);
+      const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN }), handler);
       try {
         await wrappedHandler.email?.(createMockEmailMessage(), MOCK_ENV, createMockExecutionContext());
       } catch {
@@ -221,7 +221,7 @@ describe('instrumentEmail', () => {
         },
       } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-      const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN }), handler);
+      const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN }), handler);
 
       let thrownError: Error | undefined;
       try {
@@ -242,14 +242,14 @@ describe('instrumentEmail', () => {
         },
       } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-      let sentryEvent: Event = {};
-      const wrappedHandler = withSentry(
+      let mytracelightEvent: Event = {};
+      const wrappedHandler = withMyTraceLight(
         env => ({
-          dsn: env.SENTRY_DSN,
+          dsn: env.MYTRACELIGHT_DSN,
           tracesSampleRate: 1,
           traceLifecycle: 'static',
           beforeSendTransaction(event) {
-            sentryEvent = event;
+            mytracelightEvent = event;
             return null;
           },
         }),
@@ -261,9 +261,9 @@ describe('instrumentEmail', () => {
 
       // The recipient is deliberately not carried over into a description: it is PII, and the span
       // name must stay low cardinality.
-      expect(sentryEvent.transaction).toEqual('email');
-      expect(sentryEvent.spans).toHaveLength(0);
-      expect(sentryEvent.contexts?.trace).toEqual({
+      expect(mytracelightEvent.transaction).toEqual('email');
+      expect(mytracelightEvent.spans).toHaveLength(0);
+      expect(mytracelightEvent.contexts?.trace).toEqual({
         data: {
           'sentry.origin': 'auto.faas.cloudflare.email',
           'sentry.op': 'function',
@@ -296,14 +296,14 @@ describe('instrumentEmail', () => {
       } as unknown as ExecutionContext;
 
       test('continues the Cloudflare trace when tracing is not set up', async () => {
-        let propagationContext: ReturnType<SentryCore.Scope['getPropagationContext']> | undefined;
+        let propagationContext: ReturnType<MyTraceLightCore.Scope['getPropagationContext']> | undefined;
         const handler = {
           email(_arg, _env, _context) {
-            propagationContext = SentryCore.getCurrentScope().getPropagationContext();
+            propagationContext = MyTraceLightCore.getCurrentScope().getPropagationContext();
           },
         } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-        const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN }), handler);
+        const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN }), handler);
         await wrappedHandler.email?.(createMockEmailMessage(), MOCK_ENV, context);
 
         expect(propagationContext?.traceId).toBe('a1b2c3d4e5f60718293a4b5c6d7e8f90');
@@ -311,14 +311,14 @@ describe('instrumentEmail', () => {
       });
 
       test('does not make the email span a child of the Cloudflare span when tracing is set up', async () => {
-        let rootSpan: ReturnType<typeof SentryCore.spanToJSON> | undefined;
+        let rootSpan: ReturnType<typeof MyTraceLightCore.spanToJSON> | undefined;
         const handler = {
           email(_arg, _env, _context) {
-            rootSpan = SentryCore.spanToJSON(SentryCore.getRootSpan(SentryCore.getActiveSpan()!));
+            rootSpan = MyTraceLightCore.spanToJSON(MyTraceLightCore.getRootSpan(MyTraceLightCore.getActiveSpan()!));
           },
         } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-        const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN, tracesSampleRate: 1 }), handler);
+        const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN, tracesSampleRate: 1 }), handler);
         await wrappedHandler.email?.(createMockEmailMessage(), MOCK_ENV, context);
 
         expect(rootSpan?.trace_id).not.toBe('a1b2c3d4e5f60718293a4b5c6d7e8f90');
@@ -328,7 +328,7 @@ describe('instrumentEmail', () => {
   });
 
   test('flush must be called when all waitUntil are done', async () => {
-    const flush = vi.spyOn(SentryCore.Client.prototype, 'flush');
+    const flush = vi.spyOn(MyTraceLightCore.Client.prototype, 'flush');
     vi.useFakeTimers();
     onTestFinished(() => {
       vi.useRealTimers();
@@ -340,7 +340,7 @@ describe('instrumentEmail', () => {
       },
     } satisfies ExportedHandler<typeof MOCK_ENV_WITHOUT_DSN>;
 
-    const wrappedHandler = withSentry(() => ({ cacheClient: false }), handler);
+    const wrappedHandler = withMyTraceLight(() => ({ cacheClient: false }), handler);
     const waits: Promise<unknown>[] = [];
     const waitUntil = vi.fn(promise => waits.push(promise));
     await wrappedHandler.email?.(createMockEmailMessage(), MOCK_ENV_WITHOUT_DSN, {

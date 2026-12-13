@@ -90,7 +90,7 @@ const _consoleLoggingIntegration = ((options: Partial<CaptureConsoleOptions> = {
 }) satisfies IntegrationFn;
 
 /**
- * Captures calls to the `console` API as logs in Sentry.
+ * Captures calls to the `console` API as logs in MyTraceLight.
  *
  * @experimental This feature is experimental and may be changed or removed in future versions.
  *
@@ -101,10 +101,10 @@ const _consoleLoggingIntegration = ((options: Partial<CaptureConsoleOptions> = {
  * @example
  *
  * ```ts
- * import * as Sentry from '@sentry/browser';
+ * import * as MyTraceLight from '@mytracelight/browser';
  *
- * Sentry.init({
- *   integrations: [Sentry.consoleLoggingIntegration({ levels: ['error', 'warn'] })],
+ * MyTraceLight.init({
+ *   integrations: [MyTraceLight.consoleLoggingIntegration({ levels: ['error', 'warn'] })],
  * });
  * ```
  */

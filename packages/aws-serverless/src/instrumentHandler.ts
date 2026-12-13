@@ -16,9 +16,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import type { Span } from '@sentry/core';
-import { continueTrace, debug, SPAN_STATUS_ERROR, startSpanManual } from '@sentry/core';
-import { captureException } from '@sentry/node';
+import type { Span } from '@mytracelight/core';
+import { continueTrace, debug, SPAN_STATUS_ERROR, startSpanManual } from '@mytracelight/core';
+import { captureException } from '@mytracelight/node';
 import type { Callback, Context, Handler, StreamifyHandler } from 'aws-lambda';
 import { DEBUG_BUILD } from './debug-build';
 import { getHttpResponseAttributes } from './httpEventAttributes';
@@ -92,9 +92,9 @@ function getPatchedHandler(original: Handler | StreamifyHandler, lambdaStartTime
       context: Context,
     ) {
       _onRequest();
-      const { 'sentry-trace': sentryTrace, baggage } = getAwsTraceData(event, context);
+      const { 'sentry-trace': mytracelightTrace, baggage } = getAwsTraceData(event, context);
 
-      return continueTrace({ sentryTrace, baggage }, () =>
+      return continueTrace({ mytracelightTrace, baggage }, () =>
         startSpanManual(getRequestSpanOptions(event, context, requestIsColdStart), span => {
           let maybePromise: Promise<unknown> | undefined;
           try {
@@ -115,9 +115,9 @@ function getPatchedHandler(original: Handler | StreamifyHandler, lambdaStartTime
   return function patchedHandler(this: unknown, event: LambdaEvent, context: Context, callback: Callback) {
     _onRequest();
 
-    const { 'sentry-trace': sentryTrace, baggage } = getAwsTraceData(event, context);
+    const { 'sentry-trace': mytracelightTrace, baggage } = getAwsTraceData(event, context);
 
-    return continueTrace({ sentryTrace, baggage }, () =>
+    return continueTrace({ mytracelightTrace, baggage }, () =>
       startSpanManual(getRequestSpanOptions(event, context, requestIsColdStart), span => {
         // Lambda seems to pass a callback even if handler is of Promise form, so we wrap all the time before calling
         // the handler and see if the result is a Promise or not. In such a case, the callback is usually ignored. If

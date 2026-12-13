@@ -3,7 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import * as esbuild from 'esbuild';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { sentryEsbuildPlugin } from '../../src/esbuild';
+import { mytracelightEsbuildPlugin } from '../../src/esbuild';
 
 const DEBUG_ID_MARKER = /sentry-dbid-([0-9a-f-]{36})/;
 
@@ -12,7 +12,7 @@ describe('sourcemaps.disable: "disable-upload"', () => {
   let entry: string;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-esbuild-disable-upload-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-esbuild-disable-upload-'));
     entry = path.join(tmpDir, 'entry.js');
     fs.writeFileSync(entry, 'export const answer = 42;\nconsole.log(answer);\n');
   });
@@ -30,7 +30,7 @@ describe('sourcemaps.disable: "disable-upload"', () => {
       sourcemap: true,
       outdir: outDir,
       absWorkingDir: tmpDir,
-      plugins: [sentryEsbuildPlugin({ telemetry: false, sourcemaps: { disable: 'disable-upload' } })],
+      plugins: [mytracelightEsbuildPlugin({ telemetry: false, sourcemaps: { disable: 'disable-upload' } })],
     });
 
     const bundle = fs.readFileSync(path.join(outDir, 'entry.js'), 'utf8');
@@ -53,7 +53,7 @@ describe('sourcemaps.disable: "disable-upload"', () => {
       outdir: outDir,
       absWorkingDir: tmpDir,
       plugins: [
-        sentryEsbuildPlugin({
+        mytracelightEsbuildPlugin({
           telemetry: false,
           sourcemaps: { disable: 'disable-upload', deleteSourcemapsAfterUpload: true },
         }),
@@ -75,7 +75,7 @@ describe('sourcemaps.disable: "disable-upload"', () => {
       outdir: outDir,
       absWorkingDir: tmpDir,
       plugins: [
-        sentryEsbuildPlugin({
+        mytracelightEsbuildPlugin({
           telemetry: false,
           sourcemaps: { disable: 'disable-upload', sdkDeleteSourceMaps: true },
         }),
@@ -100,7 +100,7 @@ describe('sourcemaps.disable: "disable-upload"', () => {
       outdir: outDir,
       absWorkingDir: tmpDir,
       // No auth token, so the upload itself is skipped with a warning.
-      plugins: [sentryEsbuildPlugin({ telemetry: false })],
+      plugins: [mytracelightEsbuildPlugin({ telemetry: false })],
     });
 
     const bundle = fs.readFileSync(path.join(outDir, 'entry.js'), 'utf8');
@@ -118,7 +118,7 @@ describe('sourcemaps.disable: "disable-upload"', () => {
       sourcemap: 'inline',
       outdir: outDir,
       absWorkingDir: tmpDir,
-      plugins: [sentryEsbuildPlugin({ telemetry: false, sourcemaps: { disable: 'disable-upload' } })],
+      plugins: [mytracelightEsbuildPlugin({ telemetry: false, sourcemaps: { disable: 'disable-upload' } })],
     });
 
     const bundle = fs.readFileSync(path.join(outDir, 'entry.js'), 'utf8');

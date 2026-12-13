@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -38,8 +38,8 @@ await first.close(context);
 
 let restarted = false;
 let runsStarted = 0;
-Sentry.getClient().on('spanStart', span => {
-  if (restarted && Sentry.spanToJSON(span).name === 'invoke_agent') {
+MyTraceLight.getClient().on('spanStart', span => {
+  if (restarted && MyTraceLight.spanToJSON(span).name === 'invoke_agent') {
     runsStarted++;
   }
 });
@@ -51,7 +51,7 @@ const settled = await (await second.submission(submission.id, context)).wait(con
 await second.close(context);
 
 // Everything captured during the runs is sent before this sentinel.
-await Sentry.flush(2000);
-Sentry.captureMessage('pi-durable restart abort', {
+await MyTraceLight.flush(2000);
+MyTraceLight.captureMessage('pi-durable restart abort', {
   extra: { status: settled.status, reason: settled.reason, runsStarted },
 });

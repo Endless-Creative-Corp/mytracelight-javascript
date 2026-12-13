@@ -1,6 +1,6 @@
-import * as Sentry from '@sentry/nitro';
+import * as MyTraceLight from '@mytracelight/nitro';
 
-Sentry.init({
+MyTraceLight.init({
   environment: 'qa', // dynamic sampling bias to keep transactions
   dsn: process.env.E2E_TEST_DSN,
   tunnel: `http://localhost:3031/`, // proxy server

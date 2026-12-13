@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpansUntilSegment, getSpanOp } from '@sentry-internal/test-utils';
+import { collectStreamedSpansUntilSegment, getSpanOp } from '@mytracelight-internal/test-utils';
 
 test('instruments an Express route under Bun', async ({ baseURL }) => {
   const spansPromise = collectStreamedSpansUntilSegment('bun-express', 'GET /test-param/:id');

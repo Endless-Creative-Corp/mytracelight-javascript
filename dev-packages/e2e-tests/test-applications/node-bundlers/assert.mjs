@@ -1,6 +1,6 @@
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertBundlerInstrumentation } from '@sentry-internal/test-utils';
+import { assertBundlerInstrumentation } from '@mytracelight-internal/test-utils';
 import { TARGETS } from './targets.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));

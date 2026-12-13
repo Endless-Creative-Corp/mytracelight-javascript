@@ -2,14 +2,14 @@ import { randomUUID } from 'node:crypto';
 import express from 'express';
 import { McpServer, ResourceTemplate } from '@modelcontextprotocol/server';
 import { NodeStreamableHTTPServerTransport } from '@modelcontextprotocol/node';
-import { createFeedbackTool, shouldHintFeedback } from '@sentry/mcp';
+import { createFeedbackTool, shouldHintFeedback } from '@mytracelight/mcp';
 import { z } from 'zod';
 
 const mcpRouter = express.Router();
 
 class QuotaError extends Error {}
 
-// Intentionally NOT wrapped with `wrapMcpServerWithSentry`: the `mcpServer` integration
+// Intentionally NOT wrapped with `wrapMcpServerWithMyTraceLight`: the `mcpServer` integration
 // auto-instruments the `McpServer` constructor, so spans must be produced anyway.
 const server = new McpServer({
   name: 'Echo-V2',

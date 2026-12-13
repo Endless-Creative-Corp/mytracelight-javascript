@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sentry from '@sentry/nextjs';
+import * as MyTraceLight from '@mytracelight/nextjs';
 
 function throwFirstPartyError(): void {
   throw new Error('first-party-error');
@@ -15,7 +15,7 @@ export default function Page() {
           try {
             throwFirstPartyError();
           } catch (e) {
-            Sentry.captureException(e);
+            MyTraceLight.captureException(e);
           }
         }}
       >
@@ -24,8 +24,8 @@ export default function Page() {
       <button
         id="dependency-error-btn"
         onClick={async () => {
-          const { createDependencyError } = await import('sentry-metadata-test-dependency');
-          Sentry.captureException(createDependencyError());
+          const { createDependencyError } = await import('mytracelight-metadata-test-dependency');
+          MyTraceLight.captureException(createDependencyError());
         }}
       >
         Capture Dependency Error
@@ -33,8 +33,8 @@ export default function Page() {
       <button
         id="dependency-only-error-btn"
         onClick={async () => {
-          const { createAsyncDependencyError } = await import('sentry-metadata-test-dependency');
-          Sentry.captureException(await createAsyncDependencyError());
+          const { createAsyncDependencyError } = await import('mytracelight-metadata-test-dependency');
+          MyTraceLight.captureException(await createAsyncDependencyError());
         }}
       >
         Capture Dependency-Only Error

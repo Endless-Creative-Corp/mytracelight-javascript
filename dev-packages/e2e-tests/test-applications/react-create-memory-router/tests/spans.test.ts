@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan, waitForStreamedSpans } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan, waitForStreamedSpans } from '@mytracelight-internal/test-utils';
 
 test('Captures a pageload span', async ({ page }) => {
   const spanPromise = waitForStreamedSpan('react-create-memory-router', span => {

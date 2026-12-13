@@ -1,6 +1,6 @@
-import { sentryRollupPlugin } from "@sentry/bundler-plugins/rollup";
+import { mytracelightRollupPlugin } from "@mytracelight/bundler-plugins/rollup";
 import { defineConfig } from "rollup";
-import { sentryConfig } from "../configs/after-upload-deletion.config.js";
+import { mytracelightConfig } from "../configs/after-upload-deletion.config.js";
 
 export default defineConfig({
   input: "src/basic.js",
@@ -8,5 +8,5 @@ export default defineConfig({
     file: "out/after-upload-deletion/basic.js",
     sourcemap: true,
   },
-  plugins: [sentryRollupPlugin(sentryConfig)],
+  plugins: [mytracelightRollupPlugin(mytracelightConfig)],
 });

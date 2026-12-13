@@ -12,8 +12,8 @@ import {
   SENTRY_STATUS_MESSAGE,
 } from '@sentry/conventions/attributes';
 import { DB, FUNCTION, HTTP_CLIENT, HTTP_SERVER } from '@sentry/conventions/op';
-import type { Client, Integration, StreamedSpanJSON } from '@sentry/core';
-import { createTransport, getActiveSpan, getCurrentScope, spanToJSON, startNewTrace, startSpan } from '@sentry/core';
+import type { Client, Integration, StreamedSpanJSON } from '@mytracelight/core';
+import { createTransport, getActiveSpan, getCurrentScope, spanToJSON, startNewTrace, startSpan } from '@mytracelight/core';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { withNuxtTracingChannelIntegration } from '../../../src/runtime/utils/nuxtTracingChannelIntegration';
 import { init } from '../../../src/server';
@@ -105,7 +105,7 @@ describe('nuxtTracingChannelIntegration', () => {
     traceAsync = await importNuxtTraceAsync();
 
     const nuxtClient = init({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       tracesSampleRate: 1,
       transport: () => createTransport({ recordDroppedEvent: () => undefined }, () => Promise.resolve({})),
     });
@@ -256,7 +256,7 @@ describe('nuxtTracingChannelIntegration', () => {
       expect(spans.find(span => span.name === 'renderPage')?.status).toBe('error');
     });
 
-    // `sentryCaptureErrorHook` does not report these errors either.
+    // `mytracelightCaptureErrorHook` does not report these errors either.
     it.each([
       { description: 'a 404 status', error: { status: 404, statusText: 'Page not found: /products/unknown' } },
       { description: 'a 404 error with the deprecated `statusCode`', error: { statusCode: 404 } },

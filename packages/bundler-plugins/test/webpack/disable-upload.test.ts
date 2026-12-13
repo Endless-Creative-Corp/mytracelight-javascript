@@ -4,7 +4,7 @@ import * as path from 'path';
 import { webpack } from 'webpack';
 import type { Configuration, Stats } from 'webpack';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { sentryWebpackPlugin } from '../../src/webpack/index';
+import { mytracelightWebpackPlugin } from '../../src/webpack/index';
 
 const DEBUG_ID_MARKER = /sentry-dbid-([0-9a-f-]{36})/;
 
@@ -26,7 +26,7 @@ describe('sourcemaps.disable: "disable-upload"', () => {
   let tmpDir: string;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-webpack-disable-upload-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-webpack-disable-upload-'));
     fs.writeFileSync(path.join(tmpDir, 'entry.js'), 'export const answer = 42;\nconsole.log(answer);\n');
   });
 
@@ -43,7 +43,7 @@ describe('sourcemaps.disable: "disable-upload"', () => {
       entry: './entry.js',
       devtool: 'source-map',
       output: { path: outDir, filename: 'bundle.js' },
-      plugins: [sentryWebpackPlugin({ telemetry: false, sourcemaps: { disable: 'disable-upload' } })],
+      plugins: [mytracelightWebpackPlugin({ telemetry: false, sourcemaps: { disable: 'disable-upload' } })],
     });
 
     const bundle = fs.readFileSync(path.join(outDir, 'bundle.js'), 'utf8');
@@ -65,7 +65,7 @@ describe('sourcemaps.disable: "disable-upload"', () => {
       entry: './entry.js',
       devtool: 'hidden-source-map',
       output: { path: outDir, filename: '[name].[contenthash].js' },
-      plugins: [sentryWebpackPlugin({ telemetry: false, sourcemaps: { disable: 'disable-upload' } })],
+      plugins: [mytracelightWebpackPlugin({ telemetry: false, sourcemaps: { disable: 'disable-upload' } })],
     });
 
     const bundleFileName = fs.readdirSync(outDir).find(file => file.endsWith('.js'));
@@ -93,7 +93,7 @@ describe('sourcemaps.disable: "disable-upload"', () => {
       devtool: 'source-map',
       output: { path: outDir, filename: 'bundle.js' },
       // No auth token, so the upload itself is skipped with a warning.
-      plugins: [sentryWebpackPlugin({ telemetry: false })],
+      plugins: [mytracelightWebpackPlugin({ telemetry: false })],
     });
 
     const bundle = fs.readFileSync(path.join(outDir, 'bundle.js'), 'utf8');
@@ -111,7 +111,7 @@ describe('sourcemaps.disable: "disable-upload"', () => {
       entry: './entry.js',
       devtool: 'inline-source-map',
       output: { path: outDir, filename: 'bundle.js' },
-      plugins: [sentryWebpackPlugin({ telemetry: false, sourcemaps: { disable: 'disable-upload' } })],
+      plugins: [mytracelightWebpackPlugin({ telemetry: false, sourcemaps: { disable: 'disable-upload' } })],
     });
 
     const bundle = fs.readFileSync(path.join(outDir, 'bundle.js'), 'utf8');

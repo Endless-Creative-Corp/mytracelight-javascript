@@ -15,7 +15,7 @@ import {
   section,
 } from '@earendil-works/pi-durable';
 import { openNodeSqliteStorage } from '@earendil-works/pi-durable/storage/sqlite/node';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 
 const context = BACKGROUND_CONTEXT;
 const MODEL = { provider: 'openrouter', modelId: 'anthropic/claude-haiku-4.5' };
@@ -38,7 +38,7 @@ const tools = [
     parameters: Type.Object({ city: Type.String() }),
     // The manual span should nest under the SDK's `execute_tool` span.
     execute: async args =>
-      Sentry.startSpan({ name: 'resolve-weather', attributes: { 'weather.city': args.city } }, () => ({
+      MyTraceLight.startSpan({ name: 'resolve-weather', attributes: { 'weather.city': args.city } }, () => ({
         output: [{ type: 'text', text: `It is 21 degrees and sunny in ${args.city}.` }],
       })),
   }),

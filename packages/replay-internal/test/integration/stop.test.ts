@@ -3,7 +3,7 @@
  */
 
 import '../utils/mock-internal-setTimeout';
-import * as SentryBrowserUtils from '@sentry/browser-utils';
+import * as MyTraceLightBrowserUtils from '@mytracelight/browser-utils';
 import type { MockedFunction, MockInstance } from 'vitest';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WINDOW } from '../../src/constants';
@@ -33,7 +33,7 @@ describe('Integration | stop', () => {
 
   beforeEach(async () => {
     vi.setSystemTime(new Date(BASE_TIMESTAMP));
-    mockAddDomInstrumentationHandler = vi.spyOn(SentryBrowserUtils, 'addClickKeypressInstrumentationHandler');
+    mockAddDomInstrumentationHandler = vi.spyOn(MyTraceLightBrowserUtils, 'addClickKeypressInstrumentationHandler');
 
     ({ replay, integration } = await mockSdk());
 

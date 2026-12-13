@@ -1,12 +1,12 @@
 import { describe, expect, it } from '@effect/vitest';
-import * as sentryCore from '@sentry/core';
+import * as mytracelightCore from '@mytracelight/core';
 import { Effect, Layer, Logger } from 'effect';
 import * as References from 'effect/References';
 import { afterEach, vi } from 'vitest';
-import * as Sentry from '../src/logger';
+import * as MyTraceLight from '../src/logger';
 
-vi.mock('@sentry/core', async importOriginal => {
-  const original = await importOriginal<typeof sentryCore>();
+vi.mock('@mytracelight/core', async importOriginal => {
+  const original = await importOriginal<typeof mytracelightCore>();
   return {
     ...original,
     logger: {
@@ -28,57 +28,57 @@ describe('Logger', () => {
     vi.clearAllMocks();
   });
 
-  const loggerLayer = Sentry.layerLogger.pipe(Layer.provideMerge(Logger.layer([])));
+  const loggerLayer = MyTraceLight.layerLogger.pipe(Layer.provideMerge(Logger.layer([])));
 
   const withAllLogLevels = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
     Effect.provideService(effect, References.MinimumLogLevel, 'All');
 
-  it.effect('forwards fatal logs to Sentry', () =>
+  it.effect('forwards fatal logs to MyTraceLight', () =>
     Effect.gen(function* () {
       yield* Effect.logFatal('This is a fatal message');
-      expect(sentryCore.logger.fatal).toHaveBeenCalledWith('This is a fatal message', LOG_ATTRIBUTES);
+      expect(mytracelightCore.logger.fatal).toHaveBeenCalledWith('This is a fatal message', LOG_ATTRIBUTES);
     }).pipe(Effect.provide(loggerLayer)),
   );
 
-  it.effect('forwards error logs to Sentry', () =>
+  it.effect('forwards error logs to MyTraceLight', () =>
     Effect.gen(function* () {
       yield* Effect.logError('This is an error message');
-      expect(sentryCore.logger.error).toHaveBeenCalledWith('This is an error message', LOG_ATTRIBUTES);
+      expect(mytracelightCore.logger.error).toHaveBeenCalledWith('This is an error message', LOG_ATTRIBUTES);
     }).pipe(Effect.provide(loggerLayer)),
   );
 
-  it.effect('forwards warning logs to Sentry', () =>
+  it.effect('forwards warning logs to MyTraceLight', () =>
     Effect.gen(function* () {
       yield* Effect.logWarning('This is a warning message');
-      expect(sentryCore.logger.warn).toHaveBeenCalledWith('This is a warning message', LOG_ATTRIBUTES);
+      expect(mytracelightCore.logger.warn).toHaveBeenCalledWith('This is a warning message', LOG_ATTRIBUTES);
     }).pipe(Effect.provide(loggerLayer)),
   );
 
-  it.effect('forwards info logs to Sentry', () =>
+  it.effect('forwards info logs to MyTraceLight', () =>
     Effect.gen(function* () {
       yield* Effect.logInfo('This is an info message');
-      expect(sentryCore.logger.info).toHaveBeenCalledWith('This is an info message', LOG_ATTRIBUTES);
+      expect(mytracelightCore.logger.info).toHaveBeenCalledWith('This is an info message', LOG_ATTRIBUTES);
     }).pipe(Effect.provide(loggerLayer)),
   );
 
-  it.effect('forwards debug logs to Sentry', () =>
+  it.effect('forwards debug logs to MyTraceLight', () =>
     Effect.gen(function* () {
       yield* Effect.logDebug('This is a debug message');
-      expect(sentryCore.logger.debug).toHaveBeenCalledWith('This is a debug message', LOG_ATTRIBUTES);
+      expect(mytracelightCore.logger.debug).toHaveBeenCalledWith('This is a debug message', LOG_ATTRIBUTES);
     }).pipe(withAllLogLevels, Effect.provide(loggerLayer)),
   );
 
-  it.effect('forwards trace logs to Sentry', () =>
+  it.effect('forwards trace logs to MyTraceLight', () =>
     Effect.gen(function* () {
       yield* Effect.logTrace('This is a trace message');
-      expect(sentryCore.logger.trace).toHaveBeenCalledWith('This is a trace message', LOG_ATTRIBUTES);
+      expect(mytracelightCore.logger.trace).toHaveBeenCalledWith('This is a trace message', LOG_ATTRIBUTES);
     }).pipe(withAllLogLevels, Effect.provide(loggerLayer)),
   );
 
   it.effect('handles object messages by stringifying', () =>
     Effect.gen(function* () {
       yield* Effect.logInfo({ key: 'value', nested: { foo: 'bar' } });
-      expect(sentryCore.logger.info).toHaveBeenCalledWith('{"key":"value","nested":{"foo":"bar"}}', LOG_ATTRIBUTES);
+      expect(mytracelightCore.logger.info).toHaveBeenCalledWith('{"key":"value","nested":{"foo":"bar"}}', LOG_ATTRIBUTES);
     }).pipe(Effect.provide(loggerLayer)),
   );
 
@@ -87,10 +87,10 @@ describe('Logger', () => {
       yield* Effect.logInfo('First message');
       yield* Effect.logInfo('Second message');
       yield* Effect.logWarning('Third message');
-      expect(sentryCore.logger.info).toHaveBeenCalledTimes(2);
-      expect(sentryCore.logger.info).toHaveBeenNthCalledWith(1, 'First message', LOG_ATTRIBUTES);
-      expect(sentryCore.logger.info).toHaveBeenNthCalledWith(2, 'Second message', LOG_ATTRIBUTES);
-      expect(sentryCore.logger.warn).toHaveBeenCalledWith('Third message', LOG_ATTRIBUTES);
+      expect(mytracelightCore.logger.info).toHaveBeenCalledTimes(2);
+      expect(mytracelightCore.logger.info).toHaveBeenNthCalledWith(1, 'First message', LOG_ATTRIBUTES);
+      expect(mytracelightCore.logger.info).toHaveBeenNthCalledWith(2, 'Second message', LOG_ATTRIBUTES);
+      expect(mytracelightCore.logger.warn).toHaveBeenCalledWith('Third message', LOG_ATTRIBUTES);
     }).pipe(Effect.provide(loggerLayer)),
   );
 
@@ -101,7 +101,7 @@ describe('Logger', () => {
         Effect.map(d => d.toUpperCase()),
       );
       expect(result).toBe('DATA');
-      expect(sentryCore.logger.info).toHaveBeenCalledWith('Processing: data', LOG_ATTRIBUTES);
+      expect(mytracelightCore.logger.info).toHaveBeenCalledWith('Processing: data', LOG_ATTRIBUTES);
     }).pipe(Effect.provide(loggerLayer)),
   );
 
@@ -115,7 +115,7 @@ describe('Logger', () => {
       yield* Effect.logTrace('trace');
 
       for (const level of ['fatal', 'error', 'warn', 'info', 'debug', 'trace'] as const) {
-        expect(sentryCore.logger[level]).toHaveBeenCalledWith(
+        expect(mytracelightCore.logger[level]).toHaveBeenCalledWith(
           expect.any(String),
           expect.objectContaining({ 'sentry.origin': 'auto.log.effect' }),
         );
@@ -128,7 +128,7 @@ describe('Logger', () => {
       const loggers = yield* Effect.service(Logger.CurrentLoggers);
       expect(loggers.has(Logger.defaultLogger)).toBe(true);
       expect(loggers.has(Logger.tracerLogger)).toBe(true);
-    }).pipe(Effect.provide(Sentry.layerLogger)),
+    }).pipe(Effect.provide(MyTraceLight.layerLogger)),
   );
 
   it.effect('keeps the logger of the layer it is stacked on', () => {
@@ -137,8 +137,8 @@ describe('Logger', () => {
 
     return Effect.gen(function* () {
       yield* Effect.logInfo('Stacked message');
-      expect(sentryCore.logger.info).toHaveBeenCalledWith('Stacked message', LOG_ATTRIBUTES);
+      expect(mytracelightCore.logger.info).toHaveBeenCalledWith('Stacked message', LOG_ATTRIBUTES);
       expect(messages).toEqual([['Stacked message']]);
-    }).pipe(Effect.provide(Sentry.layerLogger.pipe(Layer.provideMerge(otherLoggerLayer))));
+    }).pipe(Effect.provide(MyTraceLight.layerLogger.pipe(Layer.provideMerge(otherLoggerLayer))));
   });
 });

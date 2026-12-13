@@ -6,7 +6,7 @@ import * as z from 'zod';
 
 export default {
   async fetch(_request, _env, _ctx) {
-    // Not wrapped with `wrapMcpServerWithSentry`: the vite plugin instruments `McpServer`.
+    // Not wrapped with `wrapMcpServerWithMyTraceLight`: the vite plugin instruments `McpServer`.
     const server = new McpServer({ name: 'mcp-server-worker', version: '1.0.0' });
     server.registerTool('echo', { inputSchema: { message: z.string() } }, async ({ message }) => ({
       content: [{ type: 'text' as const, text: `Echo: ${message}` }],

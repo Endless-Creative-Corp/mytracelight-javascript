@@ -26,7 +26,7 @@ import {
   SERVER_PORT,
 } from '@sentry/conventions/attributes';
 import { CACHE_GET, CACHE_PUT, CACHE_REMOVE, DB_QUERY } from '@sentry/conventions/op';
-import type { SerializedStreamedSpanContainer } from '@sentry/core';
+import type { SerializedStreamedSpanContainer } from '@mytracelight/core';
 import { afterAll, describe, expect } from 'vitest';
 import { EXPECTED_SDK_NAME } from '../../../utils';
 import { cleanupChildProcesses, createEsmAndCjsTests, describeWithDockerCompose } from '../../../utils/runner';

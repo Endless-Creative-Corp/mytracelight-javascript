@@ -3,7 +3,7 @@ import * as path from 'path';
 import { webpack } from 'webpack';
 import type { Configuration } from 'webpack';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { sentryWebpackPlugin } from '../../src/webpack/index';
+import { mytracelightWebpackPlugin } from '../../src/webpack/index';
 import type { Options } from '../../src/core';
 import { createModuleVersionsProject, INJECTED_MODULES, runAndReadModules } from '../utils/module-versions-project';
 
@@ -28,7 +28,7 @@ describe('module versions injection (webpack)', () => {
           target,
           entry: './entry.js',
           output: { path: outDir, filename: 'main.js' },
-          plugins: [sentryWebpackPlugin({ telemetry: false, silent: true, release: { create: false }, ...options })],
+          plugins: [mytracelightWebpackPlugin({ telemetry: false, silent: true, release: { create: false }, ...options })],
         },
         (err, stats) => {
           if (err || !stats || stats.hasErrors()) {

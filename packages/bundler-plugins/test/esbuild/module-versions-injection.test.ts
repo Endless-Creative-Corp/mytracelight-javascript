@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as esbuild from 'esbuild';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { sentryEsbuildPlugin } from '../../src/esbuild';
+import { mytracelightEsbuildPlugin } from '../../src/esbuild';
 import { createModuleVersionsProject, INJECTED_MODULES, runAndReadModules } from '../utils/module-versions-project';
 
 describe('module versions injection (esbuild)', () => {
@@ -26,7 +26,7 @@ describe('module versions injection (esbuild)', () => {
       format: 'cjs',
       outfile,
       logLevel: 'silent',
-      plugins: [sentryEsbuildPlugin({ telemetry: false, silent: true, release: { create: false } })],
+      plugins: [mytracelightEsbuildPlugin({ telemetry: false, silent: true, release: { create: false } })],
     });
     return fs.readFileSync(outfile, 'utf8');
   }

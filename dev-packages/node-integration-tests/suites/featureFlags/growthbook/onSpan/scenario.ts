@@ -1,7 +1,7 @@
 import type { ClientOptions, InitSyncOptions, UserContext } from '@growthbook/growthbook';
 import { GrowthBookClient } from '@growthbook/growthbook';
-import * as Sentry from '@sentry/node';
-import { loggingTransport } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { loggingTransport } from '@mytracelight-internal/node-integration-tests';
 
 // Wrapper class to instantiate GrowthBookClient
 class GrowthBookWrapper {
@@ -43,15 +43,15 @@ class GrowthBookWrapper {
 
 const gb = new GrowthBookWrapper();
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   sampleRate: 1.0,
   tracesSampleRate: 1.0,
   transport: loggingTransport,
-  integrations: [Sentry.growthbookIntegration({ growthbookClass: GrowthBookWrapper })],
+  integrations: [MyTraceLight.growthbookIntegration({ growthbookClass: GrowthBookWrapper })],
 });
 
-Sentry.startSpan({ name: 'test-span', op: 'function' }, () => {
+MyTraceLight.startSpan({ name: 'test-span', op: 'function' }, () => {
   // Evaluate feature flags during the span
   gb.isOn('feat1');
   gb.isOn('feat2');

@@ -1,9 +1,9 @@
-import * as Sentry from '../../../build/esm/index.js';
+import * as MyTraceLight from '../../../build/esm/index.js';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: 'https://username@domain/123',
   defaultIntegrations: false,
-  integrations: [Sentry.modulesIntegration()],
+  integrations: [MyTraceLight.modulesIntegration()],
   beforeSend(event) {
     // oxlint-disable-next-line no-console
     console.log(JSON.stringify(event.modules));
@@ -11,5 +11,5 @@ Sentry.init({
   },
 });
 
-Sentry.captureException(new Error('test'));
-await Sentry.flush();
+MyTraceLight.captureException(new Error('test'));
+await MyTraceLight.flush();

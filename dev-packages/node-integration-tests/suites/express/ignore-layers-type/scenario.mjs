@@ -1,6 +1,6 @@
 import cors from 'cors';
 import express from 'express';
-import { startExpressServerAndSendPortToRunner } from '@sentry-internal/node-integration-tests';
+import { startExpressServerAndSendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 
 const app = express();
 

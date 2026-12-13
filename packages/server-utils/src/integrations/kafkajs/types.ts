@@ -1,7 +1,7 @@
 /*
  * Structural types for the kafkajs shapes this subscriber reads. Kept minimal and local so
- * `@sentry/server-utils` never takes a runtime dependency on `kafkajs`. Simplified from the vendored
- * OTel instrumentation (`@sentry/node`'s `integrations/tracing/kafka/vendored/kafkajs-types.ts`).
+ * `@mytracelight/server-utils` never takes a runtime dependency on `kafkajs`. Simplified from the vendored
+ * OTel instrumentation (`@mytracelight/node`'s `integrations/tracing/kafka/vendored/kafkajs-types.ts`).
  */
 
 export interface Message {

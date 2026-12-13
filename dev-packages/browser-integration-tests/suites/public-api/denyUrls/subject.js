@@ -28,5 +28,5 @@ urlWithoutDeniedUrl.stack =
   ' at bar(http://localhost:5000/bar-pass.js:2:3)\n' +
   ' at baz(http://localhost:5000/baz-pass.js:2:9)\n';
 
-Sentry.captureException(urlWithDeniedUrl);
-Sentry.captureException(urlWithoutDeniedUrl);
+MyTraceLight.captureException(urlWithDeniedUrl);
+MyTraceLight.captureException(urlWithoutDeniedUrl);

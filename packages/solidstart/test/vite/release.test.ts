@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getRuntimeRelease } from '../../src/vite/release';
 
-vi.mock('@sentry/bundler-plugins/core', () => ({
+vi.mock('@mytracelight/bundler-plugins/core', () => ({
   resolveReleaseName: (name?: string) => name ?? 'detected-release',
 }));
 

@@ -1,14 +1,14 @@
 import { basename } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { consoleSandbox, stringifyForCodeInjection } from '@sentry/core';
+import { consoleSandbox, stringifyForCodeInjection } from '@mytracelight/core';
 import type { InputPluginOption } from 'rollup';
 
 /** THIS FILE IS AN UTILITY FOR NITRO-BASED PACKAGES AND SHOULD BE KEPT IN SYNC IN NUXT, SOLIDSTART, ETC. */
 
-export const SENTRY_WRAPPED_ENTRY = '?sentry-query-wrapped-entry';
-export const SENTRY_WRAPPED_FUNCTIONS = '?sentry-query-wrapped-functions=';
-export const SENTRY_REEXPORTED_FUNCTIONS = '?sentry-query-reexported-functions=';
-export const QUERY_END_INDICATOR = 'SENTRY-QUERY-END';
+export const MYTRACELIGHT_WRAPPED_ENTRY = '?mytracelight-query-wrapped-entry';
+export const MYTRACELIGHT_WRAPPED_FUNCTIONS = '?mytracelight-query-wrapped-functions=';
+export const MYTRACELIGHT_REEXPORTED_FUNCTIONS = '?mytracelight-query-reexported-functions=';
+export const QUERY_END_INDICATOR = 'MYTRACELIGHT-QUERY-END';
 
 /**
  * `load()` emits `file://` specifiers because Node's ESM loader rejects bare Windows
@@ -54,14 +54,14 @@ export type WrapServerEntryPluginOptions = {
 };
 
 /**
- * A Rollup plugin which wraps the server entry with a dynamic `import()`. This makes it possible to initialize Sentry first
+ * A Rollup plugin which wraps the server entry with a dynamic `import()`. This makes it possible to initialize MyTraceLight first
  * by using a regular `import` and load the server after that.
  * This also works with serverless `handler` functions, as it re-exports the `handler`.
  *
  * @param config Configuration options for the Rollup Plugin
- * @param config.serverConfigFileName Name of the Sentry server config (without file extension). E.g. 'sentry.server.config'
+ * @param config.serverConfigFileName Name of the MyTraceLight server config (without file extension). E.g. 'mytracelight.server.config'
  * @param config.serverEntrypointFileName The server entrypoint (with file extension). Usually, this is defined by the Nitro preset and is something like 'node-server.mjs'
- * @param config.resolvedServerConfigPath Resolved path of the Sentry server config (based on `src` directory)
+ * @param config.resolvedServerConfigPath Resolved path of the MyTraceLight server config (based on `src` directory)
  * @param config.entryPointWrappedFunctions Exported bindings of the server entry file, which are wrapped as async function. E.g. ['default', 'handler', 'server']
  * @param config.debug Whether debug logs are enabled in the build time environment
  */
@@ -81,7 +81,7 @@ export function wrapServerEntryWithDynamicImport(config: WrapServerEntryPluginOp
   const resolutionIdPrefix = '\0raw';
 
   return {
-    name: 'sentry-wrap-server-entry-with-dynamic-import',
+    name: 'mytracelight-wrap-server-entry-with-dynamic-import',
     async resolveId(source, importer, options) {
       // `load()` emits `file://` specifiers because Node's ESM loader rejects bare Windows paths,
       // but Rollup's resolver only understands filesystem paths.
@@ -99,7 +99,7 @@ export function wrapServerEntryWithDynamicImport(config: WrapServerEntryPluginOp
         options.isEntry &&
         normalizedSource.includes(serverEntrypointFileName) &&
         normalizedSource.includes('.mjs') &&
-        !normalizedSource.includes(`.mjs${SENTRY_WRAPPED_ENTRY}`)
+        !normalizedSource.includes(`.mjs${MYTRACELIGHT_WRAPPED_ENTRY}`)
       ) {
         const resolution = await this.resolve(normalizedSource, importer, options);
 
@@ -111,11 +111,11 @@ export function wrapServerEntryWithDynamicImport(config: WrapServerEntryPluginOp
         moduleInfo.moduleSideEffects = true;
 
         // The enclosing `if` already checks for the suffix in `source`, but a check in `resolution.id` is needed as well to prevent multiple attachment of the suffix
-        return resolution.id.includes(`.mjs${SENTRY_WRAPPED_ENTRY}`)
+        return resolution.id.includes(`.mjs${MYTRACELIGHT_WRAPPED_ENTRY}`)
           ? resolution.id
           : `${resolutionIdPrefix}${resolution.id
               // Concatenates the query params to mark the file (also attaches names of re-exports - this is needed for serverless functions to re-export the handler)
-              .concat(SENTRY_WRAPPED_ENTRY)
+              .concat(MYTRACELIGHT_WRAPPED_ENTRY)
               .concat(
                 constructWrappedFunctionExportQuery(moduleInfo.exportedBindings, entrypointWrappedFunctions, debug),
               )
@@ -132,20 +132,20 @@ export function wrapServerEntryWithDynamicImport(config: WrapServerEntryPluginOp
       return null;
     },
     load(id: string) {
-      if (id.includes(`.mjs${SENTRY_WRAPPED_ENTRY}`)) {
-        const entryId = removeSentryQueryFromPath(id).slice(resolutionIdPrefix.length);
+      if (id.includes(`.mjs${MYTRACELIGHT_WRAPPED_ENTRY}`)) {
+        const entryId = removeMyTraceLightQueryFromPath(id).slice(resolutionIdPrefix.length);
         const entryIdUrl = pathToFileURL(entryId).href;
         const configUrl = pathToFileURL(resolvedServerConfigPath).href;
 
         // Use entryIdUrl so Node's runtime ESM loader receives file:// on Windows; Rollup normalizes it in resolveId.
         // Mostly useful for serverless `handler` functions
         const reExportedFunctions =
-          id.includes(SENTRY_WRAPPED_FUNCTIONS) || id.includes(SENTRY_REEXPORTED_FUNCTIONS)
+          id.includes(MYTRACELIGHT_WRAPPED_FUNCTIONS) || id.includes(MYTRACELIGHT_REEXPORTED_FUNCTIONS)
             ? constructFunctionReExport(id, entryIdUrl)
             : '';
 
         return (
-          // Regular `import` of the Sentry config
+          // Regular `import` of the MyTraceLight config
           `import ${stringifyForCodeInjection(configUrl)};\n` +
           // Dynamic `import()` for the previous, actual entry point.
           // `import()` can be used for any code that should be run after the hooks are registered (https://nodejs.org/api/module.html#enabling)
@@ -160,14 +160,14 @@ export function wrapServerEntryWithDynamicImport(config: WrapServerEntryPluginOp
 }
 
 /**
- * Strips the Sentry query part from a path.
- * Example: example/path?sentry-query-wrapped-entry?sentry-query-functions-reexport=foo,SENTRY-QUERY-END -> /example/path
+ * Strips the MyTraceLight query part from a path.
+ * Example: example/path?mytracelight-query-wrapped-entry?mytracelight-query-functions-reexport=foo,MYTRACELIGHT-QUERY-END -> /example/path
  *
  * **Only exported for testing**
  */
-export function removeSentryQueryFromPath(url: string): string {
+export function removeMyTraceLightQueryFromPath(url: string): string {
   // oxlint-disable-next-line sdk/no-regexp-constructor
-  const regex = new RegExp(`\\${SENTRY_WRAPPED_ENTRY}.*?\\${QUERY_END_INDICATOR}`);
+  const regex = new RegExp(`\\${MYTRACELIGHT_WRAPPED_ENTRY}.*?\\${QUERY_END_INDICATOR}`);
   return url.replace(regex, '');
 }
 
@@ -181,10 +181,10 @@ export function extractFunctionReexportQueryParameters(query: string): { wrap: s
   // Regex matches the comma-separated params between the functions query
   // oxlint-disable-next-line sdk/no-regexp-constructor
   const wrapRegex = new RegExp(
-    `\\${SENTRY_WRAPPED_FUNCTIONS}(.*?)(\\${QUERY_END_INDICATOR}|\\${SENTRY_REEXPORTED_FUNCTIONS})`,
+    `\\${MYTRACELIGHT_WRAPPED_FUNCTIONS}(.*?)(\\${QUERY_END_INDICATOR}|\\${MYTRACELIGHT_REEXPORTED_FUNCTIONS})`,
   );
   // oxlint-disable-next-line sdk/no-regexp-constructor
-  const reexportRegex = new RegExp(`\\${SENTRY_REEXPORTED_FUNCTIONS}(.*?)(\\${QUERY_END_INDICATOR})`);
+  const reexportRegex = new RegExp(`\\${MYTRACELIGHT_REEXPORTED_FUNCTIONS}(.*?)(\\${QUERY_END_INDICATOR})`);
 
   const wrapMatch = query.match(wrapRegex);
   const reexportMatch = query.match(reexportRegex);
@@ -211,7 +211,7 @@ export function extractFunctionReexportQueryParameters(query: string): { wrap: s
 /**
  *  Constructs a comma-separated string with all functions that need to be re-exported later from the server entry.
  *  It uses Rollup's `exportedBindings` to determine the functions to re-export. Functions which should be wrapped
- *  (e.g. serverless handlers) are wrapped by Sentry.
+ *  (e.g. serverless handlers) are wrapped by MyTraceLight.
  *
  *  **Only exported for testing**
  */
@@ -240,16 +240,16 @@ export function constructWrappedFunctionExportQuery(
   if (debug && functionsToExport.wrap.length === 0) {
     consoleSandbox(() =>
       console.warn(
-        '[Sentry] No functions found to wrap. In case the server needs to export async functions other than `handler` or `server`, consider adding the name(s) to `entrypointWrappedFunctions`.',
+        '[MyTraceLight] No functions found to wrap. In case the server needs to export async functions other than `handler` or `server`, consider adding the name(s) to `entrypointWrappedFunctions`.',
       ),
     );
   }
 
   const wrapQuery = functionsToExport.wrap.length
-    ? `${SENTRY_WRAPPED_FUNCTIONS}${functionsToExport.wrap.join(',')}`
+    ? `${MYTRACELIGHT_WRAPPED_FUNCTIONS}${functionsToExport.wrap.join(',')}`
     : '';
   const reexportQuery = functionsToExport.reexport.length
-    ? `${SENTRY_REEXPORTED_FUNCTIONS}${functionsToExport.reexport.join(',')}`
+    ? `${MYTRACELIGHT_REEXPORTED_FUNCTIONS}${functionsToExport.reexport.join(',')}`
     : '';
 
   return [wrapQuery, reexportQuery].join('');

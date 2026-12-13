@@ -3,7 +3,7 @@ function makeHex(length) {
 }
 
 exports.handler = async event => {
-  const dsn = event?.dsn ?? process.env.SENTRY_DSN ?? process.env.TUNNEL_TEST_DSN;
+  const dsn = event?.dsn ?? process.env.MYTRACELIGHT_DSN ?? process.env.TUNNEL_TEST_DSN;
 
   const envelopeHeader = event?.omitDsn
     ? {}

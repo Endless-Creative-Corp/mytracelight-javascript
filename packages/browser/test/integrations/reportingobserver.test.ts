@@ -1,5 +1,5 @@
-import type { Client } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import type { Client } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reportingObserverIntegration } from '../../src/integrations/reportingobserver';
 
@@ -32,9 +32,9 @@ describe('ReportingObserver', () => {
 
     mockClient = {} as Client;
 
-    vi.spyOn(SentryCore, 'captureMessage').mockImplementation(captureMessage);
-    vi.spyOn(SentryCore, 'getClient').mockImplementation(() => mockClient);
-    vi.spyOn(SentryCore, 'withScope').mockImplementation(withScope);
+    vi.spyOn(MyTraceLightCore, 'captureMessage').mockImplementation(captureMessage);
+    vi.spyOn(MyTraceLightCore, 'getClient').mockImplementation(() => mockClient);
+    vi.spyOn(MyTraceLightCore, 'withScope').mockImplementation(withScope);
   });
 
   afterEach(() => {

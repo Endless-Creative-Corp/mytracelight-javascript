@@ -15,16 +15,16 @@ describe('no-unsandboxed-console', () => {
     ruleTester.run('no-unsandboxed-console', rule, {
       valid: [
         {
-          code: "consoleSandbox(() => console.warn('[Sentry] warning'));",
+          code: "consoleSandbox(() => console.warn('[MyTraceLight] warning'));",
         },
         {
-          code: "consoleSandbox(() => { console.warn('[Sentry] warning'); console.error(error); });",
+          code: "consoleSandbox(() => { console.warn('[MyTraceLight] warning'); console.error(error); });",
         },
         {
-          code: "consoleSandbox(function () { console.log('[Sentry] message'); });",
+          code: "consoleSandbox(function () { console.log('[MyTraceLight] message'); });",
         },
         {
-          code: "utils.consoleSandbox(() => { console.info('[Sentry] message'); });",
+          code: "utils.consoleSandbox(() => { console.info('[MyTraceLight] message'); });",
         },
         // The callback runs synchronously, so anything it calls synchronously is sandboxed too.
         {
@@ -41,19 +41,19 @@ describe('no-unsandboxed-console', () => {
           code: 'function log(console) { console.log("x"); }',
         },
         {
-          code: "GLOBAL_OBJ.console.warn('[Sentry] warning');",
+          code: "GLOBAL_OBJ.console.warn('[MyTraceLight] warning');",
         },
         {
-          code: "debug.warn('[Sentry] warning');",
+          code: "debug.warn('[MyTraceLight] warning');",
         },
       ],
       invalid: [
         {
-          code: "console.warn('[Sentry] warning');",
+          code: "console.warn('[MyTraceLight] warning');",
           errors: [{ messageId: 'unsandboxedConsole', data: { method: 'warn' } }],
         },
         {
-          code: "if (DEBUG_BUILD) { console.log('[Sentry] message'); }",
+          code: "if (DEBUG_BUILD) { console.log('[MyTraceLight] message'); }",
           errors: [{ messageId: 'unsandboxedConsole', data: { method: 'log' } }],
         },
         {
@@ -66,7 +66,7 @@ describe('no-unsandboxed-console', () => {
         },
         // Only the callback is sandboxed, not the arguments or other code around the call.
         {
-          code: "consoleSandbox(() => {}); console.warn('[Sentry] warning');",
+          code: "consoleSandbox(() => {}); console.warn('[MyTraceLight] warning');",
           errors: [{ messageId: 'unsandboxedConsole' }],
         },
         {
@@ -74,11 +74,11 @@ describe('no-unsandboxed-console', () => {
           errors: [{ messageId: 'unsandboxedConsole' }],
         },
         {
-          code: "otherWrapper(() => { console.warn('[Sentry] warning'); });",
+          code: "otherWrapper(() => { console.warn('[MyTraceLight] warning'); });",
           errors: [{ messageId: 'unsandboxedConsole' }],
         },
         {
-          code: "consoleSandbox(() => {}, () => { console.warn('[Sentry] warning'); });",
+          code: "consoleSandbox(() => {}, () => { console.warn('[MyTraceLight] warning'); });",
           errors: [{ messageId: 'unsandboxedConsole' }],
         },
       ],

@@ -1,5 +1,5 @@
-import type { Client, ClientOptions } from '@sentry/core';
-import { shouldIgnoreSpan } from '@sentry/core';
+import type { Client, ClientOptions } from '@mytracelight/core';
+import { shouldIgnoreSpan } from '@mytracelight/core';
 import { describe, expect, it } from 'vitest';
 import { lowQualityTransactionsFilterIntegration } from '../../src/server/integration/lowQualityTransactionsFilterIntegration';
 

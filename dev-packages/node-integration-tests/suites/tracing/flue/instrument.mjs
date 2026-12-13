@@ -1,9 +1,9 @@
-import * as Sentry from '@sentry/node';
-import { loggingTransport } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { loggingTransport } from '@mytracelight-internal/node-integration-tests';
 
-Sentry.init({
+MyTraceLight.init({
   traceLifecycle: 'stream',
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   release: '1.0',
   tracesSampleRate: 1.0,
   dataCollection: { genAI: { inputs: false, outputs: false } },

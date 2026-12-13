@@ -9,7 +9,7 @@ import type { ParameterizedString } from '../types/parameterize';
  * @param strings An array of string values splitted between expressions
  * @param values Expressions extracted from template string
  *
- * @returns A `ParameterizedString` object that can be passed into `captureMessage` or Sentry.logger.X methods.
+ * @returns A `ParameterizedString` object that can be passed into `captureMessage` or MyTraceLight.logger.X methods.
  */
 export function parameterize(strings: TemplateStringsArray, ...values: unknown[]): ParameterizedString {
   // `String.raw` would keep escape sequences such as `\n` as typed, while the template uses the cooked strings.
@@ -26,6 +26,6 @@ export function parameterize(strings: TemplateStringsArray, ...values: unknown[]
  *
  * @param strings An array of string values splitted between expressions
  * @param values Expressions extracted from template string
- * @returns A `ParameterizedString` object that can be passed into `captureMessage` or Sentry.logger.X methods.
+ * @returns A `ParameterizedString` object that can be passed into `captureMessage` or MyTraceLight.logger.X methods.
  */
 export const fmt = parameterize;

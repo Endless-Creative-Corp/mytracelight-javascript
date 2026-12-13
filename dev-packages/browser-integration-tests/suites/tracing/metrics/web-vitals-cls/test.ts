@@ -9,15 +9,15 @@ import {
 } from '@sentry/conventions/attributes';
 import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { hidePage, shouldSkipTracingTest } from '../../../../utils/helpers';
 import { getSpanOp, waitForStreamedSpan } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest.beforeEach(async ({ browserName, page }) => {
+mytracelightTest.beforeEach(async ({ browserName, page }) => {
   if (browserName !== 'chromium') {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
   await page.setViewportSize({ width: 800, height: 1200 });
@@ -31,7 +31,7 @@ function waitForLayoutShift(page: Page): Promise<void> {
   });
 }
 
-sentryTest('captures CLS as a streamed span with source attributes', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('captures CLS as a streamed span with source attributes', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const clsSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'ui.webvital.cls');
@@ -75,7 +75,7 @@ sentryTest('captures CLS as a streamed span with source attributes', async ({ ge
   { cls: 0.21, min: 0.18, max: 0.23, source: 'body > div#content > p' },
   { cls: 0.35, min: 0.32, max: 0.38, source: 'body > div#content > p' },
 ].forEach(({ cls, min, max, source }) => {
-  sentryTest(`captures CLS ${cls} with its source`, async ({ getLocalTestUrl, page }) => {
+  mytracelightTest(`captures CLS ${cls} with its source`, async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
     const clsPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'ui.webvital.cls');
     await page.goto(`${url}#${cls}`);

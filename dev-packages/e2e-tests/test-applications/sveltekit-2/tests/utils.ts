@@ -1,5 +1,5 @@
 import { Page } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 /**
  * Helper function that waits for the initial pageload to complete.

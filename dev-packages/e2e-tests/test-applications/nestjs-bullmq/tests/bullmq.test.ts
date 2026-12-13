@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 const APP_NAME = 'nestjs-bullmq';
 
@@ -27,7 +27,7 @@ async function getLeakedBreadcrumbs(baseURL: string): Promise<string[]> {
   return attribute!.value as string[];
 }
 
-test('Sends exception to Sentry on error in @Processor process method', async ({ baseURL }) => {
+test('Sends exception to MyTraceLight on error in @Processor process method', async ({ baseURL }) => {
   const errorEventPromise = waitForError(APP_NAME, event => {
     return (
       !event.type &&

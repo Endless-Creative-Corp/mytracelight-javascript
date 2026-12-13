@@ -16,7 +16,7 @@ export function addRoutes(app: HonoType<{ Bindings?: { E2E_TEST_DSN: string } }>
   });
 
   app.get('/error/:cause', c => {
-    throw new Error('This is a test error for Sentry!', {
+    throw new Error('This is a test error for MyTraceLight!', {
       cause: c.req.param('cause'),
     });
   });

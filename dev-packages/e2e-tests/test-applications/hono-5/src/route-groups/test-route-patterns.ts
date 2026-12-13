@@ -1,4 +1,4 @@
-import { captureMessage } from '@sentry/core';
+import { captureMessage } from '@mytracelight/core';
 import { Hono } from 'hono';
 
 const routePatterns = new Hono();

@@ -1,9 +1,9 @@
 export * from './server';
-export { captureRemixErrorBoundaryError, withSentry, browserTracingIntegration } from './client';
-export { ErrorBoundary } from '@sentry/react';
+export { captureRemixErrorBoundaryError, withMyTraceLight, browserTracingIntegration } from './client';
+export { ErrorBoundary } from '@mytracelight/react';
 
 export { createRemixRouteManifest } from './config/createRemixRouteManifest';
 export type { CreateRemixRouteManifestOptions } from './config/createRemixRouteManifest';
 
-export type { SentryMetaArgs } from './utils/types';
+export type { MyTraceLightMetaArgs } from './utils/types';
 export type { RouteManifest, RouteInfo } from './config/remixRouteManifest';

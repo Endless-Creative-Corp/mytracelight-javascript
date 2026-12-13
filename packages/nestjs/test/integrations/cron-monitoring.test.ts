@@ -1,11 +1,11 @@
 import 'reflect-metadata';
 import { tracingChannel } from 'node:diagnostics_channel';
-import * as SentryCore from '@sentry/core';
-import { Client, createTransport, initAndBind, resolvedSyncPromise } from '@sentry/core';
-import type { OrchestrionChannelContext } from '@sentry/server-utils';
-import { nestjsChannels as CHANNELS } from '@sentry/server-utils/orchestrion/config';
+import * as MyTraceLightCore from '@mytracelight/core';
+import { Client, createTransport, initAndBind, resolvedSyncPromise } from '@mytracelight/core';
+import type { OrchestrionChannelContext } from '@mytracelight/server-utils';
+import { nestjsChannels as CHANNELS } from '@mytracelight/server-utils/orchestrion/config';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SentryCron } from '../../src/decorators';
+import { MyTraceLightCron } from '../../src/decorators';
 import type { NestCronMonitoringOptions } from '../../src/integrations/cron-monitoring';
 import { setCronMonitoringOptions } from '../../src/integrations/cron-monitoring';
 import { subscribeToNestChannels } from '../../src/integrations/orchestrion-subscriber';
@@ -22,7 +22,7 @@ class TestClient extends Client<any> {
   }
 }
 
-let captureCheckIn: ReturnType<typeof vi.fn<(checkIn: SentryCore.CheckIn, config?: unknown) => string>>;
+let captureCheckIn: ReturnType<typeof vi.fn<(checkIn: MyTraceLightCore.CheckIn, config?: unknown) => string>>;
 
 function initClient(options: NestCronMonitoringOptions): void {
   //@ts-expect-error - just a mock for the test
@@ -32,8 +32,8 @@ function initClient(options: NestCronMonitoringOptions): void {
     stackParser: () => [],
     transport: () => createTransport({ recordDroppedEvent: () => undefined }, () => resolvedSyncPromise({})),
   });
-  const client = SentryCore.getClient() as Client & { captureCheckIn?: unknown };
-  captureCheckIn = vi.fn((_checkIn: SentryCore.CheckIn, _config?: unknown) => 'check-in-id');
+  const client = MyTraceLightCore.getClient() as Client & { captureCheckIn?: unknown };
+  captureCheckIn = vi.fn((_checkIn: MyTraceLightCore.CheckIn, _config?: unknown) => 'check-in-id');
   client.captureCheckIn = captureCheckIn;
   setCronMonitoringOptions(client, options);
 }
@@ -94,7 +94,7 @@ describe('@Cron() monitoring', () => {
   });
 
   afterEach(() => {
-    SentryCore.getMainCarrier().__SENTRY__ = undefined;
+    MyTraceLightCore.getMainCarrier().__MYTRACELIGHT__ = undefined;
     vi.restoreAllMocks();
   });
 
@@ -121,7 +121,7 @@ describe('@Cron() monitoring', () => {
 
   it('sends error check-ins and rethrows', async () => {
     initClient({ monitorCronJobs: true });
-    vi.spyOn(SentryCore, 'captureException').mockReturnValue('event-id');
+    vi.spyOn(MyTraceLightCore, 'captureException').mockReturnValue('event-id');
     const target = Object.create({ constructor: { name: 'Jobs' } }) as object;
     const descriptor: PropertyDescriptor = {
       value: async function run(): Promise<never> {
@@ -141,11 +141,11 @@ describe('@Cron() monitoring', () => {
       cron('* * * * *', { name: 'job', timeZone: 'UTC' }),
       (_target, _key, descriptor: PropertyDescriptor) => {
         descriptor.value = () => {
-          traceIds.push(SentryCore.getCurrentScope().getPropagationContext().traceId);
+          traceIds.push(MyTraceLightCore.getCurrentScope().getPropagationContext().traceId);
         };
       },
     ]);
-    const bootstrapTraceId = SentryCore.getCurrentScope().getPropagationContext().traceId;
+    const bootstrapTraceId = MyTraceLightCore.getCurrentScope().getPropagationContext().traceId;
 
     run();
     run();
@@ -203,15 +203,15 @@ describe('@Cron() monitoring', () => {
   });
 
   it.each([
-    ['@Cron() above @SentryCron()', (c: MethodDecorator, s: MethodDecorator) => [c, s]],
-    ['@SentryCron() above @Cron()', (c: MethodDecorator, s: MethodDecorator) => [s, c]],
-    ['@Cron(), another decorator, @SentryCron()', (c: MethodDecorator, s: MethodDecorator) => [c, wrapMethod, s]],
-    ['@SentryCron(), another decorator, @Cron()', (c: MethodDecorator, s: MethodDecorator) => [s, wrapMethod, c]],
-    ['another decorator, @Cron(), @SentryCron()', (c: MethodDecorator, s: MethodDecorator) => [wrapMethod, c, s]],
-    ['another decorator, @SentryCron(), @Cron()', (c: MethodDecorator, s: MethodDecorator) => [wrapMethod, s, c]],
-  ])('only sends the @SentryCron() check-ins with %s', async (_, order) => {
+    ['@Cron() above @MyTraceLightCron()', (c: MethodDecorator, s: MethodDecorator) => [c, s]],
+    ['@MyTraceLightCron() above @Cron()', (c: MethodDecorator, s: MethodDecorator) => [s, c]],
+    ['@Cron(), another decorator, @MyTraceLightCron()', (c: MethodDecorator, s: MethodDecorator) => [c, wrapMethod, s]],
+    ['@MyTraceLightCron(), another decorator, @Cron()', (c: MethodDecorator, s: MethodDecorator) => [s, wrapMethod, c]],
+    ['another decorator, @Cron(), @MyTraceLightCron()', (c: MethodDecorator, s: MethodDecorator) => [wrapMethod, c, s]],
+    ['another decorator, @MyTraceLightCron(), @Cron()', (c: MethodDecorator, s: MethodDecorator) => [wrapMethod, s, c]],
+  ])('only sends the @MyTraceLightCron() check-ins with %s', async (_, order) => {
     initClient({ monitorCronJobs: true });
-    await decorate('Jobs', order(cron('* * * * *', { name: 'job' }), SentryCron('explicit-slug')))();
+    await decorate('Jobs', order(cron('* * * * *', { name: 'job' }), MyTraceLightCron('explicit-slug')))();
 
     expect(sentCheckIns().map(([slug]) => slug)).toEqual(['explicit-slug', 'explicit-slug']);
   });
@@ -233,13 +233,13 @@ describe('@Cron() monitoring', () => {
     });
 
     it.each([
-      ['@SentryCron(), another decorator, @Cron()', (c: MethodDecorator, s: MethodDecorator) => [s, wrapMethod, c]],
-      ['another decorator, @SentryCron(), @Cron()', (c: MethodDecorator, s: MethodDecorator) => [wrapMethod, s, c]],
-      ['another decorator, @Cron(), @SentryCron()', (c: MethodDecorator, s: MethodDecorator) => [wrapMethod, c, s]],
+      ['@MyTraceLightCron(), another decorator, @Cron()', (c: MethodDecorator, s: MethodDecorator) => [s, wrapMethod, c]],
+      ['another decorator, @MyTraceLightCron(), @Cron()', (c: MethodDecorator, s: MethodDecorator) => [wrapMethod, s, c]],
+      ['another decorator, @Cron(), @MyTraceLightCron()', (c: MethodDecorator, s: MethodDecorator) => [wrapMethod, c, s]],
     ])('when the method has %s', (_, order) => {
       initClient({});
       const onTick = cronJobOnTick(
-        decorate('Jobs', order(cron('* * * * *', { name: 'job' }), SentryCron('explicit-slug'))),
+        decorate('Jobs', order(cron('* * * * *', { name: 'job' }), MyTraceLightCron('explicit-slug'))),
       );
 
       expect(isMarkedMonitored(onTick)).toBe(true);
@@ -252,9 +252,9 @@ describe('@Cron() monitoring', () => {
       expect(isMarkedMonitored(onTick)).toBe(false);
     });
 
-    it('when the method has @SentryCron()', () => {
+    it('when the method has @MyTraceLightCron()', () => {
       initClient({});
-      const onTick = cronJobOnTick(decorate('Jobs', [cron('* * * * *', { name: 'job' }), SentryCron('explicit-slug')]));
+      const onTick = cronJobOnTick(decorate('Jobs', [cron('* * * * *', { name: 'job' }), MyTraceLightCron('explicit-slug')]));
 
       expect(isMarkedMonitored(onTick)).toBe(true);
     });

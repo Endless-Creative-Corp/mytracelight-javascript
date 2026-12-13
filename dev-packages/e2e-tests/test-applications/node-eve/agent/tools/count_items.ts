@@ -2,7 +2,7 @@ import DataLoader from 'dataloader';
 import { defineTool } from 'eve/tools';
 import { z } from 'zod';
 
-// Uses `dataloader` so the e2e test can assert Sentry's orchestrion-based instrumentation of it.
+// Uses `dataloader` so the e2e test can assert MyTraceLight's orchestrion-based instrumentation of it.
 // `tests/dataloader.test.ts` lists the setups where it is instrumented.
 export default defineTool({
   description: 'Count the number of letters in each given name. Call this when asked to count items.',

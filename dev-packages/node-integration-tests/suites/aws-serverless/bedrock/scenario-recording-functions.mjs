@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/aws-serverless';
+import * as MyTraceLight from '@mytracelight/aws-serverless';
 import { BedrockRuntimeClient, ConverseCommand } from '@aws-sdk/client-bedrock-runtime';
 import { NodeHttpHandler } from '@smithy/node-http-handler';
 import nock from 'nock';
@@ -17,7 +17,7 @@ const client = new BedrockRuntimeClient({
 });
 
 function converse(modelId, privacy) {
-  Sentry.getCurrentScope().setTag('privacy', privacy);
+  MyTraceLight.getCurrentScope().setTag('privacy', privacy);
   const pending = client.send(
     new ConverseCommand({
       modelId,
@@ -25,11 +25,11 @@ function converse(modelId, privacy) {
       requestMetadata: { privacy },
     }),
   );
-  Sentry.getCurrentScope().setTag('privacy', 'public');
+  MyTraceLight.getCurrentScope().setTag('privacy', 'public');
   return pending;
 }
 
-Sentry.startSpan({ name: 'main' }, async () => {
-  await Sentry.withScope(() => converse('public-model', 'public'));
-  await Sentry.withScope(() => converse('private-model', 'private'));
+MyTraceLight.startSpan({ name: 'main' }, async () => {
+  await MyTraceLight.withScope(() => converse('public-model', 'public'));
+  await MyTraceLight.withScope(() => converse('private-model', 'private'));
 });

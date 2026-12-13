@@ -8,7 +8,7 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { HTTP_CLIENT } from '@sentry/conventions/op';
-import type { Client, IntegrationFn } from '@sentry/core';
+import type { Client, IntegrationFn } from '@mytracelight/core';
 import {
   defineIntegration,
   fill,
@@ -16,11 +16,11 @@ import {
   hasSpanStreamingEnabled,
   isURLObjectRelative,
   parseStringToURLObject,
-  SentryNonRecordingSpan,
+  MyTraceLightNonRecordingSpan,
   filterCollectedUrl,
   stripUrlQueryAndFragment,
-} from '@sentry/core';
-import { startInactiveSpan } from '@sentry/node';
+} from '@mytracelight/core';
+import { startInactiveSpan } from '@mytracelight/node';
 
 type RequestOptions = common.DecorateRequestOptions;
 type ResponseCallback = common.BodyResponseCallback;
@@ -85,7 +85,7 @@ function wrapRequestFunction(orig: RequestFunction): RequestFunction {
             [URL_FULL]: filterCollectedUrl(reqOpts.uri),
           },
         })
-      : new SentryNonRecordingSpan();
+      : new MyTraceLightNonRecordingSpan();
     orig.call(this, reqOpts, (...args: Parameters<ResponseCallback>) => {
       span.end();
       callback(...args);

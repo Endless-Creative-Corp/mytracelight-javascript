@@ -1,32 +1,24 @@
-<p align="center">
-  <a href="https://sentry.io/?utm_source=github&utm_medium=logo" target="_blank">
-    <picture>
-      <source srcset="https://sentry-brand.storage.googleapis.com/sentry-logo-white.png" media="(prefers-color-scheme: dark)" />
-      <source srcset="https://sentry-brand.storage.googleapis.com/sentry-wordmark-dark-280x84.png" media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)" />
-      <img src="https://sentry-brand.storage.googleapis.com/sentry-wordmark-dark-280x84.png" alt="Sentry" width="280">
-    </picture>
-  </a>
-</p>
+<p align="center"><strong>MyTraceLight</strong></p>
 
-# Sentry Session Replay
+# MyTraceLight Session Replay
 
-[![npm version](https://img.shields.io/npm/v/@sentry/replay.svg)](https://www.npmjs.com/package/@sentry/replay)
-[![npm dm](https://img.shields.io/npm/dm/@sentry/replay.svg)](https://www.npmjs.com/package/@sentry/replay)
-[![npm dt](https://img.shields.io/npm/dt/@sentry/replay.svg)](https://www.npmjs.com/package/@sentry/replay)
+[![npm version](https://img.shields.io/npm/v/@mytracelight/replay.svg)](https://www.npmjs.com/package/@mytracelight/replay)
+[![npm dm](https://img.shields.io/npm/dm/@mytracelight/replay.svg)](https://www.npmjs.com/package/@mytracelight/replay)
+[![npm dt](https://img.shields.io/npm/dt/@mytracelight/replay.svg)](https://www.npmjs.com/package/@mytracelight/replay)
 
-Session Replay integration for Sentry’s JavaScript SDKs.
+Session Replay integration for MyTraceLight’s JavaScript SDKs.
 
 > [!NOTE]
-> This package is an internal library published for use by Sentry-owned JavaScript SDK packages. It is re-exported from
-> `@sentry/browser` and other browser-related SDKs like `@sentry/react` and `@sentry/vue`. It is not part of the public
+> This package is an internal library published for use by MyTraceLight-owned JavaScript SDK packages. It is re-exported from
+> `@mytracelight/browser` and other browser-related SDKs like `@mytracelight/react` and `@mytracelight/vue`. It is not part of the public
 > API contract and may change in any release. Do not rely on SemVer compatibility if you depend on it directly.
 
 ## Documentation
 
-- [Getting started](https://docs.sentry.io/platforms/javascript/session-replay/)
-- [Configuration](https://docs.sentry.io/platforms/javascript/session-replay/configuration/)
+- [Getting started](https://docs.mytracelight.my.id/platforms/javascript/session-replay/)
+- [Configuration](https://docs.mytracelight.my.id/platforms/javascript/session-replay/configuration/)
 
 ## Support
 
-- [Report a bug](https://github.com/getsentry/sentry-javascript/issues/new/choose)
-- [Contributing](https://github.com/getsentry/sentry-javascript/blob/develop/CONTRIBUTING.md)
+- [Report a bug](https://github.com/enrichoalkalas01/mytracelight-javascript/issues/new/choose)
+- [Contributing](https://github.com/enrichoalkalas01/mytracelight-javascript/blob/main/CONTRIBUTING.md)

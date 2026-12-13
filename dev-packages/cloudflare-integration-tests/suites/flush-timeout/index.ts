@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import { WorkflowEntrypoint } from 'cloudflare:workers';
 import type { WorkflowEvent, WorkflowStep } from 'cloudflare:workers';
 import { lastSend } from './lastSend';
@@ -38,15 +38,15 @@ export default {
 
     // The flush runs inside the invocation, so the send is still pending when its drain times out.
     if (url.pathname === '/flush-with-timeout') {
-      Sentry.captureException(new Error('Captured on /flush-with-timeout'));
+      MyTraceLight.captureException(new Error('Captured on /flush-with-timeout'));
       lastSend.aborted = false;
-      const flushed = await Sentry.flush(500);
+      const flushed = await MyTraceLight.flush(500);
       return Response.json({ flushed, send: lastSend.aborted ? 'aborted' : 'not aborted' });
     }
 
     if (url.pathname === '/pending-wait-until') {
       ctx.waitUntil(new Promise(resolve => setTimeout(resolve, 120_000)));
-      Sentry.captureException(new Error('Captured on /pending-wait-until'));
+      MyTraceLight.captureException(new Error('Captured on /pending-wait-until'));
     }
 
     return new Response('ok');

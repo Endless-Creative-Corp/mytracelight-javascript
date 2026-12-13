@@ -6,7 +6,7 @@ describe('isBrowserBundle', () => {
     vi.unstubAllGlobals();
   });
 
-  it('returns false when __SENTRY_BROWSER_BUNDLE__ is not defined', () => {
+  it('returns false when __MYTRACELIGHT_BROWSER_BUNDLE__ is not defined', () => {
     expect(isBrowserBundle()).toBe(false);
   });
 
@@ -14,8 +14,8 @@ describe('isBrowserBundle', () => {
     [true, true],
     [false, false],
     [undefined, false],
-  ])('when __SENTRY_BROWSER_BUNDLE__ is %s, returns %s', (value, expected) => {
-    vi.stubGlobal('__SENTRY_BROWSER_BUNDLE__', value);
+  ])('when __MYTRACELIGHT_BROWSER_BUNDLE__ is %s, returns %s', (value, expected) => {
+    vi.stubGlobal('__MYTRACELIGHT_BROWSER_BUNDLE__', value);
 
     expect(isBrowserBundle()).toBe(expected);
   });

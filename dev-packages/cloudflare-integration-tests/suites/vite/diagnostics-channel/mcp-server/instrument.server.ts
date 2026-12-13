@@ -1,12 +1,12 @@
-import * as Sentry from '@sentry/cloudflare';
-import { mcpFeedbackIntegration } from '@sentry/mcp';
+import * as MyTraceLight from '@mytracelight/cloudflare';
+import { mcpFeedbackIntegration } from '@mytracelight/mcp';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
-export default Sentry.defineCloudflareOptions((env: Env) => ({
-  dsn: env.SENTRY_DSN,
+export default MyTraceLight.defineCloudflareOptions((env: Env) => ({
+  dsn: env.MYTRACELIGHT_DSN,
   tracesSampleRate: 1,
   integrations: [mcpFeedbackIntegration()],
 }));

@@ -1,11 +1,11 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipMetricsTest } from '../../../../utils/helpers';
 
 // Only run this for npm package exports and CDN bundles with metrics
-sentryTest.skip(shouldSkipMetricsTest());
+mytracelightTest.skip(shouldSkipMetricsTest());
 
-sentryTest(
+mytracelightTest(
   'should emit afterCaptureMetric event with processed metric from beforeSendMetric',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
@@ -31,7 +31,7 @@ sentryTest(
         modified: 'by-beforeSendMetric',
         'sentry.release': '1.0.0',
         'sentry.environment': 'test',
-        'sentry.sdk.name': 'sentry.javascript.browser',
+        'sentry.sdk.name': 'mytracelight.javascript.browser',
       },
     });
 
@@ -48,7 +48,7 @@ sentryTest(
         server: 'test-1',
         'sentry.release': '1.0.0',
         'sentry.environment': 'test',
-        'sentry.sdk.name': 'sentry.javascript.browser',
+        'sentry.sdk.name': 'mytracelight.javascript.browser',
       },
     });
 

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { findSubresourceIntegrityMismatches } from '@sentry-internal/test-utils';
+import { findSubresourceIntegrityMismatches } from '@mytracelight-internal/test-utils';
 import * as fs from 'fs';
 import * as path from 'path';
 import { isVinext } from './isVinext';
@@ -62,14 +62,14 @@ test.describe('Subresource Integrity (SRI)', () => {
     expect(consoleErrors.filter(e => e.includes('integrity'))).toHaveLength(0);
   });
 
-  test('integrity hashes match the client files after the Sentry build steps', () => {
+  test('integrity hashes match the client files after the MyTraceLight build steps', () => {
     test.skip(isDevMode || isVinext, 'Checks the Next.js production build output');
 
     const nextDir = path.join(process.cwd(), '.next');
     const manifest = JSON.parse(
       fs.readFileSync(path.join(nextDir, 'server', 'subresource-integrity-manifest.json'), 'utf8'),
     ) as Record<string, string>;
-    // Next.js hashes `_ssgManifest.js` before it writes the final file, also without Sentry.
+    // Next.js hashes `_ssgManifest.js` before it writes the final file, also without MyTraceLight.
     const integrities = Object.fromEntries(
       Object.entries(manifest).filter(([file]) => /\.(js|css)$/.test(file) && !file.endsWith('/_ssgManifest.js')),
     );

@@ -1,20 +1,20 @@
 import { MiddlewareConsumer, Module } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
 import { ScheduleModule } from '@nestjs/schedule';
-import { SentryGlobalFilter, SentryModule } from '@sentry/nestjs/setup';
+import { MyTraceLightGlobalFilter, MyTraceLightModule } from '@mytracelight/nestjs/setup';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { ExampleGlobalFilter } from './example-global.filter.js';
 import { ExampleMiddleware } from './example.middleware.js';
 
 @Module({
-  imports: [SentryModule.forRoot(), ScheduleModule.forRoot()],
+  imports: [MyTraceLightModule.forRoot(), ScheduleModule.forRoot()],
   controllers: [AppController],
   providers: [
     AppService,
     {
       provide: APP_FILTER,
-      useClass: SentryGlobalFilter,
+      useClass: MyTraceLightGlobalFilter,
     },
     {
       provide: APP_FILTER,

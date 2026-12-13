@@ -1,4 +1,4 @@
-import type { SerializedStreamedSpanContainer } from '@sentry/core';
+import type { SerializedStreamedSpanContainer } from '@mytracelight/core';
 import {
   GEN_AI_REQUEST_MODEL,
   GEN_AI_RESPONSE_ID,

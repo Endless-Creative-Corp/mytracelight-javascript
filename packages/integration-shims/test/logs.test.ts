@@ -30,14 +30,14 @@ describe('logs shims', () => {
     it('loggerShim methods should warn', () => {
       loggerShim.trace('test');
       expect(consoleWarnSpy).toHaveBeenCalledWith(
-        'You are using Sentry.logger.* even though this bundle does not include logs.',
+        'You are using MyTraceLight.logger.* even though this bundle does not include logs.',
       );
     });
 
     it('loggerShim.fmt should warn', () => {
       loggerShim.fmt`test`;
       expect(consoleWarnSpy).toHaveBeenCalledWith(
-        'You are using Sentry.logger.fmt even though this bundle does not include logs.',
+        'You are using MyTraceLight.logger.fmt even though this bundle does not include logs.',
       );
     });
 

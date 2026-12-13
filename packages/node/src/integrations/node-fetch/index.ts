@@ -1,5 +1,5 @@
-import type { IntegrationFn } from '@sentry/core';
-import { defineIntegration, getClient, hasSpansEnabled } from '@sentry/core';
+import type { IntegrationFn } from '@mytracelight/core';
+import { defineIntegration, getClient, hasSpansEnabled } from '@mytracelight/core';
 import type { NodeClientOptions } from '../../types';
 import type { NodeFetchOptions } from './types';
 import { instrumentUndici } from './undici-instrumentation';
@@ -25,6 +25,6 @@ export const nativeNodeFetchIntegration = /* @__PURE__ */ defineIntegration(_nat
 
 function _shouldInstrumentSpans(options: NodeFetchOptions, clientOptions: Partial<NodeClientOptions> = {}): boolean {
   // If `spans` is passed in, it takes precedence. Otherwise emit spans whenever tracing is enabled;
-  // fetch instrumentation is channel-based and does not depend on a Sentry OpenTelemetry tracer provider.
+  // fetch instrumentation is channel-based and does not depend on a MyTraceLight OpenTelemetry tracer provider.
   return options.spans ?? hasSpansEnabled(clientOptions);
 }

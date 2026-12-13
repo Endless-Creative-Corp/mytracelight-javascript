@@ -1,17 +1,17 @@
-import { getCurrentScope, getMainCarrier } from '@sentry/core';
-import * as SentryReact from '@sentry/react';
+import { getCurrentScope, getMainCarrier } from '@mytracelight/core';
+import * as MyTraceLightReact from '@mytracelight/react';
 import { afterEach, describe, expect, it, type Mock, vi } from 'vitest';
 import { init } from '../src/index.client';
 
-vi.mock('@sentry/react', { spy: true });
+vi.mock('@mytracelight/react', { spy: true });
 
-const reactInit = SentryReact.init as Mock;
+const reactInit = MyTraceLightReact.init as Mock;
 
 describe('Client init()', () => {
   afterEach(() => {
     vi.clearAllMocks();
 
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   it('inits the React SDK', () => {
@@ -23,15 +23,15 @@ describe('Client init()', () => {
         _metadata: {
           optionsSetByUser: [],
           sdk: {
-            name: 'sentry.javascript.remix',
+            name: 'mytracelight.javascript.remix',
             version: expect.any(String),
             packages: [
               {
-                name: 'npm:@sentry/remix',
+                name: 'npm:@mytracelight/remix',
                 version: expect.any(String),
               },
               {
-                name: 'npm:@sentry/react',
+                name: 'npm:@mytracelight/react',
                 version: expect.any(String),
               },
             ],
@@ -62,7 +62,7 @@ describe('Client init()', () => {
     });
 
     it('reads the release the server build added to the Remix context', () => {
-      (globalThis as { __remixContext?: unknown }).__remixContext = { sentryRelease: 'page-release' };
+      (globalThis as { __remixContext?: unknown }).__remixContext = { mytracelightRelease: 'page-release' };
 
       init({});
 
@@ -70,14 +70,14 @@ describe('Client init()', () => {
     });
 
     it('prefers an explicit release', () => {
-      (globalThis as { __remixContext?: unknown }).__remixContext = { sentryRelease: 'page-release' };
+      (globalThis as { __remixContext?: unknown }).__remixContext = { mytracelightRelease: 'page-release' };
 
       init({ release: 'explicit-release' });
 
       expect(reactInit).toHaveBeenLastCalledWith(expect.objectContaining({ release: 'explicit-release' }));
     });
 
-    // An explicit `release: undefined` would override the browser SDK's `SENTRY_RELEASE` fallback.
+    // An explicit `release: undefined` would override the browser SDK's `MYTRACELIGHT_RELEASE` fallback.
     it('sets no release when the Remix context has none', () => {
       (globalThis as { __remixContext?: unknown }).__remixContext = {};
 

@@ -1,5 +1,5 @@
-import type { Event } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import type { Event } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { describe, expect, it, vi } from 'vitest';
 import { setUrlProcessingMetadata } from '../../src/common/utils/setUrlProcessingMetadata';
 
@@ -10,9 +10,9 @@ describe('setUrlProcessingMetadata', () => {
   });
 
   it('adds URL with data collection disabled', () => {
-    vi.spyOn(SentryCore, 'getClient').mockReturnValue({
+    vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue({
       getOptions: () => ({ dataCollection: { userInfo: false } }),
-    } as unknown as SentryCore.Client);
+    } as unknown as MyTraceLightCore.Client);
 
     const scopeData = {
       sdkProcessingMetadata: {
@@ -46,7 +46,7 @@ describe('setUrlProcessingMetadata', () => {
   });
 
   it('skips when no client is available', () => {
-    vi.spyOn(SentryCore, 'getClient').mockReturnValue(undefined);
+    vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue(undefined);
 
     const event: Event = {
       type: 'transaction',

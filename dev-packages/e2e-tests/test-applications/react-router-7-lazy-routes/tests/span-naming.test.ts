@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 import { setTestUser, waitForIdleSpanEnd } from './helpers';
 
 test.beforeEach(setTestUser);
@@ -18,7 +18,7 @@ test('Updates pageload span name correctly when span is cancelled early (documen
 
   // Set up the page to simulate document.hidden before navigation
   await page.addInitScript(() => {
-    // Wait a bit for Sentry to initialize and start the pageload span
+    // Wait a bit for MyTraceLight to initialize and start the pageload span
     setTimeout(() => {
       // Override document.hidden to simulate tab switching
       Object.defineProperty(document, 'hidden', {
@@ -71,7 +71,7 @@ test('Updates navigation span name correctly when span is cancelled early (docum
   });
 
   await page.locator('id=navigation').click();
-  await page.waitForFunction(() => (window as unknown as TestWindow).__SENTRY_ACTIVE_SPAN_OP__() === 'navigation');
+  await page.waitForFunction(() => (window as unknown as TestWindow).__MYTRACELIGHT_ACTIVE_SPAN_OP__() === 'navigation');
 
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', { configurable: true, value: true });

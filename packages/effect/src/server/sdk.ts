@@ -1,7 +1,7 @@
-import type { Client, Integration } from '@sentry/core';
-import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata } from '@sentry/core';
-import type { NodeOptions } from '@sentry/node';
-import { contextLinesIntegration, init as initNode, linkedErrorsIntegration } from '@sentry/node';
+import type { Client, Integration } from '@mytracelight/core';
+import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata } from '@mytracelight/core';
+import type { NodeOptions } from '@mytracelight/node';
+import { contextLinesIntegration, init as initNode, linkedErrorsIntegration } from '@mytracelight/node';
 
 /**
  * Only the integrations needed to enrich captured errors with source context and `cause` chains.
@@ -12,10 +12,10 @@ export function getDefaultIntegrations(): Integration[] {
 }
 
 /**
- * Initializes the Sentry Effect SDK for Node.js servers.
+ * Initializes the MyTraceLight Effect SDK for Node.js servers.
  *
  * @param options - Configuration options for the SDK
- * @returns The initialized Sentry client, or undefined if initialization failed
+ * @returns The initialized MyTraceLight client, or undefined if initialization failed
  */
 export function init(options: NodeOptions): Client | undefined {
   const opts = {

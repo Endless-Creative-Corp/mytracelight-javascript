@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForTransaction } from '@mytracelight-internal/test-utils';
 import { APP_NAME } from '../constants';
 
 test.describe('client - navigation performance', () => {
@@ -52,11 +52,11 @@ test.describe('client - navigation performance', () => {
       environment: 'qa',
       sdk: {
         integrations: expect.arrayContaining([expect.any(String)]),
-        name: 'sentry.javascript.react-router',
+        name: 'mytracelight.javascript.react-router',
         version: expect.any(String),
         packages: [
-          { name: 'npm:@sentry/react-router', version: expect.any(String) },
-          { name: 'npm:@sentry/browser', version: expect.any(String) },
+          { name: 'npm:@mytracelight/react-router', version: expect.any(String) },
+          { name: 'npm:@mytracelight/browser', version: expect.any(String) },
         ],
       },
       tags: { runtime: 'browser' },
@@ -161,8 +161,8 @@ test.describe('client - navigation performance', () => {
             'sentry.op': 'navigation',
             'sentry.segment.name.source': 'route',
             'url.template': '/performance/with/:param',
-            'url.path': '/performance/with/sentry',
-            'url.full': expect.stringMatching(/^https?:\/\/localhost:\d+\/performance\/with\/sentry$/),
+            'url.path': '/performance/with/mytracelight',
+            'url.full': expect.stringMatching(/^https?:\/\/localhost:\d+\/performance\/with\/mytracelight$/),
           },
           op: 'navigation',
           origin: 'auto.navigation.react_router',
@@ -176,18 +176,18 @@ test.describe('client - navigation performance', () => {
       transaction_info: { source: 'route' },
       platform: 'javascript',
       request: {
-        url: expect.stringContaining('/performance/with/sentry'),
+        url: expect.stringContaining('/performance/with/mytracelight'),
         headers: expect.any(Object),
       },
       event_id: expect.any(String),
       environment: 'qa',
       sdk: {
         integrations: expect.arrayContaining([expect.any(String)]),
-        name: 'sentry.javascript.react-router',
+        name: 'mytracelight.javascript.react-router',
         version: expect.any(String),
         packages: [
-          { name: 'npm:@sentry/react-router', version: expect.any(String) },
-          { name: 'npm:@sentry/browser', version: expect.any(String) },
+          { name: 'npm:@mytracelight/react-router', version: expect.any(String) },
+          { name: 'npm:@mytracelight/browser', version: expect.any(String) },
         ],
       },
       tags: { runtime: 'browser' },

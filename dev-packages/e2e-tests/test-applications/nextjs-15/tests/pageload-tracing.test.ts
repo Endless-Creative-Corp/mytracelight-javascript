@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('App router spans should be attached to the pageload request span', async ({ page }) => {
   const serverSpanPromise = waitForStreamedSpan('nextjs-15', span => {

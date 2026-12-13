@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('sends a pageload span', async ({ page }) => {
   const pageloadSpanPromise = waitForStreamedSpan('solid', span => {

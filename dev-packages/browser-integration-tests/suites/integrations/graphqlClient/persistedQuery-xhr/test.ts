@@ -1,11 +1,11 @@
 import { expect } from '@playwright/test';
 import { getSpanOp, waitForStreamedSpan } from '../../../../utils/spanUtils';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequest, shouldSkipTracingTest } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('should update spans for GraphQL persisted query XHR requests', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should update spans for GraphQL persisted query XHR requests', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   await page.route('**/graphql', route => {
@@ -31,7 +31,7 @@ sentryTest('should update spans for GraphQL persisted query XHR requests', async
   const [rootSpan, requestSpan] = await Promise.all([rootSpanPromise, requestSpanPromise]);
 
   expect(requestSpan).toMatchObject({
-    name: 'POST sentry-test.io',
+    name: 'POST mytracelight-test.io',
     parent_span_id: rootSpan.span_id,
     span_id: expect.any(String),
     start_timestamp: expect.any(Number),
@@ -41,8 +41,8 @@ sentryTest('should update spans for GraphQL persisted query XHR requests', async
     attributes: expect.objectContaining({
       type: { type: 'string', value: 'xhr' },
       'http.request.method': { type: 'string', value: 'POST' },
-      'url.full': { type: 'string', value: 'http://sentry-test.io/graphql' },
-      'server.address': { type: 'string', value: 'sentry-test.io' },
+      'url.full': { type: 'string', value: 'http://mytracelight-test.io/graphql' },
+      'server.address': { type: 'string', value: 'mytracelight-test.io' },
       'sentry.op': { type: 'string', value: 'http.client' },
       'sentry.origin': { type: 'string', value: 'auto.http.browser' },
       'graphql.persisted_query.hash.sha256': {
@@ -54,7 +54,7 @@ sentryTest('should update spans for GraphQL persisted query XHR requests', async
   });
 });
 
-sentryTest('should update breadcrumbs for GraphQL persisted query XHR requests', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should update breadcrumbs for GraphQL persisted query XHR requests', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   await page.route('**/graphql', route => {
@@ -81,7 +81,7 @@ sentryTest('should update breadcrumbs for GraphQL persisted query XHR requests',
     page,
     event => event.exception?.values?.[0]?.value === 'GraphQL breadcrumb test error',
   );
-  await page.evaluate(() => (window as any).Sentry.captureException(new Error('GraphQL breadcrumb test error')));
+  await page.evaluate(() => (window as any).MyTraceLight.captureException(new Error('GraphQL breadcrumb test error')));
   const eventData = envelopeRequestParser(await eventPromise);
 
   expect(eventData?.breadcrumbs?.length).toBe(1);
@@ -93,7 +93,7 @@ sentryTest('should update breadcrumbs for GraphQL persisted query XHR requests',
     data: {
       method: 'POST',
       status_code: 200,
-      url: 'http://sentry-test.io/graphql',
+      url: 'http://mytracelight-test.io/graphql',
       'graphql.operation': 'persisted GetUser',
       'graphql.persisted_query.hash.sha256': 'ecf4edb46db40b5132295c0291d62fb65d6759a9eedfa4d5d612dd5ec54a6b38',
       'graphql.persisted_query.version': 1,

@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { rollup } from 'rollup';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { sentryRollupPlugin } from '../../src/rollup';
+import { mytracelightRollupPlugin } from '../../src/rollup';
 import type { Options } from '../../src/core';
 import { createModuleVersionsProject, INJECTED_MODULES, runAndReadModules } from '../utils/module-versions-project';
 
@@ -20,7 +20,7 @@ describe('module versions injection (rollup)', () => {
   async function buildApp(options: Options): Promise<string> {
     const bundle = await rollup({
       input: path.join(root, 'entry.js'),
-      plugins: [sentryRollupPlugin({ telemetry: false, silent: true, release: { create: false }, ...options })],
+      plugins: [mytracelightRollupPlugin({ telemetry: false, silent: true, release: { create: false }, ...options })],
     });
     const { output } = await bundle.generate({ format: 'esm' });
     return output.map(chunk => (chunk.type === 'chunk' ? chunk.code : '')).join('\n');
@@ -34,7 +34,7 @@ describe('module versions injection (rollup)', () => {
     // Rollup has no root option, so the versions come from the working directory, not from `root`.
     const modules = runAndReadModules(await buildApp({ injectModuleVersions: true }));
 
-    expect(modules).toEqual(expect.objectContaining({ '@sentry/core': expect.any(String) }));
+    expect(modules).toEqual(expect.objectContaining({ '@mytracelight/core': expect.any(String) }));
     expect(modules).not.toEqual(INJECTED_MODULES);
   });
 });

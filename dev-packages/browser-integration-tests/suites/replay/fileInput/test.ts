@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
 import type { inputData } from '@sentry/rrweb';
 import { IncrementalSource } from '@sentry/rrweb';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import type { IncrementalRecordingSnapshot } from '../../../utils/replayHelpers';
 import {
   getIncrementalRecordingSnapshots,
@@ -9,7 +9,7 @@ import {
   waitForReplayRequest,
 } from '../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
 function isInputMutation(
   snap: IncrementalRecordingSnapshot,
@@ -17,12 +17,12 @@ function isInputMutation(
   return snap.data.source == IncrementalSource.Input;
 }
 
-sentryTest(
+mytracelightTest(
   'should not capture file input mutations',
   async ({ forceFlushReplay, getLocalTestUrl, page, browserName }) => {
     // This seems to be flaky on webkit, so skipping there
     if (browserName === 'webkit') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const reqPromise0 = waitForReplayRequest(page, 0);

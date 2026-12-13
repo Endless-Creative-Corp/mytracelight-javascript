@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
-test('Sends exceptions to Sentry on error in @Cron decorated method', async ({ baseURL }) => {
+test('Sends exceptions to MyTraceLight on error in @Cron decorated method', async ({ baseURL }) => {
   const testStart = Date.now();
   const errorEventPromise = waitForError('nestjs-basic', event => {
     const thrownAt = event.exception?.values?.[0]?.value?.match(/^Test error from schedule cron (\d+)$/)?.[1];
@@ -24,7 +24,7 @@ test('Sends exceptions to Sentry on error in @Cron decorated method', async ({ b
   await fetch(`${baseURL}/kill-test-schedule-cron/test-schedule-cron-error`);
 });
 
-test('Sends exceptions to Sentry on error in @Interval decorated method', async ({ baseURL }) => {
+test('Sends exceptions to MyTraceLight on error in @Interval decorated method', async ({ baseURL }) => {
   const testStart = Date.now();
   const errorEventPromise = waitForError('nestjs-basic', event => {
     const thrownAt = event.exception?.values?.[0]?.value?.match(/^Test error from schedule interval (\d+)$/)?.[1];
@@ -47,7 +47,7 @@ test('Sends exceptions to Sentry on error in @Interval decorated method', async 
   await fetch(`${baseURL}/kill-test-schedule-interval/test-schedule-interval-error`);
 });
 
-test('Sends exceptions to Sentry on error in @Timeout decorated method', async ({ baseURL }) => {
+test('Sends exceptions to MyTraceLight on error in @Timeout decorated method', async ({ baseURL }) => {
   const errorEventPromise = waitForError('nestjs-basic', event => {
     return (
       !event.type &&

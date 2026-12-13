@@ -1,16 +1,16 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../utils/helpers';
 import { getReplaySnapshot, shouldSkipReplayTest, waitForReplayRunning } from '../../../utils/replayHelpers';
 import { getSpanOp, waitForStreamedSpanEnvelope } from '../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipReplayTest() || shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipReplayTest() || shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   'should set correct replay data on streamed spans when replay is active',
   async ({ getLocalTestUrl, page, browserName }) => {
     if (browserName === 'webkit') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const url = await getLocalTestUrl({ testDir: __dirname });

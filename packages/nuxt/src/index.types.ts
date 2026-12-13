@@ -2,8 +2,8 @@
 // can be removed once following issue is fixed: https://github.com/import-js/eslint-plugin-import/issues/703
 /* eslint-disable import/export */
 
-import type { Client, Integration, Options, StackParser } from '@sentry/core';
-import type { SentryNuxtClientOptions, SentryNuxtServerOptions } from './common/types';
+import type { Client, Integration, Options, StackParser } from '@mytracelight/core';
+import type { MyTraceLightNuxtClientOptions, MyTraceLightNuxtServerOptions } from './common/types';
 import type * as clientSdk from './index.client';
 import type * as serverSdk from './index.server';
 
@@ -13,7 +13,7 @@ export * from './index.client';
 export * from './index.server';
 
 // re-export colliding types
-export declare function init(options: Options | SentryNuxtClientOptions | SentryNuxtServerOptions): Client | undefined;
+export declare function init(options: Options | MyTraceLightNuxtClientOptions | MyTraceLightNuxtServerOptions): Client | undefined;
 export declare const linkedErrorsIntegration: typeof clientSdk.linkedErrorsIntegration;
 export declare const consoleIntegration: typeof serverSdk.consoleIntegration;
 export declare const contextLinesIntegration: typeof clientSdk.contextLinesIntegration;

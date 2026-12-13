@@ -1,14 +1,14 @@
 import type { SeverityLevel } from './severity';
 
 /**
- * Sentry uses breadcrumbs to create a trail of events that happened prior to an issue.
+ * MyTraceLight uses breadcrumbs to create a trail of events that happened prior to an issue.
  * These events are very similar to traditional logs but can record more rich structured data.
  *
  * @link https://develop.sentry.dev/sdk/event-payloads/breadcrumbs/
  */
 export interface Breadcrumb {
   /**
-   * By default, all breadcrumbs are recorded as default, which makes them appear as a Debug entry, but Sentry provides
+   * By default, all breadcrumbs are recorded as default, which makes them appear as a Debug entry, but MyTraceLight provides
    * other types that influence how the breadcrumbs are rendered. For more information, see the description of
    * recognized breadcrumb types.
    *

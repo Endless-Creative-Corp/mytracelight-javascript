@@ -1,14 +1,14 @@
 import { describe, expectTypeOf, it } from 'vitest';
-import type { SentryReactRouterBuildOptions } from '../../src/vite/types';
+import type { MyTraceLightReactRouterBuildOptions } from '../../src/vite/types';
 
-describe('Sentry React-Router build-time options type', () => {
+describe('MyTraceLight React-Router build-time options type', () => {
   it('includes all options based on type BuildTimeOptionsBase', () => {
-    const completeOptions: SentryReactRouterBuildOptions = {
+    const completeOptions: MyTraceLightReactRouterBuildOptions = {
       // --- BuildTimeOptionsBase options ---
       org: 'test-org',
       project: ['test-project', 'other-project'],
       authToken: 'test-auth-token',
-      sentryUrl: 'https://sentry.io',
+      mytracelightUrl: 'https://mytracelight.my.id',
       headers: { Authorization: ' Bearer test-auth-token' },
       telemetry: true,
       silent: false,
@@ -52,36 +52,36 @@ describe('Sentry React-Router build-time options type', () => {
         excludeReplayWorker: true,
       },
 
-      // --- SentryReactRouterBuildOptions specific options ---
+      // --- MyTraceLightReactRouterBuildOptions specific options ---
       reactComponentAnnotation: { enabled: true, ignoredComponents: ['IgnoredComponent1', 'IgnoredComponent2'] },
     };
 
-    expectTypeOf(completeOptions).toEqualTypeOf<SentryReactRouterBuildOptions>();
+    expectTypeOf(completeOptions).toEqualTypeOf<MyTraceLightReactRouterBuildOptions>();
   });
 
   it('allows partial configuration', () => {
-    const minimalOptions: SentryReactRouterBuildOptions = { reactComponentAnnotation: { enabled: true } };
+    const minimalOptions: MyTraceLightReactRouterBuildOptions = { reactComponentAnnotation: { enabled: true } };
 
-    expectTypeOf(minimalOptions).toEqualTypeOf<SentryReactRouterBuildOptions>();
+    expectTypeOf(minimalOptions).toEqualTypeOf<MyTraceLightReactRouterBuildOptions>();
 
-    const partialOptions: SentryReactRouterBuildOptions = {
+    const partialOptions: MyTraceLightReactRouterBuildOptions = {
       reactComponentAnnotation: { enabled: true },
       debug: false,
     };
 
-    expectTypeOf(partialOptions).toEqualTypeOf<SentryReactRouterBuildOptions>();
+    expectTypeOf(partialOptions).toEqualTypeOf<MyTraceLightReactRouterBuildOptions>();
   });
 
   it('rejects `sourcemaps.resolveSourceMap`, which React Router cannot honour', () => {
-    const options: SentryReactRouterBuildOptions = {
+    const options: MyTraceLightReactRouterBuildOptions = {
       sourcemaps: {
         assets: ['./build/**/*'],
-        // @ts-expect-error - omitted: uploads go through `SentryCli` in `sentryOnBuildEnd`, not the
+        // @ts-expect-error - omitted: uploads go through `MyTraceLightCli` in `mytracelightOnBuildEnd`, not the
         // Vite plugin, so there is nowhere to apply this hook
         resolveSourceMap: (artifactPath: string) => `${artifactPath}.map`,
       },
     };
 
-    expectTypeOf(options).toEqualTypeOf<SentryReactRouterBuildOptions>();
+    expectTypeOf(options).toEqualTypeOf<MyTraceLightReactRouterBuildOptions>();
   });
 });

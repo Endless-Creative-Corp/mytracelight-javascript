@@ -1,24 +1,15 @@
-<p align="center">
-  <a href="https://sentry.io/?utm_source=github&utm_medium=logo" target="_blank">
-    <picture>
-      <source srcset="https://sentry-brand.storage.googleapis.com/sentry-logo-white.png" media="(prefers-color-scheme: dark)" />
-      <source srcset="https://sentry-brand.storage.googleapis.com/sentry-wordmark-dark-280x84.png" media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)" />
-      <img src="https://sentry-brand.storage.googleapis.com/sentry-wordmark-dark-280x84.png" alt="Sentry" width="280">
-    </picture>
-  </a>
-</p>
+<p align="center"><strong>MyTraceLight</strong></p>
 
 # Contributing
 
-We welcome suggested improvements and bug fixes to the `@sentry/*` family of packages. If you're not on the Sentry
+We welcome suggested improvements and bug fixes to the `@mytracelight/*` family of packages. If you're not on the MyTraceLight
 team, read [External contributors](#external-contributors) before you open a pull request. The guide below will help
 you get started, but if you have further questions, please feel free to reach out on
-[Discord](https://discord.gg/Ww9hbqr). To learn about some general SDK development principles check out the
-[SDK Development Guide](https://develop.sentry.dev/sdk/) in the Sentry Developer Documentation.
+[SDK Development Guide](https://develop.sentry.dev/sdk/) in the MyTraceLight Developer Documentation.
 
 ## Setting up an Environment
 
-`sentry-javascript` is a monorepo containing several packages, managed with pnpm workspaces and Nx. pnpm installs the
+`mytracelight-javascript` is a monorepo containing several packages, managed with pnpm workspaces and Nx. pnpm installs the
 Node.js and pnpm versions the repo pins.
 
 1. Install pnpm 12 or newer, see the [pnpm installation docs](https://pnpm.io/installation).
@@ -50,14 +41,14 @@ able to use it. From the top level of the repo, there are two commands available
 
 - `pnpm run build:dev`, which runs a one-time build of every package
 - `pnpm run build:dev:filter <name of npm package>`, which runs `pnpm run build:dev` only in projects relevant to the given
-  package (so, for example, running `pnpm run build:dev:filter @sentry/react` will build the `react` package, all of its
+  package (so, for example, running `pnpm run build:dev:filter @mytracelight/react` will build the `react` package, all of its
   dependencies (`utils`, `core`, `browser`, etc), and all packages which depend on it (currently `gatsby` and `nextjs`))
 
 Note: Due to package incompatibilities between Python versions, building native binaries currently requires a Python
 version <3.12.
 
 You can also run a production build via `pnpm run build`, which will build everything except for the tarballs for publishing
-to NPM. You can use this if you want to bundle Sentry yourself. The build output can be found in the packages `build/`
+to NPM. You can use this if you want to bundle MyTraceLight yourself. The build output can be found in the packages `build/`
 folder, e.g. `packages/browser/build`. Bundled files can be found in `packages/browser/build/bundles`. Note that there
 are no guarantees about the produced file names etc., so make sure to double check which files are generated after
 upgrading.
@@ -112,7 +103,7 @@ E2E tests verify SDK behavior in real-world framework scenarios.
    ```bash
    cd dev-packages/e2e-tests
    cp .env.example .env
-   # Fill in Sentry project auth info if running tests that send data to Sentry
+   # Fill in MyTraceLight project auth info if running tests that send data to MyTraceLight
    ```
 
 3. **Run all E2E tests:**
@@ -152,7 +143,7 @@ pnpm run build:tarball
 #### Debugging test failures
 
 1. Check browser console logs for SDK initialization errors
-2. Enable debug mode in the test app's Sentry config: `debug: true`
+2. Enable debug mode in the test app's MyTraceLight config: `debug: true`
 
 For more details, see [dev-packages/e2e-tests/README.md](dev-packages/e2e-tests/README.md).
 
@@ -162,13 +153,13 @@ Throughout the codebase, you will find a `__DEBUG_BUILD__` constant. This flag s
 
 1. It enables us to remove debug code from our minified CDN bundles during build, by replacing the flag with `false`
    before tree-shaking occurs.
-2. It enables users to remove Sentry debug code from their production bundles during their own build. When we build our
-   npm packages, we replace the flag with `(typeof __SENTRY_DEBUG__ === 'undefined' || __SENTRY_DEBUG__)`. If the user
+2. It enables users to remove MyTraceLight debug code from their production bundles during their own build. When we build our
+   npm packages, we replace the flag with `(typeof __MYTRACELIGHT_DEBUG__ === 'undefined' || __MYTRACELIGHT_DEBUG__)`. If the user
    does nothing, this evaluates to `true` and logging is included. But if the user runs their own replacement during
    build (again replacing the flag with `false`), the build will tree-shake the logging away, just as our bundle builds
    do.
 
-Note that the replacement flag, `__SENTRY_DEBUG__`, is different from the original flag . This is necessary because the
+Note that the replacement flag, `__MYTRACELIGHT_DEBUG__`, is different from the original flag . This is necessary because the
 replacement plugin runs twice, at two different stages of the build, and we don't want to run a replacement on our
 replacement (as would happen if we reused `__DEBUG_BUILD__`).
 
@@ -223,7 +214,7 @@ See [PR Reviews](./docs/pr-reviews.md).
 
 ## Publishing a Release
 
-_These steps are only relevant to Sentry employees when preparing and publishing a new SDK release._
+_These steps are only relevant to MyTraceLight employees when preparing and publishing a new SDK release._
 
 [See the docs for publishing a release](./docs/publishing-a-release.md)
 

@@ -3,7 +3,7 @@
  *
  * @module
  *
- * This Sentry integration is a derivative work based on the OpenTelemetry
+ * This MyTraceLight integration is a derivative work based on the OpenTelemetry
  * HTTP instrumentation.
  *
  * <https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/opentelemetry-instrumentation-http>
@@ -189,7 +189,7 @@ export interface HttpInstrumentationOptions {
    * them.  Pass `EventEmitter.errorMonitor` from Node.js `events` module.
    * Falls back to the plain `'error'` event string when not provided.
    *
-   * Using the real `errorMonitor` symbol ensures that Sentry does not
+   * Using the real `errorMonitor` symbol ensures that MyTraceLight does not
    * swallow errors before they reach user-supplied `'error'` handlers.
    */
   errorMonitor?: symbol | string;
@@ -220,8 +220,8 @@ export interface HttpInstrumentationOptions {
   ignoreRequestBody?: (url: string, request: HttpIncomingMessage) => boolean;
 
   /**
-   * Whether the integration should create [Sessions](https://docs.sentry.io/product/releases/health/#sessions) for incoming requests to track the health and crash-free rate of your releases in Sentry.
-   * Read more about Release Health: https://docs.sentry.io/product/releases/health/
+   * Whether the integration should create [Sessions](https://docs.mytracelight.my.id/product/releases/health/#sessions) for incoming requests to track the health and crash-free rate of your releases in MyTraceLight.
+   * Read more about Release Health: https://docs.mytracelight.my.id/product/releases/health/
    *
    * Defaults to `true`.
    */
@@ -236,7 +236,7 @@ export interface HttpInstrumentationOptions {
 
   /**
    * Optional callback that can be used by integrations to emit the 'request'
-   * event within a given Sentry or OTEL context, possibly after creating a
+   * event within a given MyTraceLight or OTEL context, possibly after creating a
    * span, as in the HttpServerSpansIntegration.
    *
    * **Important**: next() **must** be called synchronously, or else the

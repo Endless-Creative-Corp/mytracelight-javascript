@@ -1,6 +1,6 @@
-# Sentry JavaScript SDK
+# MyTraceLight JavaScript SDK
 
-Monorepo with 40+ packages in `@sentry/*`, managed with pnpm workspaces and Nx.
+Monorepo with 40+ packages in `@mytracelight/*`, managed with pnpm workspaces and Nx.
 
 ## Setup
 
@@ -24,7 +24,7 @@ After writing or editing code, check LSP diagnostics and fix errors before proce
 ## Package Manager
 
 Use **pnpm**, never npm or yarn. Scripts live in the root `package.json`.
-`pnpm run build:dev:filter @sentry/<pkg>` builds one package and its deps.
+`pnpm run build:dev:filter @mytracelight/<pkg>` builds one package and its deps.
 
 Single package: `cd packages/<name> && pnpm run test`
 
@@ -62,23 +62,23 @@ Uses **Git Flow** (see `docs/gitflow.md`).
 - Use `.github/PULL_REQUEST_TEMPLATE.md` for the body (`gh pr create --body` skips it). Ideally 1-2 sentences per field, no AI walkthrough.
 - Always open PRs as draft.
 - Never apply the `Accept Bundlesize Increase` label.
-- When you review, do not ask for a regression test on a `fix(deps)` PR that only bumps a first-party package (`sentry`,
-  `@sentry/*`) to a version with the fix, or on an early PR of a stack when a later PR of the stack adds the tests.
-- Junior (`sentry-junior[bot]`), on a PR that you opened: a comment that only asks `@sentry-junior` for a review starts
+- When you review, do not ask for a regression test on a `fix(deps)` PR that only bumps a first-party package (`mytracelight`,
+  `@mytracelight/*`) to a version with the fix, or on an early PR of a stack when a later PR of the stack adds the tests.
+- Junior (`mytracelight-junior[bot]`), on a PR that you opened: a comment that only asks `@mytracelight-junior` for a review starts
   a separate review run, and that run posts the review. Do not review, post a review, or push in answer to that comment.
   Act on all other comments as usual, for example a reply that asks you to fix a finding.
 - **Keep PR descriptions condensed** — usually a few sentences. Explain the _reasoning_: why the change is needed, and any non-obvious decisions or tradeoffs made along the way. Do **not** walk through the implementation or describe what changed file-by-file — the diff already shows that. Only go longer when the decisions genuinely warrant it.
 
 ## Architecture
 
-- `Sentry.init()` follows one rule for repeated calls: the first call wins. See
+- `MyTraceLight.init()` follows one rule for repeated calls: the first call wins. See
   `docs/repeated-init.md` before you add or change an `init()`.
 
 - Span origins are `<type>.<category>.<integration_name>.<integration_part>`, and the category
   is the span op category (`auto.queue.kafkajs.producer`, not `auto.kafkajs.producer`).
   `sdk/valid-span-origin` checks the rest.
 
-- Prefer the call-site rewriter in `@sentry/bundler-plugins/rewriter`
+- Prefer the call-site rewriter in `@mytracelight/bundler-plugins/rewriter`
   (`packages/bundler-plugins/src/rewriter/`) for build-time code that rewrites, wraps or injects
   into a module. Write a `RewriteRule` and run it with `createTransformPlugin` (Vite, Rollup) or
   `createTransformLoader` (webpack, Turbopack). Do not add another parser, a regex or string

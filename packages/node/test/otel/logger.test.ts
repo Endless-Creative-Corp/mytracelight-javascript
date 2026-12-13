@@ -1,5 +1,5 @@
 import { diag } from '@opentelemetry/api';
-import { debug } from '@sentry/core';
+import { debug } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setupOpenTelemetryLogger } from '../../src/otel/logger';
 
@@ -19,7 +19,7 @@ describe('setupOpenTelemetryLogger', () => {
     diag.disable();
   });
 
-  it('forwards OpenTelemetry diag messages to the Sentry debug logger', () => {
+  it('forwards OpenTelemetry diag messages to the MyTraceLight debug logger', () => {
     setupOpenTelemetryLogger();
     vi.clearAllMocks();
 

@@ -1,6 +1,6 @@
 import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { expect, test } from '@playwright/test';
-import { waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
 // The `angular-19 (streamed)` variant builds the app with `traceLifecycle: 'stream'`, which emits
 // spans instead of transactions. See `streamed-performance.test.ts` for that variant.

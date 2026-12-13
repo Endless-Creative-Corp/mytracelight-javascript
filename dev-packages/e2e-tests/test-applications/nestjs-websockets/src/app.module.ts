@@ -1,16 +1,16 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
-import { SentryGlobalFilter, SentryModule } from '@sentry/nestjs/setup';
+import { MyTraceLightGlobalFilter, MyTraceLightModule } from '@mytracelight/nestjs/setup';
 import { AppController } from './app.controller.js';
 import { AppGateway, EventsGateway } from './app.gateway.js';
 
 @Module({
-  imports: [SentryModule.forRoot()],
+  imports: [MyTraceLightModule.forRoot()],
   controllers: [AppController],
   providers: [
     {
       provide: APP_FILTER,
-      useClass: SentryGlobalFilter,
+      useClass: MyTraceLightGlobalFilter,
     },
     AppGateway,
     EventsGateway,

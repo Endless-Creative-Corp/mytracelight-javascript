@@ -1,8 +1,8 @@
 import { trace } from '@opentelemetry/api';
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
 // Mirrors how the SvelteKit SDK wraps a request on Cloudflare: the `init`-backed wrapper from the
@@ -10,10 +10,10 @@ interface Env {
 // `startActiveSpan`) end up in the request transaction.
 export default {
   async fetch(request, env, ctx) {
-    return Sentry._INTERNAL_wrapRequestHandler(
+    return MyTraceLight._INTERNAL_wrapRequestHandler(
       {
         options: {
-          dsn: env.SENTRY_DSN,
+          dsn: env.MYTRACELIGHT_DSN,
           tracesSampleRate: 1,
           enableOpenTelemetrySetup: true,
         },
@@ -24,7 +24,7 @@ export default {
         const tracer = trace.getTracer('sveltekit');
 
         await tracer.startActiveSpan('sveltekit.handle.root', async handleSpan => {
-          await Sentry.startSpan({ name: 'sentry child' }, async () => {
+          await MyTraceLight.startSpan({ name: 'mytracelight child' }, async () => {
             const resolveSpan = tracer.startSpan('sveltekit.resolve', { attributes: { 'http.route': '/' } });
             resolveSpan.end();
           });

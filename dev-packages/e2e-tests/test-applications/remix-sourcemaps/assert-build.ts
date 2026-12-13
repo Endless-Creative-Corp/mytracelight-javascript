@@ -8,7 +8,7 @@ import {
   findSourceMappingUrlComments,
   getChunkUploadPosts,
   loadMockServerResults,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 
 const BUILD_DIR = 'build';
 const CLIENT_OUTPUT = path.join(BUILD_DIR, 'client');
@@ -17,7 +17,7 @@ const CLIENT_ASSETS_DIR = path.join(CLIENT_OUTPUT, 'assets');
 
 // Both injectors write this assignment, so counting it per file counts injections regardless of
 // which one ran. Matching only the bundler plugin's trailing `_sentryDebugIdIdentifier` would miss
-// the `sentry-cli` snippet, which omits it.
+// the `mytracelight-cli` snippet, which omits it.
 const DEBUG_ID_ASSIGNMENT =
   /_sentryDebugIds\[[^\]]+\]\s*=\s*"([\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})"/gi;
 
@@ -34,7 +34,7 @@ assert.ok(chunks.length > 0, `Expected at least one client chunk in ${CLIENT_ASS
 // Two injections per chunk is the failure mode of
 // https://github.com/getsentry/sentry-javascript/issues/22929: both snippets run at runtime,
 // `applyDebugIds` flattens them to a single filename, and the last one wins. For Remix that happens
-// when an app keeps `npx @sentry/remix --upload-sourcemaps` in its build script alongside the Vite
+// when an app keeps `npx @mytracelight/remix --upload-sourcemaps` in its build script alongside the Vite
 // plugin, so the CLI injects a second ID over the plugin's.
 for (const chunk of chunks) {
   const ids = [...fs.readFileSync(chunk, 'utf-8').matchAll(DEBUG_ID_ASSIGNMENT)].map(match => match[1] as string);
@@ -58,7 +58,7 @@ if (process.env.E2E_NO_UPLOAD) {
     `Expected no sourceMappingURL comments in ${BUILD_DIR}`,
   );
 } else if (process.env.E2E_VARIANT === 'manual-upload') {
-  // `upload: false` with `delete: false`: nothing reaches Sentry, and the hidden maps Sentry turned on
+  // `upload: false` with `delete: false`: nothing reaches MyTraceLight, and the hidden maps MyTraceLight turned on
   // stay with the debug IDs of their chunks, ready for an upload with the CLI.
   assert.deepEqual(getChunkUploadPosts(loadMockServerResults()), [], 'Expected no source map upload');
   assert.deepEqual(

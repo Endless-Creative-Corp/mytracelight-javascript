@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { getRuntime, waitForMetric } from '@sentry-internal/test-utils';
+import { getRuntime, waitForMetric } from '@mytracelight-internal/test-utils';
 
 test('Should emit metrics from server and client', async ({ request, page }) => {
-  // Workers have no hostname, so the client of `@sentry/cloudflare` has no `serverName` and its metrics no
+  // Workers have no hostname, so the client of `@mytracelight/cloudflare` has no `serverName` and its metrics no
   // `server.address`. The other runtimes take `os.hostname()`.
   const serverAddressType = getRuntime() === 'cloudflare' ? undefined : 'string';
 
@@ -50,7 +50,7 @@ test('Should emit metrics from server and client', async ({ request, page }) => 
       page: { value: '/metrics', type: 'string' },
       'random.attribute': { value: 'Apples', type: 'string' },
       'sentry.environment': { value: 'qa', type: 'string' },
-      'sentry.sdk.name': { value: 'sentry.javascript.nextjs', type: 'string' },
+      'sentry.sdk.name': { value: 'mytracelight.javascript.nextjs', type: 'string' },
       'sentry.sdk.version': { value: expect.any(String), type: 'string' },
     },
   });
@@ -66,7 +66,7 @@ test('Should emit metrics from server and client', async ({ request, page }) => 
       page: { value: '/metrics', type: 'string' },
       'random.attribute': { value: 'Manzanas', type: 'string' },
       'sentry.environment': { value: 'qa', type: 'string' },
-      'sentry.sdk.name': { value: 'sentry.javascript.nextjs', type: 'string' },
+      'sentry.sdk.name': { value: 'mytracelight.javascript.nextjs', type: 'string' },
       'sentry.sdk.version': { value: expect.any(String), type: 'string' },
     },
   });
@@ -82,7 +82,7 @@ test('Should emit metrics from server and client', async ({ request, page }) => 
       page: { value: '/metrics', type: 'string' },
       'random.attribute': { value: 'Mele', type: 'string' },
       'sentry.environment': { value: 'qa', type: 'string' },
-      'sentry.sdk.name': { value: 'sentry.javascript.nextjs', type: 'string' },
+      'sentry.sdk.name': { value: 'mytracelight.javascript.nextjs', type: 'string' },
       'sentry.sdk.version': { value: expect.any(String), type: 'string' },
     },
   });
@@ -97,7 +97,7 @@ test('Should emit metrics from server and client', async ({ request, page }) => 
       'random.attribute': { value: 'Potatoes', type: 'string' },
       endpoint: { value: '/metrics/route-handler', type: 'string' },
       'sentry.environment': { value: 'qa', type: 'string' },
-      'sentry.sdk.name': { value: 'sentry.javascript.nextjs', type: 'string' },
+      'sentry.sdk.name': { value: 'mytracelight.javascript.nextjs', type: 'string' },
       'sentry.sdk.version': { value: expect.any(String), type: 'string' },
     },
   });
@@ -112,7 +112,7 @@ test('Should emit metrics from server and client', async ({ request, page }) => 
       'random.attribute': { value: 'Patatas', type: 'string' },
       endpoint: { value: '/metrics/route-handler', type: 'string' },
       'sentry.environment': { value: 'qa', type: 'string' },
-      'sentry.sdk.name': { value: 'sentry.javascript.nextjs', type: 'string' },
+      'sentry.sdk.name': { value: 'mytracelight.javascript.nextjs', type: 'string' },
       'sentry.sdk.version': { value: expect.any(String), type: 'string' },
     },
   });
@@ -127,7 +127,7 @@ test('Should emit metrics from server and client', async ({ request, page }) => 
       'random.attribute': { value: 'Patate', type: 'string' },
       endpoint: { value: '/metrics/route-handler', type: 'string' },
       'sentry.environment': { value: 'qa', type: 'string' },
-      'sentry.sdk.name': { value: 'sentry.javascript.nextjs', type: 'string' },
+      'sentry.sdk.name': { value: 'mytracelight.javascript.nextjs', type: 'string' },
       'sentry.sdk.version': { value: expect.any(String), type: 'string' },
     },
   });

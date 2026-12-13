@@ -1,6 +1,6 @@
 'use client';
 
-import { captureException } from '@sentry/nextjs';
+import { captureException } from '@mytracelight/nextjs';
 import { useContext, useState } from 'react';
 import { SpanContext } from './span-context';
 

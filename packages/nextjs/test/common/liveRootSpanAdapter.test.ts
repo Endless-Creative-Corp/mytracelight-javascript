@@ -1,11 +1,11 @@
 import { SENTRY_SEGMENT_NAME_SOURCE, SENTRY_OP } from '@sentry/conventions/attributes';
-import { SentrySpan, spanToStaticSpanJSON } from '@sentry/core';
+import { MyTraceLightSpan, spanToStaticSpanJSON } from '@mytracelight/core';
 import { describe, expect, it } from 'vitest';
 import { createLiveRootSpanAdapter } from '../../src/common/utils/liveRootSpanAdapter';
 
 describe('createLiveRootSpanAdapter', () => {
   it('exposes the live span attributes, name and op', () => {
-    const span = new SentrySpan({ name: 'original', attributes: { foo: 'bar' } });
+    const span = new MyTraceLightSpan({ name: 'original', attributes: { foo: 'bar' } });
     const adapter = createLiveRootSpanAdapter(span);
 
     expect(adapter.getName()).toBe('original');
@@ -16,7 +16,7 @@ describe('createLiveRootSpanAdapter', () => {
   });
 
   it('renames the span without stamping source=custom (preserves an existing source)', () => {
-    const span = new SentrySpan({
+    const span = new MyTraceLightSpan({
       name: 'original',
       attributes: { [SENTRY_SEGMENT_NAME_SOURCE]: 'route' },
     });
@@ -31,7 +31,7 @@ describe('createLiveRootSpanAdapter', () => {
   });
 
   it('does not introduce a source when the span has none', () => {
-    const span = new SentrySpan({ name: 'original' });
+    const span = new MyTraceLightSpan({ name: 'original' });
     const adapter = createLiveRootSpanAdapter(span);
 
     adapter.setName('GET /users');

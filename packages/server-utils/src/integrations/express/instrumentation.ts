@@ -1,7 +1,7 @@
 import type * as diagnosticsChannel from 'node:diagnostics_channel';
 import { HTTP_ROUTE, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { HANDLER, MIDDLEWARE, ROUTER } from '@sentry/conventions/op';
-import type { Span } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
 import {
   captureException,
   debug,
@@ -16,7 +16,7 @@ import {
   startInactiveSpan,
   stringMatchesSomePattern,
   withActiveSpan,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { DEBUG_BUILD } from '../../debug-build';
 import { CHANNELS } from '../../orchestrion/channels';
 import { bindTracingChannelToSpan } from '../../tracing-channel';
@@ -46,8 +46,8 @@ import { setHttpServerSpanRouteAttribute } from '../../utils/setHttpServerSpanRo
 
 const ORIGIN = 'auto.http.express';
 
-// `express.name`/`express.type` are Sentry-internal Express attributes (not part
-// of `@sentry/conventions`); kept in sync with `@sentry/core`'s OTel-derived
+// `express.name`/`express.type` are MyTraceLight-internal Express attributes (not part
+// of `@sentry/conventions`); kept in sync with `@mytracelight/core`'s OTel-derived
 // Express integration so the emitted spans are identical across both code paths.
 const ATTR_EXPRESS_NAME = 'express.name';
 const ATTR_EXPRESS_TYPE = 'express.type';
@@ -407,7 +407,7 @@ function getLayerType(layer: ExpressLayer): ExpressLayerType {
 
 /**
  * Whether a layer should be skipped per the `ignoreLayers`/`ignoreLayersType`
- * options. Matches `@sentry/core`'s Express `isLayerIgnored`: `ignoreLayersType`
+ * options. Matches `@mytracelight/core`'s Express `isLayerIgnored`: `ignoreLayersType`
  * filters by layer type, `ignoreLayers` matches the layer's name against
  * string/RegExp/predicate patterns (exact string match).
  */

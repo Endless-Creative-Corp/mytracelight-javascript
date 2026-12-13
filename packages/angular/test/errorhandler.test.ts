@@ -1,10 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import * as SentryBrowser from '@sentry/browser';
-import type { Client, Event } from '@sentry/core';
+import * as MyTraceLightBrowser from '@mytracelight/browser';
+import type { Client, Event } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createErrorHandler, SentryErrorHandler } from '../src/errorhandler';
+import { createErrorHandler, MyTraceLightErrorHandler } from '../src/errorhandler';
 
-const captureExceptionSpy = vi.spyOn(SentryBrowser, 'captureException');
+const captureExceptionSpy = vi.spyOn(MyTraceLightBrowser, 'captureException');
 
 vi.spyOn(console, 'error').mockImplementation(() => {});
 
@@ -35,15 +35,15 @@ function createErrorEvent(message: string, innerError: any): ErrorEvent {
 
 class NonErrorShapedClass {}
 
-describe('SentryErrorHandler', () => {
+describe('MyTraceLightErrorHandler', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('`createErrorHandler `creates a SentryErrorHandler with an empty config', () => {
+  it('`createErrorHandler `creates a MyTraceLightErrorHandler with an empty config', () => {
     const errorHandler = createErrorHandler();
 
-    expect(errorHandler).toBeInstanceOf(SentryErrorHandler);
+    expect(errorHandler).toBeInstanceOf(MyTraceLightErrorHandler);
   });
 
   describe('handleError method', () => {
@@ -67,7 +67,7 @@ describe('SentryErrorHandler', () => {
     });
 
     it('extracts a string', () => {
-      const str = 'sentry-test';
+      const str = 'mytracelight-test';
       createErrorHandler().handleError(str);
 
       expect(captureExceptionSpy).toHaveBeenCalledTimes(1);
@@ -87,7 +87,7 @@ describe('SentryErrorHandler', () => {
     });
 
     it('extracts a non-empty Error', () => {
-      const err = new Error('sentry-test');
+      const err = new Error('mytracelight-test');
 
       createErrorHandler().handleError(err);
 
@@ -99,7 +99,7 @@ describe('SentryErrorHandler', () => {
 
     it('extracts an error-like object without stack', () => {
       const errorLikeWithoutStack: Error = {
-        name: 'sentry-http-test',
+        name: 'mytracelight-http-test',
         message: 'something failed.',
       };
 
@@ -111,7 +111,7 @@ describe('SentryErrorHandler', () => {
 
     it('extracts an error-like object with a stack', () => {
       const errorLikeWithStack: Error = {
-        name: 'sentry-http-test',
+        name: 'mytracelight-http-test',
         message: 'something failed.',
         stack: new Error().stack,
       };
@@ -124,7 +124,7 @@ describe('SentryErrorHandler', () => {
 
     it('extracts an object that could look like an error but is not (does not have a message)', () => {
       const notErr: Partial<Error> = {
-        name: 'sentry-http-test',
+        name: 'mytracelight-http-test',
         // missing message
       };
 
@@ -159,7 +159,7 @@ describe('SentryErrorHandler', () => {
 
     it('extracts an object that could look like an error but is not: the message is of the wrong type', () => {
       const notErr = {
-        name: 'sentry-http-error',
+        name: 'mytracelight-http-error',
         message: true, // wrong type
       };
 
@@ -181,7 +181,7 @@ describe('SentryErrorHandler', () => {
     });
 
     it('extracts an instance of class not extending Error but that has an error-like shape', () => {
-      const err = new ErrorLikeShapedClass('sentry-error', 'something happened');
+      const err = new ErrorLikeShapedClass('mytracelight-error', 'something happened');
 
       createErrorHandler().handleError(err);
 
@@ -220,7 +220,7 @@ describe('SentryErrorHandler', () => {
 
     it('extracts ErrorEvent which has an error-like object as an error', () => {
       const innerErr: Error = {
-        name: 'sentry-error',
+        name: 'mytracelight-error',
         message: 'event failed',
       };
       const err = createErrorEvent('something happened', innerErr);
@@ -241,7 +241,7 @@ describe('SentryErrorHandler', () => {
     });
 
     it('handles ErrorEvent being undefined', () => {
-      const httpErr = new ErrorEvent('http', { message: 'sentry-http-test' });
+      const httpErr = new ErrorEvent('http', { message: 'mytracelight-http-test' });
       const err = new HttpErrorResponse({ error: httpErr });
 
       // @ts-expect-error - this is fine in this test
@@ -253,7 +253,7 @@ describe('SentryErrorHandler', () => {
     });
 
     it('extracts an Error with `ngOriginalError`', () => {
-      const ngErr = new Error('sentry-ng-test');
+      const ngErr = new Error('mytracelight-ng-test');
       const err = {
         ngOriginalError: ngErr,
       };
@@ -267,7 +267,7 @@ describe('SentryErrorHandler', () => {
     });
 
     it('extracts an `HttpErrorResponse` with `Error`', () => {
-      const httpErr = new Error('sentry-http-test');
+      const httpErr = new Error('mytracelight-http-test');
       const err = new HttpErrorResponse({ error: httpErr });
 
       createErrorHandler().handleError(err);
@@ -279,29 +279,29 @@ describe('SentryErrorHandler', () => {
     });
 
     it('extracts an `HttpErrorResponse` with `ErrorEvent`', () => {
-      const httpErr = new ErrorEvent('http', { message: 'sentry-http-test' });
+      const httpErr = new ErrorEvent('http', { message: 'mytracelight-http-test' });
       const err = new HttpErrorResponse({ error: httpErr });
 
       createErrorHandler().handleError(err);
 
       expect(captureExceptionSpy).toHaveBeenCalledTimes(1);
-      expect(captureExceptionSpy).toHaveBeenCalledWith('sentry-http-test', captureExceptionEventHint);
+      expect(captureExceptionSpy).toHaveBeenCalledWith('mytracelight-http-test', captureExceptionEventHint);
     });
 
     it('extracts an `HttpErrorResponse` with string', () => {
-      const err = new HttpErrorResponse({ error: 'sentry-http-test' });
+      const err = new HttpErrorResponse({ error: 'mytracelight-http-test' });
       createErrorHandler().handleError(err);
 
       expect(captureExceptionSpy).toHaveBeenCalledTimes(1);
       expect(captureExceptionSpy).toHaveBeenCalledWith(
-        'Server returned code 0 with body "sentry-http-test"',
+        'Server returned code 0 with body "mytracelight-http-test"',
         captureExceptionEventHint,
       );
     });
 
     it('extracts an `HttpErrorResponse` with error-like object without stack', () => {
       const errorLikeWithoutStack: Error = {
-        name: 'sentry-http-test',
+        name: 'mytracelight-http-test',
         message: 'something failed.',
       };
       const err = new HttpErrorResponse({ error: errorLikeWithoutStack });
@@ -314,7 +314,7 @@ describe('SentryErrorHandler', () => {
 
     it('extracts an `HttpErrorResponse` with error-like object with a stack', () => {
       const errorLikeWithStack: Error = {
-        name: 'sentry-http-test',
+        name: 'mytracelight-http-test',
         message: 'something failed.',
         stack: new Error().stack,
       };
@@ -328,7 +328,7 @@ describe('SentryErrorHandler', () => {
 
     it('extracts an `HttpErrorResponse` with an object that could look like an error but is not (does not have a message)', () => {
       const notErr: Partial<Error> = {
-        name: 'sentry-http-test',
+        name: 'mytracelight-http-test',
         // missing message
       };
       const err = new HttpErrorResponse({ error: notErr });
@@ -375,7 +375,7 @@ describe('SentryErrorHandler', () => {
 
     it('extracts an `HttpErrorResponse` with an object that could look like an error but is not: the message is of the wrong type', () => {
       const notErr = {
-        name: 'sentry-http-error',
+        name: 'mytracelight-http-error',
         message: true, // wrong type
       };
       const err = new HttpErrorResponse({ error: notErr });
@@ -391,7 +391,7 @@ describe('SentryErrorHandler', () => {
 
     it('extracts an `HttpErrorResponse` with an object that could look like an error but is not: the stack is of the wrong type', () => {
       const notErr = {
-        name: 'sentry-http-error',
+        name: 'mytracelight-http-error',
         message: 'something failed',
         stack: true, // wrong type
       };
@@ -408,7 +408,7 @@ describe('SentryErrorHandler', () => {
 
     it('extracts an `HttpErrorResponse` with an error-event which contains an error', () => {
       const notErr = {
-        name: 'sentry-http-error',
+        name: 'mytracelight-http-error',
         message: 'something failed',
         stack: true, // wrong type
       };
@@ -425,7 +425,7 @@ describe('SentryErrorHandler', () => {
 
     it('extracts an `HttpErrorResponse` with an object that could look like an error but is not: the message is of the wrong type', () => {
       const notErr = {
-        name: 'sentry-http-error',
+        name: 'mytracelight-http-error',
         message: true, // wrong type
       };
       const err = new HttpErrorResponse({ error: notErr });
@@ -451,7 +451,7 @@ describe('SentryErrorHandler', () => {
     });
 
     it('extracts an `HttpErrorResponse` with an instance of class not extending Error but that has an error-like shape', () => {
-      const innerErr = new ErrorLikeShapedClass('sentry-error', 'something happened');
+      const innerErr = new ErrorLikeShapedClass('mytracelight-error', 'something happened');
       const err = new HttpErrorResponse({ error: innerErr });
 
       createErrorHandler().handleError(err);
@@ -497,7 +497,7 @@ describe('SentryErrorHandler', () => {
 
     it('extracts an `HttpErrorResponse` with an ErrorEvent which has an error-like object as an error', () => {
       const innerErrorEventErr: Error = {
-        name: 'sentry-error',
+        name: 'mytracelight-error',
         message: 'something happened',
       };
       const innerErr = createErrorEvent('something happened', innerErrorEventErr);
@@ -543,9 +543,9 @@ describe('SentryErrorHandler', () => {
           }),
         };
 
-        vi.spyOn(SentryBrowser, 'getClient').mockImplementationOnce(() => client as unknown as Client);
+        vi.spyOn(MyTraceLightBrowser, 'getClient').mockImplementationOnce(() => client as unknown as Client);
 
-        const showReportDialogSpy = vi.spyOn(SentryBrowser, 'showReportDialog');
+        const showReportDialogSpy = vi.spyOn(MyTraceLightBrowser, 'showReportDialog');
 
         const errorHandler = createErrorHandler({ showDialog: true });
         errorHandler.handleError(new Error('test'));
@@ -558,7 +558,7 @@ describe('SentryErrorHandler', () => {
       });
 
       it('by just calling `showReportDialog` if hooks are not available', () => {
-        const showReportDialogSpy = vi.spyOn(SentryBrowser, 'showReportDialog');
+        const showReportDialogSpy = vi.spyOn(MyTraceLightBrowser, 'showReportDialog');
 
         const errorHandler = createErrorHandler({ showDialog: true });
         errorHandler.handleError(new Error('test'));
@@ -577,7 +577,7 @@ describe('SentryErrorHandler', () => {
         }),
       };
 
-      vi.spyOn(SentryBrowser, 'getClient').mockImplementation(() => client as unknown as Client);
+      vi.spyOn(MyTraceLightBrowser, 'getClient').mockImplementation(() => client as unknown as Client);
 
       const errorhandler = createErrorHandler({ showDialog: true });
       expect(client.cbs).toHaveLength(0);
@@ -600,7 +600,7 @@ describe('SentryErrorHandler', () => {
         }),
       };
 
-      vi.spyOn(SentryBrowser, 'getClient').mockImplementation(() => client as unknown as Client);
+      vi.spyOn(MyTraceLightBrowser, 'getClient').mockImplementation(() => client as unknown as Client);
 
       const errorhandler = createErrorHandler({ showDialog: true });
 

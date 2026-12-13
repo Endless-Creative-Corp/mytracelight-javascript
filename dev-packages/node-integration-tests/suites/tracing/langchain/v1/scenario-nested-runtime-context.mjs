@@ -2,10 +2,10 @@ import { ChatAnthropic } from '@langchain/anthropic';
 import { RunnableLambda, RunnableSequence } from '@langchain/core/runnables';
 import { AsyncLocalStorageProviderSingleton } from '@langchain/core/singletons';
 import { tool } from '@langchain/core/tools';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { anthropicMessage, startMockServer } from '@sentry-internal/node-integration-tests';
+import { anthropicMessage, startMockServer } from '@mytracelight-internal/node-integration-tests';
 
 // LangGraph does this on import. Plain `@langchain/core` keeps a no-op store, so runs started
 // without a config would see no ambient config at all.
@@ -61,19 +61,19 @@ async function run() {
     runName: 'outer',
   });
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
-    await Sentry.startSpan({ op: 'function', name: 'auto' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
+    await MyTraceLight.startSpan({ op: 'function', name: 'auto' }, async () => {
       const stream = await outer.stream({ city: 'Paris' }, { configurable: { thread_id: 'thread_auto' } });
       for await (const _chunk of stream) {
         // drain
       }
     });
 
-    await Sentry.startSpan({ op: 'function', name: 'handler' }, async () => {
+    await MyTraceLight.startSpan({ op: 'function', name: 'handler' }, async () => {
       const stream = await outer.stream(
         { city: 'Paris' },
         {
-          callbacks: [Sentry.createLangChainCallbackHandler()],
+          callbacks: [MyTraceLight.createLangChainCallbackHandler()],
           configurable: { thread_id: 'thread_handler' },
         },
       );
@@ -83,7 +83,7 @@ async function run() {
     });
   });
 
-  await Sentry.flush(2000);
+  await MyTraceLight.flush(2000);
   server.close();
 }
 

@@ -10,8 +10,8 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { DB_QUERY, DB } from '@sentry/conventions/op';
-import type { SpanAttributes } from '@sentry/core';
-import { startInactiveSpan } from '@sentry/core';
+import type { SpanAttributes } from '@mytracelight/core';
+import { startInactiveSpan } from '@mytracelight/core';
 import { bindTracingChannelToSpan } from '../../tracing-channel';
 import type { RedisCacheOptions } from './redis-cache';
 import { applyCacheResponseAttributes, getRedisCacheAttributes } from './redis-cache';
@@ -99,7 +99,7 @@ export interface RedisConnectData {
 export type RedisTracingChannelFactory = <T extends object>(name: string) => TracingChannel<T, T>;
 
 /**
- * Subscribe Sentry span handlers to node-redis and ioredis diagnostics-channel
+ * Subscribe MyTraceLight span handlers to node-redis and ioredis diagnostics-channel
  * events: `node-redis:command`/`:batch`/`:connect` (published by node-redis
  * >= 5.12.0) and `ioredis:command`/`:connect` (published by ioredis >= 5.11.0).
  *

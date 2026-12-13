@@ -1,9 +1,9 @@
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../../../utils/fixtures';
-import { getFirstSentryEnvelopeRequest } from '../../../../../utils/helpers';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../../utils/fixtures';
+import { getFirstMyTraceLightEnvelopeRequest } from '../../../../../utils/helpers';
 
-sentryTest('captures Breadcrumb for basic GET request', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('captures Breadcrumb for basic GET request', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   await page.route('**/foo', route => {
@@ -19,7 +19,7 @@ sentryTest('captures Breadcrumb for basic GET request', async ({ getLocalTestUrl
     });
   });
 
-  const eventData = await getFirstSentryEnvelopeRequest<Event>(page, url);
+  const eventData = await getFirstMyTraceLightEnvelopeRequest<Event>(page, url);
 
   expect(eventData.exception?.values).toHaveLength(1);
 
@@ -31,7 +31,7 @@ sentryTest('captures Breadcrumb for basic GET request', async ({ getLocalTestUrl
     data: {
       method: 'GET',
       status_code: 200,
-      url: 'http://sentry-test.io/foo',
+      url: 'http://mytracelight-test.io/foo',
     },
   });
 });

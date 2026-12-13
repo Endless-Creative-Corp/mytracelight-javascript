@@ -1,12 +1,12 @@
-import { sentry } from '@sentry/hono/bun';
+import { mytracelight } from '@mytracelight/hono/bun';
 import { Hono } from 'hono';
-import { sendPortToRunner } from '@sentry-internal/node-integration-tests';
+import { sendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 
 const app = new Hono();
 
 app.use(
-  sentry(app, {
-    dsn: process.env.SENTRY_DSN,
+  mytracelight(app, {
+    dsn: process.env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1.0,
   }),
 );

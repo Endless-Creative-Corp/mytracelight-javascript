@@ -6,12 +6,12 @@ import {
   makeEsmVariantsFlat,
   makeNPMConfigVariants,
   plugins,
-} from '@sentry-internal/rollup-utils';
+} from '@mytracelight-internal/rollup-utils';
 
 // The orchestrion build-time bundler-plugin chain (`@apm-js-collab/code-transformer-bundler-plugins`
 // → `@apm-js-collab/code-transformer` → meriyah/esquery/astring/…) is bundled into this package's
 // build instead of installed as runtime dependencies. (The runtime injection chain lives in
-// `@sentry/server-runtime-injection`.) Everything here is plain JS, and bundling removes a class of
+// `@mytracelight/server-runtime-injection`.) Everything here is plain JS, and bundling removes a class of
 // downstream breakage:
 //
 // Tracer/runtime exports-map mismatches: meriyah 6.1's `module-sync`-first exports map is
@@ -39,7 +39,7 @@ const sanitizedFileNames = info =>
 // banners, so instead we aggregate them into a single `build/THIRD-PARTY-LICENSES.txt`. The default
 // template emits each dependency's license text AND its NOTICE text, which covers the MIT/ISC/BSD
 // notice requirement and the Apache-2.0 §4(d) NOTICE requirement. Only bundled (non-external)
-// packages are collected — our own `@sentry/*` deps stay external and are excluded. The plugin only
+// packages are collected — our own `@mytracelight/*` deps stay external and are excluded. The plugin only
 // uses hooks rolldown implements (`renderChunk` / `generateBundle` plus `this.getModuleIds()`), so
 // it keeps working unchanged on rolldown.
 //

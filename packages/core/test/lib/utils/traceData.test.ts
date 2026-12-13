@@ -6,7 +6,7 @@ import {
   getTraceData,
   registerExternalPropagationContext,
   Scope,
-  SentrySpan,
+  MyTraceLightSpan,
   setAsyncContextStrategy,
   setCurrentClient,
   startSpan,
@@ -19,7 +19,7 @@ import type { TestClientOptions } from '../../mocks/client';
 import { getDefaultTestClientOptions, TestClient } from '../../mocks/client';
 import { resetGlobals } from '../../testutils';
 
-const dsn = 'https://123@sentry.io/42';
+const dsn = 'https://123@mytracelight.my.id/42';
 
 const SCOPE_TRACE_ID = '12345678901234567890123456789012';
 
@@ -70,7 +70,7 @@ describe('getTraceData', () => {
     };
     setAsyncContextStrategy(acs);
 
-    const span = new SentrySpan({
+    const span = new MyTraceLightSpan({
       traceId: '12345678901234567890123456789012',
       spanId: '1234567890123456',
       sampled: true,
@@ -91,7 +91,7 @@ describe('getTraceData', () => {
 
     const carrier = getMainCarrier();
 
-    const span = new SentrySpan({
+    const span = new MyTraceLightSpan({
       traceId: '12345678901234567890123456789012',
       spanId: '1234567890123456',
       sampled: true,
@@ -122,7 +122,7 @@ describe('getTraceData', () => {
   it('returns the tracing data from the span, if a span is available', () => {
     setupClient();
 
-    const span = new SentrySpan({
+    const span = new MyTraceLightSpan({
       traceId: '12345678901234567890123456789012',
       spanId: '1234567890123456',
       sampled: true,
@@ -409,7 +409,7 @@ describe('getTraceData', () => {
   it('allows to pass a span directly', () => {
     setupClient();
 
-    const span = new SentrySpan({
+    const span = new MyTraceLightSpan({
       traceId: '12345678901234567890123456789012',
       spanId: '1234567890123456',
       sampled: true,
@@ -433,7 +433,7 @@ describe('getTraceData', () => {
     });
 
     const options = getDefaultTestClientOptions({
-      dsn: 'https://567@sentry.io/42',
+      dsn: 'https://567@mytracelight.my.id/42',
       tracesSampleRate: 1,
     });
     const customClient = new TestClient(options);
@@ -477,10 +477,10 @@ describe('getTraceData', () => {
     );
   });
 
-  it('returns frozen DSC from SentrySpan if available', () => {
+  it('returns frozen DSC from MyTraceLightSpan if available', () => {
     setupClient();
 
-    const span = new SentrySpan({
+    const span = new MyTraceLightSpan({
       traceId: '12345678901234567890123456789012',
       spanId: '1234567890123456',
       sampled: true,
@@ -508,7 +508,7 @@ describe('getTraceData', () => {
     const traceId = '12345678901234567890123456789099';
     const spanId = '1234567890123499';
 
-    const span = new SentrySpan({
+    const span = new MyTraceLightSpan({
       traceId,
       spanId,
       sampled: true,
@@ -557,7 +557,7 @@ describe('getTraceData', () => {
     const traceId = '1234567890123456789012345678901+';
     const spanId = '1234567890123499';
 
-    const span = new SentrySpan({
+    const span = new MyTraceLightSpan({
       traceId,
       spanId,
       sampled: true,
@@ -580,7 +580,7 @@ describe('getTraceData', () => {
   it('returns traceparent from span if propagateTraceparent is true', () => {
     setupClient();
 
-    const span = new SentrySpan({
+    const span = new MyTraceLightSpan({
       traceId: '12345678901234567890123456789012',
       spanId: '1234567890123456',
       sampled: true,
@@ -636,7 +636,7 @@ describe('getTraceData', () => {
       spanId: 'bbbbbbbbbbbbbb01',
     }));
 
-    const span = new SentrySpan({
+    const span = new MyTraceLightSpan({
       traceId: '12345678901234567890123456789012',
       spanId: '1234567890123456',
       sampled: true,

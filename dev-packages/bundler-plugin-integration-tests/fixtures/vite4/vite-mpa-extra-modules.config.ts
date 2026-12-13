@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
-import { sentryVitePlugin } from "@sentry/bundler-plugins/vite";
-import { sentryConfig } from "../configs/vite-mpa-extra-modules.config.js";
+import { mytracelightVitePlugin } from "@mytracelight/bundler-plugins/vite";
+import { mytracelightConfig } from "../configs/vite-mpa-extra-modules.config.js";
 import { resolve } from "node:path";
 
 export default defineConfig({
@@ -20,5 +20,5 @@ export default defineConfig({
       },
     },
   },
-  plugins: [sentryVitePlugin(sentryConfig)],
+  plugins: [mytracelightVitePlugin(mytracelightConfig)],
 });

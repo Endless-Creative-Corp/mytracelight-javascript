@@ -1,7 +1,7 @@
 import { CACHE_HIT, URL_PATH } from '@sentry/conventions/attributes';
 import { CACHE_GET, CACHE_PUT } from '@sentry/conventions/op';
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpansUntilSegment, getSpanOp } from '@sentry-internal/test-utils';
+import { collectStreamedSpansUntilSegment, getSpanOp } from '@mytracelight-internal/test-utils';
 
 // Nitro v3 only routes cached functions and handlers through KV storage with the `kv` cache driver,
 // so the default (`memory`) driver is traced through ocache's storage instead.

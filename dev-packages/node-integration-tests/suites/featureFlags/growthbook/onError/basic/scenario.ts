@@ -1,7 +1,7 @@
 import type { ClientOptions, UserContext } from '@growthbook/growthbook';
 import { GrowthBookClient } from '@growthbook/growthbook';
-import * as Sentry from '@sentry/node';
-import { loggingTransport, FLAG_BUFFER_SIZE } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { loggingTransport, FLAG_BUFFER_SIZE } from '@mytracelight-internal/node-integration-tests';
 
 // Wrapper class to instantiate GrowthBookClient
 class GrowthBookWrapper {
@@ -57,12 +57,12 @@ class GrowthBookWrapper {
   }
 }
 
-Sentry.init({
+MyTraceLight.init({
   traceLifecycle: 'static',
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   sampleRate: 1.0,
   transport: loggingTransport,
-  integrations: [Sentry.growthbookIntegration({ growthbookClass: GrowthBookWrapper })],
+  integrations: [MyTraceLight.growthbookIntegration({ growthbookClass: GrowthBookWrapper })],
 });
 
 // Create GrowthBookWrapper instance

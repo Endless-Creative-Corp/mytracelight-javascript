@@ -4,7 +4,7 @@ import {
   getSpanOp,
   waitForError,
   waitForStreamedSpan,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 
 test('should create one segment for an HTTP function', async () => {
   const spansPromise = collectStreamedSpansUntilSegment(

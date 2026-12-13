@@ -1,14 +1,14 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import winston from 'winston';
 import Transport from 'winston-transport';
 
 async function run() {
   // Create a custom transport that extends winston-transport
-  const SentryWinstonTransport = Sentry.createSentryWinstonTransport(Transport);
+  const MyTraceLightWinstonTransport = MyTraceLight.createMyTraceLightWinstonTransport(Transport);
 
   // Create logger with default levels
   const logger = winston.createLogger({
-    transports: [new SentryWinstonTransport()],
+    transports: [new MyTraceLightWinstonTransport()],
   });
 
   // Test basic logging
@@ -40,7 +40,7 @@ async function run() {
 
     const customLogger = winston.createLogger({
       levels: customLevels.levels,
-      transports: [new SentryWinstonTransport()],
+      transports: [new MyTraceLightWinstonTransport()],
     });
 
     customLogger.info('Test info message');
@@ -56,11 +56,11 @@ async function run() {
   }
 
   if (process.env.WITH_FILTER === 'true') {
-    const FilteredSentryWinstonTransport = Sentry.createSentryWinstonTransport(Transport, {
+    const FilteredMyTraceLightWinstonTransport = MyTraceLight.createMyTraceLightWinstonTransport(Transport, {
       levels: ['error'],
     });
     const filteredLogger = winston.createLogger({
-      transports: [new FilteredSentryWinstonTransport()],
+      transports: [new FilteredMyTraceLightWinstonTransport()],
     });
 
     filteredLogger.info('Ignored message');
@@ -78,14 +78,14 @@ async function run() {
 
     // Create transport WITHOUT customLevelMap for myUnknownLevel
     // myUnknownLevel will default to 'info', but we only capture 'error'
-    const UnmappedSentryWinstonTransport = Sentry.createSentryWinstonTransport(Transport, {
+    const UnmappedMyTraceLightWinstonTransport = MyTraceLight.createMyTraceLightWinstonTransport(Transport, {
       levels: ['error'],
     });
 
     const unmappedLogger = winston.createLogger({
       levels: customLevels.levels,
       level: 'error',
-      transports: [new UnmappedSentryWinstonTransport()],
+      transports: [new UnmappedMyTraceLightWinstonTransport()],
     });
 
     // This should NOT be captured (unknown level defaults to 'info', which is not in levels)
@@ -104,7 +104,7 @@ async function run() {
       },
     };
 
-    const SentryWinstonTransport = Sentry.createSentryWinstonTransport(Transport, {
+    const MyTraceLightWinstonTransport = MyTraceLight.createMyTraceLightWinstonTransport(Transport, {
       customLevelMap: {
         customCritical: 'fatal',
         customWarning: 'warn',
@@ -118,7 +118,7 @@ async function run() {
       // when custom levels are set with a transport,
       // the level must be set on the logger
       level: 'customNotice',
-      transports: [new SentryWinstonTransport()],
+      transports: [new MyTraceLightWinstonTransport()],
     });
 
     mappedLogger.customCritical('This is a critical message');
@@ -126,7 +126,7 @@ async function run() {
     mappedLogger.customNotice('This is a notice message');
   }
 
-  await Sentry.flush();
+  await MyTraceLight.flush();
 }
 
 // eslint-disable-next-line @typescript-eslint/no-floating-promises

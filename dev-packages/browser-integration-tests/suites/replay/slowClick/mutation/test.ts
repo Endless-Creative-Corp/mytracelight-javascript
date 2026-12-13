@@ -1,10 +1,10 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { getCustomRecordingEvents, shouldSkipReplayTest, waitForReplayRequest } from '../../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest('mutation after threshold results in slow click', async ({ forceFlushReplay, getLocalTestUrl, page }) => {
+mytracelightTest('mutation after threshold results in slow click', async ({ forceFlushReplay, getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const replayRequestPromise = waitForReplayRequest(page, 0);
@@ -44,7 +44,7 @@ sentryTest('mutation after threshold results in slow click', async ({ forceFlush
       },
       nodeId: expect.any(Number),
       timeAfterClickMs: expect.any(Number),
-      url: 'http://sentry-test.io/index.html',
+      url: 'http://mytracelight-test.io/index.html',
     },
     message: 'body > button#mutationButton',
     timestamp: expect.any(Number),
@@ -54,7 +54,7 @@ sentryTest('mutation after threshold results in slow click', async ({ forceFlush
   expect(slowClickBreadcrumbs[0]?.data?.timeAfterClickMs).toBeLessThan(3501);
 });
 
-sentryTest(
+mytracelightTest(
   'uses updated attributes for click breadcrumbs after mutation',
   async ({ forceFlushReplay, getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
@@ -110,7 +110,7 @@ sentryTest(
   },
 );
 
-sentryTest('multiple clicks are counted', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('multiple clicks are counted', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const replayRequestPromise = waitForReplayRequest(page, 0);
@@ -148,7 +148,7 @@ sentryTest('multiple clicks are counted', async ({ getLocalTestUrl, page }) => {
       },
       nodeId: expect.any(Number),
       timeAfterClickMs: expect.any(Number),
-      url: 'http://sentry-test.io/index.html',
+      url: 'http://mytracelight-test.io/index.html',
     },
     message: 'body > button#mutationButton',
     timestamp: expect.any(Number),
@@ -159,7 +159,7 @@ sentryTest('multiple clicks are counted', async ({ getLocalTestUrl, page }) => {
   expect(slowClickBreadcrumbs[0]?.data?.timeAfterClickMs).toBeLessThan(3501);
 });
 
-sentryTest('immediate mutation does not trigger slow click', async ({ forceFlushReplay, getLocalTestUrl, page }) => {
+mytracelightTest('immediate mutation does not trigger slow click', async ({ forceFlushReplay, getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const replayRequestPromise = waitForReplayRequest(page, 0);
@@ -214,7 +214,7 @@ sentryTest('immediate mutation does not trigger slow click', async ({ forceFlush
   expect(slowClickCount).toBe(0);
 });
 
-sentryTest('inline click handler does not trigger slow click', async ({ forceFlushReplay, getLocalTestUrl, page }) => {
+mytracelightTest('inline click handler does not trigger slow click', async ({ forceFlushReplay, getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const replayRequestPromise = waitForReplayRequest(page, 0);
@@ -254,7 +254,7 @@ sentryTest('inline click handler does not trigger slow click', async ({ forceFlu
   });
 });
 
-sentryTest('mouseDown events are considered', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('mouseDown events are considered', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const replayRequestPromise = waitForReplayRequest(page, 0);

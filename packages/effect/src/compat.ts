@@ -1,4 +1,4 @@
-import { isObjectLike } from '@sentry/core';
+import { isObjectLike } from '@mytracelight/core';
 import * as Context from 'effect/Context';
 import * as Exit from 'effect/Exit';
 import * as Layer from 'effect/Layer';

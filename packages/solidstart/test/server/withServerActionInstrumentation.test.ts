@@ -4,17 +4,17 @@ import {
   SENTRY_OP,
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
-import * as SentryCore from '@sentry/core';
-import * as SentryCoreServer from '@sentry/core/server';
-import * as SentryNode from '@sentry/node';
-import { createTransport, NodeClient, setCurrentClient, spanToJSON } from '@sentry/node';
+import * as MyTraceLightCore from '@mytracelight/core';
+import * as MyTraceLightCoreServer from '@mytracelight/core/server';
+import * as MyTraceLightNode from '@mytracelight/node';
+import { createTransport, NodeClient, setCurrentClient, spanToJSON } from '@mytracelight/node';
 import { redirect } from '@solidjs/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withServerActionInstrumentation } from '../../src/server';
 
-const mockCaptureException = vi.spyOn(SentryNode, 'captureException').mockImplementation(() => '');
-const mockFlush = vi.spyOn(SentryCoreServer, 'flushIfServerless').mockImplementation(async () => {});
-const mockGetActiveSpan = vi.spyOn(SentryCore, 'getActiveSpan');
+const mockCaptureException = vi.spyOn(MyTraceLightNode, 'captureException').mockImplementation(() => '');
+const mockFlush = vi.spyOn(MyTraceLightCoreServer, 'flushIfServerless').mockImplementation(async () => {});
+const mockGetActiveSpan = vi.spyOn(MyTraceLightCore, 'getActiveSpan');
 
 const mockGetRequestEvent = vi.fn();
 vi.mock('solid-js/web', async () => {
@@ -34,13 +34,13 @@ describe('withServerActionInstrumentation', () => {
       stackParser: () => [],
       _metadata: {
         sdk: {
-          name: 'sentry.javascript.solidstart',
+          name: 'mytracelight.javascript.solidstart',
         },
       },
     });
   }
 
-  // Mimics a server action function using sentry instrumentation
+  // Mimics a server action function using mytracelight instrumentation
   const serverActionGetPrefecture = async function getPrefecture() {
     return withServerActionInstrumentation('getPrefecture', () => {
       return { prefecture: 'Kagoshima' };
@@ -50,7 +50,7 @@ describe('withServerActionInstrumentation', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.unstubAllEnvs();
-    SentryCore.getMainCarrier().__SENTRY__ = undefined;
+    MyTraceLightCore.getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   afterEach(() => {
@@ -123,7 +123,7 @@ describe('withServerActionInstrumentation', () => {
   });
 
   it('sets a server action name on the active span', async () => {
-    const span = new SentryCore.SentrySpan({
+    const span = new MyTraceLightCore.MyTraceLightSpan({
       attributes: {
         'http.target': '/_server',
         [SENTRY_OP]: 'http.server',
@@ -145,10 +145,10 @@ describe('withServerActionInstrumentation', () => {
     expect(mockSpanSetAttribute).to.toHaveBeenCalledWith(SENTRY_SEGMENT_NAME_SOURCE, 'route');
   });
 
-  // `@sentry/node`'s HTTP spans only carry `url.path`, so gating on `http.target` alone silently
+  // `@mytracelight/node`'s HTTP spans only carry `url.path`, so gating on `http.target` alone silently
   // skipped the rename.
   it('sets a server action name on the active span when the path is on `url.path`', async () => {
-    const span = new SentryCore.SentrySpan({
+    const span = new MyTraceLightCore.MyTraceLightSpan({
       attributes: {
         'url.path': '/_server',
         [SENTRY_OP]: 'http.server',
@@ -170,18 +170,18 @@ describe('withServerActionInstrumentation', () => {
   });
 
   it('sets a server action name on the root span when the active span is a nested handler span', async () => {
-    const rootSpan = new SentryCore.SentrySpan({
+    const rootSpan = new MyTraceLightCore.MyTraceLightSpan({
       attributes: {
         'url.path': '/_server',
         [SENTRY_OP]: 'http.server',
       },
     });
-    const handlerSpan = new SentryCore.SentrySpan({
+    const handlerSpan = new MyTraceLightCore.MyTraceLightSpan({
       attributes: {
         [SENTRY_OP]: 'handler',
       },
     });
-    SentryCore.addChildSpanToSpan(rootSpan, handlerSpan);
+    MyTraceLightCore.addChildSpanToSpan(rootSpan, handlerSpan);
     mockGetActiveSpan.mockReturnValue(handlerSpan);
     const mockRootSpanSetAttribute = vi.spyOn(rootSpan, 'setAttribute');
 
@@ -192,7 +192,7 @@ describe('withServerActionInstrumentation', () => {
   });
 
   it('does not set a server action name if the active span had a non `/_server` `url.path`', async () => {
-    const span = new SentryCore.SentrySpan();
+    const span = new MyTraceLightCore.MyTraceLightSpan();
     span.setAttribute('url.path', '/users/5');
     mockGetActiveSpan.mockReturnValue(span);
     const mockSpanSetAttribute = vi.spyOn(span, 'setAttribute');
@@ -209,7 +209,7 @@ describe('withServerActionInstrumentation', () => {
   });
 
   it('does not set a server action name if the active span had a non `/_server` target', async () => {
-    const span = new SentryCore.SentrySpan();
+    const span = new MyTraceLightCore.MyTraceLightSpan();
     span.setAttribute('http.target', '/users/5');
     mockGetActiveSpan.mockReturnValue(span);
     const mockSpanSetAttribute = vi.spyOn(span, 'setAttribute');

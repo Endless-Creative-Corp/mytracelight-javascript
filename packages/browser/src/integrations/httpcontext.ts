@@ -1,6 +1,6 @@
-import { _INTERNAL_filterKeyValueData, defineIntegration, safeSetSpanJSONAttributes } from '@sentry/core';
+import { _INTERNAL_filterKeyValueData, defineIntegration, safeSetSpanJSONAttributes } from '@mytracelight/core';
 import { getHttpRequestData, WINDOW } from '../helpers';
-import { filterCollectedUrl } from '@sentry/core';
+import { filterCollectedUrl } from '@mytracelight/core';
 import {
   HTTP_REQUEST_HEADER_KEY_BASE,
   SENTRY_IS_LOCALHOST,
@@ -59,7 +59,7 @@ export const httpContextIntegration = defineIntegration(() => {
       const { hostname, protocol } = WINDOW.location || {};
 
       safeSetSpanJSONAttributes(span, {
-        // This attribute is used by the "Filter out events from legacy browsers and crawlers" features on the Sentry backend.
+        // This attribute is used by the "Filter out events from legacy browsers and crawlers" features on the MyTraceLight backend.
         // Therefore, it's set on every span.
         [USER_AGENT_ORIGINAL]: headers['User-Agent'],
 

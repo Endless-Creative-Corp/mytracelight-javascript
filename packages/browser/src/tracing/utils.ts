@@ -1,9 +1,9 @@
 import { WINDOW } from '../helpers';
 
 /**
- * Checks if the baggage header has Sentry values.
+ * Checks if the baggage header has MyTraceLight values.
  */
-export function baggageHeaderHasSentryValues(baggageHeader: string): boolean {
+export function baggageHeaderHasMyTraceLightValues(baggageHeader: string): boolean {
   return baggageHeader.split(',').some(value => value.trim().startsWith('sentry-'));
 }
 

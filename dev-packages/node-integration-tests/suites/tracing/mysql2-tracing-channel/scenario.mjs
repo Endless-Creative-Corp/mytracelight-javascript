@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/node';
-import { waitForConnection } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { waitForConnection } from '@mytracelight-internal/node-integration-tests';
 import mysql from 'mysql2/promise';
 
 const CONNECT_CONFIG = {
@@ -20,7 +20,7 @@ async function run() {
 
   const connection = await mysql.createConnection(CONNECT_CONFIG);
 
-  await Sentry.startSpan(
+  await MyTraceLight.startSpan(
     {
       op: 'transaction',
       name: 'Test Transaction',

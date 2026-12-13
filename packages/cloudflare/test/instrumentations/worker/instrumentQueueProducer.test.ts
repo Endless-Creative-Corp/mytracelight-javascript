@@ -1,6 +1,6 @@
 import type { Queue } from '@cloudflare/workers-types';
 import { MESSAGING_MESSAGE_BODY_SIZE } from '@sentry/conventions/attributes';
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { instrumentQueueProducer } from '../../../src/instrumentations/worker/instrumentQueueProducer';
 
@@ -29,7 +29,7 @@ describe('instrumentQueueProducer', () => {
     });
 
     test('does not add trace context by default', async () => {
-      vi.spyOn(SentryCore, 'getTraceData').mockReturnValue({
+      vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
         'sentry-trace': '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
       });
       const queue = createMockQueue();
@@ -43,7 +43,7 @@ describe('instrumentQueueProducer', () => {
     });
 
     test('adds trace context to object payloads', async () => {
-      vi.spyOn(SentryCore, 'getTraceData').mockReturnValue({
+      vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
         'sentry-trace': '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
         baggage: 'sentry-release=1.0.0',
       });
@@ -66,9 +66,9 @@ describe('instrumentQueueProducer', () => {
 
     test('includes injected trace context in body size', async () => {
       const setAttribute = vi.fn();
-      vi.spyOn(SentryCore, 'startSpan').mockImplementation(((_options, callback) =>
-        callback({ setAttribute } as unknown as SentryCore.Span)) as typeof SentryCore.startSpan);
-      vi.spyOn(SentryCore, 'getTraceData').mockReturnValue({
+      vi.spyOn(MyTraceLightCore, 'startSpan').mockImplementation(((_options, callback) =>
+        callback({ setAttribute } as unknown as MyTraceLightCore.Span)) as typeof MyTraceLightCore.startSpan);
+      vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
         'sentry-trace': '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
       });
       const queue = createMockQueue();
@@ -88,7 +88,7 @@ describe('instrumentQueueProducer', () => {
     });
 
     test('preserves an existing metadata field', async () => {
-      vi.spyOn(SentryCore, 'getTraceData').mockReturnValue({
+      vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
         'sentry-trace': '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
       });
       const queue = createMockQueue();
@@ -105,7 +105,7 @@ describe('instrumentQueueProducer', () => {
     });
 
     test('does not add trace context to array payloads', async () => {
-      vi.spyOn(SentryCore, 'getTraceData').mockReturnValue({
+      vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
         'sentry-trace': '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
       });
       const queue = createMockQueue();
@@ -119,7 +119,7 @@ describe('instrumentQueueProducer', () => {
     });
 
     test('does not add trace context to binary payloads', async () => {
-      vi.spyOn(SentryCore, 'getTraceData').mockReturnValue({
+      vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
         'sentry-trace': '1234567890abcdef1234567890abcdef-1234567890abcdef-1',
       });
       const queue = createMockQueue();
@@ -133,7 +133,7 @@ describe('instrumentQueueProducer', () => {
     });
 
     test('starts a queue.publish span with messaging attributes', async () => {
-      const startSpanSpy = vi.spyOn(SentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(MyTraceLightCore, 'startSpan');
       const queue = createMockQueue();
       const wrapped = instrumentQueueProducer(queue, 'MY_QUEUE');
 
@@ -156,7 +156,7 @@ describe('instrumentQueueProducer', () => {
     });
 
     test('computes body size for object payloads via JSON.stringify', async () => {
-      const startSpanSpy = vi.spyOn(SentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(MyTraceLightCore, 'startSpan');
       const queue = createMockQueue();
       const wrapped = instrumentQueueProducer(queue, 'MY_QUEUE');
 
@@ -167,7 +167,7 @@ describe('instrumentQueueProducer', () => {
     });
 
     test('computes body size for ArrayBuffer payloads', async () => {
-      const startSpanSpy = vi.spyOn(SentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(MyTraceLightCore, 'startSpan');
       const queue = createMockQueue();
       const wrapped = instrumentQueueProducer(queue, 'MY_QUEUE');
 
@@ -179,7 +179,7 @@ describe('instrumentQueueProducer', () => {
     });
 
     test('omits body size when payload cannot be serialized', async () => {
-      const startSpanSpy = vi.spyOn(SentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(MyTraceLightCore, 'startSpan');
       const queue = createMockQueue();
       const wrapped = instrumentQueueProducer(queue, 'MY_QUEUE');
 
@@ -204,7 +204,7 @@ describe('instrumentQueueProducer', () => {
     });
 
     test('adds the publish span context to every object body', async () => {
-      vi.spyOn(SentryCore, 'getTraceData').mockReturnValue({
+      vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
         'sentry-trace': 'abcdefabcdefabcdefabcdefabcdefab-fedcbafedcbafedc-0',
         baggage: 'sentry-environment=production',
       });
@@ -243,9 +243,9 @@ describe('instrumentQueueProducer', () => {
 
     test('includes injected trace context in batch body size', async () => {
       const setAttribute = vi.fn();
-      vi.spyOn(SentryCore, 'startSpan').mockImplementation(((_options, callback) =>
-        callback({ setAttribute } as unknown as SentryCore.Span)) as typeof SentryCore.startSpan);
-      vi.spyOn(SentryCore, 'getTraceData').mockReturnValue({
+      vi.spyOn(MyTraceLightCore, 'startSpan').mockImplementation(((_options, callback) =>
+        callback({ setAttribute } as unknown as MyTraceLightCore.Span)) as typeof MyTraceLightCore.startSpan);
+      vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
         'sentry-trace': 'abcdefabcdefabcdefabcdefabcdefab-fedcbafedcbafedc-1',
       });
       const queue = createMockQueue();
@@ -267,7 +267,7 @@ describe('instrumentQueueProducer', () => {
     });
 
     test('starts a queue.publish span with batch attributes', async () => {
-      const startSpanSpy = vi.spyOn(SentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(MyTraceLightCore, 'startSpan');
       const queue = createMockQueue();
       const wrapped = instrumentQueueProducer(queue, 'MY_QUEUE');
 
@@ -308,7 +308,7 @@ describe('instrumentQueueProducer', () => {
     });
 
     test('omits body size when all payloads cannot be serialized', async () => {
-      const startSpanSpy = vi.spyOn(SentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(MyTraceLightCore, 'startSpan');
       const queue = createMockQueue();
       const wrapped = instrumentQueueProducer(queue, 'MY_QUEUE');
 
@@ -324,7 +324,7 @@ describe('instrumentQueueProducer', () => {
     });
 
     test('sums only sizable bodies when batch contains mixed payloads', async () => {
-      const startSpanSpy = vi.spyOn(SentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(MyTraceLightCore, 'startSpan');
       const queue = createMockQueue();
       const wrapped = instrumentQueueProducer(queue, 'MY_QUEUE');
 

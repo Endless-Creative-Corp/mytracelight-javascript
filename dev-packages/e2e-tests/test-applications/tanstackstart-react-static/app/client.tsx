@@ -1,4 +1,4 @@
-// Imported first so Sentry.init() runs before any other import's side effects.
+// Imported first so MyTraceLight.init() runs before any other import's side effects.
 import './instrument.client';
 import './early-side-effect';
 import { StartClient } from '@tanstack/react-start/client';

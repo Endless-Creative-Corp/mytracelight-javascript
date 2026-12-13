@@ -1,13 +1,13 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { getReplayEvent, shouldSkipReplayTest, waitForReplayRequest } from '../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest('should capture replays offline', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should capture replays offline', async ({ getLocalTestUrl, page }) => {
   // makeBrowserOfflineTransport is not included in any CDN bundles
   if (process.env.PW_BUNDLE?.startsWith('bundle')) {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
   const reqPromise0 = waitForReplayRequest(page, 0);
@@ -19,7 +19,7 @@ sentryTest('should capture replays offline', async ({ getLocalTestUrl, page }) =
   // await context.setOffline(true);
 
   // Abort the first envelope request so the event gets queued
-  await page.route(/ingest\.sentry\.io/, route => route.abort('internetdisconnected'), { times: 1 });
+  await page.route(/ingest\.mytracelight\.io/, route => route.abort('internetdisconnected'), { times: 1 });
 
   await page.goto(url);
 

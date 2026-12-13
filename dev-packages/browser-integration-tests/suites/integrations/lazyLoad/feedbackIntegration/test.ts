@@ -1,24 +1,24 @@
 import { expect } from '@playwright/test';
-import { SDK_VERSION } from '@sentry/browser';
-import { sentryTest } from '../../../../utils/fixtures';
+import { SDK_VERSION } from '@mytracelight/browser';
+import { mytracelightTest } from '../../../../utils/fixtures';
 
-sentryTest('it allows to lazy load the feedback integration', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('it allows to lazy load the feedback integration', async ({ getLocalTestUrl, page }) => {
   const bundle = process.env.PW_BUNDLE || '';
   const url = await getLocalTestUrl({ testDir: __dirname, handleLazyLoadedFeedback: true });
 
-  await page.route(`https://browser.sentry-cdn.com/${SDK_VERSION}/feedback.min.js`, route => {
+  await page.route(`https://cdn.mytracelight.my.id/${SDK_VERSION}/feedback.min.js`, route => {
     return route.fulfill({
       status: 200,
       contentType: 'application/javascript;',
-      body: "window.Sentry.feedbackIntegration = () => ({ name: 'Feedback', attachTo: () => {} })",
+      body: "window.MyTraceLight.feedbackIntegration = () => ({ name: 'Feedback', attachTo: () => {} })",
     });
   });
 
   await page.goto(url);
 
-  await page.waitForFunction('window.Sentry?.getClient()');
+  await page.waitForFunction('window.MyTraceLight?.getClient()');
 
-  const integrationOutput1 = await page.evaluate('window.Sentry.feedbackIntegration?._isShim');
+  const integrationOutput1 = await page.evaluate('window.MyTraceLight.feedbackIntegration?._isShim');
 
   // Multiple cases are possible here:
   // 1. Bundle without feedback, should have _isShim property
@@ -32,6 +32,6 @@ sentryTest('it allows to lazy load the feedback integration', async ({ getLocalT
   await page.evaluate('window._testLazyLoadIntegration()');
   await page.waitForFunction('window._integrationLoaded');
 
-  const integrationOutput2 = await page.evaluate('window.Sentry.feedbackIntegration?._isShim');
+  const integrationOutput2 = await page.evaluate('window.MyTraceLight.feedbackIntegration?._isShim');
   expect(integrationOutput2).toBe(undefined);
 });

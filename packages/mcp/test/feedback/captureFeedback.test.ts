@@ -1,4 +1,4 @@
-import { captureFeedback, getClient, getIsolationScope } from '@sentry/core';
+import { captureFeedback, getClient, getIsolationScope } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   captureAgentFeedback,
@@ -8,12 +8,12 @@ import {
   setRegisteredFeedbackTool,
 } from '../../src/feedback/captureFeedback';
 
-vi.mock('@sentry/core', async importOriginal => {
+vi.mock('@mytracelight/core', async importOriginal => {
   const actual = await importOriginal<Record<string, unknown>>();
   return { ...actual, captureFeedback: vi.fn(() => 'event-id'), getClient: vi.fn() };
 });
 
-function mockClient({ dsn = 'https://key@o1.ingest.sentry.io/1', userInfo = true } = {}): void {
+function mockClient({ dsn = 'https://key@o1.ingest.mytracelight.my.id/1', userInfo = true } = {}): void {
   vi.mocked(getClient).mockReturnValue({
     getDsn: () => (dsn ? {} : undefined),
     getDataCollectionOptions: () => ({ userInfo }),
@@ -70,7 +70,7 @@ describe('captureAgentFeedback', () => {
     );
   });
 
-  it('returns an error and sends nothing while Sentry has no client', () => {
+  it('returns an error and sends nothing while MyTraceLight has no client', () => {
     vi.mocked(getClient).mockReturnValue(undefined);
 
     const result = captureAgentFeedback({
@@ -154,12 +154,12 @@ describe('feedbackHint', () => {
   });
 
   it('formats a hint for a given tool and recipient', () => {
-    expect(formatFeedbackHint('report_issue', 'the Sentry MCP team')).toBe(
-      'If this keeps failing after you adjust your request, report it to the Sentry MCP team with `report_issue`.',
+    expect(formatFeedbackHint('report_issue', 'the MyTraceLight MCP team')).toBe(
+      'If this keeps failing after you adjust your request, report it to the MyTraceLight MCP team with `report_issue`.',
     );
   });
 
-  it('returns an empty string when Sentry has no DSN', () => {
+  it('returns an empty string when MyTraceLight has no DSN', () => {
     mockClient({ dsn: '' });
 
     expect(feedbackHint()).toBe('');

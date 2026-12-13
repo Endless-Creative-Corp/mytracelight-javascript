@@ -7,7 +7,7 @@ afterAll(() => {
 
 test('creates an http.client span for outgoing fetch requests', async () => {
   const runner = createRunner(__dirname, 'index.ts')
-    .withMockSentryServer()
+    .withMockMyTraceLightServer()
     .expect({
       span: container => {
         const segmentSpan = container.items.find(span => span.is_segment);
@@ -42,7 +42,7 @@ test('creates an http.client span for outgoing fetch requests', async () => {
 });
 
 test('propagates sentry-trace and baggage headers to allowed outgoing fetch requests', async () => {
-  const runner = createRunner(__dirname, 'index.ts').withMockSentryServer().start();
+  const runner = createRunner(__dirname, 'index.ts').withMockMyTraceLightServer().start();
 
   const response = await runner.makeRequest<{ headers: Record<string, string> }>('get', '/outgoing-fetch');
 
@@ -54,7 +54,7 @@ test('propagates sentry-trace and baggage headers to allowed outgoing fetch requ
 });
 
 test('does not propagate headers to outgoing fetch requests outside tracePropagationTargets', async () => {
-  const runner = createRunner(__dirname, 'index.ts').withMockSentryServer().start();
+  const runner = createRunner(__dirname, 'index.ts').withMockMyTraceLightServer().start();
 
   const response = await runner.makeRequest<{ headers: Record<string, string> }>('get', '/outgoing-fetch-disallowed');
 
@@ -67,7 +67,7 @@ test('records a breadcrumb for outgoing fetch requests', async () => {
   // Streamed spans carry no breadcrumbs, so the breadcrumb is asserted on an error
   // captured right after the fetch instead.
   const runner = createRunner(__dirname, 'index.ts')
-    .withMockSentryServer()
+    .withMockMyTraceLightServer()
     .ignore('span')
     .expect({
       event: event => {

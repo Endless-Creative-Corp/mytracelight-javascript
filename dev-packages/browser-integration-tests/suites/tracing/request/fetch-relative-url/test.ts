@@ -1,12 +1,12 @@
 import { URL_FULL, HTTP_REQUEST_METHOD, URL_DOMAIN, SERVER_ADDRESS } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
-import { sentryTest, TEST_HOST } from '../../../../utils/fixtures';
+import { mytracelightTest, TEST_HOST } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 import { collectStreamedSpans, getSpanOp, waitForStreamedSpan } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('names spans for relative fetch requests after the page domain', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('names spans for relative fetch requests after the page domain', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const spans = collectStreamedSpans(page);
@@ -15,7 +15,7 @@ sentryTest('names spans for relative fetch requests after the page domain', asyn
   await page.goto(url);
 
   const pageloadSpan = await pageloadPromise;
-  await page.evaluate(() => (window as any).Sentry.flush());
+  await page.evaluate(() => (window as any).MyTraceLight.flush());
   const requestSpans = spans
     .filter(s => getSpanOp(s) === 'http.client')
     .sort((a, b) => (a.attributes![URL_FULL]!.value as string).localeCompare(b.attributes![URL_FULL]!.value as string));
@@ -25,21 +25,21 @@ sentryTest('names spans for relative fetch requests after the page domain', asyn
   requestSpans.forEach((span, index) =>
     expect(span).toMatchObject({
       // A relative URL has no domain of its own, so it resolves against the page origin.
-      name: 'GET sentry-test.io',
+      name: 'GET mytracelight-test.io',
       parent_span_id: pageloadSpan.span_id,
       trace_id: pageloadSpan.trace_id,
       attributes: expect.objectContaining({
         [HTTP_REQUEST_METHOD]: { type: 'string', value: 'GET' },
         [URL_FULL]: { type: 'string', value: `${TEST_HOST}/test-req/${index}` },
-        [URL_DOMAIN]: { type: 'string', value: 'sentry-test.io' },
-        [SERVER_ADDRESS]: { type: 'string', value: 'sentry-test.io' },
+        [URL_DOMAIN]: { type: 'string', value: 'mytracelight-test.io' },
+        [SERVER_ADDRESS]: { type: 'string', value: 'mytracelight-test.io' },
         type: { type: 'string', value: 'fetch' },
       }),
     }),
   );
 });
 
-sentryTest('should attach `sentry-trace` header to fetch requests', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should attach `sentry-trace` header to fetch requests', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const requests = (

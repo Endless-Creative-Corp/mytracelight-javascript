@@ -9,5 +9,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["server/**/*.ts", "tests/**/*.ts", "nitro.config.ts", "sentry.server.config.ts"]
+  "include": ["server/**/*.ts", "tests/**/*.ts", "nitro.config.ts", "mytracelight.server.config.ts"]
 }

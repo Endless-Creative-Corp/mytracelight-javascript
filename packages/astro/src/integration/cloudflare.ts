@@ -1,5 +1,5 @@
-import type { Options } from '@sentry/core';
-import { applySdkMetadata, stringifyForCodeInjection } from '@sentry/core';
+import type { Options } from '@mytracelight/core';
+import { applySdkMetadata, stringifyForCodeInjection } from '@mytracelight/core';
 import type { AstroConfig } from 'astro';
 import { builtinModules } from 'module';
 import { SERVER_INIT_IMPORT } from './serverInit';
@@ -17,14 +17,14 @@ const NODE_BUILTINS = new Set(builtinModules.flatMap(m => [m, `node:${m}`]));
  * A Vite plugin that suppresses the "Automatically externalized node built-in module"
  * warnings that Vite emits when bundling for Cloudflare Workers.
  *
- * These warnings are expected because `@sentry/astro` re-exports `@sentry/node` on the
- * server side, and `@sentry/node` (plus OpenTelemetry) import many Node.js built-in
+ * These warnings are expected because `@mytracelight/astro` re-exports `@mytracelight/node` on the
+ * server side, and `@mytracelight/node` (plus OpenTelemetry) import many Node.js built-in
  * modules. Vite correctly externalizes them, but warns about it. These warnings are
  * harmless since Cloudflare Workers support Node.js built-ins under the `node:` prefix.
  */
-export function sentryCloudflareNodeWarningPlugin(): VitePlugin {
+export function mytracelightCloudflareNodeWarningPlugin(): VitePlugin {
   return {
-    name: 'sentry-astro-cloudflare-suppress-node-warnings',
+    name: 'mytracelight-astro-cloudflare-suppress-node-warnings',
     enforce: 'pre',
 
     config() {
@@ -45,19 +45,19 @@ export function sentryCloudflareNodeWarningPlugin(): VitePlugin {
 export const WORKER_ENTRY_IDS = ['astrojs-ssr-virtual-entry', 'virtual:cloudflare/worker-entry'];
 
 /**
- * A Vite plugin that wraps the Worker's default export handler with `@sentry/cloudflare`'s `withSentry` to provide:
+ * A Vite plugin that wraps the Worker's default export handler with `@mytracelight/cloudflare`'s `withMyTraceLight` to provide:
  * - `setAsyncLocalStorageAsyncContextStrategy()` for proper async context
  * - Per-request isolation scopes via `wrapRequestHandler`
  * - Trace context propagation
  *
  * With `importServerInit`, it also imports the server init at the top of the Worker entry. The wrap inits a client
  * from the Wrangler bindings on each request, and the isolate keeps the first client it gets. So the user's
- * `Sentry.init()` has to run before that, or it gets back the bindings-only client and its options are ignored.
+ * `MyTraceLight.init()` has to run before that, or it gets back the bindings-only client and its options are ignored.
  * This also runs the init for actions and API routes, which `injectScript('page-ssr')` doesn't reach.
  */
-export function sentryCloudflareVitePlugin({ importServerInit = false } = {}): VitePlugin {
+export function mytracelightCloudflareVitePlugin({ importServerInit = false } = {}): VitePlugin {
   return {
-    name: 'sentry-astro-cloudflare',
+    name: 'mytracelight-astro-cloudflare',
     enforce: 'post',
 
     transform(code, id) {
@@ -67,7 +67,7 @@ export function sentryCloudflareVitePlugin({ importServerInit = false } = {}): V
 
       // In @astrojs/cloudflare v12, the virtual entry module structure is:
       // https://github.com/withastro/astro/blob/09bbdbb1e62c388eb405eeea03554c15e01f2957/packages/integrations/cloudflare/src/entrypoints/server.ts#L23
-      // We need to wrap `default` with `withSentry` before it's exported.
+      // We need to wrap `default` with `withMyTraceLight` before it's exported.
       const defaultExportMatch = code.match(/export\s+default\s+([^;]+?)\s*;/);
 
       if (!defaultExportMatch) {
@@ -78,10 +78,10 @@ export function sentryCloudflareVitePlugin({ importServerInit = false } = {}): V
       // A client inited from the bindings alone gets the Astro SDK name too.
       const sdkOptions: Options = {};
       applySdkMetadata(sdkOptions, 'astro', ['astro', 'cloudflare']);
-      const wrappedExport = `export default withSentry(() => (${stringifyForCodeInjection(sdkOptions)}), ${originalExpr});`;
+      const wrappedExport = `export default withMyTraceLight(() => (${stringifyForCodeInjection(sdkOptions)}), ${originalExpr});`;
       const transformedCode = [
         ...(importServerInit ? [SERVER_INIT_IMPORT.trim()] : []),
-        "import { withSentry } from '@sentry/cloudflare';",
+        "import { withMyTraceLight } from '@mytracelight/cloudflare';",
         code.replace(defaultExportMatch[0], wrappedExport),
       ].join('\n');
 

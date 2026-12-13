@@ -1,6 +1,6 @@
 import * as diagnosticsChannel from '../../utils/diagnosticsChannel';
-import type { IntegrationFn } from '@sentry/core';
-import { defineIntegration } from '@sentry/core';
+import type { IntegrationFn } from '@mytracelight/core';
+import { defineIntegration } from '@mytracelight/core';
 import type { MongodbNamespace, MongoV3Topology } from './mongodb-span';
 import { getV3CommandOperation, getV3SpanAttributes, getV4SpanAttributes, startMongoSpan } from './mongodb-span';
 import type { OrchestrionChannelContext } from '../../orchestrion/types';
@@ -163,6 +163,6 @@ function bindV3(channelName: string, extract: (args: unknown[]) => V3CallInfo | 
  * Reproduces the vendored `@opentelemetry/instrumentation-mongodb` span shape
  * (legacy db/net semantic conventions, `mongodb.<op>` names, scrubbed
  * `db.statement`) via the `orchestrion:mongodb:*` diagnostics_channels
- * injected by Sentry's code transform.
+ * injected by MyTraceLight's code transform.
  */
 export const mongoIntegration = /* @__PURE__ */ defineIntegration(_mongoIntegration);

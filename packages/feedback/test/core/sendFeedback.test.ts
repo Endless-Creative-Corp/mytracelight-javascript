@@ -10,7 +10,7 @@ import {
   startSpan,
   withIsolationScope,
   withScope,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { TextDecoder, TextEncoder } from 'util';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sendFeedback } from '../../src/core/sendFeedback';
@@ -22,7 +22,7 @@ const patchedDecoder = (!global.window.TextDecoder && (global.window.TextDecoder
 
 describe('sendFeedback', () => {
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
     vi.clearAllMocks();
   });
 
@@ -156,7 +156,7 @@ describe('sendFeedback', () => {
   });
 
   it('applies active span data to feedback', async () => {
-    mockSdk({ sentryOptions: { tracesSampleRate: 1 } });
+    mockSdk({ mytracelightOptions: { tracesSampleRate: 1 } });
     const mockTransport = vi.spyOn(getClient()!.getTransport()!, 'send');
 
     await startSpan({ name: 'test span' }, () => {
@@ -211,7 +211,7 @@ describe('sendFeedback', () => {
   });
 
   it('applies scope data to feedback', async () => {
-    mockSdk({ sentryOptions: { tracesSampleRate: 1 } });
+    mockSdk({ mytracelightOptions: { tracesSampleRate: 1 } });
     const mockTransport = vi.spyOn(getClient()!.getTransport()!, 'send');
 
     await withIsolationScope(isolationScope => {
@@ -287,7 +287,7 @@ describe('sendFeedback', () => {
   it('throws when no client is set up', async () => {
     // Isolate in its own scope so the client set up by other tests doesn't bleed in.
     // `getClient` reads from the current scope; resetting it here leaves no client.
-    const { getGlobalScope } = await import('@sentry/core');
+    const { getGlobalScope } = await import('@mytracelight/core');
     getGlobalScope().setClient(undefined);
     getCurrentScope().setClient(undefined);
     getIsolationScope().setClient(undefined);

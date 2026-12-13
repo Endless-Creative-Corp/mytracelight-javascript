@@ -1,9 +1,9 @@
 import { trace } from '@opentelemetry/api';
-import type { CloudflareOptions } from '@sentry/cloudflare';
-import { wrapRequestHandler } from '@sentry/cloudflare/request';
+import type { CloudflareOptions } from '@mytracelight/cloudflare';
+import { wrapRequestHandler } from '@mytracelight/cloudflare/request';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
 // The `/request` subpath has to work without `nodejs_compat`, so it never registers the
@@ -12,7 +12,7 @@ interface Env {
 export default {
   async fetch(request, env, ctx) {
     const options: CloudflareOptions = {
-      dsn: env.SENTRY_DSN,
+      dsn: env.MYTRACELIGHT_DSN,
       tracesSampleRate: 1,
       enableOpenTelemetrySetup: true,
     };

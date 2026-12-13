@@ -1,6 +1,6 @@
-Sentry.setTag('global', 'tag');
+MyTraceLight.setTag('global', 'tag');
 setTimeout(() => {
-  Sentry.withScope(scope => {
+  MyTraceLight.withScope(scope => {
     scope.setTag('local', 'tag');
     throw new Error('test error');
   });

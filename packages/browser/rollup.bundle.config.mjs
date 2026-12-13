@@ -1,4 +1,4 @@
-import { makeBaseBundleConfig, makeBundleConfigVariants } from '@sentry-internal/rollup-utils';
+import { makeBaseBundleConfig, makeBundleConfigVariants } from '@mytracelight-internal/rollup-utils';
 
 const builds = [];
 
@@ -26,7 +26,7 @@ browserPluggableIntegrationFiles.forEach(integrationName => {
   const integrationsBundleConfig = makeBaseBundleConfig({
     bundleType: 'addon',
     entrypoints: [`src/integrations/${integrationName}.ts`],
-    licenseTitle: `@sentry/browser - ${integrationName}`,
+    licenseTitle: `@mytracelight/browser - ${integrationName}`,
     outputFileBase: () => `bundles/${integrationName}`,
   });
 
@@ -37,7 +37,7 @@ reexportedPluggableIntegrationFiles.forEach(integrationName => {
   const integrationsBundleConfig = makeBaseBundleConfig({
     bundleType: 'addon',
     entrypoints: [`src/integrations-bundle/index.${integrationName}.ts`],
-    licenseTitle: `@sentry/browser - ${integrationName}`,
+    licenseTitle: `@mytracelight/browser - ${integrationName}`,
     outputFileBase: () => `bundles/${integrationName}`,
   });
 
@@ -51,7 +51,7 @@ builds.push(
     makeBaseBundleConfig({
       bundleType: 'addon',
       entrypoints: ['src/pluggable-exports-bundle/index.multiplexedtransport.ts'],
-      licenseTitle: '@sentry/browser - multiplexedtransport',
+      licenseTitle: '@mytracelight/browser - multiplexedtransport',
       outputFileBase: () => 'bundles/multiplexedtransport',
     }),
   ),
@@ -60,42 +60,42 @@ builds.push(
 const baseBundleConfig = makeBaseBundleConfig({
   bundleType: 'standalone',
   entrypoints: ['src/index.bundle.ts'],
-  licenseTitle: '@sentry/browser',
+  licenseTitle: '@mytracelight/browser',
   outputFileBase: () => 'bundles/bundle',
 });
 
 const feedbackBaseBundleConfig = makeBaseBundleConfig({
   bundleType: 'standalone',
   entrypoints: ['src/index.bundle.feedback.ts'],
-  licenseTitle: '@sentry/browser & @sentry/feedback',
+  licenseTitle: '@mytracelight/browser & @mytracelight/feedback',
   outputFileBase: () => 'bundles/bundle.feedback',
 });
 
 const logsMetricsBaseBundleConfig = makeBaseBundleConfig({
   bundleType: 'standalone',
   entrypoints: ['src/index.bundle.logs.metrics.ts'],
-  licenseTitle: '@sentry/browser (Logs and Metrics)',
+  licenseTitle: '@mytracelight/browser (Logs and Metrics)',
   outputFileBase: () => 'bundles/bundle.logs.metrics',
 });
 
 const replayBaseBundleConfig = makeBaseBundleConfig({
   bundleType: 'standalone',
   entrypoints: ['src/index.bundle.replay.ts'],
-  licenseTitle: '@sentry/browser (Replay)',
+  licenseTitle: '@mytracelight/browser (Replay)',
   outputFileBase: () => 'bundles/bundle.replay',
 });
 
 const replayFeedbackBaseBundleConfig = makeBaseBundleConfig({
   bundleType: 'standalone',
   entrypoints: ['src/index.bundle.replay.feedback.ts'],
-  licenseTitle: '@sentry/browser (Replay, and Feedback)',
+  licenseTitle: '@mytracelight/browser (Replay, and Feedback)',
   outputFileBase: () => 'bundles/bundle.replay.feedback',
 });
 
 const replayLogsMetricsBaseBundleConfig = makeBaseBundleConfig({
   bundleType: 'standalone',
   entrypoints: ['src/index.bundle.replay.logs.metrics.ts'],
-  licenseTitle: '@sentry/browser (Replay, Logs, and Metrics)',
+  licenseTitle: '@mytracelight/browser (Replay, Logs, and Metrics)',
   outputFileBase: () => 'bundles/bundle.replay.logs.metrics',
 });
 
@@ -103,42 +103,42 @@ const replayLogsMetricsBaseBundleConfig = makeBaseBundleConfig({
 const tracingBaseBundleConfig = makeBaseBundleConfig({
   bundleType: 'standalone',
   entrypoints: ['src/index.bundle.tracing.ts'],
-  licenseTitle: '@sentry/browser (Performance Monitoring)',
+  licenseTitle: '@mytracelight/browser (Performance Monitoring)',
   outputFileBase: () => 'bundles/bundle.tracing',
 });
 
 const tracingLogsMetricsBaseBundleConfig = makeBaseBundleConfig({
   bundleType: 'standalone',
   entrypoints: ['src/index.bundle.tracing.logs.metrics.ts'],
-  licenseTitle: '@sentry/browser (Performance Monitoring, Logs, and Metrics)',
+  licenseTitle: '@mytracelight/browser (Performance Monitoring, Logs, and Metrics)',
   outputFileBase: () => 'bundles/bundle.tracing.logs.metrics',
 });
 
 const tracingReplayBaseBundleConfig = makeBaseBundleConfig({
   bundleType: 'standalone',
   entrypoints: ['src/index.bundle.tracing.replay.ts'],
-  licenseTitle: '@sentry/browser (Performance Monitoring and Replay)',
+  licenseTitle: '@mytracelight/browser (Performance Monitoring and Replay)',
   outputFileBase: () => 'bundles/bundle.tracing.replay',
 });
 
 const tracingReplayLogsMetricsBaseBundleConfig = makeBaseBundleConfig({
   bundleType: 'standalone',
   entrypoints: ['src/index.bundle.tracing.replay.logs.metrics.ts'],
-  licenseTitle: '@sentry/browser (Performance Monitoring, Replay, Logs, and Metrics)',
+  licenseTitle: '@mytracelight/browser (Performance Monitoring, Replay, Logs, and Metrics)',
   outputFileBase: () => 'bundles/bundle.tracing.replay.logs.metrics',
 });
 
 const tracingReplayFeedbackBaseBundleConfig = makeBaseBundleConfig({
   bundleType: 'standalone',
   entrypoints: ['src/index.bundle.tracing.replay.feedback.ts'],
-  licenseTitle: '@sentry/browser (Performance Monitoring, Replay, and Feedback)',
+  licenseTitle: '@mytracelight/browser (Performance Monitoring, Replay, and Feedback)',
   outputFileBase: () => 'bundles/bundle.tracing.replay.feedback',
 });
 
 const tracingReplayFeedbackLogsMetricsBaseBundleConfig = makeBaseBundleConfig({
   bundleType: 'standalone',
   entrypoints: ['src/index.bundle.tracing.replay.feedback.logs.metrics.ts'],
-  licenseTitle: '@sentry/browser (Performance Monitoring, Replay, Feedback, Logs, and Metrics)',
+  licenseTitle: '@mytracelight/browser (Performance Monitoring, Replay, Feedback, Logs, and Metrics)',
   outputFileBase: () => 'bundles/bundle.tracing.replay.feedback.logs.metrics',
 });
 

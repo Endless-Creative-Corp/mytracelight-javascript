@@ -1,11 +1,11 @@
 import * as path from 'path';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createSentryBuildPluginManager } from '../../src/core/build-plugin-manager';
+import { createMyTraceLightBuildPluginManager } from '../../src/core/build-plugin-manager';
 import { createSourceMapHandling } from '../../src/rollup/source-map-handling';
 import type { OutputBundle } from '../../src/rollup/debug-id-stamping';
 
-vi.mock('sentry', () => ({
-  createSentrySDK: () => ({
+vi.mock('../../src/core/mytracelight-cli', () => ({
+  createMyTraceLightSDK: () => ({
     release: { create: vi.fn(), finalize: vi.fn(), 'set-commits': vi.fn(), deploy: vi.fn() },
     sourcemap: { upload: vi.fn(), inject: vi.fn() },
     run: vi.fn(),
@@ -33,7 +33,7 @@ describe('createSourceMapHandling', () => {
   let handling: ReturnType<typeof createSourceMapHandling>;
 
   beforeEach(() => {
-    const manager = createSentryBuildPluginManager(
+    const manager = createMyTraceLightBuildPluginManager(
       {
         authToken: 't',
         org: 'o',

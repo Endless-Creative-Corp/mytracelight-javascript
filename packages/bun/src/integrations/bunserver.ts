@@ -1,8 +1,8 @@
-import type { Client, Integration, IntegrationFn, MaxRequestBodySize, Span, SpanAttributes } from '@sentry/core';
-import { debug, defineIntegration, getClient, withIsolationScope } from '@sentry/core';
-import type { AssertTrue, CheckServerRequestOptions, ServerRequestOptions } from '@sentry/core/server';
+import type { Client, Integration, IntegrationFn, MaxRequestBodySize, Span, SpanAttributes } from '@mytracelight/core';
+import { debug, defineIntegration, getClient, withIsolationScope } from '@mytracelight/core';
+import type { AssertTrue, CheckServerRequestOptions, ServerRequestOptions } from '@mytracelight/core/server';
 import { URL_PATH_PARAMETER_KEY_BASE } from '@sentry/conventions/attributes';
-import { wrapServerRequestHandler } from '@sentry/server-utils/request-handler';
+import { wrapServerRequestHandler } from '@mytracelight/server-utils/request-handler';
 import type { Server, ServeOptions } from 'bun';
 
 const INTEGRATION_NAME = 'BunServer' as const;
@@ -63,8 +63,8 @@ export type BunServerIntegrationOptions = {
   onSpanEnd?: (span: Span, request: Request, response: Response) => void;
 
   /**
-   * Whether the integration should create [Sessions](https://docs.sentry.io/product/releases/health/#sessions) for
-   * incoming requests to track the health and crash-free rate of your releases in Sentry.
+   * Whether the integration should create [Sessions](https://docs.mytracelight.my.id/product/releases/health/#sessions) for
+   * incoming requests to track the health and crash-free rate of your releases in MyTraceLight.
    *
    * For a streamed response, the session ends when the stream finishes.
    *
@@ -128,9 +128,9 @@ const _bunServerIntegration = ((options: BunServerIntegrationOptions = {}): BunS
  * Enabled by default in the Bun SDK.
  *
  * ```js
- * Sentry.init({
+ * MyTraceLight.init({
  *   integrations: [
- *     Sentry.bunServerIntegration(),
+ *     MyTraceLight.bunServerIntegration(),
  *   ],
  * })
  * ```

@@ -9,11 +9,11 @@ import {
   timestampInSeconds,
   type Span,
   withIsolationScope,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mockSdkInit } from './helpers/mockSdkInit';
 
-describe('SentryTracerProvider', () => {
+describe('MyTraceLightTracerProvider', () => {
   beforeEach(() => {
     mockSdkInit({ tracesSampleRate: 1 });
   });
@@ -42,7 +42,7 @@ describe('SentryTracerProvider', () => {
     });
   });
 
-  it('creates Sentry spans from the global OpenTelemetry tracer', () => {
+  it('creates MyTraceLight spans from the global OpenTelemetry tracer', () => {
     const span = trace.getTracer('test').startSpan('SELECT users', {
       attributes: {
         'db.system.name': 'postgresql',
@@ -103,13 +103,13 @@ describe('SentryTracerProvider', () => {
     });
   });
 
-  it('sets active OpenTelemetry spans on the Sentry scope', () => {
+  it('sets active OpenTelemetry spans on the MyTraceLight scope', () => {
     trace.getTracer('test').startActiveSpan('parent', parent => {
       expect(getActiveSpan()).toBe(parent);
     });
   });
 
-  it('syncs manual OpenTelemetry context switches onto the Sentry scope', () => {
+  it('syncs manual OpenTelemetry context switches onto the MyTraceLight scope', () => {
     const tracer = trace.getTracer('test');
 
     tracer.startActiveSpan('parent', parent => {
@@ -136,7 +136,7 @@ describe('SentryTracerProvider', () => {
     });
   });
 
-  it('continues remote OpenTelemetry span contexts as root Sentry spans', () => {
+  it('continues remote OpenTelemetry span contexts as root MyTraceLight spans', () => {
     const remoteContext = trace.setSpanContext(context.active(), {
       traceId: '12312012123120121231201212312012',
       spanId: '1121201211212012',

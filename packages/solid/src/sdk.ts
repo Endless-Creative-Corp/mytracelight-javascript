@@ -1,7 +1,7 @@
-import type { BrowserOptions } from '@sentry/browser';
-import { init as browserInit } from '@sentry/browser';
-import type { Client } from '@sentry/core';
-import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata } from '@sentry/core';
+import type { BrowserOptions } from '@mytracelight/browser';
+import { init as browserInit } from '@mytracelight/browser';
+import type { Client } from '@mytracelight/core';
+import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata } from '@mytracelight/core';
 
 /**
  * Initializes the Solid SDK

@@ -1,6 +1,6 @@
 import { SENTRY_SEGMENT_NAME_SOURCE, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { expect, it } from 'vitest';
-import { SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE } from '@sentry/core';
+import { SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '@mytracelight/core';
 import { createRunner } from '../../../runner';
 
 it('Workflow steps create segment spans with correct attributes', async ({ signal }) => {
@@ -27,7 +27,7 @@ it('Workflow steps create segment spans with correct attributes', async ({ signa
           [SENTRY_OP]: { type: 'string', value: 'function' },
           [SENTRY_ORIGIN]: { type: 'string', value: 'auto.faas.cloudflare.workflow' },
           [SENTRY_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'task' },
-          [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: { type: 'integer', value: 1 },
+          [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: { type: 'integer', value: 1 },
           'code.function.name': { type: 'string', value: stepName },
           'workflow.step.name': { type: 'string', value: stepName },
           'cloudflare.workflow.attempt': { type: 'integer', value: 1 },

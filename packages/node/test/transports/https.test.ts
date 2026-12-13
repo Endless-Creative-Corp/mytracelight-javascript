@@ -1,5 +1,5 @@
-import type { EventEnvelope, EventItem } from '@sentry/core';
-import { createEnvelope, createTransport, serializeEnvelope } from '@sentry/core';
+import type { EventEnvelope, EventItem } from '@mytracelight/core';
+import { createEnvelope, createTransport, serializeEnvelope } from '@mytracelight/core';
 import * as http from 'http';
 import * as https from 'https';
 import { afterEach, describe, expect, it, type Mock, vi } from 'vitest';
@@ -8,8 +8,8 @@ import { makeNodeTransport } from '../../src/transports';
 import type { HTTPModule, HTTPModuleRequestIncomingMessage } from '../../src/transports/http-module';
 import testServerCerts from './test-server-certs';
 
-vi.mock('@sentry/core', async () => {
-  const actualCore = await vi.importActual('@sentry/core');
+vi.mock('@mytracelight/core', async () => {
+  const actualCore = await vi.importActual('@mytracelight/core');
   return {
     ...actualCore,
     createTransport: vi.fn().mockImplementation(actualCore.createTransport),
@@ -192,7 +192,7 @@ describe('makeNewHttpsTransport()', () => {
       makeNodeTransport({
         ...defaultOptions,
         httpModule: unsafeHttpsModule,
-        url: 'https://9e9fd4523d784609a5fc0ebb1080592f@sentry.io:8989/mysubpath/50622',
+        url: 'https://9e9fd4523d784609a5fc0ebb1080592f@mytracelight.my.id:8989/mysubpath/50622',
         proxy: 'https://example.com',
       });
 
@@ -205,7 +205,7 @@ describe('makeNewHttpsTransport()', () => {
       makeNodeTransport({
         ...defaultOptions,
         httpModule: unsafeHttpsModule,
-        url: 'https://9e9fd4523d784609a5fc0ebb1080592f@sentry.io:8989/mysubpath/50622',
+        url: 'https://9e9fd4523d784609a5fc0ebb1080592f@mytracelight.my.id:8989/mysubpath/50622',
       });
 
       expect(proxyAgentSpy).toHaveBeenCalledTimes(1);
@@ -218,7 +218,7 @@ describe('makeNewHttpsTransport()', () => {
       makeNodeTransport({
         ...defaultOptions,
         httpModule: unsafeHttpsModule,
-        url: 'https://9e9fd4523d784609a5fc0ebb1080592f@sentry.io:8989/mysubpath/50622',
+        url: 'https://9e9fd4523d784609a5fc0ebb1080592f@mytracelight.my.id:8989/mysubpath/50622',
       });
 
       expect(proxyAgentSpy).toHaveBeenCalledTimes(1);
@@ -231,7 +231,7 @@ describe('makeNewHttpsTransport()', () => {
       makeNodeTransport({
         ...defaultOptions,
         httpModule: unsafeHttpsModule,
-        url: 'https://9e9fd4523d784609a5fc0ebb1080592f@sentry.io:8989/mysubpath/50622',
+        url: 'https://9e9fd4523d784609a5fc0ebb1080592f@mytracelight.my.id:8989/mysubpath/50622',
         proxy: 'https://bar.com',
       });
 
@@ -241,11 +241,11 @@ describe('makeNewHttpsTransport()', () => {
     });
 
     it('no_proxy allows for skipping specific hosts', () => {
-      process.env.no_proxy = 'sentry.io';
+      process.env.no_proxy = 'mytracelight.my.id';
       makeNodeTransport({
         ...defaultOptions,
         httpModule: unsafeHttpsModule,
-        url: 'https://9e9fd4523d784609a5fc0ebb1080592f@sentry.io:8989/mysubpath/50622',
+        url: 'https://9e9fd4523d784609a5fc0ebb1080592f@mytracelight.my.id:8989/mysubpath/50622',
         proxy: 'https://example.com',
       });
 
@@ -256,12 +256,12 @@ describe('makeNewHttpsTransport()', () => {
 
     it('no_proxy works with a port', () => {
       process.env.http_proxy = 'https://example.com:8080';
-      process.env.no_proxy = 'sentry.io:8989';
+      process.env.no_proxy = 'mytracelight.my.id:8989';
 
       makeNodeTransport({
         ...defaultOptions,
         httpModule: unsafeHttpsModule,
-        url: 'https://9e9fd4523d784609a5fc0ebb1080592f@sentry.io:8989/mysubpath/50622',
+        url: 'https://9e9fd4523d784609a5fc0ebb1080592f@mytracelight.my.id:8989/mysubpath/50622',
       });
 
       expect(proxyAgentSpy).not.toHaveBeenCalled();
@@ -272,12 +272,12 @@ describe('makeNewHttpsTransport()', () => {
 
     it('no_proxy works with multiple comma-separated hosts', () => {
       process.env.http_proxy = 'https://example.com:8080';
-      process.env.no_proxy = 'example.com,sentry.io,wat.com:1337';
+      process.env.no_proxy = 'example.com,mytracelight.my.id,wat.com:1337';
 
       makeNodeTransport({
         ...defaultOptions,
         httpModule: unsafeHttpsModule,
-        url: 'https://9e9fd4523d784609a5fc0ebb1080592f@sentry.io:8989/mysubpath/50622',
+        url: 'https://9e9fd4523d784609a5fc0ebb1080592f@mytracelight.my.id:8989/mysubpath/50622',
       });
 
       expect(proxyAgentSpy).not.toHaveBeenCalled();

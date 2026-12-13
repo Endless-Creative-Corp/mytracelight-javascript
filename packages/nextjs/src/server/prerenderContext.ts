@@ -87,7 +87,7 @@ const markedProviders = new WeakSet<TracerProvider>();
 
 /**
  * Makes a tracer provider mark prerenders of Next.js on the OpenTelemetry context, and the spans Next.js hands the
- * trace of a proxy over to its render in, by wrapping the tracers it hands out. `NextSentryPropagator` relies on the
+ * trace of a proxy over to its render in, by wrapping the tracers it hands out. `NextMyTraceLightPropagator` relies on the
  * marks. The SDK calls this for the provider it
  * registers; an app that sets up OpenTelemetry itself calls it with its own provider. Safe to call
  * repeatedly with the same provider, which the per-request `init` on Cloudflare does.

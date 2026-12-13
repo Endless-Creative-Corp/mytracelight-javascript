@@ -1,4 +1,4 @@
-import type { Client, Event as SentryEvent, IntegrationFn } from '@sentry/core';
+import type { Client, Event as MyTraceLightEvent, IntegrationFn } from '@mytracelight/core';
 import {
   _INTERNAL_filterCookies,
   _INTERNAL_filterKeyValueData,
@@ -9,10 +9,10 @@ import {
   defineIntegration,
   getClient,
   GLOBAL_OBJ,
-  isSentryRequestUrl,
-} from '@sentry/core';
-import type { SentryWrappedXMLHttpRequest } from '@sentry/browser-utils';
-import { addXhrInstrumentationHandler, SENTRY_XHR_DATA_KEY } from '@sentry/browser-utils';
+  isMyTraceLightRequestUrl,
+} from '@mytracelight/core';
+import type { MyTraceLightWrappedXMLHttpRequest } from '@mytracelight/browser-utils';
+import { addXhrInstrumentationHandler, MYTRACELIGHT_XHR_DATA_KEY } from '@mytracelight/browser-utils';
 import { DEBUG_BUILD } from '../debug-build';
 
 export type HttpStatusCodeRange = [number, number] | number;
@@ -303,15 +303,15 @@ function _wrapXHR(client: Client, options: HttpClientOptions): void {
 
     const { error, virtualError } = handlerData;
 
-    const xhr = handlerData.xhr as SentryWrappedXMLHttpRequest & XMLHttpRequest;
+    const xhr = handlerData.xhr as MyTraceLightWrappedXMLHttpRequest & XMLHttpRequest;
 
-    const sentryXhrData = xhr[SENTRY_XHR_DATA_KEY];
+    const mytracelightXhrData = xhr[MYTRACELIGHT_XHR_DATA_KEY];
 
-    if (!sentryXhrData) {
+    if (!mytracelightXhrData) {
       return;
     }
 
-    const { method, request_headers: headers } = sentryXhrData;
+    const { method, request_headers: headers } = mytracelightXhrData;
 
     try {
       _xhrResponseHandler(options, xhr, method, headers, error || virtualError);
@@ -331,12 +331,12 @@ function _shouldCaptureResponse(options: HttpClientOptions, status: number, url:
   return (
     _isInGivenStatusRanges(options.failedRequestStatusCodes, status) &&
     _isInGivenRequestTargets(options.failedRequestTargets, url) &&
-    !isSentryRequestUrl(url, getClient())
+    !isMyTraceLightRequestUrl(url, getClient())
   );
 }
 
 /**
- * Creates a synthetic Sentry event from given response data
+ * Creates a synthetic MyTraceLight event from given response data
  *
  * @param data response data
  * @returns event
@@ -351,14 +351,14 @@ function _createEvent(data: {
   requestHeaders?: Record<string, string>;
   requestCookies?: Record<string, string>;
   error?: unknown;
-}): SentryEvent {
+}): MyTraceLightEvent {
   const client = getClient();
   const virtualStackTrace = client && data.error && data.error instanceof Error ? data.error.stack : undefined;
   // Remove the first frame from the stack as it's the HttpClient call
   const stack = virtualStackTrace && client ? client.getOptions().stackParser(virtualStackTrace, 0, 1) : undefined;
   const message = `HTTP Client Error with status code: ${data.status}`;
 
-  const event: SentryEvent = {
+  const event: MyTraceLightEvent = {
     message,
     exception: {
       values: [

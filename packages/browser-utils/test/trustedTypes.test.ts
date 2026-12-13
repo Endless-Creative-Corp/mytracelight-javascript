@@ -2,12 +2,12 @@
  * @vitest-environment jsdom
  */
 
-import type { Client } from '@sentry/core';
-import { getCurrentScope, GLOBAL_OBJ, makeDsn, SDK_VERSION } from '@sentry/core';
+import type { Client } from '@mytracelight/core';
+import { getCurrentScope, GLOBAL_OBJ, makeDsn, SDK_VERSION } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getTrustedScriptURL } from '../src/trustedTypes';
 
-const REPORT_DIALOG_URL = 'https://sentry.example.com/api/embed/error-page/?dsn=abc';
+const REPORT_DIALOG_URL = 'https://mytracelight.example.com/api/embed/error-page/?dsn=abc';
 
 type Rules = { createScriptURL(input: string): string };
 
@@ -25,13 +25,13 @@ function mockTrustedTypes(createPolicy = vi.fn((_name: string, rules: Rules): Ru
 
 describe('getTrustedScriptURL', () => {
   beforeEach(() => {
-    delete GLOBAL_OBJ.__SENTRY__;
-    mockClient('https://public@sentry.example.com/1337');
+    delete GLOBAL_OBJ.__MYTRACELIGHT__;
+    mockClient('https://public@mytracelight.example.com/1337');
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
-    delete GLOBAL_OBJ.__SENTRY__;
+    delete GLOBAL_OBJ.__MYTRACELIGHT__;
   });
 
   it('returns the url unchanged when Trusted Types is unavailable', () => {
@@ -43,7 +43,7 @@ describe('getTrustedScriptURL', () => {
     const createPolicy = mockTrustedTypes(vi.fn(() => ({ createScriptURL: () => trusted as unknown as string })));
 
     expect(getTrustedScriptURL(REPORT_DIALOG_URL)).toBe(trusted);
-    expect(createPolicy).toHaveBeenCalledWith('sentry-sdk', { createScriptURL: expect.any(Function) });
+    expect(createPolicy).toHaveBeenCalledWith('mytracelight-sdk', { createScriptURL: expect.any(Function) });
   });
 
   it('creates the policy lazily and only once', () => {
@@ -71,7 +71,7 @@ describe('getTrustedScriptURL', () => {
   it('returns the url unchanged and does not retry when the policy cannot be created', () => {
     const createPolicy = mockTrustedTypes(
       vi.fn(() => {
-        throw new TypeError('Policy "sentry-sdk" disallowed');
+        throw new TypeError('Policy "mytracelight-sdk" disallowed');
       }),
     );
 
@@ -82,7 +82,7 @@ describe('getTrustedScriptURL', () => {
 
   it.each([
     ['http://public@localhost:9000/1337', 'http://localhost:9000/api/embed/error-page/?dsn=abc'],
-    ['https://public@example.com/sentry/1337', 'https://example.com/sentry/api/embed/error-page/?dsn=abc'],
+    ['https://public@example.com/mytracelight/1337', 'https://example.com/mytracelight/api/embed/error-page/?dsn=abc'],
   ])('accepts the report dialog for DSN %s', (dsn, url) => {
     mockTrustedTypes();
     mockClient(dsn);
@@ -91,7 +91,7 @@ describe('getTrustedScriptURL', () => {
   });
 
   it.each([
-    [undefined, `https://browser.sentry-cdn.com/${SDK_VERSION}/feedback-modal.min.js`],
+    [undefined, `https://cdn.mytracelight.my.id/${SDK_VERSION}/feedback-modal.min.js`],
     ['https://cdn.example.com', `https://cdn.example.com/${SDK_VERSION}/replay.min.js`],
   ])('accepts CDN bundles for cdnBaseUrl %s', (cdnBaseUrl, url) => {
     mockTrustedTypes();
@@ -109,15 +109,15 @@ describe('getTrustedScriptURL', () => {
 
   it.each([
     'https://evil.example/api/embed/error-page/?dsn=abc',
-    'https://sentry.example.com.evil.example/api/embed/error-page/?dsn=abc',
-    'https://sentry.example.com@evil.example/api/embed/error-page/?dsn=abc',
-    'https://sentry.example.com/api/embed/error-page/../../evil.js?dsn=abc',
-    'https://sentry.example.com/evil.js',
-    'http://sentry.example.com/api/embed/error-page/?dsn=abc',
+    'https://mytracelight.example.com.evil.example/api/embed/error-page/?dsn=abc',
+    'https://mytracelight.example.com@evil.example/api/embed/error-page/?dsn=abc',
+    'https://mytracelight.example.com/api/embed/error-page/../../evil.js?dsn=abc',
+    'https://mytracelight.example.com/evil.js',
+    'http://mytracelight.example.com/api/embed/error-page/?dsn=abc',
     `https://evil.example/${SDK_VERSION}/replay.min.js`,
-    `https://browser.sentry-cdn.com/${SDK_VERSION}/../1.0.0/replay.min.js`,
-    'https://browser.sentry-cdn.com/1.0.0/replay.min.js',
-    `https://browser.sentry-cdn.com/${SDK_VERSION}/replay.min.js?foo`,
+    `https://cdn.mytracelight.my.id/${SDK_VERSION}/../1.0.0/replay.min.js`,
+    'https://cdn.mytracelight.my.id/1.0.0/replay.min.js',
+    `https://cdn.mytracelight.my.id/${SDK_VERSION}/replay.min.js?foo`,
     'blob:https://evil.example/7d9c8f1e',
     'javascript:alert(1)',
     'data:text/javascript,alert(1)',

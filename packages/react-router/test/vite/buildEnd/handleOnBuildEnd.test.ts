@@ -1,26 +1,24 @@
-import { createSentrySDK } from 'sentry';
 import { rm } from 'node:fs/promises';
 import type * as path from 'node:path';
-import { globFiles } from '@sentry/bundler-plugins/core';
+import { createMyTraceLightSDK, globFiles } from '@mytracelight/bundler-plugins/core';
 import type { ResolvedConfig } from 'vite';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { sentryOnBuildEnd } from '../../../src/vite/buildEnd/handleOnBuildEnd';
+import { mytracelightOnBuildEnd } from '../../../src/vite/buildEnd/handleOnBuildEnd';
 import { SDK_ENABLED_SOURCE_MAPS_KEY } from '../../../src/vite/makeEnableSourceMapsPlugin';
-import type { SentryReactRouterBuildOptions } from '../../../src/vite/types';
+import type { MyTraceLightReactRouterBuildOptions } from '../../../src/vite/types';
 
-vi.mock('sentry');
 vi.mock('node:fs/promises', () => {
   const rm = vi.fn().mockResolvedValue(undefined);
   return { rm, default: { rm } };
 });
-vi.mock('@sentry/bundler-plugins/core', () => ({ globFiles: vi.fn() }));
+vi.mock('@mytracelight/bundler-plugins/core', () => ({ globFiles: vi.fn(), createMyTraceLightSDK: vi.fn() }));
 
 type TestConfig = ResolvedConfig & {
-  sentryConfig: SentryReactRouterBuildOptions;
+  mytracelightConfig: MyTraceLightReactRouterBuildOptions;
 };
 
-describe('sentryOnBuildEnd', () => {
-  const mockSentrySdkInstance = {
+describe('mytracelightOnBuildEnd', () => {
+  const mockMyTraceLightSdkInstance = {
     release: {
       create: vi.fn(),
     },
@@ -49,7 +47,7 @@ describe('sentryOnBuildEnd', () => {
       build: {
         sourcemap: true,
       },
-      sentryConfig: {
+      mytracelightConfig: {
         authToken: 'test-token',
         org: 'test-org',
         project: 'test-project',
@@ -69,10 +67,10 @@ describe('sentryOnBuildEnd', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    mockSentrySdkInstance.sourcemap.upload.mockReset();
-    vi.mocked(createSentrySDK)
+    mockMyTraceLightSdkInstance.sourcemap.upload.mockReset();
+    vi.mocked(createMyTraceLightSDK)
       .mockReset()
-      .mockReturnValue(mockSentrySdkInstance as unknown as ReturnType<typeof createSentrySDK>);
+      .mockReturnValue(mockMyTraceLightSdkInstance as unknown as ReturnType<typeof createMyTraceLightSDK>);
     vi.mocked(globFiles).mockResolvedValue(['/build/file1.map', '/build/file2.map']);
     vi.mocked(rm).mockResolvedValue(undefined);
   });
@@ -82,13 +80,13 @@ describe('sentryOnBuildEnd', () => {
     vi.resetModules();
   });
 
-  it('should create a new Sentry release when release name is provided', async () => {
+  it('should create a new MyTraceLight release when release name is provided', async () => {
     const config = {
       ...defaultConfig,
       viteConfig: {
         ...defaultConfig.viteConfig,
-        sentryConfig: {
-          ...defaultConfig.viteConfig.sentryConfig,
+        mytracelightConfig: {
+          ...defaultConfig.viteConfig.mytracelightConfig,
           release: {
             name: 'v1.0.0',
           },
@@ -97,9 +95,9 @@ describe('sentryOnBuildEnd', () => {
     };
 
     // @ts-expect-error - mocking the React config
-    await sentryOnBuildEnd(config);
+    await mytracelightOnBuildEnd(config);
 
-    expect(mockSentrySdkInstance.release.create).toHaveBeenCalledWith({
+    expect(mockMyTraceLightSdkInstance.release.create).toHaveBeenCalledWith({
       orgVersion: 'v1.0.0',
       project: 'test-project',
     });
@@ -110,7 +108,7 @@ describe('sentryOnBuildEnd', () => {
       ...defaultConfig,
       viteConfig: {
         ...defaultConfig.viteConfig,
-        sentryConfig: {
+        mytracelightConfig: {
           org: 'my-org',
           project: 'my-project',
           authToken: 'my-token',
@@ -123,17 +121,17 @@ describe('sentryOnBuildEnd', () => {
     };
 
     // @ts-expect-error - mocking the React config
-    await sentryOnBuildEnd(config);
+    await mytracelightOnBuildEnd(config);
 
-    expect(createSentrySDK).toHaveBeenCalledWith({
+    expect(createMyTraceLightSDK).toHaveBeenCalledWith({
       token: 'my-token',
       org: 'my-org',
       project: 'my-project',
       url: undefined,
       headers: undefined,
     });
-    expect(mockSentrySdkInstance.release.create).toHaveBeenCalledWith({ orgVersion: '1.2.3', project: 'my-project' });
-    expect(mockSentrySdkInstance.sourcemap.upload).toHaveBeenCalledWith({
+    expect(mockMyTraceLightSdkInstance.release.create).toHaveBeenCalledWith({ orgVersion: '1.2.3', project: 'my-project' });
+    expect(mockMyTraceLightSdkInstance.sourcemap.upload).toHaveBeenCalledWith({
       directory: '/build',
       release: '1.2.3',
     });
@@ -142,10 +140,10 @@ describe('sentryOnBuildEnd', () => {
 
   it('should upload source maps when enabled', async () => {
     // @ts-expect-error - mocking the React config
-    await sentryOnBuildEnd(defaultConfig);
+    await mytracelightOnBuildEnd(defaultConfig);
 
-    expect(mockSentrySdkInstance.sourcemap.upload).toHaveBeenCalledTimes(1);
-    expect(mockSentrySdkInstance.sourcemap.upload).toHaveBeenCalledWith({
+    expect(mockMyTraceLightSdkInstance.sourcemap.upload).toHaveBeenCalledTimes(1);
+    expect(mockMyTraceLightSdkInstance.sourcemap.upload).toHaveBeenCalledWith({
       directory: '/build',
       release: 'undefined',
     });
@@ -153,35 +151,35 @@ describe('sentryOnBuildEnd', () => {
 
   it('creates a release for both projects and uploads to each with one debug ID injection', async () => {
     const upload = vi.fn();
-    vi.mocked(createSentrySDK).mockImplementation(options => {
-      const clientUpload: ReturnType<typeof createSentrySDK>['sourcemap']['upload'] = params =>
+    vi.mocked(createMyTraceLightSDK).mockImplementation(options => {
+      const clientUpload: ReturnType<typeof createMyTraceLightSDK>['sourcemap']['upload'] = params =>
         upload(options?.project, params);
       return {
-        ...mockSentrySdkInstance,
+        ...mockMyTraceLightSdkInstance,
         sourcemap: {
-          ...mockSentrySdkInstance.sourcemap,
+          ...mockMyTraceLightSdkInstance.sourcemap,
           upload: clientUpload,
         },
-      } as unknown as ReturnType<typeof createSentrySDK>;
+      } as unknown as ReturnType<typeof createMyTraceLightSDK>;
     });
-    const sentryConfig: SentryReactRouterBuildOptions = {
-      ...defaultConfig.viteConfig.sentryConfig,
+    const mytracelightConfig: MyTraceLightReactRouterBuildOptions = {
+      ...defaultConfig.viteConfig.mytracelightConfig,
       project: ['frontend', 'backend'],
       release: { name: 'v1.0.0' },
     };
     const config = {
       ...defaultConfig,
-      viteConfig: { ...defaultConfig.viteConfig, sentryConfig },
+      viteConfig: { ...defaultConfig.viteConfig, mytracelightConfig },
     };
 
     // @ts-expect-error - mocking the React config
-    await sentryOnBuildEnd(config);
+    await mytracelightOnBuildEnd(config);
 
-    expect(mockSentrySdkInstance.release.create).toHaveBeenCalledExactlyOnceWith({
+    expect(mockMyTraceLightSdkInstance.release.create).toHaveBeenCalledExactlyOnceWith({
       orgVersion: 'v1.0.0',
       project: 'frontend,backend',
     });
-    expect(mockSentrySdkInstance.sourcemap.inject).toHaveBeenCalledExactlyOnceWith({ directory: '/build' });
+    expect(mockMyTraceLightSdkInstance.sourcemap.inject).toHaveBeenCalledExactlyOnceWith({ directory: '/build' });
     expect(upload).toHaveBeenCalledTimes(2);
     expect(upload).toHaveBeenCalledWith('frontend', { directory: '/build', release: 'v1.0.0' });
     expect(upload).toHaveBeenCalledWith('backend', { directory: '/build', release: 'v1.0.0' });
@@ -192,18 +190,18 @@ describe('sentryOnBuildEnd', () => {
       ...defaultConfig,
       viteConfig: {
         ...defaultConfig.viteConfig,
-        sentryConfig: {
-          ...defaultConfig.viteConfig.sentryConfig,
+        mytracelightConfig: {
+          ...defaultConfig.viteConfig.mytracelightConfig,
           sourcemaps: { disable: true },
         },
       } as unknown as TestConfig,
     };
 
     // @ts-expect-error - mocking the React config
-    await sentryOnBuildEnd(config);
+    await mytracelightOnBuildEnd(config);
 
-    expect(mockSentrySdkInstance.sourcemap.inject).not.toHaveBeenCalled();
-    expect(mockSentrySdkInstance.sourcemap.upload).not.toHaveBeenCalled();
+    expect(mockMyTraceLightSdkInstance.sourcemap.inject).not.toHaveBeenCalled();
+    expect(mockMyTraceLightSdkInstance.sourcemap.upload).not.toHaveBeenCalled();
     expect(globFiles).not.toHaveBeenCalled();
     expect(rm).not.toHaveBeenCalled();
   });
@@ -215,45 +213,45 @@ describe('sentryOnBuildEnd', () => {
       ...defaultConfig,
       viteConfig: {
         ...defaultConfig.viteConfig,
-        sentryConfig: {
-          ...defaultConfig.viteConfig.sentryConfig,
+        mytracelightConfig: {
+          ...defaultConfig.viteConfig.mytracelightConfig,
           sourcemaps: { disable: 'disable-upload' },
         },
       } as unknown as TestConfig,
     };
 
     // @ts-expect-error - mocking the React config
-    await sentryOnBuildEnd(config);
+    await mytracelightOnBuildEnd(config);
 
-    expect(mockSentrySdkInstance.sourcemap.inject).toHaveBeenCalledWith({ directory: '/build' });
-    expect(mockSentrySdkInstance.sourcemap.upload).not.toHaveBeenCalled();
+    expect(mockMyTraceLightSdkInstance.sourcemap.inject).toHaveBeenCalledWith({ directory: '/build' });
+    expect(mockMyTraceLightSdkInstance.sourcemap.upload).not.toHaveBeenCalled();
     expect(globFiles).not.toHaveBeenCalled();
   });
 
-  function withSentryConfig(sentryConfig: SentryReactRouterBuildOptions, sourcemap: boolean | 'hidden' = true) {
+  function withMyTraceLightConfig(mytracelightConfig: MyTraceLightReactRouterBuildOptions, sourcemap: boolean | 'hidden' = true) {
     return {
       ...defaultConfig,
       viteConfig: {
         ...defaultConfig.viteConfig,
         build: { sourcemap },
-        sentryConfig: { ...defaultConfig.viteConfig.sentryConfig, ...sentryConfig },
+        mytracelightConfig: { ...defaultConfig.viteConfig.mytracelightConfig, ...mytracelightConfig },
       } as unknown as TestConfig,
     };
   }
 
   it('does not create the release with `release.create: false`', async () => {
     // @ts-expect-error - mocking the React config
-    await sentryOnBuildEnd(withSentryConfig({ release: { name: 'v1.0.0', create: false } }));
+    await mytracelightOnBuildEnd(withMyTraceLightConfig({ release: { name: 'v1.0.0', create: false } }));
 
-    expect(mockSentrySdkInstance.release.create).not.toHaveBeenCalled();
+    expect(mockMyTraceLightSdkInstance.release.create).not.toHaveBeenCalled();
   });
 
   it('injects debug IDs but skips upload and deletion with `upload: false`', async () => {
     // @ts-expect-error - mocking the React config
-    await sentryOnBuildEnd(withSentryConfig({ sourcemaps: { upload: false } }));
+    await mytracelightOnBuildEnd(withMyTraceLightConfig({ sourcemaps: { upload: false } }));
 
-    expect(mockSentrySdkInstance.sourcemap.inject).toHaveBeenCalledWith({ directory: '/build' });
-    expect(mockSentrySdkInstance.sourcemap.upload).not.toHaveBeenCalled();
+    expect(mockMyTraceLightSdkInstance.sourcemap.inject).toHaveBeenCalledWith({ directory: '/build' });
+    expect(mockMyTraceLightSdkInstance.sourcemap.upload).not.toHaveBeenCalled();
     expect(globFiles).not.toHaveBeenCalled();
   });
 
@@ -261,35 +259,35 @@ describe('sentryOnBuildEnd', () => {
     'does not inject, upload or delete with %j',
     async sourcemaps => {
       // @ts-expect-error - mocking the React config
-      await sentryOnBuildEnd(withSentryConfig({ sourcemaps }));
+      await mytracelightOnBuildEnd(withMyTraceLightConfig({ sourcemaps }));
 
-      expect(mockSentrySdkInstance.sourcemap.inject).not.toHaveBeenCalled();
-      expect(mockSentrySdkInstance.sourcemap.upload).not.toHaveBeenCalled();
+      expect(mockMyTraceLightSdkInstance.sourcemap.inject).not.toHaveBeenCalled();
+      expect(mockMyTraceLightSdkInstance.sourcemap.upload).not.toHaveBeenCalled();
       expect(globFiles).not.toHaveBeenCalled();
     },
   );
 
   it('ignores `sourcemaps.disable` when a new option is set', async () => {
     // @ts-expect-error - mocking the React config
-    await sentryOnBuildEnd(withSentryConfig({ sourcemaps: { upload: true, disable: true } }));
+    await mytracelightOnBuildEnd(withMyTraceLightConfig({ sourcemaps: { upload: true, disable: true } }));
 
-    expect(mockSentrySdkInstance.sourcemap.inject).toHaveBeenCalledTimes(1);
-    expect(mockSentrySdkInstance.sourcemap.upload).toHaveBeenCalledTimes(1);
+    expect(mockMyTraceLightSdkInstance.sourcemap.inject).toHaveBeenCalledTimes(1);
+    expect(mockMyTraceLightSdkInstance.sourcemap.upload).toHaveBeenCalledTimes(1);
   });
 
   it('uploads and keeps the source maps with `delete: false`', async () => {
     // @ts-expect-error - mocking the React config
-    await sentryOnBuildEnd(withSentryConfig({ sourcemaps: { delete: false } }));
+    await mytracelightOnBuildEnd(withMyTraceLightConfig({ sourcemaps: { delete: false } }));
 
-    expect(mockSentrySdkInstance.sourcemap.upload).toHaveBeenCalledTimes(1);
+    expect(mockMyTraceLightSdkInstance.sourcemap.upload).toHaveBeenCalledTimes(1);
     expect(globFiles).not.toHaveBeenCalled();
     expect(rm).not.toHaveBeenCalled();
   });
 
   it('still deletes the files of a user glob with `delete: false`', async () => {
-    await sentryOnBuildEnd(
+    await mytracelightOnBuildEnd(
       // @ts-expect-error - mocking the React config
-      withSentryConfig({ sourcemaps: { delete: false, filesToDeleteAfterUpload: '/custom/**/*.txt' } }),
+      withMyTraceLightConfig({ sourcemaps: { delete: false, filesToDeleteAfterUpload: '/custom/**/*.txt' } }),
     );
 
     expect(globFiles).toHaveBeenCalledWith('/custom/**/*.txt');
@@ -299,7 +297,7 @@ describe('sentryOnBuildEnd', () => {
     'deletes the source maps in the build directory with %j',
     async sourcemaps => {
       // @ts-expect-error - mocking the React config
-      await sentryOnBuildEnd(withSentryConfig({ sourcemaps }));
+      await mytracelightOnBuildEnd(withMyTraceLightConfig({ sourcemaps }));
 
       expect(globFiles).toHaveBeenCalledWith(['/build/**/*.map']);
       expect(rm).toHaveBeenCalledWith('/build/file1.map', { force: true });
@@ -307,9 +305,9 @@ describe('sentryOnBuildEnd', () => {
   );
 
   it('adds the user glob to the default with `delete: true`', async () => {
-    await sentryOnBuildEnd(
+    await mytracelightOnBuildEnd(
       // @ts-expect-error - mocking the React config
-      withSentryConfig({ sourcemaps: { delete: true, filesToDeleteAfterUpload: ['/custom/**/*.txt'] } }),
+      withMyTraceLightConfig({ sourcemaps: { delete: true, filesToDeleteAfterUpload: ['/custom/**/*.txt'] } }),
     );
 
     expect(globFiles).toHaveBeenCalledWith(['/build/**/*.map', '/custom/**/*.txt']);
@@ -317,17 +315,17 @@ describe('sentryOnBuildEnd', () => {
 
   it('deletes the source maps with `delete: true` after a failed upload', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    mockSentrySdkInstance.sourcemap.upload.mockRejectedValue(new Error('upload failed'));
+    mockMyTraceLightSdkInstance.sourcemap.upload.mockRejectedValue(new Error('upload failed'));
 
     // @ts-expect-error - mocking the React config
-    await sentryOnBuildEnd(withSentryConfig({ sourcemaps: { delete: true } }));
+    await mytracelightOnBuildEnd(withMyTraceLightConfig({ sourcemaps: { delete: true } }));
 
     expect(globFiles).toHaveBeenCalledWith(['/build/**/*.map']);
   });
 
   it('deletes the source maps the SDK turned on by default', async () => {
     // @ts-expect-error - mocking the React config
-    await sentryOnBuildEnd(sdkEnabledConfig);
+    await mytracelightOnBuildEnd(sdkEnabledConfig);
 
     expect(globFiles).toHaveBeenCalledWith(['/build/**/*.map']);
     expect(rm).toHaveBeenCalledWith('/build/file1.map', { force: true });
@@ -336,9 +334,9 @@ describe('sentryOnBuildEnd', () => {
 
   it('keeps the source maps the user turned on by default', async () => {
     // @ts-expect-error - mocking the React config
-    await sentryOnBuildEnd(defaultConfig);
+    await mytracelightOnBuildEnd(defaultConfig);
 
-    expect(mockSentrySdkInstance.sourcemap.upload).toHaveBeenCalledTimes(1);
+    expect(mockMyTraceLightSdkInstance.sourcemap.upload).toHaveBeenCalledTimes(1);
     expect(globFiles).not.toHaveBeenCalled();
     expect(rm).not.toHaveBeenCalled();
   });
@@ -348,8 +346,8 @@ describe('sentryOnBuildEnd', () => {
       ...(await importOriginal<typeof path>()),
       sep: '\\',
     }));
-    const { sentryOnBuildEnd: sentryOnBuildEndWin32 } = await import('../../../src/vite/buildEnd/handleOnBuildEnd');
-    const { globFiles: globFilesWin32 } = await import('@sentry/bundler-plugins/core');
+    const { mytracelightOnBuildEnd: mytracelightOnBuildEndWin32 } = await import('../../../src/vite/buildEnd/handleOnBuildEnd');
+    const { globFiles: globFilesWin32 } = await import('@mytracelight/bundler-plugins/core');
     vi.mocked(globFilesWin32).mockResolvedValue([]);
 
     const config = {
@@ -358,7 +356,7 @@ describe('sentryOnBuildEnd', () => {
     };
 
     // @ts-expect-error - mocking the React config
-    await sentryOnBuildEndWin32(config);
+    await mytracelightOnBuildEndWin32(config);
 
     expect(globFilesWin32).toHaveBeenCalledWith(['C:/app/build/**/*.map']);
     vi.doUnmock('node:path');
@@ -369,8 +367,8 @@ describe('sentryOnBuildEnd', () => {
       ...defaultConfig,
       viteConfig: {
         ...defaultConfig.viteConfig,
-        sentryConfig: {
-          ...defaultConfig.viteConfig.sentryConfig,
+        mytracelightConfig: {
+          ...defaultConfig.viteConfig.mytracelightConfig,
           sourcemaps: {
             filesToDeleteAfterUpload: '/custom/**/*.map',
           },
@@ -379,21 +377,21 @@ describe('sentryOnBuildEnd', () => {
     };
 
     // @ts-expect-error - mocking the React config
-    await sentryOnBuildEnd(config);
+    await mytracelightOnBuildEnd(config);
 
     expect(globFiles).toHaveBeenCalledWith('/custom/**/*.map');
   });
 
   it('should handle errors during release creation gracefully', async () => {
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    mockSentrySdkInstance.release.create.mockRejectedValueOnce(new Error('Release creation failed'));
+    mockMyTraceLightSdkInstance.release.create.mockRejectedValueOnce(new Error('Release creation failed'));
 
     const config = {
       ...defaultConfig,
       viteConfig: {
         ...defaultConfig.viteConfig,
-        sentryConfig: {
-          ...defaultConfig.viteConfig.sentryConfig,
+        mytracelightConfig: {
+          ...defaultConfig.viteConfig.mytracelightConfig,
           release: {
             name: 'v1.0.0',
           },
@@ -402,43 +400,43 @@ describe('sentryOnBuildEnd', () => {
     };
 
     // @ts-expect-error - mocking the React config
-    await sentryOnBuildEnd(config);
+    await mytracelightOnBuildEnd(config);
 
-    expect(consoleSpy).toHaveBeenCalledWith('[Sentry] Could not create release', expect.any(Error));
+    expect(consoleSpy).toHaveBeenCalledWith('[MyTraceLight] Could not create release', expect.any(Error));
     consoleSpy.mockRestore();
   });
 
   it('should handle errors during debug ID injection gracefully', async () => {
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    mockSentrySdkInstance.sourcemap.inject.mockRejectedValueOnce(new Error('Injection failed'));
+    mockMyTraceLightSdkInstance.sourcemap.inject.mockRejectedValueOnce(new Error('Injection failed'));
 
     // @ts-expect-error - mocking the React config
-    await sentryOnBuildEnd(defaultConfig);
-    expect(mockSentrySdkInstance.sourcemap.inject).toHaveBeenCalledTimes(1);
-    expect(mockSentrySdkInstance.sourcemap.inject).toHaveBeenCalledWith({ directory: '/build' });
+    await mytracelightOnBuildEnd(defaultConfig);
+    expect(mockMyTraceLightSdkInstance.sourcemap.inject).toHaveBeenCalledTimes(1);
+    expect(mockMyTraceLightSdkInstance.sourcemap.inject).toHaveBeenCalledWith({ directory: '/build' });
 
-    expect(consoleSpy).toHaveBeenCalledWith('[Sentry] Could not inject debug ids', expect.any(Error));
+    expect(consoleSpy).toHaveBeenCalledWith('[MyTraceLight] Could not inject debug ids', expect.any(Error));
     consoleSpy.mockRestore();
   });
 
   it('logs a failed project upload and still runs cleanup', async () => {
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const uploadError = new Error('Backend upload failed');
-    mockSentrySdkInstance.sourcemap.upload.mockResolvedValueOnce(undefined).mockRejectedValueOnce(uploadError);
-    const sentryConfig: SentryReactRouterBuildOptions = {
-      ...defaultConfig.viteConfig.sentryConfig,
+    mockMyTraceLightSdkInstance.sourcemap.upload.mockResolvedValueOnce(undefined).mockRejectedValueOnce(uploadError);
+    const mytracelightConfig: MyTraceLightReactRouterBuildOptions = {
+      ...defaultConfig.viteConfig.mytracelightConfig,
       project: ['frontend', 'backend'],
     };
     const config = {
       ...sdkEnabledConfig,
-      viteConfig: { ...sdkEnabledConfig.viteConfig, sentryConfig },
+      viteConfig: { ...sdkEnabledConfig.viteConfig, mytracelightConfig },
     };
 
     // @ts-expect-error - mocking the React config
-    await sentryOnBuildEnd(config);
+    await mytracelightOnBuildEnd(config);
 
-    expect(mockSentrySdkInstance.sourcemap.upload).toHaveBeenCalledTimes(2);
-    expect(consoleSpy).toHaveBeenCalledWith('[Sentry] Could not upload sourcemaps', uploadError);
+    expect(mockMyTraceLightSdkInstance.sourcemap.upload).toHaveBeenCalledTimes(2);
+    expect(consoleSpy).toHaveBeenCalledWith('[MyTraceLight] Could not upload sourcemaps', uploadError);
     expect(rm).toHaveBeenCalledTimes(2);
   });
 
@@ -449,33 +447,33 @@ describe('sentryOnBuildEnd', () => {
       ...sdkEnabledConfig,
       viteConfig: {
         ...sdkEnabledConfig.viteConfig,
-        sentryConfig: {
-          ...defaultConfig.viteConfig.sentryConfig,
+        mytracelightConfig: {
+          ...defaultConfig.viteConfig.mytracelightConfig,
           debug: true,
         },
       } as unknown as TestConfig,
     };
 
     // @ts-expect-error - mocking the React config
-    await sentryOnBuildEnd(config);
+    await mytracelightOnBuildEnd(config);
 
     expect(consoleSpy).toHaveBeenCalledWith(
-      expect.stringContaining('[Sentry] Deleting the generated source maps after the upload: '),
+      expect.stringContaining('[MyTraceLight] Deleting the generated source maps after the upload: '),
     );
     expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('Deleting asset after upload:'));
-    expect(mockSentrySdkInstance.sourcemap.inject).toHaveBeenCalledWith({ directory: '/build' });
+    expect(mockMyTraceLightSdkInstance.sourcemap.inject).toHaveBeenCalledWith({ directory: '/build' });
 
     consoleSpy.mockRestore();
   });
 
-  it('should pass top-level sentryUrl and headers to createSentrySDK', async () => {
+  it('should pass top-level mytracelightUrl and headers to createMyTraceLightSDK', async () => {
     const config = {
       ...defaultConfig,
       viteConfig: {
         ...defaultConfig.viteConfig,
-        sentryConfig: {
-          ...defaultConfig.viteConfig.sentryConfig,
-          sentryUrl: 'https://custom-instance.ejemplo.es',
+        mytracelightConfig: {
+          ...defaultConfig.viteConfig.mytracelightConfig,
+          mytracelightUrl: 'https://custom-instance.ejemplo.es',
           headers: {
             'X-Custom-Header': 'test-value',
           },
@@ -484,9 +482,9 @@ describe('sentryOnBuildEnd', () => {
     };
 
     // @ts-expect-error - mocking the React config
-    await sentryOnBuildEnd(config);
+    await mytracelightOnBuildEnd(config);
 
-    expect(createSentrySDK).toHaveBeenCalledWith(
+    expect(createMyTraceLightSDK).toHaveBeenCalledWith(
       expect.objectContaining({
         url: 'https://custom-instance.ejemplo.es',
         headers: { 'X-Custom-Header': 'test-value' },

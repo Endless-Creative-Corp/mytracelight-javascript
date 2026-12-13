@@ -1,16 +1,16 @@
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
-import { getMultipleSentryEnvelopeRequests } from '../../../../utils/helpers';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
+import { getMultipleMyTraceLightEnvelopeRequests } from '../../../../utils/helpers';
 
 function delay(ms: number) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-sentryTest('should queue and retry events when they fail to send', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should queue and retry events when they fail to send', async ({ getLocalTestUrl, page }) => {
   // makeBrowserOfflineTransport is not included in any CDN bundles
   if (process.env.PW_BUNDLE?.startsWith('bundle')) {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
   const url = await getLocalTestUrl({ testDir: __dirname });
@@ -21,20 +21,20 @@ sentryTest('should queue and retry events when they fail to send', async ({ getL
   let abortedCount = 0;
 
   // Abort all envelope requests so the event gets queued
-  await page.route(/ingest\.sentry\.io/, route => {
+  await page.route(/ingest\.mytracelight\.io/, route => {
     abortedCount += 1;
     return route.abort();
   });
   await page.goto(url);
   await delay(1_000);
-  await page.unroute(/ingest\.sentry\.io/);
+  await page.unroute(/ingest\.mytracelight\.io/);
 
   expect(abortedCount).toBe(1);
 
   // The previous event should now be queued
 
   // This will force the page to be reloaded and a new event to be sent
-  const eventData = await getMultipleSentryEnvelopeRequests<Event>(page, 3, { url, timeout: 10_000 });
+  const eventData = await getMultipleMyTraceLightEnvelopeRequests<Event>(page, 3, { url, timeout: 10_000 });
 
   // Filter out any client reports
   const events = eventData.filter(e => !('discarded_events' in e));

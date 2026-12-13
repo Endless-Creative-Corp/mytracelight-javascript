@@ -1,10 +1,10 @@
 const fs = require('fs');
 
-const { hasSourceMapUploadCredentials } = require('@sentry/bundler-plugins/core');
-const { sentryWebpackPlugin } = require('@sentry/bundler-plugins/webpack');
-const { consoleSandbox, resolveSourceMapsFeatures, warnOnConflictingSourceMapOptions } = require('@sentry/core');
+const { hasSourceMapUploadCredentials } = require('@mytracelight/bundler-plugins/core');
+const { mytracelightWebpackPlugin } = require('@mytracelight/bundler-plugins/webpack');
+const { consoleSandbox, resolveSourceMapsFeatures, warnOnConflictingSourceMapOptions } = require('@mytracelight/core');
 
-const SENTRY_USER_CONFIG = ['./sentry.config.js', './sentry.config.ts'];
+const MYTRACELIGHT_USER_CONFIG = ['./mytracelight.config.js', './mytracelight.config.ts'];
 
 // Gatsby calls `onCreateWebpackConfig` once per build stage.
 let warnedAboutDeleteOptions = false;
@@ -31,7 +31,7 @@ exports.onCreateWebpackConfig = ({ getConfig, actions, stage }, options) => {
       consoleSandbox(() => {
         // eslint-disable-next-line no-console
         console.warn(
-          '[Sentry] `deleteSourcemapsAfterUpload` is deprecated and will be removed in the next major version. Use `sourcemaps.delete` instead.',
+          '[MyTraceLight] `deleteSourcemapsAfterUpload` is deprecated and will be removed in the next major version. Use `sourcemaps.delete` instead.',
         );
       });
     }
@@ -46,11 +46,11 @@ exports.onCreateWebpackConfig = ({ getConfig, actions, stage }, options) => {
       consoleSandbox(() => {
         // eslint-disable-next-line no-console
         console.warn(
-          '[Sentry] `deleteSourcemapsAfterUpload` is ignored because `sourcemaps.delete` is set. Please remove `deleteSourcemapsAfterUpload`.',
+          '[MyTraceLight] `deleteSourcemapsAfterUpload` is ignored because `sourcemaps.delete` is set. Please remove `deleteSourcemapsAfterUpload`.',
         );
       });
     }
-    // Sentry turns source maps on to upload them, or when `sourcemaps.delete: false` keeps them for a manual upload.
+    // MyTraceLight turns source maps on to upload them, or when `sourcemaps.delete: false` keeps them for a manual upload.
     // The plugin gets no credentials from these options, only from the environment.
     const shouldAutomaticallyEnableSourceMaps =
       prevSourceMapSetting !== 'source-map' &&
@@ -68,9 +68,9 @@ exports.onCreateWebpackConfig = ({ getConfig, actions, stage }, options) => {
     if (shouldAutomaticallyEnableSourceMaps) {
       // eslint-disable-next-line no-console
       console.log(
-        `[Sentry] Automatically enabling source map generation by setting \`devtool: "hidden-source-map"\`. ${
+        `[MyTraceLight] Automatically enabling source map generation by setting \`devtool: "hidden-source-map"\`. ${
           deleteSourcemapsAfterUpload
-            ? 'Those source maps will be deleted after they were uploaded to Sentry'
+            ? 'Those source maps will be deleted after they were uploaded to MyTraceLight'
             : 'Those source maps stay in the build output'
         }`,
       );
@@ -79,7 +79,7 @@ exports.onCreateWebpackConfig = ({ getConfig, actions, stage }, options) => {
     actions.setWebpackConfig({
       devtool: shouldAutomaticallyEnableSourceMaps ? 'hidden-source-map' : prevSourceMapSetting,
       plugins: [
-        sentryWebpackPlugin({
+        mytracelightWebpackPlugin({
           sourcemaps: {
             // Only include files from the build output directory
             assets: ['./public/**'],
@@ -96,20 +96,20 @@ exports.onCreateWebpackConfig = ({ getConfig, actions, stage }, options) => {
               'webpack-runtime-*', // related to Webpack
             ],
           },
-          // Handle sentry-cli configuration errors when the user has not done it not to break
+          // Handle mytracelight-cli configuration errors when the user has not done it not to break
           // the build.
           errorHandler(err) {
             const message = (err.message && err.message.toLowerCase()) || '';
             if (message.includes('organization slug is required') || message.includes('project slug is required')) {
               // eslint-disable-next-line no-console
               console.log(
-                'Sentry [Info]: Not uploading source maps due to missing SENTRY_ORG and SENTRY_PROJECT env variables.',
+                'MyTraceLight [Info]: Not uploading source maps due to missing MYTRACELIGHT_ORG and MYTRACELIGHT_PROJECT env variables.',
               );
               return;
             }
             if (message.includes('authentication credentials were not provided')) {
               // eslint-disable-next-line no-console
-              console.warn('Sentry [Warn]: Cannot upload source maps due to missing SENTRY_AUTH_TOKEN env variable.');
+              console.warn('MyTraceLight [Warn]: Cannot upload source maps due to missing MYTRACELIGHT_AUTH_TOKEN env variable.');
               return;
             }
             throw err;
@@ -119,12 +119,12 @@ exports.onCreateWebpackConfig = ({ getConfig, actions, stage }, options) => {
     });
   }
 
-  // To configure the SDK, SENTRY_USER_CONFIG is prioritized over `gatsby-config.js`,
+  // To configure the SDK, MYTRACELIGHT_USER_CONFIG is prioritized over `gatsby-config.js`,
   // since it isn't possible to set non-serializable parameters in the latter.
   // Prioritization here means what `init` is run.
   let configFile = null;
   try {
-    configFile = SENTRY_USER_CONFIG.find(file => fs.existsSync(file));
+    configFile = MYTRACELIGHT_USER_CONFIG.find(file => fs.existsSync(file));
   } catch {
     // Some node versions (like v11) throw an exception on `existsSync` instead of
     // returning false. See https://github.com/tschaub/mock-fs/issues/256
@@ -135,15 +135,15 @@ exports.onCreateWebpackConfig = ({ getConfig, actions, stage }, options) => {
   }
   // `setWebpackConfig` merges the Webpack config, ignoring some props like `entry`. See
   // https://www.gatsbyjs.com/docs/reference/config-files/actions/#setWebpackConfig
-  // So it's not possible to inject the Sentry properties with that method. Instead, we
+  // So it's not possible to inject the MyTraceLight properties with that method. Instead, we
   // can replace the whole config with the modifications we need.
-  const finalConfig = injectSentryConfig(getConfig(), configFile);
+  const finalConfig = injectMyTraceLightConfig(getConfig(), configFile);
   actions.replaceWebpackConfig(finalConfig);
 };
 
-function injectSentryConfig(config, configFile) {
+function injectMyTraceLightConfig(config, configFile) {
   const injectedEntries = {};
-  // TODO: investigate what entries need the Sentry config injected.
+  // TODO: investigate what entries need the MyTraceLight config injected.
   //    We may want to skip some.
   Object.keys(config.entry).forEach(prop => {
     const value = config.entry[prop];
@@ -155,7 +155,7 @@ function injectSentryConfig(config, configFile) {
     } else {
       // eslint-disable-next-line no-console
       console.error(
-        `Sentry [Error]: Could not inject SDK initialization code into ${prop}, unexpected format: `,
+        `MyTraceLight [Error]: Could not inject SDK initialization code into ${prop}, unexpected format: `,
         typeof value,
       );
     }

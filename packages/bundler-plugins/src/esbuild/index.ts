@@ -1,7 +1,7 @@
 /* oxlint-disable max-lines */
 import type { InternalOptions, SourceMapDecision, SourceMapKind } from '../core';
 import {
-  createSentryBuildPluginManager,
+  createMyTraceLightBuildPluginManager,
   generateReleaseInjectorCode,
   generateModuleMetadataInjectorCode,
   getDebugIdSnippet,
@@ -15,7 +15,7 @@ import {
 import * as path from 'node:path';
 import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
-import { stringifyForCodeInjection } from '@sentry/core';
+import { stringifyForCodeInjection } from '@mytracelight/core';
 
 interface EsbuildOnResolveArgs {
   path: string;
@@ -112,11 +112,11 @@ function getEsbuildMajorVersion(): string | undefined {
   return undefined;
 }
 
-const pluginName = 'sentry-esbuild-plugin';
+const pluginName = 'mytracelight-esbuild-plugin';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function sentryEsbuildPlugin(userOptions: InternalOptions = {}): any {
-  const sentryBuildPluginManager = createSentryBuildPluginManager(userOptions, {
+export function mytracelightEsbuildPlugin(userOptions: InternalOptions = {}): any {
+  const mytracelightBuildPluginManager = createMyTraceLightBuildPluginManager(userOptions, {
     loggerPrefix: userOptions._metaOptions?.loggerPrefixOverride ?? `[${pluginName}]`,
     buildTool: 'esbuild',
     buildToolMajorVersion: getEsbuildMajorVersion(),
@@ -128,11 +128,11 @@ export function sentryEsbuildPlugin(userOptions: InternalOptions = {}): any {
     bundleSizeOptimizationReplacementValues: replacementValues,
     bundleMetadata,
     createDependencyOnBuildArtifacts,
-  } = sentryBuildPluginManager;
+  } = mytracelightBuildPluginManager;
 
   if (options.disable) {
     return {
-      name: 'sentry-esbuild-noop-plugin',
+      name: 'mytracelight-esbuild-noop-plugin',
       setup() {
         // noop plugin
       },
@@ -140,7 +140,7 @@ export function sentryEsbuildPlugin(userOptions: InternalOptions = {}): any {
   }
 
   if (process.cwd().match(/\\node_modules\\|\/node_modules\//)) {
-    logger.warn('Running Sentry plugin from within a `node_modules` folder. Some features may not work.');
+    logger.warn('Running MyTraceLight plugin from within a `node_modules` folder. Some features may not work.');
   }
 
   const { injectDebugIds, upload: uploadEnabled, stampEmittedFiles } = getSourceMapFeatures(options);
@@ -183,7 +183,7 @@ export function sentryEsbuildPlugin(userOptions: InternalOptions = {}): any {
   // Track entry points wrapped for debug ID injection
   const debugIdWrappedPaths = new Set<string>();
 
-  void sentryBuildPluginManager.telemetry.emitBundlerPluginExecutionSignal().catch(() => {
+  void mytracelightBuildPluginManager.telemetry.emitBundlerPluginExecutionSignal().catch(() => {
     // Telemetry failures are acceptable
   });
 
@@ -225,7 +225,7 @@ export function sentryEsbuildPlugin(userOptions: InternalOptions = {}): any {
         initialOptions.define = { ...initialOptions.define, ...replacementStringValues };
       }
 
-      const serverModules = sentryBuildPluginManager.getModuleVersions({
+      const serverModules = mytracelightBuildPluginManager.getModuleVersions({
         root: initialOptions.absWorkingDir,
         isServerBuild: initialOptions.platform === 'node',
       });
@@ -245,7 +245,7 @@ export function sentryEsbuildPlugin(userOptions: InternalOptions = {}): any {
 
         if (!initialOptions.bundle) {
           logger.warn(
-            'The Sentry esbuild plugin only supports esbuild with `bundle: true` being set in the esbuild build options. Esbuild will probably crash now. Sorry about that. If you need to upload sourcemaps without `bundle: true`, it is recommended to use Sentry CLI instead: https://docs.sentry.io/platforms/javascript/sourcemaps/uploading/cli/',
+            'The MyTraceLight esbuild plugin only supports esbuild with `bundle: true` being set in the esbuild build options. Esbuild will probably crash now. Sorry about that. If you need to upload sourcemaps without `bundle: true`, it is recommended to use MyTraceLight CLI instead: https://docs.mytracelight.my.id/platforms/javascript/sourcemaps/uploading/cli/',
           );
         }
 
@@ -283,7 +283,7 @@ export function sentryEsbuildPlugin(userOptions: InternalOptions = {}): any {
             // By setting a suffix we're telling esbuild that the entrypoint and proxy module are two different things,
             // making it re-resolve the entrypoint when it is imported from the proxy module.
             // Super confusing? Yes. Works? Apparently... Let's see.
-            suffix: '?sentryDebugIdProxy=true',
+            suffix: '?mytracelightDebugIdProxy=true',
           };
         });
 
@@ -312,12 +312,12 @@ export function sentryEsbuildPlugin(userOptions: InternalOptions = {}): any {
             path: args.path,
             sideEffects: true,
             pluginName,
-            namespace: 'sentry-debug-id-stub',
-            suffix: `?sentry-module-id=${randomUUID()}`,
+            namespace: 'mytracelight-debug-id-stub',
+            suffix: `?mytracelight-module-id=${randomUUID()}`,
           };
         });
 
-        onLoad({ filter: /_sentry-debug-id-injection-stub/, namespace: 'sentry-debug-id-stub' }, () => {
+        onLoad({ filter: /_sentry-debug-id-injection-stub/, namespace: 'mytracelight-debug-id-stub' }, () => {
           return {
             loader: 'js',
             pluginName,
@@ -331,14 +331,14 @@ export function sentryEsbuildPlugin(userOptions: InternalOptions = {}): any {
       const sourceMapDecision: SourceMapDecision =
         initialOptions.write === false
           ? { enableHidden: false, deleteAfterUpload: false }
-          : sentryBuildPluginManager.sourceMaps.decide(sourceMapKind);
+          : mytracelightBuildPluginManager.sourceMaps.decide(sourceMapKind);
       if (sourceMapDecision.enableHidden) {
         initialOptions.sourcemap = 'external';
       }
 
       // Create release and optionally upload
       const freeGlobalDependencyOnBuildArtifacts = createDependencyOnBuildArtifacts();
-      const upload = createDebugIdUploadFunction({ sentryBuildPluginManager });
+      const upload = createDebugIdUploadFunction({ mytracelightBuildPluginManager });
 
       initialOptions.metafile = true;
       onEnd(async result => {
@@ -347,11 +347,11 @@ export function sentryEsbuildPlugin(userOptions: InternalOptions = {}): any {
         const buildArtifacts = result.metafile
           ? Object.keys(result.metafile.outputs).map(output => path.resolve(outputDir, output))
           : [];
-        const { sourceMaps } = sentryBuildPluginManager;
+        const { sourceMaps } = mytracelightBuildPluginManager;
         const allMaps = buildArtifacts.filter(artifact => artifact.endsWith('.map'));
 
         try {
-          await sentryBuildPluginManager.createRelease();
+          await mytracelightBuildPluginManager.createRelease();
 
           const deleteWithoutUpload = sourceMapDecision.deleteAfterUpload && !sourceMaps.uploadPossible;
           if (stampEmittedFiles) {
@@ -406,7 +406,7 @@ export function sentryEsbuildPlugin(userOptions: InternalOptions = {}): any {
           throw error;
         } finally {
           freeGlobalDependencyOnBuildArtifacts();
-          await sentryBuildPluginManager.deleteArtifacts();
+          await mytracelightBuildPluginManager.deleteArtifacts();
         }
       });
     },
@@ -414,5 +414,5 @@ export function sentryEsbuildPlugin(userOptions: InternalOptions = {}): any {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export default sentryEsbuildPlugin;
-export type { Options as SentryEsbuildPluginOptions } from '../core';
+export default mytracelightEsbuildPlugin;
+export type { Options as MyTraceLightEsbuildPluginOptions } from '../core';

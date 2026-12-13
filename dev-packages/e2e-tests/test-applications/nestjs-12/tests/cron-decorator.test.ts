@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForEnvelopeItem, waitForError } from '@sentry-internal/test-utils';
+import { waitForEnvelopeItem, waitForError } from '@mytracelight-internal/test-utils';
 import { RUNTIME } from './constants';
 
 // workerd runs no timers outside a request, so `@nestjs/schedule` jobs never fire. Workers use Cron Triggers instead.
@@ -66,7 +66,7 @@ test('Cron job triggers send of in_progress envelope', async ({ baseURL }) => {
   await fetch(`${baseURL}/kill-test-cron/test-cron-job`);
 });
 
-test('Sends exceptions to Sentry on error in cron job', async ({ baseURL }) => {
+test('Sends exceptions to MyTraceLight on error in cron job', async ({ baseURL }) => {
   const errorEventPromise = waitForError('nestjs-12', event => {
     return (
       !event.type &&

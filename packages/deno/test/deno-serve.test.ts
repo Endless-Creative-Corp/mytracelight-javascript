@@ -1,7 +1,7 @@
 // <reference lib="deno.ns" />
 
-import type { AggregationCounts, Envelope, ErrorEvent, Span, TransactionEvent } from '@sentry/core';
-import { forEachEnvelopeItem, getMainCarrier } from '@sentry/core';
+import type { AggregationCounts, Envelope, ErrorEvent, Span, TransactionEvent } from '@mytracelight/core';
+import { forEachEnvelopeItem, getMainCarrier } from '@mytracelight/core';
 import { assertEquals, assertExists, assertMatch, assertNotEquals } from 'https://deno.land/std@0.212.0/assert/mod.ts';
 import type { DenoClient, DenoOptions } from '../build/esm/index.js';
 import { captureException, captureMessage, init, denoServeIntegration, setTag, setUser } from '../build/esm/index.js';
@@ -11,7 +11,7 @@ import { makeTestTransport } from './transport.ts';
 const LOOPBACK_ADDRESS = /^(127\.0\.0\.1|::1|::ffff:127\.0\.0\.1)$/;
 
 function resetGlobals(): void {
-  getMainCarrier().__SENTRY__ = undefined;
+  getMainCarrier().__MYTRACELIGHT__ = undefined;
 }
 
 function delay(time: number): Promise<void> {

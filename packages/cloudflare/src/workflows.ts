@@ -10,7 +10,7 @@ import {
   CLOUDFLARE_WORKFLOW_TIMEOUT,
 } from '@sentry/conventions/attributes';
 import { FUNCTION } from '@sentry/conventions/op';
-import type { PropagationContext, Scope } from '@sentry/core';
+import type { PropagationContext, Scope } from '@mytracelight/core';
 import {
   _INTERNAL_captureOptionsSetByUser,
   captureException,
@@ -21,7 +21,7 @@ import {
   startSpan,
   withIsolationScope,
   withScope,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import type {
   WorkflowDelayDuration,
   WorkflowEntrypoint,
@@ -187,7 +187,7 @@ class WrappedWorkflowStep implements WorkflowStep {
           },
         );
         // Deliver after the step span has ended, so the span rides this flush instead of
-        // starting an eager drain (same ordering as `wrapMethodWithSentry`'s teardown). The flush runs on the
+        // starting an eager drain (same ordering as `wrapMethodWithMyTraceLight`'s teardown). The flush runs on the
         // step's scope: the engine calls the step callback outside of `run()`, so the current scope here has
         // neither the client nor the run's trace, and envelopes without a DSC are dropped by Relay.
         return stepResult.then(
@@ -242,23 +242,23 @@ class WrappedWorkflowStep implements WorkflowStep {
 }
 
 /**
- * Instruments a Cloudflare Workflow class with Sentry.
+ * Instruments a Cloudflare Workflow class with MyTraceLight.
  *
  * @example
  * ```typescript
- * const InstrumentedWorkflow = instrumentWorkflowWithSentry(
- *   (env) => ({ dsn: env.SENTRY_DSN }),
+ * const InstrumentedWorkflow = instrumentWorkflowWithMyTraceLight(
+ *   (env) => ({ dsn: env.MYTRACELIGHT_DSN }),
  *   MyWorkflowClass
  * );
  *
  * export default InstrumentedWorkflow;
  * ```
  *
- * @param optionsCallback - Function that returns Sentry options to initialize Sentry
+ * @param optionsCallback - Function that returns MyTraceLight options to initialize MyTraceLight
  * @param WorkflowClass - The workflow class to instrument
  * @returns Instrumented workflow class with the same interface
  */
-export function instrumentWorkflowWithSentry<
+export function instrumentWorkflowWithMyTraceLight<
   E = DefaultEnv, // Environment type
   P = unknown, // Payload type
   // oxlint-disable-next-line typescript/no-explicit-any

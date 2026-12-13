@@ -1,7 +1,7 @@
-import * as Sentry from '@sentry/aws-serverless';
+import * as MyTraceLight from '@mytracelight/aws-serverless';
 
-Sentry.init({
-  dsn: process.env.SENTRY_DSN,
+MyTraceLight.init({
+  dsn: process.env.MYTRACELIGHT_DSN,
   debug: true,
-  integrations: [Sentry.serveTunnelIntegration()],
+  integrations: [MyTraceLight.serveTunnelIntegration()],
 });

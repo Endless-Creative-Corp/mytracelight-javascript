@@ -1,19 +1,19 @@
 import React, { lazy, Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
-import * as Sentry from '@sentry/react';
+import * as MyTraceLight from '@mytracelight/react';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: import.meta.env.PUBLIC_E2E_TEST_DSN,
   environment: import.meta.env.MODE || 'development',
-  integrations: [Sentry.browserTracingIntegration()],
+  integrations: [MyTraceLight.browserTracingIntegration()],
   tracesSampleRate: 1.0,
   tunnel: 'http://localhost:3031/',
 });
 
 // Workaround: propagate MFE identity from current scope to span attributes
-const client = Sentry.getClient()!;
+const client = MyTraceLight.getClient()!;
 client.on('spanStart', span => {
-  const mfeName = Sentry.getCurrentScope().getScopeData().tags['mfe.name'];
+  const mfeName = MyTraceLight.getCurrentScope().getScopeData().tags['mfe.name'];
   if (typeof mfeName === 'string') {
     span.setAttribute('mfe.name', mfeName);
   }

@@ -5,15 +5,15 @@ import * as path from 'path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { findServerInstrumentationFile, makeServerInstrumentationPlugin } from '../../src/vite/serverInstrumentation';
 
-const NITRO_PLUGIN_ID = '#sentry/tanstackstart-server-instrumentation';
-const NITRO_RELEASE_PLUGIN_ID = '#sentry/tanstackstart-release';
+const NITRO_PLUGIN_ID = '#mytracelight/tanstackstart-server-instrumentation';
+const NITRO_RELEASE_PLUGIN_ID = '#mytracelight/tanstackstart-release';
 const APP_PLUGIN = './server/plugins/app.ts';
 
 describe('server instrumentation', () => {
   let root: string;
 
   beforeEach(() => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-tanstackstart-'));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-tanstackstart-'));
   });
 
   afterEach(() => {
@@ -72,7 +72,7 @@ describe('server instrumentation', () => {
 
       expect(plugins).toEqual([NITRO_RELEASE_PLUGIN_ID, NITRO_PLUGIN_ID, APP_PLUGIN]);
       expect(virtual).toEqual({
-        [NITRO_RELEASE_PLUGIN_ID]: 'globalThis.SENTRY_RELEASE = { id: "my-app@1.2.3" };\nexport default () => {};\n',
+        [NITRO_RELEASE_PLUGIN_ID]: 'globalThis.MYTRACELIGHT_RELEASE = { id: "my-app@1.2.3" };\nexport default () => {};\n',
         [NITRO_PLUGIN_ID]: `import ${JSON.stringify(file)};\nexport default () => {};\n`,
       });
     });

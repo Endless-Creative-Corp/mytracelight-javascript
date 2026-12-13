@@ -11,8 +11,8 @@ import {
   DB_CONNECTION_STRING,
 } from '@sentry/conventions/attributes';
 import { DB } from '@sentry/conventions/op';
-import type { IntegrationFn, Scope, SpanAttributes } from '@sentry/core';
-import { isObjectLike, bindScopeToEmitter, defineIntegration, getCurrentScope, startInactiveSpan } from '@sentry/core';
+import type { IntegrationFn, Scope, SpanAttributes } from '@mytracelight/core';
+import { isObjectLike, bindScopeToEmitter, defineIntegration, getCurrentScope, startInactiveSpan } from '@mytracelight/core';
 import { getSqlQueryAttributes, getSqlSpanName } from '../utils/sql';
 import { setReturnedRows } from '../utils/returned-rows';
 import type { OrchestrionChannelContext } from '../orchestrion/types';
@@ -306,9 +306,9 @@ function getConnectionString(params: PgConnectionParams): string {
  * Diagnostics-channel-based `pg` (node-postgres) integration.
  *
  * Subscribes to the `orchestrion:pg:query`/`:connect` and
- * `orchestrion:pg-pool:connect` diagnostics_channels that Sentry's code
+ * `orchestrion:pg-pool:connect` diagnostics_channels that MyTraceLight's code
  * transform injects into `pg`'s `Client.prototype.query`/`connect`
- * and `pg-pool`'s `Pool.prototype.connect`. Requires the Sentry runtime
+ * and `pg-pool`'s `Pool.prototype.connect`. Requires the MyTraceLight runtime
  * hook or bundler plugin to be active.
  */
 export const postgresIntegration = /* @__PURE__ */ defineIntegration(_postgresIntegration);

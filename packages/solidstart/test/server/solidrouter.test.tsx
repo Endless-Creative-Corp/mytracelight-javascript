@@ -2,29 +2,29 @@ import type { MemoryHistory } from '@solidjs/router';
 import { createMemoryHistory, MemoryRouter, Route } from '@solidjs/router';
 import { render } from '@solidjs/testing-library';
 import { describe, expect, it, vi } from 'vitest';
-import { withSentryRouterRouting as withSentryClientRouterRouting } from '../../src/client/solidrouter';
-import { withSentryRouterRouting as withSentryServerRouterRouting } from '../../src/server/solidrouter';
+import { withMyTraceLightRouterRouting as withMyTraceLightClientRouterRouting } from '../../src/client/solidrouter';
+import { withMyTraceLightRouterRouting as withMyTraceLightServerRouterRouting } from '../../src/server/solidrouter';
 
 // solid router uses `window.scrollTo` when navigating
 vi.spyOn(global, 'scrollTo').mockImplementation(() => {});
 
-const renderRouter = (SentryRouter: typeof MemoryRouter, history: MemoryHistory) =>
+const renderRouter = (MyTraceLightRouter: typeof MemoryRouter, history: MemoryHistory) =>
   render(() => (
-    <SentryRouter root={() => <div>Root</div>} history={history}>
+    <MyTraceLightRouter root={() => <div>Root</div>} history={history}>
       <Route path="/" component={() => <div>Home</div>} />
-    </SentryRouter>
+    </MyTraceLightRouter>
   ));
 
-describe('withSentryRouterRouting', () => {
+describe('withMyTraceLightRouterRouting', () => {
   it('should render the same output as on client', () => {
-    const SentryClientRouter = withSentryClientRouterRouting(MemoryRouter);
-    const SentryServerRouter = withSentryServerRouterRouting(MemoryRouter);
+    const MyTraceLightClientRouter = withMyTraceLightClientRouterRouting(MemoryRouter);
+    const MyTraceLightServerRouter = withMyTraceLightServerRouterRouting(MemoryRouter);
 
     const history = createMemoryHistory();
     history.set({ value: '/' });
 
-    const { asFragment: asClientFragment } = renderRouter(SentryClientRouter, history);
-    const { asFragment: asServerFragment } = renderRouter(SentryServerRouter, history);
+    const { asFragment: asClientFragment } = renderRouter(MyTraceLightClientRouter, history);
+    const { asFragment: asServerFragment } = renderRouter(MyTraceLightServerRouter, history);
 
     expect(asClientFragment()).toEqual(asServerFragment());
   });

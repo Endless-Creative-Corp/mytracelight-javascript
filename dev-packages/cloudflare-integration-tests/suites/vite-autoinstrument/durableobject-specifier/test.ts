@@ -4,7 +4,7 @@ import { getSpanOp } from '../../../spanUtils';
 
 // The Durable Object is exported through a specifier list (`export { Counter }`)
 // instead of an inline `export class`. The transform renames the class to
-// `__SENTRY_ORIGINAL_Counter__` and rebinds `Counter` to the wrapped class, so
+// `__MYTRACELIGHT_ORIGINAL_Counter__` and rebinds `Counter` to the wrapped class, so
 // the DO storage spans only arrive if that specifier form was handled.
 it('auto-instruments a Durable Object exported via a specifier list', async ({ signal }) => {
   const runner = createRunner(__dirname).start(signal);

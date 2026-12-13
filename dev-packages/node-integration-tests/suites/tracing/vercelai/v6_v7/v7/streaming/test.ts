@@ -15,7 +15,7 @@ describe('Vercel AI integration (version 7)', () => {
 });
 
 // Regression test for https://github.com/getsentry/sentry-javascript/issues/26403: on `ai` 7.0.168-7.0.173,
-// streamText with tools failed with "ReadableStream is locked" once Sentry was loaded, at any sample rate.
+// streamText with tools failed with "ReadableStream is locked" once MyTraceLight was loaded, at any sample rate.
 describe('Vercel AI streamText with tools on a real provider (v7)', () => {
   const additionalDependencies = { ai: '^7.0.174', '@ai-sdk/openai': '^4.0.118' };
 

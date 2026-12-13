@@ -9,7 +9,7 @@ export { contextLinesIntegration } from './integrations/contextlines';
 export { graphqlClientIntegration } from './integrations/graphqlClient';
 export { viewHierarchyIntegration } from './integrations/view-hierarchy';
 
-export { replayIntegration, getReplay } from '@sentry/replay';
+export { replayIntegration, getReplay } from '@mytracelight/replay';
 export type {
   ReplayEventType,
   ReplayEventWithTime,
@@ -20,11 +20,11 @@ export type {
   ReplayFrameEvent,
   ReplaySpanFrame,
   ReplaySpanFrameEvent,
-} from '@sentry/replay';
+} from '@mytracelight/replay';
 
-export { replayCanvasIntegration } from '@sentry/replay-canvas';
+export { replayCanvasIntegration } from '@mytracelight/replay-canvas';
 export { feedbackAsyncIntegration, feedbackSyncIntegration, feedbackSyncIntegration as feedbackIntegration };
-export { getFeedback, sendFeedback } from '@sentry/feedback';
+export { getFeedback, sendFeedback } from '@mytracelight/feedback';
 
 export { defaultRequestInstrumentationOptions, instrumentOutgoingRequests } from './tracing/request';
 export {
@@ -33,7 +33,7 @@ export {
   startBrowserTracingNavigationSpan,
   startBrowserTracingPageLoadSpan,
 } from './tracing/browserTracingIntegration';
-export { elementTimingIntegration, getAbsoluteUrl, isBotUserAgent } from '@sentry/browser-utils';
+export { elementTimingIntegration, getAbsoluteUrl, isBotUserAgent } from '@mytracelight/browser-utils';
 export { normalizeStringifyValue } from './normalizeStringifyValue';
 export { reportPageLoaded } from './tracing/reportPageLoaded';
 export { setActiveSpanInBrowser } from './tracing/setActiveSpan';
@@ -49,8 +49,8 @@ export {
   resolveCurrentRoute,
   resolveRoute,
   setRouteProvider,
-} from '@sentry/browser-utils';
-export type { CachedRouteProvider, RouteProvider } from '@sentry/browser-utils';
+} from '@mytracelight/browser-utils';
+export type { CachedRouteProvider, RouteProvider } from '@mytracelight/browser-utils';
 export { interactionsIntegration } from './integrations/interactions';
 export { linkedTracesIntegration } from './integrations/linkedTraces';
 export { longTasksIntegration } from './integrations/longTasks';
@@ -86,9 +86,9 @@ export {
   logger,
   metrics,
   spanStreamingIntegration,
-} from '@sentry/core';
-export { startSpan, startInactiveSpan, startSpanManual } from '@sentry/core/browser';
-export type { Span, FeatureFlagsIntegration } from '@sentry/core';
+} from '@mytracelight/core';
+export { startSpan, startInactiveSpan, startSpanManual } from '@mytracelight/core/browser';
+export type { Span, FeatureFlagsIntegration } from '@mytracelight/core';
 export { makeBrowserOfflineTransport } from './transports/offline';
 export { browserProfilingIntegration } from './profiling/integration';
 export { spotlightBrowserIntegration } from './integrations/spotlight';

@@ -12,7 +12,7 @@ export default function FeedbackPage() {
   return (
     <div>
       <h1 data-testid="page-title">Feedback Test Area</h1>
-      <p>This is a test Next.JS website that implements the Sentry Feedback SDK.</p>
+      <p>This is a test Next.JS website that implements the MyTraceLight Feedback SDK.</p>
       <ul>
         <li>
           <fieldset data-testid="feedback-button-section">

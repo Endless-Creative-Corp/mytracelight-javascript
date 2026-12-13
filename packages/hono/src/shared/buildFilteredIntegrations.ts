@@ -1,5 +1,5 @@
-import type { Integration } from '@sentry/core';
-import { getIntegrationsToSetup } from '@sentry/core';
+import type { Integration } from '@mytracelight/core';
+import { getIntegrationsToSetup } from '@mytracelight/core';
 import { filterHonoIntegration } from './filterHonoIntegration';
 
 /**

@@ -1,14 +1,14 @@
-import { type InternalGlobal, stringifyForCodeInjection } from '@sentry/core';
+import { type InternalGlobal, stringifyForCodeInjection } from '@mytracelight/core';
 import MagicString from 'magic-string';
 import type { Plugin } from 'vite';
 import type { ResolvedKitConfig } from './kitConfig';
 import { getHooksFileName, makeEntryFileMatcher } from './svelteConfig';
 
-export type GlobalSentryValues = {
+export type GlobalMyTraceLightValues = {
   __sentry_sveltekit_output_dir?: string;
-  /** The release `sentryHandle` adds to the pages it renders */
+  /** The release `mytracelightHandle` adds to the pages it renders */
   __sentry_sveltekit_release?: string;
-  SENTRY_RELEASE?: { id?: string };
+  MYTRACELIGHT_RELEASE?: { id?: string };
 };
 
 /**
@@ -16,19 +16,19 @@ export type GlobalSentryValues = {
  * injected by the SvelteKit SDK at build time.
  * @see packages/sveltekit/src/vite/sourcemaps.ts
  */
-export type GlobalWithSentryValues = InternalGlobal & GlobalSentryValues;
+export type GlobalWithMyTraceLightValues = InternalGlobal & GlobalMyTraceLightValues;
 
 export const VIRTUAL_GLOBAL_VALUES_FILE = '\0sentry-inject-global-values-file';
 
 /**
- * @returns code that injects @param globalSentryValues into the global object.
+ * @returns code that injects @param globalMyTraceLightValues into the global object.
  */
-export function getGlobalValueInjectionCode(globalSentryValues: GlobalSentryValues): string {
-  if (Object.keys(globalSentryValues).length === 0) {
+export function getGlobalValueInjectionCode(globalMyTraceLightValues: GlobalMyTraceLightValues): string {
+  if (Object.keys(globalMyTraceLightValues).length === 0) {
     return '';
   }
 
-  const injectedValuesCode = Object.entries(globalSentryValues)
+  const injectedValuesCode = Object.entries(globalMyTraceLightValues)
     .map(([key, value]) => `globalThis["${key}"] = ${stringifyForCodeInjection(value)};`)
     .join('\n');
 
@@ -51,11 +51,11 @@ export function makeGlobalValuesInjectionPlugin(options: GlobalValuesInjectionOp
   // The SvelteKit config is only available once Vite has resolved its plugins, so we compute
   // the injected values lazily (but only once) instead of at plugin creation time.
   let injectionValuesPromise:
-    | Promise<{ globalSentryValues: GlobalSentryValues; isServerEntryFile: (id: string) => boolean }>
+    | Promise<{ globalMyTraceLightValues: GlobalMyTraceLightValues; isServerEntryFile: (id: string) => boolean }>
     | undefined;
 
   const getInjectionValues = (): Promise<{
-    globalSentryValues: GlobalSentryValues;
+    globalMyTraceLightValues: GlobalMyTraceLightValues;
     isServerEntryFile: (id: string) => boolean;
   }> =>
     (injectionValuesPromise ??= (async () => {
@@ -64,25 +64,25 @@ export function makeGlobalValuesInjectionPlugin(options: GlobalValuesInjectionOp
       const serverHooksFile = getHooksFileName(kitConfig, 'server');
       const adapterOutputDir = await getAdapterOutputDir();
 
-      const globalSentryValues: GlobalSentryValues = {
+      const globalMyTraceLightValues: GlobalMyTraceLightValues = {
         __sentry_sveltekit_output_dir: adapterOutputDir,
       };
 
       if (debug) {
-        console.log('[Sentry SvelteKit] Global values:', globalSentryValues);
+        console.log('[MyTraceLight SvelteKit] Global values:', globalMyTraceLightValues);
       }
 
       return {
-        globalSentryValues,
+        globalMyTraceLightValues,
         isServerEntryFile: makeEntryFileMatcher(kitConfig, [serverHooksFile, 'src/instrumentation.server']),
       };
     })());
 
   return {
-    name: 'sentry-sveltekit-global-values-injection-plugin',
+    name: 'mytracelight-sveltekit-global-values-injection-plugin',
 
     // Eagerly, not on the first `transform`: see the note on the adapter output dir in
-    // `sentrySvelteKit()`. Awaited so a failure surfaces as a config error, not a stray rejection.
+    // `mytracelightSvelteKit()`. Awaited so a failure surfaces as a config error, not a stray rejection.
     configResolved: async () => {
       await getInjectionValues();
     },
@@ -100,9 +100,9 @@ export function makeGlobalValuesInjectionPlugin(options: GlobalValuesInjectionOp
 
     load: async id => {
       if (id === VIRTUAL_GLOBAL_VALUES_FILE) {
-        const { globalSentryValues } = await getInjectionValues();
+        const { globalMyTraceLightValues } = await getInjectionValues();
         return {
-          code: getGlobalValueInjectionCode(globalSentryValues),
+          code: getGlobalValueInjectionCode(globalMyTraceLightValues),
         };
       }
       return null;

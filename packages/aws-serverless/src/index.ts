@@ -44,7 +44,7 @@ export {
   lastEventId,
   flush,
   close,
-  getSentryRelease,
+  getMyTraceLightRelease,
   createGetModuleFromFilename,
   createLangChainCallbackHandler,
   instrumentLangChainEmbeddings,
@@ -73,7 +73,7 @@ export {
   piAiIntegration,
   piDurableIntegration,
   mcpServerIntegration,
-  SentryMastraExporter,
+  MyTraceLightMastraExporter,
   createFlueInstrumentation,
   instrumentPostgresJsSql,
   modulesIntegration,
@@ -103,10 +103,10 @@ export {
   cron,
   parameterize,
   // oxlint-disable-next-line typescript/no-deprecated
-  SEMANTIC_ATTRIBUTE_SENTRY_OP,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_OP,
   // oxlint-disable-next-line typescript/no-deprecated
-  SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN,
-  SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE,
   dataloaderIntegration,
   expressIntegration,
   // oxlint-disable-next-line typescript/no-deprecated
@@ -148,7 +148,7 @@ export {
   getOtlpTracesEndpoint,
   childProcessIntegration,
   workerThreadsIntegration,
-  createSentryWinstonTransport,
+  createMyTraceLightWinstonTransport,
   hapiIntegration,
   // oxlint-disable-next-line typescript/no-deprecated
   setupHapiErrorHandler,
@@ -186,7 +186,7 @@ export {
   logger,
   consoleLoggingIntegration,
   createConsolaReporter,
-  wrapMcpServerWithSentry,
+  wrapMcpServerWithMyTraceLight,
   NODE_VERSION,
   featureFlagsIntegration,
   type FeatureFlagsIntegration,
@@ -206,22 +206,22 @@ export {
   eveInstrumentation,
   eveIntegration,
   getInstrumentedModuleNames,
-} from '@sentry/node';
+} from '@mytracelight/node';
 export type {
   ExhaustiveDataCollection,
   HandleTunnelRequestOptions,
   ServerTunnelOptions,
   TunnelRequestLike,
-} from '@sentry/node';
+} from '@mytracelight/node';
 
 export {
   captureConsoleIntegration,
   dedupeIntegration,
   extraErrorDataIntegration,
   rewriteFramesIntegration,
-} from '@sentry/core';
+} from '@mytracelight/core';
 
-export { awsIntegration } from '@sentry/server-utils';
+export { awsIntegration } from '@mytracelight/server-utils';
 export { awsLambdaIntegration } from './integration/awslambda';
 
 export { getDefaultIntegrations, init } from './init';

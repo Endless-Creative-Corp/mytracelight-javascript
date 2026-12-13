@@ -1,10 +1,10 @@
 import { describe, expect, it } from '@effect/vitest';
-import type { Event } from '@sentry/core';
-import { getClient, getMainCarrier } from '@sentry/core';
+import type { Event } from '@mytracelight/core';
+import { getClient, getMainCarrier } from '@mytracelight/core';
 import { Cause, Data, Effect, ErrorReporter, Layer } from 'effect';
 import { afterEach, beforeEach, vi } from 'vitest';
-import * as sentryClient from '../src/index.client';
-import * as sentryServer from '../src/index.server';
+import * as mytracelightClient from '../src/index.client';
+import * as mytracelightServer from '../src/index.server';
 
 const TEST_DSN = 'https://username@domain/123';
 
@@ -21,13 +21,13 @@ class FatalError extends Data.TaggedError('FatalError')<{ readonly message: stri
   readonly [ErrorReporter.severity] = 'Fatal' as const;
 }
 
-describe.each([[{ subSdkName: 'browser', Sentry: sentryClient }], [{ subSdkName: 'node', Sentry: sentryServer }]])(
-  'Sentry ErrorReporter ($subSdkName)',
-  ({ Sentry }) => {
+describe.each([[{ subSdkName: 'browser', MyTraceLight: mytracelightClient }], [{ subSdkName: 'node', MyTraceLight: mytracelightServer }]])(
+  'MyTraceLight ErrorReporter ($subSdkName)',
+  ({ MyTraceLight }) => {
     let events: Event[];
 
     function makeLayer(): Layer.Layer<never> {
-      return Sentry.layer({
+      return MyTraceLight.layer({
         dsn: TEST_DSN,
         transport: () => ({
           send: vi.fn().mockResolvedValue({}),
@@ -44,7 +44,7 @@ describe.each([[{ subSdkName: 'browser', Sentry: sentryClient }], [{ subSdkName:
 
     beforeEach(() => {
       events = [];
-      getMainCarrier().__SENTRY__ = undefined;
+      getMainCarrier().__MYTRACELIGHT__ = undefined;
     });
 
     afterEach(() => {
@@ -174,7 +174,7 @@ describe.each([[{ subSdkName: 'browser', Sentry: sentryClient }], [{ subSdkName:
       }).pipe(Effect.provide(makeLayer())),
     );
 
-    it.effect('reports a failure once when the Sentry layer is provided twice', () =>
+    it.effect('reports a failure once when the MyTraceLight layer is provided twice', () =>
       Effect.gen(function* () {
         yield* Effect.fail('Provided twice').pipe(Effect.withErrorReporting, Effect.exit);
         yield* flush;
@@ -183,7 +183,7 @@ describe.each([[{ subSdkName: 'browser', Sentry: sentryClient }], [{ subSdkName:
       }).pipe(Effect.provide(makeLayer()), Effect.provide(makeLayer())),
     );
 
-    it.effect('keeps reporters registered before the Sentry layer', () =>
+    it.effect('keeps reporters registered before the MyTraceLight layer', () =>
       Effect.gen(function* () {
         const userReporter = vi.fn();
 
@@ -214,9 +214,9 @@ describe.each([[{ subSdkName: 'browser', Sentry: sentryClient }], [{ subSdkName:
         expect(events).toHaveLength(1);
         expect(events[0]?.contexts?.trace?.trace_id).toEqual(expect.any(String));
       }).pipe(
-        Effect.provide(sentryServer.layerTracer),
+        Effect.provide(mytracelightServer.layerTracer),
         Effect.provide(
-          Sentry.layer({
+          MyTraceLight.layer({
             dsn: TEST_DSN,
             tracesSampleRate: 1,
             transport: () => ({

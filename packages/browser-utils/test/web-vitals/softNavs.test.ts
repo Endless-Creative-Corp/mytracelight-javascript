@@ -1,12 +1,12 @@
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BROWSER_NAVIGATION_ID } from '@sentry/conventions/attributes';
 
 const windowListeners = vi.hoisted(() => new Map<string, (event: unknown) => void>());
 const performanceHandlers = vi.hoisted(() => new Map<string, (data: { entries: unknown[] }) => void>());
 
-vi.mock('@sentry/core', async () => {
-  const actual = await vi.importActual('@sentry/core');
+vi.mock('@mytracelight/core', async () => {
+  const actual = await vi.importActual('@mytracelight/core');
   return { ...actual, spanToJSON: vi.fn() };
 });
 
@@ -29,7 +29,7 @@ vi.mock('../../src/instrumentation/performanceObserver', async () => {
 });
 
 function createMockSpan(op: string) {
-  vi.mocked(SentryCore.spanToJSON).mockReturnValue({ attributes: { 'sentry.op': op } } as never);
+  vi.mocked(MyTraceLightCore.spanToJSON).mockReturnValue({ attributes: { 'sentry.op': op } } as never);
   return { setAttribute: vi.fn() };
 }
 

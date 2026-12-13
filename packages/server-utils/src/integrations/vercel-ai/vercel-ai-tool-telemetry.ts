@@ -1,6 +1,6 @@
 import { SENTRY_OP } from '@sentry/conventions/attributes';
 import { GEN_AI_GENERATE_CONTENT } from '@sentry/conventions/op';
-import { getActiveSpan, handleCallbackErrors, spanToJSON } from '@sentry/core';
+import { getActiveSpan, handleCallbackErrors, spanToJSON } from '@mytracelight/core';
 import { GEN_AI_TOOL_CALL_ID_ATTRIBUTE } from '../../ai/core/gen-ai-attributes';
 import * as dc from '../../utils/diagnosticsChannel';
 import {

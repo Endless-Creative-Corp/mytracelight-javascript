@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequest } from '../../../../utils/helpers';
 import {
   expectedClickBreadcrumb,
@@ -14,24 +14,24 @@ import {
   waitForReplayRequest,
 } from '../../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest(
+mytracelightTest(
   '[error-mode] should start recording and switch to session mode once an error is thrown',
   async ({ getLocalTestUrl, page, browserName }) => {
     // This was sometimes flaky on webkit, so skipping for now
     if (browserName === 'webkit') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
-    let callsToSentry = 0;
+    let callsToMyTraceLight = 0;
     let errorEventId: string | undefined;
     const reqPromise0 = waitForReplayRequest(page, 0);
     const reqPromise1 = waitForReplayRequest(page, 1);
     const reqPromise2 = waitForReplayRequest(page, 2);
     const reqErrorPromise = waitForErrorRequest(page);
 
-    await page.route(/^https:\/\/dsn\.ingest\.sentry\.io\//, route => {
+    await page.route(/^https:\/\/dsn\.ingest\.mytracelight\.io\//, route => {
       const event = envelopeRequestParser(route.request());
       // error events have no type field
       if (event && !event.type && event.event_id) {
@@ -39,7 +39,7 @@ sentryTest(
       }
       // We only want to count errors & replays here
       if (event && (!event.type || isReplayEvent(event))) {
-        callsToSentry++;
+        callsToMyTraceLight++;
       }
 
       return route.fulfill({
@@ -57,15 +57,15 @@ sentryTest(
       new Promise(resolve => setTimeout(resolve, 1000)),
     ]);
 
-    expect(callsToSentry).toEqual(0);
+    expect(callsToMyTraceLight).toEqual(0);
 
     const [req0] = await Promise.all([reqPromise0, page.locator('#error').click()]);
 
-    expect(callsToSentry).toEqual(2); // 1 error, 1 replay event
+    expect(callsToMyTraceLight).toEqual(2); // 1 error, 1 replay event
 
     const [req1] = await Promise.all([reqPromise1, page.locator('#go-background').click(), reqErrorPromise]);
 
-    expect(callsToSentry).toEqual(3); // 1 error, 2 replay events
+    expect(callsToMyTraceLight).toEqual(3); // 1 error, 2 replay events
 
     await page.locator('#log').click();
 
@@ -80,7 +80,7 @@ sentryTest(
     const event2 = getReplayEvent(req2);
     const content2 = getReplayRecordingContent(req2);
 
-    expect(callsToSentry).toBe(4); // 1 error, 3 replay events
+    expect(callsToMyTraceLight).toBe(4); // 1 error, 3 replay events
 
     expect(event0).toEqual(
       getExpectedReplayEvent({

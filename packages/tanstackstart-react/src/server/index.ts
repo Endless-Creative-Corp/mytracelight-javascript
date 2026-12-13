@@ -1,18 +1,18 @@
 // import/export got a false positive, and affects most of our index barrel files
 // can be removed once following issue is fixed: https://github.com/import-js/eslint-plugin-import/issues/703
 /* eslint-disable import/export */
-import type { Integration } from '@sentry/core';
-import { defineIntegration } from '@sentry/core';
+import type { Integration } from '@mytracelight/core';
+import { defineIntegration } from '@mytracelight/core';
 
-export * from '@sentry/node';
+export * from '@mytracelight/node';
 
 export { init } from './sdk';
-export { wrapFetchWithSentry } from './wrapFetchWithSentry';
-export { wrapMiddlewaresWithSentry } from './middleware';
-export { sentryGlobalRequestMiddleware, sentryGlobalFunctionMiddleware } from './globalMiddleware';
+export { wrapFetchWithMyTraceLight } from './wrapFetchWithMyTraceLight';
+export { wrapMiddlewaresWithMyTraceLight } from './middleware';
+export { mytracelightGlobalRequestMiddleware, mytracelightGlobalFunctionMiddleware } from './globalMiddleware';
 // Prefixed because only the code the Vite plugin injects imports it.
 export { addReleaseMetaTag as _INTERNAL_addReleaseMetaTag } from './releaseMetaTag';
-export { createSentryTunnelRoute, registerSentryServerTunnelRoute, setTunnelRoute } from './tunnelRoute';
+export { createMyTraceLightTunnelRoute, registerMyTraceLightServerTunnelRoute, setTunnelRoute } from './tunnelRoute';
 
 /**
  * A no-op stub of the replay integration for the server. Router setup code is shared between client and server,

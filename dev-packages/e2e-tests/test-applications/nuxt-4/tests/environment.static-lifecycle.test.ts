@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError, waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForError, waitForTransaction } from '@mytracelight-internal/test-utils';
 import { isDevMode } from './isDevMode';
 import { waitForHydration } from './waitForHydration';
 

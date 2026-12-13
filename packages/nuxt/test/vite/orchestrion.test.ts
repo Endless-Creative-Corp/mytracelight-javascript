@@ -1,7 +1,7 @@
 import type { Nuxt } from '@nuxt/schema';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mockSentryOrchestrionPlugin = vi.fn(() => ({ name: 'sentry-orchestrion-plugin' }));
+const mockMyTraceLightOrchestrionPlugin = vi.fn(() => ({ name: 'mytracelight-orchestrion-plugin' }));
 const mockCommonJSInteropOptions = {
   requireReturnsDefault: vi.fn(),
   ignoreTryCatch: vi.fn(),
@@ -26,27 +26,27 @@ function createMockNuxt(options: { _prepare?: boolean; dev?: boolean } = {}) {
 
 describe('setupOrchestrion', () => {
   beforeAll(async () => {
-    vi.doMock('@sentry/server-utils/orchestrion/config', () => ({
+    vi.doMock('@mytracelight/server-utils/orchestrion/config', () => ({
       INSTRUMENTED_MODULE_NAMES: ['mysql', 'ioredis'],
     }));
-    vi.doMock('@sentry/server-utils/orchestrion/rollup', () => ({
-      sentryOrchestrionPlugin: mockSentryOrchestrionPlugin,
-      sentryCommonJSInteropPlugin: () => ({ name: 'sentry-commonjs-interop' }),
+    vi.doMock('@mytracelight/server-utils/orchestrion/rollup', () => ({
+      mytracelightOrchestrionPlugin: mockMyTraceLightOrchestrionPlugin,
+      mytracelightCommonJSInteropPlugin: () => ({ name: 'mytracelight-commonjs-interop' }),
       commonJSInteropOptions: () => mockCommonJSInteropOptions,
     }));
-    // The module reaches `@sentry/core` and `@nuxt/kit` through `./utils`. Transforming those
+    // The module reaches `@mytracelight/core` and `@nuxt/kit` through `./utils`. Transforming those
     // charged the first test, which timed out on slower CI runners. The tests never reset the
     // module registry, so this one evaluation is the one they all reuse.
     await import('../../src/vite/orchestrion');
   }, 60_000);
 
   afterAll(() => {
-    vi.doUnmock('@sentry/server-utils/orchestrion/config');
-    vi.doUnmock('@sentry/server-utils/orchestrion/rollup');
+    vi.doUnmock('@mytracelight/server-utils/orchestrion/config');
+    vi.doUnmock('@mytracelight/server-utils/orchestrion/rollup');
   });
 
   beforeEach(() => {
-    mockSentryOrchestrionPlugin.mockClear();
+    mockMyTraceLightOrchestrionPlugin.mockClear();
   });
 
   it('adds the transformer and preserves existing inline dependencies', async () => {
@@ -61,11 +61,11 @@ describe('setupOrchestrion', () => {
     setupOrchestrion(mockNuxt as unknown as Nuxt, 'nitro2', true);
     await mockNuxt.triggerHook('nitro:config', nitroConfig);
 
-    expect(mockSentryOrchestrionPlugin).toHaveBeenCalledOnce();
+    expect(mockMyTraceLightOrchestrionPlugin).toHaveBeenCalledOnce();
     expect(nitroConfig.rollupConfig.plugins).toEqual([
       existingPlugin,
-      { name: 'sentry-orchestrion-plugin' },
-      { name: 'sentry-commonjs-interop' },
+      { name: 'mytracelight-orchestrion-plugin' },
+      { name: 'mytracelight-commonjs-interop' },
     ]);
     expect(nitroConfig.externals.inline).toEqual(['ioredis', 'custom-dependency', 'mysql', 'standard-as-callback']);
   });
@@ -78,8 +78,8 @@ describe('setupOrchestrion', () => {
     setupOrchestrion(mockNuxt as unknown as Nuxt, 'nitro2', false);
     await mockNuxt.triggerHook('nitro:config', nitroConfig);
 
-    expect(mockSentryOrchestrionPlugin).toHaveBeenCalledWith({
-      dcModule: '@sentry/cloudflare/orchestrion-diagnostics-channel',
+    expect(mockMyTraceLightOrchestrionPlugin).toHaveBeenCalledWith({
+      dcModule: '@mytracelight/cloudflare/orchestrion-diagnostics-channel',
     });
   });
 
@@ -91,7 +91,7 @@ describe('setupOrchestrion', () => {
     setupOrchestrion(mockNuxt as unknown as Nuxt, 'nitro2', true);
     await mockNuxt.triggerHook('nitro:config', nitroConfig);
 
-    expect(mockSentryOrchestrionPlugin).toHaveBeenCalledWith({});
+    expect(mockMyTraceLightOrchestrionPlugin).toHaveBeenCalledWith({});
   });
 
   it('does not run without a server config file on a non-Cloudflare preset', async () => {
@@ -102,7 +102,7 @@ describe('setupOrchestrion', () => {
     setupOrchestrion(mockNuxt as unknown as Nuxt, 'nitro2', false);
     await mockNuxt.triggerHook('nitro:config', nitroConfig);
 
-    expect(mockSentryOrchestrionPlugin).not.toHaveBeenCalled();
+    expect(mockMyTraceLightOrchestrionPlugin).not.toHaveBeenCalled();
     expect(nitroConfig).toEqual({ preset: 'node-server' });
   });
 
@@ -115,7 +115,7 @@ describe('setupOrchestrion', () => {
     await mockNuxt.triggerHook('nitro:config', nitroConfig);
 
     expect(nitroConfig).toEqual({
-      rollupConfig: { plugins: [{ name: 'sentry-orchestrion-plugin' }, { name: 'sentry-commonjs-interop' }] },
+      rollupConfig: { plugins: [{ name: 'mytracelight-orchestrion-plugin' }, { name: 'mytracelight-commonjs-interop' }] },
       externals: { inline: ['mysql', 'ioredis', 'standard-as-callback'] },
       commonJS: mockCommonJSInteropOptions,
     });
@@ -130,7 +130,7 @@ describe('setupOrchestrion', () => {
     await mockNuxt.triggerHook('nitro:config', nitroConfig);
 
     expect(nitroConfig).toEqual({
-      rollupConfig: { plugins: [{ name: 'sentry-orchestrion-plugin' }, { name: 'sentry-commonjs-interop' }] },
+      rollupConfig: { plugins: [{ name: 'mytracelight-orchestrion-plugin' }, { name: 'mytracelight-commonjs-interop' }] },
       commonJS: mockCommonJSInteropOptions,
     });
   });
@@ -158,7 +158,7 @@ describe('setupOrchestrion', () => {
     setupOrchestrion(mockNuxt as unknown as Nuxt, 'nitro2', true, false);
     await mockNuxt.triggerHook('nitro:config', nitroConfig);
 
-    expect(mockSentryOrchestrionPlugin).not.toHaveBeenCalled();
+    expect(mockMyTraceLightOrchestrionPlugin).not.toHaveBeenCalled();
     expect(nitroConfig).toEqual({});
   });
 
@@ -171,7 +171,7 @@ describe('setupOrchestrion', () => {
     await mockNuxt.triggerHook('nitro:config', nitroConfig);
 
     // Nothing to transform in dev, and inlining the CommonJS drivers there breaks them.
-    expect(mockSentryOrchestrionPlugin).not.toHaveBeenCalled();
+    expect(mockMyTraceLightOrchestrionPlugin).not.toHaveBeenCalled();
     expect(nitroConfig).toEqual({});
   });
 
@@ -183,7 +183,7 @@ describe('setupOrchestrion', () => {
     setupOrchestrion(mockNuxt as unknown as Nuxt, 'nitro2', true);
     await mockNuxt.triggerHook('nitro:config', nitroConfig);
 
-    expect(mockSentryOrchestrionPlugin).not.toHaveBeenCalled();
+    expect(mockMyTraceLightOrchestrionPlugin).not.toHaveBeenCalled();
     expect(nitroConfig).toEqual({ rollupConfig: { plugins: [] } });
   });
 });

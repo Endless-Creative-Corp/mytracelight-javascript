@@ -2,7 +2,7 @@ import { getClient } from '../currentScopes';
 import type { CoreOptions } from '../types/options';
 
 // Treeshakable guard to remove all code related to tracing
-declare const __SENTRY_TRACING__: boolean | undefined;
+declare const __MYTRACELIGHT_TRACING__: boolean | undefined;
 
 /**
  * Determines if span recording is currently enabled.
@@ -23,7 +23,7 @@ declare const __SENTRY_TRACING__: boolean | undefined;
 export function hasSpansEnabled(
   maybeOptions?: Pick<CoreOptions, 'tracesSampleRate' | 'tracesSampler'> | undefined,
 ): boolean {
-  if (typeof __SENTRY_TRACING__ === 'boolean' && !__SENTRY_TRACING__) {
+  if (typeof __MYTRACELIGHT_TRACING__ === 'boolean' && !__MYTRACELIGHT_TRACING__) {
     return false;
   }
 

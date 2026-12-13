@@ -1,7 +1,7 @@
-import { mcpFeedbackIntegration } from '@sentry/mcp';
-import * as Sentry from '@sentry/node';
+import { mcpFeedbackIntegration } from '@mytracelight/mcp';
+import * as MyTraceLight from '@mytracelight/node';
 
-Sentry.init({
+MyTraceLight.init({
   environment: 'qa', // dynamic sampling bias to keep transactions
   dsn: process.env.E2E_TEST_DSN,
   debug: !!process.env.DEBUG,

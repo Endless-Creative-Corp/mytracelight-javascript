@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 
 test('Workflow emits error event on every retry attempt (legacy behavior without step context)', async ({
   baseURL,

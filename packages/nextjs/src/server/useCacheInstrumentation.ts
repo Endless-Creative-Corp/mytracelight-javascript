@@ -12,7 +12,7 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { CACHE_GET, CACHE_PUT } from '@sentry/conventions/op';
-import type { Span, SpanContextData } from '@sentry/core';
+import type { Span, SpanContextData } from '@mytracelight/core';
 import {
   CACHE_OPERATION_NAMES,
   debug,
@@ -28,7 +28,7 @@ import {
   spanToTraceHeader,
   startSpan,
   timestampInSeconds,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { DEBUG_BUILD } from '../common/debug-build';
 import { getCacheFunctionSourceFile } from './useCacheSourceFile';
 
@@ -37,9 +37,9 @@ import { getCacheFunctionSourceFile } from './useCacheSourceFile';
 // double-wrap guards must also live on `globalThis`.
 const NEXT_CACHE_HANDLERS_MAP = Symbol.for('@next/cache-handlers-map');
 const NEXT_PRIVATE_CACHE_HANDLER = Symbol.for('@next/cache-handlers-private');
-const SENTRY_CACHE_INSTRUMENTED = Symbol.for('sentry.nextjs.cacheHandlersInstrumented');
-const SENTRY_WRAPPED_HANDLERS = Symbol.for('sentry.nextjs.wrappedCacheHandlers');
-const SENTRY_CACHE_ORIGINS = Symbol.for('sentry.nextjs.cacheOrigins');
+const MYTRACELIGHT_CACHE_INSTRUMENTED = Symbol.for('sentry.nextjs.cacheHandlersInstrumented');
+const MYTRACELIGHT_WRAPPED_HANDLERS = Symbol.for('sentry.nextjs.wrappedCacheHandlers');
+const MYTRACELIGHT_CACHE_ORIGINS = Symbol.for('sentry.nextjs.cacheOrigins');
 
 const INTEGRATION_NAME = 'NextjsUseCache';
 const CACHE_SPAN_ORIGIN = 'auto.cache.nextjs';
@@ -74,7 +74,7 @@ interface UseCacheEntry {
   /** `cacheTag()` tags, excluding implicit soft tags */
   tags?: unknown[];
   /**
-   * Set by Sentry, not by Next.js. Holds the `sentry-trace` header of the fill's `cache.put` span.
+   * Set by MyTraceLight, not by Next.js. Holds the `sentry-trace` header of the fill's `cache.put` span.
    * Handlers that keep unknown entry properties carry it to hits on other instances.
    */
   __sentryCacheOrigin?: unknown;
@@ -83,9 +83,9 @@ interface UseCacheEntry {
 type GlobalWithCacheHandlers = typeof globalThis & {
   [NEXT_CACHE_HANDLERS_MAP]?: Map<string, UseCacheHandler>;
   [NEXT_PRIVATE_CACHE_HANDLER]?: UseCacheHandler;
-  [SENTRY_CACHE_INSTRUMENTED]?: boolean;
-  [SENTRY_WRAPPED_HANDLERS]?: WeakSet<object>;
-  [SENTRY_CACHE_ORIGINS]?: LRUMap<string, CacheOrigin>;
+  [MYTRACELIGHT_CACHE_INSTRUMENTED]?: boolean;
+  [MYTRACELIGHT_WRAPPED_HANDLERS]?: WeakSet<object>;
+  [MYTRACELIGHT_CACHE_ORIGINS]?: LRUMap<string, CacheOrigin>;
 };
 
 interface CacheOrigin {
@@ -183,10 +183,10 @@ function recordCacheEntry(span: Span, entry: unknown): boolean {
 // fill can use it. Lives on `globalThis`, like the rest of the instrumentation state.
 function getCacheOrigins(): LRUMap<string, CacheOrigin> {
   const globalWithCacheHandlers = globalThis as GlobalWithCacheHandlers;
-  if (!globalWithCacheHandlers[SENTRY_CACHE_ORIGINS]) {
-    globalWithCacheHandlers[SENTRY_CACHE_ORIGINS] = new LRUMap(CACHE_ORIGINS_MAX_SIZE);
+  if (!globalWithCacheHandlers[MYTRACELIGHT_CACHE_ORIGINS]) {
+    globalWithCacheHandlers[MYTRACELIGHT_CACHE_ORIGINS] = new LRUMap(CACHE_ORIGINS_MAX_SIZE);
   }
-  return globalWithCacheHandlers[SENTRY_CACHE_ORIGINS];
+  return globalWithCacheHandlers[MYTRACELIGHT_CACHE_ORIGINS];
 }
 
 /**
@@ -239,7 +239,7 @@ function patchCacheOrigin(pendingEntry: Promise<unknown>, origin: string): Promi
     return entry;
   });
   // A handler can fail the write without reading the entry. A failed entry then has no other
-  // rejection handler, and Sentry must not cause an unhandled rejection.
+  // rejection handler, and MyTraceLight must not cause an unhandled rejection.
   patchedEntry.catch(() => undefined);
   return patchedEntry;
 }
@@ -279,10 +279,10 @@ function isCacheHandler(value: unknown): value is UseCacheHandler {
 // A WeakSet instead of a marker property, because frozen or proxied handlers reject new properties.
 function getWrappedHandlers(): WeakSet<object> {
   const globalWithCacheHandlers = globalThis as GlobalWithCacheHandlers;
-  if (!globalWithCacheHandlers[SENTRY_WRAPPED_HANDLERS]) {
-    globalWithCacheHandlers[SENTRY_WRAPPED_HANDLERS] = new WeakSet();
+  if (!globalWithCacheHandlers[MYTRACELIGHT_WRAPPED_HANDLERS]) {
+    globalWithCacheHandlers[MYTRACELIGHT_WRAPPED_HANDLERS] = new WeakSet();
   }
-  return globalWithCacheHandlers[SENTRY_WRAPPED_HANDLERS];
+  return globalWithCacheHandlers[MYTRACELIGHT_WRAPPED_HANDLERS];
 }
 
 // One origin namespace per wrapped handler, so identical cache keys in different cache stores
@@ -290,7 +290,7 @@ function getWrappedHandlers(): WeakSet<object> {
 let wrappedHandlerCount = 0;
 
 function instrumentHandler(handler: unknown): void {
-  // Runs inside Next.js' handler registration, which must never fail because of Sentry.
+  // Runs inside Next.js' handler registration, which must never fail because of MyTraceLight.
   try {
     const wrappedHandlers = getWrappedHandlers();
     if (!isCacheHandler(handler) || wrappedHandlers.has(handler)) {
@@ -334,7 +334,7 @@ function instrumentHandler(handler: unknown): void {
         // span covers producing and storing the entry, not just the write.
         return startCacheSpan(CACHE_PUT, digest, sourceFile ? { [CODE_FILE_PATH]: sourceFile } : {}, span => {
           // Read `isRecording()` before the write. The span ends with the write, and a handler can
-          // resolve the write before it reads the entry. A span dropped by `ignoreSpans` never reaches Sentry, so
+          // resolve the write before it reads the entry. A span dropped by `ignoreSpans` never reaches MyTraceLight, so
           // a link to it would be broken.
           if (!span.isRecording()) {
             return originalSet.call(this, cacheKey, pendingEntry);
@@ -406,10 +406,10 @@ export function _instrumentUseCacheHandlers(): void {
   try {
     const globalWithCacheHandlers = globalThis as GlobalWithCacheHandlers;
 
-    if (globalWithCacheHandlers[SENTRY_CACHE_INSTRUMENTED]) {
+    if (globalWithCacheHandlers[MYTRACELIGHT_CACHE_INSTRUMENTED]) {
       return;
     }
-    globalWithCacheHandlers[SENTRY_CACHE_INSTRUMENTED] = true;
+    globalWithCacheHandlers[MYTRACELIGHT_CACHE_INSTRUMENTED] = true;
 
     instrumentWhenAssigned(NEXT_CACHE_HANDLERS_MAP, value => {
       if (value instanceof Map) {
@@ -433,7 +433,7 @@ export const nextjsUseCacheIntegration = defineIntegration(() => {
   return {
     name: INTEGRATION_NAME,
     setup(client) {
-      // The resolved client options also cover tracing enabled via `SENTRY_TRACES_SAMPLE_RATE`.
+      // The resolved client options also cover tracing enabled via `MYTRACELIGHT_TRACES_SAMPLE_RATE`.
       if (hasSpansEnabled(client.getOptions())) {
         _instrumentUseCacheHandlers();
       }

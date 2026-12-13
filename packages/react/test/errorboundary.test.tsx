@@ -1,8 +1,8 @@
 /**
  * @vitest-environment jsdom
  */
-import { getClient, Scope, setCurrentClient } from '@sentry/browser';
-import type { Client } from '@sentry/core';
+import { getClient, Scope, setCurrentClient } from '@mytracelight/browser';
+import type { Client } from '@mytracelight/core';
 import { fireEvent, render, screen } from '@testing-library/react';
 import * as React from 'react';
 import { useState } from 'react';
@@ -16,7 +16,7 @@ const mockShowReportDialog = vi.fn();
 const mockClientOn = vi.fn();
 const EVENT_ID = 'test-id-123';
 
-vi.mock('@sentry/browser', async requireActual => {
+vi.mock('@mytracelight/browser', async requireActual => {
   return {
     ...(await requireActual()),
     captureException: (...args: unknown[]) => {
@@ -352,10 +352,10 @@ describe('ErrorBoundary', () => {
 
       expect(errorString).toBe('Error: boom');
       /*
-        at Boo (/path/to/sentry-javascript/packages/react/test/errorboundary.test.tsx:23:20)
-        at Bam (/path/to/sentry-javascript/packages/react/test/errorboundary.test.tsx:40:11)
-        at ErrorBoundary (/path/to/sentry-javascript/packages/react/src/errorboundary.tsx:2026:39)
-        at TestApp (/path/to/sentry-javascript/packages/react/test/errorboundary.test.tsx:22:23)
+        at Boo (/path/to/mytracelight-javascript/packages/react/test/errorboundary.test.tsx:23:20)
+        at Bam (/path/to/mytracelight-javascript/packages/react/test/errorboundary.test.tsx:40:11)
+        at ErrorBoundary (/path/to/mytracelight-javascript/packages/react/src/errorboundary.tsx:2026:39)
+        at TestApp (/path/to/mytracelight-javascript/packages/react/test/errorboundary.test.tsx:22:23)
       */
       expect(compStack).toMatch(
         /\s+(at Boo) \(.*?\)\s+(at Bam) \(.*?\)\s+(at ErrorBoundary) \(.*?\)\s+(at TestApp) \(.*?\)/g,
@@ -579,7 +579,7 @@ describe('ErrorBoundary', () => {
       expect(mockCaptureException).toHaveBeenCalledTimes(1);
     });
 
-    it('shows a Sentry Report Dialog with correct options if client does not have hooks', () => {
+    it('shows a MyTraceLight Report Dialog with correct options if client does not have hooks', () => {
       expect(getClient()).toBeUndefined();
 
       const options = { title: 'custom title' };
@@ -598,7 +598,7 @@ describe('ErrorBoundary', () => {
       expect(mockShowReportDialog).toHaveBeenCalledWith({ ...options, eventId: EVENT_ID });
     });
 
-    it('shows a Sentry Report Dialog with correct options if client has hooks', () => {
+    it('shows a MyTraceLight Report Dialog with correct options if client has hooks', () => {
       let callback: any;
 
       const clientBefore = getClient();

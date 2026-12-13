@@ -1,5 +1,5 @@
 import type { DurableObjectStorage } from '@cloudflare/workers-types';
-import { getIsolationScope, getMainCarrier } from '@sentry/core';
+import { getIsolationScope, getMainCarrier } from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { instrumentChatAgentConversation } from '../src/instrumentations/agents/instrumentChatAgentConversation';
 import {
@@ -8,7 +8,7 @@ import {
   setAgentConversationId,
 } from '../src/instrumentations/agents/types';
 
-/** `uuid4()` from `@sentry/core` returns 32 hex characters, without dashes. */
+/** `uuid4()` from `@mytracelight/core` returns 32 hex characters, without dashes. */
 const UUID_PATTERN = /^[0-9a-f]{32}$/;
 
 function mockStorage(stored?: string): {
@@ -41,7 +41,7 @@ function mockCtx(stored?: string): {
 
 /**
  * The conversation id is written to the isolation scope — the scope the public
- * `Sentry.setConversationId()` targets — so that an explicit user call can override it.
+ * `MyTraceLight.setConversationId()` targets — so that an explicit user call can override it.
  */
 function spyOnSetConversationId(): ReturnType<typeof vi.fn> {
   const setConversationId = vi.fn();
@@ -52,7 +52,7 @@ function spyOnSetConversationId(): ReturnType<typeof vi.fn> {
 describe('instrumentChatAgentConversation', () => {
   afterEach(() => {
     vi.restoreAllMocks();
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   it('sets a generated conversation id during a chat turn', async () => {

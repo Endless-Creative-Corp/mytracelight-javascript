@@ -261,7 +261,7 @@ describe('LangGraph integration', () => {
   });
 
   // createReactAgent tests.
-  // Spans are asserted order-independently: the span-array order is not a protocol guarantee (Sentry
+  // Spans are asserted order-independently: the span-array order is not a protocol guarantee (MyTraceLight
   // rebuilds the tree from `parent_span_id`), and the provider emits tree order while the OTel exporter
   // emits finish order (the `http.client` that the chat span wraps finishes before the chat span itself).
   createEsmAndCjsTests(__dirname, 'agent-scenario.mjs', 'instrument-agent.mjs', (createRunner, test) => {

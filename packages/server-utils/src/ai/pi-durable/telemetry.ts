@@ -1,4 +1,4 @@
-import { getActiveSpan, getTraceData } from '@sentry/core';
+import { getActiveSpan, getTraceData } from '@mytracelight/core';
 import type { PiTelemetryCarrier, PiTelemetryPropagation, PiTelemetrySpan } from './types';
 
 const SUBMIT_SPAN = 'pi.durable.submit';
@@ -11,7 +11,7 @@ const propagation: PiTelemetryPropagation = {
 };
 
 /**
- * A pi-telemetry adapter that records nothing. It only carries the Sentry trace of the code that
+ * A pi-telemetry adapter that records nothing. It only carries the MyTraceLight trace of the code that
  * submits an input to the task phases that run it: pi-durable stores what `inject()` returns with
  * the submission and its tasks, and gives it back to `extract()` when a phase starts, also after a
  * restart.
@@ -46,6 +46,6 @@ function captureCarrier(): PiTelemetryCarrier | undefined {
   // Without a span, the trace is that of the scope, which all code outside a request shares. Runs
   // that have nothing in common would end up in one trace.
   const span = getActiveSpan();
-  const { 'sentry-trace': sentryTrace, baggage } = span ? getTraceData({ span }) : {};
-  return sentryTrace ? { 'sentry-trace': sentryTrace, ...(baggage ? { baggage } : {}) } : undefined;
+  const { 'sentry-trace': mytracelightTrace, baggage } = span ? getTraceData({ span }) : {};
+  return mytracelightTrace ? { 'sentry-trace': mytracelightTrace, ...(baggage ? { baggage } : {}) } : undefined;
 }

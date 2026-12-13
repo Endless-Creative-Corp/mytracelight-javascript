@@ -1,11 +1,11 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   integrations: [
-    Sentry.browserTracingIntegration({
+    MyTraceLight.browserTracingIntegration({
       idleTimeout: 4000,
       enableLongTask: false,
       enableInp: true,
@@ -25,10 +25,10 @@ Sentry.init({
   debug: true,
 });
 
-const client = Sentry.getClient();
+const client = MyTraceLight.getClient();
 
 // Force page load transaction name to a testable value
-Sentry.startBrowserTracingPageLoadSpan(client, {
+MyTraceLight.startBrowserTracingPageLoadSpan(client, {
   name: 'test-url',
   attributes: {
     ['sentry.segment.name.source']: 'url',

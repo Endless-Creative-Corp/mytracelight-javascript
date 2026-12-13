@@ -12,14 +12,14 @@
     "test:assert": "pnpm test"
   },
   "dependencies": {
-    "@sentry/node": "file:../../packed/sentry-node-packed.tgz",
-    "@sentry/sveltekit": "file:../../packed/sentry-sveltekit-packed.tgz",
-    "@sentry/remix": "file:../../packed/sentry-remix-packed.tgz",
-    "@sentry/astro": "file:../../packed/sentry-astro-packed.tgz",
-    "@sentry/nextjs": "file:../../packed/sentry-nextjs-packed.tgz",
-    "@sentry/aws-serverless": "file:../../packed/sentry-aws-serverless-packed.tgz",
-    "@sentry/google-cloud-serverless": "file:../../packed/sentry-google-cloud-serverless-packed.tgz",
-    "@sentry/bun": "file:../../packed/sentry-bun-packed.tgz",
+    "@mytracelight/node": "file:../../packed/mytracelight-node-packed.tgz",
+    "@mytracelight/sveltekit": "file:../../packed/mytracelight-sveltekit-packed.tgz",
+    "@mytracelight/remix": "file:../../packed/mytracelight-remix-packed.tgz",
+    "@mytracelight/astro": "file:../../packed/mytracelight-astro-packed.tgz",
+    "@mytracelight/nextjs": "file:../../packed/mytracelight-nextjs-packed.tgz",
+    "@mytracelight/aws-serverless": "file:../../packed/mytracelight-aws-serverless-packed.tgz",
+    "@mytracelight/google-cloud-serverless": "file:../../packed/mytracelight-google-cloud-serverless-packed.tgz",
+    "@mytracelight/bun": "file:../../packed/mytracelight-bun-packed.tgz",
     "@types/node": "^18.19.1",
     "typescript": "~5.0.0"
   }

@@ -1,4 +1,4 @@
-import type { SerializedStreamedSpanContainer } from '@sentry/core';
+import type { SerializedStreamedSpanContainer } from '@mytracelight/core';
 import { afterAll, expect, describe } from 'vitest';
 import {
   GEN_AI_CONVERSATION_ID,

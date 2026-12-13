@@ -1,5 +1,5 @@
-import type { Client, Event, IntegrationFn, Primitive, StackParser } from '@sentry/core';
-import type { ServerRuntimeClient } from '@sentry/core/server';
+import type { Client, Event, IntegrationFn, Primitive, StackParser } from '@mytracelight/core';
+import type { ServerRuntimeClient } from '@mytracelight/core/server';
 import {
   captureEvent,
   defineIntegration,
@@ -8,7 +8,7 @@ import {
   getClient,
   isObjectLike,
   isPrimitive,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import process from 'node:process';
 
 type GlobalHandlersIntegrationsOptionKeys = 'error' | 'unhandledrejection';
@@ -50,9 +50,9 @@ const _globalHandlersIntegration = ((options?: GlobalHandlersIntegrations) => {
  * Enabled by default in the Deno SDK.
  *
  * ```js
- * Sentry.init({
+ * MyTraceLight.init({
  *   integrations: [
- *     Sentry.globalHandlersIntegration(),
+ *     MyTraceLight.globalHandlersIntegration(),
  *   ],
  * })
  * ```

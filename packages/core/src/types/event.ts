@@ -16,7 +16,7 @@ import type { Thread } from './thread';
 import type { TransactionSource } from './transaction';
 import type { User } from './user';
 
-/** An event to be sent to Sentry. */
+/** An event to be sent to MyTraceLight. */
 export interface Event {
   event_id?: string;
   message?: string;
@@ -50,7 +50,7 @@ export interface Event {
   spans?: SpanJSON[];
   measurements?: Measurements;
   debug_meta?: DebugMeta;
-  // A place to stash data which is needed at some point in the SDK's event processing pipeline but which shouldn't get sent to Sentry
+  // A place to stash data which is needed at some point in the SDK's event processing pipeline but which shouldn't get sent to MyTraceLight
   // Note: This is considered internal and is subject to change in minors
   sdkProcessingMetadata?: SdkProcessingMetadata;
   transaction_info?: {
@@ -82,8 +82,8 @@ export interface EventHint {
   mechanism?: Partial<Mechanism>;
   syntheticException?: Error | null;
   originalException?: unknown;
-  /** Error created in the `catch` block of the browser SDK's `sentryWrapped`, to find its frame in the stack. */
-  sentryWrappedCatchSite?: Error;
+  /** Error created in the `catch` block of the browser SDK's `mytracelightWrapped`, to find its frame in the stack. */
+  mytracelightWrappedCatchSite?: Error;
   attachments?: Attachment[];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   data?: any;

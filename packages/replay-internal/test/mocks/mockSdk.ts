@@ -1,5 +1,5 @@
-import type { Envelope, Transport, TransportMakeRequestResponse } from '@sentry/core';
-import { getCurrentScope } from '@sentry/core';
+import type { Envelope, Transport, TransportMakeRequestResponse } from '@mytracelight/core';
+import { getCurrentScope } from '@mytracelight/core';
 import { vi } from 'vitest';
 import type { Replay as ReplayIntegration } from '../../src/integration';
 import type { ReplayContainer } from '../../src/replay';
@@ -9,7 +9,7 @@ import { getDefaultClientOptions, init } from '../utils/TestClient';
 
 export interface MockSdkParams {
   replayOptions?: ReplayConfiguration;
-  sentryOptions?: Partial<TestClientOptions>;
+  mytracelightOptions?: Partial<TestClientOptions>;
   autoStart?: boolean;
 }
 
@@ -45,7 +45,7 @@ class MockTransport implements Transport {
   }
 }
 
-export async function mockSdk({ replayOptions, sentryOptions, autoStart = true }: MockSdkParams = {}): Promise<{
+export async function mockSdk({ replayOptions, mytracelightOptions, autoStart = true }: MockSdkParams = {}): Promise<{
   replay: ReplayContainer;
   integration: ReplayIntegration;
 }> {
@@ -81,7 +81,7 @@ export async function mockSdk({ replayOptions, sentryOptions, autoStart = true }
     transport: () => new MockTransport(),
     replaysSessionSampleRate: 1.0,
     replaysOnErrorSampleRate: 0.0,
-    ...sentryOptions,
+    ...mytracelightOptions,
     integrations: [replayIntegration],
   })!;
 

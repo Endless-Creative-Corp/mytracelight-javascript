@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpansUntilSegment, waitForEnvelopeItem } from '@sentry-internal/test-utils';
-import type { SerializedLogContainer } from '@sentry/core';
+import { collectStreamedSpansUntilSegment, waitForEnvelopeItem } from '@mytracelight-internal/test-utils';
+import type { SerializedLogContainer } from '@mytracelight/core';
 
 test('Sends logs with the trace of the request', async ({ baseURL }) => {
   const logEnvelopePromise = waitForEnvelopeItem('fastify-5', envelope => {

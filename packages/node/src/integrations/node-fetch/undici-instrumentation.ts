@@ -2,11 +2,11 @@
  * Copyright The OpenTelemetry Authors
  * SPDX-License-Identifier: Apache-2.0
  *
- * NOTICE from the Sentry authors:
+ * NOTICE from the MyTraceLight authors:
  * - Vendored from: https://github.com/open-telemetry/opentelemetry-js-contrib/tree/ed97091c9890dd18e52759f2ea98e9d7593b3ae4/packages/instrumentation-undici
  * - Upstream version: @opentelemetry/instrumentation-undici@0.24.0
  * - Tracking issue: https://github.com/getsentry/sentry-javascript/issues/20165
- * - Refactored to use Sentry's span APIs instead of OpenTelemetry tracing APIs
+ * - Refactored to use MyTraceLight's span APIs instead of OpenTelemetry tracing APIs
  * - Dropped the OTel metrics (no MeterProvider is wired up) and the dead
  *   `requireParentforSpans` code path (the SDK always passes `false`)
  * - Dropped the `@opentelemetry/instrumentation` base (undici reports via `diagnostics_channel`,
@@ -18,11 +18,11 @@
 
 import { URL } from 'url';
 
-import type { Span, SpanAttributes } from '@sentry/core';
+import type { Span, SpanAttributes } from '@mytracelight/core';
 import {
   debug,
   getClient,
-  isSentryRequestUrl,
+  isMyTraceLightRequestUrl,
   getSanitizedUrlString,
   getSpanStatusFromHttpCode,
   hasSpanStreamingEnabled,
@@ -31,7 +31,7 @@ import {
   LRUMap,
   parseUrl,
   safeCallback,
-  SEMANTIC_ATTRIBUTE_SENTRY_CUSTOM_SPAN_NAME,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_CUSTOM_SPAN_NAME,
   SPAN_STATUS_ERROR,
   startInactiveSpan,
   stripDataUrlContent,
@@ -41,8 +41,8 @@ import {
   filterCollectedUrlFragment,
   filterCollectedUrlQuery,
   httpHeadersToSpanAttributes,
-} from '@sentry/core';
-import { subscribeDiagnosticsChannel } from '@sentry/server-utils';
+} from '@mytracelight/core';
+import { subscribeDiagnosticsChannel } from '@mytracelight/server-utils';
 import { addFetchRequestBreadcrumb, addTracePropagationHeadersToFetchRequest } from '../../utils/outgoingFetchRequest';
 import {
   HTTP_REQUEST_METHOD,
@@ -173,10 +173,10 @@ function parseRequestHeaders(request: UndiciRequest): Map<string, string | strin
 function onRequestCreated(config: NodeFetchOptions, { request }: RequestMessage): void {
   const url = getAbsoluteUrl(request.origin, request.path);
 
-  // Requests to Sentry are only traced here when another SDK in this process (e.g. the Next.js Edge Runtime SDK) sends
+  // Requests to MyTraceLight are only traced here when another SDK in this process (e.g. the Next.js Edge Runtime SDK) sends
   // them, since our own transport suppresses tracing
   const isIgnored =
-    isSentryRequestUrl(url, getClient()) ||
+    isMyTraceLightRequestUrl(url, getClient()) ||
     safeCallback(
       DEBUG_BUILD ? 'The `ignoreOutgoingRequests` callback threw an error, not ignoring the request:' : '',
       () => !!config.ignoreOutgoingRequests?.(url),
@@ -198,7 +198,7 @@ function onRequestCreated(config: NodeFetchOptions, { request }: RequestMessage)
   }
 
   // Ignore span creation if:
-  // - the outgoing request is ignored via config or goes to Sentry
+  // - the outgoing request is ignored via config or goes to MyTraceLight
   // - method is 'CONNECT'
   if (request.method === 'CONNECT' || isIgnored) {
     return;
@@ -233,7 +233,7 @@ function onRequestCreated(config: NodeFetchOptions, { request }: RequestMessage)
   if (url.startsWith('data:')) {
     const sanitizedUrl = stripDataUrlContent(url);
     attributes[URL_FULL] = sanitizedUrl;
-    attributes[SEMANTIC_ATTRIBUTE_SENTRY_CUSTOM_SPAN_NAME] = `${request.method || 'GET'} ${sanitizedUrl}`;
+    attributes[SEMANTIC_ATTRIBUTE_MYTRACELIGHT_CUSTOM_SPAN_NAME] = `${request.method || 'GET'} ${sanitizedUrl}`;
   }
 
   const schemePorts: Record<string, string> = { https: '443', http: '80' };
@@ -260,7 +260,7 @@ function onRequestCreated(config: NodeFetchOptions, { request }: RequestMessage)
   // Outside of span streaming, only record an `http.client` span when it has a parent. An orphan
   // one (no local parent) is left to the server for the downstream sampling decision: `onlyIfParent`
   // still creates a non-recording span so trace propagation headers are injected, but it isn't
-  // emitted as a standalone transaction. This rule also lives in `SentrySampler`, but that only runs
+  // emitted as a standalone transaction. This rule also lives in `MyTraceLightSampler`, but that only runs
   // when an OpenTelemetry SDK tracer provider is set up, so we enforce it here too, which covers
   // SDKs that don't use an OpenTelemetry tracer provider at all.
   const isDataUrl = url.startsWith('data:');
@@ -395,9 +395,9 @@ function onResponseHeaders(config: NodeFetchOptions, { request, response }: Resp
 
   span.setAttributes(spanAttributes);
 
-  // Resolve the HTTP status code to a Sentry span status here (like the raw http client/server
+  // Resolve the HTTP status code to a MyTraceLight span status here (like the raw http client/server
   // instrumentation does) instead of setting a bare error and deferring to downstream inference.
-  // The SentryTracerProvider's status finalization reads the already-stringified span status, which
+  // The MyTraceLightTracerProvider's status finalization reads the already-stringified span status, which
   // can no longer be inferred back to `not_found` etc. the way the OpenTelemetry SDK exporter's
   // `mapStatus` does from the raw `{ code, message }`.
   if (response.statusCode >= 400) {

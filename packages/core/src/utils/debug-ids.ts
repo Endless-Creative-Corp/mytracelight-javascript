@@ -7,7 +7,7 @@ type StackString = string;
 type CachedResult = [string, string];
 
 let parsedStackResults: Record<StackString, CachedResult> | undefined;
-let lastSentryKeysCount: number | undefined;
+let lastMyTraceLightKeysCount: number | undefined;
 let lastNativeKeysCount: number | undefined;
 let cachedFilenameDebugIds: Record<string, string> | undefined;
 
@@ -17,7 +17,7 @@ let cachedFilenameDebugIds: Record<string, string> | undefined;
  */
 export function clearDebugIdCache(): void {
   parsedStackResults = undefined;
-  lastSentryKeysCount = undefined;
+  lastMyTraceLightKeysCount = undefined;
   lastNativeKeysCount = undefined;
   cachedFilenameDebugIds = undefined;
 }
@@ -27,27 +27,27 @@ export function clearDebugIdCache(): void {
  * Supports both proprietary _sentryDebugIds and native _debugIds (e.g., from Vercel) formats.
  */
 export function getFilenameToDebugIdMap(stackParser: StackParser): Record<string, string> {
-  const sentryDebugIdMap = GLOBAL_OBJ._sentryDebugIds;
+  const mytracelightDebugIdMap = GLOBAL_OBJ._sentryDebugIds;
   const nativeDebugIdMap = GLOBAL_OBJ._debugIds;
 
-  if (!sentryDebugIdMap && !nativeDebugIdMap) {
+  if (!mytracelightDebugIdMap && !nativeDebugIdMap) {
     return {};
   }
 
-  const sentryDebugIdKeys = sentryDebugIdMap ? Object.keys(sentryDebugIdMap) : [];
+  const mytracelightDebugIdKeys = mytracelightDebugIdMap ? Object.keys(mytracelightDebugIdMap) : [];
   const nativeDebugIdKeys = nativeDebugIdMap ? Object.keys(nativeDebugIdMap) : [];
 
   // If the count of registered globals hasn't changed since the last call, we
   // can just return the cached result.
   if (
     cachedFilenameDebugIds &&
-    sentryDebugIdKeys.length === lastSentryKeysCount &&
+    mytracelightDebugIdKeys.length === lastMyTraceLightKeysCount &&
     nativeDebugIdKeys.length === lastNativeKeysCount
   ) {
     return cachedFilenameDebugIds;
   }
 
-  lastSentryKeysCount = sentryDebugIdKeys.length;
+  lastMyTraceLightKeysCount = mytracelightDebugIdKeys.length;
   lastNativeKeysCount = nativeDebugIdKeys.length;
 
   // Build a map of filename -> debug_id from both sources
@@ -86,8 +86,8 @@ export function getFilenameToDebugIdMap(stackParser: StackParser): Record<string
     }
   };
 
-  if (sentryDebugIdMap) {
-    processDebugIds(sentryDebugIdKeys, sentryDebugIdMap);
+  if (mytracelightDebugIdMap) {
+    processDebugIds(mytracelightDebugIdKeys, mytracelightDebugIdMap);
   }
 
   // Native _debugIds will override _sentryDebugIds if same file

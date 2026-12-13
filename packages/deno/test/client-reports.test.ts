@@ -1,5 +1,5 @@
-import type { ClientReport, Envelope } from '@sentry/core';
-import { forEachEnvelopeItem } from '@sentry/core';
+import type { ClientReport, Envelope } from '@mytracelight/core';
+import { forEachEnvelopeItem } from '@mytracelight/core';
 import { assertEquals } from 'https://deno.land/std@0.212.0/assert/assert_equals.ts';
 import { close, flush, getCurrentScope, init } from '../build/esm/index.js';
 import type { DenoOptions } from '../build/esm/index.js';

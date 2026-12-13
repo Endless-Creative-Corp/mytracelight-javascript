@@ -12,15 +12,15 @@ const ATTRIBUTES_TO_RECORD = new Set([
   'data-testid',
   'disabled',
   'aria-disabled',
-  'data-sentry-component',
+  'data-mytracelight-component',
 ]);
 
 /**
  * Attributes that can end up in a click breadcrumb. This is `ATTRIBUTES_TO_RECORD` plus
- * `data-sentry-element`, which is not recorded itself but is used as a fallback for
- * `data-sentry-component`.
+ * `data-mytracelight-element`, which is not recorded itself but is used as a fallback for
+ * `data-mytracelight-component`.
  */
-export const BREADCRUMB_RELEVANT_ATTRIBUTES = new Set([...ATTRIBUTES_TO_RECORD, 'data-sentry-element']);
+export const BREADCRUMB_RELEVANT_ATTRIBUTES = new Set([...ATTRIBUTES_TO_RECORD, 'data-mytracelight-element']);
 
 /**
  * Inclusion list of attributes that we want to record from the DOM element
@@ -42,8 +42,8 @@ export function getAttributesToRecord(attributes: Record<string, unknown>): Reco
 
   // `attributes` is the serialized node held by rrweb's mirror, which is the same object that was
   // emitted in an earlier `adds` payload, so this fallback must not be written back onto it.
-  if (!obj['data-sentry-component'] && attributes['data-sentry-element']) {
-    obj['data-sentry-component'] = attributes['data-sentry-element'];
+  if (!obj['data-mytracelight-component'] && attributes['data-mytracelight-element']) {
+    obj['data-mytracelight-component'] = attributes['data-mytracelight-element'];
   }
 
   return obj;

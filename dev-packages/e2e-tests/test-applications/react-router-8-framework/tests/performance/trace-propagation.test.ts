@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
-import { getSpanOp, waitForStreamedSpans } from '@sentry-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
+import { getSpanOp, waitForStreamedSpans } from '@mytracelight-internal/test-utils';
 import { APP_NAME, RUNTIME } from '../constants';
 
 test.describe('Trace propagation', () => {
   test('should inject metatags in ssr pageload', async ({ page }) => {
     await page.goto(`/`);
-    const sentryTraceContent = await page.getAttribute('meta[name="sentry-trace"]', 'content');
-    expect(sentryTraceContent).toBeDefined();
-    expect(sentryTraceContent).toMatch(/^[a-f0-9]{32}-[a-f0-9]{16}-[01]$/);
+    const mytracelightTraceContent = await page.getAttribute('meta[name="sentry-trace"]', 'content');
+    expect(mytracelightTraceContent).toBeDefined();
+    expect(mytracelightTraceContent).toMatch(/^[a-f0-9]{32}-[a-f0-9]{16}-[01]$/);
     const baggageContent = await page.getAttribute('meta[name="baggage"]', 'content');
     expect(baggageContent).toBeDefined();
     expect(baggageContent).toContain('sentry-environment=qa');
@@ -30,8 +30,8 @@ test.describe('Trace propagation', () => {
 
     await page.goto(`/`);
 
-    const sentryTrace = await page.getAttribute('meta[name="sentry-trace"]', 'content');
-    const [traceId, handlerSpanId] = (sentryTrace ?? '').split('-');
+    const mytracelightTrace = await page.getAttribute('meta[name="sentry-trace"]', 'content');
+    const [traceId, handlerSpanId] = (mytracelightTrace ?? '').split('-');
     expect(traceId).toMatch(/^[a-f0-9]{32}$/);
     expect(handlerSpanId).toMatch(/^[a-f0-9]{16}$/);
 
@@ -63,7 +63,7 @@ test.describe('Trace propagation', () => {
   test('should not have trace connection for prerendered pages', async ({ page }) => {
     await page.goto('/performance/static');
 
-    const sentryTraceElement = await page.$('meta[name="sentry-trace"]');
-    expect(sentryTraceElement).toBeNull();
+    const mytracelightTraceElement = await page.$('meta[name="sentry-trace"]');
+    expect(mytracelightTraceElement).toBeNull();
   });
 });

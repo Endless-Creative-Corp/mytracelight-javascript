@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 import { waitForHydration } from './waitForHydration';
 
 test.describe('client-side errors', async () => {
@@ -42,7 +42,7 @@ test.describe('client-side errors', async () => {
 
     const error = await errorPromise;
 
-    expect(error.sdk.name).toEqual('sentry.javascript.nuxt');
+    expect(error.sdk.name).toEqual('mytracelight.javascript.nuxt');
     expect(error.transaction).toEqual('/test-param/:param()');
     expect(error.request.url).toMatch(/\/test-param\/1234/);
     expect(error).toMatchObject({

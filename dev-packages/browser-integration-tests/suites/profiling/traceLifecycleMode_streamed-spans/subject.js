@@ -1,10 +1,10 @@
-import * as Sentry from '@sentry/browser';
-import { browserProfilingIntegration, spanStreamingIntegration } from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
+import { browserProfilingIntegration, spanStreamingIntegration } from '@mytracelight/browser';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
-const client = Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+const client = MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   integrations: [spanStreamingIntegration(), browserProfilingIntegration()],
   tracesSampleRate: 1,
   traceLifecycle: 'stream',
@@ -19,14 +19,14 @@ function fibonacci(n) {
   return fibonacci(n - 1) + fibonacci(n - 2);
 }
 
-await Sentry.startSpanManual({ name: 'root-fibonacci', parentSpan: null }, async span => {
+await MyTraceLight.startSpanManual({ name: 'root-fibonacci', parentSpan: null }, async span => {
   fibonacci(40);
 
-  Sentry.startSpan({ name: 'child-span-1', parentSpan: span }, () => {
+  MyTraceLight.startSpan({ name: 'child-span-1', parentSpan: span }, () => {
     fibonacci(20);
   });
 
-  Sentry.startSpan({ name: 'child-span-2', parentSpan: span }, () => {
+  MyTraceLight.startSpan({ name: 'child-span-2', parentSpan: span }, () => {
     fibonacci(20);
   });
 

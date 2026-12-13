@@ -1,16 +1,16 @@
 import { expect } from '@playwright/test';
 import { URL_FULL, USER_AGENT_ORIGINAL } from '@sentry/conventions/attributes';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { envelopeRequestParser, shouldSkipTracingTest, waitForErrorRequest } from '../../../utils/helpers';
 import { getSpanOp, waitForStreamedSpan } from '../../../utils/spanUtils';
 
-sentryTest('httpContextIntegration captures user-agent and referrer', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('httpContextIntegration captures user-agent and referrer', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const errorEventPromise = waitForErrorRequest(page);
 
   // Simulate document.referrer being set to test full functionality of the integration
-  await page.goto(url, { referer: 'https://sentry.io/' });
+  await page.goto(url, { referer: 'https://mytracelight.my.id/' });
 
   const errorEvent = envelopeRequestParser(await errorEventPromise);
 
@@ -19,13 +19,13 @@ sentryTest('httpContextIntegration captures user-agent and referrer', async ({ g
   expect(errorEvent.request).toEqual({
     headers: {
       'User-Agent': expect.any(String),
-      Referer: 'https://sentry.io/',
+      Referer: 'https://mytracelight.my.id/',
     },
     url: expect.any(String),
   });
 });
 
-sentryTest('httpContextIntegration filters sensitive query params in the URL', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('httpContextIntegration filters sensitive query params in the URL', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const errorEventPromise = waitForErrorRequest(page);
@@ -37,7 +37,7 @@ sentryTest('httpContextIntegration filters sensitive query params in the URL', a
   expect(errorEvent.request?.url).toBe(`${url}?jwt=[Filtered]&page=1`);
 });
 
-sentryTest(
+mytracelightTest(
   'httpContextIntegration filters sensitive query params in the Referer header',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
@@ -52,10 +52,10 @@ sentryTest(
   },
 );
 
-sentryTest.describe('tracing', () => {
-  sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.describe('tracing', () => {
+  mytracelightTest.skip(shouldSkipTracingTest());
 
-  sentryTest(
+  mytracelightTest(
     'httpContextIntegration filters sensitive query params in the referer span attribute',
     async ({ getLocalTestUrl, page }) => {
       const url = await getLocalTestUrl({ testDir: __dirname });
@@ -73,12 +73,12 @@ sentryTest.describe('tracing', () => {
     },
   );
 
-  sentryTest('httpContextIntegration captures url, user-agent, and referer', async ({ getLocalTestUrl, page }) => {
+  mytracelightTest('httpContextIntegration captures url, user-agent, and referer', async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
 
     const spanPromise = waitForStreamedSpan(page, span => span.is_segment && getSpanOp(span) === 'pageload');
 
-    await page.goto(url, { referer: 'https://sentry.io/' });
+    await page.goto(url, { referer: 'https://mytracelight.my.id/' });
 
     const pageloadSpan = await spanPromise;
 
@@ -89,18 +89,18 @@ sentryTest.describe('tracing', () => {
     });
     expect(pageloadSpan.attributes['http.request.header.referer']).toEqual({
       type: 'array',
-      value: ['https://sentry.io/'],
+      value: ['https://mytracelight.my.id/'],
     });
   });
 
-  sentryTest(
+  mytracelightTest(
     'httpContextIntegration only attaches the user agent to non-segment spans',
     async ({ getLocalTestUrl, page }) => {
       const url = await getLocalTestUrl({ testDir: __dirname });
 
       const spanPromise = waitForStreamedSpan(page, span => span.name === 'child-span');
 
-      await page.goto(url, { referer: 'https://sentry.io/' });
+      await page.goto(url, { referer: 'https://mytracelight.my.id/' });
 
       const childSpan = await spanPromise;
 

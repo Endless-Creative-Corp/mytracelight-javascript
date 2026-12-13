@@ -14,7 +14,7 @@ export interface MutableRootSpan {
 /**
  * Normalizes name, op and source for the root span of a pages-router API route on the Edge runtime.
  *
- * We no longer create this transaction ourselves in `wrapApiHandlerWithSentry`, so the root span is the
+ * We no longer create this transaction ourselves in `wrapApiHandlerWithMyTraceLight`, so the root span is the
  * Next.js `Node.runHandler` span. Next.js names it `executing api route (pages) /some/route`, which we
  * turn into a proper `${METHOD} ${route}` transaction with the `http.server` op and `route` source.
  *

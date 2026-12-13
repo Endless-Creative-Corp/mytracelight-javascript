@@ -1,7 +1,7 @@
 import type { Context } from '@opentelemetry/api';
-import type { Scope } from '@sentry/core';
-import { derefWeakRef, makeWeakRef, type MaybeWeakRef } from '@sentry/core';
-import { SENTRY_SCOPES_CONTEXT_KEY } from '../constants';
+import type { Scope } from '@mytracelight/core';
+import { derefWeakRef, makeWeakRef, type MaybeWeakRef } from '@mytracelight/core';
+import { MYTRACELIGHT_SCOPES_CONTEXT_KEY } from '../constants';
 import type { CurrentScopes } from '../types';
 
 const SCOPE_CONTEXT_FIELD = 'context';
@@ -11,7 +11,7 @@ const SCOPE_CONTEXT_FIELD = 'context';
  * This requires a Context Manager that was wrapped with getWrappedContextManager.
  */
 export function getScopesFromContext(context: Context): CurrentScopes | undefined {
-  return context.getValue(SENTRY_SCOPES_CONTEXT_KEY) as CurrentScopes | undefined;
+  return context.getValue(MYTRACELIGHT_SCOPES_CONTEXT_KEY) as CurrentScopes | undefined;
 }
 
 /**
@@ -19,7 +19,7 @@ export function getScopesFromContext(context: Context): CurrentScopes | undefine
  * This will return a forked context with the Propagation Context set.
  */
 export function setScopesOnContext(context: Context, scopes: CurrentScopes): Context {
-  return context.setValue(SENTRY_SCOPES_CONTEXT_KEY, scopes);
+  return context.setValue(MYTRACELIGHT_SCOPES_CONTEXT_KEY, scopes);
 }
 
 /**
@@ -27,7 +27,7 @@ export function setScopesOnContext(context: Context, scopes: CurrentScopes): Con
  * We need this to get the context from the scope in the `trace` functions.
  *
  * We use WeakRef to avoid a circular reference between the scope and the context.
- * The context holds scopes (via SENTRY_SCOPES_CONTEXT_KEY), and if the scope held
+ * The context holds scopes (via MYTRACELIGHT_SCOPES_CONTEXT_KEY), and if the scope held
  * a strong reference back to the context, neither could be garbage collected even
  * when the context is no longer reachable from application code (e.g., after a
  * request completes but pooled connections retain patched callbacks).

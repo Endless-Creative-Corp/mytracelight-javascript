@@ -45,7 +45,7 @@ export interface CommonJSInteropOptions {
  * `@rollup/plugin-commonjs` options for builds that bundle CommonJS packages while their
  * dependencies stay external. Builtin `require()`s unwrap to the module (a namespace breaks
  * direct calls) and convert inside `try` blocks (a bare `require` throws in ESM output).
- * Externals keep `'auto'`, which {@link sentryCommonJSInteropPlugin} fixes for Node >= 23, Deno and Bun.
+ * Externals keep `'auto'`, which {@link mytracelightCommonJSInteropPlugin} fixes for Node >= 23, Deno and Bun.
  */
 export function commonJSInteropOptions(): CommonJSInteropOptions {
   return {
@@ -72,9 +72,9 @@ const FIXED_NAMESPACE_CHECK =
  * broken namespace check in its helpers module. The patch applies only while the exact broken
  * expression exists, so it retires itself once the plugin is fixed upstream.
  */
-export function sentryCommonJSInteropPlugin(): Plugin {
+export function mytracelightCommonJSInteropPlugin(): Plugin {
   return {
-    name: 'sentry-commonjs-interop',
+    name: 'mytracelight-commonjs-interop',
     transform(code: string, id: string) {
       if (id !== COMMONJS_HELPERS_ID || !code.includes(BROKEN_NAMESPACE_CHECK)) {
         return null;
@@ -88,19 +88,19 @@ export function sentryCommonJSInteropPlugin(): Plugin {
  * Rollup plugin that runs the orchestrion code transform on the bundled output.
  *
  * Use when bundling a Node app with Rollup. For unbundled Node processes use the
- * runtime hook instead (`node --import @sentry/node/orchestrion app.js`).
+ * runtime hook instead (`node --import @mytracelight/node/orchestrion app.js`).
  *
  * @example
  * ```ts
  * // rollup.config.js
- * import { sentryOrchestrionPlugin } from '@sentry/server-utils/orchestrion/rollup';
- * export default { plugins: [sentryOrchestrionPlugin()] };
+ * import { mytracelightOrchestrionPlugin } from '@mytracelight/server-utils/orchestrion/rollup';
+ * export default { plugins: [mytracelightOrchestrionPlugin()] };
  * ```
  */
-export function sentryOrchestrionPlugin(options: PluginOptions = {}): Plugin {
+export function mytracelightOrchestrionPlugin(options: PluginOptions = {}): Plugin {
   if (options.buildTimeInstrumentation === false) {
     // Inert plugin — no code transform, so no instrumentation lands in the bundle.
-    return { name: 'sentry-orchestrion-disabled' };
+    return { name: 'mytracelight-orchestrion-disabled' };
   }
 
   const moduleNames = instrumentedModuleNames(options.instrumentations);
@@ -116,7 +116,7 @@ export function sentryOrchestrionPlugin(options: PluginOptions = {}): Plugin {
       rawExternal = inputOptions.external;
       return null;
     },
-    // The module-injected snippet imports `@sentry/server-utils` from INSIDE
+    // The module-injected snippet imports `@mytracelight/server-utils` from INSIDE
     // transformed `node_modules` files. Under isolated installs (pnpm) that bare
     // specifier doesn't resolve from an instrumented package's location, so when
     // normal resolution fails, fall back to this package's own resolution so it

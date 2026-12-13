@@ -1,13 +1,13 @@
 import { context } from '@opentelemetry/api';
-import type { RawAttributes, Span } from '@sentry/core';
+import type { RawAttributes, Span } from '@mytracelight/core';
 import {
   getCapturedScopesOnSpan,
   getCurrentScope,
   getIsolationScope,
   getRootSpan,
   setCapturedScopesOnSpan,
-} from '@sentry/core';
-import { getScopesFromContext } from '@sentry/opentelemetry';
+} from '@mytracelight/core';
+import { getScopesFromContext } from '@mytracelight/opentelemetry';
 import { ATTR_NEXT_SPAN_TYPE } from '../nextSpanAttributes';
 
 // The two `runHandler` types are the root spans of edge route handlers and edge API routes, which do not run inside

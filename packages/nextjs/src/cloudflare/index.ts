@@ -1,8 +1,8 @@
 /* eslint-disable import/export */
 import type { Context, TextMapGetter } from '@opentelemetry/api';
 import { context, propagation, trace } from '@opentelemetry/api';
-import type { CloudflareOptions } from '@sentry/cloudflare';
-import { withSentry as withSentryCloudflare } from '@sentry/cloudflare';
+import type { CloudflareOptions } from '@mytracelight/cloudflare';
+import { withMyTraceLight as withMyTraceLightCloudflare } from '@mytracelight/cloudflare';
 import {
   _INTERNAL_captureOptionsSetByUser,
   applySdkMetadata,
@@ -11,36 +11,36 @@ import {
   getRootSpan,
   GLOBAL_OBJ,
   spanToJSON,
-} from '@sentry/core';
-import { registerPrepareSpanScope, setOpenTelemetryContextAsyncContextStrategy } from '@sentry/opentelemetry';
-import { forwardTunnelRequest, setTunnelDefaults } from '@sentry/core/server';
+} from '@mytracelight/core';
+import { registerPrepareSpanScope, setOpenTelemetryContextAsyncContextStrategy } from '@mytracelight/opentelemetry';
+import { forwardTunnelRequest, setTunnelDefaults } from '@mytracelight/core/server';
 import { ATTR_NEXT_SPAN_TYPE } from '../common/nextSpanAttributes';
 import { getInjectedBasePath } from '../common/utils/basePath';
 import { isTunnelRouteSpan } from '../common/utils/dropMiddlewareTunnelRequests';
 import { getTunnelRouteServerOptions } from '../common/utils/tunnelPathnameMatch';
 import { dropReactControlFlowErrorsEventProcessor } from '../common/utils/dropReactControlFlowErrors';
 import { markAsyncContextOwnedByNextjsCloudflare } from '../common/utils/responseEnd';
-import { NextSentryPropagator } from '../server/nextSentryPropagator';
+import { NextMyTraceLightPropagator } from '../server/nextMyTraceLightPropagator';
 import { prepareSafeIdGeneratorContext } from '../server/prepareSafeIdGeneratorContext';
 import { getGlobalTracerProvider, markPrerendersOnTracerProvider } from '../server/prerenderContext';
 import { addNextjsServerSpanHooks, NEXTJS_SERVER_IGNORE_SPANS } from '../server/serverSpanHooks';
 import { nextjsUseCacheIntegration } from '../server/useCacheInstrumentation';
 
-export * from '@sentry/cloudflare';
+export * from '@mytracelight/cloudflare';
 
-// At isolate startup, so the copy of `@sentry/core` in the Worker bundle finds the runner on its first ID. A snapshot
+// At isolate startup, so the copy of `@mytracelight/core` in the Worker bundle finds the runner on its first ID. A snapshot
 // taken here is not bound to a request, unlike one taken while OpenNext loads Next.js inside the first request.
 prepareSafeIdGeneratorContext();
 
-class NextjsCloudflarePropagator extends NextSentryPropagator {
+class NextjsCloudflarePropagator extends NextMyTraceLightPropagator {
   /** @inheritDoc */
   public extract(ctx: Context, carrier: unknown, getter: TextMapGetter): Context {
     // Next.js extracts the request headers again from the root context when it misses its router server context, e.g.
-    // on Workers where `process.cwd()` is `/bundle`. When the root span of `withSentry` already continued that trace,
+    // on Workers where `process.cwd()` is `/bundle`. When the root span of `withMyTraceLight` already continued that trace,
     // this would start the Next.js request span as a second segment under the upstream span.
     const activeSpan = trace.getSpan(context.active());
-    const sentryTrace = getter.get(carrier, 'sentry-trace');
-    const incoming = extractTraceparentData(Array.isArray(sentryTrace) ? sentryTrace[0] : sentryTrace);
+    const mytracelightTrace = getter.get(carrier, 'sentry-trace');
+    const incoming = extractTraceparentData(Array.isArray(mytracelightTrace) ? mytracelightTrace[0] : mytracelightTrace);
     if (
       activeSpan &&
       incoming?.parentSpanId &&
@@ -57,7 +57,7 @@ const nextjsIntegration = defineIntegration(() => ({
   setup: client => {
     if ((client.getOptions() as CloudflareOptions).enableOpenTelemetrySetup) {
       // ISR pages revalidate inside a request of the Worker, so the prerender guard has to cover the tracer
-      // provider `@sentry/cloudflare` registered as well.
+      // provider `@mytracelight/cloudflare` registered as well.
       markPrerendersOnTracerProvider(getGlobalTracerProvider());
       propagation.setGlobalPropagator(new NextjsCloudflarePropagator());
     }
@@ -65,7 +65,7 @@ const nextjsIntegration = defineIntegration(() => ({
     addNextjsServerSpanHooks(client);
     client.addEventProcessor(dropReactControlFlowErrorsEventProcessor);
     registerPrepareSpanScope(client);
-    // `dropMiddlewareTunnelRequests` only marks spans of Next.js, which are children of the root span of `withSentry`.
+    // `dropMiddlewareTunnelRequests` only marks spans of Next.js, which are children of the root span of `withMyTraceLight`.
     client.on('beforeSampling', samplingData => {
       if (isTunnelRouteSpan(samplingData.spanAttributes, client)) {
         samplingData.parentSampled = false;
@@ -75,14 +75,14 @@ const nextjsIntegration = defineIntegration(() => ({
 }));
 
 /**
- * `withSentry` of `@sentry/cloudflare` for the Worker entry of a Next.js app, e.g. `.open-next/worker.js`. It adds the
- * span handling of `@sentry/nextjs` and the OpenTelemetry context of Next.js. Call it at module scope of the Worker entry.
+ * `withMyTraceLight` of `@mytracelight/cloudflare` for the Worker entry of a Next.js app, e.g. `.open-next/worker.js`. It adds the
+ * span handling of `@mytracelight/nextjs` and the OpenTelemetry context of Next.js. Call it at module scope of the Worker entry.
  */
-export const withSentry: typeof withSentryCloudflare = (optionsCallback, handler) => {
+export const withMyTraceLight: typeof withMyTraceLightCloudflare = (optionsCallback, handler) => {
   setOpenTelemetryContextAsyncContextStrategy();
   markAsyncContextOwnedByNextjsCloudflare();
 
-  return withSentryCloudflare(env => {
+  return withMyTraceLightCloudflare(env => {
     const options: CloudflareOptions = {
       enableOpenTelemetrySetup: true,
       ..._INTERNAL_captureOptionsSetByUser(optionsCallback(env) || {}),
@@ -96,8 +96,8 @@ export const withSentry: typeof withSentryCloudflare = (optionsCallback, handler
     options.ignoreSpans = [
       ...(options.ignoreSpans || []),
       ...NEXTJS_SERVER_IGNORE_SPANS,
-      // The request spans of Next.js repeat the request span of `withSentry`. An ignored span does not become active,
-      // so the other Next.js spans become children of the request span of `withSentry`, which then gets the route
+      // The request spans of Next.js repeat the request span of `withMyTraceLight`. An ignored span does not become active,
+      // so the other Next.js spans become children of the request span of `withMyTraceLight`, which then gets the route
       // from their `next.route` and its status from the response.
       { attributes: { [ATTR_NEXT_SPAN_TYPE]: 'BaseServer.handleRequest' } },
     ];

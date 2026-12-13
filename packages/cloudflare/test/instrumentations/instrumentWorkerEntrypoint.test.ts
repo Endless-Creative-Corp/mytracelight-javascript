@@ -1,6 +1,6 @@
 import type { ExecutionContext } from '@cloudflare/workers-types';
-import type { Event } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import type { Event } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getInstrumented } from '../../src/instrument';
 import {
@@ -69,8 +69,8 @@ describe('instrumentWorkerEntrypoint', () => {
 
   it('Calls options callback per instance with env', () => {
     const mockContext = createMockExecutionContext();
-    const mockEnv1: Record<string, unknown> = { SENTRY_DSN: 'dsn1' };
-    const mockEnv2: Record<string, unknown> = { SENTRY_DSN: 'dsn2' };
+    const mockEnv1: Record<string, unknown> = { MYTRACELIGHT_DSN: 'dsn1' };
+    const mockEnv2: Record<string, unknown> = { MYTRACELIGHT_DSN: 'dsn2' };
     const options = vi.fn().mockReturnValueOnce({ dsn: 'dsn1' }).mockReturnValueOnce({ dsn: 'dsn2' });
     const TestClass = class extends WorkerEntrypoint {
       fetch() {
@@ -113,7 +113,7 @@ describe('instrumentWorkerEntrypoint', () => {
   });
 
   it('captures and re-throws errors thrown by the trace method', async () => {
-    const captureExceptionSpy = vi.spyOn(SentryCore, 'captureException');
+    const captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException');
     const error = new Error('test');
     const TestClass = class extends WorkerEntrypoint {
       trace() {
@@ -133,7 +133,7 @@ describe('instrumentWorkerEntrypoint', () => {
   });
 
   it('captures and re-throws errors thrown by the event handler that tailStream returns', async () => {
-    const captureExceptionSpy = vi.spyOn(SentryCore, 'captureException');
+    const captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException');
     const error = new Error('test');
     const TestClass = class extends WorkerEntrypoint {
       tailStream() {
@@ -213,13 +213,13 @@ describe('instrumentWorkerEntrypoint', () => {
 
     expect(obj.ctx).toBeDefined();
     expect(obj.ctx).not.toBe(rawCtx);
-    expect(obj.__SENTRY_CONTEXT__).toBeDefined();
-    expect(obj.__SENTRY_CONTEXT__).not.toBe(rawCtx);
-    expect(obj.__SENTRY_CONTEXT__).toBe(obj.ctx);
+    expect(obj.__MYTRACELIGHT_CONTEXT__).toBeDefined();
+    expect(obj.__MYTRACELIGHT_CONTEXT__).not.toBe(rawCtx);
+    expect(obj.__MYTRACELIGHT_CONTEXT__).toBe(obj.ctx);
   });
 
   it('Calls setAsyncLocalStorageAsyncContextStrategy outside Proxy (at instrumentation time), not inside construct', async () => {
-    const asyncModule = await import('@sentry/server-utils/no-diagnostic-channels');
+    const asyncModule = await import('@mytracelight/server-utils/no-diagnostic-channels');
     const setStrategy = vi.spyOn(asyncModule, 'setAsyncLocalStorageAsyncContextStrategy');
     const mockContext = createMockExecutionContext();
     const TestClass = class extends WorkerEntrypoint {
@@ -242,9 +242,9 @@ describe('instrumentWorkerEntrypoint', () => {
 
   it('flush performs after all waitUntil promises are finished', async () => {
     let testClientFlushCount = 0;
-    let testClient: SentryCore.Client | undefined;
+    let testClient: MyTraceLightCore.Client | undefined;
 
-    vi.spyOn(SentryCore.Client.prototype, 'flush').mockImplementation(function (this: SentryCore.Client) {
+    vi.spyOn(MyTraceLightCore.Client.prototype, 'flush').mockImplementation(function (this: MyTraceLightCore.Client) {
       if (this === testClient) {
         testClientFlushCount++;
       }
@@ -262,7 +262,7 @@ describe('instrumentWorkerEntrypoint', () => {
         fetch: () => {
           // The client is created per request, on the scope forked for that request, so it is only
           // reachable from inside the handler.
-          testClient = SentryCore.getClient();
+          testClient = MyTraceLightCore.getClient();
           context.waitUntil(deferred);
           return new Response('test');
         },
@@ -382,14 +382,14 @@ describe('instrumentWorkerEntrypoint', () => {
       });
       const TestClass = class extends WorkerEntrypoint {
         async get(value: string) {
-          SentryCore.captureMessage(value);
+          MyTraceLightCore.captureMessage(value);
           return value;
         }
       };
       const obj = Reflect.construct(
         instrumentWorkerEntrypoint(
           () => ({
-            dsn: 'https://public@dsn.ingest.sentry.io/1337',
+            dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
             beforeSend(event) {
               events.push(event);
               return null;
@@ -431,7 +431,7 @@ describe('instrumentWorkerEntrypoint', () => {
       const obj = Reflect.construct(
         instrumentWorkerEntrypoint(
           () => ({
-            dsn: 'https://public@dsn.ingest.sentry.io/1337',
+            dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
             beforeSend(event) {
               events.push(event);
               return null;
@@ -460,22 +460,22 @@ describe('instrumentWorkerEntrypoint', () => {
       });
       const TestClass = class extends WorkerEntrypoint {
         async outer() {
-          SentryCore.setTag('outer_tag', 'from-outer');
+          MyTraceLightCore.setTag('outer_tag', 'from-outer');
 
           await this.inner();
 
-          SentryCore.captureMessage('outer message');
+          MyTraceLightCore.captureMessage('outer message');
         }
 
         async inner() {
-          SentryCore.setTag('inner_tag', 'from-inner');
-          SentryCore.setUser({ id: 'user-from-inner' });
+          MyTraceLightCore.setTag('inner_tag', 'from-inner');
+          MyTraceLightCore.setUser({ id: 'user-from-inner' });
         }
       };
       const obj = Reflect.construct(
         instrumentWorkerEntrypoint(
           () => ({
-            dsn: 'https://public@dsn.ingest.sentry.io/1337',
+            dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
             beforeSend(event) {
               events.push(event);
               return null;
@@ -504,19 +504,19 @@ describe('instrumentWorkerEntrypoint', () => {
       });
       const TestClass = class extends WorkerEntrypoint {
         async seed() {
-          SentryCore.setTag('seeded_tag', 'from-seeding-invocation');
-          SentryCore.setUser({ id: 'user-from-seeding-invocation' });
-          SentryCore.captureMessage('seed');
+          MyTraceLightCore.setTag('seeded_tag', 'from-seeding-invocation');
+          MyTraceLightCore.setUser({ id: 'user-from-seeding-invocation' });
+          MyTraceLightCore.captureMessage('seed');
         }
 
         async probe() {
-          SentryCore.captureMessage('probe');
+          MyTraceLightCore.captureMessage('probe');
         }
       };
       const obj = Reflect.construct(
         instrumentWorkerEntrypoint(
           () => ({
-            dsn: 'https://public@dsn.ingest.sentry.io/1337',
+            dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
             beforeSend(event) {
               events.push(event);
               return null;
@@ -542,7 +542,7 @@ describe('instrumentWorkerEntrypoint', () => {
     });
 
     it('only excludes WorkerEntrypoint lifecycle methods from RPC instrumentation', async () => {
-      const initAndBind = vi.spyOn(SentryCore, 'initAndBind');
+      const initAndBind = vi.spyOn(MyTraceLightCore, 'initAndBind');
       const TestClass = class extends WorkerEntrypoint {
         alarm() {}
 
@@ -602,7 +602,7 @@ describe('instrumentWorkerEntrypoint', () => {
         const obj = Reflect.construct(
           instrumentWorkerEntrypoint(
             () => ({
-              dsn: 'https://public@dsn.ingest.sentry.io/1337',
+              dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
               beforeSend(event) {
                 events.push(event);
                 return null;
@@ -622,15 +622,15 @@ describe('instrumentWorkerEntrypoint', () => {
       });
 
       it('does not make the RPC span a child of the Cloudflare span when tracing is set up', () => {
-        let rpcSpan: ReturnType<typeof SentryCore.spanToJSON> | undefined;
+        let rpcSpan: ReturnType<typeof MyTraceLightCore.spanToJSON> | undefined;
         const TestClass = class extends WorkerEntrypoint {
           read() {
-            rpcSpan = SentryCore.spanToJSON(SentryCore.getActiveSpan()!);
+            rpcSpan = MyTraceLightCore.spanToJSON(MyTraceLightCore.getActiveSpan()!);
           }
         };
         const obj = Reflect.construct(
           instrumentWorkerEntrypoint(
-            () => ({ dsn: 'https://public@o1.ingest.sentry.io/1337', tracesSampleRate: 1 }),
+            () => ({ dsn: 'https://public@o1.ingest.mytracelight.my.id/1337', tracesSampleRate: 1 }),
             TestClass as unknown as WorkerEntrypointConstructor,
           ),
           [{ ...createMockExecutionContext(), tracing: CLOUDFLARE_TRACING }, {}],
@@ -648,16 +648,16 @@ describe('instrumentWorkerEntrypoint', () => {
         expect(rpcSpan?.parent_span_id).toBeUndefined();
       });
 
-      it('prefers the Sentry trace of the RPC metadata', () => {
-        let rpcSpan: ReturnType<typeof SentryCore.spanToJSON> | undefined;
+      it('prefers the MyTraceLight trace of the RPC metadata', () => {
+        let rpcSpan: ReturnType<typeof MyTraceLightCore.spanToJSON> | undefined;
         const TestClass = class extends WorkerEntrypoint {
           read() {
-            rpcSpan = SentryCore.spanToJSON(SentryCore.getActiveSpan()!);
+            rpcSpan = MyTraceLightCore.spanToJSON(MyTraceLightCore.getActiveSpan()!);
           }
         };
         const obj = Reflect.construct(
           instrumentWorkerEntrypoint(
-            () => ({ dsn: 'https://public@o1.ingest.sentry.io/1337', tracesSampleRate: 1 }),
+            () => ({ dsn: 'https://public@o1.ingest.mytracelight.my.id/1337', tracesSampleRate: 1 }),
             TestClass as unknown as WorkerEntrypointConstructor,
           ),
           [{ ...createMockExecutionContext(), tracing: CLOUDFLARE_TRACING }, {}],
@@ -684,7 +684,7 @@ describe('instrumentWorkerEntrypoint', () => {
         get: vi.fn(),
         newUniqueId: vi.fn(),
       };
-      const mockEnv = { COUNTER: doNamespace, SENTRY_DSN: 'dsn' };
+      const mockEnv = { COUNTER: doNamespace, MYTRACELIGHT_DSN: 'dsn' };
 
       let constructorEnv: unknown;
       const TestClass = class extends WorkerEntrypoint {
@@ -707,7 +707,7 @@ describe('instrumentWorkerEntrypoint', () => {
     });
 
     it('exposes instrumented DurableObjectNamespace via this.env when rpcTracePropagationBindings matches', async () => {
-      vi.spyOn(SentryCore, 'getTraceData').mockReturnValue({
+      vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
         'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
         baggage: 'sentry-environment=production',
       });
@@ -752,7 +752,7 @@ describe('instrumentWorkerEntrypoint', () => {
     });
 
     it('returns original DurableObjectNamespace via this.env when rpcTracePropagationBindings is empty', async () => {
-      vi.spyOn(SentryCore, 'getTraceData').mockReturnValue({
+      vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
         'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
         baggage: 'sentry-environment=production',
       });
@@ -788,8 +788,8 @@ describe('instrumentWorkerEntrypoint', () => {
       expect(rpcMethod).toHaveBeenCalledWith('arg1');
     });
 
-    it('injects Sentry RPC meta into JSRPC calls via this.env when rpcTracePropagationBindings matches', async () => {
-      vi.spyOn(SentryCore, 'getTraceData').mockReturnValue({
+    it('injects MyTraceLight RPC meta into JSRPC calls via this.env when rpcTracePropagationBindings matches', async () => {
+      vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
         'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
         baggage: 'sentry-environment=production',
       });
@@ -832,8 +832,8 @@ describe('instrumentWorkerEntrypoint', () => {
       });
     });
 
-    it('does not inject Sentry RPC meta into JSRPC calls via this.env when rpcTracePropagationBindings is empty', async () => {
-      vi.spyOn(SentryCore, 'getTraceData').mockReturnValue({
+    it('does not inject MyTraceLight RPC meta into JSRPC calls via this.env when rpcTracePropagationBindings is empty', async () => {
+      vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
         'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
         baggage: 'sentry-environment=production',
       });
@@ -901,7 +901,7 @@ describe('instrumentWorkerEntrypoint', () => {
 
     it('primitive env values are returned unchanged', async () => {
       const mockContext = createMockExecutionContext();
-      const mockEnv = { SENTRY_DSN: 'https://key@sentry.io/123', PORT: 8080, DEBUG: true };
+      const mockEnv = { MYTRACELIGHT_DSN: 'https://key@mytracelight.my.id/123', PORT: 8080, DEBUG: true };
 
       let capturedDsn: unknown;
       let capturedPort: unknown;
@@ -909,7 +909,7 @@ describe('instrumentWorkerEntrypoint', () => {
       const TestClass = class extends WorkerEntrypoint {
         env = {} as typeof mockEnv;
         fetch() {
-          capturedDsn = this.env.SENTRY_DSN;
+          capturedDsn = this.env.MYTRACELIGHT_DSN;
           capturedPort = this.env.PORT;
           capturedDebug = this.env.DEBUG;
           return new Response('ok');
@@ -923,7 +923,7 @@ describe('instrumentWorkerEntrypoint', () => {
       const obj = Reflect.construct(instrumented, [mockContext, mockEnv]);
       await obj.fetch(new Request('https://example.com'));
 
-      expect(capturedDsn).toBe('https://key@sentry.io/123');
+      expect(capturedDsn).toBe('https://key@mytracelight.my.id/123');
       expect(capturedPort).toBe(8080);
       expect(capturedDebug).toBe(true);
     });

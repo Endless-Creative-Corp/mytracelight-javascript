@@ -1,4 +1,4 @@
-import type { SerializedStreamedSpanContainer } from '@sentry/core';
+import type { SerializedStreamedSpanContainer } from '@mytracelight/core';
 import {
   GEN_AI_AGENT_NAME,
   GEN_AI_CONVERSATION_ID,
@@ -162,7 +162,7 @@ describe.runIf(supports({ min: 22 }))('Flue integration', () => {
               .sort((a, b) => a.start_timestamp - b.start_timestamp);
             expect(chats).toHaveLength(2);
 
-            // Flue sends pi-ai's shape (`toolResult`, `toolCall`); Sentry renders the conventions.
+            // Flue sends pi-ai's shape (`toolResult`, `toolCall`); MyTraceLight renders the conventions.
             expect(JSON.parse(String(chats[0]!.attributes[GEN_AI_INPUT_MESSAGES]?.value))).toEqual([
               { role: 'user', parts: [{ type: 'text', content: 'What is the weather in Berlin?' }] },
             ]);

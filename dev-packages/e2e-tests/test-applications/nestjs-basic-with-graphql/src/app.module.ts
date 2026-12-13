@@ -1,14 +1,14 @@
 import { ApolloDriver } from '@nestjs/apollo';
 import { Logger, Module } from '@nestjs/common';
 import { GraphQLModule } from '@nestjs/graphql';
-import { SentryModule } from '@sentry/nestjs/setup';
+import { MyTraceLightModule } from '@mytracelight/nestjs/setup';
 import { AppController } from './app.controller';
 import { AppResolver } from './app.resolver';
 import { AppService } from './app.service';
 
 @Module({
   imports: [
-    SentryModule.forRoot(),
+    MyTraceLightModule.forRoot(),
     GraphQLModule.forRoot({
       driver: ApolloDriver,
       autoSchemaFile: true,

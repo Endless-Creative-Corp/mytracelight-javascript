@@ -1,14 +1,14 @@
 import { HTTP_REQUEST_RESPONSE_END, SENTRY_OP } from '@sentry/conventions/attributes';
-import type { Span } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
-import { getClient, getMainCarrier, SentrySpan, setCurrentClient, spanToJSON } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
+import { getClient, getMainCarrier, MyTraceLightSpan, setCurrentClient, spanToJSON } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addResourceSpans } from '../../src/performance/entries';
 import { WINDOW } from '../../src/types';
 import { getDefaultClientOptions, TestClient } from '../utils/TestClient';
 
-vi.mock('@sentry/core', async () => {
-  const actual = await vi.importActual('@sentry/core');
+vi.mock('@mytracelight/core', async () => {
+  const actual = await vi.importActual('@mytracelight/core');
   const browserPerformanceTimeOrigin = vi.fn();
   return {
     ...actual,
@@ -25,12 +25,12 @@ const correctionFromMs = 10_000;
 
 describe('addResourceSpans', () => {
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
     const client = new TestClient(getDefaultClientOptions({ tracesSampleRate: 1 }));
     setCurrentClient(client);
     client.init();
 
-    vi.mocked(SentryCore.browserPerformanceTimeOrigin).mockImplementation((monotonicTimeInMs = 0) =>
+    vi.mocked(MyTraceLightCore.browserPerformanceTimeOrigin).mockImplementation((monotonicTimeInMs = 0) =>
       monotonicTimeInMs < correctionFromMs ? pageloadOriginMs : pageloadOriginMs + sleepDurationMs,
     );
   });
@@ -57,7 +57,7 @@ describe('addResourceSpans', () => {
     ]);
 
     const navigationStartTimestamp = (pageloadOriginMs + sleepDurationMs + resourceStartTime - 50) / 1000;
-    const span = new SentrySpan({
+    const span = new MyTraceLightSpan({
       op: 'navigation',
       name: '/next',
       sampled: true,

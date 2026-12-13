@@ -1,9 +1,9 @@
 import { addVitePlugin, createResolver } from '@nuxt/kit';
 import type { Nuxt } from '@nuxt/schema';
-import { consoleSandbox, stringifyForCodeInjection } from '@sentry/core';
-import { sentryOrchestrionPlugin } from '@sentry/server-utils/orchestrion/vite';
+import { consoleSandbox, stringifyForCodeInjection } from '@mytracelight/core';
+import { mytracelightOrchestrionPlugin } from '@mytracelight/server-utils/orchestrion/vite';
 import type { Plugin } from 'vite';
-import type { SentryNuxtModuleOptions } from '../common/types';
+import type { MyTraceLightNuxtModuleOptions } from '../common/types';
 import { getLayerPublicFilePaths } from './publicFiles';
 import { addRuntimeFlagsTemplate } from './utils';
 
@@ -11,10 +11,10 @@ const SERVER_ENTRY_ALIAS = '#server-entry';
 
 /**
  * Sets up the server SDK on the Vite server (`server.builder: 'vite'`), which runs no Nitro. The
- * `ssr` build imports the Sentry server config and the meta tag hook at the top of the server entry,
+ * `ssr` build imports the MyTraceLight server config and the meta tag hook at the top of the server entry,
  * and orchestrion instruments the dependencies in that build.
  */
-export function setupViteServer(nuxt: Nuxt, serverConfigFile: string, moduleOptions: SentryNuxtModuleOptions): void {
+export function setupViteServer(nuxt: Nuxt, serverConfigFile: string, moduleOptions: MyTraceLightNuxtModuleOptions): void {
   // `nuxt prepare` (often a `postinstall` script) only generates types, so it needs no plugins and no warnings.
   if (nuxt.options._prepare) {
     return;
@@ -35,14 +35,14 @@ export function setupViteServer(nuxt: Nuxt, serverConfigFile: string, moduleOpti
   let isConfigBundled = false;
 
   addVitePlugin(
-    sentryServerEntryPlugin(importPaths, () => {
+    mytracelightServerEntryPlugin(importPaths, () => {
       isConfigBundled = true;
     }),
     { client: false },
   );
 
   if (moduleOptions.buildTimeInstrumentation !== false) {
-    addVitePlugin({ ...sentryOrchestrionPlugin(), applyToEnvironment: isSsrEnvironment }, { client: false });
+    addVitePlugin({ ...mytracelightOrchestrionPlugin(), applyToEnvironment: isSsrEnvironment }, { client: false });
   }
 
   // The Vite server API is experimental. If Nuxt renames the alias or the environment, the plugin
@@ -50,7 +50,7 @@ export function setupViteServer(nuxt: Nuxt, serverConfigFile: string, moduleOpti
   nuxt.hook('build:done', () => {
     if (!isConfigBundled) {
       warn(
-        `Could not add the Sentry server config to the server build: no \`ssr\` module resolved from \`${SERVER_ENTRY_ALIAS}\`. The server SDK does not start. Load the config with \`node --import\` instead.`,
+        `Could not add the MyTraceLight server config to the server build: no \`ssr\` module resolved from \`${SERVER_ENTRY_ALIAS}\`. The server SDK does not start. Load the config with \`node --import\` instead.`,
       );
     }
   });
@@ -61,11 +61,11 @@ export function setupViteServer(nuxt: Nuxt, serverConfigFile: string, moduleOpti
  * which every deploy target reaches the Nuxt renderer. The imports evaluate once, before the
  * server handles its first request.
  */
-function sentryServerEntryPlugin(importPaths: string[], onBundled: () => void): Plugin {
+function mytracelightServerEntryPlugin(importPaths: string[], onBundled: () => void): Plugin {
   let serverEntryId: string | undefined;
 
   return {
-    name: 'sentry-nuxt-server-entry',
+    name: 'mytracelight-nuxt-server-entry',
     applyToEnvironment: isSsrEnvironment,
     async buildStart() {
       // The id is virtual and contains the build directory, which changes between builds.
@@ -92,19 +92,19 @@ function isSsrEnvironment(environment: { name: string }): boolean {
   return environment.name === 'ssr';
 }
 
-function warnOnDeprecatedInjectMode(moduleOptions: SentryNuxtModuleOptions): void {
+function warnOnDeprecatedInjectMode(moduleOptions: MyTraceLightNuxtModuleOptions): void {
   // oxlint-disable-next-line typescript/no-deprecated -- supported until removal
-  const injectMode = moduleOptions.autoInjectServerSentry;
+  const injectMode = moduleOptions.autoInjectServerMyTraceLight;
 
   if (injectMode) {
     warn(
-      `\`autoInjectServerSentry: '${injectMode}'\` is deprecated and has no effect on the Vite server. The Sentry server config is bundled into the server build. Remove the option.`,
+      `\`autoInjectServerMyTraceLight: '${injectMode}'\` is deprecated and has no effect on the Vite server. The MyTraceLight server config is bundled into the server build. Remove the option.`,
     );
   }
 }
 
 function warn(message: string): void {
   consoleSandbox(() => {
-    console.warn(`[Sentry] ${message}`);
+    console.warn(`[MyTraceLight] ${message}`);
   });
 }

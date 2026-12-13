@@ -6,11 +6,11 @@ document.getElementById('go-background').addEventListener('click', () => {
 });
 
 document.getElementById('fetch').addEventListener('click', () => {
-  fetch('https://sentry-test-site.example', { method: 'POST', body: 'foo' });
+  fetch('https://mytracelight-test-site.example', { method: 'POST', body: 'foo' });
 });
 
 document.getElementById('xhr').addEventListener('click', () => {
   const xhr = new XMLHttpRequest();
-  xhr.open('GET', 'https://sentry-test-site.example');
+  xhr.open('GET', 'https://mytracelight-test-site.example');
   xhr.send();
 });

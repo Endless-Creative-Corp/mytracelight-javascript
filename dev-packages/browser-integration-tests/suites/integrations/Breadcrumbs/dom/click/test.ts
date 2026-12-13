@@ -1,9 +1,9 @@
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../../../utils/fixtures';
-import { getFirstSentryEnvelopeRequest } from '../../../../../utils/helpers';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../../utils/fixtures';
+import { getFirstMyTraceLightEnvelopeRequest } from '../../../../../utils/helpers';
 
-sentryTest('captures Breadcrumb for clicks & debounces them for a second', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('captures Breadcrumb for clicks & debounces them for a second', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   await page.route('**/foo', route => {
@@ -18,7 +18,7 @@ sentryTest('captures Breadcrumb for clicks & debounces them for a second', async
     });
   });
 
-  const promise = getFirstSentryEnvelopeRequest<Event>(page);
+  const promise = getFirstMyTraceLightEnvelopeRequest<Event>(page);
 
   await page.goto(url);
 
@@ -33,7 +33,7 @@ sentryTest('captures Breadcrumb for clicks & debounces them for a second', async
   await page.waitForTimeout(1000);
   await page.locator('#button2').click();
 
-  const [eventData] = await Promise.all([promise, page.evaluate('Sentry.captureException("test exception")')]);
+  const [eventData] = await Promise.all([promise, page.evaluate('MyTraceLight.captureException("test exception")')]);
 
   expect(eventData.exception?.values).toHaveLength(1);
 
@@ -56,7 +56,7 @@ sentryTest('captures Breadcrumb for clicks & debounces them for a second', async
   ]);
 });
 
-sentryTest(
+mytracelightTest(
   'uses the annotated component name in the breadcrumb messages and adds it to the data object',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
@@ -73,13 +73,13 @@ sentryTest(
       });
     });
 
-    const promise = getFirstSentryEnvelopeRequest<Event>(page);
+    const promise = getFirstMyTraceLightEnvelopeRequest<Event>(page);
 
     await page.goto(url);
     await page.locator('#annotated-button').click();
     await page.locator('#annotated-button-2').click();
 
-    const [eventData] = await Promise.all([promise, page.evaluate('Sentry.captureException("test exception")')]);
+    const [eventData] = await Promise.all([promise, page.evaluate('MyTraceLight.captureException("test exception")')]);
 
     expect(eventData.breadcrumbs).toEqual([
       {

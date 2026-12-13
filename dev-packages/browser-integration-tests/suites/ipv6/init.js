@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
-Sentry.init({
+MyTraceLight.init({
   dsn: 'https://public@[2001:db8::1]/1337',
   sendClientReports: false,
   defaultIntegrations: false,

@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { Type } from '@earendil-works/pi-ai';
 import { createModels } from '@earendil-works/pi-ai/models';
 import { fauxAssistantMessage, fauxProvider, fauxToolCall } from '@earendil-works/pi-ai/providers/faux';
@@ -21,7 +21,7 @@ const tools = [
 ];
 const question = { role: 'user', content: 'What is the weather in Berlin?', timestamp: Date.now() };
 
-await Sentry.startSpan({ name: 'pi-ai-test' }, async () => {
+await MyTraceLight.startSpan({ name: 'pi-ai-test' }, async () => {
   const model = faux.getModel();
   const events = models.streamSimple(model, {
     systemPrompt: 'You are a weather assistant.',

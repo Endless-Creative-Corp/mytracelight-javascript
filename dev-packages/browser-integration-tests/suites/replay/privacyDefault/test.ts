@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import {
   getFullRecordingSnapshots,
   normalize,
@@ -7,9 +7,9 @@ import {
   waitForReplayRequest,
 } from '../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest('should have the correct default privacy settings', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should have the correct default privacy settings', async ({ getLocalTestUrl, page }) => {
   const reqPromise0 = waitForReplayRequest(page, 0);
 
   const url = await getLocalTestUrl({ testDir: __dirname });

@@ -1,1 +1,1 @@
-export { resourcesIntegration } from '@sentry/browser-utils';
+export { resourcesIntegration } from '@mytracelight/browser-utils';

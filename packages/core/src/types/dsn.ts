@@ -1,17 +1,17 @@
-/** Supported Sentry transport protocols in a Dsn. */
+/** Supported MyTraceLight transport protocols in a Dsn. */
 export type DsnProtocol = 'http' | 'https';
 
 /** Primitive components of a Dsn. */
 export interface DsnComponents {
-  /** Protocol used to connect to Sentry. */
+  /** Protocol used to connect to MyTraceLight. */
   protocol: DsnProtocol;
   /** Public authorization key. */
   publicKey?: string;
   /** Private authorization key (deprecated, optional). */
   pass?: string;
-  /** Hostname of the Sentry instance. */
+  /** Hostname of the MyTraceLight instance. */
   host: string;
-  /** Port of the Sentry instance. */
+  /** Port of the MyTraceLight instance. */
   port?: string;
   /** Sub path/ */
   path?: string;

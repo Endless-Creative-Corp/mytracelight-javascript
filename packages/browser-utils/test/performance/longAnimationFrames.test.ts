@@ -8,7 +8,7 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { UI_LONG_ANIMATION_FRAME } from '@sentry/conventions/op';
-import { getMainCarrier, getSpanDescendants, setCurrentClient, spanToJSON, startSpan } from '@sentry/core';
+import { getMainCarrier, getSpanDescendants, setCurrentClient, spanToJSON, startSpan } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { startTrackingLongAnimationFrames } from '../../src/performance/entries';
 import { getDefaultClientOptions, TestClient } from '../utils/TestClient';
@@ -28,7 +28,7 @@ describe('startTrackingLongAnimationFrames', () => {
   let observerCallback: ((list: PerformanceObserverEntryList) => void) | undefined;
 
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
     const client = new TestClient(getDefaultClientOptions({ tracesSampleRate: 1 }));
     setCurrentClient(client);
     client.init();

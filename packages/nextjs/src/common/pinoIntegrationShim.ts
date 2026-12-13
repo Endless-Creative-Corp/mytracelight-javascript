@@ -1,7 +1,7 @@
-import { defineIntegration } from '@sentry/core';
+import { defineIntegration } from '@mytracelight/core';
 
 /**
- * Shim for the edge build so named imports from `@sentry/nextjs` stay resolvable in
+ * Shim for the edge build so named imports from `@mytracelight/nextjs` stay resolvable in
  * edge-compiled instrumentation modules. The real, Node-only implementation ships in the server build.
  *
  * See: https://github.com/getsentry/sentry-javascript/issues/21317

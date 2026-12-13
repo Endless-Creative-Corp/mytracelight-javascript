@@ -1,4 +1,4 @@
-import { debug, fill, isObjectLike } from '@sentry/core';
+import { debug, fill, isObjectLike } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../debug-build';
 import type { RegisteredFeedbackTool } from './captureFeedback';
 import { formatFeedbackHint, getMcpRequest, isFeedbackAvailable, isFeedbackToolVisible } from './captureFeedback';
@@ -36,7 +36,7 @@ export type ErrorHintFilter = (context: ErrorHintContext) => boolean | string;
 
 type ToolCallback = (...args: unknown[]) => unknown;
 
-// Client errors per the MCP conventions; mirrors `isJsonRpcServerError` in `@sentry/core`'s MCP integration.
+// Client errors per the MCP conventions; mirrors `isJsonRpcServerError` in `@mytracelight/core`'s MCP integration.
 const JSON_RPC_CLIENT_ERROR_CODES = new Set([-32700, -32600, -32601, -32602, -32002]);
 
 const hintRequestHandlers = new WeakSet<ToolCallback>();
@@ -72,7 +72,7 @@ export function shouldHintFeedback({ error }: ErrorHintContext): boolean {
  * Adds the feedback hint to the errors of every other tool on the server, registered before or after.
  * The hint goes into the error result the client gets; thrown errors are not modified.
  * Does nothing without a server, or when `errorHints` is `false`. Needs the server to be wrapped with
- * `wrapMcpServerWithSentry`, which records each tool call on its request.
+ * `wrapMcpServerWithMyTraceLight`, which records each tool call on its request.
  */
 export function addErrorHints(
   feedbackTool: RegisteredFeedbackTool,
@@ -137,9 +137,9 @@ function wrapToolCallHandler(
     const mcpRequest = getMcpRequest();
     if (!mcpRequest && !warned) {
       warned = true;
-      DEBUG_BUILD && debug.warn('[MCP] Feedback hints need the server to be wrapped with `wrapMcpServerWithSentry`.');
+      DEBUG_BUILD && debug.warn('[MCP] Feedback hints need the server to be wrapped with `wrapMcpServerWithMyTraceLight`.');
     }
-    // Set by `wrapMcpServerWithSentry` once the tool's callback runs: unknown or disabled tools and invalid arguments are
+    // Set by `wrapMcpServerWithMyTraceLight` once the tool's callback runs: unknown or disabled tools and invalid arguments are
     // the client's to fix.
     const toolCall = mcpRequest?.['toolCall'];
     if (!isObjectLike(toolCall) || !isErrorResult(result)) {

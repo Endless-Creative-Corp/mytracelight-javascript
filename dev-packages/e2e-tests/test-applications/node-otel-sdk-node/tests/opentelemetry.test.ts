@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError, waitForPlainRequest, waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForError, waitForPlainRequest, waitForTransaction } from '@mytracelight-internal/test-utils';
 
 interface OtlpSpan {
   name: string;
@@ -43,7 +43,7 @@ test('exports the spans of the user OpenTelemetry setup to their own collector',
   expect(exportedSpans.map(span => span.name)).toEqual(expect.arrayContaining(['telemetry-handler', 'GET']));
 });
 
-test('sends no spans to Sentry', async ({ baseURL }) => {
+test('sends no spans to MyTraceLight', async ({ baseURL }) => {
   const transactionPromise = waitForTransaction('node-otel-sdk-node', () => true);
   const errorPromise = waitForError('node-otel-sdk-node', errorEvent => {
     return errorEvent.exception?.values?.[0]?.value === 'This is an exception with id 345';
@@ -53,7 +53,7 @@ test('sends no spans to Sentry', async ({ baseURL }) => {
   // Proves the request's telemetry reached the proxy, so the absence check below is not vacuous.
   await errorPromise;
 
-  // Absence can only be time bounded. This guards against Sentry's own instrumentation emitting
+  // Absence can only be time bounded. This guards against MyTraceLight's own instrumentation emitting
   // spans again, which would produce a transaction for every request, well inside this window.
   const transaction = await Promise.race([
     transactionPromise,

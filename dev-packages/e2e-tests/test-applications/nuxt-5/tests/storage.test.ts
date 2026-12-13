@@ -1,8 +1,8 @@
 import { URL_PATH } from '@sentry/conventions/attributes';
 import { CACHE_GET, CACHE_PUT, CACHE_REMOVE } from '@sentry/conventions/op';
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpansUntilSegment, getSpanOp } from '@sentry-internal/test-utils';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
+import { collectStreamedSpansUntilSegment, getSpanOp } from '@mytracelight-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
 
 async function collectStorageSpans(route: string) {
   const spans = await collectStreamedSpansUntilSegment(

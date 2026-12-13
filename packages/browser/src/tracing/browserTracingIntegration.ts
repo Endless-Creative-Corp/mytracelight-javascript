@@ -7,7 +7,7 @@ import type {
   ResponseHookInfo,
   Span,
   StartSpanOptions,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import {
   defineIntegration,
   addNonEnumerableProperty,
@@ -31,8 +31,8 @@ import {
   timestampInSeconds,
   TRACING_DEFAULTS,
   browserPerformanceTimeOrigin,
-} from '@sentry/core';
-import { _INTERNAL_ensureBrowserSpanStreaming, startIdleSpan, startInactiveSpan } from '@sentry/core/browser';
+} from '@mytracelight/core';
+import { _INTERNAL_ensureBrowserSpanStreaming, startIdleSpan, startInactiveSpan } from '@mytracelight/core/browser';
 import {
   addHistoryInstrumentationHandler,
   longTasksIntegration,
@@ -40,10 +40,10 @@ import {
   addPerformanceEntries,
   getLocationHref,
   isBotUserAgent,
-} from '@sentry/browser-utils';
+} from '@mytracelight/browser-utils';
 import { BROWSER_NAVIGATION_TYPE } from '@sentry/conventions/attributes';
 import { DEBUG_BUILD } from '../debug-build';
-import { filterCollectedUrl } from '@sentry/core';
+import { filterCollectedUrl } from '@mytracelight/core';
 import { getHttpRequestData, WINDOW } from '../helpers';
 import type { WebVitalsOptions } from '../integrations/webVitals';
 import { webVitalsIntegration } from '../integrations/webVitals';
@@ -127,21 +127,21 @@ export interface BrowserTracingOptions {
   markBackgroundSpan: boolean;
 
   /**
-   * If true, Sentry will capture long tasks and add them to the corresponding transaction.
+   * If true, MyTraceLight will capture long tasks and add them to the corresponding transaction.
    *
    * Default: true
    */
   enableLongTask: boolean;
 
   /**
-   * If true, Sentry will capture long animation frames and add them to the corresponding transaction.
+   * If true, MyTraceLight will capture long animation frames and add them to the corresponding transaction.
    *
    * Default: true
    */
   enableLongAnimationFrame: boolean;
 
   /**
-   * If true, Sentry will capture first input delay and add it to the corresponding transaction.
+   * If true, MyTraceLight will capture first input delay and add it to the corresponding transaction.
    *
    * Default: true
    *
@@ -176,7 +176,7 @@ export interface BrowserTracingOptions {
   traceXHR: boolean;
 
   /**
-   * If true, Sentry will capture http timings and add them to the corresponding http spans.
+   * If true, MyTraceLight will capture http timings and add them to the corresponding http spans.
    *
    * Default: true
    */
@@ -200,7 +200,7 @@ export interface BrowserTracingOptions {
   /**
    * Link the currently started trace to a previous trace (e.g. a prior pageload, navigation or
    * manually started span). When enabled, this option will allow you to navigate between traces
-   * in the Sentry UI.
+   * in the MyTraceLight UI.
    *
    * You can set this option to the following values:
    *
@@ -209,7 +209,7 @@ export interface BrowserTracingOptions {
    *
    * - `'session-storage'`: The previous trace data will be stored in the `sessionStorage`.
    *   This is useful for multi-page applications or static sites but it means that the
-   *   Sentry SDK writes to the browser's `sessionStorage`.
+   *   MyTraceLight SDK writes to the browser's `sessionStorage`.
    *
    * - `'off'`: The previous trace data will not be stored or linked.
    *
@@ -223,7 +223,7 @@ export interface BrowserTracingOptions {
   linkPreviousTrace: 'in-memory' | 'session-storage' | 'off';
 
   /**
-   * If true, Sentry will consistently sample subsequent traces based on the
+   * If true, MyTraceLight will consistently sample subsequent traces based on the
    * sampling decision of the initial trace. For example, if the initial page
    * load trace was sampled positively, all subsequent traces (e.g. navigations)
    * are also sampled positively. In case the initial trace was sampled negatively,
@@ -244,7 +244,7 @@ export interface BrowserTracingOptions {
    * runs until the {@link BrowserTracingOptions.finalTimeout} (30 seconds by default) is reached.
    *
    * Set this option to `true`, if you want full control over the pageload span duration.
-   * You can use `Sentry.reportPageLoaded()` to manually end the pageload span whenever convenient.
+   * You can use `MyTraceLight.reportPageLoaded()` to manually end the pageload span whenever convenient.
    * Be aware that you have to ensure that this is always called, regardless of the chosen route
    * or path in the application.
    *
@@ -333,7 +333,7 @@ const browserTracingIntegrationFn = ((options: Partial<BrowserTracingOptions> = 
   if ('enableElementTiming' in options) {
     consoleSandbox(() => {
       console.warn(
-        '[Sentry] `enableElementTiming` is deprecated and no longer has any effect. Use the standalone `elementTimingIntegration` instead.',
+        '[MyTraceLight] `enableElementTiming` is deprecated and no longer has any effect. Use the standalone `elementTimingIntegration` instead.',
       );
     });
   }
@@ -641,11 +641,11 @@ function _browserTracingIntegration(
         }
         maybeEndActiveSpan();
 
-        const sentryTrace =
-          traceOptions.sentryTrace || getMetaContent('sentry-trace') || getServerTiming('sentry-trace');
+        const mytracelightTrace =
+          traceOptions.mytracelightTrace || getMetaContent('sentry-trace') || getServerTiming('sentry-trace');
         const baggage = traceOptions.baggage || getMetaContent('baggage') || getServerTiming('baggage');
 
-        const propagationContext = propagationContextFromHeaders(sentryTrace, baggage);
+        const propagationContext = propagationContextFromHeaders(mytracelightTrace, baggage);
 
         const scope = getCurrentScope();
         scope.setPropagationContext(propagationContext);
@@ -821,7 +821,7 @@ function _browserTracingIntegration(
 export function startBrowserTracingPageLoadSpan(
   client: Client,
   spanOptions: StartSpanOptions,
-  traceOptions?: { sentryTrace?: string | undefined; baggage?: string | undefined },
+  traceOptions?: { mytracelightTrace?: string | undefined; baggage?: string | undefined },
 ): Span | undefined {
   // `Pageload` is a low-cardinality span name, not a description of the page. The scope's
   // transaction name is what error events are grouped by, so it keeps the URL instead.

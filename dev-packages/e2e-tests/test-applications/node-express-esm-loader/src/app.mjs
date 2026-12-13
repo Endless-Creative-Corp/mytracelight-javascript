@@ -1,6 +1,6 @@
 // @ts-check
 
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
 // @ts-ignore -- `mysql` ships no type declarations; only needed at runtime.
 import mysql from 'mysql';
@@ -34,19 +34,19 @@ app.get('/test-transaction/:param', function (req, res) {
 });
 
 app.get('/test-error', function (req, res) {
-  Sentry.captureException(new Error('This is an error'));
+  MyTraceLight.captureException(new Error('This is an error'));
   setTimeout(() => {
-    Sentry.flush(2000).then(() => {
+    MyTraceLight.flush(2000).then(() => {
       res.status(200).end();
     });
   }, 100);
 });
 
 app.use(function onError(err, req, res, next) {
-  // The error id is attached to `res.sentry` to be returned
+  // The error id is attached to `res.mytracelight` to be returned
   // and optionally displayed to the user for support.
   res.statusCode = 500;
-  res.end(res.sentry + '\n');
+  res.end(res.mytracelight + '\n');
 });
 
 app.listen(port, () => {

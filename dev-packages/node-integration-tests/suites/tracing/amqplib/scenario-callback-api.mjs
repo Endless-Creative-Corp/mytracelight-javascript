@@ -1,9 +1,9 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import amqp from 'amqplib/callback_api.js';
 
 const queueName = process.env.AMQP_QUEUE_NAME;
-const amqpUsername = 'sentry';
-const amqpPassword = 'sentry';
+const amqpUsername = 'mytracelight';
+const amqpPassword = 'mytracelight';
 
 const AMQP_URL = `amqp://${amqpUsername}:${amqpPassword}@localhost:5672/`;
 
@@ -22,7 +22,7 @@ const AMQP_URL = `amqp://${amqpUsername}:${amqpPassword}@localhost:5672/`;
     );
   });
 
-  await Sentry.startSpan({ name: 'root span' }, async () => {
+  await MyTraceLight.startSpan({ name: 'root span' }, async () => {
     channel.sendToQueue(queueName, Buffer.from(JSON.stringify({ foo: 'bar01' })));
   });
 

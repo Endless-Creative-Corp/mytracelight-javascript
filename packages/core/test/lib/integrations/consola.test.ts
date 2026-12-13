@@ -27,7 +27,7 @@ vi.mock('../../../src/currentScopes', () => ({
 
 describe('createConsolaReporter', () => {
   let mockClient: TestClient;
-  let sentryReporter: ReturnType<typeof createConsolaReporter>;
+  let mytracelightReporter: ReturnType<typeof createConsolaReporter>;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -42,7 +42,7 @@ describe('createConsolaReporter', () => {
     vi.mocked(getCurrentScope).mockReturnValue({
       getClient: vi.fn().mockReturnValue(mockClient),
     } as any);
-    sentryReporter = createConsolaReporter();
+    mytracelightReporter = createConsolaReporter();
   });
 
   afterEach(() => {
@@ -62,7 +62,7 @@ describe('createConsolaReporter', () => {
   describe('message and args handling', () => {
     describe('calling consola with object-only', () => {
       it('args=[object] with message key uses only message as log message and other keys as attributes', () => {
-        sentryReporter.log({
+        mytracelightReporter.log({
           type: 'log',
           level: 2,
           tag: '',
@@ -84,7 +84,7 @@ describe('createConsolaReporter', () => {
       });
 
       it('args=[object] with no message key uses empty message and object as attributes', () => {
-        sentryReporter.log({
+        mytracelightReporter.log({
           type: 'log',
           level: 2,
           tag: '',
@@ -106,7 +106,7 @@ describe('createConsolaReporter', () => {
       });
 
       it('args=[object with message] keeps message in attributes only (e.g. .raw())', () => {
-        sentryReporter.log({
+        mytracelightReporter.log({
           type: 'log',
           level: 2,
           tag: '',
@@ -131,7 +131,7 @@ describe('createConsolaReporter', () => {
     });
 
     it('should format message from args', () => {
-      sentryReporter.log({
+      mytracelightReporter.log({
         type: 'info',
         args: ['Hello', 'world', 123, { key: 'value' }],
       });
@@ -152,7 +152,7 @@ describe('createConsolaReporter', () => {
     });
 
     it('uses consolaMessage when result.message is empty (e.g. args is [])', () => {
-      sentryReporter.log({
+      mytracelightReporter.log({
         type: 'info',
         message: 'From consola message key',
         args: [],
@@ -163,7 +163,7 @@ describe('createConsolaReporter', () => {
     });
 
     it('uses formatConsoleArgs when result.message and consolaMessage are falsy but args is truthy', () => {
-      sentryReporter.log({
+      mytracelightReporter.log({
         type: 'info',
         args: [],
       });
@@ -174,7 +174,7 @@ describe('createConsolaReporter', () => {
     });
 
     it('overrides consola.tag or sentry.origin with object properties', () => {
-      sentryReporter.log({
+      mytracelightReporter.log({
         type: 'info',
         message: 'Test',
         tag: 'api',
@@ -187,7 +187,7 @@ describe('createConsolaReporter', () => {
     });
 
     it('respects normalizeDepth in fallback mode', () => {
-      sentryReporter.log({
+      mytracelightReporter.log({
         type: 'info',
         args: [
           'Deep',
@@ -206,7 +206,7 @@ describe('createConsolaReporter', () => {
     });
 
     it('adds additional params in object-first mode', () => {
-      sentryReporter.log({
+      mytracelightReporter.log({
         type: 'info',
         args: [
           {
@@ -236,14 +236,14 @@ describe('createConsolaReporter', () => {
 
     it('stores Date and Error in message params (fallback)', () => {
       const date = new Date('2023-01-01T00:00:00.000Z');
-      sentryReporter.log({ type: 'info', args: ['Time:', date] });
+      mytracelightReporter.log({ type: 'info', args: ['Time:', date] });
       expect(vi.mocked(captureLogEvent).mock.calls[0]![0]!.attributes?.['sentry.message.parameter.0']).toBe(
         '2023-01-01T00:00:00.000Z',
       );
 
       vi.clearAllMocks();
       const err = new Error('Test error');
-      sentryReporter.log({ type: 'error', args: ['Error occurred:', err] });
+      mytracelightReporter.log({ type: 'error', args: ['Error occurred:', err] });
       const errCall = vi.mocked(captureLogEvent).mock.calls[0]![0];
       expect(errCall.attributes?.['sentry.message.parameter.0']).toMatchObject({
         message: 'Test error',
@@ -252,7 +252,7 @@ describe('createConsolaReporter', () => {
     });
 
     it('handles console substitution patterns in first arg', () => {
-      sentryReporter.log({ type: 'info', args: ['Value: %d, another: %s', 42, 'hello'] });
+      mytracelightReporter.log({ type: 'info', args: ['Value: %d, another: %s', 42, 'hello'] });
       const call = vi.mocked(captureLogEvent).mock.calls[0]![0];
 
       // We don't substitute as it gets too complicated on the client-side: https://github.com/getsentry/sentry-javascript/pull/17703
@@ -268,7 +268,7 @@ describe('createConsolaReporter', () => {
     ] as const)('falls back to non-object extracting when first arg is %s', (_, args, template, level) => {
       vi.clearAllMocks();
       // @ts-expect-error Testing legacy fallback
-      sentryReporter.log({ type: level ?? 'info', args });
+      mytracelightReporter.log({ type: level ?? 'info', args });
       expect(formatConsoleArgs).toHaveBeenCalled();
       const call = vi.mocked(captureLogEvent).mock.calls[0]![0];
       if (template !== undefined) expect(call.attributes?.['sentry.message.template']).toBe(template);
@@ -277,7 +277,7 @@ describe('createConsolaReporter', () => {
     });
 
     it('object-first: empty object as first arg', () => {
-      sentryReporter.log({ type: 'info', args: [{}, 'Empty object log'] });
+      mytracelightReporter.log({ type: 'info', args: [{}, 'Empty object log'] });
       const call = vi.mocked(captureLogEvent).mock.calls[0]![0];
       expect(call.message).toBe('{} Empty object log');
       expect(call.attributes?.['sentry.origin']).toBe('auto.log.consola');
@@ -287,7 +287,7 @@ describe('createConsolaReporter', () => {
       const circular: any = {};
       circular.self = circular;
 
-      sentryReporter.log({
+      mytracelightReporter.log({
         type: 'info',
         args: ['Message', circular],
       });
@@ -305,7 +305,7 @@ describe('createConsolaReporter', () => {
     });
 
     it('formats message from args when message not provided (template + params)', () => {
-      sentryReporter.log({
+      mytracelightReporter.log({
         type: 'info',
         args: ['Hello', 'world', 123, { key: 'value' }],
       });
@@ -321,7 +321,7 @@ describe('createConsolaReporter', () => {
     });
 
     it('Uses "message" key as fallback message, when no args are available', () => {
-      sentryReporter.log({
+      mytracelightReporter.log({
         type: 'info',
         message: 'User action',
         userId: 123,
@@ -346,8 +346,8 @@ describe('createConsolaReporter', () => {
       ['debug', 'debug'],
       ['trace', 'trace'],
       ['fatal', 'fatal'],
-    ] as const)('maps type "%s" to Sentry level "%s"', (type, expectedLevel) => {
-      sentryReporter.log({ type, args: [`${type} message`] });
+    ] as const)('maps type "%s" to MyTraceLight level "%s"', (type, expectedLevel) => {
+      mytracelightReporter.log({ type, args: [`${type} message`] });
 
       expect(captureLogEvent).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -366,8 +366,8 @@ describe('createConsolaReporter', () => {
       ['verbose', 'debug'],
       ['log', 'info'],
       ['silent', 'trace'],
-    ] as const)('maps consola type "%s" to Sentry level "%s"', (type, expectedLevel) => {
-      sentryReporter.log({ type, args: [`Test ${type}`] });
+    ] as const)('maps consola type "%s" to MyTraceLight level "%s"', (type, expectedLevel) => {
+      mytracelightReporter.log({ type, args: [`Test ${type}`] });
 
       expect(captureLogEvent).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -382,7 +382,7 @@ describe('createConsolaReporter', () => {
     });
 
     it('uses level number when type is missing', () => {
-      sentryReporter.log({
+      mytracelightReporter.log({
         level: 0, // Fatal level
         args: ['Fatal message'],
       });

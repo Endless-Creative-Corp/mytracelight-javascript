@@ -1,17 +1,17 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
-    integrations: [Sentry.httpServerIntegration({ maxRequestBodySize: 'none' })],
+    dsn: env.MYTRACELIGHT_DSN,
+    integrations: [MyTraceLight.httpServerIntegration({ maxRequestBodySize: 'none' })],
   }),
   {
     async fetch(_request, _env, _ctx) {
-      Sentry.captureMessage('POST with disabled body capture');
+      MyTraceLight.captureMessage('POST with disabled body capture');
       return new Response('ok');
     },
   },

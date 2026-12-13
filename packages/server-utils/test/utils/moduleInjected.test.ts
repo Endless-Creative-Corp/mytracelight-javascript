@@ -1,5 +1,5 @@
-import type { Client, Integration } from '@sentry/core';
-import { getCurrentScope, GLOBAL_OBJ } from '@sentry/core';
+import type { Client, Integration } from '@mytracelight/core';
+import { getCurrentScope, GLOBAL_OBJ } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { orchestrionModuleInjected } from '../../src/utils/moduleInjected';
 
@@ -7,50 +7,50 @@ describe('orchestrionModuleInjected', () => {
   const factory = (name: string) => (): Integration => ({ name, setupOnce: () => undefined });
 
   beforeEach(() => {
-    delete GLOBAL_OBJ.__SENTRY_ORCHESTRION__;
+    delete GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__;
     getCurrentScope().setClient(undefined);
   });
 
   afterEach(() => {
-    delete GLOBAL_OBJ.__SENTRY_ORCHESTRION__;
+    delete GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__;
     getCurrentScope().setClient(undefined);
   });
 
   it('records the module name as bundler-injected', () => {
     orchestrionModuleInjected('mysql');
-    expect(GLOBAL_OBJ.__SENTRY_ORCHESTRION__?.bundler).toEqual(new Set(['mysql']));
+    expect(GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__?.bundler).toEqual(new Set(['mysql']));
   });
 
   it('deduplicates the recorded module across repeated calls', () => {
     orchestrionModuleInjected('mysql');
     orchestrionModuleInjected('mysql');
-    expect(GLOBAL_OBJ.__SENTRY_ORCHESTRION__?.bundler).toEqual(new Set(['mysql']));
+    expect(GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__?.bundler).toEqual(new Set(['mysql']));
   });
 
   it('adds to the set the banner already created', () => {
-    GLOBAL_OBJ.__SENTRY_ORCHESTRION__ = { bundler: new Set(['pg']) };
+    GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ = { bundler: new Set(['pg']) };
 
     orchestrionModuleInjected('mysql');
 
-    expect(GLOBAL_OBJ.__SENTRY_ORCHESTRION__?.bundler).toEqual(new Set(['pg', 'mysql']));
+    expect(GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__?.bundler).toEqual(new Set(['pg', 'mysql']));
   });
 
   it('stores the factory on the global marker keyed by module name', () => {
     const fn = factory('Mysql');
     orchestrionModuleInjected('mysql', fn);
-    expect(GLOBAL_OBJ.__SENTRY_ORCHESTRION__?.integrations?.get('mysql')).toBe(fn);
+    expect(GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__?.integrations?.get('mysql')).toBe(fn);
   });
 
   it('stores no factory when none is given', () => {
     orchestrionModuleInjected('mongodb');
-    expect(GLOBAL_OBJ.__SENTRY_ORCHESTRION__?.integrations).toBeUndefined();
+    expect(GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__?.integrations).toBeUndefined();
   });
 
   it('emits the module-injected event on the current client, after recording', () => {
     const emit = vi.fn(() => {
       // Listeners react by reading the marker, so it must be recorded by now.
-      expect(GLOBAL_OBJ.__SENTRY_ORCHESTRION__?.bundler).toEqual(new Set(['mysql']));
-      expect(GLOBAL_OBJ.__SENTRY_ORCHESTRION__?.integrations?.has('mysql')).toBe(true);
+      expect(GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__?.bundler).toEqual(new Set(['mysql']));
+      expect(GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__?.integrations?.has('mysql')).toBe(true);
     });
     getCurrentScope().setClient({ emit } as unknown as Client);
 
@@ -62,8 +62,8 @@ describe('orchestrionModuleInjected', () => {
   it('does not throw when no client is set yet', () => {
     expect(() => orchestrionModuleInjected('mysql', factory('Mysql'))).not.toThrow();
     // still recorded for the next init() to pick up
-    expect(GLOBAL_OBJ.__SENTRY_ORCHESTRION__?.bundler).toEqual(new Set(['mysql']));
-    expect(GLOBAL_OBJ.__SENTRY_ORCHESTRION__?.integrations?.has('mysql')).toBe(true);
+    expect(GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__?.bundler).toEqual(new Set(['mysql']));
+    expect(GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__?.integrations?.has('mysql')).toBe(true);
   });
 
   it('does not install the integration itself — installing is SDK policy', () => {
@@ -78,14 +78,14 @@ describe('orchestrionModuleInjected', () => {
   });
 
   it('leaves a foreign non-Set bundler flag untouched but still stores and emits', () => {
-    GLOBAL_OBJ.__SENTRY_ORCHESTRION__ = { bundler: true as unknown as Set<string> };
+    GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ = { bundler: true as unknown as Set<string> };
     const emit = vi.fn();
     getCurrentScope().setClient({ emit } as unknown as Client);
 
     orchestrionModuleInjected('mysql', factory('Mysql'));
 
-    expect(GLOBAL_OBJ.__SENTRY_ORCHESTRION__?.bundler).toBe(true);
-    expect(GLOBAL_OBJ.__SENTRY_ORCHESTRION__?.integrations?.has('mysql')).toBe(true);
+    expect(GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__?.bundler).toBe(true);
+    expect(GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__?.integrations?.has('mysql')).toBe(true);
     expect(emit).toHaveBeenCalledWith('orchestrion.module-injected', 'mysql');
   });
 });

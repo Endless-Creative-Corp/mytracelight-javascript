@@ -1,14 +1,14 @@
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../utils/fixtures';
-import { getFirstSentryEnvelopeRequest } from '../../../utils/helpers';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../utils/fixtures';
+import { getFirstMyTraceLightEnvelopeRequest } from '../../../utils/helpers';
 
-sentryTest(
+mytracelightTest(
   'should parse function identifiers that contain protocol names correctly @firefox',
   async ({ getLocalTestUrl, page, runInChromium, runInFirefox, runInWebkit }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
 
-    const eventData = await getFirstSentryEnvelopeRequest<Event>(page, url);
+    const eventData = await getFirstMyTraceLightEnvelopeRequest<Event>(page, url);
     const frames = eventData.exception?.values?.[0].stacktrace?.frames;
 
     runInChromium(() => {
@@ -49,12 +49,12 @@ sentryTest(
   },
 );
 
-sentryTest(
+mytracelightTest(
   'should not add any part of the function identifier to beginning of filename',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
 
-    const eventData = await getFirstSentryEnvelopeRequest<Event>(page, url);
+    const eventData = await getFirstMyTraceLightEnvelopeRequest<Event>(page, url);
 
     expect(eventData.exception?.values?.[0].stacktrace?.frames).toMatchObject(
       // specifically, we're trying to avoid values like `Blob@file://path/to/file` in frames with function names like `makeBlob`

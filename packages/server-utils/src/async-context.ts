@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import type { Scope } from '@sentry/core';
+import type { Scope } from '@mytracelight/core';
 import {
   getAsyncContextStrategy,
   _INTERNAL_safeMathRandom,
@@ -9,7 +9,7 @@ import {
   getMainCarrier,
   isContinuingTrace,
   setAsyncContextStrategy,
-} from '@sentry/core';
+} from '@mytracelight/core';
 
 type ScopeStore = { scope: Scope; isolationScope: Scope };
 
@@ -17,11 +17,11 @@ type ScopeStore = { scope: Scope; isolationScope: Scope };
  * Sets the async context strategy to use AsyncLocalStorage.
  *
  * Returns the underlying `AsyncLocalStorage` whose store is the `{ scope, isolationScope }` object, so
- * callers (e.g. `@sentry/node-native`) can read scope out of it from a native thread.
+ * callers (e.g. `@mytracelight/node-native`) can read scope out of it from a native thread.
  */
 export function setAsyncLocalStorageAsyncContextStrategy(): AsyncLocalStorage<ScopeStore> {
   // Re-use the AsyncLocalStorage of an already-installed strategy, if any. Otherwise a repeated
-  // setup (e.g. a second `Sentry.init()`) would swap in a new store while integrations that captured
+  // setup (e.g. a second `MyTraceLight.init()`) would swap in a new store while integrations that captured
   // the previous one (via `getTracingChannelBinding().asyncLocalStorage`) keep reading the old one,
   // breaking scope propagation across async boundaries.
   const existingAsyncStorage = getAsyncContextStrategy(getMainCarrier()).getTracingChannelBinding?.()
@@ -63,7 +63,7 @@ export function setAsyncLocalStorageAsyncContextStrategy(): AsyncLocalStorage<Sc
   }
 
   // The current scope is forked alongside the isolation scope, matching the OpenTelemetry strategy
-  // (`buildContextWithSentryScopes` clones it on every fork). Sharing it by reference would let
+  // (`buildContextWithMyTraceLightScopes` clones it on every fork). Sharing it by reference would let
   // current-scope mutations inside the callback leak back out to the caller.
   function withIsolationScope<T>(callback: (isolationScope: Scope) => T): T {
     const scope = getScopes().scope.clone();

@@ -1,5 +1,5 @@
-import type { BaseTransportOptions, Envelope, OfflineStore, OfflineTransportOptions, Transport } from '@sentry/core';
-import { makeOfflineTransport, parseEnvelope, serializeEnvelope } from '@sentry/core';
+import type { BaseTransportOptions, Envelope, OfflineStore, OfflineTransportOptions, Transport } from '@mytracelight/core';
+import { makeOfflineTransport, parseEnvelope, serializeEnvelope } from '@mytracelight/core';
 import { WINDOW } from '../helpers';
 import { makeFetchTransport } from './fetch';
 
@@ -97,7 +97,7 @@ export function shift(store: Store): Promise<Uint8Array | string | undefined> {
 export interface BrowserOfflineTransportOptions extends Omit<OfflineTransportOptions, 'createStore'> {
   /**
    * Name of indexedDb database to store envelopes in
-   * Default: 'sentry-offline'
+   * Default: 'mytracelight-offline'
    */
   dbName?: string;
   /**
@@ -118,7 +118,7 @@ function createIndexedDbStore(options: BrowserOfflineTransportOptions): OfflineS
   // Lazily create the store only when it's needed
   function getStore(): Store {
     if (store == undefined) {
-      store = createStore(options.dbName || 'sentry-offline', options.storeName || 'queue');
+      store = createStore(options.dbName || 'mytracelight-offline', options.storeName || 'queue');
     }
 
     return store;

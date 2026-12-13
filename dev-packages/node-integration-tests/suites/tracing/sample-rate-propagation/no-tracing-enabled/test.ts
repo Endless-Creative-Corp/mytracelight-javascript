@@ -1,4 +1,4 @@
-import { parseBaggageHeader } from '@sentry/core';
+import { parseBaggageHeader } from '@mytracelight/core';
 import { afterAll, describe, expect, test } from 'vitest';
 import { cleanupChildProcesses, createRunner } from '../../../../utils/runner';
 

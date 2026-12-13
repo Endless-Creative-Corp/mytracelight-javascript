@@ -3,7 +3,7 @@ import { createRunner } from '../../../runner';
 import { getSpanOp } from '../../../spanUtils';
 
 // The Durable Object is already wrapped manually with
-// `Sentry.instrumentDurableObjectWithSentry`. The transform must recognize the
+// `MyTraceLight.instrumentDurableObjectWithMyTraceLight`. The transform must recognize the
 // existing wrap and NOT wrap it again (a double-wrap would either break the
 // build or nest proxies), while still auto-wrapping the plain default export.
 // We therefore expect exactly one storage-bearing DO segment span (from the

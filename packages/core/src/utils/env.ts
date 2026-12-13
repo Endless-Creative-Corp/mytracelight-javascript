@@ -9,11 +9,11 @@
  * This file should not be used to define constants/flags that are intended to be used for tree-shaking conducted by
  * users. These flags should live in their respective packages, as we identified user tooling (specifically webpack)
  * having issues tree-shaking these constants across package boundaries.
- * An example for this is the __SENTRY_DEBUG__ constant. It is declared in each package individually because we want
+ * An example for this is the __MYTRACELIGHT_DEBUG__ constant. It is declared in each package individually because we want
  * users to be able to shake away expressions that it guards.
  */
 
-declare const __SENTRY_BROWSER_BUNDLE__: boolean | undefined;
+declare const __MYTRACELIGHT_BROWSER_BUNDLE__: boolean | undefined;
 
 export type SdkSource = 'npm' | 'cdn' | 'loader' | 'aws-lambda-layer';
 
@@ -23,7 +23,7 @@ export type SdkSource = 'npm' | 'cdn' | 'loader' | 'aws-lambda-layer';
  * @returns true if this is a browser bundle build.
  */
 export function isBrowserBundle(): boolean {
-  return typeof __SENTRY_BROWSER_BUNDLE__ !== 'undefined' && !!__SENTRY_BROWSER_BUNDLE__;
+  return typeof __MYTRACELIGHT_BROWSER_BUNDLE__ !== 'undefined' && !!__MYTRACELIGHT_BROWSER_BUNDLE__;
 }
 
 /**
@@ -33,5 +33,5 @@ export function getSDKSource(): SdkSource {
   // The `/*! ... */` marker is replaced by our CDN bundle build step with `return 'cdn';`.
   // It uses the `/*!` legal-comment syntax specifically so it survives esbuild's transpile
   // (which strips ordinary `/* ... */` block comments).
-  /*! __SENTRY_SDK_SOURCE__ */ return 'npm';
+  /*! __MYTRACELIGHT_SDK_SOURCE__ */ return 'npm';
 }

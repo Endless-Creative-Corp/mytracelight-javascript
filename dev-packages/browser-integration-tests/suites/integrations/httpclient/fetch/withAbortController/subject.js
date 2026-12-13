@@ -4,13 +4,13 @@ const startFetch = e => {
   controller = new AbortController();
   const { signal } = controller;
 
-  Sentry.startSpan(
+  MyTraceLight.startSpan(
     {
       name: 'with-abort-controller',
       forceTransaction: true,
     },
     async () => {
-      await fetch('http://sentry-test.io/foo', { signal })
+      await fetch('http://mytracelight-test.io/foo', { signal })
         .then(response => response.json())
         .then(data => {
           console.log('Fetch succeeded:', data);

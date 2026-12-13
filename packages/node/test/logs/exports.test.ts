@@ -1,11 +1,11 @@
-import * as sentryCore from '@sentry/core';
-import { Scope } from '@sentry/core';
+import * as mytracelightCore from '@mytracelight/core';
+import { Scope } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as nodeLogger from '../../src/logs/exports';
 
 // Mock the core functions
-vi.mock('@sentry/core', async () => {
-  const actual = await vi.importActual('@sentry/core');
+vi.mock('@mytracelight/core', async () => {
+  const actual = await vi.importActual('@mytracelight/core');
   return {
     ...actual,
     captureLogEvent: vi.fn(),
@@ -14,7 +14,7 @@ vi.mock('@sentry/core', async () => {
 
 describe('Node Logger', () => {
   // Use the mocked function
-  const mockCaptureLog = vi.mocked(sentryCore.captureLogEvent);
+  const mockCaptureLog = vi.mocked(mytracelightCore.captureLogEvent);
 
   beforeEach(() => {
     // Reset mocks

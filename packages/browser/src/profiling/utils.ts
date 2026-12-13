@@ -1,6 +1,6 @@
 import { THREAD_ID, THREAD_NAME } from '@sentry/conventions/attributes';
 /* eslint-disable max-lines */
-import type { Client, ContinuousThreadCpuProfile, DebugImage, ProfileChunk, Span } from '@sentry/core';
+import type { Client, ContinuousThreadCpuProfile, DebugImage, ProfileChunk, Span } from '@mytracelight/core';
 import {
   debug,
   getClient,
@@ -8,7 +8,7 @@ import {
   GLOBAL_OBJ,
   _INTERNAL_performanceTimeToSeconds,
   uuid4,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import type { BrowserOptions } from '../client';
 import { DEBUG_BUILD } from '../debug-build';
 import { WINDOW } from '../helpers';
@@ -44,7 +44,7 @@ export function createProfileChunkPayload(
   return {
     chunk_id: uuid4(),
     client_sdk: {
-      name: sdk?.name ?? 'sentry.javascript.browser',
+      name: sdk?.name ?? 'mytracelight.javascript.browser',
       version: sdk?.version ?? '0.0.0',
     },
     profiler_id: profilerId || uuid4(),

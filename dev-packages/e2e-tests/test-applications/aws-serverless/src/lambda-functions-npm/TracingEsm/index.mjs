@@ -1,5 +1,5 @@
 import * as http from 'node:http';
-import * as Sentry from '@sentry/aws-serverless';
+import * as MyTraceLight from '@mytracelight/aws-serverless';
 
 export const handler = async () => {
   await new Promise(resolve => {
@@ -20,5 +20,5 @@ export const handler = async () => {
     req.end();
   });
 
-  Sentry.startSpan({ name: 'manual-span', op: 'manual' }, () => {});
+  MyTraceLight.startSpan({ name: 'manual-span', op: 'manual' }, () => {});
 };

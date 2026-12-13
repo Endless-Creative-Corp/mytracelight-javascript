@@ -4,7 +4,7 @@ import {
   type MonitorConfig,
   startNewTrace,
   withMonitor,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { isReadAlikeByNodeCron3 } from '../integrations/node-cron';
 import { getCronMonitorConfig } from './common';
 
@@ -25,10 +25,10 @@ export interface NodeCron {
  * Wraps the `node-cron` library with check-in monitoring.
  *
  * ```ts
- * import * as Sentry from "@sentry/node";
+ * import * as MyTraceLight from "@mytracelight/node";
  * import * as cron from "node-cron";
  *
- * const cronWithCheckIn = Sentry.cron.instrumentNodeCron(cron);
+ * const cronWithCheckIn = MyTraceLight.cron.instrumentNodeCron(cron);
  *
  * cronWithCheckIn.schedule(
  *   "* * * * *",
@@ -60,7 +60,7 @@ export function instrumentNodeCron<T>(
             const timezone = options?.timezone;
 
             if (!name) {
-              throw new Error('Missing "name" for scheduled job. A name is required for Sentry check-in monitoring.');
+              throw new Error('Missing "name" for scheduled job. A name is required for MyTraceLight check-in monitoring.');
             }
 
             // The node-cron version is unknown here, so check for node-cron 3 quirks, which include those before 4.6.

@@ -1,12 +1,12 @@
-import { getIsolationScope, getMainCarrier, GLOBAL_OBJ, type Scope, setAsyncContextStrategy } from '@sentry/core';
+import { getIsolationScope, getMainCarrier, GLOBAL_OBJ, type Scope, setAsyncContextStrategy } from '@mytracelight/core';
 import { AsyncLocalStorage } from 'async_hooks';
-import { setAsyncLocalStorageAsyncContextStrategy } from '@sentry/server-utils/no-diagnostic-channels';
+import { setAsyncLocalStorageAsyncContextStrategy } from '@mytracelight/server-utils/no-diagnostic-channels';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { withInvocationIsolationScope } from '../../src/utils/invocationScope';
 
 describe('withInvocationIsolationScope()', () => {
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
 
     (GLOBAL_OBJ as any).AsyncLocalStorage = AsyncLocalStorage;
     setAsyncLocalStorageAsyncContextStrategy();

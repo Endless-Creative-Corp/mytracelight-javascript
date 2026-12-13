@@ -1,6 +1,6 @@
-import { getDefaultIntegrations, init as browserInit } from '@sentry/browser';
-import type { Client } from '@sentry/core';
-import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata, setNormalizeStringifier } from '@sentry/core';
+import { getDefaultIntegrations, init as browserInit } from '@mytracelight/browser';
+import type { Client } from '@mytracelight/core';
+import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata, setNormalizeStringifier } from '@mytracelight/core';
 
 import { vueIntegration } from './integration';
 import type { Options } from './types';

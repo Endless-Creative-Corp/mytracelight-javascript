@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
-test('Outbound fetch inside Sentry span creates transaction', async ({ baseURL }) => {
+test('Outbound fetch inside MyTraceLight span creates transaction', async ({ baseURL }) => {
   const transactionPromise = waitForTransaction('deno', event => {
     return event?.spans?.some(span => span.description === 'test-outgoing-fetch') ?? false;
   });

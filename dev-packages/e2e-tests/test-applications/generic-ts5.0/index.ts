@@ -1,5 +1,5 @@
-import * as _SentryReplay from '@sentry/replay';
-import * as _SentryBrowser from '@sentry/browser';
-import * as _SentryCore from '@sentry/core';
-import * as _SentryNode from '@sentry/node';
-import * as _SentryWasm from '@sentry/wasm';
+import * as _MyTraceLightReplay from '@mytracelight/replay';
+import * as _MyTraceLightBrowser from '@mytracelight/browser';
+import * as _MyTraceLightCore from '@mytracelight/core';
+import * as _MyTraceLightNode from '@mytracelight/node';
+import * as _MyTraceLightWasm from '@mytracelight/wasm';

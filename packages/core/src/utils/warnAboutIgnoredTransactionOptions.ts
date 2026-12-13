@@ -19,7 +19,7 @@ export function maybeWarnAboutIgnoredTransactionOptions(options: ClientOptions):
 
   consoleSandbox(() => {
     console.warn(
-      "[Sentry] `beforeSendTransaction` and `ignoreTransactions` are ignored with `traceLifecycle: 'stream'` (enabled by default). Use `beforeSendSpan` and `ignoreSpans` instead, or set `traceLifecycle: 'static'`.",
+      "[MyTraceLight] `beforeSendTransaction` and `ignoreTransactions` are ignored with `traceLifecycle: 'stream'` (enabled by default). Use `beforeSendSpan` and `ignoreSpans` instead, or set `traceLifecycle: 'static'`.",
     );
   });
 }

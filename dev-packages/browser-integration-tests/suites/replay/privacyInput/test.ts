@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
 import type { inputData } from '@sentry/rrweb';
 import { IncrementalSource } from '@sentry/rrweb';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import type { IncrementalRecordingSnapshot } from '../../../utils/replayHelpers';
 import {
   getFullRecordingSnapshots,
@@ -10,7 +10,7 @@ import {
   waitForReplayRequest,
 } from '../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
 function isInputMutation(
   snap: IncrementalRecordingSnapshot,
@@ -18,12 +18,12 @@ function isInputMutation(
   return snap.data.source == IncrementalSource.Input;
 }
 
-sentryTest(
+mytracelightTest(
   'should mask input initial value and its changes',
   async ({ browserName, forceFlushReplay, getLocalTestUrl, page }) => {
     // TODO(replay): This is flakey on webkit (~1%) where we do not always get the latest mutation.
     if (browserName === 'webkit') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     // We want to ensure to check the correct event payloads
@@ -83,12 +83,12 @@ sentryTest(
   },
 );
 
-sentryTest(
+mytracelightTest(
   'should mask textarea initial value and its changes',
   async ({ browserName, forceFlushReplay, getLocalTestUrl, page }) => {
     // TODO(replay): This is flakey on webkit (~1%) where we do not always get the latest mutation.
     if (browserName === 'webkit') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     // We want to ensure to check the correct event payloads

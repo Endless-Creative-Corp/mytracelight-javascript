@@ -1,9 +1,9 @@
 import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { HTTP_SERVER } from '@sentry/conventions/op';
-import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata, debug, getClient } from '@sentry/core';
-import type { NodeClient, NodeOptions } from '@sentry/node';
-import { init as initNodeSdk } from '@sentry/node';
-import { isDeno } from '@sentry/server-utils';
+import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata, debug, getClient } from '@mytracelight/core';
+import type { NodeClient, NodeOptions } from '@mytracelight/node';
+import { init as initNodeSdk } from '@mytracelight/node';
+import { isDeno } from '@mytracelight/server-utils';
 import { DEBUG_BUILD } from '../debug-build';
 
 declare const EdgeRuntime: string | undefined;

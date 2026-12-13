@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForEnvelopeItem } from '@sentry-internal/test-utils';
+import { waitForEnvelopeItem } from '@mytracelight-internal/test-utils';
 import { APP_NAME } from './constants';
 
 test('sends a log from a server loader', async ({ request }) => {

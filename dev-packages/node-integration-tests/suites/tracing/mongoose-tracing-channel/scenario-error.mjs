@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import mongoose from 'mongoose';
 
 async function run() {
@@ -6,7 +6,7 @@ async function run() {
 
   const BlogPost = mongoose.model('BlogPost', new mongoose.Schema({ title: String }));
 
-  await Sentry.startSpan(
+  await MyTraceLight.startSpan(
     {
       name: 'Test Transaction',
       op: 'transaction',

@@ -1,20 +1,20 @@
 import { SENTRY_SEGMENT_NAME_SOURCE, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { spanToJSON } from '@sentry/browser';
-import type { Span } from '@sentry/core';
-import { createTransport, getCurrentScope, setCurrentClient } from '@sentry/core';
+import { spanToJSON } from '@mytracelight/browser';
+import type { Span } from '@mytracelight/core';
+import { createTransport, getCurrentScope, setCurrentClient } from '@mytracelight/core';
 import type { MemoryHistory } from '@solidjs/router';
 import { createMemoryHistory, MemoryRouter, Navigate, Route } from '@solidjs/router';
 import { render, waitFor } from '@solidjs/testing-library';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BrowserClient } from '../../src/client';
-import { solidRouterBrowserTracingIntegration, withSentryRouterRouting } from '../../src/client/solidrouter';
+import { solidRouterBrowserTracingIntegration, withMyTraceLightRouterRouting } from '../../src/client/solidrouter';
 
 // solid router uses `window.scrollTo` when navigating
 vi.spyOn(global, 'scrollTo').mockImplementation(() => {});
 
-const renderRouter = (SentryRouter: typeof MemoryRouter, history: MemoryHistory) =>
+const renderRouter = (MyTraceLightRouter: typeof MemoryRouter, history: MemoryHistory) =>
   render(() => (
-    <SentryRouter history={history}>
+    <MyTraceLightRouter history={history}>
       <Route path="/" component={() => <div>Home</div>} />
       <Route path="/about">
         <Route path="/" component={() => <div>About</div>} />
@@ -28,7 +28,7 @@ const renderRouter = (SentryRouter: typeof MemoryRouter, history: MemoryHistory)
       <Route path="/navigate-to-about-us" component={() => <Navigate href="/about/us" />} />
       <Route path="/navigate-to-user" component={() => <Navigate href="/user/5" />} />
       <Route path="/navigate-to-user-post" component={() => <Navigate href="/user/5/post/12" />} />
-    </SentryRouter>
+    </MyTraceLightRouter>
   ));
 
 describe('solidRouterBrowserTracingIntegration', () => {
@@ -40,7 +40,7 @@ describe('solidRouterBrowserTracingIntegration', () => {
       stackParser: () => [],
       _metadata: {
         sdk: {
-          name: 'sentry.javascript.solidstart',
+          name: 'mytracelight.javascript.solidstart',
         },
       },
     });
@@ -87,12 +87,12 @@ describe('solidRouterBrowserTracingIntegration', () => {
         instrumentPageLoad: false,
       }),
     );
-    const SentryRouter = withSentryRouterRouting(MemoryRouter);
+    const MyTraceLightRouter = withMyTraceLightRouterRouting(MemoryRouter);
 
     const history = createMemoryHistory();
     history.set({ value: '/' });
 
-    renderRouter(SentryRouter, history);
+    renderRouter(MyTraceLightRouter, history);
 
     expect(spanStartMock).not.toHaveBeenCalledWith(
       expect.objectContaining({
@@ -128,12 +128,12 @@ describe('solidRouterBrowserTracingIntegration', () => {
         spans.push(span);
       });
       client.addIntegration(solidRouterBrowserTracingIntegration());
-      const SentryRouter = withSentryRouterRouting(MemoryRouter);
+      const MyTraceLightRouter = withMyTraceLightRouterRouting(MemoryRouter);
 
       const history = createMemoryHistory();
       history.set({ value: navigationPath });
 
-      renderRouter(SentryRouter, history);
+      renderRouter(MyTraceLightRouter, history);
 
       // Wait for the router transition to complete (Navigate redirects are async)
       await waitFor(() => {
@@ -168,12 +168,12 @@ describe('solidRouterBrowserTracingIntegration', () => {
         instrumentNavigation: false,
       }),
     );
-    const SentryRouter = withSentryRouterRouting(MemoryRouter);
+    const MyTraceLightRouter = withMyTraceLightRouterRouting(MemoryRouter);
 
     const history = createMemoryHistory();
     history.set({ value: '/navigate-to-about' });
 
-    renderRouter(SentryRouter, history);
+    renderRouter(MyTraceLightRouter, history);
 
     expect(spanStartMock).not.toHaveBeenCalledWith(
       expect.objectContaining({
@@ -197,12 +197,12 @@ describe('solidRouterBrowserTracingIntegration', () => {
       spanStartMock(spanToJSON(span));
     });
     client.addIntegration(solidRouterBrowserTracingIntegration());
-    const SentryRouter = withSentryRouterRouting(MemoryRouter);
+    const MyTraceLightRouter = withMyTraceLightRouterRouting(MemoryRouter);
 
     const history = createMemoryHistory();
     history.set({ value: '/navigate-to-about' });
 
-    renderRouter(SentryRouter, history);
+    renderRouter(MyTraceLightRouter, history);
 
     expect(getCurrentScope().getScopeData()?.transactionName).toBe('/about');
   });

@@ -1,13 +1,13 @@
-import sentry from '@sentry/astro/integration';
+import mytracelight from '@mytracelight/astro/integration';
 // @ts-check
 import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
-import { sentryCloudflareVitePlugin } from '@sentry/cloudflare/vite';
+import { mytracelightCloudflareVitePlugin } from '@mytracelight/cloudflare/vite';
 
 // https://astro.build/config
 export default defineConfig({
   integrations: [
-    sentry({
+    mytracelight({
       debug: true,
       sourcemaps: {
         disable: true,
@@ -20,6 +20,6 @@ export default defineConfig({
   },
   adapter: cloudflare(),
   vite: {
-    plugins: [sentryCloudflareVitePlugin()],
+    plugins: [mytracelightCloudflareVitePlugin()],
   },
 });

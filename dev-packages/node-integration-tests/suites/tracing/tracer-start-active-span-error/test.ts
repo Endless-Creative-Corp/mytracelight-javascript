@@ -13,7 +13,7 @@ describe.runIf(supports({ bunMin: '1.4.0' }))('tracer.startActiveSpan errors', (
     // (uncaught), the span status is NOT automatically marked as errored. The user's `finally`
     // calls `span.end()` before the error propagates, and an OTel span becomes immutable on end.
     //
-    // Users who want auto-status-on-error should use `Sentry.startSpan` instead, or follow the
+    // Users who want auto-status-on-error should use `MyTraceLight.startSpan` instead, or follow the
     // OTel-idiomatic pattern: `span.recordException(err); span.setStatus({ code: ERROR })` in a
     // `catch` inside the callback.
     test('does NOT mark span errored when uncaught error escapes raw tracer.startActiveSpan callback', async () => {

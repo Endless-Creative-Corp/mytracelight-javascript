@@ -2,16 +2,16 @@ import { DurableObject, WorkflowEntrypoint } from 'cloudflare:workers';
 import type { WorkflowEvent, WorkflowStep } from 'cloudflare:workers';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   COUNTER: DurableObjectNamespace;
   MY_WORKFLOW: Workflow;
 }
 
 // A Durable Object and a Workflow live in the same entry, both plain inline
-// exports and neither manually wrapped. The `@sentry/cloudflare/vite` plugin's
+// exports and neither manually wrapped. The `@mytracelight/cloudflare/vite` plugin's
 // auto-instrumentation must wrap each with its kind-specific helper — the DO via
-// `instrumentDurableObjectWithSentry`, the Workflow via
-// `instrumentWorkflowWithSentry` — plus the default export via `withSentry`.
+// `instrumentDurableObjectWithMyTraceLight`, the Workflow via
+// `instrumentWorkflowWithMyTraceLight` — plus the default export via `withMyTraceLight`.
 export class Counter extends DurableObject<Env> {
   async fetch(): Promise<Response> {
     const current = ((await this.ctx.storage.get<number>('count')) ?? 0) + 1;

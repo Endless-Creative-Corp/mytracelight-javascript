@@ -1,9 +1,9 @@
-import type * as SentryCore from '@sentry/core';
+import type * as MyTraceLightCore from '@mytracelight/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const captureException = vi.fn();
-vi.mock('@sentry/core', async importOriginal => ({
-  isObjectLike: (await importOriginal<typeof SentryCore>()).isObjectLike,
+vi.mock('@mytracelight/core', async importOriginal => ({
+  isObjectLike: (await importOriginal<typeof MyTraceLightCore>()).isObjectLike,
   captureException: (...args: unknown[]) => captureException(...args),
 }));
 

@@ -1,4 +1,4 @@
-import { createFetchIntegration } from '@sentry/core';
+import { createFetchIntegration } from '@mytracelight/core';
 
 /**
  * Instruments outgoing `fetch` requests in Bun: creates spans, records breadcrumbs and

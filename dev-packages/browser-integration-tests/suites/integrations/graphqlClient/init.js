@@ -1,15 +1,15 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 // Must import this like this to ensure the test transformation for CDN bundles works
-import { graphqlClientIntegration } from '@sentry/browser';
+import { graphqlClientIntegration } from '@mytracelight/browser';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   integrations: [
-    Sentry.browserTracingIntegration(),
+    MyTraceLight.browserTracingIntegration(),
     graphqlClientIntegration({
-      endpoints: ['http://sentry-test.io/foo', 'http://sentry-test.io/graphql'],
+      endpoints: ['http://mytracelight-test.io/foo', 'http://mytracelight-test.io/graphql'],
     }),
   ],
   tracesSampleRate: 1,

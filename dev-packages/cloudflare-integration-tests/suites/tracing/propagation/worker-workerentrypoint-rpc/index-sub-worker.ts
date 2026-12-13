@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import { WorkerEntrypoint } from 'cloudflare:workers';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
 interface Props {
@@ -32,7 +32,7 @@ class MySubWorkerEntrypointBase extends BaseEntrypoint {
   }
 
   get(key: string): { argumentCount: number; key: string } {
-    Sentry.setTag('key', key);
+    MyTraceLight.setTag('key', key);
     return { argumentCount: arguments.length, key };
   }
 
@@ -41,9 +41,9 @@ class MySubWorkerEntrypointBase extends BaseEntrypoint {
   }
 }
 
-export const BindingEntrypoint = Sentry.withSentry(
+export const BindingEntrypoint = MyTraceLight.withMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1.0,
     initialScope: { tags: { initial_scope: 'applied' } },
     beforeSend(event) {
@@ -57,16 +57,16 @@ export const BindingEntrypoint = Sentry.withSentry(
 
 // Instrumented like any other receiver. It is the caller that leaves this binding out of its
 // targets, which is now the only way to opt a binding out of trace propagation.
-export const NoPropagationEntrypoint = Sentry.withSentry(
+export const NoPropagationEntrypoint = MyTraceLight.withMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1.0,
     transportOptions: { fetch: fetch.bind(globalThis) },
   }),
   MySubWorkerEntrypointBase,
 );
 
-// Deliberately not wrapped with Sentry: nothing strips a trailing RPC metadata argument here, so
+// Deliberately not wrapped with MyTraceLight: nothing strips a trailing RPC metadata argument here, so
 // this is what a caller corrupts if it propagates to a receiver it has no guarantees about.
 export class UninstrumentedEntrypoint extends WorkerEntrypoint<Env> {
   get(key: string): { argumentCount: number; key: string } {

@@ -222,7 +222,7 @@ function applyRules(
     const { editCount, restore } = snapshot(ctx.state);
     const drop = (reason: string): void => {
       restore();
-      warn(`[Sentry] Skipped the "${rule.name}" rule in ${ctx.id}: ${reason}`);
+      warn(`[MyTraceLight] Skipped the "${rule.name}" rule in ${ctx.id}: ${reason}`);
     };
     const fail = (error: unknown): void => {
       if (error instanceof ParseFailure) {

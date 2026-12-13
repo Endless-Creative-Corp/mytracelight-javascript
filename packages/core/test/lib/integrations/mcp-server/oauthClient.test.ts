@@ -1,16 +1,16 @@
 import { MCP_AUTH_CLIENT_NAME, MCP_CLIENT_NAME } from '@sentry/conventions/attributes';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getCurrentScope } from '../../../../src/currentScopes';
-import { wrapMcpServerWithSentry } from '../../../../src/integrations/mcp-server';
+import { wrapMcpServerWithMyTraceLight } from '../../../../src/integrations/mcp-server';
 import type { McpServerWrapperOptions } from '../../../../src/integrations/mcp-server/types';
-import { SentrySpan } from '../../../../src/tracing/sentrySpan';
+import { MyTraceLightSpan } from '../../../../src/tracing/mytracelightSpan';
 import * as tracing from '../../../../src/tracing/trace';
 import { debug } from '../../../../src/utils/debug-logger';
 import { spanToJSON } from '../../../../src/utils/spanUtils';
 import { createMockClient, createMockMcpServer, createMockTransport } from './testUtils';
 
 describe('MCP OAuth client attribution', () => {
-  let inactiveSpan: SentrySpan | undefined;
+  let inactiveSpan: MyTraceLightSpan | undefined;
   let transport: ReturnType<typeof createMockTransport>;
   const authInfo = {
     token: 'test-access-token',
@@ -24,7 +24,7 @@ describe('MCP OAuth client attribution', () => {
     transport = createMockTransport();
     getCurrentScope().setClient(createMockClient(false));
     vi.spyOn(tracing, 'startSpanManual').mockImplementation((options, callback) => {
-      inactiveSpan = new SentrySpan(options);
+      inactiveSpan = new MyTraceLightSpan(options);
       return callback(inactiveSpan, () => {});
     });
   });
@@ -36,7 +36,7 @@ describe('MCP OAuth client attribution', () => {
   });
 
   async function connect(options?: McpServerWrapperOptions) {
-    await wrapMcpServerWithSentry(createMockMcpServer(), options).connect(transport);
+    await wrapMcpServerWithMyTraceLight(createMockMcpServer(), options).connect(transport);
   }
 
   it('passes only client metadata to the resolver and records only its returned name', async () => {
@@ -58,15 +58,15 @@ describe('MCP OAuth client attribution', () => {
   });
 
   it('accepts a resolver after auto-wrapping and preserves the first explicit resolver', async () => {
-    const server = wrapMcpServerWithSentry(createMockMcpServer());
+    const server = wrapMcpServerWithMyTraceLight(createMockMcpServer());
     await server.connect(transport);
 
     const firstResolver = vi.fn(() => 'First Registered Client');
     const laterResolver = vi.fn(() => 'Later Registered Client');
     const options = { getOAuthClientName: firstResolver };
-    wrapMcpServerWithSentry(server, options);
+    wrapMcpServerWithMyTraceLight(server, options);
     options.getOAuthClientName = laterResolver;
-    wrapMcpServerWithSentry(server, options);
+    wrapMcpServerWithMyTraceLight(server, options);
 
     transport.onmessage({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, { authInfo });
 
@@ -116,7 +116,7 @@ describe('MCP OAuth client attribution', () => {
     const onmessage = transport.onmessage;
     const result = { result: 'dispatch completed' };
     onmessage.mockReturnValue(result);
-    await wrapMcpServerWithSentry(createMockMcpServer(), {
+    await wrapMcpServerWithMyTraceLight(createMockMcpServer(), {
       getOAuthClientName: resolver as unknown as McpServerWrapperOptions['getOAuthClientName'],
     }).connect(transport);
     const message = { jsonrpc: '2.0', id: 1, method: 'resources/list' };

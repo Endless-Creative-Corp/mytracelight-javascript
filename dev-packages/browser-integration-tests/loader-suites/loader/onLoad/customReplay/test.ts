@@ -1,10 +1,10 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { getReplayEvent, shouldSkipReplayTest, waitForReplayRequest } from '../../../../utils/replayHelpers';
 
-sentryTest('should handle custom added Replay integration', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should handle custom added Replay integration', async ({ getLocalTestUrl, page }) => {
   if (shouldSkipReplayTest()) {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
   const req = waitForReplayRequest(page);
@@ -18,7 +18,7 @@ sentryTest('should handle custom added Replay integration', async ({ getLocalTes
   expect(eventData.segment_id).toBe(0);
 
   const useCompression = await page.evaluate(() => {
-    const replay = (window as any).Sentry.getClient().getIntegrationByName('Replay');
+    const replay = (window as any).MyTraceLight.getClient().getIntegrationByName('Replay');
     return replay._replay.getOptions().useCompression;
   });
 

@@ -5,8 +5,8 @@ import {
   waitForRequest,
   waitForStreamedSpan,
   waitForStreamedSpans,
-} from '@sentry-internal/test-utils';
-import { SDK_VERSION } from '@sentry/cloudflare';
+} from '@mytracelight-internal/test-utils';
+import { SDK_VERSION } from '@mytracelight/cloudflare';
 import { WebSocket } from 'ws';
 
 test('Index page', async ({ baseURL }) => {
@@ -31,24 +31,24 @@ test('Sends a streamed span for a basic request', async ({ baseURL }) => {
   expect(span.attributes['sentry.segment.name.source']?.value).toBe('route');
 });
 
-test("worker's withSentry", async ({ baseURL }) => {
+test("worker's withMyTraceLight", async ({ baseURL }) => {
   const eventWaiter = waitForError('cloudflare-workers', event => {
     return event.exception?.values?.[0]?.mechanism?.type === 'auto.http.cloudflare';
   });
   const response = await fetch(`${baseURL}/throwException`);
   expect(response.status).toBe(500);
   const event = await eventWaiter;
-  expect(event.exception?.values?.[0]?.value).toBe('To be recorded in Sentry.');
+  expect(event.exception?.values?.[0]?.value).toBe('To be recorded in MyTraceLight.');
 });
 
-test('RPC method which throws an exception to be logged to sentry', async ({ baseURL }) => {
+test('RPC method which throws an exception to be logged to mytracelight', async ({ baseURL }) => {
   const eventWaiter = waitForError('cloudflare-workers', event => {
     return event.exception?.values?.[0]?.mechanism?.type === 'auto.faas.cloudflare.durable_object';
   });
   const response = await fetch(`${baseURL}/rpc/throwException`);
   expect(response.status).toBe(500);
   const event = await eventWaiter;
-  expect(event.exception?.values?.[0]?.value).toBe('Should be recorded in Sentry.');
+  expect(event.exception?.values?.[0]?.value).toBe('Should be recorded in MyTraceLight.');
 });
 
 test("Request processed by DurableObject's fetch is recorded", async ({ baseURL }) => {
@@ -58,12 +58,12 @@ test("Request processed by DurableObject's fetch is recorded", async ({ baseURL 
   const response = await fetch(`${baseURL}/pass-to-object/throwException`);
   expect(response.status).toBe(500);
   const event = await eventWaiter;
-  expect(event.exception?.values?.[0]?.value).toBe('Should be recorded in Sentry.');
+  expect(event.exception?.values?.[0]?.value).toBe('Should be recorded in MyTraceLight.');
 });
 
 test('Websocket.webSocketMessage', async ({ baseURL }) => {
   const eventWaiter = waitForError('cloudflare-workers', event => {
-    return event.exception?.values?.[0]?.value === 'Should be recorded in Sentry: webSocketMessage';
+    return event.exception?.values?.[0]?.value === 'Should be recorded in MyTraceLight: webSocketMessage';
   });
   const url = new URL('/pass-to-object/ws', baseURL);
   url.protocol = url.protocol.replace('http', 'ws');
@@ -73,13 +73,13 @@ test('Websocket.webSocketMessage', async ({ baseURL }) => {
   });
   const event = await eventWaiter;
   socket.close();
-  expect(event.exception?.values?.[0]?.value).toBe('Should be recorded in Sentry: webSocketMessage');
+  expect(event.exception?.values?.[0]?.value).toBe('Should be recorded in MyTraceLight: webSocketMessage');
   expect(event.exception?.values?.[0]?.mechanism?.type).toBe('auto.faas.cloudflare.durable_object');
 });
 
 test('Websocket.webSocketClose', async ({ baseURL }) => {
   const eventWaiter = waitForError('cloudflare-workers', event => {
-    return event.exception?.values?.[0]?.value === 'Should be recorded in Sentry: webSocketClose';
+    return event.exception?.values?.[0]?.value === 'Should be recorded in MyTraceLight: webSocketClose';
   });
   const url = new URL('/pass-to-object/ws', baseURL);
   url.protocol = url.protocol.replace('http', 'ws');
@@ -89,7 +89,7 @@ test('Websocket.webSocketClose', async ({ baseURL }) => {
     socket.close();
   });
   const event = await eventWaiter;
-  expect(event.exception?.values?.[0]?.value).toBe('Should be recorded in Sentry: webSocketClose');
+  expect(event.exception?.values?.[0]?.value).toBe('Should be recorded in MyTraceLight: webSocketClose');
   expect(event.exception?.values?.[0]?.mechanism?.type).toBe('auto.faas.cloudflare.durable_object');
 });
 
@@ -100,7 +100,7 @@ test('sends user-agent header with SDK name and version in envelope requests', a
 
   const request = await requestPromise;
 
-  expect(request.rawProxyRequestHeaders['user-agent']).toBe(`sentry.javascript.cloudflare/${SDK_VERSION}`);
+  expect(request.rawProxyRequestHeaders['user-agent']).toBe(`mytracelight.javascript.cloudflare/${SDK_VERSION}`);
 });
 
 test('Storage operations create spans in Durable Object', async ({ baseURL }) => {
@@ -124,7 +124,7 @@ test.describe('Alarm instrumentation', () => {
 
   test('captures error from alarm handler', async ({ baseURL }) => {
     const errorWaiter = waitForError('cloudflare-workers', event => {
-      return event.exception?.values?.[0]?.value === 'Alarm error captured by Sentry';
+      return event.exception?.values?.[0]?.value === 'Alarm error captured by MyTraceLight';
     });
 
     const response = await fetch(`${baseURL}/pass-to-object/setAlarm?action=throw`);

@@ -38,7 +38,7 @@ export function removePageListener(type: string, listener: EventListener, option
   }
 }
 
-// sentry-specific change:
+// mytracelight-specific change:
 // add optional param to not check for responseStart (see comment below)
 export const getNavigationEntry = (checkResponseStart = true): PerformanceNavigationTiming | void => {
   const navigationEntry = WINDOW.performance?.getEntriesByType?.('navigation')[0];
@@ -50,7 +50,7 @@ export const getNavigationEntry = (checkResponseStart = true): PerformanceNaviga
   // - https://github.com/GoogleChrome/web-vitals/issues/162
   // - https://github.com/GoogleChrome/web-vitals/issues/275
   if (
-    // sentry-specific change:
+    // mytracelight-specific change:
     // We don't want to check for responseStart for our own use of `getNavigationEntry`
     !checkResponseStart ||
     (navigationEntry && navigationEntry.responseStart > 0 && navigationEntry.responseStart < performance.now())

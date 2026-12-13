@@ -1,5 +1,5 @@
-import type { Integration } from '@sentry/core';
-import { debug, getCurrentScope, isClientClosed, safeCallback, setCurrentClient } from '@sentry/core';
+import type { Integration } from '@mytracelight/core';
+import { debug, getCurrentScope, isClientClosed, safeCallback, setCurrentClient } from '@mytracelight/core';
 import {
   consoleIntegration,
   conversationIdIntegration,
@@ -12,7 +12,7 @@ import {
   linkedErrorsIntegration,
   requestDataIntegration,
   stackParserFromStackParserOptions,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import type { CloudflareClientOptions, CloudflareOptions } from './client';
 import { CloudflareClient } from './client';
 import { makeFlushLock } from './flush';
@@ -25,7 +25,7 @@ import { makeCloudflareTransport } from './transport';
 import { defaultStackParser } from './vendor/stacktrace';
 
 /**
- * Instantiate the channel-subscriber factories the `@sentry/cloudflare/vite`
+ * Instantiate the channel-subscriber factories the `@mytracelight/cloudflare/vite`
  * plugin registered on the global marker. The plugin splices a small snippet
  * into each instrumented module that `.set`s its factory here (keyed by module
  * name), so the marker holds one factory per package actually bundled.
@@ -35,7 +35,7 @@ import { defaultStackParser } from './vendor/stacktrace';
  * code.
  */
 function getRegisteredChannelIntegrations(): Integration[] {
-  const registered = GLOBAL_OBJ.__SENTRY_ORCHESTRION__?.integrations;
+  const registered = GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__?.integrations;
 
   return registered ? [...registered.values()].map(factory => factory()) : [];
 }
@@ -58,7 +58,7 @@ export function getDefaultIntegrations(options: CloudflareOptions): Integration[
     requestDataIntegration(),
     consoleIntegration(),
     // The orchestrion diagnostics-channel subscribers (mysql, pg, …). The
-    // `@sentry/cloudflare/vite` plugin injects the channels at build time and,
+    // `@mytracelight/cloudflare/vite` plugin injects the channels at build time and,
     // next to each, a snippet that registers the matching subscriber factory on
     // the global marker. Read from there instead of importing them so bundles
     // built without the plugin — where the channels would never fire — don't
@@ -70,7 +70,7 @@ export function getDefaultIntegrations(options: CloudflareOptions): Integration[
 /**
  * Initializes the Cloudflare SDK without setting up an OpenTelemetry tracer provider.
  *
- * Kept separate from `sdk.ts` so `@sentry/cloudflare/request` can load without Node.js-only
+ * Kept separate from `sdk.ts` so `@mytracelight/cloudflare/request` can load without Node.js-only
  * dependencies on runtimes such as Shopify Oxygen.
  *
  * The client is cached and reused across invocations within the same isolate,
@@ -91,7 +91,7 @@ export function initBaseSdk(options: CloudflareOptions): CloudflareClient | unde
   if (cacheEnabled && cached && !isClientClosed(cached)) {
     if (DEBUG_BUILD && cached.getOptions().dsn !== options.dsn) {
       debug.warn(
-        '[Sentry] init() was called with a different DSN than the cached client of this isolate; the cached client keeps its DSN. Pass `cacheClient: false` for per-invocation options.',
+        '[MyTraceLight] init() was called with a different DSN than the cached client of this isolate; the cached client keeps its DSN. Pass `cacheClient: false` for per-invocation options.',
       );
     }
     getCurrentScope().update(options.initialScope);
@@ -154,7 +154,7 @@ export function initBaseSdk(options: CloudflareOptions): CloudflareClient | unde
   // configured stays in place.
   const userIntegrations = options.integrations;
   client.on('orchestrion.module-injected', moduleName => {
-    const factory = GLOBAL_OBJ.__SENTRY_ORCHESTRION__?.integrations?.get(moduleName);
+    const factory = GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__?.integrations?.get(moduleName);
     if (!usesSdkDefaults || !factory) {
       return;
     }

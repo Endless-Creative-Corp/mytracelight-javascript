@@ -4,13 +4,13 @@ import * as path from 'path';
 import * as esbuild from 'esbuild';
 import type { BuildOptions } from 'esbuild';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { sentryEsbuildPlugin } from '../../src/esbuild';
+import { mytracelightEsbuildPlugin } from '../../src/esbuild';
 import type { Options } from '../../src/core';
 
 const { mockSourcemapUpload } = vi.hoisted(() => ({ mockSourcemapUpload: vi.fn() }));
 
-vi.mock('sentry', () => ({
-  createSentrySDK: () => ({
+vi.mock('../../src/core/mytracelight-cli', () => ({
+  createMyTraceLightSDK: () => ({
     release: { create: vi.fn(), finalize: vi.fn(), 'set-commits': vi.fn(), deploy: vi.fn() },
     sourcemap: { upload: mockSourcemapUpload, inject: vi.fn() },
     run: vi.fn(),
@@ -37,8 +37,8 @@ describe('sourcemaps.upload, sourcemaps.injectDebugIds and sourcemaps.delete (es
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubEnv('SENTRY_AUTH_TOKEN', '');
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-esbuild-sourcemap-options-'));
+    vi.stubEnv('MYTRACELIGHT_AUTH_TOKEN', '');
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-esbuild-sourcemap-options-'));
     entry = path.join(tmpDir, 'entry.js');
     outDir = path.join(tmpDir, 'dist');
     fs.writeFileSync(entry, 'export const answer = 42;\nconsole.log(answer);\n');
@@ -58,7 +58,7 @@ describe('sourcemaps.upload, sourcemaps.injectDebugIds and sourcemaps.delete (es
       bundle: true,
       outdir: outDir,
       absWorkingDir: tmpDir,
-      plugins: [sentryEsbuildPlugin(options)],
+      plugins: [mytracelightEsbuildPlugin(options)],
       ...(sourcemap === undefined ? {} : { sourcemap }),
     });
     return { files: fs.readdirSync(outDir).sort(), bundle: fs.readFileSync(path.join(outDir, 'entry.js'), 'utf8') };

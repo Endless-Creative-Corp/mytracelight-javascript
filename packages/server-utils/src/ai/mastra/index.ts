@@ -1,14 +1,14 @@
-import type { Span, SpanTimeInput } from '@sentry/core';
+import type { Span, SpanTimeInput } from '@mytracelight/core';
 import {
   debug,
-  flush as sentryFlush,
+  flush as mytracelightFlush,
   getActiveSpan,
   getClient,
   LRUMap,
   SPAN_STATUS_ERROR,
   startInactiveSpan,
   timestampInSeconds,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import {
   GEN_AI_CONVERSATION_ID,
   GEN_AI_RESPONSE_MODEL,
@@ -80,12 +80,12 @@ const FLUSH_TIMEOUT_MS = 2000;
 const MAX_PARENT_WALK_DEPTH = 100;
 
 /**
- * Mastra `ObservabilityExporter` that turns tracing events into Sentry spans.
+ * Mastra `ObservabilityExporter` that turns tracing events into MyTraceLight spans.
  *
- * Never calls `Sentry.init()` / `Sentry.close()` — the community `@mastra/sentry` package does both
+ * Never calls `MyTraceLight.init()` / `MyTraceLight.close()` — the community `@mastra/sentry` package does both
  * and replaces the app's client. No `@mastra/*` or `node:` imports.
  */
-export class SentryMastraExporter implements MastraObservabilityExporter {
+export class MyTraceLightMastraExporter implements MastraObservabilityExporter {
   public name = MASTRA_EXPORTER_NAME;
 
   public readonly [MASTRA_EXPORTER_BRAND] = true;
@@ -124,10 +124,10 @@ export class SentryMastraExporter implements MastraObservabilityExporter {
 
   /** Flush without closing the client — the app still owns it. */
   public async flush(): Promise<void> {
-    await sentryFlush(FLUSH_TIMEOUT_MS);
+    await mytracelightFlush(FLUSH_TIMEOUT_MS);
   }
 
-  /** End open spans, then flush. Does not close the Sentry client. */
+  /** End open spans, then flush. Does not close the MyTraceLight client. */
   public async shutdown(): Promise<void> {
     for (const id of this._spans.keys()) {
       unregisterMastraSpan(id);
@@ -171,7 +171,7 @@ export class SentryMastraExporter implements MastraObservabilityExporter {
   }
 
   private _onSpanStarted(span: MastraExportedSpan): void {
-    // Per span, not in the constructor: the exporter can be constructed before `Sentry.init()`, when
+    // Per span, not in the constructor: the exporter can be constructed before `MyTraceLight.init()`, when
     // `dataCollection.genAI` does not exist yet.
     const call: MastraCallInfo = { span };
     const recordingOptions = resolveGenAiCallRecording(this._options, call);
@@ -179,25 +179,25 @@ export class SentryMastraExporter implements MastraObservabilityExporter {
     const parentSpan = parentId ? this._spans.get(parentId)?.span : undefined;
     const activeSpan = getActiveSpan();
 
-    const sentrySpan = startInactiveSpan({
+    const mytracelightSpan = startInactiveSpan({
       name: getSpanName(span),
       startTime: span.startTime,
       // Prefer the Mastra parent so the tree stays together; else the active request span.
       parentSpan: parentSpan ?? activeSpan,
       attributes: {
         ...getSpanAttributes(span, recordingOptions),
-        // Only on start, so the id from `Sentry.setConversationId()`, applied on `spanStart`, is kept.
+        // Only on start, so the id from `MyTraceLight.setConversationId()`, applied on `spanStart`, is kept.
         [GEN_AI_CONVERSATION_ID]: span.attributes?.conversationId ?? span.metadata?.threadId,
         [SENTRY_OP]: getOperation(span.type)?.op,
         [SENTRY_ORIGIN]: MASTRA_ORIGIN,
       },
     });
-    runGenAiSpanStart(this._options, sentrySpan, call);
+    runGenAiSpanStart(this._options, mytracelightSpan, call);
 
     const evaluation = span.type === 'classifier_evaluation' ? takeStartingClassifierEvaluation() : undefined;
     if (evaluation) {
       Object.assign(evaluation, {
-        span: sentrySpan,
+        span: mytracelightSpan,
         mastraSpan: span,
         spanOutputProcessors: this._spanOutputProcessors,
         recordInputs: recordingOptions.recordInputs,
@@ -205,12 +205,12 @@ export class SentryMastraExporter implements MastraObservabilityExporter {
       });
     }
 
-    this._trackSpan(span.id, { span: sentrySpan, call, spanType: span.type, usage: {}, recordingOptions, evaluation });
+    this._trackSpan(span.id, { span: mytracelightSpan, call, spanType: span.type, usage: {}, recordingOptions, evaluation });
   }
 
-  /** Track a started span, ending any Sentry span that would otherwise be dropped without `end()`. */
+  /** Track a started span, ending any MyTraceLight span that would otherwise be dropped without `end()`. */
   private _trackSpan(id: string, tracked: TrackedSpan): void {
-    // A duplicate `span_started` would otherwise overwrite the entry and leak its Sentry span.
+    // A duplicate `span_started` would otherwise overwrite the entry and leak its MyTraceLight span.
     this._endTracked(id);
 
     // `LRUMap.set` evicts the oldest entry once the map is full, dropping that span without ending it.
@@ -222,7 +222,7 @@ export class SentryMastraExporter implements MastraObservabilityExporter {
     }
 
     this._spans.set(id, tracked);
-    // Let the `executeWithContext` channel subscriber find this Sentry span by Mastra span id.
+    // Let the `executeWithContext` channel subscriber find this MyTraceLight span by Mastra span id.
     registerMastraSpan(id, tracked.span);
   }
 
@@ -254,13 +254,13 @@ export class SentryMastraExporter implements MastraObservabilityExporter {
   private _onSpanEnded(span: MastraExportedSpan): void {
     const tracked = this._spans.get(span.id);
     if (!tracked) {
-      DEBUG_BUILD && debug.warn(`[Mastra] no Sentry span open for ended span ${span.id} (${span.name})`);
+      DEBUG_BUILD && debug.warn(`[Mastra] no MyTraceLight span open for ended span ${span.id} (${span.name})`);
       return;
     }
 
-    const { span: sentrySpan, recordingOptions } = tracked;
-    sentrySpan.setAttributes(getSpanAttributes(span, recordingOptions));
-    sentrySpan.updateName(getSpanName(span));
+    const { span: mytracelightSpan, recordingOptions } = tracked;
+    mytracelightSpan.setAttributes(getSpanAttributes(span, recordingOptions));
+    mytracelightSpan.updateName(getSpanName(span));
 
     if (MODEL_SPAN_TYPES.has(span.type)) {
       this._rollUpToParentAgent(span);
@@ -268,7 +268,7 @@ export class SentryMastraExporter implements MastraObservabilityExporter {
 
     if (span.errorInfo) {
       // Status only — capturing here would duplicate the app's own report with a worse stack.
-      sentrySpan.setStatus({ code: SPAN_STATUS_ERROR, message: span.errorInfo.message });
+      mytracelightSpan.setStatus({ code: SPAN_STATUS_ERROR, message: span.errorInfo.message });
     }
 
     const result = span.errorInfo ? { error: span.errorInfo } : { response: span };

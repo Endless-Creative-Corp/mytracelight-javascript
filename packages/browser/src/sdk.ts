@@ -1,4 +1,4 @@
-import type { Client, Integration, Options } from '@sentry/core';
+import type { Client, Integration, Options } from '@mytracelight/core';
 import {
   _INTERNAL_captureOptionsSetByUser,
   consoleIntegration,
@@ -10,7 +10,7 @@ import {
   initAndBind,
   setNormalizeStringifier,
   stackParserFromStackParserOptions,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import type { BrowserOptions, ResolvedBrowserClientOptions } from './client';
 import { BrowserClient } from './client';
 import { breadcrumbsIntegration } from './integrations/breadcrumbs';
@@ -50,7 +50,7 @@ export function getDefaultIntegrations(_options: Options): Integration[] {
 }
 
 /**
- * The Sentry Browser SDK Client.
+ * The MyTraceLight Browser SDK Client.
  *
  * To use this SDK, call the {@link init} function as early as possible when
  * loading the web page. To set context information or send manual events, use
@@ -60,7 +60,7 @@ export function getDefaultIntegrations(_options: Options): Integration[] {
  *
  * ```
  *
- * import { init } from '@sentry/browser';
+ * import { init } from '@mytracelight/browser';
  *
  * init({
  *   dsn: '__DSN__',
@@ -71,7 +71,7 @@ export function getDefaultIntegrations(_options: Options): Integration[] {
  * @example
  * ```
  *
- * import { addBreadcrumb } from '@sentry/browser';
+ * import { addBreadcrumb } from '@mytracelight/browser';
  * addBreadcrumb({
  *   message: 'My Breadcrumb',
  *   // ...
@@ -82,10 +82,10 @@ export function getDefaultIntegrations(_options: Options): Integration[] {
  *
  * ```
  *
- * import * as Sentry from '@sentry/browser';
- * Sentry.captureMessage('Hello, world!');
- * Sentry.captureException(new Error('Good bye'));
- * Sentry.captureEvent({
+ * import * as MyTraceLight from '@mytracelight/browser';
+ * MyTraceLight.captureMessage('Hello, world!');
+ * MyTraceLight.captureException(new Error('Good bye'));
+ * MyTraceLight.captureEvent({
  *   message: 'Manual',
  *   stacktrace: [
  *     // ...

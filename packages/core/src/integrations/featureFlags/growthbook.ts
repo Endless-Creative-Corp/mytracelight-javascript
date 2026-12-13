@@ -19,19 +19,19 @@ interface GrowthBookLike {
 export type GrowthBookClassLike = new (...args: any[]) => GrowthBookLike;
 
 /**
- * Sentry integration for capturing feature flag evaluations from GrowthBook.
+ * MyTraceLight integration for capturing feature flag evaluations from GrowthBook.
  *
  * Only boolean results are captured at this time.
  *
  * @example
  * ```typescript
  * import { GrowthBook } from '@growthbook/growthbook';
- * import * as Sentry from '@sentry/browser'; // or '@sentry/node'
+ * import * as MyTraceLight from '@mytracelight/browser'; // or '@mytracelight/node'
  *
- * Sentry.init({
+ * MyTraceLight.init({
  *   dsn: 'your-dsn',
  *   integrations: [
- *     Sentry.growthbookIntegration({ growthbookClass: GrowthBook })
+ *     MyTraceLight.growthbookIntegration({ growthbookClass: GrowthBook })
  *   ]
  * });
  * ```

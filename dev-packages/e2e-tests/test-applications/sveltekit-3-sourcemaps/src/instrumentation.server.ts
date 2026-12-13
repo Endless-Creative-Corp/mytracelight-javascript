@@ -1,6 +1,6 @@
-import * as Sentry from '@sentry/sveltekit';
+import * as MyTraceLight from '@mytracelight/sveltekit';
 
-// SvelteKit 3 loads this file before the app, which is where `Sentry.init` belongs.
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+// SvelteKit 3 loads this file before the app, which is where `MyTraceLight.init` belongs.
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
 });

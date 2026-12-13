@@ -1,11 +1,11 @@
-import type { Client } from '@sentry/core';
-import { getClient } from '@sentry/core';
+import type { Client } from '@mytracelight/core';
+import { getClient } from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { addFeedbackTool } from '../../src/feedback/addFeedbackTool';
 import type { FeedbackToolDefinition } from '../../src/feedback/createFeedbackTool';
 import { mcpFeedbackIntegration } from '../../src/feedback/integration';
 
-vi.mock('@sentry/core', async importOriginal => {
+vi.mock('@mytracelight/core', async importOriginal => {
   const actual = await importOriginal<Record<string, unknown>>();
   return { ...actual, captureFeedback: vi.fn(() => 'event-id'), getClient: vi.fn() };
 });
@@ -20,7 +20,7 @@ function createServer(serverInfo: { name: string; title?: string } = { name: 'ac
   return { _registeredTools, registerTool, server: { _serverInfo: serverInfo } };
 }
 
-// Sets the integration up on the current client and returns what core's `wrapMcpServerWithSentry` does for each
+// Sets the integration up on the current client and returns what core's `wrapMcpServerWithMyTraceLight` does for each
 // server it wraps.
 function setUp(integration: ReturnType<typeof mcpFeedbackIntegration>): (server: object) => void {
   const listeners: Array<(server: object) => void> = [];
@@ -100,7 +100,7 @@ describe('mcpFeedbackIntegration', () => {
     expect(registerTools[1]).toHaveBeenCalledTimes(1);
   });
 
-  it('warns and adds nothing when @sentry/mcp sees another client than the SDK, as with a second @sentry/core', () => {
+  it('warns and adds nothing when @mytracelight/mcp sees another client than the SDK, as with a second @mytracelight/core', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const on = vi.fn();
     vi.mocked(getClient).mockReturnValue(undefined);
@@ -108,7 +108,7 @@ describe('mcpFeedbackIntegration', () => {
     mcpFeedbackIntegration().setup!({ on } as unknown as Client);
 
     expect(on).not.toHaveBeenCalled();
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('different version than your Sentry SDK'));
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('different version than your MyTraceLight SDK'));
     warn.mockRestore();
   });
 });

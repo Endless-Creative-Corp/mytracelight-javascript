@@ -12,7 +12,7 @@ import {
   browserTracingIntegration,
   browserProfilingIntegration,
 } from '../../src/index';
-import { debug } from '@sentry/core';
+import { debug } from '@mytracelight/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BrowserClient } from '../../src/index';
 
@@ -48,7 +48,7 @@ describe('BrowserProfilingIntegration', () => {
       traceLifecycle: 'static',
       profileSessionSampleRate: 1,
       profileLifecycle: 'trace',
-      dsn: 'https://examplePublicKey@o0.ingest.sentry.io/0',
+      dsn: 'https://examplePublicKey@o0.ingest.mytracelight.my.id/0',
       transport: () => ({
         flush: vi.fn().mockResolvedValue(true),
         send,
@@ -118,7 +118,7 @@ describe('BrowserProfilingIntegration', () => {
       traceLifecycle: 'static',
       profileSessionSampleRate: 1,
       profileLifecycle: 'trace',
-      dsn: 'https://examplePublicKey@o0.ingest.sentry.io/0',
+      dsn: 'https://examplePublicKey@o0.ingest.mytracelight.my.id/0',
       transport: () => ({
         flush: vi.fn().mockResolvedValue(true),
         send,
@@ -170,7 +170,7 @@ describe('BrowserProfilingIntegration', () => {
       traceLifecycle: 'static',
       profileSessionSampleRate: 1,
       profileLifecycle: 'trace',
-      dsn: 'https://examplePublicKey@o0.ingest.sentry.io/0',
+      dsn: 'https://examplePublicKey@o0.ingest.mytracelight.my.id/0',
       transport: () => ({
         flush: vi.fn().mockResolvedValue(true),
         send,
@@ -215,7 +215,7 @@ describe('BrowserProfilingIntegration', () => {
     };
 
     init({
-      dsn: 'https://examplePublicKey@o0.ingest.sentry.io/0',
+      dsn: 'https://examplePublicKey@o0.ingest.mytracelight.my.id/0',
       // no tracesSampleRate and no tracesSampler → tracing disabled
       profileLifecycle: 'trace',
       profileSessionSampleRate: 1,
@@ -233,7 +233,7 @@ describe('BrowserProfilingIntegration', () => {
 
   it("auto-sets profileLifecycle to 'manual' when not specified", async () => {
     init({
-      dsn: 'https://examplePublicKey@o0.ingest.sentry.io/0',
+      dsn: 'https://examplePublicKey@o0.ingest.mytracelight.my.id/0',
       integrations: [browserProfilingIntegration()],
     });
 

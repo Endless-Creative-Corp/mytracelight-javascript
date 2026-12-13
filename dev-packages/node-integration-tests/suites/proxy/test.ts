@@ -5,9 +5,9 @@ afterAll(() => {
   cleanupChildProcesses();
 });
 
-test('proxies sentry requests', async () => {
+test('proxies mytracelight requests', async () => {
   await createRunner(__dirname, 'basic.js')
-    .withMockSentryServer()
+    .withMockMyTraceLightServer()
     .expect({
       event: {
         message: 'Hello, via proxy!',

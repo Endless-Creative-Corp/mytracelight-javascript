@@ -1,5 +1,5 @@
-import type { Span } from '@sentry/core';
-import { getClient, getTraceData, hasSpanStreamingEnabled, propagationContextFromHeaders } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
+import { getClient, getTraceData, hasSpanStreamingEnabled, propagationContextFromHeaders } from '@mytracelight/core';
 import {
   MESSAGING_BATCH_MESSAGE_COUNT,
   MESSAGING_DESTINATION_NAME,
@@ -133,7 +133,7 @@ function linkReceivedMessageToProducer(span: Span, message: SQS.Message): void {
     return;
   }
 
-  const { parentSpanId, traceId, sampled } = propagationContextFromHeaders(headers.sentryTrace, headers.baggage);
+  const { parentSpanId, traceId, sampled } = propagationContextFromHeaders(headers.mytracelightTrace, headers.baggage);
   if (traceId && parentSpanId) {
     span.addLink({
       context: {

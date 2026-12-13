@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { SENTRY_KIND } from '@sentry/conventions/attributes';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
-import { collectStreamedSpansUntilSegment } from '@sentry-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
+import { collectStreamedSpansUntilSegment } from '@mytracelight-internal/test-utils';
 import { RUNTIME, SDK_NAME } from './constants';
 
 const APP_NAME = 'nestjs-12';
@@ -126,7 +126,7 @@ test('Sends streamed spans for an API route', async ({ baseURL }) => {
       'user_agent.original': { type: 'string', value: 'node' },
       'url.scheme': { type: 'string', value: 'http' },
       [SENTRY_KIND]: { type: 'string', value: 'server' },
-      // On Cloudflare, `withSentry` creates the `http.server` span from the worker's `Request`, not from `node:http`.
+      // On Cloudflare, `withMyTraceLight` creates the `http.server` span from the worker's `Request`, not from `node:http`.
       // Known defect: the span has no `http.response.status_text`.
       ...(RUNTIME === 'cloudflare'
         ? {

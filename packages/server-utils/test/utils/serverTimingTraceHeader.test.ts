@@ -1,5 +1,5 @@
-import type { Client } from '@sentry/core';
-import { setCurrentClient, withIsolationScope } from '@sentry/core';
+import type { Client } from '@mytracelight/core';
+import { setCurrentClient, withIsolationScope } from '@mytracelight/core';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { setAsyncLocalStorageAsyncContextStrategy } from '../../src/async-context';
 import { addServerTimingTraceHeader } from '../../src/utils/serverTimingTraceHeader';
@@ -15,7 +15,7 @@ function setup({ enabled = true, tracesSampleRate = 1 }: { enabled?: boolean; tr
 } {
   const client = new TestClient(
     getDefaultTestClientOptions({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       tracesSampleRate,
       beforeSendTransaction: () => null,
     }),

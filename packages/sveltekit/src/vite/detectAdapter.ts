@@ -1,4 +1,4 @@
-import type { Package } from '@sentry/core';
+import type { Package } from '@mytracelight/core';
 import * as fs from 'fs';
 import * as path from 'path';
 import type { ResolvedKitConfig } from './kitConfig';
@@ -37,7 +37,7 @@ export async function detectAdapter(
     const mapped = ADAPTER_NAME_MAP[adapterName];
     if (mapped) {
       if (debug) {
-        console.log(`[Sentry SvelteKit Plugin] Detected SvelteKit ${mapped} adapter from your SvelteKit config`);
+        console.log(`[MyTraceLight SvelteKit Plugin] Detected SvelteKit ${mapped} adapter from your SvelteKit config`);
       }
       return mapped;
     }
@@ -45,7 +45,7 @@ export async function detectAdapter(
     // The SvelteKit config is the source of truth, so we don't need to fall back to package.json.
     if (debug) {
       console.warn(
-        `[Sentry SvelteKit Plugin] Detected unsupported adapter name ${adapterName} in your SvelteKit config. Please set the 'adapter' option manually`,
+        `[MyTraceLight SvelteKit Plugin] Detected unsupported adapter name ${adapterName} in your SvelteKit config. Please set the 'adapter' option manually`,
       );
     }
     return 'other';
@@ -60,10 +60,10 @@ export async function detectAdapter(
   if (debug) {
     if (adapter === 'other') {
       console.warn(
-        "[Sentry SvelteKit Plugin] Couldn't detect SvelteKit adapter. Please set the 'adapter' option manually.",
+        "[MyTraceLight SvelteKit Plugin] Couldn't detect SvelteKit adapter. Please set the 'adapter' option manually.",
       );
     } else {
-      console.log(`[Sentry SvelteKit Plugin] Detected SvelteKit ${adapter} adapter from \`package.json\``);
+      console.log(`[MyTraceLight SvelteKit Plugin] Detected SvelteKit ${adapter} adapter from \`package.json\``);
     }
   }
 
@@ -85,7 +85,7 @@ async function loadPackageJson(): Promise<Package | undefined> {
 
     return JSON.parse(pkgJsonContent);
   } catch (e) {
-    console.warn("[Sentry SvelteKit Plugin] Couldn't load package.json:", e);
+    console.warn("[MyTraceLight SvelteKit Plugin] Couldn't load package.json:", e);
     return undefined;
   }
 }

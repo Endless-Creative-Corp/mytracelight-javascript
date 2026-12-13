@@ -1,11 +1,11 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
-Sentry.init({
+MyTraceLight.init({
   // in browser TwP means not setting tracesSampleRate but adding browserTracingIntegration,
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
-  integrations: [Sentry.browserTracingIntegration()],
-  tracePropagationTargets: ['http://sentry-test-site.example'],
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
+  integrations: [MyTraceLight.browserTracingIntegration()],
+  tracePropagationTargets: ['http://mytracelight-test-site.example'],
   propagateTraceparent: true,
 });

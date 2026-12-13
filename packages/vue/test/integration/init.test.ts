@@ -2,15 +2,15 @@
  * @vitest-environment jsdom
  */
 
-import type { Client } from '@sentry/core';
+import type { Client } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from 'vue';
 import type { Options } from '../../src/types';
-import * as Sentry from './../../src';
+import * as MyTraceLight from './../../src';
 
 const PUBLIC_DSN = 'https://username@domain/123';
 
-describe('Sentry.init', () => {
+describe('MyTraceLight.init', () => {
   let warnings: unknown[] = [];
 
   beforeEach(() => {
@@ -21,7 +21,7 @@ describe('Sentry.init', () => {
   });
 
   afterEach(() => {
-    Sentry.getCurrentScope().setClient(undefined);
+    MyTraceLight.getCurrentScope().setClient(undefined);
     vi.clearAllMocks();
   });
 
@@ -69,7 +69,7 @@ describe('Sentry.init', () => {
     });
 
     expect(warnings).toEqual([
-      '[@sentry/vue]: Misconfigured SDK. Vue app is already mounted. Make sure to call `app.mount()` after `Sentry.init()`.',
+      '[@mytracelight/vue]: Misconfigured SDK. Vue app is already mounted. Make sure to call `app.mount()` after `MyTraceLight.init()`.',
     ]);
   });
 
@@ -84,7 +84,7 @@ describe('Sentry.init', () => {
     app.mount(el);
 
     expect(warnings).toEqual([
-      '[@sentry/vue]: Misconfigured SDK. Vue specific errors will not be captured. Update your `Sentry.init` call with an appropriate config option: `app` (Application Instance - Vue 3) or `Vue` (Vue Constructor - Vue 2).',
+      '[@mytracelight/vue]: Misconfigured SDK. Vue specific errors will not be captured. Update your `MyTraceLight.init` call with an appropriate config option: `app` (Application Instance - Vue 3) or `Vue` (Vue Constructor - Vue 2).',
     ]);
   });
 
@@ -94,7 +94,7 @@ describe('Sentry.init', () => {
       template: '<div>hello</div>',
     });
 
-    Sentry.init({
+    MyTraceLight.init({
       traceLifecycle: 'static',
       dsn: PUBLIC_DSN,
       defaultIntegrations: false,
@@ -112,9 +112,9 @@ describe('Sentry.init', () => {
 });
 
 function runInit(options: Partial<Options>): Client | undefined {
-  const integration = Sentry.vueIntegration();
+  const integration = MyTraceLight.vueIntegration();
 
-  return Sentry.init({
+  return MyTraceLight.init({
     dsn: PUBLIC_DSN,
     defaultIntegrations: false,
     integrations: [integration],

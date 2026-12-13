@@ -37,8 +37,8 @@ import type {
   Event,
   IntegrationFn,
   OsContext,
-} from '@sentry/core';
-import { defineIntegration, safeSetSpanJSONAttributes } from '@sentry/core';
+} from '@mytracelight/core';
+import { defineIntegration, safeSetSpanJSONAttributes } from '@mytracelight/core';
 
 export const readFileAsync = /* @__PURE__ */ promisify(readFile);
 export const readDirAsync = /* @__PURE__ */ promisify(readdir);

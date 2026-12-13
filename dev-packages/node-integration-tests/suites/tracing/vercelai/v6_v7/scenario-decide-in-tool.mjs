@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { experimental_decide, generateText, stepCountIs, tool } from 'ai';
 import { Experimental_DecisionMockModelV4, MockLanguageModelV3 } from 'ai/test';
 import { z } from 'zod';
@@ -10,7 +10,7 @@ const usage = {
 };
 
 async function run() {
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     let callCount = 0;
 
     await generateText({

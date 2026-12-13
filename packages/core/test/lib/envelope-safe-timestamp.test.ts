@@ -8,12 +8,12 @@ import { GLOBAL_OBJ } from '../../src/utils/worldwide';
  * Envelope `sent_at` headers must derive their timestamp from `safeDateNow()` rather than
  * reading the ambient clock via a bare `new Date()`. Reading the clock directly is disallowed
  * in some restricted execution contexts (e.g. React Server Component prerendering); the SDK
- * lets host SDKs install a runner via the `__SENTRY_SAFE_RANDOM_ID_WRAPPER__` global symbol
+ * lets host SDKs install a runner via the `__MYTRACELIGHT_SAFE_RANDOM_ID_WRAPPER__` global symbol
  * (see `utils/randomSafeContext`) so that wrapped clock/random reads happen in a permitted
  * context. These tests assert the envelope creators route their timestamp through that runner.
  */
 
-const SAFE_RANDOM_SYMBOL = Symbol.for('__SENTRY_SAFE_RANDOM_ID_WRAPPER__');
+const SAFE_RANDOM_SYMBOL = Symbol.for('__MYTRACELIGHT_SAFE_RANDOM_ID_WRAPPER__');
 
 let inSafeContext = false;
 

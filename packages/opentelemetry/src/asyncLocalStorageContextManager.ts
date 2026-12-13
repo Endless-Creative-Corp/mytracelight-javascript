@@ -13,26 +13,26 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
- * NOTICE from the Sentry authors:
+ * NOTICE from the MyTraceLight authors:
  * This implementation follows the behavior of OpenTelemetry’s `@opentelemetry/context-async-hooks`
  * package, combining logic that upstream splits across:
  * - https://github.com/open-telemetry/opentelemetry-js/blob/main/packages/opentelemetry-context-async-hooks/src/AbstractAsyncHooksContextManager.ts
  * - https://github.com/open-telemetry/opentelemetry-js/blob/main/packages/opentelemetry-context-async-hooks/src/AsyncLocalStorageContextManager.ts
- * It is a single-class re-implementation for Sentry (not a verbatim copy of those files).
+ * It is a single-class re-implementation for MyTraceLight (not a verbatim copy of those files).
  */
 
 import type { Context, ContextManager } from '@opentelemetry/api';
 import { ROOT_CONTEXT } from '@opentelemetry/api';
 import type { AsyncLocalStorage } from 'node:async_hooks';
 import type { EventEmitter } from 'node:events';
-import { SENTRY_SCOPES_CONTEXT_KEY } from './constants';
-import { buildContextWithSentryScopes } from './utils/buildContextWithSentryScopes';
+import { MYTRACELIGHT_SCOPES_CONTEXT_KEY } from './constants';
+import { buildContextWithMyTraceLightScopes } from './utils/buildContextWithMyTraceLightScopes';
 
 export type AsyncLocalStorageLookup = {
   asyncLocalStorage: AsyncLocalStorage<unknown>;
   /**
    * The OpenTelemetry context key under which the `{ scope, isolationScope }` object is stored, for
-   * native threads that read scope out of the AsyncLocalStorage (e.g. `@sentry/node-native`). Omitted
+   * native threads that read scope out of the AsyncLocalStorage (e.g. `@mytracelight/node-native`). Omitted
    * for the pure AsyncLocalStorage strategy, whose store already is that object.
    */
   contextSymbol?: symbol;
@@ -49,7 +49,7 @@ const ADD_LISTENER_METHODS = ['addListener', 'on', 'once', 'prependListener', 'p
 /**
  * OpenTelemetry-compatible context manager using Node.js `AsyncLocalStorage`.
  */
-export class SentryAsyncLocalStorageContextManager implements ContextManager {
+export class MyTraceLightAsyncLocalStorageContextManager implements ContextManager {
   protected readonly _asyncLocalStorage: AsyncLocalStorage<Context>;
 
   private readonly _kOtListeners = Symbol('OtListeners');
@@ -69,7 +69,7 @@ export class SentryAsyncLocalStorageContextManager implements ContextManager {
     thisArg?: ThisParameterType<F>,
     ...args: A
   ): ReturnType<F> {
-    const ctx2 = buildContextWithSentryScopes(context);
+    const ctx2 = buildContextWithMyTraceLightScopes(context);
     const cb = thisArg == null ? fn : fn.bind(thisArg);
     return this._asyncLocalStorage.run(ctx2, cb as never, ...args);
   }
@@ -99,12 +99,12 @@ export class SentryAsyncLocalStorageContextManager implements ContextManager {
 
   /**
    * Gets underlying AsyncLocalStorage and symbol to allow lookup of scope.
-   * This is Sentry-specific.
+   * This is MyTraceLight-specific.
    */
   public getAsyncLocalStorageLookup(): AsyncLocalStorageLookup {
     return {
       asyncLocalStorage: this._asyncLocalStorage,
-      contextSymbol: SENTRY_SCOPES_CONTEXT_KEY,
+      contextSymbol: MYTRACELIGHT_SCOPES_CONTEXT_KEY,
     };
   }
 

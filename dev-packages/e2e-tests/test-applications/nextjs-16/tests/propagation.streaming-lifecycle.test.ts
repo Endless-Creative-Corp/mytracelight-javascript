@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getRuntime, getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getRuntime, getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 import { isVinext } from './isVinext';
 
 test('Propagates trace for outgoing fetch requests', async ({ baseURL, request }) => {
   test.skip(
     isVinext && getRuntime() === 'bun',
-    'vinext replaces `globalThis.fetch` with a wrapper of the `fetch` from before `Sentry.init`, so `@sentry/bun` creates no fetch spans',
+    'vinext replaces `globalThis.fetch` with a wrapper of the `fetch` from before `MyTraceLight.init`, so `@mytracelight/bun` creates no fetch spans',
   );
 
   // Inbound span, outbound span and the http.client span in between all share one trace, and
@@ -55,7 +55,7 @@ test('Does not propagate outgoing fetch requests not covered by tracePropagation
 }) => {
   test.skip(
     isVinext && getRuntime() === 'bun',
-    'vinext replaces `globalThis.fetch` with a wrapper of the `fetch` from before `Sentry.init`, so nothing propagates and the test would check nothing',
+    'vinext replaces `globalThis.fetch` with a wrapper of the `fetch` from before `MyTraceLight.init`, so nothing propagates and the test would check nothing',
   );
 
   // These two spans are deliberately in different traces, so they are matched by their unique names.

@@ -1,16 +1,16 @@
-const { loggingTransport } = require('@sentry-internal/node-integration-tests');
-const Sentry = require('@sentry/node');
+const { loggingTransport } = require('@mytracelight-internal/node-integration-tests');
+const MyTraceLight = require('@mytracelight/node');
 
 const url = process.env.SERVER_URL;
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   release: '1.0',
   tracesSampleRate: 1.0,
   transport: loggingTransport,
 
   integrations: [
-    Sentry.httpIntegration({
+    MyTraceLight.httpIntegration({
       ignoreOutgoingRequests: (url, request) => {
         if (url.endsWith('/blockUrl')) {
           return true;
@@ -27,10 +27,10 @@ Sentry.init({
 
 const http = require('http');
 
-// express must be required after Sentry is initialized
+// express must be required after MyTraceLight is initialized
 const express = require('express');
 const cors = require('cors');
-const { startExpressServerAndSendPortToRunner } = require('@sentry-internal/node-integration-tests');
+const { startExpressServerAndSendPortToRunner } = require('@mytracelight-internal/node-integration-tests');
 
 const app = express();
 
@@ -39,7 +39,7 @@ app.use(cors());
 app.get('/testUrl', (_req, response) => {
   makeHttpRequest(`${url}/blockUrl`).then(() => {
     makeHttpRequest(`${url}/pass`).then(() => {
-      Sentry.captureMessage('outgoing requests completed');
+      MyTraceLight.captureMessage('outgoing requests completed');
       response.send({ response: 'done' });
     });
   });
@@ -48,7 +48,7 @@ app.get('/testUrl', (_req, response) => {
 app.get('/testRequest', (_req, response) => {
   makeHttpRequest(`${url}/blockRequest`).then(() => {
     makeHttpRequest(`${url}/pass`).then(() => {
-      Sentry.captureMessage('outgoing requests completed');
+      MyTraceLight.captureMessage('outgoing requests completed');
       response.send({ response: 'done' });
     });
   });

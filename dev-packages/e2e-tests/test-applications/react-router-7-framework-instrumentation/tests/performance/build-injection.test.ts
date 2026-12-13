@@ -20,7 +20,7 @@ test.describe('Orchestrion build-time injection', () => {
   });
 
   test('injects diagnostics-channel publishers into the server build', () => {
-    expect(serverBundle).toContain('__SENTRY_ORCHESTRION__');
+    expect(serverBundle).toContain('__MYTRACELIGHT_ORCHESTRION__');
     // Each transformed module carries the module-injected snippet that records it
     // on the global marker (and registers its subscriber factory) when evaluated.
     expect(serverBundle).toContain('orchestrionModuleInjected');
@@ -30,7 +30,7 @@ test.describe('Orchestrion build-time injection', () => {
   });
 
   test('does not inject diagnostics-channel publishers into the client build', () => {
-    // The client build may carry the inert `__SENTRY_ORCHESTRION__.bundler = new Set()` detection marker
+    // The client build may carry the inert `__MYTRACELIGHT_ORCHESTRION__.bundler = new Set()` detection marker
     // (it's environment-agnostic and harmless in a browser), but the actual `tracingChannel` publishers
     // and their channel names must never leak — `applyToEnvironment` keeps the transform server-only, so
     // a browser never hits a `diagnostics_channel` call that would throw.

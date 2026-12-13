@@ -1,5 +1,5 @@
-import type { DynamicSamplingContext } from '@sentry/core';
-import { getActiveSpan, getCurrentScope, getDynamicSamplingContextFromSpan } from '@sentry/core';
+import type { DynamicSamplingContext } from '@mytracelight/core';
+import { getActiveSpan, getCurrentScope, getDynamicSamplingContextFromSpan } from '@mytracelight/core';
 
 /**
  * Reset the `replay_id` field on the DSC.

@@ -2,10 +2,10 @@ import { tool } from '@langchain/core/tools';
 import { ChatAnthropic } from '@langchain/anthropic';
 import { createReactAgent } from '@langchain/langgraph/prebuilt';
 import { HumanMessage } from '@langchain/core/messages';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
 import { z } from 'zod';
-import { anthropicMessage, startMockServer } from '@sentry-internal/node-integration-tests';
+import { anthropicMessage, startMockServer } from '@mytracelight-internal/node-integration-tests';
 
 let callCount = 0;
 
@@ -54,7 +54,7 @@ async function run() {
   const server = await startMockAnthropicServer();
   const baseUrl = server.url;
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     const llm = new ChatAnthropic({
       model: 'claude-3-5-sonnet-20241022',
       apiKey: 'mock-api-key',
@@ -95,7 +95,7 @@ async function run() {
     );
   });
 
-  await Sentry.flush(2000);
+  await MyTraceLight.flush(2000);
   server.close();
 }
 

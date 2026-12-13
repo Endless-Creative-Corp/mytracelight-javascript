@@ -1,7 +1,7 @@
 import { cloudflare } from '@cloudflare/vite-plugin';
-import { sentryCloudflareVitePlugin } from '@sentry/cloudflare/vite';
+import { mytracelightCloudflareVitePlugin } from '@mytracelight/cloudflare/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  plugins: [cloudflare(), sentryCloudflareVitePlugin()],
+  plugins: [cloudflare(), mytracelightCloudflareVitePlugin()],
 });

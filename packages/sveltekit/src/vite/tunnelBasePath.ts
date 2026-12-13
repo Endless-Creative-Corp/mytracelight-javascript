@@ -3,7 +3,7 @@ import type { Plugin } from 'vite';
 import { TUNNEL_BASE_PATH_GLOBAL } from '../common/tunnel';
 import type { ResolvedKitConfig } from './kitConfig';
 import { getHooksFileName, makeEntryFileMatcher } from './svelteConfig';
-import { stringifyForCodeInjection } from '@sentry/core';
+import { stringifyForCodeInjection } from '@mytracelight/core';
 
 const VIRTUAL_BASE_PATH_FILE = '\0sentry-sveltekit-tunnel-base-path';
 
@@ -16,7 +16,7 @@ export function makeTunnelBasePathPlugin(getKitConfig: () => Promise<ResolvedKit
   let isEntryFile: ((id: string) => boolean) | undefined;
 
   return {
-    name: 'sentry-sveltekit-tunnel-base-path',
+    name: 'mytracelight-sveltekit-tunnel-base-path',
 
     configResolved: async () => {
       const kitConfig = await getKitConfig();

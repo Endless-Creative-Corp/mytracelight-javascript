@@ -1,12 +1,12 @@
 import { URL_PATH, SENTRY_SEGMENT_ID, SENTRY_OP } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../../utils/helpers';
 import { collectStreamedSpans, getSpanOp, waitForStreamedSpan } from '../../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   'creates a navigation root span and redirect child span if no click happened within the last 1.5s',
   async ({ getLocalTestUrl, page }) => {
     const allSpans = collectStreamedSpans(page);
@@ -23,7 +23,7 @@ sentryTest(
     await page.click('#btn1');
 
     const navigationSpan = await navigationSpanPromise;
-    await page.evaluate(() => (window as any).Sentry.flush());
+    await page.evaluate(() => (window as any).MyTraceLight.flush());
 
     expect(getSpanOp(navigationSpan)).toBe('navigation');
     expect(navigationSpan.name).toEqual('Navigation');

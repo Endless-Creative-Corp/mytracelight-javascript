@@ -1,4 +1,4 @@
-import type { ClientOptions, Options, TracePropagationTargets } from '@sentry/core';
+import type { ClientOptions, Options, TracePropagationTargets } from '@mytracelight/core';
 import type { VercelEdgeClient } from './client';
 import type { VercelEdgeTransportOptions } from './transports';
 
@@ -14,7 +14,7 @@ export interface BaseVercelEdgeOptions {
    *
    * @example
    * ```js
-   * Sentry.init({
+   * MyTraceLight.init({
    *   tracePropagationTargets: ['api.site.com'],
    * });
    * ```
@@ -43,8 +43,8 @@ export interface BaseVercelEdgeOptions {
   /**
    * If this is set to false, the SDK will not set up OpenTelemetry automatically.
    * In this case, you _have_ to ensure to set it up correctly yourself, including:
-   * * The `SentryTracerProvider`
-   * * The `SentryPropagator`
+   * * The `MyTraceLightTracerProvider`
+   * * The `MyTraceLightPropagator`
    *
    * @default true
    */
@@ -55,19 +55,19 @@ export interface BaseVercelEdgeOptions {
 }
 
 /**
- * Configuration options for the Sentry VercelEdge SDK
- * @see @sentry/core Options for more information.
+ * Configuration options for the MyTraceLight VercelEdge SDK
+ * @see @mytracelight/core Options for more information.
  */
 export interface VercelEdgeOptions extends Options<VercelEdgeTransportOptions>, BaseVercelEdgeOptions {
   /**
-   * A URL to send this server's own envelopes to instead of the Sentry ingest URL. To serve the managed tunnel for the
+   * A URL to send this server's own envelopes to instead of the MyTraceLight ingest URL. To serve the managed tunnel for the
    * browser, use `serveTunnelIntegration`.
    */
   tunnel?: string;
 }
 
 /**
- * Configuration options for the Sentry VercelEdge SDK Client class
+ * Configuration options for the MyTraceLight VercelEdge SDK Client class
  * @see VercelEdgeClient for more information.
  */
 export interface VercelEdgeClientOptions extends ClientOptions<VercelEdgeTransportOptions>, BaseVercelEdgeOptions {}

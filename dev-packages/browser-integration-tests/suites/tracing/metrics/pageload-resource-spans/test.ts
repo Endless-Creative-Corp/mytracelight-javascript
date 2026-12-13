@@ -30,19 +30,19 @@ import {
 } from '@sentry/conventions/attributes';
 import type { Route } from '@playwright/test';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 import { collectStreamedSpans, getSpanOp, waitForStreamedSpan } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
 const assetsDir = `${__dirname}/assets`;
 
-sentryTest(
+mytracelightTest(
   'names streamed resource spans after the resource domain',
   async ({ getLocalTestUrl, page, browserName }) => {
     // Intercepting asset requests to avoid network-related flakiness and random retries (on Firefox).
-    await page.route('https://sentry-test-site.example/path/to/image.svg', (route: Route) =>
+    await page.route('https://mytracelight-test-site.example/path/to/image.svg', (route: Route) =>
       route.fulfill({
         path: `${assetsDir}/image.svg`,
         headers: {
@@ -51,7 +51,7 @@ sentryTest(
         },
       }),
     );
-    await page.route('https://sentry-test-site.example/path/to/script.js', (route: Route) =>
+    await page.route('https://mytracelight-test-site.example/path/to/script.js', (route: Route) =>
       route.fulfill({
         path: `${assetsDir}/script.js`,
         headers: {
@@ -60,7 +60,7 @@ sentryTest(
         },
       }),
     );
-    await page.route('https://sentry-test-site.example/path/to/style.css', (route: Route) =>
+    await page.route('https://mytracelight-test-site.example/path/to/style.css', (route: Route) =>
       route.fulfill({
         path: `${assetsDir}/style.css`,
         headers: {
@@ -75,8 +75,8 @@ sentryTest(
     const url = await getLocalTestUrl({ testDir: __dirname });
     await page.goto(url);
     const pageload = await pageloadPromise;
-    await page.evaluate(() => (window as any).Sentry.flush());
-    const externalResources = spans.filter(span => span.attributes[URL_DOMAIN]?.value === 'sentry-test-site.example');
+    await page.evaluate(() => (window as any).MyTraceLight.flush());
+    const externalResources = spans.filter(span => span.attributes[URL_DOMAIN]?.value === 'mytracelight-test-site.example');
     expect(externalResources).toHaveLength(3);
     externalResources.forEach(span => {
       expect(span.parent_span_id).toBe(pageload.span_id);
@@ -89,20 +89,20 @@ sentryTest(
     const imgSpan = resourceSpans.find(span => getSpanOp(span) === 'resource.img');
     const linkSpan = resourceSpans.find(span => getSpanOp(span) === 'resource.link');
     const customScriptSpan = scriptSpans.find(
-      span => span.attributes[URL_DOMAIN]?.value === 'sentry-test-site.example',
+      span => span.attributes[URL_DOMAIN]?.value === 'mytracelight-test-site.example',
     );
     const sameOriginScriptSpan = scriptSpans.find(
       span => span.attributes[URL_FULL]?.value === new URL('init.bundle.js', url).href,
     );
     const spanId = pageload.span_id;
     const traceId = pageload.trace_id;
-    const expectedScripts = [new URL('init.bundle.js', url).href, 'https://sentry-test-site.example/path/to/script.js'];
+    const expectedScripts = [new URL('init.bundle.js', url).href, 'https://mytracelight-test-site.example/path/to/script.js'];
     if ((process.env.PW_BUNDLE || '').startsWith('bundle')) {
       expectedScripts.push(new URL('cdn.bundle.js', url).href);
     }
     expect(scriptSpans.map(span => span.attributes[URL_FULL]?.value).sort()).toEqual(expectedScripts.sort());
     expect(scriptSpans.map(span => span.parent_span_id)).toEqual(expectedScripts.map(() => spanId));
-    expect(sameOriginScriptSpan?.name).toBe('sentry-test.io');
+    expect(sameOriginScriptSpan?.name).toBe('mytracelight-test.io');
     expect(sameOriginScriptSpan?.attributes[HTTP_REQUEST_SAME_ORIGIN]).toEqual({ type: 'boolean', value: true });
 
     expect(imgSpan).toMatchObject({
@@ -142,11 +142,11 @@ sentryTest(
         [NETWORK_PROTOCOL_VERSION]: { type: 'string', value: 'unknown' },
         [SENTRY_OP]: { type: 'string', value: 'resource.img' },
         [SENTRY_ORIGIN]: { type: 'string', value: 'auto.resource.browser.metrics' },
-        [SERVER_ADDRESS]: { type: 'string', value: 'sentry-test-site.example' },
-        [URL_DOMAIN]: { type: 'string', value: 'sentry-test-site.example' },
+        [SERVER_ADDRESS]: { type: 'string', value: 'mytracelight-test-site.example' },
+        [URL_DOMAIN]: { type: 'string', value: 'mytracelight-test-site.example' },
         [HTTP_REQUEST_SAME_ORIGIN]: { type: 'boolean', value: false },
         [URL_SCHEME]: { type: 'string', value: 'https' },
-        [URL_FULL]: { type: 'string', value: 'https://sentry-test-site.example/path/to/image.svg' },
+        [URL_FULL]: { type: 'string', value: 'https://mytracelight-test-site.example/path/to/image.svg' },
         // WebKit reports `deliveryType` as of Playwright 1.63's build, but still no response status
         // or render blocking status.
         [_HTTP_RESPONSE_DELIVERY_TYPE]: { type: 'string', value: '' },
@@ -155,7 +155,7 @@ sentryTest(
           [RESOURCE_RENDER_BLOCKING_STATUS]: { type: 'string', value: 'non-blocking' },
         }),
       },
-      name: 'sentry-test-site.example',
+      name: 'mytracelight-test-site.example',
       status: 'ok',
       parent_span_id: spanId,
       span_id: expect.stringMatching(/^[a-f\d]{16}$/),
@@ -208,11 +208,11 @@ sentryTest(
         [NETWORK_PROTOCOL_VERSION]: { type: 'string', value: 'unknown' },
         [SENTRY_OP]: { type: 'string', value: 'resource.link' },
         [SENTRY_ORIGIN]: { type: 'string', value: 'auto.resource.browser.metrics' },
-        [SERVER_ADDRESS]: { type: 'string', value: 'sentry-test-site.example' },
-        [URL_DOMAIN]: { type: 'string', value: 'sentry-test-site.example' },
+        [SERVER_ADDRESS]: { type: 'string', value: 'mytracelight-test-site.example' },
+        [URL_DOMAIN]: { type: 'string', value: 'mytracelight-test-site.example' },
         [HTTP_REQUEST_SAME_ORIGIN]: { type: 'boolean', value: false },
         [URL_SCHEME]: { type: 'string', value: 'https' },
-        [URL_FULL]: { type: 'string', value: 'https://sentry-test-site.example/path/to/style.css' },
+        [URL_FULL]: { type: 'string', value: 'https://mytracelight-test-site.example/path/to/style.css' },
         // WebKit reports `deliveryType` as of Playwright 1.63's build, but still no response status
         // or render blocking status.
         [_HTTP_RESPONSE_DELIVERY_TYPE]: { type: 'string', value: '' },
@@ -221,7 +221,7 @@ sentryTest(
           [RESOURCE_RENDER_BLOCKING_STATUS]: { type: 'string', value: 'non-blocking' },
         }),
       },
-      name: 'sentry-test-site.example',
+      name: 'mytracelight-test-site.example',
       status: 'ok',
       parent_span_id: spanId,
       span_id: expect.stringMatching(/^[a-f\d]{16}$/),
@@ -267,11 +267,11 @@ sentryTest(
         [NETWORK_PROTOCOL_VERSION]: { type: 'string', value: 'unknown' },
         [SENTRY_OP]: { type: 'string', value: 'resource.script' },
         [SENTRY_ORIGIN]: { type: 'string', value: 'auto.resource.browser.metrics' },
-        [SERVER_ADDRESS]: { type: 'string', value: 'sentry-test-site.example' },
-        [URL_DOMAIN]: { type: 'string', value: 'sentry-test-site.example' },
+        [SERVER_ADDRESS]: { type: 'string', value: 'mytracelight-test-site.example' },
+        [URL_DOMAIN]: { type: 'string', value: 'mytracelight-test-site.example' },
         [HTTP_REQUEST_SAME_ORIGIN]: { type: 'boolean', value: false },
         [URL_SCHEME]: { type: 'string', value: 'https' },
-        [URL_FULL]: { type: 'string', value: 'https://sentry-test-site.example/path/to/script.js' },
+        [URL_FULL]: { type: 'string', value: 'https://mytracelight-test-site.example/path/to/script.js' },
         // WebKit reports `deliveryType` as of Playwright 1.63's build, but still no response status
         // or render blocking status.
         [_HTTP_RESPONSE_DELIVERY_TYPE]: { type: 'string', value: '' },
@@ -280,7 +280,7 @@ sentryTest(
           [RESOURCE_RENDER_BLOCKING_STATUS]: { type: 'string', value: 'non-blocking' },
         }),
       },
-      name: 'sentry-test-site.example',
+      name: 'mytracelight-test-site.example',
       status: 'ok',
       parent_span_id: spanId,
       span_id: expect.stringMatching(/^[a-f\d]{16}$/),

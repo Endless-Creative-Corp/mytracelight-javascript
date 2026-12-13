@@ -90,7 +90,7 @@ describe('extractParametrizedRouteFromContext', () => {
       {
         description: 'dynamic route with brackets in directory and file name',
         modules: new Set([...defaultSSRContextModules, 'pages/group-[name]/[id].vue']),
-        requestedUrl: '/group-sentry/123',
+        requestedUrl: '/group-mytracelight/123',
         buildTimePagesData: createMockPagesData(),
         expected: { parametrizedRoute: '/group-:name()/:id()' },
       },

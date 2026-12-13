@@ -3,33 +3,33 @@ import { normalizeUrlToBase } from '../../../src/utils/normalize';
 
 describe('normalizeUrlToBase()', () => {
   it('Example app on Windows', () => {
-    const base = 'c:/Users/Username/sentry-electron/example';
+    const base = 'c:/Users/Username/mytracelight-electron/example';
 
-    expect(normalizeUrlToBase('C:\\Users\\Username\\sentry-electron\\example\\renderer.js', base)).toEqual(
+    expect(normalizeUrlToBase('C:\\Users\\Username\\mytracelight-electron\\example\\renderer.js', base)).toEqual(
       'app:///renderer.js',
     );
 
     expect(
-      normalizeUrlToBase('C:\\Users\\Username\\sentry-electron\\example\\sub-directory\\renderer.js', base),
+      normalizeUrlToBase('C:\\Users\\Username\\mytracelight-electron\\example\\sub-directory\\renderer.js', base),
     ).toEqual('app:///sub-directory/renderer.js');
 
-    expect(normalizeUrlToBase('file:///C:/Users/Username/sentry-electron/example/index.html', base)).toEqual(
+    expect(normalizeUrlToBase('file:///C:/Users/Username/mytracelight-electron/example/index.html', base)).toEqual(
       'app:///index.html',
     );
   });
 
   it('Example app with parentheses', () => {
-    const base = 'c:/Users/Username/sentry-electron (beta)/example';
+    const base = 'c:/Users/Username/mytracelight-electron (beta)/example';
 
-    expect(normalizeUrlToBase('C:\\Users\\Username\\sentry-electron%20(beta)\\example\\renderer.js', base)).toEqual(
+    expect(normalizeUrlToBase('C:\\Users\\Username\\mytracelight-electron%20(beta)\\example\\renderer.js', base)).toEqual(
       'app:///renderer.js',
     );
 
     expect(
-      normalizeUrlToBase('C:\\Users\\Username\\sentry-electron%20(beta)\\example\\sub-directory\\renderer.js', base),
+      normalizeUrlToBase('C:\\Users\\Username\\mytracelight-electron%20(beta)\\example\\sub-directory\\renderer.js', base),
     ).toEqual('app:///sub-directory/renderer.js');
 
-    expect(normalizeUrlToBase('file:///C:/Users/Username/sentry-electron%20(beta)/example/index.html', base)).toEqual(
+    expect(normalizeUrlToBase('file:///C:/Users/Username/mytracelight-electron%20(beta)/example/index.html', base)).toEqual(
       'app:///index.html',
     );
   });
@@ -58,7 +58,7 @@ describe('normalizeUrlToBase()', () => {
   });
 
   it('Only modifies file URLS', () => {
-    const base = 'c:/Users/Username/sentry-electron/example';
+    const base = 'c:/Users/Username/mytracelight-electron/example';
     expect(normalizeUrlToBase('https://some.host/index.html', base)).toEqual('https://some.host/index.html');
     expect(normalizeUrlToBase('http://localhost:43288/index.html', base)).toEqual('http://localhost:43288/index.html');
   });

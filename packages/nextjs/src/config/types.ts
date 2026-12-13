@@ -1,13 +1,13 @@
-import type { AutoInstrumentOption } from '@sentry/bundler-plugins/core';
+import type { AutoInstrumentOption } from '@mytracelight/bundler-plugins/core';
 import type {
   BuildTimeOptionsBase,
   GLOBAL_OBJ,
   ModuleMetadata,
   ModuleMetadataCallback,
   ReactComponentAnnotationOptions,
-} from '@sentry/core';
+} from '@mytracelight/core';
 
-// The first argument to `withSentryConfig` (which is the user's next config).
+// The first argument to `withMyTraceLightConfig` (which is the user's next config).
 export type ExportedNextConfig = NextConfigObject | NextConfigFunction;
 
 // Vendored from Next.js (this type is not complete - extend if necessary)
@@ -80,7 +80,7 @@ export type NextConfigObject = {
   };
 };
 
-export type SentryBuildWebpackOptions = {
+export type MyTraceLightBuildWebpackOptions = {
   /**
    * Automatically instrument Next.js data fetching methods and Next.js API routes with error and performance monitoring.
    * Defaults to `true`.
@@ -104,44 +104,44 @@ export type SentryBuildWebpackOptions = {
   autoInstrumentAppDirectory?: boolean; // TODO(v12): remove this option
 
   /**
-   * Automatically create cron monitors in Sentry for your Vercel Cron Jobs if configured via `vercel.json`.
+   * Automatically create cron monitors in MyTraceLight for your Vercel Cron Jobs if configured via `vercel.json`.
    *
    * Defaults to `false`.
    */
   automaticVercelMonitors?: boolean;
 
   /**
-   * Exclude certain serverside API routes or pages from being instrumented with Sentry during build-time. This option
+   * Exclude certain serverside API routes or pages from being instrumented with MyTraceLight during build-time. This option
    * takes an array of strings or regular expressions. This options also affects pages in the `app` directory.
    *
    * NOTE: Pages should be specified as routes (`/animals` or `/api/animals/[animalType]/habitat`), not filepaths
    * (`pages/animals/index.js` or `.\src\pages\api\animals\[animalType]\habitat.tsx`), and strings must be be a full,
    * exact match.
    *
-   * Notice: If you build Next.js with turbopack, the Sentry SDK will no longer apply build-time instrumentation and
+   * Notice: If you build Next.js with turbopack, the MyTraceLight SDK will no longer apply build-time instrumentation and
    * purely rely on Next.js telemetry features, meaning that this option will effectively no-op.
    */
   excludeServerRoutes?: Array<RegExp | string>;
 
   /**
-   * Disables automatic injection of Sentry's Webpack configuration.
+   * Disables automatic injection of MyTraceLight's Webpack configuration.
    *
-   * By default, the Sentry Next.js SDK injects its own Webpack configuration to enable features such as
+   * By default, the MyTraceLight Next.js SDK injects its own Webpack configuration to enable features such as
    * source map upload and automatic instrumentation. Set this option to `true` if you want to prevent
-   * the SDK from modifying your Webpack config (for example, if you want to handle Sentry integration manually
+   * the SDK from modifying your Webpack config (for example, if you want to handle MyTraceLight integration manually
    * or if you are on an older version of Next.js while using Turbopack).
    */
-  disableSentryConfig?: boolean;
+  disableMyTraceLightConfig?: boolean;
 
   /**
-   * Tree-shaking options to help reduce the size of the Sentry SDK bundle.
+   * Tree-shaking options to help reduce the size of the MyTraceLight SDK bundle.
    *
    * Prefer the top-level `bundleSizeOptimizations` option, which works for both webpack and Turbopack builds.
    * If both are set, `bundleSizeOptimizations` takes precedence.
    */
   treeshake?: {
     /**
-     * Removes Sentry SDK logger statements from the bundle. Note that this doesn't affect Sentry Logs.
+     * Removes MyTraceLight SDK logger statements from the bundle. Note that this doesn't affect MyTraceLight Logs.
      */
     removeDebugLogging?: boolean;
 
@@ -180,7 +180,7 @@ export type SentryBuildWebpackOptions = {
    * Options related to react component name annotations.
    * Disabled by default, unless a value is set for this option.
    * When enabled, your app's DOM will automatically be annotated during build-time with their respective component names.
-   * This will unlock the capability to search for Replays in Sentry by component name, as well as see component names in breadcrumbs and performance monitoring.
+   * This will unlock the capability to search for Replays in MyTraceLight by component name, as well as see component names in breadcrumbs and performance monitoring.
    * Please note that this feature is not currently supported by the esbuild bundler plugins, and will only annotate React components
    *
    * @deprecated Use the top-level `reactComponentAnnotation` option instead, which works for both webpack and Turbopack builds.
@@ -189,34 +189,34 @@ export type SentryBuildWebpackOptions = {
 };
 
 /**
- * Build-time options for the Sentry Next.js SDK, passed as the second argument to `withSentryConfig`.
+ * Build-time options for the MyTraceLight Next.js SDK, passed as the second argument to `withMyTraceLightConfig`.
  *
- * This builds on {@link BuildTimeOptionsBase}, the option set shared across Sentry's meta-framework
+ * This builds on {@link BuildTimeOptionsBase}, the option set shared across MyTraceLight's meta-framework
  * SDKs. Options are only overridden below where Next.js genuinely deviates — either in shape
  * (`project`, `sourcemaps`, `release`) or in behavior that differs between webpack and Turbopack.
  */
-export type SentryBuildOptions = Omit<
+export type MyTraceLightBuildOptions = Omit<
   BuildTimeOptionsBase,
   'project' | 'sourcemaps' | 'release' | 'buildTimeInstrumentation' | 'applicationKey' | 'moduleMetadata'
 > & {
   /**
-   * The slug of the Sentry project associated with the app.
+   * The slug of the MyTraceLight project associated with the app.
    *
    * Multiple projects can be passed to upload the build's source maps to each of them.
    *
-   * This value can also be specified via the `SENTRY_PROJECT` environment variable.
+   * This value can also be specified via the `MYTRACELIGHT_PROJECT` environment variable.
    */
   project?: string | string[];
 
   /**
    * Options for source maps uploading.
    */
-  sourcemaps?: SentryBuildSourceMapsOptions;
+  sourcemaps?: MyTraceLightBuildSourceMapsOptions;
 
   /**
-   * Options related to managing the Sentry releases for a build.
+   * Options related to managing the MyTraceLight releases for a build.
    *
-   * More info: https://docs.sentry.io/product/releases/
+   * More info: https://docs.mytracelight.my.id/product/releases/
    */
   release?: Omit<NonNullable<BuildTimeOptionsBase['release']>, 'inject'> & {
     /**
@@ -229,7 +229,7 @@ export type SentryBuildOptions = Omit<
      * with the release to every page response, and the browser SDK reads it from there. This needs a page served
      * over HTTPS (or from `localhost`) to a browser that exposes `Server-Timing` to scripts (Safari 16.4 or later),
      * and a host that applies the `headers` of `next.config.js`. Events from other browsers have no release, unless
-     * you pass `release` to `Sentry.init`. With `output: 'export'` there is no server to send the header, so the SDK
+     * you pass `release` to `MyTraceLight.init`. With `output: 'export'` there is no server to send the header, so the SDK
      * injects the release anyway.
      *
      * The server and edge SDKs get the release either way.
@@ -267,14 +267,14 @@ export type SentryBuildOptions = Omit<
   autoInstrument?: AutoInstrumentOption<{ serverFunctions: boolean; middleware: boolean; appDirectory: boolean }>;
 
   /**
-   * A key that is used to identify the application in the Sentry bundler plugins.
+   * A key that is used to identify the application in the MyTraceLight bundler plugins.
    * This key is used by the `thirdPartyErrorFilterIntegration` to filter out errors
    * originating from third-party scripts.
    *
-   * For webpack builds, this is forwarded to the `@sentry/bundler-plugins/webpack`.
+   * For webpack builds, this is forwarded to the `@mytracelight/bundler-plugins/webpack`.
    * For Turbopack builds, this injects module metadata via a custom loader.
    *
-   * @see https://docs.sentry.io/platforms/javascript/configuration/filtering/#using-thirdpartyerrorfilterintegration
+   * @see https://docs.mytracelight.my.id/platforms/javascript/configuration/filtering/#using-thirdpartyerrorfilterintegration
    */
   applicationKey?: string;
 
@@ -310,10 +310,10 @@ export type SentryBuildOptions = Omit<
    * Options related to react component name annotations.
    * Disabled by default, unless a value is set for this option.
    * When enabled, your app's DOM will automatically be annotated during build-time with their respective component names.
-   * This will unlock the capability to search for Replays in Sentry by component name, as well as see component names in
+   * This will unlock the capability to search for Replays in MyTraceLight by component name, as well as see component names in
    * breadcrumbs and performance monitoring.
    *
-   * For webpack builds, this is forwarded to `@sentry/bundler-plugins/webpack`.
+   * For webpack builds, this is forwarded to `@mytracelight/bundler-plugins/webpack`.
    * For Turbopack builds, this applies the annotations via a custom loader and requires Next.js 16+.
    */
   reactComponentAnnotation?: ReactComponentAnnotationOptions;
@@ -328,24 +328,24 @@ export type SentryBuildOptions = Omit<
    *
    * This option applies to both webpack and turbopack builds.
    */
-  // Enabling this option may upload a lot of source maps and since the sourcemap upload endpoint in Sentry is super
+  // Enabling this option may upload a lot of source maps and since the sourcemap upload endpoint in MyTraceLight is super
   // slow we don't enable it by default so that we don't opaquely increase build times for users.
   // TODO: Add an alias to this function called "uploadSourceMapsForDependencies"
   widenClientFileUpload?: boolean;
 
   /**
-   * Tunnel Sentry requests through this route on the Next.js server, to circumvent ad-blockers blocking Sentry events
-   * from being sent. It turns on the managed tunnel, like `tunnel: true` in the browser `Sentry.init` together with
-   * `serveTunnelIntegration()` in the server `Sentry.init`.
+   * Tunnel MyTraceLight requests through this route on the Next.js server, to circumvent ad-blockers blocking MyTraceLight events
+   * from being sent. It turns on the managed tunnel, like `tunnel: true` in the browser `MyTraceLight.init` together with
+   * `serveTunnelIntegration()` in the server `MyTraceLight.init`.
    *
    * - Pass `true` to use the path derived from the DSN
    * - Pass a string path (e.g., '/monitoring') to use a custom route
    *
    * The server forwards only the event payload, for the DSN of the server SDK. A `tunnel` or `serveTunnelIntegration`
-   * you set in `Sentry.init` wins over this option.
+   * you set in `MyTraceLight.init` wins over this option.
    *
-   * @deprecated Set `tunnel: true` in the browser `Sentry.init` and add `serveTunnelIntegration()` to the server
-   * `Sentry.init` instead. The server answers the tunnel requests, also on Vercel.
+   * @deprecated Set `tunnel: true` in the browser `MyTraceLight.init` and add `serveTunnelIntegration()` to the server
+   * `MyTraceLight.init` instead. The server answers the tunnel requests, also on Vercel.
    */
   tunnelRoute?: string | boolean;
 
@@ -358,7 +358,7 @@ export type SentryBuildOptions = Omit<
    * Options for the route manifest injection feature.
    *
    * The route manifest is a build-time generated mapping of your Next.js App Router and Pages Router
-   * routes that enables Sentry to group transactions by parameterized route names
+   * routes that enables MyTraceLight to group transactions by parameterized route names
    * (e.g., `/users/:id` instead of `/users/123`, `/users/456`, etc.).
    *
    * The server also names proxy runs after the route of the request with it. Only the server gets route handlers
@@ -435,15 +435,15 @@ export type SentryBuildOptions = Omit<
   useRunAfterProductionCompileHook?: boolean;
 
   /**
-   * Keeps everything Sentry writes into a prerendered page identical between regenerations. Use this if your
-   * platform only bills an ISR write when the output changed, such as Vercel. Without it, Sentry makes every
+   * Keeps everything MyTraceLight writes into a prerendered page identical between regenerations. Use this if your
+   * platform only bills an ISR write when the output changed, such as Vercel. Without it, MyTraceLight makes every
    * regeneration of a sampled prerender differ, even if your content did not change.
    *
    * With this option, the pageload of a prerendered page no longer links to the trace of the prerender, so you
-   * cannot open that trace from the pageload in Sentry. The pageload also does not report
+   * cannot open that trace from the pageload in MyTraceLight. The pageload also does not report
    * `page.server_rendering.age`. It is still marked with `page.server_rendering.type`.
    *
-   * This only covers what Sentry adds. The page still changes when your own content does.
+   * This only covers what MyTraceLight adds. The page still changes when your own content does.
    *
    * @default false
    */
@@ -457,15 +457,15 @@ export type SentryBuildOptions = Omit<
   _experimental?: Partial<{
     thirdPartyOriginStackFrames?: boolean;
     /**
-     * Automatically instrument Vercel Cron Jobs in the App Router with Sentry Cron Monitors.
-     * When enabled, the SDK will detect Vercel cron requests and create check-ins in Sentry.
+     * Automatically instrument Vercel Cron Jobs in the App Router with MyTraceLight Cron Monitors.
+     * When enabled, the SDK will detect Vercel cron requests and create check-ins in MyTraceLight.
      * Requires cron jobs to be configured in `vercel.json`.
      */
     vercelCronsMonitoring?: boolean;
     /**
      * Options for React component name annotation in Turbopack builds.
-     * When enabled, JSX elements are annotated with `data-sentry-component`,
-     * `data-sentry-element`, and `data-sentry-source-file` attributes.
+     * When enabled, JSX elements are annotated with `data-mytracelight-component`,
+     * `data-mytracelight-element`, and `data-mytracelight-source-file` attributes.
      * Requires Next.js 16+.
      *
      * @deprecated Use the top-level `reactComponentAnnotation` option instead, which works for both webpack and Turbopack builds.
@@ -479,7 +479,7 @@ export type SentryBuildOptions = Omit<
       enabled?: boolean;
 
       /**
-       * A list of strings representing the names of components to ignore. The plugin will not apply `data-sentry` annotations on the DOM element for these components.
+       * A list of strings representing the names of components to ignore. The plugin will not apply `data-mytracelight` annotations on the DOM element for these components.
        *
        * @deprecated Use the top-level `reactComponentAnnotation` option instead, which works for both webpack and Turbopack builds.
        */
@@ -490,15 +490,15 @@ export type SentryBuildOptions = Omit<
   /**
    * Options related to webpack builds, has no effect if you are using Turbopack.
    */
-  webpack?: SentryBuildWebpackOptions;
+  webpack?: MyTraceLightBuildWebpackOptions;
 };
 
-type SentryBuildSourceMapsOptions = Omit<
+type MyTraceLightBuildSourceMapsOptions = Omit<
   NonNullable<BuildTimeOptionsBase['sourcemaps']>,
   'ignore' | 'filesToDeleteAfterUpload' | 'delete'
 > & {
   /**
-   * A glob or an array of globs that specifies which build artifacts should not be uploaded to Sentry.
+   * A glob or an array of globs that specifies which build artifacts should not be uploaded to MyTraceLight.
    *
    * The SDK automatically ignores Next.js internal files that don't have source maps (such as manifest files)
    * to prevent "Could not determine source map" warnings. Your custom patterns are merged with these defaults.
@@ -514,8 +514,8 @@ type SentryBuildSourceMapsOptions = Omit<
    * @deprecated Use `sourcemaps.delete` instead. `delete: true` removes all client source maps. To delete other
    * files, run a script after the build.
    *
-   * A glob or an array of globs that specifies the files to delete after the upload to Sentry. When set, it replaces
-   * the files that Sentry deletes by default.
+   * A glob or an array of globs that specifies the files to delete after the upload to MyTraceLight. When set, it replaces
+   * the files that MyTraceLight deletes by default.
    */
   filesToDeleteAfterUpload?: string | string[];
 
@@ -523,7 +523,7 @@ type SentryBuildSourceMapsOptions = Omit<
   /**
    * @deprecated Use `sourcemaps.delete` instead.
    *
-   * Whether the client source maps within your Next.js build folder are deleted after the upload to Sentry. Server
+   * Whether the client source maps within your Next.js build folder are deleted after the upload to MyTraceLight. Server
    * source maps are kept. `true` deletes all client source maps.
    */
   deleteSourcemapsAfterUpload?: boolean;
@@ -531,9 +531,9 @@ type SentryBuildSourceMapsOptions = Omit<
   /**
    * Whether the client source maps are removed from your Next.js build folder. Server source maps are kept.
    *
-   * - `true`: Sentry removes every client source map, also the ones you turned on yourself (for example with
+   * - `true`: MyTraceLight removes every client source map, also the ones you turned on yourself (for example with
    *   `productionBrowserSourceMaps`) and the ones that were not uploaded.
-   * - `false`: Sentry removes no source map. When the source map setting is not set, Sentry turns source maps on
+   * - `false`: MyTraceLight removes no source map. When the source map setting is not set, MyTraceLight turns source maps on
    *   and they stay in the build output.
    *
    * Defaults to `true` for webpack builds and for Turbopack builds in which the SDK turns on the client source maps.
@@ -653,8 +653,8 @@ export type ModuleRuleUseProperty = {
  */
 export type EnhancedGlobal = typeof GLOBAL_OBJ & {
   _sentryRewriteFramesDistDir?: string;
-  SENTRY_RELEASE?: { id: string };
-  SENTRY_RELEASES?: { [key: string]: { id: string } };
+  MYTRACELIGHT_RELEASE?: { id: string };
+  MYTRACELIGHT_RELEASES?: { [key: string]: { id: string } };
 };
 
 export type JSONValue = string | number | boolean | JSONValue[] | { [k: string]: JSONValue };

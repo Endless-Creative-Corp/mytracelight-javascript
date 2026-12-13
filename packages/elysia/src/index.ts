@@ -1,4 +1,4 @@
-// Re-export everything from @sentry/bun
+// Re-export everything from @mytracelight/bun
 export {
   addEventProcessor,
   addBreadcrumb,
@@ -43,7 +43,7 @@ export {
   lastEventId,
   flush,
   close,
-  getSentryRelease,
+  getMyTraceLightRelease,
   createGetModuleFromFilename,
   createLangChainCallbackHandler,
   instrumentLangChainEmbeddings,
@@ -73,7 +73,7 @@ export {
   piAiIntegration,
   piDurableIntegration,
   mcpServerIntegration,
-  SentryMastraExporter,
+  MyTraceLightMastraExporter,
   modulesIntegration,
   contextLinesIntegration,
   nodeContextIntegration,
@@ -99,10 +99,10 @@ export {
   cron,
   parameterize,
   // oxlint-disable-next-line typescript/no-deprecated
-  SEMANTIC_ATTRIBUTE_SENTRY_OP,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_OP,
   // oxlint-disable-next-line typescript/no-deprecated
-  SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN,
-  SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE,
   dataloaderIntegration,
   expressIntegration,
   // oxlint-disable-next-line typescript/no-deprecated
@@ -174,8 +174,8 @@ export {
   logger,
   consoleLoggingIntegration,
   createConsolaReporter,
-  createSentryWinstonTransport,
-  wrapMcpServerWithSentry,
+  createMyTraceLightWinstonTransport,
+  wrapMcpServerWithMyTraceLight,
   featureFlagsIntegration,
   launchDarklyIntegration,
   growthbookIntegration,
@@ -193,8 +193,8 @@ export {
   bunRuntimeMetricsIntegration,
   type BunRuntimeMetricsOptions,
   makeFetchTransport,
-} from '@sentry/bun';
-export type { HandleTunnelRequestOptions, ServerTunnelOptions, TunnelRequestLike } from '@sentry/bun';
+} from '@mytracelight/bun';
+export type { HandleTunnelRequestOptions, ServerTunnelOptions, TunnelRequestLike } from '@mytracelight/bun';
 
 export type {
   Breadcrumb,
@@ -218,14 +218,14 @@ export type {
   ExclusiveEventHintOrCaptureContext,
   CaptureContext,
   ExhaustiveDataCollection,
-} from '@sentry/core';
+} from '@mytracelight/core';
 
 export {
   captureConsoleIntegration,
   dedupeIntegration,
   extraErrorDataIntegration,
   rewriteFramesIntegration,
-} from '@sentry/core';
+} from '@mytracelight/core';
 
 export type { ElysiaOptions } from './types';
 

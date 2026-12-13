@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getSpanOp } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp } from '@mytracelight-internal/test-utils';
 
 test('Instruments ioredis automatically via build-time orchestrion', async ({ baseURL }) => {
   const spansPromise = collectStreamedSpans(

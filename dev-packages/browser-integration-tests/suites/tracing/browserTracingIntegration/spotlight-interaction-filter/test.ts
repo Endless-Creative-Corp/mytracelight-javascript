@@ -1,17 +1,17 @@
 import { BROWSER_WEB_VITAL_INP_TARGET } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipCdnBundleTest, shouldSkipTracingTest } from '../../../../utils/helpers';
 import { collectStreamedSpans, getSpanOp, waitForStreamedSpan } from '../../../../utils/spanUtils';
 
 // spotlightBrowserIntegration is not available in CDN bundles.
-sentryTest.skip(shouldSkipTracingTest() || shouldSkipCdnBundleTest());
+mytracelightTest.skip(shouldSkipTracingTest() || shouldSkipCdnBundleTest());
 
 // The click handler adds the class before the event timing entry records the target.
-const SPOTLIGHT_BUTTON = 'body > div#sentry-spotlight > button.clicked';
+const SPOTLIGHT_BUTTON = 'body > div#mytracelight-spotlight > button.clicked';
 const REGULAR_BUTTON = 'body > button.clicked';
 
-sentryTest('filters spotlight interaction spans via ignoreSpans', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('filters spotlight interaction spans via ignoreSpans', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
   const spans = collectStreamedSpans(page);
   const pageloadPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'pageload');
@@ -35,12 +35,12 @@ sentryTest('filters spotlight interaction spans via ignoreSpans', async ({ getLo
   await page.locator('[data-test-id=regular-button]').click();
   await expect(page.locator('.clicked[data-test-id=regular-button]')).toBeVisible();
   const [regular, interaction] = await Promise.all([regularPromise, regularInteractionPromise]);
-  await page.evaluate(() => (window as any).Sentry.flush());
+  await page.evaluate(() => (window as any).MyTraceLight.flush());
 
   expect(getSpanOp(interaction)).toBe('ui.interaction.click');
   expect(interaction.parent_span_id).toBe(regular.span_id);
   expect(interaction.trace_id).toBe(regular.trace_id);
-  expect(interaction.attributes[BROWSER_WEB_VITAL_INP_TARGET]?.value).not.toContain('#sentry-spotlight');
+  expect(interaction.attributes[BROWSER_WEB_VITAL_INP_TARGET]?.value).not.toContain('#mytracelight-spotlight');
   expect(
     spans.filter(
       span =>

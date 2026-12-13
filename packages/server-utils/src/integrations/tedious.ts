@@ -4,14 +4,14 @@
 
 import { EventEmitter } from 'node:events';
 import * as diagnosticsChannel from '../utils/diagnosticsChannel';
-import type { IntegrationFn, SpanAttributes } from '@sentry/core';
+import type { IntegrationFn, SpanAttributes } from '@mytracelight/core';
 import {
   defineIntegration,
   getClient,
   hasSpanStreamingEnabled,
   SPAN_STATUS_ERROR,
   startInactiveSpan,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import {
   DB_NAMESPACE,
   DB_OPERATION_NAME,
@@ -228,7 +228,7 @@ function extractSql(request: TediousRequest): string | undefined {
 }
 
 /**
- * Get a secondary span name for static trace lifecycle (not strictly adhering to sentry-convention span names)
+ * Get a secondary span name for static trace lifecycle (not strictly adhering to mytracelight-convention span names)
  */
 function getSecondarySpanName(operation: string, db: string | undefined, bulkLoadTable: string | undefined): string {
   if (operation === 'execBulkLoad' && bulkLoadTable && db) {
@@ -290,8 +290,8 @@ function instrumentTedious(): void {
 /**
  * Diagnostics-channel-based tedious integration.
  *
- * Subscribes to the `orchestrion:tedious:*` diagnostics_channels that Sentry's code transform
+ * Subscribes to the `orchestrion:tedious:*` diagnostics_channels that MyTraceLight's code transform
  * injects into tedious's `Connection` request methods (each traced as one db span) and `Connection.connect`
- * (active-database bookkeeping). Requires the Sentry runtime hook or bundler plugin to be active.
+ * (active-database bookkeeping). Requires the MyTraceLight runtime hook or bundler plugin to be active.
  */
 export const tediousIntegration = /* @__PURE__ */ defineIntegration(_tediousIntegration);

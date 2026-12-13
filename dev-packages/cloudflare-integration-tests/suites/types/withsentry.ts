@@ -1,5 +1,5 @@
 /**
- * Type tests for `withSentry` with `ExportedHandler` (object) handlers.
+ * Type tests for `withMyTraceLight` with `ExportedHandler` (object) handlers.
  *
  * Regression coverage for https://github.com/getsentry/sentry-javascript/issues/18294:
  * the `env` of the options callback must be inferred from the passed handler wherever
@@ -10,20 +10,20 @@
  * wrangler-generated scenario lives in `suites/types/typegen/` (separate tsconfig).
  */
 import { Hono } from 'hono';
-import { withSentry } from '@sentry/cloudflare';
+import { withMyTraceLight } from '@mytracelight/cloudflare';
 import { expectTypeOf } from 'vitest';
 
 // ---------------------------------------------------------------------------
 // 1. The issue reproduction: manual (exported) Env interface + `satisfies`
 // ---------------------------------------------------------------------------
 interface ManualEnv {
-  SENTRY_DATA_SOURCE_NAME: string;
+  MYTRACELIGHT_DATA_SOURCE_NAME: string;
 }
 
-export const reproduction = withSentry(
+export const reproduction = withMyTraceLight(
   env => {
     expectTypeOf(env).toEqualTypeOf<ManualEnv>();
-    return { dsn: env.SENTRY_DATA_SOURCE_NAME };
+    return { dsn: env.MYTRACELIGHT_DATA_SOURCE_NAME };
   },
   {
     fetch(_, env) {
@@ -50,21 +50,21 @@ const pretypedHandler: ExportedHandler<PretypedEnv> = {
   },
 };
 
-export const pretyped = withSentry(env => {
+export const pretyped = withMyTraceLight(env => {
   expectTypeOf(env).toEqualTypeOf<PretypedEnv>();
   void env.MY_KV;
-  return { dsn: 'https://public@dsn.ingest.sentry.io/1337' };
+  return { dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' };
 }, pretypedHandler);
 
 // An annotated callback pins the env independent of the handler.
-export const annotatedCallback = withSentry((env: PretypedEnv) => {
+export const annotatedCallback = withMyTraceLight((env: PretypedEnv) => {
   expectTypeOf(env).toEqualTypeOf<PretypedEnv>();
   void env.MY_KV;
-  return { dsn: 'https://public@dsn.ingest.sentry.io/1337' };
+  return { dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' };
 }, pretypedHandler);
 
 // ...including with a bare handler literal (the most common setup in the suites).
-export const annotatedCallbackBareHandler = withSentry((_: PretypedEnv) => ({}), {
+export const annotatedCallbackBareHandler = withMyTraceLight((_: PretypedEnv) => ({}), {
   async fetch(_, env) {
     expectTypeOf(env).toEqualTypeOf<PretypedEnv>();
     void env.MY_KV;
@@ -76,11 +76,11 @@ export const annotatedCallbackBareHandler = withSentry((_: PretypedEnv) => ({}),
 // 3. Bare handler, no annotations, no `wrangler types` — env must not error
 //    (falls back to `any`; with typegen it would be `Cloudflare.Env`, see typegen/)
 // ---------------------------------------------------------------------------
-export const bare = withSentry(
+export const bare = withMyTraceLight(
   env => {
     expectTypeOf(env).toBeAny();
     // Unknown bindings must not fail compilation when no types were generated.
-    return { dsn: env.SENTRY_DSN };
+    return { dsn: env.MYTRACELIGHT_DSN };
   },
   {
     async fetch(request, env, ctx) {
@@ -91,42 +91,42 @@ export const bare = withSentry(
 );
 
 // ---------------------------------------------------------------------------
-// 4. Explicit `withSentry<Env>(...)` — with satisfies-typed and bare handlers
+// 4. Explicit `withMyTraceLight<Env>(...)` — with satisfies-typed and bare handlers
 // ---------------------------------------------------------------------------
 interface ExplicitEnv {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
-export const explicitGeneric = withSentry<ExplicitEnv>(
+export const explicitGeneric = withMyTraceLight<ExplicitEnv>(
   env => {
     expectTypeOf(env).toEqualTypeOf<ExplicitEnv>();
-    return { dsn: env.SENTRY_DSN };
+    return { dsn: env.MYTRACELIGHT_DSN };
   },
   {
     fetch(_, env) {
       expectTypeOf(env).toEqualTypeOf<ExplicitEnv>();
-      void env.SENTRY_DSN;
+      void env.MYTRACELIGHT_DSN;
       return new Response('ok');
     },
   } satisfies ExportedHandler<ExplicitEnv>,
 );
 
-export const explicitGenericBareHandler = withSentry<ExplicitEnv>(
+export const explicitGenericBareHandler = withMyTraceLight<ExplicitEnv>(
   env => {
     expectTypeOf(env).toEqualTypeOf<ExplicitEnv>();
-    return { dsn: env.SENTRY_DSN };
+    return { dsn: env.MYTRACELIGHT_DSN };
   },
   {
     fetch(_, env) {
       expectTypeOf(env).toEqualTypeOf<ExplicitEnv>();
-      void env.SENTRY_DSN;
+      void env.MYTRACELIGHT_DSN;
       return new Response('ok');
     },
   },
 );
 
 // ---------------------------------------------------------------------------
-// 5. Fully explicit `withSentry<Env, QueueHandlerMessage, CfHostMetadata>`
+// 5. Fully explicit `withMyTraceLight<Env, QueueHandlerMessage, CfHostMetadata>`
 // ---------------------------------------------------------------------------
 interface QueueMessage {
   userId: string;
@@ -135,10 +135,10 @@ interface CfMetadata {
   country: string;
 }
 
-export const fullyExplicit = withSentry<ExplicitEnv, QueueMessage, CfMetadata>(
+export const fullyExplicit = withMyTraceLight<ExplicitEnv, QueueMessage, CfMetadata>(
   env => {
     expectTypeOf(env).toEqualTypeOf<ExplicitEnv>();
-    return { dsn: env.SENTRY_DSN };
+    return { dsn: env.MYTRACELIGHT_DSN };
   },
   {
     async queue(batch) {
@@ -152,86 +152,86 @@ export const fullyExplicit = withSentry<ExplicitEnv, QueueMessage, CfMetadata>(
 // 6. env is inferred from non-fetch handler methods too (scheduled, queue, ...)
 // ---------------------------------------------------------------------------
 interface CronEnv {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
-export const scheduledOnly = withSentry(
+export const scheduledOnly = withMyTraceLight(
   env => {
     expectTypeOf(env).toEqualTypeOf<CronEnv>();
-    return { dsn: env.SENTRY_DSN };
+    return { dsn: env.MYTRACELIGHT_DSN };
   },
   {
     scheduled(_, env) {
       expectTypeOf(env).toEqualTypeOf<CronEnv>();
-      void env.SENTRY_DSN;
+      void env.MYTRACELIGHT_DSN;
     },
   } satisfies ExportedHandler<CronEnv>,
 );
 
-export const queueOnly = withSentry(
+export const queueOnly = withMyTraceLight(
   env => {
     expectTypeOf(env).toEqualTypeOf<CronEnv>();
-    return { dsn: env.SENTRY_DSN };
+    return { dsn: env.MYTRACELIGHT_DSN };
   },
   {
     queue(_, env) {
       expectTypeOf(env).toEqualTypeOf<CronEnv>();
-      void env.SENTRY_DSN;
+      void env.MYTRACELIGHT_DSN;
     },
   } satisfies ExportedHandler<CronEnv>,
 );
 
-export const tailOnly = withSentry(
+export const tailOnly = withMyTraceLight(
   env => {
     expectTypeOf(env).toEqualTypeOf<CronEnv>();
-    return { dsn: env.SENTRY_DSN };
+    return { dsn: env.MYTRACELIGHT_DSN };
   },
   {
     tail(_, env) {
       expectTypeOf(env).toEqualTypeOf<CronEnv>();
-      void env.SENTRY_DSN;
+      void env.MYTRACELIGHT_DSN;
     },
   } satisfies ExportedHandler<CronEnv>,
 );
 
-export const emailOnly = withSentry(
+export const emailOnly = withMyTraceLight(
   env => {
     expectTypeOf(env).toEqualTypeOf<CronEnv>();
-    return { dsn: env.SENTRY_DSN };
+    return { dsn: env.MYTRACELIGHT_DSN };
   },
   {
     email(_, env) {
       expectTypeOf(env).toEqualTypeOf<CronEnv>();
-      void env.SENTRY_DSN;
+      void env.MYTRACELIGHT_DSN;
     },
   } satisfies ExportedHandler<CronEnv>,
 );
 
 // A handler with several methods still infers one consistent env.
-export const mixedMethods = withSentry(
+export const mixedMethods = withMyTraceLight(
   env => {
     expectTypeOf(env).toEqualTypeOf<CronEnv>();
-    return { dsn: env.SENTRY_DSN };
+    return { dsn: env.MYTRACELIGHT_DSN };
   },
   {
     fetch(_, env) {
       expectTypeOf(env).toEqualTypeOf<CronEnv>();
-      void env.SENTRY_DSN;
+      void env.MYTRACELIGHT_DSN;
       return new Response('ok');
     },
     async queue(_, env) {
       expectTypeOf(env).toEqualTypeOf<CronEnv>();
-      void env.SENTRY_DSN;
+      void env.MYTRACELIGHT_DSN;
     },
     async scheduled(_, env) {
       expectTypeOf(env).toEqualTypeOf<CronEnv>();
-      void env.SENTRY_DSN;
+      void env.MYTRACELIGHT_DSN;
     },
   } satisfies ExportedHandler<CronEnv>,
 );
 
 // The options callback may also return `undefined`.
-export const undefinedOptions = withSentry(() => undefined, {
+export const undefinedOptions = withMyTraceLight(() => undefined, {
   async fetch() {
     return new Response('ok');
   },
@@ -242,14 +242,14 @@ export const undefinedOptions = withSentry(() => undefined, {
 //    `fetch` survive the wrapping
 // ---------------------------------------------------------------------------
 interface HonoEnv {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
 const realHonoApp = new Hono<{ Bindings: HonoEnv }>();
 
-export const realHono = withSentry(env => {
+export const realHono = withMyTraceLight(env => {
   expectTypeOf(env).toEqualTypeOf<HonoEnv>();
-  return { dsn: env.SENTRY_DSN };
+  return { dsn: env.MYTRACELIGHT_DSN };
 }, realHonoApp);
 
 // Members beyond `fetch` survive the wrapping.
@@ -262,20 +262,20 @@ interface HonoVariables {
 
 const realHonoAppWithVariables = new Hono<{ Bindings: HonoEnv; Variables: HonoVariables }>();
 
-export const realHonoWithVariables = withSentry(env => {
+export const realHonoWithVariables = withMyTraceLight(env => {
   expectTypeOf(env).toEqualTypeOf<HonoEnv>();
-  return { dsn: env.SENTRY_DSN };
+  return { dsn: env.MYTRACELIGHT_DSN };
 }, realHonoAppWithVariables);
 
 // Hono with an annotated callback and with an explicit generic.
-export const realHonoAnnotated = withSentry((env: HonoEnv) => {
+export const realHonoAnnotated = withMyTraceLight((env: HonoEnv) => {
   expectTypeOf(env).toEqualTypeOf<HonoEnv>();
-  return { dsn: env.SENTRY_DSN };
+  return { dsn: env.MYTRACELIGHT_DSN };
 }, realHonoApp);
 
-export const realHonoExplicit = withSentry<HonoEnv>(env => {
+export const realHonoExplicit = withMyTraceLight<HonoEnv>(env => {
   expectTypeOf(env).toEqualTypeOf<HonoEnv>();
-  return { dsn: env.SENTRY_DSN };
+  return { dsn: env.MYTRACELIGHT_DSN };
 }, realHonoApp);
 
 // ---------------------------------------------------------------------------
@@ -289,19 +289,19 @@ type ServerEntry = {
 
 declare const tanstackHandler: ServerEntry;
 
-export const tanstack = withSentry((env: ManualEnv) => {
+export const tanstack = withMyTraceLight((env: ManualEnv) => {
   expectTypeOf(env).toEqualTypeOf<ManualEnv>();
-  return { dsn: env.SENTRY_DATA_SOURCE_NAME };
+  return { dsn: env.MYTRACELIGHT_DATA_SOURCE_NAME };
 }, tanstackHandler);
 
-export const tanstackExplicit = withSentry<ManualEnv>(env => {
+export const tanstackExplicit = withMyTraceLight<ManualEnv>(env => {
   expectTypeOf(env).toEqualTypeOf<ManualEnv>();
-  return { dsn: env.SENTRY_DATA_SOURCE_NAME };
+  return { dsn: env.MYTRACELIGHT_DATA_SOURCE_NAME };
 }, tanstackHandler);
 
-export const tanstackBare = withSentry(env => {
+export const tanstackBare = withMyTraceLight(env => {
   expectTypeOf(env).toBeAny();
-  return { dsn: env.SENTRY_DATA_SOURCE_NAME };
+  return { dsn: env.MYTRACELIGHT_DATA_SOURCE_NAME };
 }, tanstackHandler);
 
 // ---------------------------------------------------------------------------

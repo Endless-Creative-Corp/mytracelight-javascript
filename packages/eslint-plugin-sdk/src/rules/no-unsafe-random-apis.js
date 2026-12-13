@@ -37,7 +37,7 @@ const UNSAFE_MEMBER_CALLS = [
   },
 ];
 
-// `@sentry/core` exports the wrapper as `_INTERNAL_withRandomSafeContext` to other packages
+// `@mytracelight/core` exports the wrapper as `_INTERNAL_withRandomSafeContext` to other packages
 const WRAPPER_NAMES = ['withRandomSafeContext', '_INTERNAL_withRandomSafeContext'];
 
 const TRANSPARENT_WRAPPERS = [
@@ -120,9 +120,9 @@ module.exports = {
     schema: [],
     messages: {
       unsafeDateNow:
-        '`Date.now()` should be replaced with `safeDateNow()` from `@sentry/core` to ensure safe time value generation. You can disable this rule with an eslint-disable comment if this usage is intentional.',
+        '`Date.now()` should be replaced with `safeDateNow()` from `@mytracelight/core` to ensure safe time value generation. You can disable this rule with an eslint-disable comment if this usage is intentional.',
       unsafeMathRandom:
-        '`Math.random()` should be replaced with `safeMathRandom()` from `@sentry/core` to ensure safe random value generation. You can disable this rule with an eslint-disable comment if this usage is intentional.',
+        '`Math.random()` should be replaced with `safeMathRandom()` from `@mytracelight/core` to ensure safe random value generation. You can disable this rule with an eslint-disable comment if this usage is intentional.',
       unsafePerformanceNow:
         '`performance.now()` should be wrapped with `withRandomSafeContext()` to ensure safe time value generation. Use: `withRandomSafeContext(() => performance.now())`. You can disable this rule with an eslint-disable comment if this usage is intentional.',
       unsafeCryptoRandomUUID:
@@ -130,7 +130,7 @@ module.exports = {
       unsafeCryptoGetRandomValues:
         '`crypto.getRandomValues()` should be wrapped with `withRandomSafeContext()` to ensure safe random value generation. Use: `withRandomSafeContext(() => crypto.getRandomValues(...))`. You can disable this rule with an eslint-disable comment if this usage is intentional.',
       unsafeDateConstructor:
-        '`new Date()` reads the ambient clock and should be replaced with `new Date(safeDateNow())` (with `safeDateNow()` from `@sentry/core`) to ensure safe time value generation. You can disable this rule with an eslint-disable comment if this usage is intentional.',
+        '`new Date()` reads the ambient clock and should be replaced with `new Date(safeDateNow())` (with `safeDateNow()` from `@mytracelight/core`) to ensure safe time value generation. You can disable this rule with an eslint-disable comment if this usage is intentional.',
     },
   },
   create: function (context) {

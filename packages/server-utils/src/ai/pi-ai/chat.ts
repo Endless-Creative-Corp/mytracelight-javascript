@@ -1,4 +1,4 @@
-import type { Span, StartSpanOptions } from '@sentry/core';
+import type { Span, StartSpanOptions } from '@mytracelight/core';
 import {
   getCurrentScope,
   getIsolationScope,
@@ -6,7 +6,7 @@ import {
   parseStringToURLObject,
   SPAN_STATUS_ERROR,
   stringify,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import {
   GEN_AI_CONVERSATION_ID,
   GEN_AI_INPUT_MESSAGES,

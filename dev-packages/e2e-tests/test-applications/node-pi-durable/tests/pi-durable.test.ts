@@ -15,7 +15,7 @@ import {
   SERVER_ADDRESS,
 } from '@sentry/conventions/attributes';
 import { GEN_AI_CHAT, GEN_AI_INVOKE_AGENT, HTTP_CLIENT, HTTP_SERVER } from '@sentry/conventions/op';
-import { collectStreamedSpans, getSpanOp, waitForError } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp, waitForError } from '@mytracelight-internal/test-utils';
 import { createConversation, RUN_CONTINUES_SUBMITTER_TRACE, sendMessage } from './utils';
 
 const APP = 'node-pi-durable';

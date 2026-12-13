@@ -3,7 +3,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { clearCachedImplementation, setTimeout as sentrySetTimeout } from '../src/getNativeImplementation';
+import { clearCachedImplementation, setTimeout as mytracelightSetTimeout } from '../src/getNativeImplementation';
 import { WINDOW } from '../src/types';
 
 describe('setTimeout', () => {
@@ -39,12 +39,12 @@ describe('setTimeout', () => {
 
     const callback = vi.fn();
 
-    expect(() => sentrySetTimeout(callback, 0)).not.toThrow();
+    expect(() => mytracelightSetTimeout(callback, 0)).not.toThrow();
     expect(detachedSetTimeout).toHaveBeenCalledTimes(1);
     expect(wrappedSetTimeout).toHaveBeenCalledTimes(1);
 
     // Subsequent calls use the cached fallback and do not hit the broken implementation again
-    sentrySetTimeout(callback, 0);
+    mytracelightSetTimeout(callback, 0);
     expect(detachedSetTimeout).toHaveBeenCalledTimes(1);
     expect(wrappedSetTimeout).toHaveBeenCalledTimes(2);
 

@@ -1,8 +1,8 @@
-import { debug } from '@sentry/core';
+import { debug } from '@mytracelight/core';
 import { defineNuxtPlugin } from 'nuxt/app';
 import type { NuxtPageSubset } from '../utils/route-extraction';
 import { extractParametrizedRouteFromContext } from '../utils/route-extraction';
-import { setHttpServerSpanRouteAttribute } from '@sentry/server-utils';
+import { setHttpServerSpanRouteAttribute } from '@mytracelight/server-utils';
 
 export default defineNuxtPlugin(nuxtApp => {
   nuxtApp.hooks.hook('app:rendered', async renderContext => {
@@ -10,7 +10,7 @@ export default defineNuxtPlugin(nuxtApp => {
     try {
       // This is a common Nuxt pattern to import build-time generated data (until Nuxt v3): https://nuxt.com/docs/4.x/api/kit/templates#creating-a-virtual-file-for-runtime-plugin
       // @ts-expect-error This import is dynamically resolved at build time (`addTemplate` in module.ts)
-      const { default: importedPagesData } = await import('#build/sentry--nuxt-pages-data.mjs');
+      const { default: importedPagesData } = await import('#build/mytracelight--nuxt-pages-data.mjs');
       buildTimePagesData = importedPagesData || [];
       debug.log('Imported build-time pages data:', buildTimePagesData);
     } catch (error) {

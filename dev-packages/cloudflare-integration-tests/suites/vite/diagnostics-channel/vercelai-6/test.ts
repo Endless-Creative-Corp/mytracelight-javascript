@@ -7,7 +7,7 @@ import {
 } from '@sentry/conventions/attributes';
 import { createRunner } from '../../../../runner';
 
-it('captures Vercel AI v6 spans via @sentry/cloudflare vercelAIIntegration', async ({ signal }) => {
+it('captures Vercel AI v6 spans via @mytracelight/cloudflare vercelAIIntegration', async ({ signal }) => {
   const runner = createRunner(__dirname).ignore('event').start(signal);
 
   // The request produces one segment span and the two gen_ai children. Waiting for all three rather

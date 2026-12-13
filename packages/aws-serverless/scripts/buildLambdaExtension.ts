@@ -3,8 +3,8 @@ import * as fs from 'fs';
 // Copy the bash wrapper script into the rollup output directory
 // so the npm package ships both the compiled extension and the wrapper.
 const targetDir = './build/lambda-extension';
-const source = './src/lambda-extension/sentry-extension';
-const target = `${targetDir}/sentry-extension`;
+const source = './src/lambda-extension/mytracelight-extension';
+const target = `${targetDir}/mytracelight-extension`;
 
 fs.mkdirSync(targetDir, { recursive: true });
 

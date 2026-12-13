@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { Output, streamText } from 'ai';
 import { MockLanguageModelV3, simulateReadableStream } from 'ai/test';
 import { z } from 'zod';
@@ -8,7 +8,7 @@ import { z } from 'zod';
 // streamed structured-output call must still produce the usual streamText/doStream spans, with the
 // streamed JSON captured as the output.
 async function run() {
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     const result = streamText({
       experimental_telemetry: { isEnabled: true, recordInputs: true, recordOutputs: true },
       experimental_output: Output.object({

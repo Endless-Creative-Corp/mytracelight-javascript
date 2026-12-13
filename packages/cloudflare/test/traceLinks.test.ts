@@ -1,9 +1,9 @@
 import { TraceFlags } from '@opentelemetry/api';
-import * as sentryCore from '@sentry/core';
+import * as mytracelightCore from '@mytracelight/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildSpanLinks, getStoredSpanContext, getTraceLinkKey, storeSpanContext } from '../src/utils/traceLinks';
 
-vi.mock('@sentry/core', async importOriginal => {
+vi.mock('@mytracelight/core', async importOriginal => {
   const actual = await importOriginal();
   return {
     ...actual,
@@ -18,15 +18,15 @@ describe('traceLinks', () => {
 
   describe('getTraceLinkKey', () => {
     it('returns prefixed key for method name', () => {
-      expect(getTraceLinkKey('alarm')).toBe('__SENTRY_TRACE_LINK__alarm');
+      expect(getTraceLinkKey('alarm')).toBe('__MYTRACELIGHT_TRACE_LINK__alarm');
     });
 
     it('returns prefixed key for custom method name', () => {
-      expect(getTraceLinkKey('myCustomMethod')).toBe('__SENTRY_TRACE_LINK__myCustomMethod');
+      expect(getTraceLinkKey('myCustomMethod')).toBe('__MYTRACELIGHT_TRACE_LINK__myCustomMethod');
     });
 
     it('handles empty method name', () => {
-      expect(getTraceLinkKey('')).toBe('__SENTRY_TRACE_LINK__');
+      expect(getTraceLinkKey('')).toBe('__MYTRACELIGHT_TRACE_LINK__');
     });
   });
 
@@ -40,12 +40,12 @@ describe('traceLinks', () => {
       const mockSpan = {
         spanContext: vi.fn().mockReturnValue(mockSpanContext),
       };
-      vi.mocked(sentryCore.getActiveSpan).mockReturnValue(mockSpan as any);
+      vi.mocked(mytracelightCore.getActiveSpan).mockReturnValue(mockSpan as any);
 
       const mockStorage = createMockStorage();
       storeSpanContext(mockStorage, 'alarm');
 
-      expect(mockStorage.kv.put).toHaveBeenCalledWith('__SENTRY_TRACE_LINK__alarm', {
+      expect(mockStorage.kv.put).toHaveBeenCalledWith('__MYTRACELIGHT_TRACE_LINK__alarm', {
         traceId: 'abc123def456789012345678901234ab',
         spanId: '1234567890abcdef',
         sampled: true,
@@ -61,12 +61,12 @@ describe('traceLinks', () => {
       const mockSpan = {
         spanContext: vi.fn().mockReturnValue(mockSpanContext),
       };
-      vi.mocked(sentryCore.getActiveSpan).mockReturnValue(mockSpan as any);
+      vi.mocked(mytracelightCore.getActiveSpan).mockReturnValue(mockSpan as any);
 
       const mockStorage = createMockStorage();
       storeSpanContext(mockStorage, 'alarm');
 
-      expect(mockStorage.kv.put).toHaveBeenCalledWith('__SENTRY_TRACE_LINK__alarm', {
+      expect(mockStorage.kv.put).toHaveBeenCalledWith('__MYTRACELIGHT_TRACE_LINK__alarm', {
         traceId: 'abc123def456789012345678901234ab',
         spanId: '1234567890abcdef',
         sampled: false,
@@ -74,7 +74,7 @@ describe('traceLinks', () => {
     });
 
     it('does not store when no active span', () => {
-      vi.mocked(sentryCore.getActiveSpan).mockReturnValue(undefined);
+      vi.mocked(mytracelightCore.getActiveSpan).mockReturnValue(undefined);
 
       const mockStorage = createMockStorage();
       storeSpanContext(mockStorage, 'alarm');
@@ -102,7 +102,7 @@ describe('traceLinks', () => {
       const mockSpan = {
         spanContext: vi.fn().mockReturnValue(mockSpanContext),
       };
-      vi.mocked(sentryCore.getActiveSpan).mockReturnValue(mockSpan as any);
+      vi.mocked(mytracelightCore.getActiveSpan).mockReturnValue(mockSpan as any);
 
       const mockStorage = createMockStorage();
       mockStorage.kv.put = vi.fn().mockImplementation(() => {
@@ -126,7 +126,7 @@ describe('traceLinks', () => {
 
       const result = getStoredSpanContext(mockStorage, 'alarm');
 
-      expect(mockStorage.kv.get).toHaveBeenCalledWith('__SENTRY_TRACE_LINK__alarm');
+      expect(mockStorage.kv.get).toHaveBeenCalledWith('__MYTRACELIGHT_TRACE_LINK__alarm');
       expect(result).toEqual(storedContext);
     });
 

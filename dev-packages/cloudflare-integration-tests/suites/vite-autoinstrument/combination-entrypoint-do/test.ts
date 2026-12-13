@@ -3,11 +3,11 @@ import { createRunner } from '../../../runner';
 import { getSpanOp } from '../../../spanUtils';
 
 // A single worker exports a plain `WorkerEntrypoint`, a plain `DurableObject`,
-// and a plain default handler. The runner builds it with the Sentry Vite plugin
+// and a plain default handler. The runner builds it with the MyTraceLight Vite plugin
 // (auto-instrumentation on) and serves the output — so every span below only
-// arrives if the build-time transform wrapped all three: `withSentry` for the
+// arrives if the build-time transform wrapped all three: `withMyTraceLight` for the
 // default export, the self-bound `GreeterEntrypoint`, and `Counter` via
-// `instrumentDurableObjectWithSentry`.
+// `instrumentDurableObjectWithMyTraceLight`.
 //
 // Every route here is a raw URL, so the streamed segment names keep the method
 // only and each hop is identified by its `url.path` attribute.

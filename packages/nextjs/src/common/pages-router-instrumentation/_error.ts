@@ -1,4 +1,4 @@
-import { captureException, getIsolationScope, isAlreadyCaptured, withScope } from '@sentry/core';
+import { captureException, getIsolationScope, isAlreadyCaptured, withScope } from '@mytracelight/core';
 import type { NextPageContext } from 'next';
 import { flushSafelyWithTimeout, waitUntil } from '../utils/responseEnd';
 import { pagesRouterRequestToRequestData } from '../utils/pagesRouterRequestToRequestData';
@@ -17,12 +17,12 @@ type ContextOrProps = {
  * This will not capture the exception if the status code is < 500 or if the pathname is not provided and will thus not return an event ID.
  *
  * @param contextOrProps The data passed to either `getInitialProps` or `render` by nextjs
- * @returns The Sentry event ID, or `undefined` if no event was captured
+ * @returns The MyTraceLight event ID, or `undefined` if no event was captured
  */
 export async function captureUnderscoreErrorException(contextOrProps: ContextOrProps): Promise<string | undefined> {
   const { req, res, err } = contextOrProps;
 
-  // 404s (and other 400-y friends) can trigger `_error`, but we don't want to send them to Sentry
+  // 404s (and other 400-y friends) can trigger `_error`, but we don't want to send them to MyTraceLight
   const statusCode = res?.statusCode || contextOrProps.statusCode;
   if (statusCode && statusCode < 500) {
     return;

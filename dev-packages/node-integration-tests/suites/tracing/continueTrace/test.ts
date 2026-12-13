@@ -1,26 +1,26 @@
-import { parseBaggageHeader } from '@sentry/core';
+import { parseBaggageHeader } from '@mytracelight/core';
 import { afterAll, describe, expect } from 'vitest';
 import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../utils/runner';
 
 // Incoming trace fixtures.
 const SAMPLED_TRACE_ID = '12345678901234567890123456789012';
 const SAMPLED_SPAN_ID = '1234567890123456';
-const SAMPLED_SENTRY_TRACE = `${SAMPLED_TRACE_ID}-${SAMPLED_SPAN_ID}-1`;
+const SAMPLED_MYTRACELIGHT_TRACE = `${SAMPLED_TRACE_ID}-${SAMPLED_SPAN_ID}-1`;
 const SAMPLED_BAGGAGE =
   'sentry-trace_id=12345678901234567890123456789012,sentry-sample_rate=1,sentry-sampled=true,sentry-public_key=public,sentry-sample_rand=0.42';
 
 const UNSAMPLED_TRACE_ID = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 const UNSAMPLED_SPAN_ID = '1111111111111111';
-const UNSAMPLED_SENTRY_TRACE = `${UNSAMPLED_TRACE_ID}-${UNSAMPLED_SPAN_ID}-0`;
+const UNSAMPLED_MYTRACELIGHT_TRACE = `${UNSAMPLED_TRACE_ID}-${UNSAMPLED_SPAN_ID}-0`;
 
 // Deferred sampling decision: no trailing `-0`/`-1` flag, so `parentSampled` is undefined.
 const DEFERRED_TRACE_ID = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
 const DEFERRED_SPAN_ID = '2222222222222222';
-const DEFERRED_SENTRY_TRACE = `${DEFERRED_TRACE_ID}-${DEFERRED_SPAN_ID}`;
+const DEFERRED_MYTRACELIGHT_TRACE = `${DEFERRED_TRACE_ID}-${DEFERRED_SPAN_ID}`;
 
 interface Variant {
   key: string;
-  sentryTrace?: string;
+  mytracelightTrace?: string;
   baggage?: string;
   /** Expected continued trace id, or undefined for the "no incoming trace" (freshly generated) variant. */
   traceId?: string;
@@ -33,7 +33,7 @@ interface Variant {
 const VARIANTS: Variant[] = [
   {
     key: 'sampled incoming trace',
-    sentryTrace: SAMPLED_SENTRY_TRACE,
+    mytracelightTrace: SAMPLED_MYTRACELIGHT_TRACE,
     baggage: SAMPLED_BAGGAGE,
     traceId: SAMPLED_TRACE_ID,
     parentSpanId: SAMPLED_SPAN_ID,
@@ -41,14 +41,14 @@ const VARIANTS: Variant[] = [
   },
   {
     key: 'unsampled incoming trace',
-    sentryTrace: UNSAMPLED_SENTRY_TRACE,
+    mytracelightTrace: UNSAMPLED_MYTRACELIGHT_TRACE,
     traceId: UNSAMPLED_TRACE_ID,
     parentSpanId: UNSAMPLED_SPAN_ID,
     parentSampled: false,
   },
   {
     key: 'deferred sampling decision',
-    sentryTrace: DEFERRED_SENTRY_TRACE,
+    mytracelightTrace: DEFERRED_MYTRACELIGHT_TRACE,
     traceId: DEFERRED_TRACE_ID,
     parentSpanId: DEFERRED_SPAN_ID,
     parentSampled: undefined,
@@ -118,7 +118,7 @@ describe('continueTrace', () => {
           const runner = createRunner().withEnv({
             TRACE_LIFECYCLE: lifecycle,
             TRACES_SAMPLE_RATE: config.rate,
-            INCOMING_SENTRY_TRACE: variant.sentryTrace,
+            INCOMING_MYTRACELIGHT_TRACE: variant.mytracelightTrace,
             INCOMING_BAGGAGE: variant.baggage,
           });
 

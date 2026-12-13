@@ -170,7 +170,7 @@ function createExternal(ignore) {
 }
 
 /**
- * Turns `define: { __SENTRY_DEBUG__: false }` into the source text rolldown expects.
+ * Turns `define: { __MYTRACELIGHT_DEBUG__: false }` into the source text rolldown expects.
  */
 function createDefine(define) {
   return Object.fromEntries(Object.entries(define ?? {}).map(([key, value]) => [key, JSON.stringify(value)]));

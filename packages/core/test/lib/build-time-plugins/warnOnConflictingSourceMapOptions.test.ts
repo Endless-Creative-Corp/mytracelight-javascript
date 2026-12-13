@@ -106,11 +106,11 @@ describe('warnOnConflictingSourceMapOptions', () => {
     expect(logWarning).toHaveBeenNthCalledWith(3, expect.stringMatching(/`sourcemaps\.disable` is ignored/));
   });
 
-  it('logs with a `[Sentry]` prefix by default', () => {
+  it('logs with a `[MyTraceLight]` prefix by default', () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
     warnOnConflictingSourceMapOptions({ upload: true, injectDebugIds: false });
 
-    expect(warnSpy).toHaveBeenCalledWith(expect.stringMatching(/^\[Sentry\] `sourcemaps\.upload` is set/));
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringMatching(/^\[MyTraceLight\] `sourcemaps\.upload` is set/));
   });
 });

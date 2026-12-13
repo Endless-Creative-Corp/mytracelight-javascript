@@ -24,7 +24,7 @@ const PUBLIC_DSN = 'https://username@domain/123';
  * ```
  *
  * @param options options passed into the EventFilters integration
- * @param clientOptions options passed into the mock Sentry client
+ * @param clientOptions options passed into the mock MyTraceLight client
  */
 function createEventFiltersEventProcessor(
   integrationFn: (opts: Partial<EventFiltersOptions>) => Integration,
@@ -67,7 +67,7 @@ const MESSAGE_EVENT_WITH_STACKTRACE: Event = {
     values: [
       {
         stacktrace: {
-          // Frames are always in the reverse order, as this is how Sentry expect them to come.
+          // Frames are always in the reverse order, as this is how MyTraceLight expect them to come.
           // Frame that crashed is the last one, the one from awesome-analytics
           frames: [
             { filename: 'https://our-side.com/js/bundle.js' },
@@ -142,7 +142,7 @@ const EXCEPTION_EVENT_WITH_FRAMES: Event = {
     values: [
       {
         stacktrace: {
-          // Frames are always in the reverse order, as this is how Sentry expect them to come.
+          // Frames are always in the reverse order, as this is how MyTraceLight expect them to come.
           // Frame that crashed is the last one, the one from awesome-analytics
           frames: [
             { filename: 'https://our-side.com/js/bundle.js' },

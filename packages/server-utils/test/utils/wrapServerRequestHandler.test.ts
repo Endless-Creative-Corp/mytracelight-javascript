@@ -4,8 +4,8 @@ import {
   SENTRY_SEGMENT_NAME_SOURCE,
   URL_PATH_PARAMETER_KEY_BASE,
 } from '@sentry/conventions/attributes';
-import type { Event } from '@sentry/core';
-import { getIsolationScope, Scope, setCurrentClient, withIsolationScope } from '@sentry/core';
+import type { Event } from '@mytracelight/core';
+import { getIsolationScope, Scope, setCurrentClient, withIsolationScope } from '@mytracelight/core';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { setAsyncLocalStorageAsyncContextStrategy } from '../../src/async-context';
 import type { ServerRequestHandlerConfig } from '../../src/utils/wrapServerRequestHandler';
@@ -26,7 +26,7 @@ function setup(
   const transactions: Event[] = [];
   const client = new TestClient(
     getDefaultTestClientOptions({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       tracesSampleRate: 1,
       beforeSend: event => {
         events.push(event);

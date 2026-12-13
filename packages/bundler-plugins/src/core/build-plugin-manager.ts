@@ -1,17 +1,17 @@
 /* oxlint-disable max-lines */
 /* oxlint-disable sdk/require-exception-mechanism -- these calls report failures of the plugin itself to its own telemetry, not user errors */
-import { closeSession, DEFAULT_ENVIRONMENT, makeSession, setMeasurement, startSpan } from '@sentry/core';
+import { closeSession, DEFAULT_ENVIRONMENT, makeSession, setMeasurement, startSpan } from '@mytracelight/core';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { escape as escapeGlob } from 'glob';
-import { SentryCliAdapter } from './cli';
+import { MyTraceLightCliAdapter } from './cli';
 import type { NormalizedOptions } from './options-mapping';
 import { normalizeUserOptions, validateOptions } from './options-mapping';
 import type { Logger } from './logger';
 import { createLogger } from './logger';
-import { allowedToSendTelemetry, createSentryInstance, safeFlushTelemetry } from './sentry/telemetry';
-import type { InternalOptions, SentrySDKBuildFlags } from './types';
+import { allowedToSendTelemetry, createMyTraceLightInstance, safeFlushTelemetry } from './mytracelight/telemetry';
+import type { InternalOptions, MyTraceLightSDKBuildFlags } from './types';
 import { arrayify, getProjects, getTurborepoEnvPassthroughWarning, stripQueryAndHashFromPath } from './utils';
 import { getInstalledModules } from './installed-modules';
 import {
@@ -25,7 +25,7 @@ import type { SourceMapDecision, SourceMapKind } from './sourcemap-settings';
 import { decideSourceMapHandling, getSourceMapFeatures } from './sourcemap-settings';
 import type { UploadFilter } from './upload-filter';
 import { createUploadFilter } from './upload-filter';
-import { getMissingUploadCredential, readSentryBuildPluginEnvFile } from './upload-credentials';
+import { getMissingUploadCredential, readMyTraceLightBuildPluginEnvFile } from './upload-credentials';
 import { LIB_VERSION } from './version';
 
 // Module-level guard to prevent duplicate deploy records when multiple bundler plugin
@@ -78,7 +78,7 @@ export type UploadStaging = {
   keep(reason: string): Promise<void>;
 };
 
-export type SentryBuildPluginManager = {
+export type MyTraceLightBuildPluginManager = {
   /**
    * A logger instance that takes the options passed to the build plugin manager into account. (for silencing and log level etc.)
    */
@@ -92,7 +92,7 @@ export type SentryBuildPluginManager = {
    * Magic strings and their replacement values that can be used for bundle size optimizations. This already takes
    * into account the options passed to the build plugin manager.
    */
-  bundleSizeOptimizationReplacementValues: SentrySDKBuildFlags;
+  bundleSizeOptimizationReplacementValues: MyTraceLightSDKBuildFlags;
   /**
    * Metadata that should be injected into bundles if possible. Takes into account options passed to the build plugin manager.
    */
@@ -100,7 +100,7 @@ export type SentryBuildPluginManager = {
   bundleMetadata: Record<string, unknown>;
 
   /**
-   * Returns the app's module versions to replace `__SENTRY_SERVER_MODULES__` with in a build, or `undefined` when the
+   * Returns the app's module versions to replace `__MYTRACELIGHT_SERVER_MODULES__` with in a build, or `undefined` when the
    * build gets none (see the `injectModuleVersions` option). The versions are read once per root.
    */
   getModuleVersions(build: { root?: string; isServerBuild: boolean }): Record<string, string> | undefined;
@@ -110,7 +110,7 @@ export type SentryBuildPluginManager = {
    */
   telemetry: {
     /**
-     * Emits a `Sentry Bundler Plugin execution` signal.
+     * Emits a `MyTraceLight Bundler Plugin execution` signal.
      */
     emitBundlerPluginExecutionSignal(): Promise<void>;
   };
@@ -187,11 +187,11 @@ export type SentryBuildPluginManager = {
 };
 
 /**
- * Creates a build plugin manager that exposes primitives for everything that a Sentry JavaScript SDK or build tooling may do during a build.
+ * Creates a build plugin manager that exposes primitives for everything that a MyTraceLight JavaScript SDK or build tooling may do during a build.
  *
  * The build plugin manager's behavior strongly depends on the options that are passed in.
  */
-export function createSentryBuildPluginManager(
+export function createMyTraceLightBuildPluginManager(
   userOptions: InternalOptions,
   bundlerPluginMetaContext: {
     /**
@@ -203,31 +203,31 @@ export function createSentryBuildPluginManager(
      */
     buildToolMajorVersion?: string;
     /**
-     * E.g. `[sentry-webpack-plugin]` or `[@sentry/nextjs]`
+     * E.g. `[mytracelight-webpack-plugin]` or `[@mytracelight/nextjs]`
      */
     loggerPrefix: string;
   },
-): SentryBuildPluginManager {
+): MyTraceLightBuildPluginManager {
   const logger = createLogger({
     prefix: bundlerPluginMetaContext.loggerPrefix,
     silent: userOptions.silent ?? false,
     debug: userOptions.debug ?? false,
   });
 
-  const dotenvResult = readSentryBuildPluginEnvFile();
+  const dotenvResult = readMyTraceLightBuildPluginEnvFile();
   if (dotenvResult) {
     // Vite has a bug/behaviour where spreading into process.env will cause it to crash
     // https://github.com/vitest-dev/vitest/issues/1870#issuecomment-1501140251
     Object.assign(process.env, dotenvResult);
 
-    logger.info('Using environment variables configured in ".env.sentry-build-plugin".');
+    logger.info('Using environment variables configured in ".env.mytracelight-build-plugin".');
   }
 
   const options = normalizeUserOptions(userOptions);
 
   if (options.disable) {
     // Early-return a noop build plugin manager instance so that we
-    // don't continue validating options, setting up Sentry, etc.
+    // don't continue validating options, setting up MyTraceLight, etc.
     // Otherwise we might create side-effects or log messages that
     // users don't expect from a disabled plugin.
     return {
@@ -279,19 +279,19 @@ export function createSentryBuildPluginManager(
   }
 
   const shouldSendTelemetry = allowedToSendTelemetry(options);
-  const { sentryScope, sentryClient } = createSentryInstance(
+  const { mytracelightScope, mytracelightClient } = createMyTraceLightInstance(
     options,
     shouldSendTelemetry,
     bundlerPluginMetaContext.buildTool,
     bundlerPluginMetaContext.buildToolMajorVersion,
   );
 
-  const { release, environment = DEFAULT_ENVIRONMENT } = sentryClient.getOptions();
+  const { release, environment = DEFAULT_ENVIRONMENT } = mytracelightClient.getOptions();
 
-  const sentrySession = makeSession({ release, environment });
-  sentryScope.setSession(sentrySession);
+  const mytracelightSession = makeSession({ release, environment });
+  mytracelightScope.setSession(mytracelightSession);
   // Send the start of the session
-  sentryClient.captureSession(sentrySession);
+  mytracelightClient.captureSession(mytracelightSession);
 
   let sessionHasEnded = false; // Just to prevent infinite loops with beforeExit, which is called whenever the event loop empties out
 
@@ -300,8 +300,8 @@ export function createSentryBuildPluginManager(
       return;
     }
 
-    closeSession(sentrySession);
-    sentryClient.captureSession(sentrySession);
+    closeSession(mytracelightSession);
+    mytracelightClient.captureSession(mytracelightSession);
     sessionHasEnded = true;
   }
 
@@ -310,13 +310,13 @@ export function createSentryBuildPluginManager(
     endSession();
   });
 
-  // Set the User-Agent that Sentry CLI will use when interacting with Sentry
-  process.env['SENTRY_PIPELINE'] = `${bundlerPluginMetaContext.buildTool}-plugin/${LIB_VERSION}`;
+  // Set the User-Agent that MyTraceLight CLI will use when interacting with MyTraceLight
+  process.env['MYTRACELIGHT_PIPELINE'] = `${bundlerPluginMetaContext.buildTool}-plugin/${LIB_VERSION}`;
 
-  // Propagate debug flag to Sentry CLI via environment variable
+  // Propagate debug flag to MyTraceLight CLI via environment variable
   // Only set if not already defined to respect user's explicit configuration
-  if (options.debug && !process.env['SENTRY_LOG_LEVEL']) {
-    process.env['SENTRY_LOG_LEVEL'] = 'debug';
+  if (options.debug && !process.env['MYTRACELIGHT_LOG_LEVEL']) {
+    process.env['MYTRACELIGHT_LOG_LEVEL'] = 'debug';
   }
 
   // Not a bulletproof check but should be good enough to at least sometimes determine
@@ -327,14 +327,14 @@ export function createSentryBuildPluginManager(
   /**
    * Handles errors caught and emitted in various areas of the plugin.
    *
-   * Also sets the sentry session status according to the error handling.
+   * Also sets the mytracelight session status according to the error handling.
    *
    * If users specify their custom `errorHandler` we'll leave the decision to throw
    * or continue up to them. By default, @param throwByDefault controls if the plugin
    * should throw an error (which causes a build fail in most bundlers) or continue.
    */
   function handleRecoverableError(unknownError: unknown, throwByDefault: boolean): void {
-    sentrySession.status = 'abnormal';
+    mytracelightSession.status = 'abnormal';
     try {
       if (options.errorHandler) {
         try {
@@ -344,13 +344,13 @@ export function createSentryBuildPluginManager(
             options.errorHandler(new Error('An unknown error occurred'));
           }
         } catch (e) {
-          sentrySession.status = 'crashed';
+          mytracelightSession.status = 'crashed';
           throw e;
         }
       } else {
         // setting the session to "crashed" b/c from a plugin perspective this run failed.
         // However, we're intentionally not rethrowing the error to avoid breaking the user build.
-        sentrySession.status = 'crashed';
+        mytracelightSession.status = 'crashed';
         if (throwByDefault) {
           throw unknownError;
         }
@@ -422,18 +422,18 @@ export function createSentryBuildPluginManager(
     });
   }
 
-  const bundleSizeOptimizationReplacementValues: SentrySDKBuildFlags = {};
+  const bundleSizeOptimizationReplacementValues: MyTraceLightSDKBuildFlags = {};
   if (options.bundleSizeOptimizations) {
     const { bundleSizeOptimizations } = options;
 
     if (bundleSizeOptimizations.excludeDebugStatements) {
-      bundleSizeOptimizationReplacementValues['__SENTRY_DEBUG__'] = false;
+      bundleSizeOptimizationReplacementValues['__MYTRACELIGHT_DEBUG__'] = false;
     }
     if (bundleSizeOptimizations.excludeTracing) {
-      bundleSizeOptimizationReplacementValues['__SENTRY_TRACING__'] = false;
+      bundleSizeOptimizationReplacementValues['__MYTRACELIGHT_TRACING__'] = false;
     }
     if (bundleSizeOptimizations.excludeChannelInjection) {
-      bundleSizeOptimizationReplacementValues['__SENTRY_CHANNEL_INJECTION__'] = false;
+      bundleSizeOptimizationReplacementValues['__MYTRACELIGHT_CHANNEL_INJECTION__'] = false;
     }
     if (bundleSizeOptimizations.excludeReplayCanvas) {
       bundleSizeOptimizationReplacementValues['__RRWEB_EXCLUDE_CANVAS__'] = true;
@@ -445,7 +445,7 @@ export function createSentryBuildPluginManager(
       bundleSizeOptimizationReplacementValues['__RRWEB_EXCLUDE_SHADOW_DOM__'] = true;
     }
     if (bundleSizeOptimizations.excludeReplayWorker) {
-      bundleSizeOptimizationReplacementValues['__SENTRY_EXCLUDE_REPLAY_WORKER__'] = true;
+      bundleSizeOptimizationReplacementValues['__MYTRACELIGHT_EXCLUDE_REPLAY_WORKER__'] = true;
     }
   }
 
@@ -520,17 +520,17 @@ export function createSentryBuildPluginManager(
      */
     telemetry: {
       /**
-       * Emits a `Sentry Bundler Plugin execution` signal.
+       * Emits a `MyTraceLight Bundler Plugin execution` signal.
        */
       async emitBundlerPluginExecutionSignal() {
         if (await shouldSendTelemetry) {
           logger.info(
-            'Sending telemetry data on issues and performance to Sentry. To disable telemetry, set `options.telemetry` to `false`.',
+            'Sending telemetry data on issues and performance to MyTraceLight. To disable telemetry, set `options.telemetry` to `false`.',
           );
-          startSpan({ name: 'Sentry Bundler Plugin execution', scope: sentryScope }, () => {
+          startSpan({ name: 'MyTraceLight Bundler Plugin execution', scope: mytracelightScope }, () => {
             //
           });
-          await safeFlushTelemetry(sentryClient);
+          await safeFlushTelemetry(mytracelightClient);
         }
       },
     },
@@ -560,17 +560,17 @@ export function createSentryBuildPluginManager(
         return;
       } else if (!options.authToken) {
         logger.warn(
-          `No auth token provided. Will not create release. Please set the \`authToken\` option. You can find information on how to generate a Sentry auth token here: https://docs.sentry.io/api/auth/${getTurborepoEnvPassthroughWarning('SENTRY_AUTH_TOKEN')}`,
+          `No auth token provided. Will not create release. Please set the \`authToken\` option. You can find information on how to generate a MyTraceLight auth token here: https://docs.mytracelight.my.id/api/auth/${getTurborepoEnvPassthroughWarning('MYTRACELIGHT_AUTH_TOKEN')}`,
         );
         return;
       } else if (!options.org && !options.authToken.startsWith('sntrys_')) {
         logger.warn(
-          `No organization slug provided. Will not create release. Please set the \`org\` option to your Sentry organization slug.${getTurborepoEnvPassthroughWarning('SENTRY_ORG')}`,
+          `No organization slug provided. Will not create release. Please set the \`org\` option to your MyTraceLight organization slug.${getTurborepoEnvPassthroughWarning('MYTRACELIGHT_ORG')}`,
         );
         return;
       } else if (!options.project || (Array.isArray(options.project) && options.project.length === 0)) {
         logger.warn(
-          `No project provided. Will not create release. Please set the \`project\` option to your Sentry project slug.${getTurborepoEnvPassthroughWarning('SENTRY_PROJECT')}`,
+          `No project provided. Will not create release. Please set the \`project\` option to your MyTraceLight project slug.${getTurborepoEnvPassthroughWarning('MYTRACELIGHT_PROJECT')}`,
         );
         return;
       }
@@ -583,7 +583,7 @@ export function createSentryBuildPluginManager(
       const releaseName = options.release.name;
 
       try {
-        const cliInstance = new SentryCliAdapter(options);
+        const cliInstance = new MyTraceLightCliAdapter(options);
 
         if (options.release.create) {
           const releaseOutput = await cliInstance.createRelease(releaseName);
@@ -648,8 +648,8 @@ export function createSentryBuildPluginManager(
           _deployedReleases.add(releaseName);
         }
       } catch (e) {
-        sentryScope.captureException('Error in "releaseManagementPlugin" writeBundle hook');
-        await safeFlushTelemetry(sentryClient);
+        mytracelightScope.captureException('Error in "releaseManagementPlugin" writeBundle hook');
+        await safeFlushTelemetry(mytracelightClient);
         handleRecoverableError(e, false);
       } finally {
         freeWriteBundleInvocationDependencyOnSourcemapFiles();
@@ -670,15 +670,15 @@ export function createSentryBuildPluginManager(
       }
 
       // oxlint-disable-next-line typescript/no-deprecated
-      await startSpan({ name: 'inject-debug-ids', scope: sentryScope, forceTransaction: true }, async () => {
+      await startSpan({ name: 'inject-debug-ids', scope: mytracelightScope, forceTransaction: true }, async () => {
         try {
-          const cliInstance = new SentryCliAdapter(options);
+          const cliInstance = new MyTraceLightCliAdapter(options);
           await cliInstance.injectDebugIds(buildArtifactPaths, options.sourcemaps?.ignore);
         } catch (e) {
-          sentryScope.captureException('Error in "debugIdInjectionPlugin" writeBundle hook');
+          mytracelightScope.captureException('Error in "debugIdInjectionPlugin" writeBundle hook');
           handleRecoverableError(e, false);
         } finally {
-          await safeFlushTelemetry(sentryClient);
+          await safeFlushTelemetry(mytracelightClient);
         }
       });
     },
@@ -711,7 +711,7 @@ export function createSentryBuildPluginManager(
       await startSpan(
         // This is `forceTransaction`ed because this span is used in dashboards in the form of indexed transactions.
         // oxlint-disable-next-line typescript/no-deprecated
-        { name: 'debug-id-sourcemap-upload', scope: sentryScope, forceTransaction: true },
+        { name: 'debug-id-sourcemap-upload', scope: mytracelightScope, forceTransaction: true },
         async () => {
           // If we're not using a temp folder, we must not prepare artifacts in-place (to avoid mutating user files)
           const shouldPrepare = opts?.prepareArtifacts ?? true;
@@ -749,8 +749,8 @@ export function createSentryBuildPluginManager(
                 return;
               }
 
-              const emptyDirectories = await startSpan({ name: 'upload', scope: sentryScope }, async () => {
-                const cliInstance = new SentryCliAdapter(options);
+              const emptyDirectories = await startSpan({ name: 'upload', scope: mytracelightScope }, async () => {
+                const cliInstance = new MyTraceLightCliAdapter(options);
                 return cliInstance.uploadSourcemaps(
                   options.release.name ?? 'undefined',
                   pathsToUpload.map(directory => ({
@@ -764,7 +764,7 @@ export function createSentryBuildPluginManager(
               warnAboutDirectoriesWithoutSourcemaps(logger, emptyDirectories);
               if (emptyDirectories.length < pathsToUpload.length) {
                 uploaded = true;
-                logger.info('Successfully uploaded source maps to Sentry');
+                logger.info('Successfully uploaded source maps to MyTraceLight');
               }
             } else {
               // Prepare artifacts in temp folder before uploading
@@ -778,7 +778,7 @@ export function createSentryBuildPluginManager(
                 globAssets = buildArtifactPaths.map(asset => escapeGlob(asset.split(path.sep).join('/')));
               }
 
-              const globResult = await startSpan({ name: 'glob', scope: sentryScope }, async () =>
+              const globResult = await startSpan({ name: 'glob', scope: mytracelightScope }, async () =>
                 globFiles(globAssets, { ignore: options.sourcemaps?.ignore }),
               );
 
@@ -800,11 +800,11 @@ export function createSentryBuildPluginManager(
               } else {
                 const tmpUploadFolder =
                   staging?.dir ??
-                  (await startSpan({ name: 'mkdtemp', scope: sentryScope }, () => createTempUploadFolder()));
+                  (await startSpan({ name: 'mkdtemp', scope: mytracelightScope }, () => createTempUploadFolder()));
                 folderToCleanUp = tmpUploadFolder;
 
                 // Prepare into temp folder, then upload
-                await startSpan({ name: 'prepare-bundles', scope: sentryScope }, async prepBundlesSpan => {
+                await startSpan({ name: 'prepare-bundles', scope: mytracelightScope }, async prepBundlesSpan => {
                   // Preparing the bundles can be a lot of work and doing it all at once has the potential of nuking the heap so
                   // instead we do it with a maximum of 16 concurrent workers
                   const preparationTasks = debugIdChunkFilePaths.map((chunkFilePath, chunkIndex) => async () => {
@@ -852,14 +852,14 @@ export function createSentryBuildPluginManager(
                   if (files.length === 0) {
                     logger.warn(
                       `No source maps found for any of the ${debugIdChunkFilePaths.length + stagedCount} matched build ` +
-                        'artifacts, so no source maps were uploaded to Sentry. This usually means source map ' +
-                        'generation is not enabled in your bundler. Enable it so Sentry can un-minify your stack traces.',
+                        'artifacts, so no source maps were uploaded to MyTraceLight. This usually means source map ' +
+                        'generation is not enabled in your bundler. Enable it so MyTraceLight can un-minify your stack traces.',
                     );
                     return;
                   }
 
-                  await startSpan({ name: 'upload', scope: sentryScope }, async () => {
-                    const cliInstance = new SentryCliAdapter(options);
+                  await startSpan({ name: 'upload', scope: mytracelightScope }, async () => {
+                    const cliInstance = new MyTraceLightCliAdapter(options);
                     await cliInstance.uploadSourcemaps(options.release.name ?? 'undefined', [
                       {
                         directory: tmpUploadFolder,
@@ -871,7 +871,7 @@ export function createSentryBuildPluginManager(
                   // this must be in the method so that the "no sourcemaps"
                   // early return doesn't also log success.
                   uploaded = true;
-                  logger.info('Successfully uploaded source maps to Sentry');
+                  logger.info('Successfully uploaded source maps to MyTraceLight');
                 });
               }
             }
@@ -880,13 +880,13 @@ export function createSentryBuildPluginManager(
               await staging.keep('Source map upload failed.');
               folderToCleanUp = undefined;
             }
-            sentryScope.captureException('Error in "debugIdUploadPlugin" writeBundle hook');
+            mytracelightScope.captureException('Error in "debugIdUploadPlugin" writeBundle hook');
             handleRecoverableError(e, false);
           } finally {
-            if (folderToCleanUp && !process.env?.['SENTRY_TEST_OVERRIDE_TEMP_DIR']) {
+            if (folderToCleanUp && !process.env?.['MYTRACELIGHT_TEST_OVERRIDE_TEMP_DIR']) {
               logger.debug('Cleaning up temporary files...');
               try {
-                await startSpan({ name: 'cleanup', scope: sentryScope }, async () => {
+                await startSpan({ name: 'cleanup', scope: mytracelightScope }, async () => {
                   if (folderToCleanUp) {
                     await fs.promises.rm(folderToCleanUp, { recursive: true, force: true });
                     logger.debug(`Temporary folder deleted: ${folderToCleanUp}`);
@@ -901,7 +901,7 @@ export function createSentryBuildPluginManager(
             logger.debug('Freeing upload dependencies...');
             freeUploadDependencyOnBuildArtifacts();
             logger.debug('Flushing telemetry data...');
-            await safeFlushTelemetry(sentryClient);
+            await safeFlushTelemetry(mytracelightClient);
             logger.debug('Telemetry flushed. Plugin upload process complete.');
           }
         },
@@ -923,7 +923,7 @@ export function createSentryBuildPluginManager(
         }
         discarded = true;
 
-        if (process.env['SENTRY_TEST_OVERRIDE_TEMP_DIR']) {
+        if (process.env['MYTRACELIGHT_TEST_OVERRIDE_TEMP_DIR']) {
           return;
         }
 
@@ -969,7 +969,7 @@ export function createSentryBuildPluginManager(
             stagedChunkPaths.add(chunkPath);
             return 'staged';
           } catch (e) {
-            sentryScope.captureException('Error staging build artifact for upload');
+            mytracelightScope.captureException('Error staging build artifact for upload');
             // Throwing by default: the bundler drops the source map from its
             // output once staged, so a lost copy would leave no map at all.
             handleRecoverableError(e, true);
@@ -990,7 +990,7 @@ export function createSentryBuildPluginManager(
           // The bundler dropped the staged source maps from its output, so
           // this folder is the only copy left.
           logger.error(
-            `${reason} The source maps were kept in ${dir}. Upload them with \`sentry sourcemap upload ${dir}\`.`,
+            `${reason} The source maps were kept in ${dir}. Upload them with \`mytracelight sourcemap upload ${dir}\`.`,
           );
         },
       };
@@ -1023,8 +1023,8 @@ export function createSentryBuildPluginManager(
             }),
           );
         } catch (e) {
-          sentryScope.captureException('Error deleting source maps after upload');
-          await safeFlushTelemetry(sentryClient);
+          mytracelightScope.captureException('Error deleting source maps after upload');
+          await safeFlushTelemetry(mytracelightClient);
           // Throwing by default: a map left in the output could leak to production.
           handleRecoverableError(e, true);
         }
@@ -1065,8 +1065,8 @@ export function createSentryBuildPluginManager(
           );
         }
       } catch (e) {
-        sentryScope.captureException('Error in "sentry-file-deletion-plugin" buildEnd hook');
-        await safeFlushTelemetry(sentryClient);
+        mytracelightScope.captureException('Error in "mytracelight-file-deletion-plugin" buildEnd hook');
+        await safeFlushTelemetry(mytracelightClient);
         // We throw by default if we get here b/c not being able to delete
         // source maps could leak them to production
         handleRecoverableError(e, true);
@@ -1078,8 +1078,8 @@ export function createSentryBuildPluginManager(
 
 async function createTempUploadFolder(): Promise<string> {
   return (
-    process.env['SENTRY_TEST_OVERRIDE_TEMP_DIR'] ||
-    (await fs.promises.mkdtemp(path.join(os.tmpdir(), 'sentry-bundler-plugin-upload-')))
+    process.env['MYTRACELIGHT_TEST_OVERRIDE_TEMP_DIR'] ||
+    (await fs.promises.mkdtemp(path.join(os.tmpdir(), 'mytracelight-bundler-plugin-upload-')))
   );
 }
 
@@ -1111,17 +1111,17 @@ function canUploadSourceMaps(options: NormalizedOptions, logger: Logger, isDevMo
       return false;
     case 'no-auth-token':
       logger.warn(
-        `No auth token provided. Will not upload source maps. Please set the \`authToken\` option. You can find information on how to generate a Sentry auth token here: https://docs.sentry.io/api/auth/${getTurborepoEnvPassthroughWarning('SENTRY_AUTH_TOKEN')}`,
+        `No auth token provided. Will not upload source maps. Please set the \`authToken\` option. You can find information on how to generate a MyTraceLight auth token here: https://docs.mytracelight.my.id/api/auth/${getTurborepoEnvPassthroughWarning('MYTRACELIGHT_AUTH_TOKEN')}`,
       );
       return false;
     case 'no-org':
       logger.warn(
-        `No org provided. Will not upload source maps. Please set the \`org\` option to your Sentry organization slug.${getTurborepoEnvPassthroughWarning('SENTRY_ORG')}`,
+        `No org provided. Will not upload source maps. Please set the \`org\` option to your MyTraceLight organization slug.${getTurborepoEnvPassthroughWarning('MYTRACELIGHT_ORG')}`,
       );
       return false;
     case 'no-project':
       logger.warn(
-        `No project provided. Will not upload source maps. Please set the \`project\` option to your Sentry project slug.${getTurborepoEnvPassthroughWarning('SENTRY_PROJECT')}`,
+        `No project provided. Will not upload source maps. Please set the \`project\` option to your MyTraceLight project slug.${getTurborepoEnvPassthroughWarning('MYTRACELIGHT_PROJECT')}`,
       );
       return false;
     default:
@@ -1137,6 +1137,6 @@ function warnAboutDirectoriesWithoutSourcemaps(logger: Logger, directories: stri
   logger.warn(
     `No source maps found in the following directories, so nothing was uploaded from them:\n${list}\n` +
       'This usually means source map generation is not enabled for these build outputs. ' +
-      'Enable it so Sentry can un-minify stack traces from these files.',
+      'Enable it so MyTraceLight can un-minify stack traces from these files.',
   );
 }

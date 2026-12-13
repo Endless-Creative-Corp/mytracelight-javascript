@@ -1,7 +1,7 @@
-import { attachKoaErrorHandler } from '@sentry/server-utils';
+import { attachKoaErrorHandler } from '@mytracelight/server-utils';
 
 /**
- * Add a Koa error handler to capture errors to Sentry.
+ * Add a Koa error handler to capture errors to MyTraceLight.
  *
  * @deprecated The error handler is now registered automatically when the Koa app
  * starts (via the orchestrion `koa` instrumentation), so calling this is no
@@ -13,7 +13,7 @@ import { attachKoaErrorHandler } from '@sentry/server-utils';
  *
  * @example
  * ```javascript
- * const Sentry = require('@sentry/node');
+ * const MyTraceLight = require('@mytracelight/node');
  * const Koa = require("koa");
  *
  * const app = new Koa();

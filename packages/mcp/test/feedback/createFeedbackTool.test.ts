@@ -1,4 +1,4 @@
-import { captureFeedback, getActiveSpan, getClient, SentrySpan } from '@sentry/core';
+import { captureFeedback, getActiveSpan, getClient, MyTraceLightSpan } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFeedbackTool } from '../../src/feedback/createFeedbackTool';
 import {
@@ -9,7 +9,7 @@ import {
 } from '../../src/feedback/captureFeedback';
 import { asMcpRequest, runToolCallback } from './mcpRequest';
 
-vi.mock('@sentry/core', async importOriginal => {
+vi.mock('@mytracelight/core', async importOriginal => {
   const actual = await importOriginal<Record<string, unknown>>();
   return { ...actual, captureFeedback: vi.fn(() => 'event-id'), getActiveSpan: vi.fn(), getClient: vi.fn() };
 });
@@ -24,7 +24,7 @@ const report = {
 type Handler = (...args: never[]) => unknown;
 
 // Like the MCP SDKs: the `tools/call` handler is set with the first tool and passes the request context on.
-// Like a server wrapped with `wrapMcpServerWithSentry`, each call has its own `mcpRequest` that records the tool call.
+// Like a server wrapped with `wrapMcpServerWithMyTraceLight`, each call has its own `mcpRequest` that records the tool call.
 function createServer() {
   const tools: Record<string, { handler: Handler; enabled?: boolean }> = {};
   const _requestHandlers = new Map<string, (request: { params: { name: string } }, context: unknown) => unknown>();
@@ -85,7 +85,7 @@ describe('createFeedbackTool', () => {
   it('names the agent from the v2 handler context, then the server, then the active span', () => {
     const server = { server: { getClientVersion: () => ({ name: 'cursor' }) } };
     const context = { mcpReq: { envelope: { 'io.modelcontextprotocol/clientInfo': { name: 'claude-code' } } } };
-    vi.mocked(getActiveSpan).mockReturnValue(new SentrySpan({ attributes: { 'mcp.client.name': 'windsurf' } }));
+    vi.mocked(getActiveSpan).mockReturnValue(new MyTraceLightSpan({ attributes: { 'mcp.client.name': 'windsurf' } }));
 
     createFeedbackTool({ server }).handler(report, context);
     createFeedbackTool({ server }).handler(report, {});
@@ -162,7 +162,7 @@ describe('createFeedbackTool', () => {
     expect(withFeedbackHint({ content: [] })).toEqual({ content: [] });
   });
 
-  it('returns an error while Sentry has no client', () => {
+  it('returns an error while MyTraceLight has no client', () => {
     vi.mocked(getClient).mockReturnValue(undefined);
 
     expect(createFeedbackTool().handler(report)).toEqual({

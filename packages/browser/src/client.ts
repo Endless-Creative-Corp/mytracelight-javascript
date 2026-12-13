@@ -8,10 +8,10 @@ import type {
   Scope,
   SeverityLevel,
   TunnelInit,
-} from '@sentry/core';
-import type { BrowserClientReplayOptions } from '@sentry/core/browser';
-import type { RouteProvider } from '@sentry/browser-utils';
-import { setRouteProvider } from '@sentry/browser-utils';
+} from '@mytracelight/core';
+import type { BrowserClientReplayOptions } from '@mytracelight/core/browser';
+import type { RouteProvider } from '@mytracelight/browser-utils';
+import { setRouteProvider } from '@mytracelight/browser-utils';
 import {
   _INTERNAL_RELEASE_META_TAG_NAME,
   addAutoIpAddressToSession,
@@ -19,7 +19,7 @@ import {
   Client,
   getSDKSource,
   timestampInSeconds,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { eventFromException, eventFromMessage } from './eventbuilder';
 import { WINDOW } from './helpers';
 import type { BrowserTransportOptions } from './transports/types';
@@ -28,7 +28,7 @@ import { resolveBrowserTunnelOption } from './utils/managedTunnel';
 /**
  * A magic string that build tooling can leverage in order to inject a release value into the SDK.
  */
-declare const __SENTRY_RELEASE__: string | undefined;
+declare const __MYTRACELIGHT_RELEASE__: string | undefined;
 
 export type BrowserClientProfilingOptions = {
   /**
@@ -61,14 +61,14 @@ type BrowserSpecificOptions = BrowserClientReplayOptions &
     /**
      * Important: Only set this option if you know what you are doing!
      *
-     * By default, the SDK will check if `Sentry.init` is called in a browser extension.
+     * By default, the SDK will check if `MyTraceLight.init` is called in a browser extension.
      * In case it is, it will stop initialization and log a warning
-     * because browser extensions require a different Sentry initialization process:
-     * https://docs.sentry.io/platforms/javascript/best-practices/shared-environments/
+     * because browser extensions require a different MyTraceLight initialization process:
+     * https://docs.mytracelight.my.id/platforms/javascript/best-practices/shared-environments/
      *
      * Setting up the SDK in a browser extension with global error monitoring is not recommended
      * and will likely flood you with errors from other web sites or extensions. This can heavily
-     * impact your quota and cause interference with your and other Sentry SDKs in shared environments.
+     * impact your quota and cause interference with your and other MyTraceLight SDKs in shared environments.
      *
      * If this check wrongfully flags your setup as a browser extension, you can set this
      * option to `true` to skip the check.
@@ -78,8 +78,8 @@ type BrowserSpecificOptions = BrowserClientReplayOptions &
     skipBrowserExtensionCheck?: boolean;
 
     /**
-     * If you use Spotlight by Sentry during development, use
-     * this option to forward captured Sentry events to Spotlight.
+     * If you use Spotlight by MyTraceLight during development, use
+     * this option to forward captured MyTraceLight events to Spotlight.
      *
      * Either set it to true, or provide a specific Spotlight Sidecar URL.
      *
@@ -98,13 +98,13 @@ type BrowserSpecificOptions = BrowserClientReplayOptions &
     routeProvider?: RouteProvider;
   };
 /**
- * Configuration options for the Sentry Browser SDK.
- * @see @sentry/core Options for more information.
+ * Configuration options for the MyTraceLight Browser SDK.
+ * @see @mytracelight/core Options for more information.
  */
 export type BrowserOptions = CoreOptions<BrowserTransportOptions> &
   BrowserSpecificOptions & {
     /**
-     * Where to send envelopes instead of the Sentry ingest URL, see {@link TunnelInit}.
+     * Where to send envelopes instead of the MyTraceLight ingest URL, see {@link TunnelInit}.
      *
      * @default undefined
      */
@@ -112,7 +112,7 @@ export type BrowserOptions = CoreOptions<BrowserTransportOptions> &
   };
 
 /**
- * Configuration options for the Sentry Browser SDK Client class
+ * Configuration options for the MyTraceLight Browser SDK Client class
  * @see BrowserClient for more information.
  */
 export type BrowserClientOptions = Omit<ResolvedBrowserClientOptions, 'tunnel'> & Pick<BrowserOptions, 'tunnel'>;
@@ -123,10 +123,10 @@ export type BrowserClientOptions = Omit<ResolvedBrowserClientOptions, 'tunnel'> 
 export type ResolvedBrowserClientOptions = ClientOptions<BrowserTransportOptions> & BrowserSpecificOptions;
 
 /**
- * The Sentry Browser SDK Client.
+ * The MyTraceLight Browser SDK Client.
  *
  * @see BrowserOptions for documentation on configuration options.
- * @see SentryClient for usage documentation.
+ * @see MyTraceLightClient for usage documentation.
  */
 export class BrowserClient extends Client<ResolvedBrowserClientOptions> {
   /**
@@ -137,7 +137,7 @@ export class BrowserClient extends Client<ResolvedBrowserClientOptions> {
   public constructor(options: BrowserClientOptions) {
     // `init()` already resolves the tunnel, but a client constructed by hand doesn't go through it.
     const opts = applyDefaultOptions({ ...options, ...resolveBrowserTunnelOption(options) });
-    const sdkSource = WINDOW.SENTRY_SDK_SOURCE || getSDKSource();
+    const sdkSource = WINDOW.MYTRACELIGHT_SDK_SOURCE || getSDKSource();
     applySdkMetadata(opts, 'browser', ['browser'], sdkSource);
 
     super(opts);
@@ -263,15 +263,15 @@ export function applyDefaultOptions<T extends Partial<BrowserClientOptions>>(opt
 }
 
 function getDefaultRelease(): string | undefined {
-  return typeof __SENTRY_RELEASE__ === 'string' // This allows build tooling to find-and-replace __SENTRY_RELEASE__ to inject a release value
-    ? __SENTRY_RELEASE__
-    : (getReleaseFromMetaTag() ?? WINDOW.SENTRY_RELEASE?.id); // This supports the variable that sentry-webpack-plugin injects
+  return typeof __MYTRACELIGHT_RELEASE__ === 'string' // This allows build tooling to find-and-replace __MYTRACELIGHT_RELEASE__ to inject a release value
+    ? __MYTRACELIGHT_RELEASE__
+    : (getReleaseFromMetaTag() ?? WINDOW.MYTRACELIGHT_RELEASE?.id); // This supports the variable that mytracelight-webpack-plugin injects
 }
 
 /**
  * Framework SDKs render the release into each page, so the content-hashed client chunks don't change on every
- * release. The page comes from the server on every request, so it wins over `WINDOW.SENTRY_RELEASE`, which a cached
- * chunk can set. It loses to `__SENTRY_RELEASE__`, which belongs to the one bundle that defined it, so a script
+ * release. The page comes from the server on every request, so it wins over `WINDOW.MYTRACELIGHT_RELEASE`, which a cached
+ * chunk can set. It loses to `__MYTRACELIGHT_RELEASE__`, which belongs to the one bundle that defined it, so a script
  * embedded in another app's page keeps its own release.
  */
 function getReleaseFromMetaTag(): string | undefined {

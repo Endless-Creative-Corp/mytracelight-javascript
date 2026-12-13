@@ -1,8 +1,8 @@
-import { type SentryVitePluginInternalOptions, sentryVitePlugin } from '@sentry/bundler-plugins/vite';
-import { resolveSourceMapsFeatures } from '@sentry/core';
+import { type MyTraceLightVitePluginInternalOptions, mytracelightVitePlugin } from '@mytracelight/bundler-plugins/vite';
+import { resolveSourceMapsFeatures } from '@mytracelight/core';
 import type { Plugin, UserConfig } from 'vite';
-import type { SentrySolidStartOptions } from './sentrySolidStart';
-import type { SentrySolidStartPluginOptions } from './types';
+import type { MyTraceLightSolidStartOptions } from './mytracelightSolidStart';
+import type { MyTraceLightSolidStartPluginOptions } from './types';
 
 // What the source map setting logic needs, and the two majors' option types share.
 type SourceMapSettingOptions = {
@@ -22,13 +22,13 @@ export type SourceMapState = {
   sdkEnabledSourceMaps: boolean;
 };
 
-type SourceMapsOptions = SentrySolidStartPluginOptions['sourcemaps'];
+type SourceMapsOptions = MyTraceLightSolidStartPluginOptions['sourcemaps'];
 
 /**
  * The bundler plugin calls `sdkDeleteSourceMaps` when it decides, after `makeEnableSourceMapsVitePlugin`
  * ran. It passes the name of an environment with its own `build.sourcemap`, and `undefined` for the
  * top-level setting. The SDK only turns on the top-level maps: Nitro's environments get their
- * setting from Nitro, and `@sentry/nitro` handles their maps.
+ * setting from Nitro, and `@mytracelight/nitro` handles their maps.
  *
  * With `keepWhenUploadDisabled`, maps the SDK turned on stay with `disable: 'disable-upload'`.
  * A user's own `filesToDeleteAfterUpload` replaces the SDK's deletion.
@@ -64,13 +64,13 @@ function makeSourceMapDeletionOptions(
 }
 
 /**
- * A Sentry plugin for adding the @sentry/bundler-plugins/vite plugin to automatically upload source maps to Sentry.
+ * A MyTraceLight plugin for adding the @mytracelight/bundler-plugins/vite plugin to automatically upload source maps to MyTraceLight.
  *
  * @param runtimeRelease The release the server adds to the page (see `getRuntimeRelease`). When set, the release is
  * only injected into the server builds.
  */
-export function makeAddSentryVitePlugin(
-  options: SentrySolidStartPluginOptions,
+export function makeAddMyTraceLightVitePlugin(
+  options: MyTraceLightSolidStartPluginOptions,
   state: SourceMapState = { sdkEnabledSourceMaps: false },
   runtimeRelease?: string,
 ): Plugin[] {
@@ -85,26 +85,26 @@ export function makeAddSentryVitePlugin(
     org,
     project,
     release,
-    sentryUrl,
+    mytracelightUrl,
     silent,
     sourcemaps,
     telemetry,
   } = options;
 
-  const pluginOptions: SentryVitePluginInternalOptions = {
+  const pluginOptions: MyTraceLightVitePluginInternalOptions = {
     applicationKey,
-    authToken: authToken ?? process.env.SENTRY_AUTH_TOKEN,
+    authToken: authToken ?? process.env.MYTRACELIGHT_AUTH_TOKEN,
     bundleSizeOptimizations,
     debug: debug ?? false,
     errorHandler,
     headers,
     moduleMetadata,
-    org: org ?? process.env.SENTRY_ORG,
-    project: project ?? process.env.SENTRY_PROJECT,
+    org: org ?? process.env.MYTRACELIGHT_ORG,
+    project: project ?? process.env.MYTRACELIGHT_PROJECT,
     release,
     silent,
     telemetry: telemetry ?? true,
-    url: sentryUrl,
+    url: mytracelightUrl,
     sourcemaps: {
       ...sourcemaps,
       ...makeSourceMapDeletionOptions(sourcemaps, state, { keepWhenUploadDisabled: false }),
@@ -117,7 +117,7 @@ export function makeAddSentryVitePlugin(
   };
 
   if (!runtimeRelease) {
-    return sentryVitePlugin(pluginOptions) as Plugin[];
+    return mytracelightVitePlugin(pluginOptions) as Plugin[];
   }
 
   // Vinxi runs one Vite build per router, with the router in the config.
@@ -125,27 +125,27 @@ export function makeAddSentryVitePlugin(
     (config as UserConfig & { router?: { target?: string } }).router?.target === 'browser';
 
   return [
-    ...scopePlugins(sentryVitePlugin(withoutReleaseInjection(pluginOptions)), { apply: isClientBuild }),
-    ...scopePlugins(sentryVitePlugin(pluginOptions), { apply: config => !isClientBuild(config) }),
+    ...scopePlugins(mytracelightVitePlugin(withoutReleaseInjection(pluginOptions)), { apply: isClientBuild }),
+    ...scopePlugins(mytracelightVitePlugin(pluginOptions), { apply: config => !isClientBuild(config) }),
   ];
 }
 
 /**
- * SolidStart 2 counterpart of `makeAddSentryVitePlugin`, reading the flat `BuildTimeOptionsBase`
+ * SolidStart 2 counterpart of `makeAddMyTraceLightVitePlugin`, reading the flat `BuildTimeOptionsBase`
  * fields rather than the nested `sourceMapsUploadOptions`.
  *
  * Covers the Vite-built client assets only; Nitro emits the server bundle outside Vite's output dir
- * and the Sentry Nitro module uploads that.
+ * and the MyTraceLight Nitro module uploads that.
  *
  * @param runtimeRelease The release the server adds to the page (see `getRuntimeRelease`). When set, the release is
  * only injected into the server environments.
  */
-export function makeAddSentryVitePluginSolidStart2(
-  options: SentrySolidStartOptions,
+export function makeAddMyTraceLightVitePluginSolidStart2(
+  options: MyTraceLightSolidStartOptions,
   state: SourceMapState = { sdkEnabledSourceMaps: false },
   runtimeRelease?: string,
 ): Plugin[] {
-  // Everything not destructured out is field-for-field what `sentryVitePlugin` accepts, so it is
+  // Everything not destructured out is field-for-field what `mytracelightVitePlugin` accepts, so it is
   // spread through — a new shared option then reaches the plugin without editing a list here.
   const {
     authToken,
@@ -153,23 +153,23 @@ export function makeAddSentryVitePluginSolidStart2(
     debug,
     org,
     project,
-    sentryUrl,
+    mytracelightUrl,
     sourcemaps,
     telemetry,
     ...passthroughOptions
   } = options;
 
-  const pluginOptions: SentryVitePluginInternalOptions = {
+  const pluginOptions: MyTraceLightVitePluginInternalOptions = {
     ...passthroughOptions,
-    authToken: authToken ?? process.env.SENTRY_AUTH_TOKEN,
+    authToken: authToken ?? process.env.MYTRACELIGHT_AUTH_TOKEN,
     debug: debug ?? false,
-    org: org ?? process.env.SENTRY_ORG,
-    project: project ?? process.env.SENTRY_PROJECT,
+    org: org ?? process.env.MYTRACELIGHT_ORG,
+    project: project ?? process.env.MYTRACELIGHT_PROJECT,
     telemetry: telemetry ?? true,
-    url: sentryUrl,
+    url: mytracelightUrl,
     sourcemaps: {
       ...sourcemaps,
-      // `@sentry/nitro` keeps the server maps with `disable-upload`, so the client maps stay too.
+      // `@mytracelight/nitro` keeps the server maps with `disable-upload`, so the client maps stay too.
       ...makeSourceMapDeletionOptions(sourcemaps, state, { keepWhenUploadDisabled: true }),
     },
     _metaOptions: {
@@ -180,32 +180,32 @@ export function makeAddSentryVitePluginSolidStart2(
   };
 
   if (!runtimeRelease) {
-    return sentryVitePlugin(pluginOptions) as Plugin[];
+    return mytracelightVitePlugin(pluginOptions) as Plugin[];
   }
 
   return [
-    ...scopePlugins(sentryVitePlugin(withoutReleaseInjection(pluginOptions)), {
+    ...scopePlugins(mytracelightVitePlugin(withoutReleaseInjection(pluginOptions)), {
       applyToEnvironment: environment => environment.config.consumer === 'client',
     }),
-    ...scopePlugins(sentryVitePlugin(pluginOptions), {
+    ...scopePlugins(mytracelightVitePlugin(pluginOptions), {
       applyToEnvironment: environment => environment.config.consumer !== 'client',
     }),
   ];
 }
 
-function withoutReleaseInjection(options: SentryVitePluginInternalOptions): SentryVitePluginInternalOptions {
+function withoutReleaseInjection(options: MyTraceLightVitePluginInternalOptions): MyTraceLightVitePluginInternalOptions {
   return { ...options, release: { ...options.release, inject: false } };
 }
 
 function scopePlugins(
-  plugins: ReturnType<typeof sentryVitePlugin>,
+  plugins: ReturnType<typeof mytracelightVitePlugin>,
   scope: Pick<Plugin, 'apply' | 'applyToEnvironment'>,
 ): Plugin[] {
   return plugins.map(plugin => ({ ...plugin, ...scope }) as Plugin);
 }
 
 /**
- * A Sentry plugin for SolidStart to enable "hidden" source maps if they are unset. Used by both
+ * A MyTraceLight plugin for SolidStart to enable "hidden" source maps if they are unset. Used by both
  * SolidStart majors.
  */
 export function makeEnableSourceMapsVitePlugin(
@@ -214,7 +214,7 @@ export function makeEnableSourceMapsVitePlugin(
 ): Plugin[] {
   return [
     {
-      name: 'sentry-solidstart-update-source-map-setting',
+      name: 'mytracelight-solidstart-update-source-map-setting',
       apply: 'build',
       enforce: 'post',
       config(viteConfig) {
@@ -232,14 +232,14 @@ export function makeEnableSourceMapsVitePlugin(
 /** There are 3 ways to set up source map generation (https://github.com/getsentry/sentry-javascript/issues/13993)
  *
  *     1. User explicitly disabled source maps
- *       - keep this setting (emit a warning that errors won't be unminified in Sentry)
+ *       - keep this setting (emit a warning that errors won't be unminified in MyTraceLight)
  *       - We won't upload anything
  *
  *     2. Users enabled source map generation (true, 'hidden', 'inline').
  *       - keep this setting (don't do anything - like deletion - besides uploading)
  *
  *     3. Users didn't set source maps generation
- *       - we enable 'hidden' source maps generation when Sentry uploads the maps, or when
+ *       - we enable 'hidden' source maps generation when MyTraceLight uploads the maps, or when
  *         `sourcemaps.delete: false` keeps them for a manual upload. Otherwise we leave it unset
  *       - without `sourcemaps.delete` we pass `sdkDeleteSourceMaps: true`, so the maps never
  *         reach the build output
@@ -248,13 +248,13 @@ export function makeEnableSourceMapsVitePlugin(
  */
 export function getUpdatedSourceMapSettings(
   viteConfig: UserConfig,
-  sentryPluginOptions?: SourceMapSettingOptions,
+  mytracelightPluginOptions?: SourceMapSettingOptions,
 ): boolean | 'inline' | 'hidden' | undefined {
   const viteSourceMap = viteConfig?.build?.sourcemap;
   let updatedSourceMapSetting: boolean | 'inline' | 'hidden' | undefined = viteSourceMap;
 
   const settingKey = 'vite.build.sourcemap';
-  const debug = sentryPluginOptions?.debug;
+  const debug = mytracelightPluginOptions?.debug;
 
   if (viteSourceMap === false) {
     updatedSourceMapSetting = viteSourceMap;
@@ -262,25 +262,25 @@ export function getUpdatedSourceMapSettings(
     if (debug) {
       // Longer debug message with more details
       console.warn(
-        `[Sentry] Source map generation is currently disabled in your SolidStart configuration (\`${settingKey}: false \`). This setting is either a default setting or was explicitly set in your configuration. Sentry won't override this setting. Without source maps, code snippets on the Sentry Issues page will remain minified. To show unminified code, enable source maps in \`${settingKey}\` (e.g. by setting them to \`hidden\`).`,
+        `[MyTraceLight] Source map generation is currently disabled in your SolidStart configuration (\`${settingKey}: false \`). This setting is either a default setting or was explicitly set in your configuration. MyTraceLight won't override this setting. Without source maps, code snippets on the MyTraceLight Issues page will remain minified. To show unminified code, enable source maps in \`${settingKey}\` (e.g. by setting them to \`hidden\`).`,
       );
     } else {
-      console.warn('[Sentry] Source map generation is disabled in your SolidStart configuration.');
+      console.warn('[MyTraceLight] Source map generation is disabled in your SolidStart configuration.');
     }
   } else if (viteSourceMap && ['hidden', 'inline', true].includes(viteSourceMap)) {
     updatedSourceMapSetting = viteSourceMap;
 
     debug &&
       console.log(
-        `[Sentry] We discovered \`${settingKey}\` is set to \`${viteSourceMap.toString()}\`. Sentry will keep this source map setting. This will un-minify the code snippet on the Sentry Issue page.`,
+        `[MyTraceLight] We discovered \`${settingKey}\` is set to \`${viteSourceMap.toString()}\`. MyTraceLight will keep this source map setting. This will un-minify the code snippet on the MyTraceLight Issue page.`,
       );
   } else {
     updatedSourceMapSetting = undefined;
 
-    const sourcemaps = sentryPluginOptions?.sourcemaps;
+    const sourcemaps = mytracelightPluginOptions?.sourcemaps;
     const { injectDebugIds, upload, legacyDisable } = resolveSourceMapsFeatures(sourcemaps);
 
-    // Without an upload, Sentry only turns source maps on when `sourcemaps.delete: false` keeps them.
+    // Without an upload, MyTraceLight only turns source maps on when `sourcemaps.delete: false` keeps them.
     // TODO(v12): Remove the `disable-upload` case along with `sourcemaps.disable`.
     if (upload || legacyDisable === 'disable-upload' || (sourcemaps?.delete === false && injectDebugIds)) {
       updatedSourceMapSetting = 'hidden';
@@ -293,11 +293,11 @@ export function getUpdatedSourceMapSettings(
         ? ' The source maps stay in the build output.'
         : legacyDisable === 'disable-upload'
           ? ''
-          : ' Sentry removes the source maps from the build output.';
+          : ' MyTraceLight removes the source maps from the build output.';
 
       debug &&
         console.log(
-          `[Sentry] Enabled source map generation in the build options with \`${settingKey}: 'hidden'\`.${deletionMessage}`,
+          `[MyTraceLight] Enabled source map generation in the build options with \`${settingKey}: 'hidden'\`.${deletionMessage}`,
         );
     }
   }

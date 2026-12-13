@@ -1,4 +1,4 @@
-import { getPlaywrightConfig } from '@sentry-internal/test-utils';
+import { getPlaywrightConfig } from '@mytracelight-internal/test-utils';
 import { fileURLToPath } from 'url';
 
 // Run the same tests against both the production server (`react-router-serve`) and the dev server

@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
 test.describe.configure({ mode: 'serial' });
 
-test('Sends parameterized transaction name to Sentry', async ({ page }) => {
+test('Sends parameterized transaction name to MyTraceLight', async ({ page }) => {
   const transactionPromise = waitForTransaction('create-remix-app-v2', transactionEvent => {
     return transactionEvent.contexts?.trace?.op === 'http.server';
   });
@@ -16,7 +16,7 @@ test('Sends parameterized transaction name to Sentry', async ({ page }) => {
   expect(transaction.transaction).toBe('GET user/:id');
 });
 
-test('Sends two linked transactions (server & client) to Sentry', async ({ page }) => {
+test('Sends two linked transactions (server & client) to MyTraceLight', async ({ page }) => {
   // We use this to identify the transactions
   const testTag = crypto.randomUUID();
 

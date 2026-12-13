@@ -1,8 +1,8 @@
-const { withSentryConfig } = require('@sentry/nextjs/config');
+const { withMyTraceLightConfig } = require('@mytracelight/nextjs/config');
 
 // `delete-option`: the app turns the client source maps on itself, and `sourcemaps.delete: true` removes them.
-// `manual-upload`: Sentry uploads nothing and keeps the maps it turned on, for an upload with the CLI. It also
-// turns on SRI and, for webpack, the after-compile hook (Turbopack uses it by default), to check that Sentry
+// `manual-upload`: MyTraceLight uploads nothing and keeps the maps it turned on, for an upload with the CLI. It also
+// turns on SRI and, for webpack, the after-compile hook (Turbopack uses it by default), to check that MyTraceLight
 // stamps the debug IDs before Next.js hashes the files.
 const variant = process.env.E2E_VARIANT;
 
@@ -14,8 +14,8 @@ const nextConfig =
       ? { experimental: { sri: { algorithm: 'sha256' } } }
       : {};
 
-module.exports = withSentryConfig(nextConfig, {
-  sentryUrl: 'http://localhost:3032',
+module.exports = withMyTraceLightConfig(nextConfig, {
+  mytracelightUrl: 'http://localhost:3032',
   authToken: 'fake-auth-token',
   org: 'test-org',
   project: 'test-project',

@@ -1,8 +1,8 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { wrapMcpServerWithSentry } from '@sentry/node';
+import { wrapMcpServerWithMyTraceLight } from '@mytracelight/node';
 import { z } from 'zod';
 
-export const capturePolicyServer = wrapMcpServerWithSentry(
+export const capturePolicyServer = wrapMcpServerWithMyTraceLight(
   new McpServer({
     name: 'Capture-Policy',
     version: '1.0.0',

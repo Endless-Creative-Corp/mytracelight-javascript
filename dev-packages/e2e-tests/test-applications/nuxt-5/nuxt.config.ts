@@ -24,18 +24,18 @@ export default defineNuxtConfig({
     '/rendering-modes/pre-rendered-page': { prerender: true },
   },
 
-  modules: ['@pinia/nuxt', '@sentry/nuxt/module'],
+  modules: ['@pinia/nuxt', '@mytracelight/nuxt/module'],
   runtimeConfig: {
     public: {
-      sentry: {
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      mytracelight: {
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       },
     },
   },
   nitro: {
     ...(cloudflare && {
-      // The Sentry module sets up the SDK from `sentry.cloudflare.config.ts`, because the Nitro preset does not use
-      // `sentry.server.config.ts`.
+      // The MyTraceLight module sets up the SDK from `mytracelight.cloudflare.config.ts`, because the Nitro preset does not use
+      // `mytracelight.server.config.ts`.
       preset: 'cloudflare_module',
       cloudflare: { nodeCompat: true, deployConfig: false },
     }),

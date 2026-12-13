@@ -1,16 +1,16 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { getExpectedReplayEvent } from '../../../utils/replayEventTemplates';
 import { getReplayEvent, shouldSkipReplayTest, waitForReplayRequest } from '../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
 /*
  * In this test we want to verify that replay events are automatically flushed when user feedback is submitted via API / opening the widget.
  * We emulate this by firing the feedback events directly, which should trigger an immediate flush of any
  * buffered replay events, rather than waiting for the normal flush delay.
  */
-sentryTest('replay events are flushed automatically on feedback events', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('replay events are flushed automatically on feedback events', async ({ getLocalTestUrl, page }) => {
   const reqPromise0 = waitForReplayRequest(page, 0);
   const reqPromise1 = waitForReplayRequest(page, 1);
   const reqPromise2 = waitForReplayRequest(page, 2);

@@ -1,4 +1,4 @@
-import { withSentryConfig } from '@sentry/nextjs/config';
+import { withMyTraceLightConfig } from '@mytracelight/nextjs/config';
 import type { NextConfig } from 'next';
 
 // The managed variants serve the managed tunnel under a base path and with trailing slashes, without a tunnel route.
@@ -7,7 +7,7 @@ const isManagedMode = tunnelMode === 'managed';
 
 const nextConfig: NextConfig = isManagedMode ? { basePath: '/docs', trailingSlash: true } : {};
 
-export default withSentryConfig(nextConfig, {
+export default withMyTraceLightConfig(nextConfig, {
   silent: true,
   tunnelRoute: isManagedMode ? undefined : tunnelMode === 'path' ? '/monitoring' : true,
 });

@@ -1,5 +1,5 @@
-import type { IntegrationFn } from '@sentry/core';
-import { debug, defineIntegration, GLOBAL_OBJ } from '@sentry/core';
+import type { IntegrationFn } from '@mytracelight/core';
+import { debug, defineIntegration, GLOBAL_OBJ } from '@mytracelight/core';
 import type { FlueOptions } from '../ai/flue';
 import { createFlueInstrumentation } from '../ai/flue';
 import { FLUE_INTEGRATION_NAME, FLUE_MODULE_NAME } from '../ai/flue/constants';
@@ -22,14 +22,14 @@ let registeredBinding: FlueInstrumentFn | undefined;
  * Register the instrumentation with Flue on the user's behalf, when the runtime binding is available.
  *
  * Flue is registered rather than patched, so this needs `@flue/runtime`'s own `instrument()`. In a
- * bundled worker, `@sentry/cloudflare/vite` has the package publish it on the global marker.
- * Elsewhere this no-ops and users call `instrument(Sentry.createFlueInstrumentation())` themselves.
+ * bundled worker, `@mytracelight/cloudflare/vite` has the package publish it on the global marker.
+ * Elsewhere this no-ops and users call `instrument(MyTraceLight.createFlueInstrumentation())` themselves.
  */
 const _flueIntegration = ((options: FlueOptions = {}) => {
   return {
     name: FLUE_INTEGRATION_NAME,
     setup() {
-      const provided = GLOBAL_OBJ.__SENTRY_ORCHESTRION__?.providedModules?.[FLUE_MODULE_NAME];
+      const provided = GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__?.providedModules?.[FLUE_MODULE_NAME];
       const instrument = provided?.instrument as FlueInstrumentFn | undefined;
 
       if (typeof instrument !== 'function') {
@@ -46,7 +46,7 @@ const _flueIntegration = ((options: FlueOptions = {}) => {
         instrument(createFlueInstrumentation(options));
         registeredBinding = instrument;
       } catch (error) {
-        // Never rethrow: `setup()` runs inside `Sentry.init()`, which core calls unguarded and
+        // Never rethrow: `setup()` runs inside `MyTraceLight.init()`, which core calls unguarded and
         // Cloudflare calls per request, so throwing here would take down the request handler.
         if ((error as Error | undefined)?.name === 'InstrumentationAlreadyInstalledError') {
           // The app owns the key and we will never win it, so stop rebuilding the instrumentation

@@ -2,7 +2,7 @@ import { type RouteConfig, index, prefix, route } from '@react-router/dev/routes
 
 export default [
   index('routes/home.tsx'),
-  route('__sentry-flush', 'routes/sentry-flush.tsx'),
+  route('__sentry-flush', 'routes/mytracelight-flush.tsx'),
   route('api/headers', 'routes/api/headers.ts'),
   route('isolation/:id', 'routes/isolation.ts'),
   route('logs', 'routes/logs.ts'),

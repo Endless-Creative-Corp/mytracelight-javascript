@@ -17,7 +17,7 @@ function wrapArrays(ctx: RuleContext): void {
       wrapArrayLiteral(ctx.state, node, 'array', names => `wrap({ ${names.join(', ')} })`);
     }
   });
-  if (ctx.state.needsImport) addImport(ctx.state, ctx.ast, "import { wrap } from 'sentry';");
+  if (ctx.state.needsImport) addImport(ctx.state, ctx.ast, "import { wrap } from 'mytracelight';");
 }
 
 const arrayRule: RewriteRule = { name: 'arrays', include: { id: /\.ts$/, contains: ['['] }, apply: wrapArrays };
@@ -28,7 +28,7 @@ describe('createCallSiteRewriter', () => {
     const result = createCallSiteRewriter([arrayRule]).transform('f([a]);', '/app/a.ts');
     expect(result).not.toBeInstanceOf(Promise);
     const { code, map } = result as { code: string; map: { mappings: string } };
-    expect(code).toBe("import { wrap } from 'sentry';\nf(wrap({ a }));");
+    expect(code).toBe("import { wrap } from 'mytracelight';\nf(wrap({ a }));");
     expect(map.mappings).not.toBe('');
   });
 
@@ -100,7 +100,7 @@ describe('createCallSiteRewriter', () => {
     };
     const result = createCallSiteRewriter([arrayRule, second], { parse }).transform('f([a]);', '/app/a.ts');
     expect(parse).toHaveBeenCalledTimes(1);
-    expect((result as { code: string }).code).toBe("import { wrap } from 'sentry';\nimport 'second';\nf(wrap({ a }));");
+    expect((result as { code: string }).code).toBe("import { wrap } from 'mytracelight';\nimport 'second';\nf(wrap({ a }));");
   });
 
   it('returns a promise once a rule is async, and runs the later rules after it', async () => {
@@ -126,7 +126,7 @@ describe('createCallSiteRewriter', () => {
     const warn = vi.fn();
     const result = createCallSiteRewriter([arrayRule], { logger: { warn } }).transform('f([g()]);', '/app/a.ts');
     expect(result).toBeNull();
-    expect(warn).toHaveBeenCalledWith('[Sentry] Could not auto-instrument array in /app/a.ts.');
+    expect(warn).toHaveBeenCalledWith('[MyTraceLight] Could not auto-instrument array in /app/a.ts.');
   });
 
   it.each([
@@ -162,7 +162,7 @@ describe('createCallSiteRewriter', () => {
     const importRule: RewriteRule = {
       name: 'import',
       include: {},
-      apply: ({ state, ast }) => addImport(state, ast, "import { wrap } from 'sentry';"),
+      apply: ({ state, ast }) => addImport(state, ast, "import { wrap } from 'mytracelight';"),
     };
     const failing = (fail: () => void | Promise<void>): RewriteRule => ({
       name: 'failing',
@@ -190,10 +190,10 @@ describe('createCallSiteRewriter', () => {
       const rules = [arrayRule, failing(fail), spy, importRule];
 
       const result = await createCallSiteRewriter(rules, { logger: { warn } }).transform('g();', '/app/a.ts');
-      expect(result?.code).toBe("import { wrap } from 'sentry';\ng();");
+      expect(result?.code).toBe("import { wrap } from 'mytracelight';\ng();");
       expect(seen).toEqual([false]);
       expect(warn).toHaveBeenCalledTimes(1);
-      expect(warn).toHaveBeenCalledWith('[Sentry] Skipped the "failing" rule in /app/a.ts: broken');
+      expect(warn).toHaveBeenCalledWith('[MyTraceLight] Skipped the "failing" rule in /app/a.ts: broken');
     });
 
     it('warns on the console without a logger', () => {
@@ -205,7 +205,7 @@ describe('createCallSiteRewriter', () => {
       ]);
 
       expect(rewriter.transform('g();', '/app/a.ts')).toBeNull();
-      expect(warn).toHaveBeenCalledWith('[Sentry] Skipped the "failing" rule in /app/a.ts: broken');
+      expect(warn).toHaveBeenCalledWith('[MyTraceLight] Skipped the "failing" rule in /app/a.ts: broken');
       warn.mockRestore();
     });
   });
@@ -228,7 +228,7 @@ describe('createCallSiteRewriter', () => {
         expect.objectContaining({ code: 'f([/* first */a]);' }),
       );
       expect(warn).toHaveBeenCalledWith(
-        '[Sentry] Skipped the "arrays" rule in /app/a.ts: its edits overlap those of the "insert" rule.',
+        '[MyTraceLight] Skipped the "arrays" rule in /app/a.ts: its edits overlap those of the "insert" rule.',
       );
     });
 
@@ -241,7 +241,7 @@ describe('createCallSiteRewriter', () => {
       };
 
       expect(createCallSiteRewriter([both], { logger: { warn } }).transform('f([a]);', '/app/a.ts')).toBeNull();
-      expect(warn).toHaveBeenCalledWith('[Sentry] Skipped the "both" rule in /app/a.ts: its edits overlap each other.');
+      expect(warn).toHaveBeenCalledWith('[MyTraceLight] Skipped the "both" rule in /app/a.ts: its edits overlap each other.');
     });
 
     it('keeps both rules when the edits only touch', () => {
@@ -257,7 +257,7 @@ describe('createCallSiteRewriter', () => {
       };
       const result = createCallSiteRewriter([around, arrayRule]).transform('f([a]);', '/app/a.ts');
 
-      expect((result as { code: string }).code).toBe("import { wrap } from 'sentry';\nf(g(wrap({ a })));");
+      expect((result as { code: string }).code).toBe("import { wrap } from 'mytracelight';\nf(g(wrap({ a })));");
     });
   });
 
@@ -293,7 +293,7 @@ describe('createCallSiteRewriter', () => {
     const result = createCallSiteRewriter([arrayRule]).transform('f([a]);', '/app/a.ts', undefined, { magicString });
 
     expect(result).toEqual({ code: magicString });
-    expect(magicString.toString()).toBe("import { wrap } from 'sentry';\nf(wrap({ a }));");
+    expect(magicString.toString()).toBe("import { wrap } from 'mytracelight';\nf(wrap({ a }));");
   });
 
   it("leaves the bundler's MagicString alone when nothing changed", () => {

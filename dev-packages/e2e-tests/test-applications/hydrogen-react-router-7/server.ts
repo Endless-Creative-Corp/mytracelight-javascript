@@ -10,7 +10,7 @@ import { createRequestHandler, getStorefrontHeaders } from '@shopify/hydrogen/ox
 import type { AppLoadContext } from 'react-router';
 import { CART_QUERY_FRAGMENT } from '~/lib/fragments';
 import { AppSession } from '~/lib/session';
-import { httpServerIntegration, wrapRequestHandler } from '@sentry/cloudflare/request';
+import { httpServerIntegration, wrapRequestHandler } from '@mytracelight/cloudflare/request';
 // Virtual entry point for the app
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-expect-error
@@ -36,7 +36,7 @@ export default {
       {
         options: {
           environment: 'qa', // dynamic sampling bias to keep transactions
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
           tracesSampleRate: 1.0,
           tunnel: `http://localhost:3031/`, // proxy server
           integrations: [httpServerIntegration({ maxRequestBodySize: 'small' })],

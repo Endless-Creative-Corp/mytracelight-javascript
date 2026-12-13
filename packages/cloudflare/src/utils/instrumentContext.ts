@@ -6,12 +6,12 @@ type ContextType = ExecutionContext | DurableObjectState;
 type OverridesStore<T extends ContextType> = Map<keyof T, (...args: unknown[]) => unknown>;
 
 /**
- * Instruments an execution context or DurableObjectState with Sentry tracing.
+ * Instruments an execution context or DurableObjectState with MyTraceLight tracing.
  *
  * Creates a copy of the context that:
  * - Allows overriding of methods (e.g., waitUntil)
  * - For DurableObjectState: instruments storage operations (get, put, delete, list, etc.)
- *   to create Sentry spans automatically
+ *   to create MyTraceLight spans automatically
  * - Instruments `exports` like `env`, so `fetch` calls to this Worker's own entrypoints carry
  *   the trace headers
  *
@@ -53,7 +53,7 @@ export function instrumentContext<T extends ContextType>(ctx: T): T {
         return instrumentedStorage;
       },
     };
-    // Expose the original uninstrumented storage for internal Sentry operations
+    // Expose the original uninstrumented storage for internal MyTraceLight operations
     // This avoids creating spans for internal storage operations
     descriptors.originalStorage = {
       configurable: true,

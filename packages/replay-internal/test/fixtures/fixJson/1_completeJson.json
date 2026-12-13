@@ -1,13 +1,13 @@
 [
   {
     "id": "1234",
-    "email": "test-user-email@sentry.io",
-    "name": "Sentry Test User",
+    "email": "test-user-email@mytracelight.my.id",
+    "name": "MyTraceLight Test User",
     "user": {
       "id": "1234",
-      "name": "Sentry Test User",
+      "name": "MyTraceLight Test User",
       "username": "ABCD1234",
-      "email": "test-user-email@sentry.io",
+      "email": "test-user-email@mytracelight.my.id",
       "avatarUrl": "https://avatar-url.com/my-avatar.png",
       "isActive": true,
       "hasPasswordAuth": false,
@@ -19,7 +19,7 @@
       "isSuperuser": true,
       "isStaff": false,
       "experiments": {},
-      "emails": [{ "id": "1234", "email": "test-user-email@sentry.io", "is_verified": true }],
+      "emails": [{ "id": "1234", "email": "test-user-email@mytracelight.my.id", "is_verified": true }],
       "avatar": { "avatarType": "letter_avatar", "avatarUuid": null }
     },
     "role": "manager",
@@ -38,17 +38,17 @@
     "inviteStatus": "approved",
     "inviterName": null,
     "orgRolesFromTeams": [],
-    "projects": ["sentry"]
+    "projects": ["mytracelight"]
   },
   {
     "id": "1234",
-    "email": "test-user-email@sentry.io",
-    "name": "Sentry Test User",
+    "email": "test-user-email@mytracelight.my.id",
+    "name": "MyTraceLight Test User",
     "user": {
       "id": "1234",
-      "name": "Sentry Test User",
+      "name": "MyTraceLight Test User",
       "username": "ABCD1234",
-      "email": "test-user-email@sentry.io",
+      "email": "test-user-email@mytracelight.my.id",
       "avatarUrl": "https://avatar-url.com/my-avatar.png",
       "isActive": true,
       "hasPasswordAuth": false,
@@ -60,7 +60,7 @@
       "isSuperuser": true,
       "isStaff": false,
       "experiments": {},
-      "emails": [{ "id": "1234", "email": "test-user-email@sentry.io", "is_verified": true }],
+      "emails": [{ "id": "1234", "email": "test-user-email@mytracelight.my.id", "is_verified": true }],
       "avatar": { "avatarType": "letter_avatar", "avatarUuid": null }
     },
     "role": "member",
@@ -79,17 +79,17 @@
     "inviteStatus": "approved",
     "inviterName": null,
     "orgRolesFromTeams": [],
-    "projects": ["feedback", "javascript", "sentry", "sentry-tests-acceptance"]
+    "projects": ["feedback", "javascript", "mytracelight", "mytracelight-tests-acceptance"]
   },
   {
     "id": "1234",
-    "email": "test-user-email@sentry.io",
-    "name": "Sentry Test User",
+    "email": "test-user-email@mytracelight.my.id",
+    "name": "MyTraceLight Test User",
     "user": {
       "id": "1234",
-      "name": "Sentry Test User",
+      "name": "MyTraceLight Test User",
       "username": "ABCD1234",
-      "email": "test-user-email@sentry.io",
+      "email": "test-user-email@mytracelight.my.id",
       "avatarUrl": "https://avatar-url.com/my-avatar.png",
       "isActive": true,
       "hasPasswordAuth": false,
@@ -102,8 +102,8 @@
       "isStaff": false,
       "experiments": {},
       "emails": [
-        { "id": "1234", "email": "test-user-email@sentry.io", "is_verified": true },
-        { "id": "1234", "email": "test-user-email@sentry.io", "is_verified": true }
+        { "id": "1234", "email": "test-user-email@mytracelight.my.id", "is_verified": true },
+        { "id": "1234", "email": "test-user-email@mytracelight.my.id", "is_verified": true }
       ],
       "avatar": { "avatarType": "upload", "avatarUuid": "219db453b9ef4a47a6c071fc836752a8" }
     },
@@ -123,17 +123,17 @@
     "inviteStatus": "approved",
     "inviterName": null,
     "orgRolesFromTeams": [],
-    "projects": ["feedback", "javascript", "sdks-publish", "sentry", "sentry-tests-acceptance"]
+    "projects": ["feedback", "javascript", "sdks-publish", "mytracelight", "mytracelight-tests-acceptance"]
   },
   {
     "id": "1234",
-    "email": "test-user-email@sentry.io",
-    "name": "Sentry Test User",
+    "email": "test-user-email@mytracelight.my.id",
+    "name": "MyTraceLight Test User",
     "user": {
       "id": "1234",
-      "name": "Sentry Test User",
+      "name": "MyTraceLight Test User",
       "username": "ABCD1234",
-      "email": "test-user-email@sentry.io",
+      "email": "test-user-email@mytracelight.my.id",
       "avatarUrl": "https://avatar-url.com/my-avatar.png",
       "isActive": true,
       "hasPasswordAuth": false,
@@ -145,7 +145,7 @@
       "isSuperuser": true,
       "isStaff": false,
       "experiments": {},
-      "emails": [{ "id": "1234", "email": "test-user-email@sentry.io", "is_verified": true }],
+      "emails": [{ "id": "1234", "email": "test-user-email@mytracelight.my.id", "is_verified": true }],
       "avatar": { "avatarType": "letter_avatar", "avatarUuid": null }
     },
     "role": "member",
@@ -164,17 +164,17 @@
     "inviteStatus": "approved",
     "inviterName": null,
     "orgRolesFromTeams": [],
-    "projects": ["feedback", "javascript", "sentry", "sentry-tests-acceptance"]
+    "projects": ["feedback", "javascript", "mytracelight", "mytracelight-tests-acceptance"]
   },
   {
     "id": "1234",
-    "email": "test-user-email@sentry.io",
-    "name": "Sentry Test User",
+    "email": "test-user-email@mytracelight.my.id",
+    "name": "MyTraceLight Test User",
     "user": {
       "id": "1234",
-      "name": "Sentry Test User",
+      "name": "MyTraceLight Test User",
       "username": "ABCD1234",
-      "email": "test-user-email@sentry.io",
+      "email": "test-user-email@mytracelight.my.id",
       "avatarUrl": "https://avatar-url.com/my-avatar.png",
       "isActive": true,
       "hasPasswordAuth": true,
@@ -186,7 +186,7 @@
       "isSuperuser": true,
       "isStaff": false,
       "experiments": {},
-      "emails": [{ "id": "1234", "email": "test-user-email@sentry.io", "is_verified": true }],
+      "emails": [{ "id": "1234", "email": "test-user-email@mytracelight.my.id", "is_verified": true }],
       "avatar": { "avatarType": "upload", "avatarUuid": "4548fe09d6c949ecb027c70af1d1e8fd" }
     },
     "role": "member",
@@ -205,17 +205,17 @@
     "inviteStatus": "approved",
     "inviterName": null,
     "orgRolesFromTeams": [],
-    "projects": ["feedback", "javascript", "sdks-publish", "sentry", "sentry-tests-acceptance"]
+    "projects": ["feedback", "javascript", "sdks-publish", "mytracelight", "mytracelight-tests-acceptance"]
   },
   {
     "id": "1234",
-    "email": "test-user-email@sentry.io",
-    "name": "Sentry Test User",
+    "email": "test-user-email@mytracelight.my.id",
+    "name": "MyTraceLight Test User",
     "user": {
       "id": "1234",
-      "name": "Sentry Test User",
+      "name": "MyTraceLight Test User",
       "username": "ABCD1234",
-      "email": "test-user-email@sentry.io",
+      "email": "test-user-email@mytracelight.my.id",
       "avatarUrl": "https://avatar-url.com/my-avatar.png",
       "isActive": true,
       "hasPasswordAuth": false,
@@ -227,7 +227,7 @@
       "isSuperuser": true,
       "isStaff": false,
       "experiments": {},
-      "emails": [{ "id": "1234", "email": "test-user-email@sentry.io", "is_verified": true }],
+      "emails": [{ "id": "1234", "email": "test-user-email@mytracelight.my.id", "is_verified": true }],
       "avatar": { "avatarType": "letter_avatar", "avatarUuid": null }
     },
     "role": "member",
@@ -246,17 +246,17 @@
     "inviteStatus": "approved",
     "inviterName": null,
     "orgRolesFromTeams": [],
-    "projects": ["sentry"]
+    "projects": ["mytracelight"]
   },
   {
     "id": "1234",
-    "email": "test-user-email@sentry.io",
-    "name": "Sentry Test User",
+    "email": "test-user-email@mytracelight.my.id",
+    "name": "MyTraceLight Test User",
     "user": {
       "id": "1234",
-      "name": "Sentry Test User",
+      "name": "MyTraceLight Test User",
       "username": "ABCD1234",
-      "email": "test-user-email@sentry.io",
+      "email": "test-user-email@mytracelight.my.id",
       "avatarUrl": "https://avatar-url.com/my-avatar.png",
       "isActive": true,
       "hasPasswordAuth": true,
@@ -268,7 +268,7 @@
       "isSuperuser": false,
       "isStaff": false,
       "experiments": {},
-      "emails": [{ "id": "1234", "email": "test-user-email@sentry.io", "is_verified": true }],
+      "emails": [{ "id": "1234", "email": "test-user-email@mytracelight.my.id", "is_verified": true }],
       "avatar": { "avatarType": "upload", "avatarUuid": "9e67f1e04e184833b8b3bfa45beea7ea" }
     },
     "role": "member",
@@ -287,17 +287,17 @@
     "inviteStatus": "approved",
     "inviterName": null,
     "orgRolesFromTeams": [],
-    "projects": ["javascript", "sentry", "snuba"]
+    "projects": ["javascript", "mytracelight", "snuba"]
   },
   {
     "id": "1234",
-    "email": "test-user-email@sentry.io",
-    "name": "Sentry Test User",
+    "email": "test-user-email@mytracelight.my.id",
+    "name": "MyTraceLight Test User",
     "user": {
       "id": "1234",
-      "name": "Sentry Test User",
+      "name": "MyTraceLight Test User",
       "username": "ABCD1234",
-      "email": "test-user-email@sentry.io",
+      "email": "test-user-email@mytracelight.my.id",
       "avatarUrl": "https://avatar-url.com/my-avatar.png",
       "isActive": true,
       "hasPasswordAuth": true,
@@ -310,8 +310,8 @@
       "isStaff": false,
       "experiments": {},
       "emails": [
-        { "id": "1234", "email": "test-user-email@sentry.io", "is_verified": true },
-        { "id": "1234", "email": "test-user-email@sentry.io", "is_verified": true }
+        { "id": "1234", "email": "test-user-email@mytracelight.my.id", "is_verified": true },
+        { "id": "1234", "email": "test-user-email@mytracelight.my.id", "is_verified": true }
       ],
       "avatar": { "avatarType": "letter_avatar", "avatarUuid": "5b2c870c491841d0bc114c9df5bb6d2e" }
     },
@@ -331,17 +331,17 @@
     "inviteStatus": "approved",
     "inviterName": null,
     "orgRolesFromTeams": [],
-    "projects": ["javascript", "sentry"]
+    "projects": ["javascript", "mytracelight"]
   },
   {
     "id": "1234",
-    "email": "test-user-email@sentry.io",
-    "name": "Sentry Test User",
+    "email": "test-user-email@mytracelight.my.id",
+    "name": "MyTraceLight Test User",
     "user": {
       "id": "1234",
-      "name": "Sentry Test User",
+      "name": "MyTraceLight Test User",
       "username": "ABCD1234",
-      "email": "test-user-email@sentry.io",
+      "email": "test-user-email@mytracelight.my.id",
       "avatarUrl": "https://avatar-url.com/my-avatar.png",
       "isActive": true,
       "hasPasswordAuth": false,
@@ -353,7 +353,7 @@
       "isSuperuser": true,
       "isStaff": true,
       "experiments": {},
-      "emails": [{ "id": "1234", "email": "test-user-email@sentry.io", "is_verified": true }],
+      "emails": [{ "id": "1234", "email": "test-user-email@mytracelight.my.id", "is_verified": true }],
       "avatar": { "avatarType": "letter_avatar", "avatarUuid": null }
     },
     "role": "member",
@@ -370,19 +370,19 @@
     },
     "dateCreated": "2022-09-16T18:05:51.667528Z",
     "inviteStatus": "approved",
-    "inviterName": "richard.ma@sentry.io",
+    "inviterName": "richard.ma@mytracelight.my.id",
     "orgRolesFromTeams": [],
-    "projects": ["feedback", "javascript", "sentry", "sentry-tests-acceptance"]
+    "projects": ["feedback", "javascript", "mytracelight", "mytracelight-tests-acceptance"]
   },
   {
     "id": "1234",
-    "email": "test-user-email@sentry.io",
-    "name": "Sentry Test User",
+    "email": "test-user-email@mytracelight.my.id",
+    "name": "MyTraceLight Test User",
     "user": {
       "id": "1234",
-      "name": "Sentry Test User",
+      "name": "MyTraceLight Test User",
       "username": "ABCD1234",
-      "email": "test-user-email@sentry.io",
+      "email": "test-user-email@mytracelight.my.id",
       "avatarUrl": "https://avatar-url.com/my-avatar.png",
       "isActive": true,
       "hasPasswordAuth": true,
@@ -394,7 +394,7 @@
       "isSuperuser": false,
       "isStaff": false,
       "experiments": {},
-      "emails": [{ "id": "1234", "email": "test-user-email@sentry.io", "is_verified": true }],
+      "emails": [{ "id": "1234", "email": "test-user-email@mytracelight.my.id", "is_verified": true }],
       "avatar": { "avatarType": "letter_avatar", "avatarUuid": null }
     },
     "role": "member",
@@ -411,19 +411,19 @@
     },
     "dateCreated": "2022-10-19T19:38:46.936422Z",
     "inviteStatus": "approved",
-    "inviterName": "isabel.matwawana@sentry.io",
+    "inviterName": "isabel.matwawana@mytracelight.my.id",
     "orgRolesFromTeams": [],
-    "projects": ["feedback", "javascript", "sentry", "sentry-tests-acceptance"]
+    "projects": ["feedback", "javascript", "mytracelight", "mytracelight-tests-acceptance"]
   },
   {
     "id": "1234",
-    "email": "test-user-email@sentry.io",
-    "name": "Sentry Test User",
+    "email": "test-user-email@mytracelight.my.id",
+    "name": "MyTraceLight Test User",
     "user": {
       "id": "1234",
-      "name": "Sentry Test User",
+      "name": "MyTraceLight Test User",
       "username": "ABCD1234",
-      "email": "test-user-email@sentry.io",
+      "email": "test-user-email@mytracelight.my.id",
       "avatarUrl": "https://avatar-url.com/my-avatar.png",
       "isActive": true,
       "hasPasswordAuth": false,
@@ -435,7 +435,7 @@
       "isSuperuser": false,
       "isStaff": false,
       "experiments": {},
-      "emails": [{ "id": "1234", "email": "test-user-email@sentry.io", "is_verified": true }],
+      "emails": [{ "id": "1234", "email": "test-user-email@mytracelight.my.id", "is_verified": true }],
       "avatar": { "avatarType": "letter_avatar", "avatarUuid": null }
     },
     "role": "member",
@@ -454,17 +454,17 @@
     "inviteStatus": "approved",
     "inviterName": null,
     "orgRolesFromTeams": [],
-    "projects": ["sentry"]
+    "projects": ["mytracelight"]
   },
   {
     "id": "1234",
-    "email": "test-user-email@sentry.io",
-    "name": "Sentry Test User",
+    "email": "test-user-email@mytracelight.my.id",
+    "name": "MyTraceLight Test User",
     "user": {
       "id": "1234",
-      "name": "Sentry Test User",
+      "name": "MyTraceLight Test User",
       "username": "ABCD1234",
-      "email": "test-user-email@sentry.io",
+      "email": "test-user-email@mytracelight.my.id",
       "avatarUrl": "https://avatar-url.com/my-avatar.png",
       "isActive": true,
       "hasPasswordAuth": true,
@@ -476,7 +476,7 @@
       "isSuperuser": true,
       "isStaff": true,
       "experiments": {},
-      "emails": [{ "id": "1234", "email": "test-user-email@sentry.io", "is_verified": true }],
+      "emails": [{ "id": "1234", "email": "test-user-email@mytracelight.my.id", "is_verified": true }],
       "avatar": { "avatarType": "letter_avatar", "avatarUuid": null }
     },
     "role": "member",
@@ -495,17 +495,17 @@
     "inviteStatus": "approved",
     "inviterName": null,
     "orgRolesFromTeams": [],
-    "projects": ["feedback", "javascript", "sentry", "sentry-tests-acceptance"]
+    "projects": ["feedback", "javascript", "mytracelight", "mytracelight-tests-acceptance"]
   },
   {
     "id": "1234",
-    "email": "test-user-email@sentry.io",
-    "name": "Sentry Test User",
+    "email": "test-user-email@mytracelight.my.id",
+    "name": "MyTraceLight Test User",
     "user": {
       "id": "1234",
-      "name": "Sentry Test User",
+      "name": "MyTraceLight Test User",
       "username": "ABCD1234",
-      "email": "test-user-email@sentry.io",
+      "email": "test-user-email@mytracelight.my.id",
       "avatarUrl": "https://avatar-url.com/my-avatar.png",
       "isActive": true,
       "hasPasswordAuth": false,
@@ -517,7 +517,7 @@
       "isSuperuser": true,
       "isStaff": false,
       "experiments": {},
-      "emails": [{ "id": "1234", "email": "test-user-email@sentry.io", "is_verified": true }],
+      "emails": [{ "id": "1234", "email": "test-user-email@mytracelight.my.id", "is_verified": true }],
       "avatar": { "avatarType": "upload", "avatarUuid": "1836fd44387a413a917cf052523623cc" }
     },
     "role": "member",
@@ -536,17 +536,17 @@
     "inviteStatus": "approved",
     "inviterName": null,
     "orgRolesFromTeams": [],
-    "projects": ["javascript", "sdks-publish", "sentry"]
+    "projects": ["javascript", "sdks-publish", "mytracelight"]
   },
   {
     "id": "1234",
-    "email": "test-user-email@sentry.io",
-    "name": "Sentry Test User",
+    "email": "test-user-email@mytracelight.my.id",
+    "name": "MyTraceLight Test User",
     "user": {
       "id": "1234",
-      "name": "Sentry Test User",
+      "name": "MyTraceLight Test User",
       "username": "ABCD1234",
-      "email": "test-user-email@sentry.io",
+      "email": "test-user-email@mytracelight.my.id",
       "avatarUrl": "https://avatar-url.com/my-avatar.png",
       "isActive": true,
       "hasPasswordAuth": false,
@@ -558,7 +558,7 @@
       "isSuperuser": true,
       "isStaff": false,
       "experiments": {},
-      "emails": [{ "id": "1234", "email": "test-user-email@sentry.io", "is_verified": true }],
+      "emails": [{ "id": "1234", "email": "test-user-email@mytracelight.my.id", "is_verified": true }],
       "avatar": { "avatarType": "upload", "avatarUuid": "835ade1ffa314f788b1e1015af13cacb" }
     },
     "role": "member",
@@ -577,17 +577,17 @@
     "inviteStatus": "approved",
     "inviterName": null,
     "orgRolesFromTeams": [],
-    "projects": ["feedback", "javascript", "sdks-publish", "sentry", "sentry-tests-acceptance"]
+    "projects": ["feedback", "javascript", "sdks-publish", "mytracelight", "mytracelight-tests-acceptance"]
   },
   {
     "id": "1234",
-    "email": "test-user-email@sentry.io",
-    "name": "Sentry Test User",
+    "email": "test-user-email@mytracelight.my.id",
+    "name": "MyTraceLight Test User",
     "user": {
       "id": "1234",
-      "name": "Sentry Test User",
+      "name": "MyTraceLight Test User",
       "username": "ABCD1234",
-      "email": "test-user-email@sentry.io",
+      "email": "test-user-email@mytracelight.my.id",
       "avatarUrl": "https://avatar-url.com/my-avatar.png",
       "isActive": true,
       "hasPasswordAuth": false,
@@ -599,7 +599,7 @@
       "isSuperuser": true,
       "isStaff": true,
       "experiments": {},
-      "emails": [{ "id": "1234", "email": "test-user-email@sentry.io", "is_verified": true }],
+      "emails": [{ "id": "1234", "email": "test-user-email@mytracelight.my.id", "is_verified": true }],
       "avatar": { "avatarType": "letter_avatar", "avatarUuid": null }
     },
     "role": "member",
@@ -618,17 +618,17 @@
     "inviteStatus": "approved",
     "inviterName": null,
     "orgRolesFromTeams": [],
-    "projects": ["feedback", "javascript", "sentry", "sentry-tests-acceptance", "snuba"]
+    "projects": ["feedback", "javascript", "mytracelight", "mytracelight-tests-acceptance", "snuba"]
   },
   {
     "id": "1234",
-    "email": "test-user-email@sentry.io",
-    "name": "Sentry Test User",
+    "email": "test-user-email@mytracelight.my.id",
+    "name": "MyTraceLight Test User",
     "user": {
       "id": "1234",
-      "name": "Sentry Test User",
+      "name": "MyTraceLight Test User",
       "username": "ABCD1234",
-      "email": "test-user-email@sentry.io",
+      "email": "test-user-email@mytracelight.my.id",
       "avatarUrl": "https://avatar-url.com/my-avatar.png",
       "isActive": true,
       "hasPasswordAuth": false,
@@ -641,8 +641,8 @@
       "isStaff": true,
       "experiments": {},
       "emails": [
-        { "id": "1234", "email": "test-user-email@sentry.io", "is_verified": true },
-        { "id": "1234", "email": "test-user-email@sentry.io", "is_verified": true }
+        { "id": "1234", "email": "test-user-email@mytracelight.my.id", "is_verified": true },
+        { "id": "1234", "email": "test-user-email@mytracelight.my.id", "is_verified": true }
       ],
       "avatar": { "avatarType": "letter_avatar", "avatarUuid": null }
     },
@@ -662,17 +662,17 @@
     "inviteStatus": "approved",
     "inviterName": null,
     "orgRolesFromTeams": [],
-    "projects": ["feedback", "javascript", "sentry", "sentry-tests-acceptance"]
+    "projects": ["feedback", "javascript", "mytracelight", "mytracelight-tests-acceptance"]
   },
   {
     "id": "1234",
-    "email": "test-user-email@sentry.io",
-    "name": "Sentry Test User",
+    "email": "test-user-email@mytracelight.my.id",
+    "name": "MyTraceLight Test User",
     "user": {
       "id": "1234",
-      "name": "Sentry Test User",
+      "name": "MyTraceLight Test User",
       "username": "ABCD1234",
-      "email": "test-user-email@sentry.io",
+      "email": "test-user-email@mytracelight.my.id",
       "avatarUrl": "https://avatar-url.com/my-avatar.png",
       "isActive": true,
       "hasPasswordAuth": true,
@@ -685,8 +685,8 @@
       "isStaff": false,
       "experiments": {},
       "emails": [
-        { "id": "1234", "email": "test-user-email@sentry.io", "is_verified": true },
-        { "id": "1234", "email": "test-user-email@sentry.io", "is_verified": true }
+        { "id": "1234", "email": "test-user-email@mytracelight.my.id", "is_verified": true },
+        { "id": "1234", "email": "test-user-email@mytracelight.my.id", "is_verified": true }
       ],
       "avatar": { "avatarType": "upload", "avatarUuid": "1fc882a55f7e43caad0069765a940d72" }
     },
@@ -706,17 +706,17 @@
     "inviteStatus": "approved",
     "inviterName": null,
     "orgRolesFromTeams": [],
-    "projects": ["feedback", "javascript", "sentry", "sentry-tests-acceptance"]
+    "projects": ["feedback", "javascript", "mytracelight", "mytracelight-tests-acceptance"]
   },
   {
     "id": "1234",
-    "email": "test-user-email@sentry.io",
-    "name": "Sentry Test User",
+    "email": "test-user-email@mytracelight.my.id",
+    "name": "MyTraceLight Test User",
     "user": {
       "id": "1234",
-      "name": "Sentry Test User",
+      "name": "MyTraceLight Test User",
       "username": "ABCD1234",
-      "email": "test-user-email@sentry.io",
+      "email": "test-user-email@mytracelight.my.id",
       "avatarUrl": "https://avatar-url.com/my-avatar.png",
       "isActive": true,
       "hasPasswordAuth": false,
@@ -728,7 +728,7 @@
       "isSuperuser": true,
       "isStaff": false,
       "experiments": {},
-      "emails": [{ "id": "1234", "email": "test-user-email@sentry.io", "is_verified": true }],
+      "emails": [{ "id": "1234", "email": "test-user-email@mytracelight.my.id", "is_verified": true }],
       "avatar": { "avatarType": "letter_avatar", "avatarUuid": null }
     },
     "role": "member",
@@ -747,17 +747,17 @@
     "inviteStatus": "approved",
     "inviterName": null,
     "orgRolesFromTeams": [],
-    "projects": ["javascript", "sdks-publish", "sentry"]
+    "projects": ["javascript", "sdks-publish", "mytracelight"]
   },
   {
     "id": "1234",
-    "email": "test-user-email@sentry.io",
-    "name": "Sentry Test User",
+    "email": "test-user-email@mytracelight.my.id",
+    "name": "MyTraceLight Test User",
     "user": {
       "id": "1234",
-      "name": "Sentry Test User",
+      "name": "MyTraceLight Test User",
       "username": "ABCD1234",
-      "email": "test-user-email@sentry.io",
+      "email": "test-user-email@mytracelight.my.id",
       "avatarUrl": "https://avatar-url.com/my-avatar.p~~"
     }
   }

@@ -3,8 +3,8 @@
  */
 
 import '../utils/mock-internal-setTimeout';
-import type { Event, FeedbackEvent } from '@sentry/core';
-import { captureFeedback, getClient } from '@sentry/core';
+import type { Event, FeedbackEvent } from '@mytracelight/core';
+import { captureFeedback, getClient } from '@mytracelight/core';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_FLUSH_MIN_DELAY, SESSION_IDLE_EXPIRE_DURATION } from '../../src/constants';
 import type { ReplayContainer } from '../../src/replay';
@@ -46,7 +46,7 @@ describe('Integration | feedback', () => {
       replayOptions: {
         stickySession: true,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 0.0,
         replaysOnErrorSampleRate: 1.0,
       },

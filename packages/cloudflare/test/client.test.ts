@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { setAsyncLocalStorageAsyncContextStrategy } from '@sentry/server-utils/no-diagnostic-channels';
+import { setAsyncLocalStorageAsyncContextStrategy } from '@mytracelight/server-utils/no-diagnostic-channels';
 import { CloudflareClient, type CloudflareClientOptions } from '../src/client';
 import { makeFlushLock } from '../src/flush';
 import { makeCloudflareTransport } from '../src/transport';
@@ -9,7 +9,7 @@ import { withInvocationIsolationScope } from '../src/utils/invocationScope';
 const TRACE_FLAG_SAMPLED = 0x1;
 
 const MOCK_CLIENT_OPTIONS: CloudflareClientOptions = {
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   stackParser: () => [],
   integrations: [],
   // These tests exercise the per-invocation client behavior
@@ -227,15 +227,15 @@ describe('CloudflareClient', () => {
 
   describe('worker info stored by the Vite plugin', () => {
     const globalWithWorkerInfo = globalThis as {
-      __SENTRY_CLOUDFLARE_WORKER__?: { name?: string; compatibilityDate?: string };
+      __MYTRACELIGHT_CLOUDFLARE_WORKER__?: { name?: string; compatibilityDate?: string };
     };
 
     afterEach(() => {
-      delete globalWithWorkerInfo.__SENTRY_CLOUDFLARE_WORKER__;
+      delete globalWithWorkerInfo.__MYTRACELIGHT_CLOUDFLARE_WORKER__;
     });
 
     it('uses the worker name as serverName and the compatibility date as runtime version', () => {
-      globalWithWorkerInfo.__SENTRY_CLOUDFLARE_WORKER__ = { name: 'my-worker', compatibilityDate: '2025-06-17' };
+      globalWithWorkerInfo.__MYTRACELIGHT_CLOUDFLARE_WORKER__ = { name: 'my-worker', compatibilityDate: '2025-06-17' };
 
       const client = new CloudflareClient(MOCK_CLIENT_OPTIONS);
 
@@ -244,7 +244,7 @@ describe('CloudflareClient', () => {
     });
 
     it('prefers the serverName option over the worker name', () => {
-      globalWithWorkerInfo.__SENTRY_CLOUDFLARE_WORKER__ = { name: 'my-worker' };
+      globalWithWorkerInfo.__MYTRACELIGHT_CLOUDFLARE_WORKER__ = { name: 'my-worker' };
 
       const client = new CloudflareClient({ ...MOCK_CLIENT_OPTIONS, serverName: 'user-server' });
 

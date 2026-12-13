@@ -37,8 +37,8 @@ next-env.d.ts
 
 !*.d.ts
 
-# Sentry
-.sentryclirc
+# MyTraceLight
+.mytracelightclirc
 
 .vscode
 

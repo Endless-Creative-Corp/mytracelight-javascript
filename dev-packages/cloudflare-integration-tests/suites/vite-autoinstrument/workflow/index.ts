@@ -2,14 +2,14 @@ import { WorkflowEntrypoint } from 'cloudflare:workers';
 import type { WorkflowEvent, WorkflowStep } from 'cloudflare:workers';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   MY_WORKFLOW: Workflow;
 }
 
 // Neither the Workflow class nor the default handler is manually wrapped. The
-// `@sentry/cloudflare/vite` plugin's auto-instrumentation wraps both at build
-// time — `MyWorkflow` via `instrumentWorkflowWithSentry`, the default export
-// via `withSentry`.
+// `@mytracelight/cloudflare/vite` plugin's auto-instrumentation wraps both at build
+// time — `MyWorkflow` via `instrumentWorkflowWithMyTraceLight`, the default export
+// via `withMyTraceLight`.
 export class MyWorkflow extends WorkflowEntrypoint<Env> {
   async run(_event: WorkflowEvent<unknown>, step: WorkflowStep): Promise<void> {
     await step.do('step-one', async () => 'Step one completed');

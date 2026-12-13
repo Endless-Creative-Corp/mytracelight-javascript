@@ -1,6 +1,6 @@
-import * as Sentry from '@sentry/bun';
+import * as MyTraceLight from '@mytracelight/bun';
 
-Sentry.initWithoutDefaultIntegrations({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.initWithoutDefaultIntegrations({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   tracesSampleRate: 1.0,
 });

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('Propagates trace for outgoing http requests', async ({ baseURL, request }) => {
   // Inbound span, outbound span and the http.client span in between all share one trace, and

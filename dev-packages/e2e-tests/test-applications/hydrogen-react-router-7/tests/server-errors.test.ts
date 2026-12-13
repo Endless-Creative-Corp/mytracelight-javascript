@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 
-test('Applies the options of `httpServerIntegration` imported from `@sentry/cloudflare/request`', async ({
+test('Applies the options of `httpServerIntegration` imported from `@mytracelight/cloudflare/request`', async ({
   request,
 }) => {
   const errorPromise = waitForError('hydrogen-react-router-7', errorEvent => {

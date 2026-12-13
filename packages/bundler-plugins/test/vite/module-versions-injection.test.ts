@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { build, createBuilder } from 'vite';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { sentryVitePlugin } from '../../src/vite';
+import { mytracelightVitePlugin } from '../../src/vite';
 import { createModuleVersionsProject, INJECTED_MODULES, runAndReadModules } from '../utils/module-versions-project';
 
 describe('module versions injection (vite)', () => {
@@ -16,8 +16,8 @@ describe('module versions injection (vite)', () => {
     fs.rmSync(root, { recursive: true, force: true });
   });
 
-  function plugins(): ReturnType<typeof sentryVitePlugin> {
-    return sentryVitePlugin({ telemetry: false, silent: true, release: { create: false } });
+  function plugins(): ReturnType<typeof mytracelightVitePlugin> {
+    return mytracelightVitePlugin({ telemetry: false, silent: true, release: { create: false } });
   }
 
   function readJs(dir: string): string {
@@ -125,7 +125,7 @@ describe('module versions injection (vite)', () => {
       configResolved: (config: { root: string; build: { ssr?: string } }) => void;
       transform: { handler: (this: object, code: string) => { code: string } | null };
     };
-    const plugin = plugins().find(p => p.name === 'sentry-vite-module-versions') as unknown as ModuleVersionsPlugin;
+    const plugin = plugins().find(p => p.name === 'mytracelight-vite-module-versions') as unknown as ModuleVersionsPlugin;
     const code = fs.readFileSync(path.join(root, 'entry.js'), 'utf8');
 
     plugin.configResolved({ root, build: { ssr } });

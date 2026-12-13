@@ -1,1 +1,1 @@
-fetch('http://sentry-test-site.example/api/test');
+fetch('http://mytracelight-test-site.example/api/test');

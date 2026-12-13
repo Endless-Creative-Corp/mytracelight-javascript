@@ -5,7 +5,7 @@ export default function ErrorBoundaryCapture() {
       <button
         id="throw-on-click"
         onClick={() => {
-          throw new Error('Sentry React Component Error');
+          throw new Error('MyTraceLight React Component Error');
         }}
       >
         Throw Error

@@ -1,5 +1,5 @@
-import type { DsnComponents, EventEnvelope, SdkMetadata, UserFeedback, UserFeedbackItem } from '@sentry/core';
-import { createEnvelope, dsnToString } from '@sentry/core';
+import type { DsnComponents, EventEnvelope, SdkMetadata, UserFeedback, UserFeedbackItem } from '@mytracelight/core';
+import { createEnvelope, dsnToString } from '@mytracelight/core';
 
 /**
  * Creates an envelope from a user feedback.

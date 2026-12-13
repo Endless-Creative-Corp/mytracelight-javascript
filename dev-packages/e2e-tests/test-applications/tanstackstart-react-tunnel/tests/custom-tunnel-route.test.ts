@@ -1,6 +1,6 @@
 import type { APIRequestContext } from '@playwright/test';
 import { expect, test } from '@playwright/test';
-import { isServerSpanAt, waitForError, waitForStreamedSpan, watchForTunnelSpan } from '@sentry-internal/test-utils';
+import { isServerSpanAt, waitForError, waitForStreamedSpan, watchForTunnelSpan } from '@mytracelight-internal/test-utils';
 
 const APP_NAME = 'tanstackstart-react-tunnel';
 const CUSTOM_TUNNEL_PATH = '/app/custom-monitor';
@@ -21,14 +21,14 @@ function postEnvelope(request: APIRequestContext) {
   });
 }
 
-test('forwards envelopes from a `createSentryTunnelRoute` route', async ({ request }) => {
+test('forwards envelopes from a `createMyTraceLightTunnelRoute` route', async ({ request }) => {
   const errorPromise = waitForError(APP_NAME, event => event.exception?.values?.[0]?.value === ERROR_MESSAGE);
 
   expect((await postEnvelope(request)).status()).toBe(200);
   await errorPromise;
 });
 
-test('sends no spans of a `createSentryTunnelRoute` route after its first request', async ({ request }) => {
+test('sends no spans of a `createMyTraceLightTunnelRoute` route after its first request', async ({ request }) => {
   test.fixme(
     process.env.TEST_ENV === 'development',
     "`vite dev` creates the request's span outside of where the route registers its `ignoreSpans`",

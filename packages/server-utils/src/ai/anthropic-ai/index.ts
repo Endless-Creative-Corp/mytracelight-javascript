@@ -1,5 +1,5 @@
-import { getClient, hasSpanStreamingEnabled, startSpan, startSpanManual } from '@sentry/core';
-import type { Span, SpanAttributeValue } from '@sentry/core';
+import { getClient, hasSpanStreamingEnabled, startSpan, startSpanManual } from '@mytracelight/core';
+import type { Span, SpanAttributeValue } from '@mytracelight/core';
 import {
   GEN_AI_OPERATION_NAME,
   GEN_AI_PROVIDER_NAME,
@@ -166,9 +166,9 @@ function handleStreamingRequest<T extends unknown[], R>(
 }
 
 /**
- * Instrument a method with Sentry spans
- * Following Sentry AI Agents Manual Instrumentation conventions
- * @see https://docs.sentry.io/platforms/javascript/guides/node/tracing/instrumentation/ai-agents-module/#manual-instrumentation
+ * Instrument a method with MyTraceLight spans
+ * Following MyTraceLight AI Agents Manual Instrumentation conventions
+ * @see https://docs.mytracelight.my.id/platforms/javascript/guides/node/tracing/instrumentation/ai-agents-module/#manual-instrumentation
  */
 function instrumentMethod<T extends unknown[], R>(
   originalMethod: (...args: T) => R | Promise<R>,
@@ -316,7 +316,7 @@ function instrumentClientInPlace<T extends object>(client: T, options: Anthropic
 }
 
 /**
- * Instrument an Anthropic AI client with Sentry tracing
+ * Instrument an Anthropic AI client with MyTraceLight tracing
  * Can be used across Node.js, Cloudflare Workers, and Vercel Edge
  *
  * @template T - The type of the client that extends object

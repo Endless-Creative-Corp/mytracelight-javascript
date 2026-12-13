@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpansUntilSegment } from '@sentry-internal/test-utils';
+import { collectStreamedSpansUntilSegment } from '@mytracelight-internal/test-utils';
 import { getSegmentChildSpans } from './utils';
 
 test('server pageload request span has nested request span for sub request', async ({ page }) => {
@@ -43,7 +43,7 @@ test('server pageload request span has nested request span for sub request', asy
 
       // sequenced handler span:
       expect.objectContaining({
-        name: 'sveltekit.handle.sequenced.sentryRequestHandler',
+        name: 'sveltekit.handle.sequenced.mytracelightRequestHandler',
         status: 'ok',
         attributes: expect.objectContaining({
           'sentry.op': { value: 'function', type: 'string' },
@@ -84,7 +84,7 @@ test('server pageload request span has nested request span for sub request', asy
 
       // sub request sequenced handler span:
       expect.objectContaining({
-        name: 'sveltekit.handle.sequenced.sentryRequestHandler',
+        name: 'sveltekit.handle.sequenced.mytracelightRequestHandler',
         status: 'ok',
         attributes: expect.objectContaining({
           'sentry.op': { value: 'function', type: 'string' },
@@ -131,7 +131,7 @@ test('server trace includes form action span', async ({ page }) => {
     expect.arrayContaining([
       // sequenced handler span
       expect.objectContaining({
-        name: 'sveltekit.handle.sequenced.sentryRequestHandler',
+        name: 'sveltekit.handle.sequenced.mytracelightRequestHandler',
         attributes: expect.objectContaining({
           'sentry.op': { value: 'function', type: 'string' },
           'sentry.origin': { value: 'auto.function.sveltekit.handle', type: 'string' },

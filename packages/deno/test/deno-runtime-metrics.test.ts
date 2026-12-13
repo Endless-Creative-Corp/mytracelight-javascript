@@ -1,8 +1,8 @@
 // <reference lib="deno.ns" />
 
-import type { Envelope } from '@sentry/core';
-import { createStackParser, forEachEnvelopeItem } from '@sentry/core';
-import { nodeStackLineParser } from '@sentry/core/server';
+import type { Envelope } from '@mytracelight/core';
+import { createStackParser, forEachEnvelopeItem } from '@mytracelight/core';
+import { nodeStackLineParser } from '@mytracelight/core/server';
 import { assertEquals, assertNotEquals, assertStringIncludes } from 'https://deno.land/std@0.212.0/assert/mod.ts';
 import {
   DenoClient,

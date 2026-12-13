@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 
-Sentry.captureException(new Error('Test Error'));
+MyTraceLight.captureException(new Error('Test Error'));
 
 // some more post context

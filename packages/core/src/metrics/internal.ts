@@ -56,7 +56,7 @@ function setMetricAttribute(
  * @param serializedMetric - The serialized metric event to capture.
  *
  * @experimental This method will experience breaking changes. This is not yet part of
- * the stable Sentry SDK API and can be changed or removed without warning.
+ * the stable MyTraceLight SDK API and can be changed or removed without warning.
  */
 export function bufferSerializedMetric(client: Client, serializedMetric: SerializedMetric): void {
   const bufferMap = _getBufferMap();
@@ -123,7 +123,7 @@ function _enrichMetricAttributes(
   setMetricAttribute(processedMetricAttributes, USER_EMAIL, user.email, false);
   setMetricAttribute(processedMetricAttributes, USER_NAME, user.username, false);
 
-  // Add Sentry metadata
+  // Add MyTraceLight metadata
   setMetricAttribute(processedMetricAttributes, SENTRY_RELEASE, release);
   setMetricAttribute(processedMetricAttributes, SENTRY_ENVIRONMENT, environment);
 
@@ -156,7 +156,7 @@ function _enrichMetricAttributes(
 }
 
 /**
- * Creates a serialized metric ready to be sent to Sentry.
+ * Creates a serialized metric ready to be sent to MyTraceLight.
  */
 function _buildSerializedMetric(metric: Metric, client: Client, currentScope: Scope): SerializedMetric {
   // Get trace context
@@ -184,13 +184,13 @@ function _buildSerializedMetric(metric: Metric, client: Client, currentScope: Sc
 }
 
 /**
- * Captures a metric event and sends it to Sentry.
+ * Captures a metric event and sends it to MyTraceLight.
  *
  * @param metric - The metric event to capture.
  * @param options - Options for capturing the metric.
  *
  * @experimental This method will experience breaking changes. This is not yet part of
- * the stable Sentry SDK API and can be changed or removed without warning.
+ * the stable MyTraceLight SDK API and can be changed or removed without warning.
  */
 export function captureMetricEvent(beforeMetric: Metric, options?: InternalCaptureMetricOptions): void {
   const currentScope = options?.scope ?? getCurrentScope();
@@ -244,13 +244,13 @@ export function captureMetricEvent(beforeMetric: Metric, options?: InternalCaptu
 export const _INTERNAL_captureMetric = captureMetricEvent;
 
 /**
- * Flushes the metrics buffer to Sentry.
+ * Flushes the metrics buffer to MyTraceLight.
  *
  * @param client - A client.
  * @param maybeMetricBuffer - A metric buffer. Uses the metric buffer for the given client if not provided.
  *
  * @experimental This method will experience breaking changes. This is not yet part of
- * the stable Sentry SDK API and can be changed or removed without warning.
+ * the stable MyTraceLight SDK API and can be changed or removed without warning.
  */
 export function flushMetricsBuffer(client: Client, maybeMetricBuffer?: Array<SerializedMetric>): void {
   const metricBuffer = maybeMetricBuffer ?? getMetricBuffer(client) ?? [];

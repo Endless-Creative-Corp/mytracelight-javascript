@@ -1,10 +1,10 @@
 import { Suspense } from 'react';
 import { headers } from 'next/headers';
-import * as Sentry from '@sentry/nextjs';
+import * as MyTraceLight from '@mytracelight/nextjs';
 
 async function CachedContent() {
   const getTodos = async () => {
-    return Sentry.startSpan({ name: 'getTodos', op: 'get.todos' }, async () => {
+    return MyTraceLight.startSpan({ name: 'getTodos', op: 'get.todos' }, async () => {
       'use cache';
       await new Promise(resolve => setTimeout(resolve, 100));
       return [1, 2, 3, 4, 5];

@@ -1,6 +1,6 @@
 import type { Options, SourceMapDecision, SourceMapKind } from '../core';
 import {
-  createSentryBuildPluginManager,
+  createMyTraceLightBuildPluginManager,
   generateReleaseInjectorCode,
   generateModuleMetadataInjectorCode,
   getDebugIdSnippet,
@@ -39,12 +39,12 @@ interface BunPlugin {
   setup: (build: BunPluginBuilder) => void;
 }
 
-const pluginName = 'sentry-bun-plugin';
+const pluginName = 'mytracelight-bun-plugin';
 
 // Bun computes the debug ID of an output after it adds the banner, so the
 // banner holds this placeholder. It has the length of a debug ID, so the
 // swap does not move any code that the source map points to.
-const DEBUG_ID_PLACEHOLDER = 'sentry-bun-debug-id-placeholder-0000';
+const DEBUG_ID_PLACEHOLDER = 'mytracelight-bun-debugid-placeholder';
 // Bun writes `//# sourceMappingURL=` after this comment for linked and
 // inline source maps, so match the last debug ID line, not the file end.
 const BUN_DEBUG_ID_REGEX = /^\/\/# debugId=([0-9a-fA-F]{32})$(?![\s\S]*^\/\/# debugId=)/m;
@@ -70,8 +70,8 @@ function bunDebugIdToUuid(bunDebugId: string): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-export function sentryBunPlugin(userOptions: Options = {}): BunPlugin {
-  const sentryBuildPluginManager = createSentryBuildPluginManager(userOptions, {
+export function mytracelightBunPlugin(userOptions: Options = {}): BunPlugin {
+  const mytracelightBuildPluginManager = createMyTraceLightBuildPluginManager(userOptions, {
     loggerPrefix: userOptions._metaOptions?.loggerPrefixOverride ?? `[${pluginName}]`,
     buildTool: 'bun',
     buildToolMajorVersion: process.versions['bun']?.split('.')[0],
@@ -83,10 +83,10 @@ export function sentryBunPlugin(userOptions: Options = {}): BunPlugin {
     bundleSizeOptimizationReplacementValues: replacementValues,
     bundleMetadata,
     createDependencyOnBuildArtifacts,
-  } = sentryBuildPluginManager;
+  } = mytracelightBuildPluginManager;
 
   if (options.disable) {
-    return { name: 'sentry-bun-noop-plugin', setup: () => undefined };
+    return { name: 'mytracelight-bun-noop-plugin', setup: () => undefined };
   }
 
   const sourceMapFeatures = getSourceMapFeatures(options);
@@ -118,7 +118,7 @@ export function sentryBunPlugin(userOptions: Options = {}): BunPlugin {
     staticInjectionCode.append(generateModuleMetadataInjectorCode(bundleMetadata));
   }
 
-  void sentryBuildPluginManager.telemetry.emitBundlerPluginExecutionSignal().catch(() => {
+  void mytracelightBuildPluginManager.telemetry.emitBundlerPluginExecutionSignal().catch(() => {
     // Telemetry failures are acceptable
   });
 
@@ -148,7 +148,7 @@ export function sentryBunPlugin(userOptions: Options = {}): BunPlugin {
       // Without `outdir`, Bun keeps the output in memory, so there are no
       // files to stamp, upload or delete.
       const sourceMapDecision: SourceMapDecision = config.outdir
-        ? sentryBuildPluginManager.sourceMaps.decide(sourceMapKindFromBunSetting(config.sourcemap))
+        ? mytracelightBuildPluginManager.sourceMaps.decide(sourceMapKindFromBunSetting(config.sourcemap))
         : { enableHidden: false, deleteAfterUpload: false };
       if (sourceMapDecision.enableHidden) {
         config.sourcemap = 'external';
@@ -176,7 +176,7 @@ export function sentryBunPlugin(userOptions: Options = {}): BunPlugin {
         config.define = { ...config.define, ...replacementStringValues };
       }
 
-      const serverModules = sentryBuildPluginManager.getModuleVersions({
+      const serverModules = mytracelightBuildPluginManager.getModuleVersions({
         // Without a `target`, Bun builds `format: 'cjs'` for Node.
         isServerBuild:
           config.target === 'bun' || config.target === 'node' || (!config.target && config.format === 'cjs'),
@@ -186,14 +186,14 @@ export function sentryBunPlugin(userOptions: Options = {}): BunPlugin {
       }
 
       const freeGlobalDependencyOnBuildArtifacts = createDependencyOnBuildArtifacts();
-      const upload = createDebugIdUploadFunction({ sentryBuildPluginManager });
+      const upload = createDebugIdUploadFunction({ mytracelightBuildPluginManager });
 
       build.onEnd(async result => {
-        const { sourceMaps } = sentryBuildPluginManager;
+        const { sourceMaps } = mytracelightBuildPluginManager;
         const allMaps = result.outputs.filter(output => output.kind === 'sourcemap').map(output => output.path);
 
         try {
-          await sentryBuildPluginManager.createRelease();
+          await mytracelightBuildPluginManager.createRelease();
 
           const deleteWithoutUpload = sourceMapDecision.deleteAfterUpload && !sourceMaps.uploadPossible;
           if (injectDebugIds) {
@@ -239,12 +239,12 @@ export function sentryBunPlugin(userOptions: Options = {}): BunPlugin {
           throw error;
         } finally {
           freeGlobalDependencyOnBuildArtifacts();
-          await sentryBuildPluginManager.deleteArtifacts();
+          await mytracelightBuildPluginManager.deleteArtifacts();
         }
       });
     },
   };
 }
 
-export default sentryBunPlugin;
-export type { Options as SentryBunPluginOptions } from '../core';
+export default mytracelightBunPlugin;
+export type { Options as MyTraceLightBunPluginOptions } from '../core';

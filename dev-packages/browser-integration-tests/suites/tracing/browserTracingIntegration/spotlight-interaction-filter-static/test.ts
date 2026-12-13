@@ -1,7 +1,7 @@
 import { PAGELOAD, UI_ACTION_CLICK, UI_INTERACTION_CLICK } from '@sentry/conventions/op';
 import { expect } from '@playwright/test';
-import type { TransactionEvent } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
+import type { TransactionEvent } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import {
   envelopeRequestParser,
   shouldSkipCdnBundleTest,
@@ -10,9 +10,9 @@ import {
 } from '../../../../utils/helpers';
 
 // spotlightBrowserIntegration is not available in CDN bundles
-sentryTest.skip(shouldSkipTracingTest() || shouldSkipCdnBundleTest());
+mytracelightTest.skip(shouldSkipTracingTest() || shouldSkipCdnBundleTest());
 
-sentryTest(
+mytracelightTest(
   'filters ui.interaction.click spans for spotlight elements via ignoreSpans',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
@@ -47,6 +47,6 @@ sentryTest(
     const regularInteractionSpans = regularTransaction.spans?.filter(span => span.op === UI_INTERACTION_CLICK);
     expect(regularInteractionSpans?.length).toBeGreaterThanOrEqual(1);
     expect(regularInteractionSpans![0]!.description).toContain('button');
-    expect(regularInteractionSpans![0]!.description).not.toContain('#sentry-spotlight');
+    expect(regularInteractionSpans![0]!.description).not.toContain('#mytracelight-spotlight');
   },
 );

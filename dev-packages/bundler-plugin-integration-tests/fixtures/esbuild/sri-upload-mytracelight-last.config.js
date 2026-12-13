@@ -1,0 +1,15 @@
+import * as esbuild from "esbuild";
+import { mytracelightEsbuildPlugin } from "@mytracelight/bundler-plugins/esbuild";
+import { mytracelightConfig } from "../configs/sri-upload.config.js";
+import { sriHtmlPlugin } from "./sri-html-plugin.js";
+
+await esbuild.build({
+  entryPoints: ["./src/dynamic-import.js"],
+  bundle: true,
+  splitting: true,
+  format: "esm",
+  outdir: "./out/sri-upload-mytracelight-last",
+  minify: true,
+  sourcemap: true,
+  plugins: [sriHtmlPlugin(), mytracelightEsbuildPlugin(mytracelightConfig)],
+});

@@ -1,4 +1,4 @@
-import { stripUrlQueryAndFragment } from '@sentry/core';
+import { stripUrlQueryAndFragment } from '@mytracelight/core';
 import type MagicString from 'magic-string';
 import { SourceMap } from 'magic-string';
 import { type BaseNode, walk } from './ast';

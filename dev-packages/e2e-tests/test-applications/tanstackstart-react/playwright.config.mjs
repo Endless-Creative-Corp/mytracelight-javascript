@@ -1,4 +1,4 @@
-import { getPlaywrightConfig, getRuntime } from '@sentry-internal/test-utils';
+import { getPlaywrightConfig, getRuntime } from '@mytracelight-internal/test-utils';
 
 // The server build sets up the SDK on every runtime, so no start command needs a preload.
 const startCommands = {

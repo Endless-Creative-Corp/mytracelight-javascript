@@ -1,23 +1,23 @@
-import * as sentryBrowser from '@sentry/browser';
-import type { Client } from '@sentry/core';
-import { GLOBAL_OBJ } from '@sentry/core';
+import * as mytracelightBrowser from '@mytracelight/browser';
+import type { Client } from '@mytracelight/core';
+import { GLOBAL_OBJ } from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isClientInstrumentationApiUsed } from '../../src/client/createClientInstrumentation';
 import * as hydratedRouterModule from '../../src/client/hydratedRouter';
 import { reactRouterTracingIntegration } from '../../src/client/tracingIntegration';
 
 // Global flag used by client instrumentation API
-const SENTRY_CLIENT_INSTRUMENTATION_FLAG = '__sentryReactRouterClientInstrumentationUsed';
+const MYTRACELIGHT_CLIENT_INSTRUMENTATION_FLAG = '__sentryReactRouterClientInstrumentationUsed';
 
 type GlobalObjWithFlag = typeof GLOBAL_OBJ & {
-  [SENTRY_CLIENT_INSTRUMENTATION_FLAG]?: boolean;
+  [MYTRACELIGHT_CLIENT_INSTRUMENTATION_FLAG]?: boolean;
 };
 
 describe('reactRouterTracingIntegration', () => {
   afterEach(() => {
     vi.clearAllMocks();
     // Clean up global flag between tests
-    (GLOBAL_OBJ as GlobalObjWithFlag)[SENTRY_CLIENT_INSTRUMENTATION_FLAG] = undefined;
+    (GLOBAL_OBJ as GlobalObjWithFlag)[MYTRACELIGHT_CLIENT_INSTRUMENTATION_FLAG] = undefined;
   });
 
   it('returns an integration with the correct name and properties', () => {
@@ -27,7 +27,7 @@ describe('reactRouterTracingIntegration', () => {
   });
 
   it('calls instrumentHydratedRouter and browserTracingIntegrationInstance.afterAllSetup in afterAllSetup', () => {
-    const browserTracingSpy = vi.spyOn(sentryBrowser, 'browserTracingIntegration').mockImplementation(() => ({
+    const browserTracingSpy = vi.spyOn(mytracelightBrowser, 'browserTracingIntegration').mockImplementation(() => ({
       setup: vi.fn(),
       afterAllSetup: vi.fn(),
       name: 'BrowserTracing',
@@ -55,7 +55,7 @@ describe('reactRouterTracingIntegration', () => {
       expect(integration.clientInstrumentation).toBe(integration.clientInstrumentation);
     });
 
-    it('passes instrumentationOptions to createSentryClientInstrumentation', () => {
+    it('passes instrumentationOptions to createMyTraceLightClientInstrumentation', () => {
       const integration = reactRouterTracingIntegration({ instrumentationOptions: { captureErrors: false } });
 
       expect(integration.clientInstrumentation).toBeDefined();
@@ -68,13 +68,13 @@ describe('reactRouterTracingIntegration', () => {
       // that never invoke the hooks, leaving those apps with no navigation spans.
       const integration = reactRouterTracingIntegration();
 
-      expect((GLOBAL_OBJ as GlobalObjWithFlag)[SENTRY_CLIENT_INSTRUMENTATION_FLAG]).toBeUndefined();
+      expect((GLOBAL_OBJ as GlobalObjWithFlag)[MYTRACELIGHT_CLIENT_INSTRUMENTATION_FLAG]).toBeUndefined();
       expect(isClientInstrumentationApiUsed()).toBe(false);
 
       // React Router invoking router() (>= 7.15, Framework Mode) is what flips the flag.
       integration.clientInstrumentation.router?.({ instrument: vi.fn() });
 
-      expect((GLOBAL_OBJ as GlobalObjWithFlag)[SENTRY_CLIENT_INSTRUMENTATION_FLAG]).toBe(true);
+      expect((GLOBAL_OBJ as GlobalObjWithFlag)[MYTRACELIGHT_CLIENT_INSTRUMENTATION_FLAG]).toBe(true);
       expect(isClientInstrumentationApiUsed()).toBe(true);
     });
   });

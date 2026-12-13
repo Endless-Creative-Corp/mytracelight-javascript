@@ -3,9 +3,9 @@ import type { DsnComponents, DsnLike } from './types/dsn';
 import type { SdkInfo } from './types/sdkinfo';
 import { dsnToString, makeDsn } from './utils/dsn';
 
-export const SENTRY_API_VERSION = '7';
+export const MYTRACELIGHT_API_VERSION = '7';
 
-/** Returns the prefix to construct Sentry ingestion API endpoints. */
+/** Returns the prefix to construct MyTraceLight ingestion API endpoints. */
 function getBaseApiEndpoint(dsn: DsnComponents): string {
   const protocol = dsn.protocol ? `${dsn.protocol}:` : '';
   const port = dsn.port ? `:${dsn.port}` : '';
@@ -20,7 +20,7 @@ function _getIngestEndpoint(dsn: DsnComponents): string {
 /** Returns a URL-encoded string with auth config suitable for a query string. */
 function _encodedAuth(dsn: DsnComponents, sdkInfo: SdkInfo | undefined): string {
   const params: Record<string, string> = {
-    sentry_version: SENTRY_API_VERSION,
+    sentry_version: MYTRACELIGHT_API_VERSION,
   };
 
   if (dsn.publicKey) {

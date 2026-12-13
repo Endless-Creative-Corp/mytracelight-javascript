@@ -1,4 +1,4 @@
-import { uuid4 } from '@sentry/core';
+import { uuid4 } from '@mytracelight/core';
 import { type AgentInternals, setAgentConversationId, storeAgentConversationId } from './types';
 
 /**
@@ -9,7 +9,7 @@ import { type AgentInternals, setAgentConversationId, storeAgentConversationId }
  * minted once per instance and persisted to Durable Object storage, which is what carries it across
  * hibernation (that destroys the in-memory instance). When the user clears the chat, they expect a
  * fresh conversation — but recreating the Durable Object for that would also drop the MCP/OAuth
- * state stored per instance (GitHub/Sentry sign-in). To get a fresh conversation id *without*
+ * state stored per instance (GitHub/MyTraceLight sign-in). To get a fresh conversation id *without*
  * losing that state, we rotate the persisted id when the SDK reports a cleared chat.
  *
  * The id itself is not attached to spans here — `setAgentConversationId` resolves it, and the SDK's

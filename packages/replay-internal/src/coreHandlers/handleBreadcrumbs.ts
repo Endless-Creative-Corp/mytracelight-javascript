@@ -1,5 +1,5 @@
-import type { Breadcrumb } from '@sentry/core';
-import { getClient, normalize } from '@sentry/core';
+import type { Breadcrumb } from '@mytracelight/core';
+import { getClient, normalize } from '@mytracelight/core';
 import { CONSOLE_ARG_MAX_SIZE } from '../constants';
 import type { ReplayContainer } from '../types';
 import type { ReplayFrame } from '../types/replayFrame';
@@ -9,7 +9,7 @@ import { addBreadcrumbEvent } from './util/addBreadcrumbEvent';
 type BreadcrumbWithCategory = Required<Pick<Breadcrumb, 'category'>>;
 
 /**
- * Handle breadcrumbs that Sentry captures, and make sure to capture relevant breadcrumbs to Replay as well.
+ * Handle breadcrumbs that MyTraceLight captures, and make sure to capture relevant breadcrumbs to Replay as well.
  */
 export function handleBreadcrumbs(replay: ReplayContainer): void {
   const client = getClient();
@@ -40,7 +40,7 @@ export function normalizeBreadcrumb(breadcrumb: Breadcrumb): Breadcrumb | null {
       // fetch & xhr are handled separately,in handleNetworkBreadcrumbs
       'fetch',
       'xhr',
-      // These two are breadcrumbs for emitted sentry events, we don't care about them
+      // These two are breadcrumbs for emitted mytracelight events, we don't care about them
       'sentry.event',
       'sentry.transaction',
     ].includes(breadcrumb.category) ||

@@ -1,6 +1,6 @@
 import type { FastifyIntegration, FastifyReply, FastifyRequest } from './types';
 import * as diagnosticsChannel from '../../utils/diagnosticsChannel';
-import { addNonEnumerableProperty, captureException, getClient } from '@sentry/core';
+import { addNonEnumerableProperty, captureException, getClient } from '@mytracelight/core';
 import { defaultShouldHandleError, INTEGRATION_NAME } from './utils';
 
 // Marks a request whose error has already been captured, so the two code paths that surface the same
@@ -28,7 +28,7 @@ export function subscribeToFastifyErrorChannel(): void {
 }
 
 /**
- * Handle a Fastify error, and possibly send it to Sentry.
+ * Handle a Fastify error, and possibly send it to MyTraceLight.
  *
  * On Fastify v5 a route handler error surfaces on both the diagnostics channel
  * and the `onError` hook, so this runs twice for the same request. We mark the

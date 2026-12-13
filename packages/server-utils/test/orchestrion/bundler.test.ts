@@ -5,14 +5,14 @@ import type { NormalizedInputOptions, PluginContext } from 'rollup';
 import type { ResolvedConfig, Plugin as VitePlugin } from 'vite';
 import type { Compiler } from 'webpack';
 import { describe, expect, it, vi } from 'vitest';
-import { sentryOrchestrionPlugin as bunPlugin } from '../../src/orchestrion/bundler/bun';
-import { sentryOrchestrionPlugin as esbuildPlugin } from '../../src/orchestrion/bundler/esbuild';
+import { mytracelightOrchestrionPlugin as bunPlugin } from '../../src/orchestrion/bundler/bun';
+import { mytracelightOrchestrionPlugin as esbuildPlugin } from '../../src/orchestrion/bundler/esbuild';
 import { orchestrionTransformOptions } from '../../src/orchestrion/bundler/options';
-import { sentryOrchestrionPlugin as rollupPlugin } from '../../src/orchestrion/bundler/rollup';
-import { sentryOrchestrionPlugin as vitePlugin } from '../../src/orchestrion/bundler/vite';
+import { mytracelightOrchestrionPlugin as rollupPlugin } from '../../src/orchestrion/bundler/rollup';
+import { mytracelightOrchestrionPlugin as vitePlugin } from '../../src/orchestrion/bundler/vite';
 import {
   resolveOrchestrionRuntimeRequest,
-  sentryOrchestrionWebpackPlugin,
+  mytracelightOrchestrionWebpackPlugin,
 } from '../../src/orchestrion/bundler/webpack';
 
 // The upstream transform plugins are mocked so tests exercise only the hooks
@@ -30,7 +30,7 @@ vi.mock('@apm-js-collab/code-transformer-bundler-plugins/bun', () => ({
   default: () => ({ name: 'code-transformer', setup: vi.fn() }),
 }));
 
-describe('sentryOrchestrionPlugin (rollup)', () => {
+describe('mytracelightOrchestrionPlugin (rollup)', () => {
   // Mirrors what Rollup passes to buildStart: `external` is already normalized
   // into a predicate function, regardless of how the user configured it.
   function runBuildStart(external: unknown): ReturnType<typeof vi.fn> {
@@ -84,13 +84,13 @@ describe('sentryOrchestrionPlugin (rollup)', () => {
     const options = { attributes: {}, custom: { 'node-resolve': { isRequire: true } }, isEntry: false };
 
     resolve.mockResolvedValueOnce({ id: '/resolved.js' });
-    await expect(resolveId.call({ resolve }, '@sentry/server-utils', '/x.js', options)).resolves.toEqual({
+    await expect(resolveId.call({ resolve }, '@mytracelight/server-utils', '/x.js', options)).resolves.toEqual({
       id: '/resolved.js',
     });
-    expect(resolve).toHaveBeenCalledWith('@sentry/server-utils', '/x.js', { ...options, skipSelf: true });
+    expect(resolve).toHaveBeenCalledWith('@mytracelight/server-utils', '/x.js', { ...options, skipSelf: true });
 
     // When it fails (pnpm isolation), fall back to this package's own resolution.
-    const fallback = await resolveId.call({ resolve }, '@sentry/server-utils', '/x.js', options);
+    const fallback = await resolveId.call({ resolve }, '@mytracelight/server-utils', '/x.js', options);
     expect(typeof fallback).toBe('string');
     expect(fallback).toContain('server-utils');
   });
@@ -110,7 +110,7 @@ describe('sentryOrchestrionPlugin (rollup)', () => {
   });
 });
 
-describe('sentryOrchestrionPlugin (esbuild)', () => {
+describe('mytracelightOrchestrionPlugin (esbuild)', () => {
   function runSetup(external: string[] | undefined): OnStartResult[] {
     const onStartCallbacks: Array<() => OnStartResult> = [];
     const build = {
@@ -143,7 +143,7 @@ describe('sentryOrchestrionPlugin (esbuild)', () => {
   });
 });
 
-describe('sentryOrchestrionWebpackPlugin', () => {
+describe('mytracelightOrchestrionWebpackPlugin', () => {
   function runApply(externals: unknown): Error[] {
     const compilation = { warnings: [] as Error[] };
     const compiler = {
@@ -153,7 +153,7 @@ describe('sentryOrchestrionWebpackPlugin', () => {
       },
       webpack: { WebpackError: Error },
     } as unknown as Compiler;
-    sentryOrchestrionWebpackPlugin().apply(compiler);
+    mytracelightOrchestrionWebpackPlugin().apply(compiler);
     return compilation.warnings;
   }
 
@@ -171,7 +171,7 @@ describe('sentryOrchestrionWebpackPlugin', () => {
   });
 
   describe('snippet resolve alias', () => {
-    // The snippet's `@sentry/server-utils` import is emitted inside transformed
+    // The snippet's `@mytracelight/server-utils` import is emitted inside transformed
     // node_modules files, where it doesn't resolve under isolated installs
     // (pnpm) — the plugin maps it to this package's own resolution.
     function applyWithResolve(resolve: unknown): { alias?: unknown } {
@@ -181,13 +181,13 @@ describe('sentryOrchestrionWebpackPlugin', () => {
         hooks: { thisCompilation: { tap: vi.fn() } },
         webpack: { WebpackError: Error },
       } as unknown as Compiler;
-      sentryOrchestrionWebpackPlugin().apply(compiler);
+      mytracelightOrchestrionWebpackPlugin().apply(compiler);
       return options.resolve ?? {};
     }
 
     it('adds an exact-match alias to object-form (and absent) alias config', () => {
       const { alias } = applyWithResolve(undefined);
-      const target = (alias as Record<string, string>)['@sentry/server-utils$'];
+      const target = (alias as Record<string, string>)['@mytracelight/server-utils$'];
 
       expect(target).toBeDefined();
       expect(isAbsolute(target!)).toBe(true);
@@ -200,7 +200,7 @@ describe('sentryOrchestrionWebpackPlugin', () => {
       expect(alias).toEqual([
         existing,
         {
-          name: '@sentry/server-utils',
+          name: '@mytracelight/server-utils',
           alias: expect.stringMatching(/server-utils/),
           onlyModule: true,
         },
@@ -208,17 +208,17 @@ describe('sentryOrchestrionWebpackPlugin', () => {
     });
 
     it('leaves an existing user alias for the specifier untouched', () => {
-      const { alias: objectAlias } = applyWithResolve({ alias: { '@sentry/server-utils': '/user' } });
-      expect(objectAlias).toEqual({ '@sentry/server-utils': '/user' });
+      const { alias: objectAlias } = applyWithResolve({ alias: { '@mytracelight/server-utils': '/user' } });
+      expect(objectAlias).toEqual({ '@mytracelight/server-utils': '/user' });
 
-      const userEntry = { name: '@sentry/server-utils', alias: '/user' };
+      const userEntry = { name: '@mytracelight/server-utils', alias: '/user' };
       const { alias: arrayAlias } = applyWithResolve({ alias: [userEntry] });
       expect(arrayAlias).toEqual([userEntry]);
     });
   });
 });
 
-describe('sentryOrchestrionPlugin (vite)', () => {
+describe('mytracelightOrchestrionPlugin (vite)', () => {
   function runConfigResolved(
     ssrExternal: string[] | true | undefined,
     command: 'build' | 'serve' = 'build',
@@ -295,7 +295,7 @@ describe('sentryOrchestrionPlugin (vite)', () => {
     // Left external, Vite 5's CommonJS interop turns the snippet's `require`
     // into a default import of the named-exports-only ESM entry — a link-time
     // crash at server startup.
-    expect(config?.ssr.noExternal).toContain('@sentry/server-utils');
+    expect(config?.ssr.noExternal).toContain('@mytracelight/server-utils');
     expect(config?.ssr.noExternal).toContain('mysql');
   });
 
@@ -326,12 +326,12 @@ describe('sentryOrchestrionPlugin (vite)', () => {
 
     expect(runConfigEnvironment('ssr', {}, { command: 'serve', plugin })).toEqual({
       optimizeDeps: {
-        esbuildOptions: { plugins: [expect.objectContaining({ name: 'sentry-orchestrion-dep-optimizer' })] },
+        esbuildOptions: { plugins: [expect.objectContaining({ name: 'mytracelight-orchestrion-dep-optimizer' })] },
       },
     });
     expect(runConfigEnvironment('worker', { consumer: 'server' }, { command: 'serve', context, plugin })).toEqual({
       optimizeDeps: {
-        rolldownOptions: { plugins: [expect.objectContaining({ name: 'sentry-orchestrion-dep-optimizer' })] },
+        rolldownOptions: { plugins: [expect.objectContaining({ name: 'mytracelight-orchestrion-dep-optimizer' })] },
       },
     });
     expect(runConfigEnvironment('client', {}, { command: 'serve', plugin })).toBeNull();
@@ -339,7 +339,7 @@ describe('sentryOrchestrionPlugin (vite)', () => {
   });
 
   it('transforms in the Rolldown dependency optimizer without the ssr flag, only in the first instance with transformOptimizedDeps', () => {
-    // For example the instance of `sentryReactRouter` before the one of `sentryCloudflareVitePlugin`.
+    // For example the instance of `mytracelightReactRouter` before the one of `mytracelightCloudflareVitePlugin`.
     const other = vitePlugin();
     const first = vitePlugin({ transformOptimizedDeps: true });
     const second = vitePlugin({ transformOptimizedDeps: true });
@@ -381,11 +381,11 @@ describe('sentryOrchestrionPlugin (vite)', () => {
       importer: string,
       opts: { kind: string },
     ) => unknown;
-    const resolve = vi.fn().mockResolvedValue({ id: '/app/node_modules/@sentry/server-utils/build/cjs/index.js' });
+    const resolve = vi.fn().mockResolvedValue({ id: '/app/node_modules/@mytracelight/server-utils/build/cjs/index.js' });
 
     await expect(
-      resolveId.call({ resolve }, '@sentry/server-utils', '/app/node_modules/mysql/index.js', { kind: 'require-call' }),
-    ).resolves.toEqual({ id: '/app/node_modules/@sentry/server-utils/build/esm/index.js' });
+      resolveId.call({ resolve }, '@mytracelight/server-utils', '/app/node_modules/mysql/index.js', { kind: 'require-call' }),
+    ).resolves.toEqual({ id: '/app/node_modules/@mytracelight/server-utils/build/esm/index.js' });
     expect(resolveId.call({ resolve }, 'mysql', '/app/src/index.ts', { kind: 'import-statement' })).toBeNull();
     expect(resolve).toHaveBeenCalledTimes(1);
   });
@@ -399,19 +399,19 @@ describe('sentryOrchestrionPlugin (vite)', () => {
     const onResolve = vi.fn();
     const resolve = vi.fn().mockResolvedValue({
       errors: [],
-      path: '/app/node_modules/@sentry/server-utils/build/cjs/index.js',
+      path: '/app/node_modules/@mytracelight/server-utils/build/cjs/index.js',
     });
     await optimizerPlugin?.setup({ onResolve, resolve } as unknown as PluginBuild);
 
-    expect(onResolve).toHaveBeenCalledWith({ filter: /^@sentry\/server-utils$/ }, expect.any(Function));
+    expect(onResolve).toHaveBeenCalledWith({ filter: /^@mytracelight\/server-utils$/ }, expect.any(Function));
     const callback = onResolve.mock.lastCall?.[1] as (args: Partial<OnResolveArgs>) => Promise<OnResolveResult | null>;
     await expect(
-      callback({ path: '@sentry/server-utils', importer: '/app/node_modules/mysql/index.js', kind: 'require-call' }),
-    ).resolves.toEqual({ errors: [], path: '/app/node_modules/@sentry/server-utils/build/esm/index.js' });
+      callback({ path: '@mytracelight/server-utils', importer: '/app/node_modules/mysql/index.js', kind: 'require-call' }),
+    ).resolves.toEqual({ errors: [], path: '/app/node_modules/@mytracelight/server-utils/build/esm/index.js' });
 
     // When it fails (pnpm isolation), fall back to this package's own resolution.
     resolve.mockResolvedValueOnce({ errors: [{ text: 'Could not resolve' }] });
-    const fallback = await callback({ path: '@sentry/server-utils', importer: '/x.js', kind: 'require-call' });
+    const fallback = await callback({ path: '@mytracelight/server-utils', importer: '/x.js', kind: 'require-call' });
     expect(fallback?.path).toMatch(/[/\\]build[/\\]esm[/\\]index\.js$/);
   });
 
@@ -451,7 +451,7 @@ describe('sentryOrchestrionPlugin (vite)', () => {
 
   it('force-bundles instrumented modules in server environments', () => {
     expect(runConfigEnvironment('ssr', {})?.resolve?.noExternal).toEqual(
-      expect.arrayContaining(['mysql', '@sentry/server-utils']),
+      expect.arrayContaining(['mysql', '@mytracelight/server-utils']),
     );
     expect(runConfigEnvironment('worker', { consumer: 'server' })?.resolve?.noExternal).toContain('mysql');
     expect(runConfigEnvironment('client', {})).toBeNull();
@@ -479,7 +479,7 @@ describe('sentryOrchestrionPlugin (vite)', () => {
     expect(transform.call({}, 'code', 'id', { ssr: true })).toBe('transformed');
   });
 
-  it('transforms and warns only in the first instance when two Sentry plugins add it to one build', () => {
+  it('transforms and warns only in the first instance when two MyTraceLight plugins add it to one build', () => {
     const first = vitePlugin();
     const second = vitePlugin();
     const warn = vi.fn();
@@ -511,7 +511,7 @@ describe('sentryOrchestrionPlugin (vite)', () => {
   });
 
   it('still transforms when an SDK wraps the plugin with an object spread', () => {
-    // `@sentry/remix` puts `{ ...orchestrion, configResolved, transform }` into the build and calls the original hooks.
+    // `@mytracelight/remix` puts `{ ...orchestrion, configResolved, transform }` into the build and calls the original hooks.
     const plugin = vitePlugin();
     const wrapper = { ...plugin, configResolved: vi.fn(), transform: vi.fn() };
     const config = {
@@ -542,17 +542,17 @@ describe('sentryOrchestrionPlugin (vite)', () => {
     ) => Promise<unknown>;
 
     const resolve = vi.fn().mockResolvedValue(null);
-    await expect(resolveId.call({ resolve }, '@sentry/server-utils', '/x.js', { ssr: false })).resolves.toBeNull();
+    await expect(resolveId.call({ resolve }, '@mytracelight/server-utils', '/x.js', { ssr: false })).resolves.toBeNull();
     expect(resolve).not.toHaveBeenCalled();
 
     // Normal resolution wins when it succeeds.
     resolve.mockResolvedValueOnce({ id: '/resolved.js' });
-    await expect(resolveId.call({ resolve }, '@sentry/server-utils', '/x.js', { ssr: true })).resolves.toEqual({
+    await expect(resolveId.call({ resolve }, '@mytracelight/server-utils', '/x.js', { ssr: true })).resolves.toEqual({
       id: '/resolved.js',
     });
 
     // When it fails (pnpm isolation), fall back to this package's own resolution.
-    const fallback = await resolveId.call({ resolve }, '@sentry/server-utils', '/x.js', { ssr: true });
+    const fallback = await resolveId.call({ resolve }, '@mytracelight/server-utils', '/x.js', { ssr: true });
     expect(typeof fallback).toBe('string');
     expect(fallback).toContain('server-utils');
   });
@@ -571,32 +571,32 @@ describe('sentryOrchestrionPlugin (vite)', () => {
     const requireOptions = { ssr: true, custom: { 'node-resolve': { isRequire: true } } };
 
     resolve.mockResolvedValueOnce({
-      id: '/app/node_modules/@sentry/server-utils/build/cjs/index.js',
+      id: '/app/node_modules/@mytracelight/server-utils/build/cjs/index.js',
       moduleSideEffects: false,
     });
     await expect(
-      resolveId.call({ resolve }, '@sentry/server-utils', '/app/node_modules/mysql/index.js', requireOptions),
+      resolveId.call({ resolve }, '@mytracelight/server-utils', '/app/node_modules/mysql/index.js', requireOptions),
     ).resolves.toEqual({
-      id: '/app/node_modules/@sentry/server-utils/build/esm/index.js',
+      id: '/app/node_modules/@mytracelight/server-utils/build/esm/index.js',
       moduleSideEffects: false,
     });
-    expect(resolve).toHaveBeenCalledWith('@sentry/server-utils', '/app/node_modules/mysql/index.js', {
+    expect(resolve).toHaveBeenCalledWith('@mytracelight/server-utils', '/app/node_modules/mysql/index.js', {
       ...requireOptions,
       skipSelf: true,
     });
 
-    resolve.mockResolvedValueOnce({ id: 'C:\\app\\node_modules\\@sentry\\server-utils\\build\\cjs\\index.js' });
-    await expect(resolveId.call({ resolve }, '@sentry/server-utils', '/x.js', requireOptions)).resolves.toEqual({
-      id: 'C:\\app\\node_modules\\@sentry\\server-utils\\build\\esm\\index.js',
+    resolve.mockResolvedValueOnce({ id: 'C:\\app\\node_modules\\@mytracelight\\server-utils\\build\\cjs\\index.js' });
+    await expect(resolveId.call({ resolve }, '@mytracelight/server-utils', '/x.js', requireOptions)).resolves.toEqual({
+      id: 'C:\\app\\node_modules\\@mytracelight\\server-utils\\build\\esm\\index.js',
     });
 
-    resolve.mockResolvedValueOnce({ id: '@sentry/server-utils', external: true });
-    await expect(resolveId.call({ resolve }, '@sentry/server-utils', '/x.js', requireOptions)).resolves.toEqual({
-      id: '@sentry/server-utils',
+    resolve.mockResolvedValueOnce({ id: '@mytracelight/server-utils', external: true });
+    await expect(resolveId.call({ resolve }, '@mytracelight/server-utils', '/x.js', requireOptions)).resolves.toEqual({
+      id: '@mytracelight/server-utils',
       external: true,
     });
 
-    const fallback = await resolveId.call({ resolve }, '@sentry/server-utils', '/x.js', requireOptions);
+    const fallback = await resolveId.call({ resolve }, '@mytracelight/server-utils', '/x.js', requireOptions);
     expect(fallback).toMatch(/[/\\]build[/\\]esm[/\\]index\.js$/);
     expect(existsSync(fallback as string)).toBe(true);
   });
@@ -611,19 +611,19 @@ describe('sentryOrchestrionPlugin (vite)', () => {
     const context = {
       meta: { rolldownVersion: '1.2.14' },
       environment: { name: 'ssr', mode: 'build', config: { resolve: { external: [] } } },
-      resolve: vi.fn().mockResolvedValue({ id: '/app/node_modules/@sentry/server-utils/build/cjs/index.js' }),
+      resolve: vi.fn().mockResolvedValue({ id: '/app/node_modules/@mytracelight/server-utils/build/cjs/index.js' }),
     };
 
-    const resolved = await resolveId.call(context, '@sentry/server-utils', '/app/node_modules/pg/lib/client.js', {
+    const resolved = await resolveId.call(context, '@mytracelight/server-utils', '/app/node_modules/pg/lib/client.js', {
       ssr: true,
       kind: 'require-call',
     });
 
-    expect(resolved).toEqual({ id: '/app/node_modules/@sentry/server-utils/build/esm/index.js' });
+    expect(resolved).toEqual({ id: '/app/node_modules/@mytracelight/server-utils/build/esm/index.js' });
   });
 });
 
-describe('sentryOrchestrionPlugin (bun)', () => {
+describe('mytracelightOrchestrionPlugin (bun)', () => {
   type BunConfig = { banner?: string; external?: string[]; packages?: 'bundle' | 'external' };
 
   function runSetup(config: BunConfig, options?: Parameters<typeof bunPlugin>[0]): BunConfig {
@@ -682,7 +682,7 @@ describe('buildTimeInstrumentation: false', () => {
   it('returns an inert vite plugin without the transform hooks', () => {
     const plugin = vitePlugin(disabled);
 
-    expect(plugin.name).toBe('sentry-orchestrion-disabled');
+    expect(plugin.name).toBe('mytracelight-orchestrion-disabled');
     expect(plugin.config).toBeUndefined();
     expect(plugin.configResolved).toBeUndefined();
     expect(plugin.applyToEnvironment).toBeUndefined();
@@ -691,7 +691,7 @@ describe('buildTimeInstrumentation: false', () => {
   it('returns an inert rollup plugin without the transform hooks', () => {
     const plugin = rollupPlugin(disabled);
 
-    expect(plugin.name).toBe('sentry-orchestrion-disabled');
+    expect(plugin.name).toBe('mytracelight-orchestrion-disabled');
     expect(plugin.buildStart).toBeUndefined();
     expect((plugin as { transform?: unknown }).transform).toBeUndefined();
   });
@@ -700,7 +700,7 @@ describe('buildTimeInstrumentation: false', () => {
     const build = { initialOptions: {}, onStart: vi.fn() } as unknown as PluginBuild;
     const plugin = esbuildPlugin(disabled);
 
-    expect(plugin.name).toBe('sentry-orchestrion-disabled');
+    expect(plugin.name).toBe('mytracelight-orchestrion-disabled');
     expect(plugin.setup(build)).toBeUndefined();
     expect(build.onStart).not.toHaveBeenCalled();
   });
@@ -712,7 +712,7 @@ describe('buildTimeInstrumentation: false', () => {
       hooks: { thisCompilation: { tap } },
     } as unknown as Compiler;
 
-    expect(() => sentryOrchestrionWebpackPlugin(disabled).apply(compiler)).not.toThrow();
+    expect(() => mytracelightOrchestrionWebpackPlugin(disabled).apply(compiler)).not.toThrow();
     expect(tap).not.toHaveBeenCalled();
   });
 
@@ -720,7 +720,7 @@ describe('buildTimeInstrumentation: false', () => {
     const build = { config: { banner: '', external: ['*'] } };
     const plugin = bunPlugin(disabled);
 
-    expect(plugin.name).toBe('sentry-orchestrion-disabled');
+    expect(plugin.name).toBe('mytracelight-orchestrion-disabled');
     expect(plugin.setup(build)).toBeUndefined();
     expect(build.config.banner).toBe('');
     expect(build.config.external).toEqual(['*']);
@@ -730,7 +730,7 @@ describe('buildTimeInstrumentation: false', () => {
 describe('resolveOrchestrionRuntimeRequest', () => {
   it.each([
     // Self-references — resolve through this package's own exports map to the CJS build.
-    '@sentry/server-utils/orchestrion/config',
+    '@mytracelight/server-utils/orchestrion/config',
     // Dependencies of this package, resolvable only from its location.
     '@apm-js-collab/code-transformer',
   ])('resolves %s to an existing absolute path', request => {
@@ -742,11 +742,11 @@ describe('resolveOrchestrionRuntimeRequest', () => {
   });
 
   it('resolves self-references with require conditions, so the paths are loadable via require()', () => {
-    expect(resolveOrchestrionRuntimeRequest('@sentry/server-utils/orchestrion/config')).toMatch(/[/\\]cjs[/\\]/);
+    expect(resolveOrchestrionRuntimeRequest('@mytracelight/server-utils/orchestrion/config')).toMatch(/[/\\]cjs[/\\]/);
   });
 
   it('returns undefined for unresolvable requests', () => {
-    expect(resolveOrchestrionRuntimeRequest('@sentry/server-utils/no-such-subpath')).toBeUndefined();
+    expect(resolveOrchestrionRuntimeRequest('@mytracelight/server-utils/no-such-subpath')).toBeUndefined();
     expect(resolveOrchestrionRuntimeRequest('some-package-that-does-not-exist')).toBeUndefined();
   });
 });
@@ -800,25 +800,25 @@ describe('orchestrionTransformOptions', () => {
 
       runBanner(global);
 
-      expect((global.__SENTRY_ORCHESTRION__ as { bundler?: Set<string> }).bundler).toEqual(new Set());
+      expect((global.__MYTRACELIGHT_ORCHESTRION__ as { bundler?: Set<string> }).bundler).toEqual(new Set());
     });
 
     it('never clobbers module names an injected snippet already recorded', () => {
-      const global: Record<string, unknown> = { __SENTRY_ORCHESTRION__: { bundler: new Set(['mysql']) } };
+      const global: Record<string, unknown> = { __MYTRACELIGHT_ORCHESTRION__: { bundler: new Set(['mysql']) } };
 
       runBanner(global);
 
-      expect((global.__SENTRY_ORCHESTRION__ as { bundler?: Set<string> }).bundler).toEqual(new Set(['mysql']));
+      expect((global.__MYTRACELIGHT_ORCHESTRION__ as { bundler?: Set<string> }).bundler).toEqual(new Set(['mysql']));
     });
 
     it('runs twice without resetting the recorded modules', () => {
       const global: Record<string, unknown> = {};
 
       runBanner(global);
-      (global.__SENTRY_ORCHESTRION__ as { bundler: Set<string> }).bundler.add('mysql');
+      (global.__MYTRACELIGHT_ORCHESTRION__ as { bundler: Set<string> }).bundler.add('mysql');
       runBanner(global);
 
-      expect((global.__SENTRY_ORCHESTRION__ as { bundler?: Set<string> }).bundler).toEqual(new Set(['mysql']));
+      expect((global.__MYTRACELIGHT_ORCHESTRION__ as { bundler?: Set<string> }).bundler).toEqual(new Set(['mysql']));
     });
   });
 });

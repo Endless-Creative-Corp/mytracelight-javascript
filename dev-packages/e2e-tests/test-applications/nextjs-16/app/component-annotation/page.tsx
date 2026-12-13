@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sentry from '@sentry/nextjs';
+import * as MyTraceLight from '@mytracelight/nextjs';
 
 export default function ComponentAnnotationTestPage() {
   return (
@@ -8,7 +8,7 @@ export default function ComponentAnnotationTestPage() {
       <button
         id="annotated-btn"
         onClick={() => {
-          Sentry.captureException(new Error('component-annotation-test'));
+          MyTraceLight.captureException(new Error('component-annotation-test'));
         }}
       >
         Click Me

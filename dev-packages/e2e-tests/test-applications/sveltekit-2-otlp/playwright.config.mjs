@@ -1,4 +1,4 @@
-import { getPlaywrightConfig } from '@sentry-internal/test-utils';
+import { getPlaywrightConfig } from '@mytracelight-internal/test-utils';
 
 const config = getPlaywrightConfig({
   startCommand: 'ORIGIN=http://localhost:3030 node ./build/index.js',

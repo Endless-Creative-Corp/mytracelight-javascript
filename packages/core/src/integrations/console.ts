@@ -26,7 +26,7 @@ type GlobalObjectWithUtil = typeof GLOBAL_OBJ & {
 const INTEGRATION_NAME = 'Console' as const;
 
 /**
- * Captures calls to the `console` API as breadcrumbs in Sentry.
+ * Captures calls to the `console` API as breadcrumbs in MyTraceLight.
  *
  * By default the integration instruments `console.debug`, `console.info`, `console.warn`, `console.error`,
  * `console.log`, `console.trace`, and `console.assert`. You can use the `levels` option to customize which
@@ -35,8 +35,8 @@ const INTEGRATION_NAME = 'Console' as const;
  * @example
  *
  * ```js
- * Sentry.init({
- *   integrations: [Sentry.consoleIntegration({ levels: ['error', 'warn'] })],
+ * MyTraceLight.init({
+ *   integrations: [MyTraceLight.consoleIntegration({ levels: ['error', 'warn'] })],
  * });
  * ```
  */

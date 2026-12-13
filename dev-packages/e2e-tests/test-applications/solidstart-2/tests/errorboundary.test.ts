@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 
 test('captures an exception', async ({ page }) => {
   const errorEventPromise = waitForError('solidstart-2', errorEvent => {
     return (
       !errorEvent.type &&
       errorEvent.exception?.values?.[0]?.value ===
-        'Error 1 thrown from Sentry ErrorBoundary in Solid Start E2E test app'
+        'Error 1 thrown from MyTraceLight ErrorBoundary in Solid Start E2E test app'
     );
   });
 
@@ -19,7 +19,7 @@ test('captures an exception', async ({ page }) => {
       values: [
         {
           type: 'Error',
-          value: 'Error 1 thrown from Sentry ErrorBoundary in Solid Start E2E test app',
+          value: 'Error 1 thrown from MyTraceLight ErrorBoundary in Solid Start E2E test app',
           mechanism: {
             type: 'auto.function.solid.error_boundary',
             handled: true,
@@ -36,7 +36,7 @@ test('captures a second exception after resetting the boundary', async ({ page }
     return (
       !errorEvent.type &&
       errorEvent.exception?.values?.[0]?.value ===
-        'Error 1 thrown from Sentry ErrorBoundary in Solid Start E2E test app'
+        'Error 1 thrown from MyTraceLight ErrorBoundary in Solid Start E2E test app'
     );
   });
 
@@ -49,7 +49,7 @@ test('captures a second exception after resetting the boundary', async ({ page }
       values: [
         {
           type: 'Error',
-          value: 'Error 1 thrown from Sentry ErrorBoundary in Solid Start E2E test app',
+          value: 'Error 1 thrown from MyTraceLight ErrorBoundary in Solid Start E2E test app',
           mechanism: {
             type: 'auto.function.solid.error_boundary',
             handled: true,
@@ -64,7 +64,7 @@ test('captures a second exception after resetting the boundary', async ({ page }
     return (
       !errorEvent.type &&
       errorEvent.exception?.values?.[0]?.value ===
-        'Error 2 thrown from Sentry ErrorBoundary in Solid Start E2E test app'
+        'Error 2 thrown from MyTraceLight ErrorBoundary in Solid Start E2E test app'
     );
   });
 
@@ -77,7 +77,7 @@ test('captures a second exception after resetting the boundary', async ({ page }
       values: [
         {
           type: 'Error',
-          value: 'Error 2 thrown from Sentry ErrorBoundary in Solid Start E2E test app',
+          value: 'Error 2 thrown from MyTraceLight ErrorBoundary in Solid Start E2E test app',
           mechanism: {
             type: 'auto.function.solid.error_boundary',
             handled: true,

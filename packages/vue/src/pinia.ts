@@ -4,7 +4,7 @@ import {
   getCurrentScope,
   getGlobalScope,
   setNormalizationDepthOverrideHint,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import type { Ref } from 'vue';
 
 // Inline Pinia types
@@ -18,7 +18,7 @@ type PiniaPlugin = (context: {
   pinia: { state: Ref<Record<string, StateTree>> };
 }) => void;
 
-type SentryPiniaPluginOptions = {
+type MyTraceLightPiniaPluginOptions = {
   attachPiniaState: boolean;
   addBreadcrumbs: boolean;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -27,7 +27,7 @@ type SentryPiniaPluginOptions = {
   stateTransformer: (state: Record<string, unknown>) => any;
 };
 
-const DEFAULT_PINIA_PLUGIN_OPTIONS: SentryPiniaPluginOptions = {
+const DEFAULT_PINIA_PLUGIN_OPTIONS: MyTraceLightPiniaPluginOptions = {
   attachPiniaState: true,
   addBreadcrumbs: true,
   actionTransformer: action => action,
@@ -36,7 +36,7 @@ const DEFAULT_PINIA_PLUGIN_OPTIONS: SentryPiniaPluginOptions = {
 
 const getAllStoreStates = (
   pinia: { state: Ref<Record<string, StateTree>> },
-  stateTransformer?: SentryPiniaPluginOptions['stateTransformer'],
+  stateTransformer?: MyTraceLightPiniaPluginOptions['stateTransformer'],
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): any => {
   const states: Record<string, unknown> = {};
@@ -52,10 +52,10 @@ const getAllStoreStates = (
   }
 };
 
-export const createSentryPiniaPlugin: (
-  userOptions?: Partial<SentryPiniaPluginOptions>,
+export const createMyTraceLightPiniaPlugin: (
+  userOptions?: Partial<MyTraceLightPiniaPluginOptions>,
 ) => PiniaPlugin = userOptions => {
-  const options: SentryPiniaPluginOptions = { ...DEFAULT_PINIA_PLUGIN_OPTIONS, ...userOptions };
+  const options: MyTraceLightPiniaPluginOptions = { ...DEFAULT_PINIA_PLUGIN_OPTIONS, ...userOptions };
 
   const plugin: PiniaPlugin = ({ store, pinia }) => {
     options.attachPiniaState !== false &&

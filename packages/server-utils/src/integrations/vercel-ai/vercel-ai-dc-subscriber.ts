@@ -39,7 +39,7 @@ import {
   GEN_AI_INVOKE_AGENT,
   GEN_AI_RERANK,
 } from '@sentry/conventions/op';
-import type { Span, SpanAttributes } from '@sentry/core';
+import type { Span, SpanAttributes } from '@mytracelight/core';
 import {
   _INTERNAL_skipAiProviderWrapping,
   captureException,
@@ -53,7 +53,7 @@ import {
   startInactiveSpan,
   stringify,
   withScope,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import type { TracingChannel } from 'node:diagnostics_channel';
 import { getEvaluationInputMessages, getEvaluationOutputMessages } from '../../ai/core/decide';
 import { GEN_AI_TOOL_CALL_ID_ATTRIBUTE } from '../../ai/core/gen-ai-attributes';
@@ -188,7 +188,7 @@ export function clearOperationCallId(callId: string): void {
 
 /**
  * The OpenAI Conversations API id from `providerOptions.openai.conversation` (or `azure`): the one
- * provider-level value that is the same on every turn. A `Sentry.setConversationId()` value still wins,
+ * provider-level value that is the same on every turn. A `MyTraceLight.setConversationId()` value still wins,
  * since `conversationIdIntegration` writes it on `spanStart`, after these start attributes.
  */
 function getOpenAiConversationId(providerOptions: unknown): string | undefined {
@@ -306,7 +306,7 @@ export interface VercelAiChannelMessage {
  * is responsible for, when `start` fires, calling `transformStart(data)` and storing the returned
  * span on `data._sentrySpan` so the subscriber's `asyncEnd`/`error` handlers can read it.
  *
- * Node passes `@sentry/opentelemetry/tracing-channel`, which uses `bindStore` to additionally make
+ * Node passes `@mytracelight/opentelemetry/tracing-channel`, which uses `bindStore` to additionally make
  * the span the active OTel context for the duration of the traced operation. That is what makes
  * nested AI SDK operations (model calls, tool calls) become children of the enclosing span without
  * any manual parent bookkeeping here.
@@ -347,7 +347,7 @@ export function runVercelAiSpanEnd(span: Span, result: GenAiSpanResult<unknown>)
 }
 
 /**
- * Subscribe Sentry span handlers to the `ai` SDK's native telemetry tracing channel (`ai:telemetry`,
+ * Subscribe MyTraceLight span handlers to the `ai` SDK's native telemetry tracing channel (`ai:telemetry`,
  * available in `ai` >= 7) and emit fully-formed `gen_ai.*` spans directly — no OpenTelemetry span
  * post-processing involved.
  *

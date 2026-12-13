@@ -3,7 +3,7 @@ import { onRequest } from '../../../src/integration/middleware';
 
 vi.mock('../../../src/server/meta', () => ({
   getTracingMetaTagValues: () => ({
-    sentryTrace: '<meta name="sentry-trace" content="123">',
+    mytracelightTrace: '<meta name="sentry-trace" content="123">',
     baggage: '<meta name="baggage" content="abc">',
   }),
 }));

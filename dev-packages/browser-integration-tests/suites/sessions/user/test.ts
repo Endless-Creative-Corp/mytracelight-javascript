@@ -1,8 +1,8 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { waitForSession } from '../../../utils/helpers';
 
-sentryTest('updates the session when the user is set after the initial session', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('updates the session when the user is set after the initial session', async ({ getLocalTestUrl, page }) => {
   const initialSessionPromise = waitForSession(page, s => !!s.init && s.status === 'ok');
 
   const url = await getLocalTestUrl({ testDir: __dirname });
@@ -41,7 +41,7 @@ sentryTest('updates the session when the user is set after the initial session',
   });
 });
 
-sentryTest('includes the user id in the exited session', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('includes the user id in the exited session', async ({ getLocalTestUrl, page }) => {
   const initialSessionPromise = waitForSession(page, s => !!s.init && s.status === 'ok');
 
   const url = await getLocalTestUrl({ testDir: __dirname });
@@ -68,7 +68,7 @@ sentryTest('includes the user id in the exited session', async ({ getLocalTestUr
   });
 });
 
-sentryTest('includes the user id in the subsequent session', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('includes the user id in the subsequent session', async ({ getLocalTestUrl, page }) => {
   const initialSessionPromise = waitForSession(page, s => !!s.init && s.status === 'ok');
 
   const url = await getLocalTestUrl({ testDir: __dirname });

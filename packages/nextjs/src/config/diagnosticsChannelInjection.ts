@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module';
 
 /**
- * Instrumented packages verified (via e2e) to bundle correctly, removed from Sentry's own
+ * Instrumented packages verified (via e2e) to bundle correctly, removed from MyTraceLight's own
  * `serverExternalPackages` defaults so the build-time loader can transform them. Everything else
  * stays external and is instrumented by the runtime module hook instead. Deliberately an
  * allowlist — bundling can break packages outright (e.g. `mysql` 2.x under Turbopack).
@@ -9,21 +9,21 @@ import { createRequire } from 'node:module';
 export const BUNDLE_SAFE_INSTRUMENTED_PACKAGES = ['ioredis'];
 
 /**
- * `@sentry/server-runtime-injection` (where `register.ts` and the bundled orchestrion runtime ship)
+ * `@mytracelight/server-runtime-injection` (where `register.ts` and the bundled orchestrion runtime ship)
  * must stay external: `register.ts` passes its own `__filename`/`import.meta.url` as the `parentURL`
  * for `Module.register()` and resolves the ESM loader hook relative to that same location, so both
  * only work while the code still lives at its real `node_modules` location. Bundled into an app
  * server chunk instead, they would resolve from the chunk's output location, where neither the hook
  * nor the vendored transformer it loads exists.
  *
- * `@sentry/server-utils` (the barrel + bundler plugins) is NOT here — it is meant to be bundled; the
- * build-time snippet's `@sentry/server-utils` import is handled separately by the code-transform.
+ * `@mytracelight/server-utils` (the barrel + bundler plugins) is NOT here — it is meant to be bundled; the
+ * build-time snippet's `@mytracelight/server-utils` import is handled separately by the code-transform.
  */
-export const ORCHESTRION_RUNTIME_EXTERNAL_PACKAGES = ['@sentry/server-runtime-injection'];
+export const ORCHESTRION_RUNTIME_EXTERNAL_PACKAGES = ['@mytracelight/server-runtime-injection'];
 
-// `require` anchored at THIS package (`@sentry/nextjs`), which depends on
-// `@sentry/server-runtime-injection` — so the resolvability check below works even under isolated
-// installs (pnpm), where a resolver anchored at `@sentry/server-utils` could not see it.
+// `require` anchored at THIS package (`@mytracelight/nextjs`), which depends on
+// `@mytracelight/server-runtime-injection` — so the resolvability check below works even under isolated
+// installs (pnpm), where a resolver anchored at `@mytracelight/server-utils` could not see it.
 let nextjsRequire: NodeJS.Require;
 /*! rollup-include-cjs-only */
 nextjsRequire = createRequire(__filename);
@@ -49,11 +49,11 @@ export function filterInstrumentedExternals(externals: string[], packagesToBundl
 }
 
 /**
- * Where the generated forwarders live — one CJS one-liner per `@sentry/server-runtime-injection` entrypoint
- * (see `scripts/buildRollup.ts`). Forwarding through `@sentry/nextjs`, always a direct dependency,
+ * Where the generated forwarders live — one CJS one-liner per `@mytracelight/server-runtime-injection` entrypoint
+ * (see `scripts/buildRollup.ts`). Forwarding through `@mytracelight/nextjs`, always a direct dependency,
  * is what makes the emitted specifier both resolvable from `.next/server/**` and relocation-safe.
  */
-const ORCHESTRION_FORWARDER_PREFIX = '@sentry/nextjs/orchestrion-runtime/';
+const ORCHESTRION_FORWARDER_PREFIX = '@mytracelight/nextjs/orchestrion-runtime/';
 
 /** The forwarder specifier mirroring `request`: `<pkg>/a/b` → `…/orchestrion-runtime/a/b`. */
 export function getOrchestrionForwarderSpecifier(request: string, externalPackage: string): string {

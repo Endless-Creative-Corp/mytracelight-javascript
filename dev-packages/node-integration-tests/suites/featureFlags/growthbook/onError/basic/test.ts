@@ -1,5 +1,5 @@
 import { afterAll, test } from 'vitest';
-import { FLAG_BUFFER_SIZE } from '@sentry-internal/node-integration-tests';
+import { FLAG_BUFFER_SIZE } from '@mytracelight-internal/node-integration-tests';
 import { cleanupChildProcesses, createRunner } from '../../../../../utils/runner';
 
 afterAll(() => {

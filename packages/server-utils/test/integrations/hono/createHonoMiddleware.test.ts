@@ -1,4 +1,4 @@
-import { setAsyncContextStrategy, withIsolationScope } from '@sentry/core';
+import { setAsyncContextStrategy, withIsolationScope } from '@mytracelight/core';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 // Spy on the request/response handlers so we can assert exactly how many times they run.
@@ -27,7 +27,7 @@ describe('createHonoRequestMiddleware — duplicate registration handling', () =
     captureContextError.mockClear();
   });
 
-  it('runs request/response handling exactly once when two Sentry middlewares wrap the same request', async () => {
+  it('runs request/response handling exactly once when two MyTraceLight middlewares wrap the same request', async () => {
     const outer = createHonoRequestMiddleware({ runtime: 'node' });
     const inner = createHonoRequestMiddleware({ runtime: 'node' });
     const context = fakeContext();
@@ -90,7 +90,7 @@ describe('createHonoRequestMiddleware — duplicate registration handling', () =
     const userShouldHandleError = (): boolean => true;
     // Outer middleware mirrors the auto-instrumentation: registered first, no shouldHandleError.
     const auto = createHonoRequestMiddleware({ runtime: 'node' });
-    // Inner middleware mirrors a manual `sentry({ shouldHandleError })`: deduplicated behind `auto`.
+    // Inner middleware mirrors a manual `mytracelight({ shouldHandleError })`: deduplicated behind `auto`.
     const manual = createHonoRequestMiddleware({ runtime: 'node', shouldHandleError: userShouldHandleError });
     const context = fakeContext();
 

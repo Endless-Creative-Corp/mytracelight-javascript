@@ -10,7 +10,7 @@ import { safeCallback } from '../utils/safeCallback';
  * Makes a sampling decision for the given options.
  *
  * Called every time a root span is created. Only root spans which emerge with a `sampled` value of `true` will be
- * sent to Sentry.
+ * sent to MyTraceLight.
  */
 export function sampleSpan(
   options: Pick<CoreOptions, 'tracesSampleRate' | 'tracesSampler'>,

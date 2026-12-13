@@ -1,3 +1,3 @@
-Sentry.captureMessage('a');
+MyTraceLight.captureMessage('a');
 
-Sentry.captureException(new Error('test_simple_breadcrumb_error'));
+MyTraceLight.captureException(new Error('test_simple_breadcrumb_error'));

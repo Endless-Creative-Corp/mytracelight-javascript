@@ -1,13 +1,13 @@
 import { describe, expect, it } from '@effect/vitest';
-import * as sentryCore from '@sentry/core';
-import * as sentryCoreBrowser from '@sentry/core/browser';
-import type { Log } from '@sentry/core';
-import { getClient, getMainCarrier, SDK_VERSION } from '@sentry/core';
+import * as mytracelightCore from '@mytracelight/core';
+import * as mytracelightCoreBrowser from '@mytracelight/core/browser';
+import type { Log } from '@mytracelight/core';
+import { getClient, getMainCarrier, SDK_VERSION } from '@mytracelight/core';
 import { Effect, Layer } from 'effect';
 import * as References from 'effect/References';
 import { afterEach, beforeEach, vi } from 'vitest';
-import * as sentryClient from '../src/index.client';
-import * as sentryServer from '../src/index.server';
+import * as mytracelightClient from '../src/index.client';
+import * as mytracelightServer from '../src/index.server';
 
 const TEST_DSN = 'https://username@domain/123';
 
@@ -22,20 +22,20 @@ describe.each([
   [
     {
       subSdkName: 'browser',
-      Sentry: sentryClient,
-      startInactiveSpan: sentryCoreBrowser as { startInactiveSpan: typeof sentryCore.startInactiveSpan },
+      MyTraceLight: mytracelightClient,
+      startInactiveSpan: mytracelightCoreBrowser as { startInactiveSpan: typeof mytracelightCore.startInactiveSpan },
     },
   ],
   [
     {
       subSdkName: 'node',
-      Sentry: sentryServer,
-      startInactiveSpan: sentryCore as { startInactiveSpan: typeof sentryCore.startInactiveSpan },
+      MyTraceLight: mytracelightServer,
+      startInactiveSpan: mytracelightCore as { startInactiveSpan: typeof mytracelightCore.startInactiveSpan },
     },
   ],
-])('layer ($subSdkName)', ({ subSdkName, Sentry, startInactiveSpan }) => {
+])('layer ($subSdkName)', ({ subSdkName, MyTraceLight, startInactiveSpan }) => {
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   afterEach(() => {
@@ -43,7 +43,7 @@ describe.each([
   });
 
   it('creates a valid Effect layer', () => {
-    const layer = Sentry.layer({
+    const layer = MyTraceLight.layer({
       dsn: TEST_DSN,
       transport: getMockTransport(),
     });
@@ -59,14 +59,14 @@ describe.each([
       const client = getClient();
       const metadata = client?.getOptions()._metadata?.sdk;
 
-      expect(metadata?.name).toBe('sentry.javascript.effect');
+      expect(metadata?.name).toBe('mytracelight.javascript.effect');
       expect(metadata?.packages).toEqual([
-        { name: 'npm:@sentry/effect', version: SDK_VERSION },
-        { name: `npm:@sentry/${subSdkName}`, version: SDK_VERSION },
+        { name: 'npm:@mytracelight/effect', version: SDK_VERSION },
+        { name: `npm:@mytracelight/${subSdkName}`, version: SDK_VERSION },
       ]);
     }).pipe(
       Effect.provide(
-        Sentry.layer({
+        MyTraceLight.layer({
           dsn: TEST_DSN,
           transport: getMockTransport(),
         }),
@@ -80,7 +80,7 @@ describe.each([
       expect(result).toBe('test-result');
     }).pipe(
       Effect.provide(
-        Sentry.layer({
+        MyTraceLight.layer({
           dsn: TEST_DSN,
           transport: getMockTransport(),
         }),
@@ -98,11 +98,11 @@ describe.each([
     }).pipe(
       Effect.provide(
         Layer.mergeAll(
-          Sentry.layer({
+          MyTraceLight.layer({
             dsn: TEST_DSN,
             transport: getMockTransport(),
           }),
-          Sentry.layerTracer,
+          MyTraceLight.layerTracer,
         ),
       ),
     ),
@@ -121,11 +121,11 @@ describe.each([
     }).pipe(
       Effect.provide(
         Layer.mergeAll(
-          Sentry.layer({
+          MyTraceLight.layer({
             dsn: TEST_DSN,
             transport: getMockTransport(),
           }),
-          Sentry.layerTracer,
+          MyTraceLight.layerTracer,
         ),
       ),
     ),
@@ -140,7 +140,7 @@ describe.each([
     }).pipe(
       Effect.provide(
         Layer.mergeAll(
-          Sentry.layer({
+          MyTraceLight.layer({
             dsn: TEST_DSN,
             enableLogs: true,
             beforeSendLog: log => {
@@ -149,7 +149,7 @@ describe.each([
             },
             transport: getMockTransport(),
           }),
-          Sentry.layerLogger,
+          MyTraceLight.layerLogger,
         ),
       ),
     );
@@ -171,12 +171,12 @@ describe.each([
       Effect.provideService(References.MinimumLogLevel, 'All'),
       Effect.provide(
         Layer.mergeAll(
-          Sentry.layer({
+          MyTraceLight.layer({
             dsn: TEST_DSN,
             transport: getMockTransport(),
           }),
-          Sentry.layerTracer,
-          Sentry.layerLogger,
+          MyTraceLight.layerTracer,
+          MyTraceLight.layerLogger,
         ),
       ),
     ),

@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
-import { parseBaggageHeader } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
+import { parseBaggageHeader } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import {
   envelopeRequestParser,
   eventAndTraceHeaderRequestParser,
@@ -15,7 +15,7 @@ import {
   waitForStreamedSpanAndTraceHeaderOnUrl,
 } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
 const SAMPLED_TRACE_ID = '12345678901234567890123456789012';
 const SAMPLED_SPAN_ID = '1234567890123456';
@@ -23,17 +23,17 @@ const UNSAMPLED_TRACE_ID = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 const DEFERRED_TRACE_ID = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
 
 for (const lifecycle of ['stream', 'static'] as const) {
-  sentryTest.describe(`traceLifecycle: ${lifecycle}`, () => {
-    sentryTest.beforeEach(async ({ page }) => {
+  mytracelightTest.describe(`traceLifecycle: ${lifecycle}`, () => {
+    mytracelightTest.beforeEach(async ({ page }) => {
       await page.addInitScript(lifecycle => {
         (window as any)._testTraceLifecycle = lifecycle;
       }, lifecycle);
-      await page.route('http://sentry-test-site.example/**', route => {
+      await page.route('http://mytracelight-test-site.example/**', route => {
         return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({}) });
       });
     });
 
-    sentryTest(
+    mytracelightTest(
       'continueTrace continues a sampled incoming trace into span and outgoing request',
       async ({ getLocalTestUrl, page }) => {
         const url = await getLocalTestUrl({ testDir: __dirname });
@@ -41,7 +41,7 @@ for (const lifecycle of ['stream', 'static'] as const) {
           ? waitForStreamedSpanAndTraceHeaderOnUrl(page, url)
           : waitForTransactionRequestOnUrl(page, url));
 
-        const outgoingRequestPromise = page.waitForRequest('http://sentry-test-site.example/**');
+        const outgoingRequestPromise = page.waitForRequest('http://mytracelight-test-site.example/**');
 
         // The incoming DSC is frozen as-is.
         const expectedTraceHeader = {
@@ -89,7 +89,7 @@ for (const lifecycle of ['stream', 'static'] as const) {
       },
     );
 
-    sentryTest(
+    mytracelightTest(
       'continueTrace continues an unsampled incoming trace without emitting a span',
       async ({ getLocalTestUrl, page }) => {
         const url = await getLocalTestUrl({ testDir: __dirname });
@@ -97,7 +97,7 @@ for (const lifecycle of ['stream', 'static'] as const) {
           ? waitForStreamedSpanAndTraceHeaderOnUrl(page, url)
           : waitForTransactionRequestOnUrl(page, url));
 
-        const outgoingRequestPromise = page.waitForRequest('http://sentry-test-site.example/**');
+        const outgoingRequestPromise = page.waitForRequest('http://mytracelight-test-site.example/**');
         const errorPromise = waitForErrorRequest(page);
         const spans = collectStreamedSpans(page);
         await page.locator('#unsampled').click();
@@ -127,13 +127,13 @@ for (const lifecycle of ['stream', 'static'] as const) {
         });
 
         if (lifecycle === 'stream') {
-          await page.evaluate(() => (window as any).Sentry.flush());
+          await page.evaluate(() => (window as any).MyTraceLight.flush());
           expect(spans.some(span => span.trace_id === UNSAMPLED_TRACE_ID)).toBe(false);
         }
       },
     );
 
-    sentryTest(
+    mytracelightTest(
       'continueTrace continues a deferred-sampling incoming trace and applies the local sample rate',
       async ({ getLocalTestUrl, page }) => {
         const url = await getLocalTestUrl({ testDir: __dirname });
@@ -141,7 +141,7 @@ for (const lifecycle of ['stream', 'static'] as const) {
           ? waitForStreamedSpanAndTraceHeaderOnUrl(page, url)
           : waitForTransactionRequestOnUrl(page, url));
 
-        const outgoingRequestPromise = page.waitForRequest('http://sentry-test-site.example/**');
+        const outgoingRequestPromise = page.waitForRequest('http://mytracelight-test-site.example/**');
 
         const expectedTraceHeader = {
           trace_id: DEFERRED_TRACE_ID,
@@ -189,7 +189,7 @@ for (const lifecycle of ['stream', 'static'] as const) {
       },
     );
 
-    sentryTest('continueTrace with no incoming trace starts a fresh trace', async ({ getLocalTestUrl, page }) => {
+    mytracelightTest('continueTrace with no incoming trace starts a fresh trace', async ({ getLocalTestUrl, page }) => {
       const url = await getLocalTestUrl({ testDir: __dirname });
 
       if (lifecycle === 'stream') {

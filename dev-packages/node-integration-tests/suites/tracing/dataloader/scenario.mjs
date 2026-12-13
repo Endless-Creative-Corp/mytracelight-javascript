@@ -1,4 +1,4 @@
-import { startExpressServerAndSendPortToRunner } from '@sentry-internal/node-integration-tests';
+import { startExpressServerAndSendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 import Dataloader from 'dataloader';
 import express from 'express';
 

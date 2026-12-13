@@ -10,7 +10,7 @@ import {
   URL_FULL,
 } from '@sentry/conventions/attributes';
 import { GEN_AI_DECIDE, HTTP_SERVER } from '@sentry/conventions/op';
-import { collectStreamedSpans, getSpanOp, SerializedStreamedSpan } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp, SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
 
 const APP = 'node-mastra';
 const TICKET = 'My checkout page shows a blank screen after I click Pay.';

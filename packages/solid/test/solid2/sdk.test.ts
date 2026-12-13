@@ -1,9 +1,9 @@
-import { SDK_VERSION } from '@sentry/browser';
-import * as SentryBrowser from '@sentry/browser';
+import { SDK_VERSION } from '@mytracelight/browser';
+import * as MyTraceLightBrowser from '@mytracelight/browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { init } from '../../src/solid2/client';
 
-const browserInit = vi.spyOn(SentryBrowser, 'init');
+const browserInit = vi.spyOn(MyTraceLightBrowser, 'init');
 
 describe('init', () => {
   beforeEach(() => {
@@ -11,15 +11,15 @@ describe('init', () => {
   });
 
   it('sets the SDK metadata', () => {
-    init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+    init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
     expect(browserInit).toHaveBeenCalledTimes(1);
     expect(browserInit).toHaveBeenLastCalledWith(
       expect.objectContaining({
         _metadata: {
           sdk: {
-            name: 'sentry.javascript.solid',
-            packages: [{ name: 'npm:@sentry/solid', version: SDK_VERSION }],
+            name: 'mytracelight.javascript.solid',
+            packages: [{ name: 'npm:@mytracelight/solid', version: SDK_VERSION }],
             version: SDK_VERSION,
             settings: { infer_ip: 'auto' },
           },
@@ -29,7 +29,7 @@ describe('init', () => {
   });
 
   it('adds solidErrorsIntegration to the default integrations', () => {
-    init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+    init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
     expect(browserInit).toHaveBeenLastCalledWith(
       expect.objectContaining({

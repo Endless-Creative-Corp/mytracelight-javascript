@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequest } from '../../../../../utils/helpers';
 import {
   collectReplayRequests,
@@ -7,21 +7,21 @@ import {
   shouldSkipReplayTest,
 } from '../../../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest('captures correct timestamps', async ({ getLocalTestUrl, page, browserName }) => {
+mytracelightTest('captures correct timestamps', async ({ getLocalTestUrl, page, browserName }) => {
   // These are a bit flaky on non-chromium browsers
   if (browserName !== 'chromium') {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
-  await page.route('http://sentry-test.io/foo', route => {
+  await page.route('http://mytracelight-test.io/foo', route => {
     return route.fulfill({
       status: 200,
     });
   });
 
-  await page.route(/^https:\/\/dsn\.ingest\.sentry\.io\//, async route => {
+  await page.route(/^https:\/\/dsn\.ingest\.mytracelight\.io\//, async route => {
     await new Promise(resolve => setTimeout(resolve, 10));
     return route.fulfill({
       status: 200,
@@ -41,7 +41,7 @@ sentryTest('captures correct timestamps', async ({ getLocalTestUrl, page, browse
   void page.evaluate(() => {
     const xhr = new XMLHttpRequest();
 
-    xhr.open('POST', 'http://sentry-test.io/foo');
+    xhr.open('POST', 'http://mytracelight-test.io/foo');
     xhr.setRequestHeader('Accept', 'application/json');
     xhr.setRequestHeader('Content-Type', 'application/json');
     xhr.setRequestHeader('Cache', 'no-cache');
@@ -50,8 +50,8 @@ sentryTest('captures correct timestamps', async ({ getLocalTestUrl, page, browse
 
     xhr.addEventListener('readystatechange', function () {
       if (xhr.readyState === 4) {
-        // @ts-expect-error Sentry is a global
-        setTimeout(() => Sentry.captureException('test error', 0));
+        // @ts-expect-error MyTraceLight is a global
+        setTimeout(() => MyTraceLight.captureException('test error', 0));
       }
     });
   });

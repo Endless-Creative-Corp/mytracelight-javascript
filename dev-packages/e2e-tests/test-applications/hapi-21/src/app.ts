@@ -1,6 +1,6 @@
 import Boom from '@hapi/boom';
 import Hapi from '@hapi/hapi';
-import * as Sentry from './sentry';
+import * as MyTraceLight from './mytracelight';
 
 export const server = Hapi.server({
   port: 3030,
@@ -19,7 +19,7 @@ server.route({
   method: 'GET',
   path: '/test-param/{param}',
   handler: function (request) {
-    Sentry.setAttribute(`param-${request.params.param}`, 'yes');
+    MyTraceLight.setAttribute(`param-${request.params.param}`, 'yes');
 
     return { paramWas: request.params.param };
   },
@@ -29,7 +29,7 @@ server.route({
   method: 'GET',
   path: '/test-log',
   handler: function () {
-    Sentry.logger.debug('Accessed /test-log route');
+    MyTraceLight.logger.debug('Accessed /test-log route');
     return { message: 'Log sent' };
   },
 });
@@ -38,9 +38,9 @@ server.route({
   method: 'GET',
   path: '/test-error',
   handler: async function () {
-    const exceptionId = Sentry.captureException(new Error('This is an error'));
+    const exceptionId = MyTraceLight.captureException(new Error('This is an error'));
 
-    await Sentry.flush(2000);
+    await MyTraceLight.flush(2000);
 
     return { exceptionId };
   },
@@ -98,10 +98,10 @@ server.route({
   method: 'GET',
   path: '/test-isolation/{id}',
   handler: async function (request) {
-    Sentry.setTag('isolation-id', request.params.id);
+    MyTraceLight.setTag('isolation-id', request.params.id);
     // Lets the concurrent requests of the isolation test overlap.
     await new Promise(resolve => setTimeout(resolve, 200));
-    Sentry.captureException(new Error(`Isolated error ${request.params.id}`));
+    MyTraceLight.captureException(new Error(`Isolated error ${request.params.id}`));
     return {};
   },
 });

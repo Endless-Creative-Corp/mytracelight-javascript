@@ -1,4 +1,4 @@
-import { withServerActionInstrumentation } from '@sentry/solidstart';
+import { withServerActionInstrumentation } from '@mytracelight/solidstart';
 import { createAsync } from '@solidjs/router';
 
 const getPrefecture = async () => {

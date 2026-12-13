@@ -1,8 +1,8 @@
 import Anthropic from '@anthropic-ai/sdk';
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
 // Return a canned response so the `@anthropic-ai/sdk` runs on workerd without hitting the network.
@@ -21,9 +21,9 @@ const mockFetch: typeof fetch = async () =>
     { status: 200, headers: { 'content-type': 'application/json' } },
   );
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1.0,
     dataCollection: { genAI: { inputs: true, outputs: true } },
   }),
@@ -31,7 +31,7 @@ export default Sentry.withSentry(
     async fetch(_request, _env, _ctx) {
       // Wrapped in-request so the SDK is initialized when recording options are resolved, which is
       // also the only place a real Worker can read its API key from `env`.
-      const client = Sentry.instrumentAnthropicAiClient(new Anthropic({ apiKey: 'mock-api-key', fetch: mockFetch }));
+      const client = MyTraceLight.instrumentAnthropicAiClient(new Anthropic({ apiKey: 'mock-api-key', fetch: mockFetch }));
 
       const response = await client.messages.create({
         model: 'claude-3-haiku-20240307',

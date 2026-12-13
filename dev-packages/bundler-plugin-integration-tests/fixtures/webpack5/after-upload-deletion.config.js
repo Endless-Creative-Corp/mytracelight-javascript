@@ -1,5 +1,5 @@
-import { sentryWebpackPlugin } from "@sentry/bundler-plugins/webpack";
-import { sentryConfig } from "../configs/after-upload-deletion.config.js";
+import { mytracelightWebpackPlugin } from "@mytracelight/bundler-plugins/webpack";
+import { mytracelightConfig } from "../configs/after-upload-deletion.config.js";
 import { resolve } from "node:path";
 
 export default {
@@ -14,5 +14,5 @@ export default {
     minimize: false,
   },
   mode: "production",
-  plugins: [sentryWebpackPlugin(sentryConfig)],
+  plugins: [mytracelightWebpackPlugin(mytracelightConfig)],
 };

@@ -1,12 +1,12 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
-Sentry.init({
+MyTraceLight.init({
   traceLifecycle: 'static',
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   integrations: [
-    Sentry.browserTracingIntegration({
+    MyTraceLight.browserTracingIntegration({
       idleTimeout: 4000,
       enableLongTask: false,
       enableInp: true,
@@ -17,7 +17,7 @@ Sentry.init({
   tracesSampleRate: 1,
   // A plain (non-streamed) `beforeSendSpan` operates on the v1 `SpanJSON`. INP is sent as a v2 span,
   // so this verifies the static callback still runs and its changes are carried into the v2 span.
-  beforeSendSpan: Sentry.withStaticSpan(span => {
+  beforeSendSpan: MyTraceLight.withStaticSpan(span => {
     if (span.op === 'ui.interaction.click') {
       span.description = 'scrubbed';
       span.data['custom.attribute'] = 'from-before-send-span';
@@ -28,10 +28,10 @@ Sentry.init({
   debug: true,
 });
 
-const client = Sentry.getClient();
+const client = MyTraceLight.getClient();
 
 // Force page load transaction name to a testable value
-Sentry.startBrowserTracingPageLoadSpan(client, {
+MyTraceLight.startBrowserTracingPageLoadSpan(client, {
   name: 'test-url',
   attributes: {
     ['sentry.segment.name.source']: 'url',

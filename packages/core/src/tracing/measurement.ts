@@ -1,7 +1,7 @@
 import { DEBUG_BUILD } from '../debug-build';
 import {
-  SEMANTIC_ATTRIBUTE_SENTRY_MEASUREMENT_UNIT,
-  SEMANTIC_ATTRIBUTE_SENTRY_MEASUREMENT_VALUE,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_MEASUREMENT_UNIT,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_MEASUREMENT_VALUE,
 } from '../semanticAttributes';
 import type { Measurements, MeasurementUnit } from '../types/measurement';
 import type { TimedEvent } from '../types/timedEvent';
@@ -18,8 +18,8 @@ export function setMeasurement(name: string, value: number, unit: MeasurementUni
   if (rootSpan) {
     DEBUG_BUILD && debug.log(`[Measurement] Setting measurement on root span: ${name} = ${value} ${unit}`);
     rootSpan.addEvent(name, {
-      [SEMANTIC_ATTRIBUTE_SENTRY_MEASUREMENT_VALUE]: value,
-      [SEMANTIC_ATTRIBUTE_SENTRY_MEASUREMENT_UNIT]: unit as string,
+      [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_MEASUREMENT_VALUE]: value,
+      [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_MEASUREMENT_UNIT]: unit as string,
     });
   }
 }
@@ -35,8 +35,8 @@ export function timedEventsToMeasurements(events: TimedEvent[]): Measurements | 
   const measurements: Measurements = {};
   events.forEach(event => {
     const attributes = event.attributes || {};
-    const unit = attributes[SEMANTIC_ATTRIBUTE_SENTRY_MEASUREMENT_UNIT] as MeasurementUnit | undefined;
-    const value = attributes[SEMANTIC_ATTRIBUTE_SENTRY_MEASUREMENT_VALUE] as number | undefined;
+    const unit = attributes[SEMANTIC_ATTRIBUTE_MYTRACELIGHT_MEASUREMENT_UNIT] as MeasurementUnit | undefined;
+    const value = attributes[SEMANTIC_ATTRIBUTE_MYTRACELIGHT_MEASUREMENT_VALUE] as number | undefined;
 
     if (typeof unit === 'string' && typeof value === 'number') {
       measurements[event.name] = { value, unit };

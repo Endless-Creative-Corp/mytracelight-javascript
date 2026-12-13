@@ -8,8 +8,8 @@ import type {
   TransportMakeRequestResponse,
   TransportRequest,
   TransportRequestExecutor,
-} from '@sentry/core';
-import { consoleSandbox, createTransport, suppressTracing } from '@sentry/core';
+} from '@mytracelight/core';
+import { consoleSandbox, createTransport, suppressTracing } from '@mytracelight/core';
 import { HttpsProxyAgent } from '../proxy';
 import type { HTTPModule } from './http-module';
 
@@ -44,7 +44,7 @@ function streamFromBody(body: Uint8Array | string): Readable {
 }
 
 /**
- * Creates a Transport that uses native the native 'http' and 'https' modules to send events to Sentry.
+ * Creates a Transport that uses native the native 'http' and 'https' modules to send events to MyTraceLight.
  */
 export function makeNodeTransport(options: NodeTransportOptions): Transport {
   let urlSegments: URL;
@@ -54,7 +54,7 @@ export function makeNodeTransport(options: NodeTransportOptions): Transport {
   } catch {
     consoleSandbox(() => {
       console.warn(
-        '[@sentry/node]: Invalid dsn or tunnel option, will not send any events. The tunnel option must be a full URL when used.',
+        '[@mytracelight/node]: Invalid dsn or tunnel option, will not send any events. The tunnel option must be a full URL when used.',
       );
     });
     return createTransport(options, () => Promise.resolve({}));

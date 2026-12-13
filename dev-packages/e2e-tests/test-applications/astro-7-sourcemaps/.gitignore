@@ -3,6 +3,6 @@ dist/
 node_modules/
 .DS_Store
 
-# Mock Sentry server artifacts
+# Mock MyTraceLight server artifacts
 .tmp_*
 /tmp_mock_chunks

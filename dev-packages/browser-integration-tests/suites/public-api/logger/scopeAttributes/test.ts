@@ -1,18 +1,18 @@
 import { expect } from '@playwright/test';
-import type { LogEnvelope } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
+import type { LogEnvelope } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import {
-  getFirstSentryEnvelopeRequest,
+  getFirstMyTraceLightEnvelopeRequest,
   properFullEnvelopeRequestParser,
   shouldSkipLogsTest,
 } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipLogsTest());
+mytracelightTest.skip(shouldSkipLogsTest());
 
-sentryTest('captures logs with scope attributes', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('captures logs with scope attributes', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
-  const event = await getFirstSentryEnvelopeRequest<LogEnvelope>(page, url, properFullEnvelopeRequestParser);
+  const event = await getFirstMyTraceLightEnvelopeRequest<LogEnvelope>(page, url, properFullEnvelopeRequestParser);
   const envelopeItems = event[1];
 
   expect(envelopeItems[0]).toEqual([
@@ -32,7 +32,7 @@ sentryTest('captures logs with scope attributes', async ({ getLocalTestUrl, page
           severity_number: 9,
           trace_id: expect.any(String),
           attributes: {
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
             log_attr: { value: 'log_attr_1', type: 'string' },
@@ -45,7 +45,7 @@ sentryTest('captures logs with scope attributes', async ({ getLocalTestUrl, page
           severity_number: 9,
           trace_id: expect.any(String),
           attributes: {
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
             global_scope_attr: { value: true, type: 'boolean' },
@@ -60,7 +60,7 @@ sentryTest('captures logs with scope attributes', async ({ getLocalTestUrl, page
           severity_number: 9,
           trace_id: expect.any(String),
           attributes: {
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
             global_scope_attr: { value: true, type: 'boolean' },
@@ -76,7 +76,7 @@ sentryTest('captures logs with scope attributes', async ({ getLocalTestUrl, page
           severity_number: 9,
           trace_id: expect.any(String),
           attributes: {
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
             global_scope_attr: { value: true, type: 'boolean' },
@@ -93,7 +93,7 @@ sentryTest('captures logs with scope attributes', async ({ getLocalTestUrl, page
           severity_number: 9,
           trace_id: expect.any(String),
           attributes: {
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
             global_scope_attr: { value: true, type: 'boolean' },

@@ -2,17 +2,17 @@
  * @vitest-environment jsdom
  */
 
-import { getRouteProvider, resolveCurrentRoute, setRouteProvider } from '@sentry/browser-utils';
-import * as SentryCore from '@sentry/core';
-import { debug, getCurrentScope, getTunnelPath, makeSession, setCurrentClient } from '@sentry/core';
+import { getRouteProvider, resolveCurrentRoute, setRouteProvider } from '@mytracelight/browser-utils';
+import * as MyTraceLightCore from '@mytracelight/core';
+import { debug, getCurrentScope, getTunnelPath, makeSession, setCurrentClient } from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { BrowserOptions } from '../src/client';
 import { applyDefaultOptions, BrowserClient } from '../src/client';
 import { WINDOW } from '../src/helpers';
 import { getDefaultBrowserClientOptions } from './helper/browser-client-options';
 
-vi.mock('@sentry/core', async importOriginal => {
-  const actual = await importOriginal<typeof SentryCore>();
+vi.mock('@mytracelight/core', async importOriginal => {
+  const actual = await importOriginal<typeof MyTraceLightCore>();
   return { ...actual, timestampInSeconds: vi.fn(actual.timestampInSeconds) };
 });
 
@@ -55,14 +55,14 @@ describe('BrowserClient', () => {
   it('checks the clocks for drift when the page is hidden and shown again', () => {
     client = new BrowserClient(getDefaultBrowserClientOptions());
     vi.spyOn(client, 'flush').mockReturnValue(Promise.resolve(true) as any);
-    vi.mocked(SentryCore.timestampInSeconds).mockClear();
+    vi.mocked(MyTraceLightCore.timestampInSeconds).mockClear();
 
     setDocumentHidden();
-    expect(SentryCore.timestampInSeconds).toHaveBeenCalled();
+    expect(MyTraceLightCore.timestampInSeconds).toHaveBeenCalled();
 
-    vi.mocked(SentryCore.timestampInSeconds).mockClear();
+    vi.mocked(MyTraceLightCore.timestampInSeconds).mockClear();
     setDocumentVisibility('visible');
-    expect(SentryCore.timestampInSeconds).toHaveBeenCalled();
+    expect(MyTraceLightCore.timestampInSeconds).toHaveBeenCalled();
   });
 
   it.each([
@@ -72,18 +72,18 @@ describe('BrowserClient', () => {
     ['pageshow', () => WINDOW],
   ])('checks the clocks for drift on %s', (eventName, getTarget) => {
     client = new BrowserClient(getDefaultBrowserClientOptions());
-    vi.mocked(SentryCore.timestampInSeconds).mockClear();
+    vi.mocked(MyTraceLightCore.timestampInSeconds).mockClear();
 
     getTarget().dispatchEvent(new Event(eventName));
 
-    expect(SentryCore.timestampInSeconds).toHaveBeenCalled();
+    expect(MyTraceLightCore.timestampInSeconds).toHaveBeenCalled();
   });
 
   it('removes its page lifecycle listeners when closed', async () => {
     client = new BrowserClient(getDefaultBrowserClientOptions());
     await client.close();
     const flushSpy = vi.spyOn(client, 'flush');
-    vi.mocked(SentryCore.timestampInSeconds).mockClear();
+    vi.mocked(MyTraceLightCore.timestampInSeconds).mockClear();
 
     setDocumentHidden();
     WINDOW.document.dispatchEvent(new Event('freeze'));
@@ -92,7 +92,7 @@ describe('BrowserClient', () => {
     WINDOW.dispatchEvent(new Event('pageshow'));
     await Promise.resolve();
 
-    expect(SentryCore.timestampInSeconds).not.toHaveBeenCalled();
+    expect(MyTraceLightCore.timestampInSeconds).not.toHaveBeenCalled();
     expect(flushSpy).not.toHaveBeenCalled();
   });
 
@@ -216,10 +216,10 @@ describe('applyDefaultOptions', () => {
     });
   });
 
-  it('picks up release from WINDOW.SENTRY_RELEASE.id', () => {
-    const releaseBefore = WINDOW.SENTRY_RELEASE;
+  it('picks up release from WINDOW.MYTRACELIGHT_RELEASE.id', () => {
+    const releaseBefore = WINDOW.MYTRACELIGHT_RELEASE;
 
-    WINDOW.SENTRY_RELEASE = { id: '1.0.0' };
+    WINDOW.MYTRACELIGHT_RELEASE = { id: '1.0.0' };
     const options = {
       tracesSampleRate: 0.5,
     };
@@ -232,7 +232,7 @@ describe('applyDefaultOptions', () => {
       parentSpanIsAlwaysRootSpan: true,
     });
 
-    WINDOW.SENTRY_RELEASE = releaseBefore;
+    WINDOW.MYTRACELIGHT_RELEASE = releaseBefore;
   });
 
   describe('`sentry-release` meta tag', () => {
@@ -254,14 +254,14 @@ describe('applyDefaultOptions', () => {
       expect(applyDefaultOptions({}).release).toBe('page-release');
     });
 
-    it('prefers the meta tag over WINDOW.SENTRY_RELEASE.id', () => {
-      const releaseBefore = WINDOW.SENTRY_RELEASE;
-      WINDOW.SENTRY_RELEASE = { id: 'chunk-release' };
+    it('prefers the meta tag over WINDOW.MYTRACELIGHT_RELEASE.id', () => {
+      const releaseBefore = WINDOW.MYTRACELIGHT_RELEASE;
+      WINDOW.MYTRACELIGHT_RELEASE = { id: 'chunk-release' };
       addReleaseMetaTag('page-release');
 
       expect(applyDefaultOptions({}).release).toBe('page-release');
 
-      WINDOW.SENTRY_RELEASE = releaseBefore;
+      WINDOW.MYTRACELIGHT_RELEASE = releaseBefore;
     });
 
     it('lets a passed in release take precedence over the meta tag', () => {
@@ -276,8 +276,8 @@ describe('applyDefaultOptions', () => {
       expect(applyDefaultOptions({ release: undefined }).release).toBe('page-release');
     });
 
-    it('lets a `__SENTRY_RELEASE__` define take precedence over the meta tag', () => {
-      vi.stubGlobal('__SENTRY_RELEASE__', 'bundle-release');
+    it('lets a `__MYTRACELIGHT_RELEASE__` define take precedence over the meta tag', () => {
+      vi.stubGlobal('__MYTRACELIGHT_RELEASE__', 'bundle-release');
       addReleaseMetaTag('page-release');
 
       expect(applyDefaultOptions({}).release).toBe('bundle-release');
@@ -290,20 +290,20 @@ describe('applyDefaultOptions', () => {
     });
 
     it('ignores an empty meta tag', () => {
-      const releaseBefore = WINDOW.SENTRY_RELEASE;
-      WINDOW.SENTRY_RELEASE = { id: 'chunk-release' };
+      const releaseBefore = WINDOW.MYTRACELIGHT_RELEASE;
+      WINDOW.MYTRACELIGHT_RELEASE = { id: 'chunk-release' };
       addReleaseMetaTag('');
 
       expect(applyDefaultOptions({}).release).toBe('chunk-release');
 
-      WINDOW.SENTRY_RELEASE = releaseBefore;
+      WINDOW.MYTRACELIGHT_RELEASE = releaseBefore;
     });
   });
 
-  it('passed in release takes precedence over WINDOW.SENTRY_RELEASE.id', () => {
-    const releaseBefore = WINDOW.SENTRY_RELEASE;
+  it('passed in release takes precedence over WINDOW.MYTRACELIGHT_RELEASE.id', () => {
+    const releaseBefore = WINDOW.MYTRACELIGHT_RELEASE;
 
-    WINDOW.SENTRY_RELEASE = { id: '1.0.0' };
+    WINDOW.MYTRACELIGHT_RELEASE = { id: '1.0.0' };
     const options = {
       release: '2.0.0',
       tracesSampleRate: 0.5,
@@ -317,7 +317,7 @@ describe('applyDefaultOptions', () => {
       parentSpanIsAlwaysRootSpan: true,
     });
 
-    WINDOW.SENTRY_RELEASE = releaseBefore;
+    WINDOW.MYTRACELIGHT_RELEASE = releaseBefore;
   });
 });
 
@@ -363,14 +363,14 @@ describe('SDK metadata', () => {
       const options = getDefaultBrowserClientOptions({
         _metadata: {
           sdk: {
-            name: 'sentry.javascript.angular',
+            name: 'mytracelight.javascript.angular',
           },
         },
       });
       const client = new BrowserClient(options);
 
       expect(client.getOptions()._metadata?.sdk).toEqual({
-        name: 'sentry.javascript.angular',
+        name: 'mytracelight.javascript.angular',
         settings: {
           infer_ip: 'auto',
         },
@@ -379,24 +379,24 @@ describe('SDK metadata', () => {
   });
 
   describe('sdk data', () => {
-    it('sets sdk.name to "sentry.javascript.browser" by default', () => {
+    it('sets sdk.name to "mytracelight.javascript.browser" by default', () => {
       const options = getDefaultBrowserClientOptions({});
       const client = new BrowserClient(options);
 
-      expect(client.getOptions()._metadata?.sdk?.name).toBe('sentry.javascript.browser');
+      expect(client.getOptions()._metadata?.sdk?.name).toBe('mytracelight.javascript.browser');
     });
 
     it("doesn't override already set sdk metadata", () => {
       const options = getDefaultBrowserClientOptions({
         _metadata: {
           sdk: {
-            name: 'sentry.javascript.angular',
+            name: 'mytracelight.javascript.angular',
           },
         },
       });
       const client = new BrowserClient(options);
 
-      expect(client.getOptions()._metadata?.sdk?.name).toBe('sentry.javascript.angular');
+      expect(client.getOptions()._metadata?.sdk?.name).toBe('mytracelight.javascript.angular');
     });
 
     it('preserves passed-in partial SDK metadata', () => {
@@ -415,9 +415,9 @@ describe('SDK metadata', () => {
       const client = new BrowserClient(options);
 
       expect(client.getOptions()._metadata?.sdk).toEqual({
-        name: 'sentry.javascript.browser',
+        name: 'mytracelight.javascript.browser',
         version: expect.any(String),
-        packages: [{ name: 'npm:@sentry/browser', version: expect.any(String) }],
+        packages: [{ name: 'npm:@mytracelight/browser', version: expect.any(String) }],
         settings: {
           infer_ip: 'auto',
         },

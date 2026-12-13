@@ -21,7 +21,7 @@ describe('hapi auto-instrumentation', () => {
       values: [
         {
           type: 'Error',
-          value: 'Sentry Test Error',
+          value: 'MyTraceLight Test Error',
         },
       ],
     },

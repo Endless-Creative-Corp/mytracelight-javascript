@@ -1,6 +1,6 @@
 import * as esbuild from "esbuild";
-import { sentryEsbuildPlugin } from "@sentry/bundler-plugins/esbuild";
-import { sentryConfig } from "../configs/sourcemaps-ignore-auto.config.js";
+import { mytracelightEsbuildPlugin } from "@mytracelight/bundler-plugins/esbuild";
+import { mytracelightConfig } from "../configs/sourcemaps-ignore-auto.config.js";
 
 await esbuild.build({
   entryPoints: ["./src/entry1.js", "./src/entry2.js"],
@@ -10,5 +10,5 @@ await esbuild.build({
   format: "esm",
   splitting: true,
   chunkNames: "[name]",
-  plugins: [sentryEsbuildPlugin(sentryConfig)],
+  plugins: [mytracelightEsbuildPlugin(mytracelightConfig)],
 });

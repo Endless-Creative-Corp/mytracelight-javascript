@@ -1,4 +1,4 @@
-import { stringMatchesSomePattern } from '@sentry/core';
+import { stringMatchesSomePattern } from '@mytracelight/core';
 
 /**
  * Cloudflare frameworks that build on Durable Objects (`agents`, `partyserver`, ...) manage their
@@ -52,7 +52,7 @@ const INTERNAL_TABLE_PREFIXES = ['cf_', 'pi_'];
 const INTERNAL_PREFIX_RE = /\b(?:cf|pi)_/i;
 
 // `CREATE [UNIQUE] INDEX [IF NOT EXISTS] <name> ON <table>` — the IF EXISTS shape mirrors DDL_RE
-// in @sentry/core.
+// in @mytracelight/core.
 const CREATE_INDEX_TABLE_RE =
   /^\s*CREATE\s+(?:UNIQUE\s+)?INDEX(?:\s+IF\s+(?:NOT\s+)?EXISTS)?\s+[^\s(,;)]+\s+ON\s+(?<table>[^\s(,;)]+)/i;
 

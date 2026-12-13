@@ -1,8 +1,8 @@
 ---
-import * as Sentry from '@sentry/astro';
+import * as MyTraceLight from '@mytracelight/astro';
 import Layout from '../layouts/Layout.astro';
 
-Sentry.logger.info('astro-6 server log', { 'e2e.attr': 'value' });
+MyTraceLight.logger.info('astro-6 server log', { 'e2e.attr': 'value' });
 ---
 
 <Layout title="Log">

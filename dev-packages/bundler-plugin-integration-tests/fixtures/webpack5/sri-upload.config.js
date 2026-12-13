@@ -1,7 +1,7 @@
-import { sentryWebpackPlugin } from "@sentry/bundler-plugins/webpack";
+import { mytracelightWebpackPlugin } from "@mytracelight/bundler-plugins/webpack";
 import HtmlWebpackPlugin from "html-webpack-plugin";
 import { SubresourceIntegrityPlugin } from "webpack-subresource-integrity";
-import { sentryConfig } from "../configs/sri-upload.config.js";
+import { mytracelightConfig } from "../configs/sri-upload.config.js";
 import { resolve } from "node:path";
 
 export default {
@@ -18,6 +18,6 @@ export default {
   plugins: [
     new HtmlWebpackPlugin(),
     new SubresourceIntegrityPlugin({ hashFuncNames: ["sha384"] }),
-    sentryWebpackPlugin(sentryConfig),
+    mytracelightWebpackPlugin(mytracelightConfig),
   ],
 };

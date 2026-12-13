@@ -33,21 +33,21 @@ export function makeBaseBundleConfig(options) {
   });
   const productionReplacePlugin = makeProductionReplacePlugin();
 
-  // used by `@sentry/browser`
+  // used by `@mytracelight/browser`
   const standAloneBundleConfig = {
     output: {
       banner,
       format: 'iife',
-      name: 'Sentry',
+      name: 'MyTraceLight',
       intro: () => {
-        return 'exports = window.Sentry || {};';
+        return 'exports = window.MyTraceLight || {};';
       },
     },
     context: 'window',
     plugins: [rrwebBuildPlugin, markAsBrowserBuildPlugin],
   };
 
-  // used by `@sentry/wasm` & pluggable integrations from core/browser (bundles which need to be combined with a stand-alone SDK bundle)
+  // used by `@mytracelight/wasm` & pluggable integrations from core/browser (bundles which need to be combined with a stand-alone SDK bundle)
   const addOnBundleConfig = {
     // These output settings are designed to mimic an IIFE. We don't use Rollup's `iife` format because we don't want to
     // attach this code to a new global variable, but rather inject it into the existing SDK's `Integrations` object.
@@ -64,13 +64,13 @@ export function makeBaseBundleConfig(options) {
       outro: () =>
         [
           '',
-          "  // Add this module's exports to the global `Sentry.Integrations`",
-          '  __window.Sentry = __window.Sentry || {};',
-          '  __window.Sentry.Integrations = __window.Sentry.Integrations || {};',
+          "  // Add this module's exports to the global `MyTraceLight.Integrations`",
+          '  __window.MyTraceLight = __window.MyTraceLight || {};',
+          '  __window.MyTraceLight.Integrations = __window.MyTraceLight.Integrations || {};',
           '  for (var key in exports) {',
           '    if (Object.prototype.hasOwnProperty.call(exports, key)) {',
-          '      __window.Sentry.Integrations[key] = exports[key];',
-          '      __window.Sentry[key] = exports[key];',
+          '      __window.MyTraceLight.Integrations[key] = exports[key];',
+          '      __window.MyTraceLight[key] = exports[key];',
           '    }',
           '  }',
         ].join('\n'),

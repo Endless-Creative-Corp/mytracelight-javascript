@@ -6,16 +6,16 @@ import {
   findSourceMappingUrlComments,
   getChunkUploadPosts,
   loadMockServerResults,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 import { assertSubresourceIntegrity } from './assert-sri';
 
 const CLIENT_ASSETS_DIR = 'build/client/assets';
 
-/** The debug ID that the Sentry Vite plugin injects into a chunk. */
+/** The debug ID that the MyTraceLight Vite plugin injects into a chunk. */
 const DEBUG_ID_ASSIGNMENT =
   /_sentryDebugIds\[[^\]]+\]\s*=\s*"([\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})"/i;
 
-// `upload: false` with `delete: false`: nothing reaches Sentry, and the hidden maps Sentry turned on
+// `upload: false` with `delete: false`: nothing reaches MyTraceLight, and the hidden maps MyTraceLight turned on
 // stay with the debug IDs of their chunks, ready for an upload with the CLI.
 assert.deepEqual(getChunkUploadPosts(loadMockServerResults()), [], 'Expected no source map upload');
 assert.deepEqual(
@@ -25,7 +25,7 @@ assert.deepEqual(
 );
 
 const sourceMaps = findSourceMapFiles({ outputDir: CLIENT_ASSETS_DIR });
-assert.ok(sourceMaps.length > 0, `Expected Sentry to turn on and keep the source maps in ${CLIENT_ASSETS_DIR}`);
+assert.ok(sourceMaps.length > 0, `Expected MyTraceLight to turn on and keep the source maps in ${CLIENT_ASSETS_DIR}`);
 
 for (const sourceMap of sourceMaps) {
   const chunk = sourceMap.replace(/\.map$/, '');

@@ -1,7 +1,7 @@
 import { build } from 'vite';
 import { nodeExternals } from './node-externals.mjs';
 
-// The Sentry vite plugin's build-time transform only applies to server builds (it gates itself on
+// The MyTraceLight vite plugin's build-time transform only applies to server builds (it gates itself on
 // `consumer === 'server'`), so this is an SSR build rather than a client `lib` build.
 export function bundle({ entry, outDir, external, plugins }) {
   return build({

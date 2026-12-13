@@ -1,12 +1,12 @@
-import type { SerializedTraceData } from '@sentry/core';
-import { debug, GLOBAL_OBJ, timestampInSeconds } from '@sentry/core';
-import { _INTERNAL_getCacheOriginMetaTags, _INTERNAL_getRootSpanSentryTrace } from '@sentry/core/server';
+import type { SerializedTraceData } from '@mytracelight/core';
+import { debug, GLOBAL_OBJ, timestampInSeconds } from '@mytracelight/core';
+import { _INTERNAL_getCacheOriginMetaTags, _INTERNAL_getRootSpanMyTraceLightTrace } from '@mytracelight/core/server';
 import type { H3Event } from 'h3';
 import type { NuxtRenderHTMLContext } from 'nuxt/app';
-import { addSentryTracingMetaTags, getEventRequestInfo } from '../utils';
+import { addMyTraceLightTracingMetaTags, getEventRequestInfo } from '../utils';
 
 /** Global flag set by the generated runtime-flags module to the Nitro preset of the server build. */
-export const NUXT_NITRO_PRESET_FLAG = '__SENTRY_NUXT_NITRO_PRESET__';
+export const NUXT_NITRO_PRESET_FLAG = '__MYTRACELIGHT_NUXT_NITRO_PRESET__';
 
 // Presets on which a platform cache serves `isr` pages. On all other presets (also `vercel-edge` and
 // `netlify-edge`), Nitro ignores `isr` and renders the page for each request.
@@ -39,24 +39,24 @@ export function recordRequestStart(event: H3Event): void {
 }
 
 /**
- * Adds the Sentry meta tags to a rendered page. A page that other visitors get too has a
- * `sentry-cache-origin` tag instead of `sentry-trace` and `baggage`, so that no visitor continues the
+ * Adds the MyTraceLight meta tags to a rendered page. A page that other visitors get too has a
+ * `mytracelight-cache-origin` tag instead of `sentry-trace` and `baggage`, so that no visitor continues the
  * trace of the render.
  */
-export function addSentryPageMetaTags(
+export function addMyTraceLightPageMetaTags(
   head: NuxtRenderHTMLContext['head'],
   event: H3Event,
   traceData?: SerializedTraceData,
 ): void {
   const isPrerender = isPrerenderRequest(event);
   if (!isPrerender && !isCachedRoute(event)) {
-    addSentryTracingMetaTags(head, traceData);
+    addMyTraceLightTracingMetaTags(head, traceData);
     return;
   }
 
-  debug.log(`Adding the Sentry cache origin meta tag to the reused page ${getEventRequestInfo(event).path}.`);
-  // Sentry skips its server init in the prerender build, so a prerendered page has no trace to link.
-  const renderTrace = isPrerender ? undefined : (traceData?.['sentry-trace'] ?? _INTERNAL_getRootSpanSentryTrace());
+  debug.log(`Adding the MyTraceLight cache origin meta tag to the reused page ${getEventRequestInfo(event).path}.`);
+  // MyTraceLight skips its server init in the prerender build, so a prerendered page has no trace to link.
+  const renderTrace = isPrerender ? undefined : (traceData?.['sentry-trace'] ?? _INTERNAL_getRootSpanMyTraceLightTrace());
   const requestStart = (event.context as RequestStartContext | undefined)?._sentryRequestStart ?? timestampInSeconds();
   head.push(_INTERNAL_getCacheOriginMetaTags(renderTrace, requestStart));
 }

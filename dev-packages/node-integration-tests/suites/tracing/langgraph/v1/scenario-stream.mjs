@@ -1,7 +1,7 @@
 import { RunnableLambda } from '@langchain/core/runnables';
 import { FakeListChatModel } from '@langchain/core/utils/testing';
 import { Command, END, interrupt, MemorySaver, MessagesAnnotation, START, StateGraph } from '@langchain/langgraph';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const user = content => ({ messages: [{ role: 'user', content }] });
@@ -21,7 +21,7 @@ function weatherBuilder(model) {
 async function run() {
   const model = new FakeListChatModel({ responses: ['Sunny'] });
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     const graph = weatherBuilder(model).compile({ name: 'weather_graph' });
 
     await drain(await graph.stream(user('Read the whole stream')));
@@ -89,7 +89,7 @@ async function run() {
       user('Stream inside a runnable'),
     );
 
-    const manual = Sentry.instrumentStateGraph(weatherBuilder(model), { recordInputs: false }).compile({
+    const manual = MyTraceLight.instrumentStateGraph(weatherBuilder(model), { recordInputs: false }).compile({
       name: 'manual_graph',
     });
     await drain(await manual.stream(user('Keep this prompt private')));

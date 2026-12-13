@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import {
   getReplaySnapshot,
   REPLAY_DEFAULT_FLUSH_MAX_DELAY,
@@ -7,12 +7,12 @@ import {
   waitForReplayRequest,
 } from '../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest('should stop recording after receiving an error response', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should stop recording after receiving an error response', async ({ getLocalTestUrl, page }) => {
   let called = 0;
 
-  await page.route(/^https:\/\/dsn\.ingest\.sentry\.io\//, route => {
+  await page.route(/^https:\/\/dsn\.ingest\.mytracelight\.io\//, route => {
     called++;
 
     return route.fulfill({

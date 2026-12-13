@@ -7,12 +7,12 @@ export interface CollectedSpan {
   spanId: string;
   parentSpanId?: string;
   name: string;
-  sentryAuthHeader?: string;
+  mytracelightAuthHeader?: string;
 }
 
 const collectedSpans: CollectedSpan[] = [];
 
-function collectSpans(body: any, sentryAuthHeader: string | undefined): void {
+function collectSpans(body: any, mytracelightAuthHeader: string | undefined): void {
   for (const resourceSpan of body?.resourceSpans ?? []) {
     for (const scopeSpan of resourceSpan.scopeSpans ?? []) {
       for (const span of scopeSpan.spans ?? []) {
@@ -21,7 +21,7 @@ function collectSpans(body: any, sentryAuthHeader: string | undefined): void {
           spanId: span.spanId,
           parentSpanId: span.parentSpanId,
           name: span.name,
-          sentryAuthHeader,
+          mytracelightAuthHeader,
         });
       }
     }
@@ -48,8 +48,8 @@ export function startOtlpReceiver(): void {
   const server = createServer((req, res) => {
     void (async () => {
       if (req.method === 'POST' && req.url === '/v1/traces') {
-        const sentryAuthHeader = req.headers['x-sentry-auth'];
-        collectSpans(await readJsonBody(req), Array.isArray(sentryAuthHeader) ? sentryAuthHeader[0] : sentryAuthHeader);
+        const mytracelightAuthHeader = req.headers['x-sentry-auth'];
+        collectSpans(await readJsonBody(req), Array.isArray(mytracelightAuthHeader) ? mytracelightAuthHeader[0] : mytracelightAuthHeader);
         res.writeHead(200, { 'content-type': 'application/json' }).end('{}');
         return;
       }

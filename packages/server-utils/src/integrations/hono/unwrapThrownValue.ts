@@ -1,4 +1,4 @@
-import { isError } from '@sentry/core';
+import { isError } from '@mytracelight/core';
 
 /**
  * Returns the value that a handler threw, so that `shouldHandleError` and the event get that value

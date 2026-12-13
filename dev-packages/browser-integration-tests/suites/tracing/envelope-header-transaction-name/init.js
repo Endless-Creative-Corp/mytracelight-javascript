@@ -1,20 +1,20 @@
 import { SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
-  integrations: [Sentry.browserTracingIntegration()],
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
+  integrations: [MyTraceLight.browserTracingIntegration()],
   environment: 'production',
   tracesSampleRate: 1,
 });
 
-Sentry.setUser({ id: 'user123' });
+MyTraceLight.setUser({ id: 'user123' });
 
-Sentry.addEventProcessor(event => {
+MyTraceLight.addEventProcessor(event => {
   event.transaction = 'testTransactionDSC';
   return event;
 });
 
-Sentry.getActiveSpan().setAttribute(SENTRY_SEGMENT_NAME_SOURCE, 'custom');
+MyTraceLight.getActiveSpan().setAttribute(SENTRY_SEGMENT_NAME_SOURCE, 'custom');

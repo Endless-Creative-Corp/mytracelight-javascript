@@ -1,6 +1,6 @@
 # Vue TanStack Router E2E Test App
 
-E2E test application for `@sentry/vue` with TanStack Router integration.
+E2E test application for `@mytracelight/vue` with TanStack Router integration.
 
 ## Getting Started
 
@@ -37,7 +37,7 @@ This project uses [TanStack Router](https://tanstack.com/router) for Vue.js. The
 - `/` - Home page with navigation links
 - `/posts/$postId` - Post detail page with parameterized route
 
-### Sentry Integration
+### MyTraceLight Integration
 
 The app demonstrates:
 
@@ -53,9 +53,9 @@ The E2E tests verify:
 1. Pageload transactions are created with correct route parameters
 2. Navigation transactions are properly instrumented
 3. Route parameters are captured in transaction data
-4. Sentry origins are correctly set for Vue TanStack Router
+4. MyTraceLight origins are correctly set for Vue TanStack Router
 
 ## Learn More
 
 - [TanStack Router Documentation](https://tanstack.com/router)
-- [Sentry Vue SDK](https://docs.sentry.io/platforms/javascript/guides/vue/)
+- [MyTraceLight Vue SDK](https://docs.mytracelight.my.id/platforms/javascript/guides/vue/)

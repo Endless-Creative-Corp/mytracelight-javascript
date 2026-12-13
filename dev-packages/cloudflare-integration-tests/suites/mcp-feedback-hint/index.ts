@@ -2,12 +2,12 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { CfWorkerJsonSchemaValidator } from '@modelcontextprotocol/sdk/validation/cfworker';
-import * as Sentry from '@sentry/cloudflare';
-import { addFeedbackTool, createFeedbackTool, feedbackHint } from '@sentry/mcp';
+import * as MyTraceLight from '@mytracelight/cloudflare';
+import { addFeedbackTool, createFeedbackTool, feedbackHint } from '@mytracelight/mcp';
 import * as z from 'zod';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
 function registerTools(server: McpServer, serverName: string): void {
@@ -43,23 +43,23 @@ async function hint(client: Client, delay: number): Promise<unknown> {
   return result.content;
 }
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
   }),
   {
     async fetch(_request, _env, _ctx) {
       // Tools registered before the server is wrapped
       const orders = new McpServer({ name: 'orders', version: '1.0.0' });
       registerTools(orders, 'Orders');
-      Sentry.wrapMcpServerWithSentry(orders);
+      MyTraceLight.wrapMcpServerWithMyTraceLight(orders);
 
       // Tools registered after, so they get the wrapper's error capture
-      const billing = Sentry.wrapMcpServerWithSentry(new McpServer({ name: 'billing', version: '1.0.0' }));
+      const billing = MyTraceLight.wrapMcpServerWithMyTraceLight(new McpServer({ name: 'billing', version: '1.0.0' }));
       registerTools(billing, 'Billing');
 
       // The path `mcpFeedbackIntegration` takes
-      const shipping = Sentry.wrapMcpServerWithSentry(new McpServer({ name: 'shipping', version: '1.0.0' }));
+      const shipping = MyTraceLight.wrapMcpServerWithMyTraceLight(new McpServer({ name: 'shipping', version: '1.0.0' }));
       addFeedbackTool(shipping, { serverName: 'Shipping' });
       registerHintTool(shipping);
 

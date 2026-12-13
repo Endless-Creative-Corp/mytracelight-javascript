@@ -1,12 +1,12 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { getReplayRecordingContent, shouldSkipReplayTest, waitForReplayRequest } from '../../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest('can manually snapshot canvas', async ({ getLocalTestUrl, page, browserName }) => {
+mytracelightTest('can manually snapshot canvas', async ({ getLocalTestUrl, page, browserName }) => {
   if (browserName === 'webkit' || (process.env.PW_BUNDLE || '').startsWith('bundle')) {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
   const reqPromise0 = waitForReplayRequest(page, 0);
@@ -24,7 +24,7 @@ sentryTest('can manually snapshot canvas', async ({ getLocalTestUrl, page, brows
   expect(incrementalSnapshots).toEqual([]);
 
   await page.evaluate(() => {
-    (window as any).Sentry.getClient().getIntegrationByName('ReplayCanvas').snapshot();
+    (window as any).MyTraceLight.getClient().getIntegrationByName('ReplayCanvas').snapshot();
   });
 
   const { incrementalSnapshots: incrementalSnapshotsManual } = getReplayRecordingContent(await reqPromise3);

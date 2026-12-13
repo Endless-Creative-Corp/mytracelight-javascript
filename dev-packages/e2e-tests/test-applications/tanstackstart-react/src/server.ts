@@ -1,5 +1,5 @@
 // SOURCEMAP_MARKER_SERVER
-import { wrapFetchWithSentry } from '@sentry/tanstackstart-react';
+import { wrapFetchWithMyTraceLight } from '@mytracelight/tanstackstart-react';
 
 import handler, { createServerEntry } from '@tanstack/react-start/server-entry';
 import type { ServerEntry } from '@tanstack/react-start/server-entry';
@@ -12,7 +12,7 @@ declare module '@tanstack/react-router' {
   }
 }
 
-const requestHandler: ServerEntry = wrapFetchWithSentry({
+const requestHandler: ServerEntry = wrapFetchWithMyTraceLight({
   fetch(request, opts) {
     return handler.fetch(request, opts);
   },

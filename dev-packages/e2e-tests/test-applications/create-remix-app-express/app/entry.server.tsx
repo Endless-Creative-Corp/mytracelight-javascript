@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/remix';
+import * as MyTraceLight from '@mytracelight/remix';
 
 import { PassThrough } from 'node:stream';
 import * as isbotModule from 'isbot';
@@ -13,8 +13,8 @@ installGlobals();
 
 const ABORT_DELAY = 5_000;
 
-export const handleError = Sentry.wrapHandleErrorWithSentry(() => {
-  Sentry.setTag('remix-test-tag', 'remix-test-value');
+export const handleError = MyTraceLight.wrapHandleErrorWithMyTraceLight(() => {
+  MyTraceLight.setTag('remix-test-tag', 'remix-test-value');
 });
 
 export default function handleRequest(

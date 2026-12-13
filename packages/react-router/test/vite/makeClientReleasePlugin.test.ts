@@ -11,14 +11,14 @@ describe('getClientRelease', () => {
   });
 
   it('resolves the release like the bundler plugin', () => {
-    vi.stubEnv('SENTRY_RELEASE', 'env-release');
+    vi.stubEnv('MYTRACELIGHT_RELEASE', 'env-release');
 
     expect(getClientRelease({ release: { name: 'configured' } })).toBe('configured');
     expect(getClientRelease({})).toBe('env-release');
   });
 
   it('is undefined when the user turned off release injection', () => {
-    vi.stubEnv('SENTRY_RELEASE', 'env-release');
+    vi.stubEnv('MYTRACELIGHT_RELEASE', 'env-release');
 
     expect(getClientRelease({ release: { name: 'configured', inject: false } })).toBeUndefined();
   });
@@ -35,7 +35,7 @@ describe('makeClientReleasePlugin', () => {
       ssr: true,
     });
 
-    expect(result?.code).toContain("from '@sentry/react-router'");
+    expect(result?.code).toContain("from '@mytracelight/react-router'");
     expect(result?.code).toContain(
       '__sentryInjectClientRelease(typeof entry === \'object\' ? entry : undefined, "1.0.0\\"\\u003c/script\\u003e");',
     );
@@ -43,7 +43,7 @@ describe('makeClientReleasePlugin', () => {
 
   // The bundler plugin injects the release into no chunk, so the server build sets it before `entry.server` and the
   // routes run.
-  it('imports a module that sets `SENTRY_RELEASE` first in the server build', () => {
+  it('imports a module that sets `MYTRACELIGHT_RELEASE` first in the server build', () => {
     const result = transform(
       'import * as entryServer from "./entry.server";\nexport const entry = {};',
       'virtual:react-router/server-build',
@@ -52,14 +52,14 @@ describe('makeClientReleasePlugin', () => {
       },
     );
 
-    expect(result?.code.startsWith('import "virtual:sentry-react-router-release";import * as entryServer')).toBe(true);
+    expect(result?.code.startsWith('import "virtual:mytracelight-react-router-release";import * as entryServer')).toBe(true);
   });
 
-  it('serves the module that sets `SENTRY_RELEASE`', () => {
-    const resolved = resolveId('virtual:sentry-react-router-release');
+  it('serves the module that sets `MYTRACELIGHT_RELEASE`', () => {
+    const resolved = resolveId('virtual:mytracelight-react-router-release');
 
-    expect(resolved).toBe('\0virtual:sentry-react-router-release');
-    expect(load(resolved!)).toContain('e.SENTRY_RELEASE={id:"1.0.0\\"\\u003c/script\\u003e"};');
+    expect(resolved).toBe('\0virtual:mytracelight-react-router-release');
+    expect(load(resolved!)).toContain('e.MYTRACELIGHT_RELEASE={id:"1.0.0\\"\\u003c/script\\u003e"};');
     expect(resolveId('/app/root.tsx')).toBeNull();
     expect(load('/app/root.tsx')).toBeNull();
   });

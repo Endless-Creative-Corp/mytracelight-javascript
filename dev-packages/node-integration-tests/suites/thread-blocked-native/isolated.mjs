@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { longWork } from './long-work.js';
 
 setTimeout(() => {
@@ -24,14 +24,14 @@ const fns = [
   neverResolve,
 ];
 
-Sentry.getGlobalScope().setUser({ email: 'something@gmail.com' });
+MyTraceLight.getGlobalScope().setUser({ email: 'something@gmail.com' });
 
 setTimeout(() => {
   for (let id = 0; id < 10; id++) {
-    Sentry.withIsolationScope(async () => {
+    MyTraceLight.withIsolationScope(async () => {
       // eslint-disable-next-line no-console
       console.log(`Starting task ${id}`);
-      Sentry.setUser({ id });
+      MyTraceLight.setUser({ id });
 
       await fns[id]();
     });

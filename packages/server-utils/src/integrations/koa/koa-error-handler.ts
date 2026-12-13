@@ -1,10 +1,10 @@
-import type { Span } from '@sentry/core';
-import { addNonEnumerableProperty, captureException, withActiveSpan } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
+import { addNonEnumerableProperty, captureException, withActiveSpan } from '@mytracelight/core';
 
-// Marks a koa app as already carrying the Sentry error listener, so repeat
+// Marks a koa app as already carrying the MyTraceLight error listener, so repeat
 // attachments only ever register a single listener — whether reached via the
 // `callback` channel or a lingering manual `setupKoaErrorHandler` call.
-const ERROR_HANDLER_ATTACHED = '__SENTRY_KOA_ERROR_HANDLER_ATTACHED__';
+const ERROR_HANDLER_ATTACHED = '__MYTRACELIGHT_KOA_ERROR_HANDLER_ATTACHED__';
 
 /**
  * Key under which the koa instrumentation stashes the request's active span on
@@ -12,7 +12,7 @@ const ERROR_HANDLER_ATTACHED = '__SENTRY_KOA_ERROR_HANDLER_ATTACHED__';
  * *after* the middleware chain has unwound and no span is active — so we capture
  * within this stashed span to keep the error linked to the request's trace.
  */
-export const KOA_CONTEXT_SPAN = '__SENTRY_KOA_SPAN__';
+export const KOA_CONTEXT_SPAN = '__MYTRACELIGHT_KOA_SPAN__';
 
 /** The subset of a koa `Application` the error handler needs (it extends `EventEmitter`). */
 export interface KoaApp {
@@ -23,7 +23,7 @@ export interface KoaApp {
 type MarkedKoaApp = KoaApp & { [ERROR_HANDLER_ATTACHED]?: boolean };
 
 /**
- * Attach a Sentry error listener to a koa app's `error` event.
+ * Attach a MyTraceLight error listener to a koa app's `error` event.
  *
  * Koa emits `'error'` for every request error that bubbles up unhandled, so a
  * single `app.on('error')` listener captures the same errors a top-level

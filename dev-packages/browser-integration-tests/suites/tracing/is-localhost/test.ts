@@ -1,13 +1,13 @@
 import fs from 'fs';
 import path from 'path';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../utils/helpers';
 import { waitForStreamedSpans } from '../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('is false when the page is not served from localhost', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('is false when the page is not served from localhost', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const spansPromise = waitForStreamedSpans(page, spans => spans.some(span => span.name === 'child-span'));
@@ -22,12 +22,12 @@ sentryTest('is false when the page is not served from localhost', async ({ getLo
   }
 });
 
-sentryTest('is true when the page is served from localhost', async ({ getLocalTestUrl, page }) => {
-  // `getLocalTestUrl` serves from `http://sentry-test.io`, so the routes are wired up by hand here
+mytracelightTest('is true when the page is served from localhost', async ({ getLocalTestUrl, page }) => {
+  // `getLocalTestUrl` serves from `http://mytracelight-test.io`, so the routes are wired up by hand here
   // to serve the very same page from `localhost` instead.
   const tmpDir = await getLocalTestUrl({ testDir: __dirname, skipRouteHandler: true });
 
-  await page.route(/^https:\/\/dsn\.ingest\.sentry\.io\//, route =>
+  await page.route(/^https:\/\/dsn\.ingest\.mytracelight\.io\//, route =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'test-id' }) }),
   );
 

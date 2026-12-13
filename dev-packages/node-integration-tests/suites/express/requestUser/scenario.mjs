@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/node';
-import { startExpressServerAndSendPortToRunner } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { startExpressServerAndSendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 import cors from 'cors';
 import express from 'express';
 
@@ -11,7 +11,7 @@ app.use((req, _res, next) => {
   // We simulate this, which would in other cases be done by some middleware
   req.user = {
     id: '1',
-    email: 'test@sentry.io',
+    email: 'test@mytracelight.my.id',
   };
 
   next();
@@ -22,9 +22,9 @@ app.get('/test1', (_req, _res) => {
 });
 
 app.use((_req, _res, next) => {
-  Sentry.setUser({
+  MyTraceLight.setUser({
     id: '2',
-    email: 'test2@sentry.io',
+    email: 'test2@mytracelight.my.id',
   });
 
   next();

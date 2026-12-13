@@ -1,4 +1,4 @@
-import { loadParser, parseModule } from '@sentry/bundler-plugins/rewriter';
+import { loadParser, parseModule } from '@mytracelight/bundler-plugins/rewriter';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { collectAgentCandidates, detectAgentClasses, type ModuleResolver } from '../../src/vite/agentClass';
 

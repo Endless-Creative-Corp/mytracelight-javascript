@@ -1,6 +1,6 @@
-import type { BuildTimeOptionsBase } from '@sentry/core';
+import type { BuildTimeOptionsBase } from '@mytracelight/core';
 
-export type SentryRemixVitePluginOptions = BuildTimeOptionsBase & {
+export type MyTraceLightRemixVitePluginOptions = BuildTimeOptionsBase & {
   /**
    * Path to the app directory (where routes folder is located).
    * Can be relative to project root or absolute.

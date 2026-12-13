@@ -1,7 +1,7 @@
 /* oxlint-disable max-lines */
-import type { ChunkGraphNode, InternalOptions, Options, SentryBuildPluginManager } from '../core';
+import type { ChunkGraphNode, InternalOptions, Options, MyTraceLightBuildPluginManager } from '../core';
 import {
-  createSentryBuildPluginManager,
+  createMyTraceLightBuildPluginManager,
   generateReleaseInjectorCode,
   generateModuleMetadataInjectorCode,
   isJsFile,
@@ -77,8 +77,8 @@ export function _createRollupPluginInternals(
   buildTool: 'rollup' | 'vite',
   buildToolMajorVersion?: string,
 ) {
-  const sentryBuildPluginManager = createSentryBuildPluginManager(userOptions, {
-    loggerPrefix: userOptions._metaOptions?.loggerPrefixOverride ?? `[sentry-${buildTool}-plugin]`,
+  const mytracelightBuildPluginManager = createMyTraceLightBuildPluginManager(userOptions, {
+    loggerPrefix: userOptions._metaOptions?.loggerPrefixOverride ?? `[mytracelight-${buildTool}-plugin]`,
     buildTool,
     buildToolMajorVersion: buildToolMajorVersion || getRollupMajorVersion(),
   });
@@ -89,12 +89,12 @@ export function _createRollupPluginInternals(
     bundleSizeOptimizationReplacementValues: replacementValues,
     bundleMetadata,
     createDependencyOnBuildArtifacts,
-  } = sentryBuildPluginManager;
+  } = mytracelightBuildPluginManager;
 
   if (options.disable) {
     return {
       main: {
-        name: 'sentry-noop-plugin',
+        name: 'mytracelight-noop-plugin',
       },
       transform: undefined,
       post: undefined,
@@ -102,13 +102,13 @@ export function _createRollupPluginInternals(
   }
 
   if (process.cwd().match(/\\node_modules\\|\/node_modules\//)) {
-    logger.warn('Running Sentry plugin from within a `node_modules` folder. Some features may not work.');
+    logger.warn('Running MyTraceLight plugin from within a `node_modules` folder. Some features may not work.');
   }
 
   const freeGlobalDependencyOnBuildArtifacts = createDependencyOnBuildArtifacts();
-  const upload = createDebugIdUploadFunction({ sentryBuildPluginManager });
+  const upload = createDebugIdUploadFunction({ mytracelightBuildPluginManager });
   const { injectDebugIds, upload: uploadEnabled, stampEmittedFiles } = getSourceMapFeatures(options);
-  const sourceMapHandling = createSourceMapHandling(sentryBuildPluginManager);
+  const sourceMapHandling = createSourceMapHandling(mytracelightBuildPluginManager);
   const releaseInjectionCode = new CodeInjection();
   const chunkInjectionCode = new CodeInjection();
 
@@ -163,7 +163,7 @@ export function _createRollupPluginInternals(
   function buildStart(this: ViteHookContext | undefined, inputOptions?: BuildInputOptions): void {
     releaseHtmlInjection?.buildStart(this, inputOptions);
 
-    void sentryBuildPluginManager.telemetry.emitBundlerPluginExecutionSignal().catch(() => {
+    void mytracelightBuildPluginManager.telemetry.emitBundlerPluginExecutionSignal().catch(() => {
       // Telemetry failures are acceptable
     });
   }
@@ -247,7 +247,7 @@ export function _createRollupPluginInternals(
     let stagingHandedOver = false;
 
     try {
-      await sentryBuildPluginManager.createRelease();
+      await mytracelightBuildPluginManager.createRelease();
 
       if (uploadEnabled) {
         let buildArtifacts: string[];
@@ -280,15 +280,15 @@ export function _createRollupPluginInternals(
       throw e;
     } finally {
       freeGlobalDependencyOnBuildArtifacts();
-      await sentryBuildPluginManager.deleteArtifacts();
+      await mytracelightBuildPluginManager.deleteArtifacts();
     }
   }
 
-  const name = `sentry-${buildTool}-plugin`;
+  const name = `mytracelight-${buildTool}-plugin`;
   // Vite warns about `rollupOptions.output.sourcemap`, so the Vite plugin
   // decides in a `config` hook instead.
   const viteSourceMapHooks =
-    buildTool === 'vite' ? createViteSourceMapHooks(sentryBuildPluginManager, sourceMapHandling) : undefined;
+    buildTool === 'vite' ? createViteSourceMapHooks(mytracelightBuildPluginManager, sourceMapHandling) : undefined;
 
   const main = {
     name,
@@ -304,7 +304,7 @@ export function _createRollupPluginInternals(
   };
 
   const post = {
-    name: buildTool === 'vite' ? 'sentry-vite-upload-staging' : 'sentry-rollup-upload-staging',
+    name: buildTool === 'vite' ? 'mytracelight-vite-upload-staging' : 'mytracelight-rollup-upload-staging',
     // On the post plugin, so framework plugins that set `build.sourcemap`
     // themselves run first and the decision sees the merged setting.
     ...(viteSourceMapHooks ? { config: viteSourceMapHooks.config } : {}),
@@ -324,7 +324,7 @@ export function _createRollupPluginInternals(
   };
 
   const moduleVersions = mayInjectModuleVersions(options.injectModuleVersions, buildTool)
-    ? createModuleVersionsPlugin(sentryBuildPluginManager, buildTool, options.injectModuleVersions === true)
+    ? createModuleVersionsPlugin(mytracelightBuildPluginManager, buildTool, options.injectModuleVersions === true)
     : undefined;
 
   return { main, transform: transformPlugin, post, moduleVersions };
@@ -336,7 +336,7 @@ export function _createRollupPluginInternals(
  */
 // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 function createModuleVersionsPlugin(
-  sentryBuildPluginManager: SentryBuildPluginManager,
+  mytracelightBuildPluginManager: MyTraceLightBuildPluginManager,
   buildTool: 'rollup' | 'vite',
   forced: boolean,
 ) {
@@ -345,7 +345,7 @@ function createModuleVersionsPlugin(
   let viteSsrBuild = false;
 
   return {
-    name: `sentry-${buildTool}-module-versions`,
+    name: `mytracelight-${buildTool}-module-versions`,
     ...(buildTool === 'vite'
       ? {
           configResolved(config: ViteResolvedConfig): void {
@@ -364,7 +364,7 @@ function createModuleVersionsPlugin(
         }
 
         const environment = this?.environment;
-        const serverModules = sentryBuildPluginManager.getModuleVersions({
+        const serverModules = mytracelightBuildPluginManager.getModuleVersions({
           root,
           isServerBuild: environment ? isServerEnvironment(environment) : viteSsrBuild,
         });
@@ -393,11 +393,11 @@ export function _rollupPluginInternal(
 }
 
 // eslint-disable-next-line @typescript-eslint/explicit-function-return-type, @typescript-eslint/no-explicit-any
-export function sentryRollupPlugin(userOptions: Options = {}): any {
+export function mytracelightRollupPlugin(userOptions: Options = {}): any {
   const { main, transform, post, moduleVersions } = _createRollupPluginInternals(userOptions, 'rollup');
   // We return an array here so we don't break backwards compatibility with what
   // unplugin used to return
   return [main, transform, moduleVersions, post].filter(plugin => plugin !== undefined);
 }
 
-export type { Options as SentryRollupPluginOptions } from '../core';
+export type { Options as MyTraceLightRollupPluginOptions } from '../core';

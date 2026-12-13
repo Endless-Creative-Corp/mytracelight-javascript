@@ -1,8 +1,8 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { RpcException } from '@nestjs/microservices';
 import { Cron, SchedulerRegistry } from '@nestjs/schedule';
-import * as Sentry from '@sentry/nestjs';
-import { SentryCron, SentryTraced } from '@sentry/nestjs';
+import * as MyTraceLight from '@mytracelight/nestjs';
+import { MyTraceLightCron, MyTraceLightTraced } from '@mytracelight/nestjs';
 
 const monitorConfig = {
   schedule: {
@@ -16,14 +16,14 @@ export class AppService {
   constructor(private schedulerRegistry: SchedulerRegistry) {}
 
   testTransaction() {
-    Sentry.startSpan({ name: 'test-span' }, () => {
-      Sentry.startSpan({ name: 'child-span' }, () => {});
+    MyTraceLight.startSpan({ name: 'test-span' }, () => {
+      MyTraceLight.startSpan({ name: 'child-span' }, () => {});
     });
   }
 
   testSpan() {
     // span that should not be a child span of the middleware span
-    Sentry.startSpan({ name: 'test-controller-span' }, () => {});
+    MyTraceLight.startSpan({ name: 'test-controller-span' }, () => {});
   }
 
   testException(id: string) {
@@ -42,7 +42,7 @@ export class AppService {
     throw new RpcException(`This is an expected RPC exception with id ${id}`);
   }
 
-  @SentryTraced('wait and return a string')
+  @MyTraceLightTraced('wait and return a string')
   async wait() {
     await new Promise(resolve => setTimeout(resolve, 500));
     return 'test';
@@ -52,12 +52,12 @@ export class AppService {
     return await this.wait();
   }
 
-  @SentryTraced('return a string')
+  @MyTraceLightTraced('return a string')
   getString(): { result: string } {
     return { result: 'test' };
   }
 
-  @SentryTraced('return the function name')
+  @MyTraceLightTraced('return the function name')
   getFunctionName(): { result: string } {
     return { result: this.getFunctionName.name };
   }
@@ -69,12 +69,12 @@ export class AppService {
   }
 
   /*
-  Actual cron schedule differs from schedule defined in config because Sentry
+  Actual cron schedule differs from schedule defined in config because MyTraceLight
   only supports minute granularity, but we don't want to wait (worst case) a
   full minute for the tests to finish.
   */
   @Cron('*/5 * * * * *', { name: 'test-cron-job' })
-  @SentryCron('test-cron-slug', monitorConfig)
+  @MyTraceLightCron('test-cron-slug', monitorConfig)
   async testCron() {
     console.log('Test cron!');
   }

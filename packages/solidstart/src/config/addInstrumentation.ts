@@ -1,8 +1,8 @@
-import { consoleSandbox } from '@sentry/core';
+import { consoleSandbox } from '@mytracelight/core';
 import * as fs from 'fs';
 import type { Nitro } from 'nitropack';
 import * as path from 'path';
-import type { SentrySolidStartPluginOptions } from '../vite/types';
+import type { MyTraceLightSolidStartPluginOptions } from '../vite/types';
 import type { RollupConfig } from './types';
 import { wrapServerEntryWithDynamicImport } from './wrapServerEntryWithDynamicImport';
 
@@ -14,7 +14,7 @@ export const serverFilePresets = ['netlify'];
 /**
  * Adds the built `instrument.server.js` file to the output directory.
  *
- * As Sentry also imports the release injection file, this needs to be copied over manually as well.
+ * As MyTraceLight also imports the release injection file, this needs to be copied over manually as well.
  * TODO: The mechanism of manually copying those files could maybe be improved
  *
  * This will no-op if no `instrument.server.js` file was found in the
@@ -36,7 +36,7 @@ export async function addInstrumentationFileToBuild(nitro: Nitro): Promise<void>
       if (!fs.existsSync(assetsServerDir)) {
         await fs.promises.mkdir(assetsServerDir, { recursive: true });
         consoleSandbox(() => {
-          console.log(`[Sentry SolidStart withSentry] Successfully created directory ${assetsServerDir}.`);
+          console.log(`[MyTraceLight SolidStart withMyTraceLight] Successfully created directory ${assetsServerDir}.`);
         });
       }
 
@@ -54,26 +54,26 @@ export async function addInstrumentationFileToBuild(nitro: Nitro): Promise<void>
 
           await fs.promises.copyFile(releaseSource, releaseDestination);
           consoleSandbox(() => {
-            console.log(`[Sentry SolidStart withSentry] Successfully created ${releaseDestination}.`);
+            console.log(`[MyTraceLight SolidStart withMyTraceLight] Successfully created ${releaseDestination}.`);
           });
         }
       } catch (err) {
         consoleSandbox(() => {
-          console.warn('[Sentry SolidStart withSentry] Failed to copy release injection file.', err);
+          console.warn('[MyTraceLight SolidStart withMyTraceLight] Failed to copy release injection file.', err);
         });
       }
 
-      // 3. Copy Sentry server instrumentation file
+      // 3. Copy MyTraceLight server instrumentation file
       const instrumentSource = path.resolve(buildDir, 'build', 'ssr', 'instrument.server.js');
       const instrumentDestination = path.resolve(serverDir, 'instrument.server.mjs');
 
       await fs.promises.copyFile(instrumentSource, instrumentDestination);
       consoleSandbox(() => {
-        console.log(`[Sentry SolidStart withSentry] Successfully created ${instrumentDestination}.`);
+        console.log(`[MyTraceLight SolidStart withMyTraceLight] Successfully created ${instrumentDestination}.`);
       });
     } catch (error) {
       consoleSandbox(() => {
-        console.warn('[Sentry SolidStart withSentry] Failed to add instrumentation file to build.', error);
+        console.warn('[MyTraceLight SolidStart withMyTraceLight] Failed to add instrumentation file to build.', error);
       });
     }
   });
@@ -86,7 +86,7 @@ export async function addInstrumentationFileToBuild(nitro: Nitro): Promise<void>
  * it's not possible to `--import` the file instead as it comes with a limited
  * tracing experience, only collecting http traces.
  */
-export async function addSentryTopImport(nitro: Nitro): Promise<void> {
+export async function addMyTraceLightTopImport(nitro: Nitro): Promise<void> {
   nitro.hooks.hook('close', async () => {
     const buildPreset = nitro.options.preset;
     const serverDir = nitro.options.output.serverDir;
@@ -105,7 +105,7 @@ export async function addSentryTopImport(nitro: Nitro): Promise<void> {
     } catch (error) {
       consoleSandbox(() => {
         console.warn(
-          `[Sentry SolidStart withSentry] Failed to add \`${instrumentationFile}\` as top level import to \`${serverEntryFile}\`.`,
+          `[MyTraceLight SolidStart withMyTraceLight] Failed to add \`${instrumentationFile}\` as top level import to \`${serverEntryFile}\`.`,
           error,
         );
       });
@@ -119,13 +119,13 @@ export async function addSentryTopImport(nitro: Nitro): Promise<void> {
 
       consoleSandbox(() => {
         console.log(
-          `[Sentry SolidStart withSentry] Added \`${instrumentationFile}\` as top level import to \`${serverEntryFile}\`.`,
+          `[MyTraceLight SolidStart withMyTraceLight] Added \`${instrumentationFile}\` as top level import to \`${serverEntryFile}\`.`,
         );
       });
     } catch (error) {
       // oxlint-disable-next-line sdk/no-unsandboxed-console -- build-time output
       console.warn(
-        `[Sentry SolidStart withSentry] An error occurred when trying to add \`${instrumentationFile}\` as top level import to \`${serverEntryFile}\`.`,
+        `[MyTraceLight SolidStart withMyTraceLight] An error occurred when trying to add \`${instrumentationFile}\` as top level import to \`${serverEntryFile}\`.`,
         error,
       );
     }
@@ -134,20 +134,20 @@ export async function addSentryTopImport(nitro: Nitro): Promise<void> {
 
 /**
  * This function modifies the Rollup configuration to include a plugin that wraps the entry file with a dynamic import (`import()`)
- * and adds the Sentry server config with the static `import` declaration.
+ * and adds the MyTraceLight server config with the static `import` declaration.
  *
- * With this, the Sentry server config can be loaded before all other modules of the application.
+ * With this, the MyTraceLight server config can be loaded before all other modules of the application.
  * See: https://nodejs.org/api/module.html#enabling
  */
 export async function addDynamicImportEntryFileWrapper({
   nitro,
   rollupConfig,
-  sentryPluginOptions,
+  mytracelightPluginOptions,
 }: {
   nitro: Nitro;
   rollupConfig: RollupConfig;
-  sentryPluginOptions: Omit<SentrySolidStartPluginOptions, 'experimental_entrypointWrappedFunctions'> &
-    Required<Pick<SentrySolidStartPluginOptions, 'experimental_entrypointWrappedFunctions'>>;
+  mytracelightPluginOptions: Omit<MyTraceLightSolidStartPluginOptions, 'experimental_entrypointWrappedFunctions'> &
+    Required<Pick<MyTraceLightSolidStartPluginOptions, 'experimental_entrypointWrappedFunctions'>>;
 }): Promise<void> {
   // Static file hosts have no server component so there's nothing to do
   if (staticHostPresets.includes(nitro.options.preset)) {
@@ -158,19 +158,19 @@ export async function addDynamicImportEntryFileWrapper({
   // todo allow other instrumentation paths
   const serverInstrumentationPath = path.resolve(srcDir, 'src', 'instrument.server.ts');
 
-  const instrumentationFileName = sentryPluginOptions.instrumentation
-    ? path.basename(sentryPluginOptions.instrumentation)
+  const instrumentationFileName = mytracelightPluginOptions.instrumentation
+    ? path.basename(mytracelightPluginOptions.instrumentation)
     : '';
 
   rollupConfig.plugins.push(
     wrapServerEntryWithDynamicImport({
-      serverConfigFileName: sentryPluginOptions.instrumentation
+      serverConfigFileName: mytracelightPluginOptions.instrumentation
         ? path.join(path.dirname(instrumentationFileName), path.parse(instrumentationFileName).name)
         : 'instrument.server',
-      serverEntrypointFileName: sentryPluginOptions.serverEntrypointFileName || nitro.options.preset,
+      serverEntrypointFileName: mytracelightPluginOptions.serverEntrypointFileName || nitro.options.preset,
       resolvedServerConfigPath: serverInstrumentationPath,
-      entrypointWrappedFunctions: sentryPluginOptions.experimental_entrypointWrappedFunctions,
-      debug: sentryPluginOptions.debug,
+      entrypointWrappedFunctions: mytracelightPluginOptions.experimental_entrypointWrappedFunctions,
+      debug: mytracelightPluginOptions.debug,
     }),
   );
 }

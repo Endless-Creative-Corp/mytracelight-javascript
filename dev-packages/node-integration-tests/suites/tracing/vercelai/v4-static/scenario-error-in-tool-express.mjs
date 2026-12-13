@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/node';
-import { startExpressServerAndSendPortToRunner } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { startExpressServerAndSendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 import { generateText } from 'ai';
 import { MockLanguageModelV1 } from 'ai/test';
 import express from 'express';
@@ -8,7 +8,7 @@ import { z } from 'zod';
 const app = express();
 
 app.get('/test/error-in-tool', async (_req, res, next) => {
-  Sentry.setTag('test-tag', 'test-value');
+  MyTraceLight.setTag('test-tag', 'test-value');
 
   try {
     await generateText({

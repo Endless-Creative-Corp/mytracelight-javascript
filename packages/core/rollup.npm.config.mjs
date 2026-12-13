@@ -9,7 +9,7 @@ import {
   makeCjsVariantsFlat,
   makeEsmVariantsFlat,
   makeNPMConfigVariants,
-} from '@sentry-internal/rollup-utils';
+} from '@mytracelight-internal/rollup-utils';
 
 const packageJson = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'package.json'), 'utf-8'));
 
@@ -30,7 +30,7 @@ const settings = {
     plugins: [
       replacePlugin(
         {
-          __SENTRY_SDK_VERSION__: JSON.stringify(packageVersion),
+          __MYTRACELIGHT_SDK_VERSION__: JSON.stringify(packageVersion),
         },
         {
           preventAssignment: true,

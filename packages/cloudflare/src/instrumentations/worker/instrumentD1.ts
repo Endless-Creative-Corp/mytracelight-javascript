@@ -14,9 +14,9 @@ import {
   DB_SYSTEM_NAME,
 } from '@sentry/conventions/attributes';
 import { DB_QUERY } from '@sentry/conventions/op';
-import type { Span, SpanAttributes, StartSpanOptions } from '@sentry/core';
-import { addBreadcrumb, getClient, hasSpanStreamingEnabled, SPAN_STATUS_ERROR, startSpan } from '@sentry/core';
-import { getSqlQuerySummary, sanitizeSqlQuery } from '@sentry/server-utils';
+import type { Span, SpanAttributes, StartSpanOptions } from '@mytracelight/core';
+import { addBreadcrumb, getClient, hasSpanStreamingEnabled, SPAN_STATUS_ERROR, startSpan } from '@mytracelight/core';
+import { getSqlQuerySummary, sanitizeSqlQuery } from '@mytracelight/server-utils';
 import { ensureInstrumented } from '../../instrument';
 
 // Patching is based on internal Cloudflare D1 API
@@ -25,7 +25,7 @@ import { ensureInstrumented } from '../../instrument';
 const patchedStatement = new WeakSet<D1PreparedStatement>();
 
 /**
- * Patches the query methods of a Cloudflare D1 prepared statement with Sentry.
+ * Patches the query methods of a Cloudflare D1 prepared statement with MyTraceLight.
  */
 function instrumentD1PreparedStatementQueries(statement: D1PreparedStatement, query: string): D1PreparedStatement {
   if (patchedStatement.has(statement)) {
@@ -88,7 +88,7 @@ function instrumentD1PreparedStatementQueries(statement: D1PreparedStatement, qu
 }
 
 /**
- * Instruments a Cloudflare D1 prepared statement with Sentry.
+ * Instruments a Cloudflare D1 prepared statement with MyTraceLight.
  *
  * This is meant to be used as a top-level call, under the hood it calls `instrumentD1PreparedStatementQueries`
  * to patch the query methods. The reason for this abstraction is to ensure that the `bind` method is also patched.

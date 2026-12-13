@@ -1,5 +1,5 @@
 import Groq from 'groq-sdk';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
 import {
   openAiChatCompletion,
@@ -7,7 +7,7 @@ import {
   openAiEmbeddings,
   startMockServer,
   streamSseEvents,
-} from '@sentry-internal/node-integration-tests';
+} from '@mytracelight-internal/node-integration-tests';
 
 function startMockApi() {
   const app = express();
@@ -41,7 +41,7 @@ function startMockApi() {
 async function run() {
   const server = await startMockApi();
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     const client = new Groq({
       apiKey: 'mock-api-key',
       // `groq-sdk` appends `/openai/v1/...` to the baseURL, so it stays bare here.
@@ -109,7 +109,7 @@ async function run() {
     await rawEmbeddingsResponse.json();
   });
 
-  await Sentry.flush(2000);
+  await MyTraceLight.flush(2000);
   server.close();
 }
 

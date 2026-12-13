@@ -1,12 +1,12 @@
-import { getCurrentScope, getIsolationScope, getMainCarrier, Scope, withIsolationScope, withScope } from '@sentry/core';
+import { getCurrentScope, getIsolationScope, getMainCarrier, Scope, withIsolationScope, withScope } from '@mytracelight/core';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { VercelEdgeClient } from '../src';
 import { setupOtel } from '../src/sdk';
 import { makeEdgeTransport } from '../src/transports';
-import { setOpenTelemetryContextAsyncContextStrategy } from '@sentry/opentelemetry';
+import { setOpenTelemetryContextAsyncContextStrategy } from '@mytracelight/opentelemetry';
 
 beforeEach(() => {
-  getMainCarrier().__SENTRY__ = undefined;
+  getMainCarrier().__MYTRACELIGHT__ = undefined;
 
   const client = new VercelEdgeClient({
     stackParser: () => [],

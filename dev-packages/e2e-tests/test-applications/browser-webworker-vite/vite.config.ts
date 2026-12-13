@@ -1,4 +1,4 @@
-import { sentryVitePlugin } from '@sentry/vite-plugin';
+import { mytracelightVitePlugin } from '@mytracelight/vite-plugin';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
@@ -8,9 +8,9 @@ export default defineConfig({
   },
 
   plugins: [
-    sentryVitePlugin({
-      org: process.env.E2E_TEST_SENTRY_ORG_SLUG,
-      project: process.env.E2E_TEST_SENTRY_PROJECT,
+    mytracelightVitePlugin({
+      org: process.env.E2E_TEST_MYTRACELIGHT_ORG_SLUG,
+      project: process.env.E2E_TEST_MYTRACELIGHT_PROJECT,
       authToken: process.env.E2E_TEST_AUTH_TOKEN,
       applicationKey: 'browser-webworker-vite',
     }),
@@ -18,9 +18,9 @@ export default defineConfig({
 
   worker: {
     plugins: () => [
-      ...sentryVitePlugin({
-        org: process.env.E2E_TEST_SENTRY_ORG_SLUG,
-        project: process.env.E2E_TEST_SENTRY_PROJECT,
+      ...mytracelightVitePlugin({
+        org: process.env.E2E_TEST_MYTRACELIGHT_ORG_SLUG,
+        project: process.env.E2E_TEST_MYTRACELIGHT_PROJECT,
         authToken: process.env.E2E_TEST_AUTH_TOKEN,
         applicationKey: 'browser-webworker-vite',
       }),

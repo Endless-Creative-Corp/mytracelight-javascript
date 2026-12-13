@@ -1,14 +1,14 @@
-import * as SentryBrowser from '@sentry/browser';
+import * as MyTraceLightBrowser from '@mytracelight/browser';
 import { afterEach, vi } from 'vitest';
 import { getDefaultIntegrations, init } from '../src/sdk';
 
 describe('init', () => {
   afterEach(() => {
-    SentryBrowser.getCurrentScope().setClient(undefined);
+    MyTraceLightBrowser.getCurrentScope().setClient(undefined);
   });
 
   it('sets the Angular version (if available) in the global scope', () => {
-    const setContextSpy = vi.spyOn(SentryBrowser, 'setContext');
+    const setContextSpy = vi.spyOn(MyTraceLightBrowser, 'setContext');
 
     init({});
 
@@ -19,7 +19,7 @@ describe('init', () => {
   });
 
   it('does not include the BrowserApiErrors integration', () => {
-    const browserDefaultIntegrationsWithoutBrowserApiErrors = SentryBrowser.getDefaultIntegrations({})
+    const browserDefaultIntegrationsWithoutBrowserApiErrors = MyTraceLightBrowser.getDefaultIntegrations({})
       .filter(i => i.name !== 'BrowserApiErrors')
       .map(i => i.name)
       .sort();

@@ -1,12 +1,12 @@
 /* eslint-disable import/no-duplicates */
 
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 // These need to be separate imports so they can be handled by our test runner
-import { moduleMetadataIntegration } from '@sentry/browser';
-import { rewriteFramesIntegration } from '@sentry/browser';
+import { moduleMetadataIntegration } from '@mytracelight/browser';
+import { rewriteFramesIntegration } from '@mytracelight/browser';
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   integrations: [
     moduleMetadataIntegration(),
     rewriteFramesIntegration({

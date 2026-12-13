@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { ProxyTracer } from '@opentelemetry/api';
-import type { Event, EventHint, Log } from '@sentry/core';
+import type { Event, EventHint, Log } from '@mytracelight/core';
 import {
   createTransport,
   getAsyncContextStrategy,
@@ -10,11 +10,11 @@ import {
   Scope,
   SDK_VERSION,
   startSpan,
-} from '@sentry/core';
-import type { SentryTracerProvider } from '@sentry/opentelemetry';
-import { setOpenTelemetryContextAsyncContextStrategy } from '@sentry/opentelemetry';
-import * as SentryOpentelemetry from '@sentry/opentelemetry';
-import * as SentryServerUtils from '@sentry/server-utils';
+} from '@mytracelight/core';
+import type { MyTraceLightTracerProvider } from '@mytracelight/opentelemetry';
+import { setOpenTelemetryContextAsyncContextStrategy } from '@mytracelight/opentelemetry';
+import * as MyTraceLightOpentelemetry from '@mytracelight/opentelemetry';
+import * as MyTraceLightServerUtils from '@mytracelight/server-utils';
 import * as os from 'os';
 import { afterEach, beforeEach, describe, expect, it, test, vi } from 'vitest';
 import { NodeClient } from '../../src';
@@ -23,7 +23,7 @@ import { cleanupOtel, mockSdkInit } from '../helpers/mockSdkInit';
 
 describe('NodeClient', () => {
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
     setOpenTelemetryContextAsyncContextStrategy();
   });
 
@@ -36,13 +36,13 @@ describe('NodeClient', () => {
     beforeEach(() => {
       // Undo the OTel strategy the outer `beforeEach` installs, so each test observes what `init()`
       // does in a fresh process (the ALS installer would otherwise reuse the OTel manager's storage).
-      getMainCarrier().__SENTRY__ = undefined;
+      getMainCarrier().__MYTRACELIGHT__ = undefined;
       cleanupOtel();
     });
 
     it('installs the AsyncLocalStorage context strategy by default', () => {
-      const alsStrategySpy = vi.spyOn(SentryServerUtils, 'setAsyncLocalStorageAsyncContextStrategy');
-      const otelStrategySpy = vi.spyOn(SentryOpentelemetry, 'setOpenTelemetryContextAsyncContextStrategy');
+      const alsStrategySpy = vi.spyOn(MyTraceLightServerUtils, 'setAsyncLocalStorageAsyncContextStrategy');
+      const otelStrategySpy = vi.spyOn(MyTraceLightOpentelemetry, 'setOpenTelemetryContextAsyncContextStrategy');
 
       const client = new NodeClient(getDefaultNodeClientOptions());
 
@@ -62,8 +62,8 @@ describe('NodeClient', () => {
     });
 
     it('installs the OpenTelemetry context strategy with `enableOpenTelemetrySetup`', () => {
-      const alsStrategySpy = vi.spyOn(SentryServerUtils, 'setAsyncLocalStorageAsyncContextStrategy');
-      const otelStrategySpy = vi.spyOn(SentryOpentelemetry, 'setOpenTelemetryContextAsyncContextStrategy');
+      const alsStrategySpy = vi.spyOn(MyTraceLightServerUtils, 'setAsyncLocalStorageAsyncContextStrategy');
+      const otelStrategySpy = vi.spyOn(MyTraceLightOpentelemetry, 'setOpenTelemetryContextAsyncContextStrategy');
 
       const client = new NodeClient(getDefaultNodeClientOptions({ enableOpenTelemetrySetup: true }));
       client.init();
@@ -87,16 +87,16 @@ describe('NodeClient', () => {
       traceLifecycle: 'static',
       transportOptions: {
         headers: {
-          'user-agent': `sentry.javascript.node/${SDK_VERSION}`,
+          'user-agent': `mytracelight.javascript.node/${SDK_VERSION}`,
         },
       },
       stackParser: options.stackParser,
       _metadata: {
         sdk: {
-          name: 'sentry.javascript.node',
+          name: 'mytracelight.javascript.node',
           packages: [
             {
-              name: 'npm:@sentry/node',
+              name: 'npm:@mytracelight/node',
               version: SDK_VERSION,
             },
           ],
@@ -178,7 +178,7 @@ describe('NodeClient', () => {
 
     test('adds server name to event when value given in env', () => {
       const options = getDefaultNodeClientOptions({});
-      process.env.SENTRY_NAME = 'foo';
+      process.env.MYTRACELIGHT_NAME = 'foo';
       const client = new NodeClient(options);
 
       const event: Event = {};
@@ -187,7 +187,7 @@ describe('NodeClient', () => {
 
       expect(event.server_name).toEqual('foo');
 
-      delete process.env.SENTRY_NAME;
+      delete process.env.MYTRACELIGHT_NAME;
     });
 
     test('adds hostname as event server name when no value given', () => {
@@ -393,7 +393,7 @@ describe('NodeClient', () => {
       client.traceProvider = {
         shutdown: shutdownSpy,
         forceFlush: forceFlushSpy,
-      } as unknown as SentryTracerProvider;
+      } as unknown as MyTraceLightTracerProvider;
 
       const result = await client.close();
 

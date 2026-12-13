@@ -1,7 +1,7 @@
 import { createModels } from '@earendil-works/pi-ai/models';
 import { openrouterProvider } from '@earendil-works/pi-ai/providers/openrouter';
 import { createRegistry, Harness, ProviderDoc } from '@earendil-works/pi-durable';
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import { openPiSessionStore } from 'agents/harness/pi';
 import { DurableObject } from 'cloudflare:workers';
 
@@ -60,7 +60,7 @@ class EagerAssistantBase extends DurableObject<Env> {
   }
 }
 
-export const EagerAssistant = Sentry.instrumentDurableObjectWithSentry(
+export const EagerAssistant = MyTraceLight.instrumentDurableObjectWithMyTraceLight(
   (env: Env) => ({
     dsn: env.E2E_TEST_DSN,
     environment: 'qa',

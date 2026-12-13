@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { tracingChannel } from 'node:diagnostics_channel';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { SENTRY_INSTRUMENTATIONS } from '../../src/orchestrion/config';
+import { MYTRACELIGHT_INSTRUMENTATIONS } from '../../src/orchestrion/config';
 import { neonChannels } from '../../src/orchestrion/config/neon';
 import { orchestrionTransformOptions } from '../../src/orchestrion/bundler/options';
 
@@ -79,7 +79,7 @@ describe('neon orchestrion config on the published bundles', () => {
     ['index.js', 'cjs'],
     ['index.mjs', 'esm'],
   ])('instruments both drivers in %s', async (file, format) => {
-    const transformer = createCodeTransformer({ instrumentations: SENTRY_INSTRUMENTATIONS });
+    const transformer = createCodeTransformer({ instrumentations: MYTRACELIGHT_INSTRUMENTATIONS });
     const source = join(packageDir, file);
     const result = transformer.transform(readFileSync(source, 'utf8'), source);
     expect(result).not.toBeNull();

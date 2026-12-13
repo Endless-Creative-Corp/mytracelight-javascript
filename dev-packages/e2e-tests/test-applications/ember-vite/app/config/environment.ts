@@ -20,6 +20,6 @@ export default config as {
   podModulePrefix?: string;
   locationType: string;
   rootURL: string;
-  sentryDsn: string;
+  mytracelightDsn: string;
   APP: Record<string, unknown>;
 } & Record<string, unknown>;

@@ -1,10 +1,10 @@
 {
-  "name": "@sentry/deno",
+  "name": "@mytracelight/deno",
   "version": "11.27.0",
-  "description": "Official Sentry SDK for Deno",
-  "repository": "git://github.com/getsentry/sentry-javascript.git",
-  "homepage": "https://github.com/getsentry/sentry-javascript/tree/master/packages/deno",
-  "author": "Sentry",
+  "description": "Official MyTraceLight SDK for Deno",
+  "repository": "git://github.com/enrichoalkalas01/mytracelight-javascript.git",
+  "homepage": "https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/deno",
+  "author": "MyTraceLight",
   "license": "MIT",
   "module": "build/esm/index.js",
   "types": "build/esm/index.d.ts",
@@ -30,12 +30,12 @@
   "dependencies": {
     "@opentelemetry/api": "^1.9.1",
     "@sentry/conventions": "^0.38.0",
-    "@sentry/core": "11.27.0",
-    "@sentry/server-runtime-injection": "11.27.0",
-    "@sentry/server-utils": "11.27.0"
+    "@mytracelight/core": "11.27.0",
+    "@mytracelight/server-runtime-injection": "11.27.0",
+    "@mytracelight/server-utils": "11.27.0"
   },
   "devDependencies": {
-    "@sentry-internal/rollup-utils": "11.27.0"
+    "@mytracelight-internal/rollup-utils": "11.27.0"
   },
   "scripts": {
     "deno-types": "node ./scripts/download-deno-types.mjs",
@@ -44,7 +44,7 @@
     "build:transpile": "pnpm run deno-types && rolldown -c rollup.npm.config.mjs",
     "build:types": "tsc -p tsconfig.types.json",
     "build:tarball": "pnpm pack",
-    "clean": "node ../../scripts/rm.mjs build build-types build-test coverage node_modules/.deno sentry-deno-*.tgz",
+    "clean": "node ../../scripts/rm.mjs build build-types build-test coverage node_modules/.deno mytracelight-deno-*.tgz",
     "prefix": "pnpm run deno-types",
     "prelint": "pnpm run deno-types",
     "lint": "oxlint . --type-aware",

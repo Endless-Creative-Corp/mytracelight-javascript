@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 
 test('links errors to the active OpenTelemetry span', async ({ baseURL }) => {
   const errorEventPromise = waitForError('node-otel-sdk-node', errorEvent => {
@@ -14,7 +14,7 @@ test('links errors to the active OpenTelemetry span', async ({ baseURL }) => {
   expect(errorEvent.contexts?.trace).toEqual({ trace_id: traceId, span_id: spanId });
 });
 
-test('links errors from the Sentry instrumentation to the active OpenTelemetry span', async ({ baseURL }) => {
+test('links errors from the MyTraceLight instrumentation to the active OpenTelemetry span', async ({ baseURL }) => {
   const errorEventPromise = waitForError('node-otel-sdk-node', errorEvent => {
     return errorEvent.exception?.values?.[0]?.value === 'This is an exception with id 456';
   });
@@ -24,7 +24,7 @@ test('links errors from the Sentry instrumentation to the active OpenTelemetry s
 
   const errorEvent = await errorEventPromise;
 
-  // With tracing off, Sentry's channel instrumentation still runs and reports the errors express
+  // With tracing off, MyTraceLight's channel instrumentation still runs and reports the errors express
   // never handles.
   expect(errorEvent.exception?.values?.[0]?.mechanism).toEqual({ type: 'auto.http.express', handled: false });
   expect(errorEvent.contexts?.trace).toEqual({ trace_id: traceId, span_id: spanId });

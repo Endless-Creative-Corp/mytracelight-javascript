@@ -1,8 +1,8 @@
 import { handleRequest } from '../../server/middleware';
 
-// The one `@sentry/astro` entry that resolves to server code on every runtime, so the integration's virtual module
+// The one `@mytracelight/astro` entry that resolves to server code on every runtime, so the integration's virtual module
 // imports it from here.
-export { setTunnelDefaults } from '@sentry/core/server';
+export { setTunnelDefaults } from '@mytracelight/core/server';
 
 type MiddlewareNext = () => Promise<Response>;
 type MiddlewareHandler = (ctx: unknown, next: MiddlewareNext) => Promise<Response> | Response | Promise<void> | void;
@@ -19,7 +19,7 @@ export const onRequest: MiddlewareHandler = (ctx, next) => {
   const middleware = handleRequest();
 
   // `onRequest` deliberately uses framework-agnostic parameter types so the published
-  // `@sentry/astro/middleware` declaration does not reference Astro's own types, which are
+  // `@mytracelight/astro/middleware` declaration does not reference Astro's own types, which are
   // shaped differently across the Astro majors we support. The handler returned by
   // `handleRequest()` is typed against Astro's types, so we cast back to its expected
   // parameter types here – the runtime shapes are identical.

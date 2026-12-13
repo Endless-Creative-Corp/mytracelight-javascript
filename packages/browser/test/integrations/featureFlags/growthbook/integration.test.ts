@@ -1,10 +1,10 @@
-import { getCurrentScope, getMainCarrier } from '@sentry/core';
+import { getCurrentScope, getMainCarrier } from '@mytracelight/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { growthbookIntegration } from '../../../../src/integrations/featureFlags/growthbook';
 
 describe('growthbookIntegration', () => {
   afterEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   it('accepts a precisely-typed GrowthBook class without a cast and captures boolean evaluations', () => {

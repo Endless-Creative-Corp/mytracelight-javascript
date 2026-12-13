@@ -1,13 +1,13 @@
 import { IncomingMessage, ServerResponse } from 'node:http';
 import { Socket } from 'node:net';
-import { getCurrentScope, setCurrentClient, spanToJSON, startSpan } from '@sentry/core';
+import { getCurrentScope, setCurrentClient, spanToJSON, startSpan } from '@mytracelight/core';
 import { NodeClient } from '../../src';
 import { afterEach, describe, expect, it } from 'vitest';
 import { addServerTimingTraceHeader } from '../../src/utils/serverTimingHeader';
 
 function setup(options: { enabled?: boolean } = {}): NodeClient {
   const client = new NodeClient({
-    dsn: 'https://public@dsn.ingest.sentry.io/1337',
+    dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
     tracesSampleRate: 1,
     integrations: [],
     stackParser: () => [],

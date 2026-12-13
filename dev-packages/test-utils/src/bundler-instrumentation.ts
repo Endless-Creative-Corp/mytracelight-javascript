@@ -70,11 +70,11 @@ interface BundleRun {
  * @param fixtureOrName A built-in fixture name (e.g. `'graphql'`) or an {@link InstrumentationFixture}.
  * @param options.appDir The test app directory holding `dist/<variant>/main.*`. Defaults to `cwd`.
  * @param options.importHook The `--import` entry that registers the runtime hook for the external
- *   variants. Defaults to `@sentry/node/import`; SDKs that wrap `@sentry/node` ship their own.
+ *   variants. Defaults to `@mytracelight/node/import`; SDKs that wrap `@mytracelight/node` ship their own.
  */
 export function assertBundlerInstrumentation(
   fixtureOrName: string | InstrumentationFixture,
-  { appDir = process.cwd(), importHook = '@sentry/node/import' }: { appDir?: string; importHook?: string } = {},
+  { appDir = process.cwd(), importHook = '@mytracelight/node/import' }: { appDir?: string; importHook?: string } = {},
 ): void {
   const fixture = typeof fixtureOrName === 'string' ? FIXTURES[fixtureOrName] : fixtureOrName;
   if (!fixture) {
@@ -99,7 +99,7 @@ export function assertBundlerInstrumentation(
   // Node loads it — the mechanism used for external (unbundled) dependencies. The entry writes its
   // result to a file (not stdout) so a piped, buffered write can't be truncated by the child's exit.
   const runBundle = (name: string, withImport: boolean): BundleRun => {
-    const resultFile = join(tmpdir(), `sentry-bundler-e2e-${name}-${randomUUID()}.json`);
+    const resultFile = join(tmpdir(), `mytracelight-bundler-e2e-${name}-${randomUUID()}.json`);
     const args = withImport ? ['--import', importHook, entryPath(name)] : [entryPath(name)];
     const label = `${name}${withImport ? ' (--import)' : ''}`;
     let stdout: string;
@@ -107,7 +107,7 @@ export function assertBundlerInstrumentation(
       stdout = execFileSync(process.execPath, args, {
         encoding: 'utf8',
         cwd: appDir,
-        env: { ...process.env, SENTRY_E2E_RESULT_FILE: resultFile },
+        env: { ...process.env, MYTRACELIGHT_E2E_RESULT_FILE: resultFile },
       });
     } catch (error) {
       const err = error as { stdout?: string | null; stderr?: string | null };

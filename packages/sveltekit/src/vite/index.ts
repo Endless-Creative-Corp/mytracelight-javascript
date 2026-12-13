@@ -1,1 +1,1 @@
-export { sentrySvelteKit } from './sentryVitePlugins';
+export { mytracelightSvelteKit } from './mytracelightVitePlugins';

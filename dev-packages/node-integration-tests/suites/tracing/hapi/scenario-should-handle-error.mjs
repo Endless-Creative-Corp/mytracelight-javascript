@@ -1,6 +1,6 @@
 import Hapi from '@hapi/hapi';
-import * as Sentry from '@sentry/node';
-import { sendPortToRunner } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { sendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 
 const run = async () => {
   const server = Hapi.server({
@@ -23,7 +23,7 @@ const run = async () => {
   // Runs BEFORE `server.start()` and installs the default predicate. The integration's
   // auto-registration (with the custom predicate) only fires at `server.start()`, so the custom
   // predicate must still take precedence over this earlier default-valued attach.
-  await Sentry.setupHapiErrorHandler(server);
+  await MyTraceLight.setupHapiErrorHandler(server);
 
   await server.start();
 

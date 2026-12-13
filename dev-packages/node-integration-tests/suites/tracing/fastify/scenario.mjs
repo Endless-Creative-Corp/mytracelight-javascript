@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/node';
-import { sendPortToRunner } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { sendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 import Fastify from 'fastify';
 
 const app = Fastify();
@@ -14,8 +14,8 @@ app.get(
     },
   },
   async () => {
-    Sentry.startSpan({ name: 'test-span' }, () => {
-      Sentry.startSpan({ name: 'child-span' }, () => {});
+    MyTraceLight.startSpan({ name: 'test-span' }, () => {
+      MyTraceLight.startSpan({ name: 'child-span' }, () => {});
     });
 
     return {};
@@ -31,7 +31,7 @@ app.post('/test-body', async () => {
 });
 
 app.get('/flush', async () => {
-  await Sentry.flush();
+  await MyTraceLight.flush();
   return {};
 });
 

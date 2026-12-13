@@ -1,7 +1,7 @@
 import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { monitorEventLoopDelay, performance } from 'perf_hooks';
-import { _INTERNAL_safeDateNow, defineIntegration, metrics } from '@sentry/core';
-import { _INTERNAL_safeUnref } from '@sentry/core/server';
+import { _INTERNAL_safeDateNow, defineIntegration, metrics } from '@mytracelight/core';
+import { _INTERNAL_safeUnref } from '@mytracelight/core/server';
 
 const INTEGRATION_NAME = 'NodeRuntimeMetrics' as const;
 const DEFAULT_INTERVAL_MS = 30_000;
@@ -22,14 +22,14 @@ export function _INTERNAL_normalizeCollectionInterval(
   if (!Number.isFinite(rawInterval)) {
     // oxlint-disable-next-line sdk/no-unsandboxed-console -- runs when the integration is created, usually before `init()` instruments the console
     console.warn(
-      `[Sentry] ${integrationName}: collectionIntervalMs (${rawInterval}) is invalid. Using default of ${defaultInterval}ms.`,
+      `[MyTraceLight] ${integrationName}: collectionIntervalMs (${rawInterval}) is invalid. Using default of ${defaultInterval}ms.`,
     );
     return defaultInterval;
   }
   if (rawInterval < MIN_COLLECTION_INTERVAL_MS) {
     // oxlint-disable-next-line sdk/no-unsandboxed-console -- runs when the integration is created, usually before `init()` instruments the console
     console.warn(
-      `[Sentry] ${integrationName}: collectionIntervalMs (${rawInterval}) is below the minimum of ${MIN_COLLECTION_INTERVAL_MS}ms. Using minimum of ${MIN_COLLECTION_INTERVAL_MS}ms.`,
+      `[MyTraceLight] ${integrationName}: collectionIntervalMs (${rawInterval}) is below the minimum of ${MIN_COLLECTION_INTERVAL_MS}ms. Using minimum of ${MIN_COLLECTION_INTERVAL_MS}ms.`,
     );
     return MIN_COLLECTION_INTERVAL_MS;
   }
@@ -83,13 +83,13 @@ export interface NodeRuntimeMetricsOptions {
 }
 
 /**
- * Automatically collects Node.js runtime metrics and emits them to Sentry.
+ * Automatically collects Node.js runtime metrics and emits them to MyTraceLight.
  *
  * @example
  * ```ts
- * Sentry.init({
+ * MyTraceLight.init({
  *   integrations: [
- *     Sentry.nodeRuntimeMetricsIntegration(),
+ *     MyTraceLight.nodeRuntimeMetricsIntegration(),
  *   ],
  * });
  * ```

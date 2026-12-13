@@ -10,9 +10,9 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { FUNCTION_GCP } from '@sentry/conventions/op';
-import type { Client, Event } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
-import { SERVERLESS_FUNCTION_SPAN_NAME_FALLBACK } from '@sentry/core';
+import type { Client, Event } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
+import { SERVERLESS_FUNCTION_SPAN_NAME_FALLBACK } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { wrapEventFunction } from '../../src/gcpfunction/events';
 import type { EventFunction, EventFunctionWithCallback } from '../../src/gcpfunction/general';
@@ -29,8 +29,8 @@ const mockSpan = {
   end: vi.fn(),
 };
 
-vi.mock('@sentry/node', async () => {
-  const original = await vi.importActual('@sentry/node');
+vi.mock('@mytracelight/node', async () => {
+  const original = await vi.importActual('@mytracelight/node');
   return {
     ...original,
     startSpanManual: (...args: unknown[]) => {
@@ -284,7 +284,7 @@ describe('wrapEventFunction', () => {
 
   describe('wrapEventFunction() with span streaming enabled', () => {
     beforeEach(() => {
-      vi.spyOn(SentryCore, 'getClient').mockReturnValue({
+      vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue({
         getOptions: () => ({ traceLifecycle: 'stream' }),
       } as unknown as Client);
     });
@@ -365,7 +365,7 @@ describe('wrapEventFunction', () => {
 
     test('keeps naming the span after the event type when span streaming is disabled', async () => {
       vi.stubEnv('FUNCTION_TARGET', 'myCloudFunction');
-      vi.spyOn(SentryCore, 'getClient').mockReturnValue({
+      vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue({
         getOptions: () => ({ traceLifecycle: 'static' }),
       } as unknown as Client);
 

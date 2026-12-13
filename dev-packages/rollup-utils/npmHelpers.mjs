@@ -212,7 +212,7 @@ export function makeBaseNPMConfig(options = {}) {
     plugins: [debugBuildStatementReplacePlugin, rrwebBuildPlugin],
 
     // don't include imported modules from outside the package in the final output
-    // also treat subpath exports (e.g. `@sentry/core/browser`) as external
+    // also treat subpath exports (e.g. `@mytracelight/core/browser`) as external
     external: id => {
       // treat subpath exports as external if the package is external
       return deps.some(dep => id === dep || id.startsWith(`${dep}/`));
@@ -252,7 +252,7 @@ export function makeCjsVariantsFlat(configs) {
  * Append a flat ESM variant (`esm-flat/`) alongside each existing per-module ESM variant. The
  * `exports` map sends Node, Deno, Bun and every tool that resolves for Node (the `node` condition)
  * to the flat build. Browser bundlers and edge runtimes get the per-module one, through the
- * `workerd`, `worker`, `edge-light`, `browser` and `module` conditions. Internal `@sentry/*`
+ * `workerd`, `worker`, `edge-light`, `browser` and `module` conditions. Internal `@mytracelight/*`
  * imports stay bare, so each one resolves to the same build as its importer.
  */
 export function makeEsmVariantsFlat(configs) {
@@ -326,11 +326,11 @@ export function makeNPMConfigVariants(baseConfig, options = {}) {
 }
 
 /**
- * Emits the `@sentry/<framework>/import` entry (`build/import-hook.mjs`) as part of the rollup build,
- * used as `node --import @sentry/<framework>/import app.js`. The generated hook imports
- * `@sentry/server-runtime-injection/import-hook`, which registers the orchestrion
+ * Emits the `@mytracelight/<framework>/import` entry (`build/import-hook.mjs`) as part of the rollup build,
+ * used as `node --import @mytracelight/<framework>/import app.js`. The generated hook imports
+ * `@mytracelight/server-runtime-injection/import-hook`, which registers the orchestrion
  * diagnostics-channel injection, so the consuming package must declare
- * `@sentry/server-runtime-injection` as a dependency.
+ * `@mytracelight/server-runtime-injection` as a dependency.
  *
  * @param {string} outputFolder Build output folder.
  */
@@ -345,7 +345,7 @@ export function makeOrchestrionLoader(outputFolder) {
     );
   }
 
-  const requiredDep = '@sentry/server-runtime-injection';
+  const requiredDep = '@mytracelight/server-runtime-injection';
   const foundRequiredDep =
     Object.keys(packageDotJSON.dependencies ?? {}).some(key => {
       return key === requiredDep;

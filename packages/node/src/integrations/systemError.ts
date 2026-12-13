@@ -1,5 +1,5 @@
 import * as util from 'node:util';
-import { defineIntegration } from '@sentry/core';
+import { defineIntegration } from '@mytracelight/core';
 
 const INTEGRATION_NAME = 'NodeSystemError' as const;
 

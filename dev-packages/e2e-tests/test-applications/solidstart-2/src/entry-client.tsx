@@ -1,13 +1,13 @@
 // SOURCEMAP_MARKER_CLIENT
 // @refresh reload
-import * as Sentry from '@sentry/solidstart';
-import { solidRouterBrowserTracingIntegration } from '@sentry/solidstart/solidrouter';
+import * as MyTraceLight from '@mytracelight/solidstart';
+import { solidRouterBrowserTracingIntegration } from '@mytracelight/solidstart/solidrouter';
 import { StartClient, mount } from '@solidjs/start/client';
 
-Sentry.init({
+MyTraceLight.init({
   // We can't use env variables here, seems like they are stripped
   // out in production builds.
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   environment: 'qa', // dynamic sampling bias to keep transactions
   integrations: [solidRouterBrowserTracingIntegration()],
   tunnel: 'http://localhost:3031/', // proxy server

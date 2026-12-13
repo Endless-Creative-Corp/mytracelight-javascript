@@ -1,7 +1,7 @@
-import * as Sentry from '@sentry/solid/solid2';
-import { solidRouterBrowserTracingIntegration } from '@sentry/solid/solid2/solidrouter';
+import * as MyTraceLight from '@mytracelight/solid/solid2';
+import { solidRouterBrowserTracingIntegration } from '@mytracelight/solid/solid2/solidrouter';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: import.meta.env.PUBLIC_E2E_TEST_DSN,
   environment: 'qa', // dynamic sampling bias to keep transactions
   integrations: [solidRouterBrowserTracingIntegration()],

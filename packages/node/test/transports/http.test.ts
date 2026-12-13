@@ -1,11 +1,11 @@
-import type { EventEnvelope, EventItem } from '@sentry/core';
+import type { EventEnvelope, EventItem } from '@mytracelight/core';
 import {
   addItemToEnvelope,
   createAttachmentEnvelopeItem,
   createEnvelope,
   createTransport,
   serializeEnvelope,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { EventEmitter } from 'node:events';
 import * as http from 'http';
 import type { ClientRequest } from 'node:http';
@@ -17,8 +17,8 @@ import * as httpProxyAgent from '../../src/proxy';
 import { makeNodeTransport } from '../../src/transports';
 import type { HTTPModule, HTTPModuleRequestIncomingMessage } from '../../src/transports/http-module';
 
-vi.mock('@sentry/core', async () => {
-  const actualCore = await vi.importActual('@sentry/core');
+vi.mock('@mytracelight/core', async () => {
+  const actualCore = await vi.importActual('@mytracelight/core');
   return {
     ...actualCore,
     createTransport: vi.fn().mockImplementation(actualCore.createTransport),
@@ -344,7 +344,7 @@ describe('makeNewHttpTransport()', () => {
     it('can be configured through option', () => {
       makeNodeTransport({
         ...defaultOptions,
-        url: 'http://9e9fd4523d784609a5fc0ebb1080592f@sentry.io:8989/mysubpath/50622',
+        url: 'http://9e9fd4523d784609a5fc0ebb1080592f@mytracelight.my.id:8989/mysubpath/50622',
         proxy: 'http://example.com',
       });
 
@@ -356,7 +356,7 @@ describe('makeNewHttpTransport()', () => {
       process.env.http_proxy = 'http://example.com';
       makeNodeTransport({
         ...defaultOptions,
-        url: 'http://9e9fd4523d784609a5fc0ebb1080592f@sentry.io:8989/mysubpath/50622',
+        url: 'http://9e9fd4523d784609a5fc0ebb1080592f@mytracelight.my.id:8989/mysubpath/50622',
       });
 
       expect(proxyAgentSpy).toHaveBeenCalledTimes(1);
@@ -368,7 +368,7 @@ describe('makeNewHttpTransport()', () => {
       process.env.http_proxy = 'http://foo.com';
       makeNodeTransport({
         ...defaultOptions,
-        url: 'http://9e9fd4523d784609a5fc0ebb1080592f@sentry.io:8989/mysubpath/50622',
+        url: 'http://9e9fd4523d784609a5fc0ebb1080592f@mytracelight.my.id:8989/mysubpath/50622',
         proxy: 'http://bar.com',
       });
 
@@ -381,7 +381,7 @@ describe('makeNewHttpTransport()', () => {
       process.env.http_proxy = 'http://example.com';
       makeNodeTransport({
         ...defaultOptions,
-        url: 'http://9e9fd4523d784609a5fc0ebb1080592f@sentry.io:8989/mysubpath/50622',
+        url: 'http://9e9fd4523d784609a5fc0ebb1080592f@mytracelight.my.id:8989/mysubpath/50622',
         proxy: false,
       });
 
@@ -390,10 +390,10 @@ describe('makeNewHttpTransport()', () => {
     });
 
     it('no_proxy allows for skipping specific hosts', () => {
-      process.env.no_proxy = 'sentry.io';
+      process.env.no_proxy = 'mytracelight.my.id';
       makeNodeTransport({
         ...defaultOptions,
-        url: 'http://9e9fd4523d784609a5fc0ebb1080592f@sentry.io:8989/mysubpath/50622',
+        url: 'http://9e9fd4523d784609a5fc0ebb1080592f@mytracelight.my.id:8989/mysubpath/50622',
         proxy: 'http://example.com',
       });
 
@@ -404,11 +404,11 @@ describe('makeNewHttpTransport()', () => {
 
     it('no_proxy works with a port', () => {
       process.env.http_proxy = 'http://example.com:8080';
-      process.env.no_proxy = 'sentry.io:8989';
+      process.env.no_proxy = 'mytracelight.my.id:8989';
 
       makeNodeTransport({
         ...defaultOptions,
-        url: 'http://9e9fd4523d784609a5fc0ebb1080592f@sentry.io:8989/mysubpath/50622',
+        url: 'http://9e9fd4523d784609a5fc0ebb1080592f@mytracelight.my.id:8989/mysubpath/50622',
       });
 
       expect(proxyAgentSpy).not.toHaveBeenCalled();
@@ -419,11 +419,11 @@ describe('makeNewHttpTransport()', () => {
 
     it('no_proxy works with multiple comma-separated hosts', () => {
       process.env.http_proxy = 'http://example.com:8080';
-      process.env.no_proxy = 'example.com,sentry.io,wat.com:1337';
+      process.env.no_proxy = 'example.com,mytracelight.my.id,wat.com:1337';
 
       makeNodeTransport({
         ...defaultOptions,
-        url: 'http://9e9fd4523d784609a5fc0ebb1080592f@sentry.io:8989/mysubpath/50622',
+        url: 'http://9e9fd4523d784609a5fc0ebb1080592f@mytracelight.my.id:8989/mysubpath/50622',
       });
 
       expect(proxyAgentSpy).not.toHaveBeenCalled();
@@ -547,7 +547,7 @@ describe('makeNewHttpTransport()', () => {
     const transport = makeNodeTransport({ ...defaultOptions, url: 'invalid url' });
     await transport.send(EVENT_ENVELOPE);
     expect(consoleWarnSpy).toHaveBeenCalledWith(
-      '[@sentry/node]: Invalid dsn or tunnel option, will not send any events. The tunnel option must be a full URL when used.',
+      '[@mytracelight/node]: Invalid dsn or tunnel option, will not send any events. The tunnel option must be a full URL when used.',
     );
   });
 });

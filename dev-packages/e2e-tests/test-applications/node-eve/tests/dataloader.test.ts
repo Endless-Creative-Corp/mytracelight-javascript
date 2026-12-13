@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getSpanOp } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp } from '@mytracelight-internal/test-utils';
 import { IS_EVE_0X, runAgentTurn } from './utils';
 
 const APP = 'node-eve';
@@ -9,12 +9,12 @@ const isDataloaderSpan = (span: { attributes?: Record<string, { value?: unknown 
   getSpanOp(span) === 'cache.get' && span.attributes?.['sentry.origin']?.value === 'auto.db.dataloader';
 
 /**
- * `Sentry.init()` registers a module hook that instruments `dataloader` when Node loads it.
+ * `MyTraceLight.init()` registers a module hook that instruments `dataloader` when Node loads it.
  * Whether a span is captured depends on how the app loads `dataloader`:
  *
- * - `USE_ORCHESTRION=1` (dev and production): the app starts with `--import=@sentry/node/import` and keeps
+ * - `USE_ORCHESTRION=1` (dev and production): the app starts with `--import=@mytracelight/node/import` and keeps
  *   `dataloader` external (see `agent/agent.ts`), so it is instrumented.
- * - `eve dev`: eve loads `dataloader` from `node_modules` after `Sentry.init()`, so it is instrumented.
+ * - `eve dev`: eve loads `dataloader` from `node_modules` after `MyTraceLight.init()`, so it is instrumented.
  * - `eve dev` on eve 0.x: the tool runs with a copy of `dataloader` that the hook never sees, so it is not.
  * - `eve start`: `eve build` inlines `dataloader` into the server bundle, so the hook never sees it.
  */

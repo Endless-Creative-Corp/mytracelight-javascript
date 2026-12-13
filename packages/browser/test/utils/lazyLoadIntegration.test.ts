@@ -2,13 +2,13 @@
  * @vitest-environment jsdom
  */
 
-import type { Client } from '@sentry/core';
-import { getCurrentScope, GLOBAL_OBJ } from '@sentry/core';
+import type { Client } from '@mytracelight/core';
+import { getCurrentScope, GLOBAL_OBJ } from '@mytracelight/core';
 import { JSDOM } from 'jsdom';
 import { TextDecoder, TextEncoder } from 'util';
 import { afterAll, afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { lazyLoadIntegration, SDK_VERSION } from '../../src';
-import * as Sentry from '../../src';
+import * as MyTraceLight from '../../src';
 import { LAZY_LOADABLE_NAMES } from '../../src/utils/lazyLoadIntegration';
 
 const patchedEncoder = (!global.window.TextEncoder && (global.window.TextEncoder = TextEncoder)) || true;
@@ -28,7 +28,7 @@ describe('lazyLoadIntegration', () => {
     global.window = dom.window;
     global.location = dom.window.location;
     // @ts-expect-error For testing sake
-    global.Sentry = undefined;
+    global.MyTraceLight = undefined;
   });
 
   // Reset back to previous values
@@ -47,7 +47,7 @@ describe('lazyLoadIntegration', () => {
 
   test('it rejects invalid name', async () => {
     // @ts-expect-error For testing sake - otherwise this bails out anyhow
-    global.Sentry = Sentry;
+    global.MyTraceLight = MyTraceLight;
 
     // @ts-expect-error we want to test this
     await expect(() => lazyLoadIntegration('invalid!!!')).rejects.toThrow('Cannot lazy load integration: invalid!!!');
@@ -55,18 +55,18 @@ describe('lazyLoadIntegration', () => {
 
   test('it does not inject a script tag if integration already exists', async () => {
     // @ts-expect-error For testing sake
-    global.Sentry = Sentry;
+    global.MyTraceLight = MyTraceLight;
 
     const integration = await lazyLoadIntegration('httpClientIntegration');
 
-    expect(integration).toBe(Sentry.httpClientIntegration);
+    expect(integration).toBe(MyTraceLight.httpClientIntegration);
     expect(global.document.querySelectorAll('script')).toHaveLength(0);
   });
 
   test('it injects a script tag if integration is not yet loaded', async () => {
     // @ts-expect-error For testing sake
-    global.Sentry = {
-      ...Sentry,
+    global.MyTraceLight = {
+      ...MyTraceLight,
       httpClientIntegration: undefined,
     };
 
@@ -74,7 +74,7 @@ describe('lazyLoadIntegration', () => {
     const script = global.document.querySelector('script');
 
     expect(global.document.querySelectorAll('script')).toHaveLength(1);
-    expect(script?.src).toEqual(`https://browser.sentry-cdn.com/${SDK_VERSION}/httpclient.min.js`);
+    expect(script?.src).toEqual(`https://cdn.mytracelight.my.id/${SDK_VERSION}/httpclient.min.js`);
 
     script!.dispatchEvent(new global.window.Event('error'));
 
@@ -85,7 +85,7 @@ describe('lazyLoadIntegration', () => {
     'with Trusted Types and cdnBaseUrl %s',
     cdnBaseUrl => {
       beforeEach(() => {
-        delete GLOBAL_OBJ.__SENTRY__;
+        delete GLOBAL_OBJ.__MYTRACELIGHT__;
         getCurrentScope().setClient({
           getOptions: () => ({ cdnBaseUrl }),
           getDsn: () => undefined,
@@ -96,7 +96,7 @@ describe('lazyLoadIntegration', () => {
       afterEach(() => {
         vi.unstubAllGlobals();
         vi.restoreAllMocks();
-        delete GLOBAL_OBJ.__SENTRY__;
+        delete GLOBAL_OBJ.__MYTRACELIGHT__;
       });
 
       test.each(LAZY_LOADABLE_NAMES)('the policy accepts the URL for %s', async name => {

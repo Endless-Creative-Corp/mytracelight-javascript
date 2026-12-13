@@ -1,13 +1,13 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import type { Scope, Span } from '@sentry/core';
+import type { Scope, Span } from '@mytracelight/core';
 import {
   _INTERNAL_setSpanForScope,
   getDefaultCurrentScope,
   getDefaultIsolationScope,
   setAsyncContextStrategy,
-} from '@sentry/core';
-import * as SentryNode from '@sentry/node';
-import type { NodeClient } from '@sentry/node';
+} from '@mytracelight/core';
+import * as MyTraceLightNode from '@mytracelight/node';
+import type { NodeClient } from '@mytracelight/node';
 import { vi } from 'vitest';
 import { instrumentRemix } from '../../src/server/integrations/tracing-channel';
 
@@ -103,7 +103,7 @@ export function makeRequest(
  */
 export function setupRemixInstrumentation(captureActionFormDataKeys?: Record<string, string | boolean>): void {
   installTestAsyncContextStrategy();
-  vi.spyOn(SentryNode, 'getClient').mockReturnValue({
+  vi.spyOn(MyTraceLightNode, 'getClient').mockReturnValue({
     getOptions: () => ({ captureActionFormDataKeys }),
     getDataCollectionOptions: () => ({ httpBodies: [] }),
   } as unknown as NodeClient);

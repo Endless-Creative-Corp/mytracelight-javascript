@@ -23,7 +23,7 @@ test('should work inside catch block', async () => {
                   expect.objectContaining({
                     context_line: "  throw new Error('catched_error');",
                     pre_context: ["  release: '1.0',", '  transport: loggingTransport,', '});', '', 'try {'],
-                    post_context: ['} catch (err) {', '  Sentry.captureException(err);', '}'],
+                    post_context: ['} catch (err) {', '  MyTraceLight.captureException(err);', '}'],
                   }),
                 ]),
               },

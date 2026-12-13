@@ -20,7 +20,7 @@ export const action: ActionFunction = async ({ params: { id } }: ActionFunctionA
   }
 
   if (id === '-3') {
-    throw json({}, { status: 500, statusText: 'Sentry Test Error' });
+    throw json({}, { status: 500, statusText: 'MyTraceLight Test Error' });
   }
 
   if (id === '-4') {
@@ -28,7 +28,7 @@ export const action: ActionFunction = async ({ params: { id } }: ActionFunctionA
   }
 
   if (id === '-5') {
-    throw json('Sentry Test Error [string body]', { status: 500 });
+    throw json('MyTraceLight Test Error [string body]', { status: 500 });
   }
 
   if (id === '-6') {

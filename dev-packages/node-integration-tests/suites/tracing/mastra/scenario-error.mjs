@@ -1,11 +1,11 @@
 import express from 'express';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { z } from 'zod';
 import { Mastra } from '@mastra/core';
 import { Agent } from '@mastra/core/agent';
 import { createTool } from '@mastra/core/tools';
 import { Observability } from '@mastra/observability';
-import { SentryMastraExporter } from '@sentry/node';
+import { MyTraceLightMastraExporter } from '@mytracelight/node';
 
 // A tool that throws. The model recovers on the next step (so `generate` resolves cleanly), but the
 // thrown error still surfaces through Mastra's `executeWithContext` and should be captured as an issue.
@@ -74,11 +74,11 @@ async function run() {
     agents: { failing_agent: agent },
     logger: false,
     observability: new Observability({
-      configs: { default: { serviceName: 'mastra-test', exporters: [new SentryMastraExporter()] } },
+      configs: { default: { serviceName: 'mastra-test', exporters: [new MyTraceLightMastraExporter()] } },
     }),
   });
 
-  await Sentry.startSpan({ op: 'function', name: 'mastra-test' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'mastra-test' }, async () => {
     await mastra.getAgent('failing_agent').generate('Please fail.', { maxSteps: 3 });
   });
 

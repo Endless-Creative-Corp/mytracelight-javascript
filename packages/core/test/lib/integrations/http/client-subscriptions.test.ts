@@ -166,7 +166,7 @@ describe('getHttpClientSubscriptions', () => {
         const controller = new AbortController();
         const request = http.request({ host: '127.0.0.1', port, path, signal: controller.signal });
         startSpan({ name: 'parent' }, () => {
-          // Like @sentry/node, pass the real `errorMonitor`, so Sentry itself does not add an `error` listener.
+          // Like @mytracelight/node, pass the real `errorMonitor`, so MyTraceLight itself does not add an `error` listener.
           getHttpClientSubscriptions({ errorMonitor })[HTTP_ON_CLIENT_REQUEST]({ request }, HTTP_ON_CLIENT_REQUEST);
         });
         request.on('error', () => {});

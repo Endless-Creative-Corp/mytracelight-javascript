@@ -1,9 +1,9 @@
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../../../utils/fixtures';
-import { getFirstSentryEnvelopeRequest } from '../../../../../utils/helpers';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../../utils/fixtures';
+import { getFirstMyTraceLightEnvelopeRequest } from '../../../../../utils/helpers';
 
-sentryTest('captures Breadcrumb with log level for 4xx response code', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('captures Breadcrumb with log level for 4xx response code', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   await page.route('**/foo', async route => {
@@ -14,7 +14,7 @@ sentryTest('captures Breadcrumb with log level for 4xx response code', async ({ 
     });
   });
 
-  const eventData = await getFirstSentryEnvelopeRequest<Event>(page, url);
+  const eventData = await getFirstMyTraceLightEnvelopeRequest<Event>(page, url);
 
   expect(eventData.exception?.values).toHaveLength(1);
 
@@ -26,7 +26,7 @@ sentryTest('captures Breadcrumb with log level for 4xx response code', async ({ 
     data: {
       method: 'GET',
       status_code: 404,
-      url: 'http://sentry-test.io/foo',
+      url: 'http://mytracelight-test.io/foo',
     },
     level: 'warning',
   });
@@ -40,7 +40,7 @@ sentryTest('captures Breadcrumb with log level for 4xx response code', async ({ 
   });
 });
 
-sentryTest('captures Breadcrumb with log level for 5xx response code', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('captures Breadcrumb with log level for 5xx response code', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   await page.route('**/foo', async route => {
@@ -51,7 +51,7 @@ sentryTest('captures Breadcrumb with log level for 5xx response code', async ({ 
     });
   });
 
-  const eventData = await getFirstSentryEnvelopeRequest<Event>(page, url);
+  const eventData = await getFirstMyTraceLightEnvelopeRequest<Event>(page, url);
 
   expect(eventData.exception?.values).toHaveLength(1);
 
@@ -63,7 +63,7 @@ sentryTest('captures Breadcrumb with log level for 5xx response code', async ({ 
     data: {
       method: 'GET',
       status_code: 500,
-      url: 'http://sentry-test.io/foo',
+      url: 'http://mytracelight-test.io/foo',
     },
     level: 'error',
   });

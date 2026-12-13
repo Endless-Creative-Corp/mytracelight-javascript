@@ -23,7 +23,7 @@ describe('Dsn', () => {
   describe('fromComponents', () => {
     test('applies all components', () => {
       const dsn = makeDsn({
-        host: 'sentry.io',
+        host: 'mytracelight.my.id',
         pass: 'xyz',
         port: '1234',
         projectId: '123',
@@ -33,7 +33,7 @@ describe('Dsn', () => {
       expect(dsn?.protocol).toBe('https');
       expect(dsn?.publicKey).toBe('abc');
       expect(dsn?.pass).toBe('xyz');
-      expect(dsn?.host).toBe('sentry.io');
+      expect(dsn?.host).toBe('mytracelight.my.id');
       expect(dsn?.port).toBe('1234');
       expect(dsn?.path).toBe('');
       expect(dsn?.projectId).toBe('123');
@@ -41,7 +41,7 @@ describe('Dsn', () => {
 
     test('applies partial components', () => {
       const dsn = makeDsn({
-        host: 'sentry.io',
+        host: 'mytracelight.my.id',
         projectId: '123',
         protocol: 'https',
         publicKey: 'abc',
@@ -49,7 +49,7 @@ describe('Dsn', () => {
       expect(dsn?.protocol).toBe('https');
       expect(dsn?.publicKey).toBe('abc');
       expect(dsn?.pass).toBe('');
-      expect(dsn?.host).toBe('sentry.io');
+      expect(dsn?.host).toBe('mytracelight.my.id');
       expect(dsn?.port).toBe('');
       expect(dsn?.path).toBe('');
       expect(dsn?.projectId).toBe('123');
@@ -66,7 +66,7 @@ describe('Dsn', () => {
       ).toBeUndefined();
       expect(
         makeDsn({
-          host: 'sentry.io',
+          host: 'mytracelight.my.id',
           projectId: '',
           protocol: 'https',
           publicKey: 'abc',
@@ -74,7 +74,7 @@ describe('Dsn', () => {
       ).toBeUndefined();
       expect(
         makeDsn({
-          host: 'sentry.io',
+          host: 'mytracelight.my.id',
           projectId: '123',
           protocol: '' as 'http', // Trick the type checker here
           publicKey: 'abc',
@@ -82,7 +82,7 @@ describe('Dsn', () => {
       ).toBeUndefined();
       expect(
         makeDsn({
-          host: 'sentry.io',
+          host: 'mytracelight.my.id',
           projectId: '123',
           protocol: 'https',
           publicKey: '',
@@ -95,7 +95,7 @@ describe('Dsn', () => {
     it('returns `undefined` if components are invalid', () => {
       expect(
         makeDsn({
-          host: 'sentry.io',
+          host: 'mytracelight.my.id',
           projectId: '123',
           protocol: 'httpx' as 'http', // Trick the type checker here
           publicKey: 'abc',
@@ -103,7 +103,7 @@ describe('Dsn', () => {
       ).toBeUndefined();
       expect(
         makeDsn({
-          host: 'sentry.io',
+          host: 'mytracelight.my.id',
           port: 'xxx',
           projectId: '123',
           protocol: 'https',
@@ -117,55 +117,55 @@ describe('Dsn', () => {
 
   describe('fromString', () => {
     test('parses a valid full Dsn', () => {
-      const dsn = makeDsn('https://abc:xyz@sentry.io:1234/123');
+      const dsn = makeDsn('https://abc:xyz@mytracelight.my.id:1234/123');
       expect(dsn?.protocol).toBe('https');
       expect(dsn?.publicKey).toBe('abc');
       expect(dsn?.pass).toBe('xyz');
-      expect(dsn?.host).toBe('sentry.io');
+      expect(dsn?.host).toBe('mytracelight.my.id');
       expect(dsn?.port).toBe('1234');
       expect(dsn?.path).toBe('');
       expect(dsn?.projectId).toBe('123');
     });
 
     test('parses a valid partial Dsn', () => {
-      const dsn = makeDsn('https://abc@sentry.io/123/321');
+      const dsn = makeDsn('https://abc@mytracelight.my.id/123/321');
       expect(dsn?.protocol).toBe('https');
       expect(dsn?.publicKey).toBe('abc');
       expect(dsn?.pass).toBe('');
-      expect(dsn?.host).toBe('sentry.io');
+      expect(dsn?.host).toBe('mytracelight.my.id');
       expect(dsn?.port).toBe('');
       expect(dsn?.path).toBe('123');
       expect(dsn?.projectId).toBe('321');
     });
 
     test('parses a Dsn with empty password', () => {
-      const dsn = makeDsn('https://abc:@sentry.io/123/321');
+      const dsn = makeDsn('https://abc:@mytracelight.my.id/123/321');
       expect(dsn?.protocol).toBe('https');
       expect(dsn?.publicKey).toBe('abc');
       expect(dsn?.pass).toBe('');
-      expect(dsn?.host).toBe('sentry.io');
+      expect(dsn?.host).toBe('mytracelight.my.id');
       expect(dsn?.port).toBe('');
       expect(dsn?.path).toBe('123');
       expect(dsn?.projectId).toBe('321');
     });
 
     test('with a long path', () => {
-      const dsn = makeDsn('https://abc@sentry.io/sentry/custom/installation/321');
+      const dsn = makeDsn('https://abc@mytracelight.my.id/mytracelight/custom/installation/321');
       expect(dsn?.protocol).toBe('https');
       expect(dsn?.publicKey).toBe('abc');
       expect(dsn?.pass).toBe('');
-      expect(dsn?.host).toBe('sentry.io');
+      expect(dsn?.host).toBe('mytracelight.my.id');
       expect(dsn?.port).toBe('');
-      expect(dsn?.path).toBe('sentry/custom/installation');
+      expect(dsn?.path).toBe('mytracelight/custom/installation');
       expect(dsn?.projectId).toBe('321');
     });
 
     test('with a query string', () => {
-      const dsn = makeDsn('https://abc@sentry.io/321?sample.rate=0.1&other=value');
+      const dsn = makeDsn('https://abc@mytracelight.my.id/321?sample.rate=0.1&other=value');
       expect(dsn?.protocol).toBe('https');
       expect(dsn?.publicKey).toBe('abc');
       expect(dsn?.pass).toBe('');
-      expect(dsn?.host).toBe('sentry.io');
+      expect(dsn?.host).toBe('mytracelight.my.id');
       expect(dsn?.port).toBe('');
       expect(dsn?.path).toBe('');
       expect(dsn?.projectId).toBe('321');
@@ -218,17 +218,17 @@ describe('Dsn', () => {
     });
 
     it('returns undefined if mandatory fields are missing', () => {
-      expect(makeDsn('://abc@sentry.io/123')).toBeUndefined();
-      expect(makeDsn('https://@sentry.io/123')).toBeUndefined();
+      expect(makeDsn('://abc@mytracelight.my.id/123')).toBeUndefined();
+      expect(makeDsn('https://@mytracelight.my.id/123')).toBeUndefined();
       expect(makeDsn('https://abc@123')).toBeUndefined();
-      expect(makeDsn('https://abc@sentry.io/')).toBeUndefined();
+      expect(makeDsn('https://abc@mytracelight.my.id/')).toBeUndefined();
       expect(consoleErrorSpy).toHaveBeenCalledTimes(4);
     });
 
     it('returns undefined if fields are invalid', () => {
-      expect(makeDsn('httpx://abc@sentry.io/123')).toBeUndefined();
-      expect(makeDsn('httpx://abc@sentry.io:xxx/123')).toBeUndefined();
-      expect(makeDsn('http://abc@sentry.io/abc')).toBeUndefined();
+      expect(makeDsn('httpx://abc@mytracelight.my.id/123')).toBeUndefined();
+      expect(makeDsn('httpx://abc@mytracelight.my.id:xxx/123')).toBeUndefined();
+      expect(makeDsn('http://abc@mytracelight.my.id/abc')).toBeUndefined();
       expect(loggerErrorSpy).toHaveBeenCalledTimes(2);
       expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
     });
@@ -236,56 +236,56 @@ describe('Dsn', () => {
 
   describe('toString', () => {
     test('excludes the password by default', () => {
-      const dsn = makeDsn('https://abc:xyz@sentry.io:1234/123');
-      expect(dsnToString(dsn!)).toBe('https://abc@sentry.io:1234/123');
+      const dsn = makeDsn('https://abc:xyz@mytracelight.my.id:1234/123');
+      expect(dsnToString(dsn!)).toBe('https://abc@mytracelight.my.id:1234/123');
     });
 
     test('optionally includes the password', () => {
-      const dsn = makeDsn('https://abc:xyz@sentry.io:1234/123');
-      expect(dsnToString(dsn!, true)).toBe('https://abc:xyz@sentry.io:1234/123');
+      const dsn = makeDsn('https://abc:xyz@mytracelight.my.id:1234/123');
+      expect(dsnToString(dsn!, true)).toBe('https://abc:xyz@mytracelight.my.id:1234/123');
     });
 
     test('renders no password if missing', () => {
-      const dsn = makeDsn('https://abc@sentry.io:1234/123');
-      expect(dsnToString(dsn!, true)).toBe('https://abc@sentry.io:1234/123');
+      const dsn = makeDsn('https://abc@mytracelight.my.id:1234/123');
+      expect(dsnToString(dsn!, true)).toBe('https://abc@mytracelight.my.id:1234/123');
     });
 
     test('renders no port if missing', () => {
-      const dsn = makeDsn('https://abc@sentry.io/123');
-      expect(dsnToString(dsn!)).toBe('https://abc@sentry.io/123');
+      const dsn = makeDsn('https://abc@mytracelight.my.id/123');
+      expect(dsnToString(dsn!)).toBe('https://abc@mytracelight.my.id/123');
     });
 
     test('renders the full path correctly', () => {
-      const dsn = makeDsn('https://abc@sentry.io/sentry/custom/installation/321');
-      expect(dsnToString(dsn!)).toBe('https://abc@sentry.io/sentry/custom/installation/321');
+      const dsn = makeDsn('https://abc@mytracelight.my.id/mytracelight/custom/installation/321');
+      expect(dsnToString(dsn!)).toBe('https://abc@mytracelight.my.id/mytracelight/custom/installation/321');
     });
   });
 });
 
 describe('extractOrgIdFromDsnHost', () => {
   it('extracts the org ID from a DSN host with standard format', () => {
-    expect(extractOrgIdFromDsnHost('o123456.sentry.io')).toBe('123456');
+    expect(extractOrgIdFromDsnHost('o123456.mytracelight.my.id')).toBe('123456');
   });
 
   it('extracts numeric org IDs of different lengths', () => {
-    expect(extractOrgIdFromDsnHost('o1.ingest.sentry.io')).toBe('1');
-    expect(extractOrgIdFromDsnHost('o42.sentry.io')).toBe('42');
-    expect(extractOrgIdFromDsnHost('o9999999.sentry.io')).toBe('9999999');
+    expect(extractOrgIdFromDsnHost('o1.ingest.mytracelight.my.id')).toBe('1');
+    expect(extractOrgIdFromDsnHost('o42.mytracelight.my.id')).toBe('42');
+    expect(extractOrgIdFromDsnHost('o9999999.mytracelight.my.id')).toBe('9999999');
   });
 
   it('returns undefined for hosts without an org ID prefix', () => {
-    expect(extractOrgIdFromDsnHost('sentry.io')).toBeUndefined();
+    expect(extractOrgIdFromDsnHost('mytracelight.my.id')).toBeUndefined();
     expect(extractOrgIdFromDsnHost('example.com')).toBeUndefined();
   });
 
   it('returns undefined for hosts with invalid org ID format', () => {
-    expect(extractOrgIdFromDsnHost('oabc.sentry.io')).toBeUndefined();
-    expect(extractOrgIdFromDsnHost('o.sentry.io')).toBeUndefined();
-    expect(extractOrgIdFromDsnHost('oX123.sentry.io')).toBeUndefined();
+    expect(extractOrgIdFromDsnHost('oabc.mytracelight.my.id')).toBeUndefined();
+    expect(extractOrgIdFromDsnHost('o.mytracelight.my.id')).toBeUndefined();
+    expect(extractOrgIdFromDsnHost('oX123.mytracelight.my.id')).toBeUndefined();
   });
 
   it('handles different domain variations', () => {
-    expect(extractOrgIdFromDsnHost('o123456.ingest.sentry.io')).toBe('123456');
+    expect(extractOrgIdFromDsnHost('o123456.ingest.mytracelight.my.id')).toBe('123456');
     expect(extractOrgIdFromDsnHost('o123456.custom-domain.com')).toBe('123456');
   });
 
@@ -305,7 +305,7 @@ describe('extractOrgIdFromClient', () => {
     client = new TestClient(
       getDefaultTestClientOptions({
         orgId: '00222111',
-        dsn: 'https://public@sentry.example.com/1',
+        dsn: 'https://public@mytracelight.example.com/1',
       }),
     );
 
@@ -317,7 +317,7 @@ describe('extractOrgIdFromClient', () => {
     client = new TestClient(
       getDefaultTestClientOptions({
         orgId: 12345,
-        dsn: 'https://public@sentry.example.com/1',
+        dsn: 'https://public@mytracelight.example.com/1',
       }),
     );
 

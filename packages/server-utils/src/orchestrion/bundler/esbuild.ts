@@ -2,7 +2,7 @@ import codeTransformer from '@apm-js-collab/code-transformer-bundler-plugins/esb
 import type { Plugin } from 'esbuild';
 
 export type { Plugin as EsbuildPlugin } from 'esbuild';
-import { escapeStringForRegex } from '@sentry/core';
+import { escapeStringForRegex } from '@mytracelight/core';
 import { instrumentedModuleNames } from '../config';
 import type { PluginOptions } from './options';
 import { externalEntryMatchesModule, externalizedModulesWarning, orchestrionTransformOptions } from './options';
@@ -20,7 +20,7 @@ function matchesEsbuildExternal(entry: string, moduleName: string): boolean {
  * esbuild plugin that runs the orchestrion code transform on the bundled output.
  *
  * Use when bundling a Node app with esbuild. For unbundled Node processes use the
- * runtime hook instead (`node --import @sentry/node/orchestrion app.js`).
+ * runtime hook instead (`node --import @mytracelight/node/orchestrion app.js`).
  *
  * Instrumented packages marked as `external` never pass through the code
  * transform, so a build warning is emitted for them.
@@ -28,14 +28,14 @@ function matchesEsbuildExternal(entry: string, moduleName: string): boolean {
  * @example
  * ```ts
  * // build.mjs
- * import { sentryOrchestrionPlugin } from '@sentry/server-utils/orchestrion/esbuild';
- * await esbuild.build({ plugins: [sentryOrchestrionPlugin()] });
+ * import { mytracelightOrchestrionPlugin } from '@mytracelight/server-utils/orchestrion/esbuild';
+ * await esbuild.build({ plugins: [mytracelightOrchestrionPlugin()] });
  * ```
  */
-export function sentryOrchestrionPlugin(options: PluginOptions = {}): Plugin {
+export function mytracelightOrchestrionPlugin(options: PluginOptions = {}): Plugin {
   if (options.buildTimeInstrumentation === false) {
     // Inert plugin — no code transform, so no instrumentation lands in the bundle.
-    return { name: 'sentry-orchestrion-disabled', setup: () => undefined };
+    return { name: 'mytracelight-orchestrion-disabled', setup: () => undefined };
   }
 
   const plugin = codeTransformer(orchestrionTransformOptions(options));
@@ -53,21 +53,21 @@ export function sentryOrchestrionPlugin(options: PluginOptions = {}): Plugin {
         build.onStart(() => ({ warnings: [{ text: externalizedModulesWarning(externalizedModules) }] }));
       }
 
-      // The module-injected snippet imports `@sentry/server-utils` from INSIDE
+      // The module-injected snippet imports `@mytracelight/server-utils` from INSIDE
       // transformed `node_modules` files. Under isolated installs (pnpm) that
       // bare specifier doesn't resolve from an instrumented package's location,
       // so try esbuild's own resolution first (the `pluginData` marker stops the
       // recursion back into this callback) and fall back to this package's own
       // resolution.
       build.onResolve({ filter: SNIPPET_IMPORT_SPECIFIER_FILTER }, async args => {
-        if (args.pluginData === 'sentry-orchestrion-resolving') {
+        if (args.pluginData === 'mytracelight-orchestrion-resolving') {
           return null;
         }
         const result = await build.resolve(args.path, {
           resolveDir: args.resolveDir,
           importer: args.importer,
           kind: args.kind,
-          pluginData: 'sentry-orchestrion-resolving',
+          pluginData: 'mytracelight-orchestrion-resolving',
         });
         if (result.errors.length === 0) {
           return result;

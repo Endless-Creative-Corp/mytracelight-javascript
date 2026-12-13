@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 
 async function drawBox(page: Page, from: { x: number; y: number }, to: { x: number; y: number }): Promise<void> {
   await page.mouse.move(from.x, from.y);
@@ -9,8 +9,8 @@ async function drawBox(page: Page, from: { x: number; y: number }, to: { x: numb
   await page.mouse.up();
 }
 
-sentryTest.beforeEach(async ({ getLocalTestUrl, page, browserName }) => {
-  sentryTest.skip(browserName !== 'chromium', 'The canvas screen-capture fixture requires Chromium.');
+mytracelightTest.beforeEach(async ({ getLocalTestUrl, page, browserName }) => {
+  mytracelightTest.skip(browserName !== 'chromium', 'The canvas screen-capture fixture requires Chromium.');
 
   await page.addInitScript(() => {
     // The fixture runs over HTTP, but screenshot capture is stubbed below.
@@ -38,7 +38,7 @@ sentryTest.beforeEach(async ({ getLocalTestUrl, page, browserName }) => {
   await expect.poll(() => page.locator('#background').evaluate((canvas: HTMLCanvasElement) => canvas.width)).toBe(1600);
 });
 
-sentryTest('starts a highlight at the cursor inside an existing box', async ({ page }) => {
+mytracelightTest('starts a highlight at the cursor inside an existing box', async ({ page }) => {
   const canvas = page.locator('#foreground');
   const bounds = (await canvas.boundingBox())!;
   const point = (x: number, y: number) => ({ x: bounds.x + x, y: bounds.y + y });
@@ -57,7 +57,7 @@ sentryTest('starts a highlight at the cursor inside an existing box', async ({ p
   expect(box.height).toBeCloseTo(end.y - start.y, 0);
 });
 
-sentryTest('keeps background dimming unchanged while dragging another box', async ({ page }) => {
+mytracelightTest('keeps background dimming unchanged while dragging another box', async ({ page }) => {
   const canvas = page.locator('#foreground');
   const bounds = (await canvas.boundingBox())!;
   const backgroundPixel = () =>

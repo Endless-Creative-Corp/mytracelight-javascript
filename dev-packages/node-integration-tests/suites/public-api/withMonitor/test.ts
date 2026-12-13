@@ -1,4 +1,4 @@
-import type { SerializedCheckIn } from '@sentry/core';
+import type { SerializedCheckIn } from '@mytracelight/core';
 import { afterAll, describe, expect, test } from 'vitest';
 import { cleanupChildProcesses, createRunner } from '../../../utils/runner';
 

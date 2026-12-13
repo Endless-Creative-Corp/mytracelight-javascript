@@ -1,29 +1,29 @@
-import type { SentryVitePluginInternalOptions } from '@sentry/bundler-plugins/vite';
-import { escapeStringForRegex } from '@sentry/core';
+import type { MyTraceLightVitePluginInternalOptions } from '@mytracelight/bundler-plugins/vite';
+import { escapeStringForRegex } from '@mytracelight/core';
 import type { Plugin, UserConfig } from 'vite';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { sentrySolidStart } from '../../src/vite/sentrySolidStart';
-import { sentrySolidStartVite } from '../../src/vite/sentrySolidStartVite';
+import { mytracelightSolidStart } from '../../src/vite/mytracelightSolidStart';
+import { mytracelightSolidStartVite } from '../../src/vite/mytracelightSolidStartVite';
 import type { SourceMapState } from '../../src/vite/sourceMaps';
 import {
   getUpdatedSourceMapSettings,
-  makeAddSentryVitePlugin,
-  makeAddSentryVitePluginSolidStart2,
+  makeAddMyTraceLightVitePlugin,
+  makeAddMyTraceLightVitePluginSolidStart2,
   makeEnableSourceMapsVitePlugin,
 } from '../../src/vite/sourceMaps';
 
-let lastPluginOptions: SentryVitePluginInternalOptions | undefined;
+let lastPluginOptions: MyTraceLightVitePluginInternalOptions | undefined;
 
-/** What the options returned when the mocked Sentry plugin's `config` hook ran. */
-let optionsAtSentryConfigHook: { deletion?: boolean; sdkDelete?: boolean } | undefined;
+/** What the options returned when the mocked MyTraceLight plugin's `config` hook ran. */
+let optionsAtMyTraceLightConfigHook: { deletion?: boolean; sdkDelete?: boolean } | undefined;
 
-const sentryVitePluginSpy = vi.fn((options: SentryVitePluginInternalOptions): Plugin[] => {
+const mytracelightVitePluginSpy = vi.fn((options: MyTraceLightVitePluginInternalOptions): Plugin[] => {
   lastPluginOptions = options;
   return [
     {
-      name: 'sentry-vite-debug-id-upload-plugin',
+      name: 'mytracelight-vite-debug-id-upload-plugin',
       config() {
-        optionsAtSentryConfigHook = { deletion: getDeleteOption(), sdkDelete: getSdkDeleteOption() };
+        optionsAtMyTraceLightConfigHook = { deletion: getDeleteOption(), sdkDelete: getSdkDeleteOption() };
       },
     },
   ];
@@ -54,18 +54,18 @@ function getSdkDeleteOption(environment?: string): boolean | undefined {
   return typeof value === 'function' ? value(environment) : value;
 }
 
-vi.mock('@sentry/bundler-plugins/vite', async () => {
-  const original = (await vi.importActual('@sentry/bundler-plugins/vite')) as any;
+vi.mock('@mytracelight/bundler-plugins/vite', async () => {
+  const original = (await vi.importActual('@mytracelight/bundler-plugins/vite')) as any;
 
   return {
     ...original,
-    sentryVitePlugin: (options: SentryVitePluginInternalOptions) => sentryVitePluginSpy(options),
+    mytracelightVitePlugin: (options: MyTraceLightVitePluginInternalOptions) => mytracelightVitePluginSpy(options),
   };
 });
 
 beforeEach(() => {
   vi.clearAllMocks();
-  optionsAtSentryConfigHook = undefined;
+  optionsAtMyTraceLightConfigHook = undefined;
 });
 
 describe('makeSourceMapsVitePlugin()', () => {
@@ -73,7 +73,7 @@ describe('makeSourceMapsVitePlugin()', () => {
     const sourceMapsConfigPlugins = makeEnableSourceMapsVitePlugin({});
     const enableSourceMapPlugin = sourceMapsConfigPlugins[0];
 
-    expect(enableSourceMapPlugin?.name).toEqual('sentry-solidstart-update-source-map-setting');
+    expect(enableSourceMapPlugin?.name).toEqual('mytracelight-solidstart-update-source-map-setting');
     expect(enableSourceMapPlugin?.apply).toEqual('build');
     expect(enableSourceMapPlugin?.enforce).toEqual('post');
     expect(enableSourceMapPlugin?.config).toEqual(expect.any(Function));
@@ -121,13 +121,13 @@ describe('makeSourceMapsVitePlugin()', () => {
   );
 });
 
-describe('makeAddSentryVitePlugin()', () => {
+describe('makeAddMyTraceLightVitePlugin()', () => {
   it('passes user-specified vite plugin options to vite plugin', () => {
-    makeAddSentryVitePlugin({
+    makeAddMyTraceLightVitePlugin({
       org: 'my-org',
       authToken: 'my-token',
       applicationKey: 'my-app-key',
-      sentryUrl: 'https://my.sentry.io',
+      mytracelightUrl: 'https://my.mytracelight.my.id',
       moduleMetadata: { team: 'sdk' },
       sourcemaps: {
         filesToDeleteAfterUpload: ['baz/*.js'],
@@ -137,13 +137,13 @@ describe('makeAddSentryVitePlugin()', () => {
       },
     });
 
-    expect(sentryVitePluginSpy).toHaveBeenCalledWith(
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         org: 'my-org',
         authToken: 'my-token',
         applicationKey: 'my-app-key',
-        // `sentryUrl` is resolved to the plugin's `url` option
-        url: 'https://my.sentry.io',
+        // `mytracelightUrl` is resolved to the plugin's `url` option
+        url: 'https://my.mytracelight.my.id',
         moduleMetadata: { team: 'sdk' },
         sourcemaps: {
           filesToDeleteAfterUpload: ['baz/*.js'],
@@ -158,25 +158,25 @@ describe('makeAddSentryVitePlugin()', () => {
   });
 });
 
-describe('makeAddSentryVitePluginSolidStart2()', () => {
+describe('makeAddMyTraceLightVitePluginSolidStart2()', () => {
   it('passes the shared build-time options through to the vite plugin', () => {
-    makeAddSentryVitePluginSolidStart2({
+    makeAddMyTraceLightVitePluginSolidStart2({
       org: 'my-org',
       project: 'my-project',
       authToken: 'my-token',
-      sentryUrl: 'https://my-sentry.io',
+      mytracelightUrl: 'https://my-mytracelight.io',
       applicationKey: 'my-app',
       silent: true,
       bundleSizeOptimizations: { excludeTracing: true },
     });
 
-    expect(sentryVitePluginSpy).toHaveBeenCalledWith(
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         org: 'my-org',
         project: 'my-project',
         authToken: 'my-token',
-        // `sentryUrl` is spelled `url` on the plugin.
-        url: 'https://my-sentry.io',
+        // `mytracelightUrl` is spelled `url` on the plugin.
+        url: 'https://my-mytracelight.io',
         applicationKey: 'my-app',
         silent: true,
         bundleSizeOptimizations: { excludeTracing: true },
@@ -186,17 +186,17 @@ describe('makeAddSentryVitePluginSolidStart2()', () => {
 
   // `buildTimeInstrumentation` configures the orchestrion plugin, not the bundler plugin.
   it('does not forward `buildTimeInstrumentation` to the vite plugin', () => {
-    makeAddSentryVitePluginSolidStart2({ org: 'my-org', buildTimeInstrumentation: false });
+    makeAddMyTraceLightVitePluginSolidStart2({ org: 'my-org', buildTimeInstrumentation: false });
 
-    expect(sentryVitePluginSpy).not.toHaveBeenCalledWith(
+    expect(mytracelightVitePluginSpy).not.toHaveBeenCalledWith(
       expect.objectContaining({ buildTimeInstrumentation: expect.anything() }),
     );
   });
 
   it('always tags telemetry as solidstart', () => {
-    makeAddSentryVitePluginSolidStart2({ org: 'my-org' });
+    makeAddMyTraceLightVitePluginSolidStart2({ org: 'my-org' });
 
-    expect(sentryVitePluginSpy).toHaveBeenCalledWith(
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         _metaOptions: { telemetry: { metaFramework: 'solidstart' } },
       }),
@@ -207,7 +207,7 @@ describe('makeAddSentryVitePluginSolidStart2()', () => {
     const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
     // @ts-expect-error - removed in v11, but JS configs get no type checking
-    sentrySolidStart({ unstable_sentryVitePluginOptions: { org: 'other-org' } });
+    mytracelightSolidStart({ unstable_sentryVitePluginOptions: { org: 'other-org' } });
 
     expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('unstable_sentryVitePluginOptions'));
 
@@ -225,16 +225,16 @@ describe('release injection when the server adds the release to the page', () =>
   }
 
   it('injects the release into the SolidStart 1 server builds only', () => {
-    const [clientPlugin, serverPlugin] = makeAddSentryVitePlugin(
+    const [clientPlugin, serverPlugin] = makeAddMyTraceLightVitePlugin(
       { release: { name: 'my-release' } },
       { sdkEnabledSourceMaps: false },
       'my-release',
     );
 
-    expect(sentryVitePluginSpy).toHaveBeenCalledWith(
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledWith(
       expect.objectContaining({ release: { name: 'my-release', inject: false } }),
     );
-    expect(sentryVitePluginSpy).toHaveBeenCalledWith(expect.objectContaining({ release: { name: 'my-release' } }));
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledWith(expect.objectContaining({ release: { name: 'my-release' } }));
     expect(applies(clientPlugin!, { router: { target: 'browser' } } as UserConfig)).toBe(true);
     expect(applies(clientPlugin!, { router: { target: 'server' } } as UserConfig)).toBe(false);
     expect(applies(serverPlugin!, { router: { target: 'server' } } as UserConfig)).toBe(true);
@@ -242,13 +242,13 @@ describe('release injection when the server adds the release to the page', () =>
   });
 
   it('injects the release into the SolidStart 2 server environments only', () => {
-    const [clientPlugin, serverPlugin] = makeAddSentryVitePluginSolidStart2(
+    const [clientPlugin, serverPlugin] = makeAddMyTraceLightVitePluginSolidStart2(
       {},
       { sdkEnabledSourceMaps: false },
       'my-release',
     );
 
-    expect(sentryVitePluginSpy).toHaveBeenCalledWith(expect.objectContaining({ release: { inject: false } }));
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledWith(expect.objectContaining({ release: { inject: false } }));
     expect(appliesToEnvironment(clientPlugin!, 'client')).toBe(true);
     expect(appliesToEnvironment(clientPlugin!, 'server')).toBe(false);
     expect(appliesToEnvironment(serverPlugin!, 'server')).toBe(true);
@@ -256,17 +256,17 @@ describe('release injection when the server adds the release to the page', () =>
   });
 
   it('keeps one plugin for all builds when the server adds no release', () => {
-    const plugins = makeAddSentryVitePlugin({ release: { name: 'my-release', inject: false } });
+    const plugins = makeAddMyTraceLightVitePlugin({ release: { name: 'my-release', inject: false } });
 
-    expect(sentryVitePluginSpy).toHaveBeenCalledTimes(1);
-    expect(plugins).toEqual([expect.objectContaining({ name: 'sentry-vite-debug-id-upload-plugin' })]);
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledTimes(1);
+    expect(plugins).toEqual([expect.objectContaining({ name: 'mytracelight-vite-debug-id-upload-plugin' })]);
     expect(plugins[0]).not.toHaveProperty('apply');
   });
 });
 
 describe.each([
-  ['makeAddSentryVitePlugin', makeAddSentryVitePlugin],
-  ['makeAddSentryVitePluginSolidStart2', makeAddSentryVitePluginSolidStart2],
+  ['makeAddMyTraceLightVitePlugin', makeAddMyTraceLightVitePlugin],
+  ['makeAddMyTraceLightVitePluginSolidStart2', makeAddMyTraceLightVitePluginSolidStart2],
 ] as const)('%s() source map deletion', (_name, makePlugin) => {
   it('asks for deletion once the SDK enabled the source maps', () => {
     const state: SourceMapState = { sdkEnabledSourceMaps: false };
@@ -302,7 +302,7 @@ describe.each([
     expect(getDeleteOption()).toBe(true);
   });
 
-  // Nitro gives its environments their own `build.sourcemap`, and `@sentry/nitro` reads those
+  // Nitro gives its environments their own `build.sourcemap`, and `@mytracelight/nitro` reads those
   // maps after the build.
   it.each([
     [undefined, true],
@@ -335,8 +335,8 @@ describe.each([
 });
 
 describe.each([
-  ['makeAddSentryVitePlugin', makeAddSentryVitePlugin],
-  ['makeAddSentryVitePluginSolidStart2', makeAddSentryVitePluginSolidStart2],
+  ['makeAddMyTraceLightVitePlugin', makeAddMyTraceLightVitePlugin],
+  ['makeAddMyTraceLightVitePluginSolidStart2', makeAddMyTraceLightVitePluginSolidStart2],
 ] as const)('%s() with the new source map options', (_name, makePlugin) => {
   it('passes them through', () => {
     makePlugin({ sourcemaps: { upload: false, injectDebugIds: true, delete: false } });
@@ -363,14 +363,14 @@ describe.each([
   });
 });
 
-it('makeAddSentryVitePlugin() asks for deletion when only the upload is disabled', () => {
-  makeAddSentryVitePlugin({ sourcemaps: { disable: 'disable-upload' } }, { sdkEnabledSourceMaps: true });
+it('makeAddMyTraceLightVitePlugin() asks for deletion when only the upload is disabled', () => {
+  makeAddMyTraceLightVitePlugin({ sourcemaps: { disable: 'disable-upload' } }, { sdkEnabledSourceMaps: true });
 
   expect(getSdkDeleteOption()).toBe(true);
 });
 
-it('makeAddSentryVitePluginSolidStart2() keeps the source maps when only the upload is disabled', () => {
-  makeAddSentryVitePluginSolidStart2({ sourcemaps: { disable: 'disable-upload' } }, { sdkEnabledSourceMaps: true });
+it('makeAddMyTraceLightVitePluginSolidStart2() keeps the source maps when only the upload is disabled', () => {
+  makeAddMyTraceLightVitePluginSolidStart2({ sourcemaps: { disable: 'disable-upload' } }, { sdkEnabledSourceMaps: true });
 
   expect(getDeleteOption()).toBeUndefined();
 });
@@ -380,8 +380,8 @@ const vinxiClientConfig = { router: { target: 'client', name: 'client', root: '.
 
 // The bundler plugin reads the option when its own `config` hook runs, which comes after ours.
 describe.each([
-  ['sentrySolidStart', () => sentrySolidStart()],
-  ['sentrySolidStartVite', () => sentrySolidStartVite()],
+  ['mytracelightSolidStart', () => mytracelightSolidStart()],
+  ['mytracelightSolidStartVite', () => mytracelightSolidStartVite()],
 ] as const)('%s() in plugin order', (_name, getPlugins) => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => undefined);
@@ -392,14 +392,14 @@ describe.each([
     const config = runConfigHooks(getPlugins(), { ...vinxiClientConfig });
 
     expect(config.build?.sourcemap).toBe('hidden');
-    expect(optionsAtSentryConfigHook).toEqual({ deletion: true, sdkDelete: true });
+    expect(optionsAtMyTraceLightConfigHook).toEqual({ deletion: true, sdkDelete: true });
   });
 
   it('keeps source maps the user enabled', () => {
     const config = runConfigHooks(getPlugins(), { ...vinxiClientConfig, build: { sourcemap: 'hidden' } });
 
     expect(config.build?.sourcemap).toBe('hidden');
-    expect(optionsAtSentryConfigHook).toEqual({ deletion: undefined, sdkDelete: undefined });
+    expect(optionsAtMyTraceLightConfigHook).toEqual({ deletion: undefined, sdkDelete: undefined });
   });
 });
 
@@ -417,7 +417,7 @@ describe('getUpdatedSourceMapSettings', () => {
       expect(result).toBe(false);
       // eslint-disable-next-line no-console
       expect(console.warn).toHaveBeenCalledWith(
-        '[Sentry] Source map generation is disabled in your SolidStart configuration.',
+        '[MyTraceLight] Source map generation is disabled in your SolidStart configuration.',
       );
     });
 
@@ -428,7 +428,7 @@ describe('getUpdatedSourceMapSettings', () => {
       // eslint-disable-next-line no-console
       expect(console.warn).toHaveBeenCalledWith(
         expect.stringContaining(
-          '[Sentry] Source map generation is currently disabled in your SolidStart configuration',
+          '[MyTraceLight] Source map generation is currently disabled in your SolidStart configuration',
         ),
       );
       // eslint-disable-next-line no-console
@@ -451,7 +451,7 @@ describe('getUpdatedSourceMapSettings', () => {
       expect(result).toBe(expected);
       // eslint-disable-next-line no-console
       expect(console.log).toHaveBeenCalledWith(
-        expect.stringContaining(`[Sentry] We discovered \`vite.build.sourcemap\` is set to \`${input.toString()}\``),
+        expect.stringContaining(`[MyTraceLight] We discovered \`vite.build.sourcemap\` is set to \`${input.toString()}\``),
       );
     });
   });
@@ -466,7 +466,7 @@ describe('getUpdatedSourceMapSettings', () => {
         // eslint-disable-next-line no-console
         expect(console.log).toHaveBeenCalledWith(
           expect.stringContaining(
-            "[Sentry] Enabled source map generation in the build options with `vite.build.sourcemap: 'hidden'`",
+            "[MyTraceLight] Enabled source map generation in the build options with `vite.build.sourcemap: 'hidden'`",
           ),
         );
       },
@@ -488,8 +488,8 @@ describe('getUpdatedSourceMapSettings', () => {
     });
 
     it.each([
-      [{}, 'Sentry removes the source maps from the build output.'],
-      [{ delete: true }, 'Sentry removes the source maps from the build output.'],
+      [{}, 'MyTraceLight removes the source maps from the build output.'],
+      [{ delete: true }, 'MyTraceLight removes the source maps from the build output.'],
       [{ delete: false }, 'The source maps stay in the build output.'],
       [{ deleteSourcemapsAfterUpload: false }, 'The source maps stay in the build output.'],
       [{ disable: 'disable-upload' }, "`vite.build.sourcemap: 'hidden'`."],
@@ -507,7 +507,7 @@ describe('getUpdatedSourceMapSettings', () => {
       // eslint-disable-next-line no-console
       expect(console.log).toHaveBeenCalledWith(
         expect.stringContaining(
-          "[Sentry] Enabled source map generation in the build options with `vite.build.sourcemap: 'hidden'`",
+          "[MyTraceLight] Enabled source map generation in the build options with `vite.build.sourcemap: 'hidden'`",
         ),
       );
     });

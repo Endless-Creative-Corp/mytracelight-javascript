@@ -5,15 +5,15 @@ import { getClient, getCurrentScope, hasExternalPropagationContext } from '../cu
 import { isEnabled } from '../exports';
 import type { Scope } from '../scope';
 import { getDynamicSamplingContextFromScope, getDynamicSamplingContextFromSpan } from '../tracing';
-import { spanIsNonRecordingSpan } from '../tracing/sentryNonRecordingSpan';
+import { spanIsNonRecordingSpan } from '../tracing/mytracelightNonRecordingSpan';
 import type { Span } from '../types/span';
 import type { SerializedTraceData } from '../types/tracing';
-import { dynamicSamplingContextToSentryBaggageHeader } from './baggage';
+import { dynamicSamplingContextToMyTraceLightBaggageHeader } from './baggage';
 import { DEBUG_BUILD } from '../debug-build';
 import { debug } from './debug-logger';
 import { hasSpansEnabled } from './hasSpansEnabled';
 import { getActiveSpan, spanToTraceHeader, spanToTraceparentHeader } from './spanUtils';
-import { generateSentryTraceHeader, generateTraceparentHeader, TRACEPARENT_REGEXP } from './tracing';
+import { generateMyTraceLightTraceHeader, generateTraceparentHeader, TRACEPARENT_REGEXP } from './tracing';
 
 /**
  * Extracts trace propagation data from the current span or from the client's scope (via transaction or propagation
@@ -24,7 +24,7 @@ import { generateSentryTraceHeader, generateTraceparentHeader, TRACEPARENT_REGEX
  * only valid strings are returned.
  *
  * When an external propagation context is registered (e.g. via the OTLP integration) and there is no active
- * Sentry span, this function returns an empty object to defer outgoing request propagation to the external
+ * MyTraceLight span, this function returns an empty object to defer outgoing request propagation to the external
  * propagator (e.g. an OpenTelemetry propagator).
  *
  * If (@param options.propagateTraceparent) is `true`, the function will also generate a `traceparent` value,
@@ -63,18 +63,18 @@ export function getTraceData(
     return {};
   }
 
-  const sentryTrace = span && !isTwpPlaceholder ? spanToTraceHeader(span) : scopeToTraceHeader(scope);
+  const mytracelightTrace = span && !isTwpPlaceholder ? spanToTraceHeader(span) : scopeToTraceHeader(scope);
   const dsc = span ? getDynamicSamplingContextFromSpan(span) : getDynamicSamplingContextFromScope(client, scope);
-  const baggage = dynamicSamplingContextToSentryBaggageHeader(dsc);
+  const baggage = dynamicSamplingContextToMyTraceLightBaggageHeader(dsc);
 
-  const isValidSentryTraceHeader = TRACEPARENT_REGEXP.test(sentryTrace);
-  if (!isValidSentryTraceHeader) {
+  const isValidMyTraceLightTraceHeader = TRACEPARENT_REGEXP.test(mytracelightTrace);
+  if (!isValidMyTraceLightTraceHeader) {
     DEBUG_BUILD && debug.warn('Invalid sentry-trace data. Cannot generate trace data');
     return {};
   }
 
   const traceData: SerializedTraceData = {
-    'sentry-trace': sentryTrace,
+    'sentry-trace': mytracelightTrace,
     baggage,
   };
 
@@ -90,7 +90,7 @@ export function getTraceData(
  */
 function scopeToTraceHeader(scope: Scope): string {
   const { traceId, sampled, propagationSpanId } = scope.getPropagationContext();
-  return generateSentryTraceHeader(traceId, propagationSpanId, sampled);
+  return generateMyTraceLightTraceHeader(traceId, propagationSpanId, sampled);
 }
 
 function scopeToTraceparentHeader(scope: Scope): string {

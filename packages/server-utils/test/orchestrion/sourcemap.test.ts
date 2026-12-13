@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import { build, type Plugin, type Rollup } from 'vite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { InstrumentationConfig } from '../../src/orchestrion/apmTypes';
-import { sentryOrchestrionPlugin as sentryOrchestrionRollupPlugin } from '../../src/orchestrion/bundler/rollup';
-import { sentryOrchestrionPlugin as sentryOrchestrionVitePlugin } from '../../src/orchestrion/bundler/vite';
+import { mytracelightOrchestrionPlugin as mytracelightOrchestrionRollupPlugin } from '../../src/orchestrion/bundler/rollup';
+import { mytracelightOrchestrionPlugin as mytracelightOrchestrionVitePlugin } from '../../src/orchestrion/bundler/vite';
 
 const instrumentations: InstrumentationConfig[] = [
   {
@@ -34,8 +34,8 @@ describe('orchestrion bundler plugins source maps', () => {
 
   // https://github.com/getsentry/sentry-javascript/issues/25329
   it.each([
-    ['vite', () => sentryOrchestrionVitePlugin({ instrumentations })],
-    ['rollup', () => sentryOrchestrionRollupPlugin({ instrumentations }) as Plugin],
+    ['vite', () => mytracelightOrchestrionVitePlugin({ instrumentations })],
+    ['rollup', () => mytracelightOrchestrionRollupPlugin({ instrumentations }) as Plugin],
   ])('maps the transformed module only to its file in node_modules (%s plugin)', async (_name, createPlugin) => {
     const output = (await build({
       root,
@@ -47,7 +47,7 @@ describe('orchestrion bundler plugins source maps', () => {
         ssr: 'server.js',
         sourcemap: true,
         write: false,
-        rollupOptions: { external: ['@sentry/server-utils'] },
+        rollupOptions: { external: ['@mytracelight/server-utils'] },
       },
     })) as Rollup.RollupOutput;
 

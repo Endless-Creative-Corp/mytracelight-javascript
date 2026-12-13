@@ -1,4 +1,4 @@
-import { getPlaywrightConfig, getRuntime } from '@sentry-internal/test-utils';
+import { getPlaywrightConfig, getRuntime } from '@mytracelight-internal/test-utils';
 
 // The static trace lifecycle variant sets this to `static`.
 process.env.E2E_TEST_TRACE_LIFECYCLE ??= 'stream';
@@ -19,7 +19,7 @@ const productionStartCommands = {
 
 const getStartCommand = () => {
   if (testEnv === 'development') {
-    // The Sentry server config is bundled into the dev server via a nitro plugin, so no preload is needed.
+    // The MyTraceLight server config is bundled into the dev server via a nitro plugin, so no preload is needed.
     return 'nuxt dev -p 3030';
   }
 

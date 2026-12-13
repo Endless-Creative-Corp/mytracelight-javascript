@@ -1,4 +1,4 @@
-import type { Client, StartSpanOptions } from '@sentry/core';
+import type { Client, StartSpanOptions } from '@mytracelight/core';
 import {
   debug,
   getActiveSpan,
@@ -7,10 +7,10 @@ import {
   hasSpanStreamingEnabled,
   NAVIGATION_SPAN_NAME_FALLBACK,
   PAGELOAD_SPAN_NAME_FALLBACK,
-} from '@sentry/core';
-import { isNodeEnv } from '@sentry/core/server';
-import type { BrowserClient, browserTracingIntegration as originalBrowserTracingIntegration } from '@sentry/react';
-import { getClient, startBrowserTracingNavigationSpan, startBrowserTracingPageLoadSpan, WINDOW } from '@sentry/react';
+} from '@mytracelight/core';
+import { isNodeEnv } from '@mytracelight/core/server';
+import type { BrowserClient, browserTracingIntegration as originalBrowserTracingIntegration } from '@mytracelight/react';
+import { getClient, startBrowserTracingNavigationSpan, startBrowserTracingPageLoadSpan, WINDOW } from '@mytracelight/react';
 import * as React from 'react';
 import { DEBUG_BUILD } from '../utils/debug-build';
 import { hasManifest, maybeParameterizeRemixRoute } from './remixRouteParameterization';
@@ -147,14 +147,14 @@ function startNavigationSpan(matches: RouteMatch<string>[], location: ReturnType
  * @param useMatches The `useMatches` hook from `@remix-run/react`
  * @param instrumentNavigation Whether to instrument navigation spans. Defaults to `true`.
  */
-export function withSentry<P extends Record<string, unknown>, R extends React.ComponentType<P>>(
+export function withMyTraceLight<P extends Record<string, unknown>, R extends React.ComponentType<P>>(
   OrigApp: R,
   useEffect?: UseEffect,
   useLocation?: UseLocation,
   useMatches?: UseMatches,
   instrumentNavigation?: boolean,
 ): R {
-  const SentryRoot: React.FC<P> = (props: P) => {
+  const MyTraceLightRoot: React.FC<P> = (props: P) => {
     setGlobals({ useEffect, useLocation, useMatches, instrumentNavigation: instrumentNavigation || true });
 
     // Early return when any of the required functions is not available.
@@ -230,7 +230,7 @@ export function withSentry<P extends Record<string, unknown>, R extends React.Co
 
   // @ts-expect-error Setting more specific React Component typing for `R` generic above
   // will break advanced type inference done by react router params
-  return SentryRoot;
+  return MyTraceLightRoot;
 }
 
 export function setGlobals({

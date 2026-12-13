@@ -1,7 +1,7 @@
 import { rolldown } from 'rolldown';
 import { nodeExternals } from './node-externals.mjs';
 
-// Rolldown is Rollup API-compatible, so it consumes the `@sentry/node/rollup` plugin. It resolves node
+// Rolldown is Rollup API-compatible, so it consumes the `@mytracelight/node/rollup` plugin. It resolves node
 // modules and CommonJS natively, so it needs no resolve/commonjs plugins.
 export async function bundle({ entry, outDir, external, plugins }) {
   const build = await rolldown({

@@ -1,6 +1,6 @@
-import type { Client, Envelope, IntegrationFn } from '@sentry/core';
-import { debug, defineIntegration, serializeEnvelope } from '@sentry/core';
-import { getNativeImplementation } from '@sentry/browser-utils';
+import type { Client, Envelope, IntegrationFn } from '@mytracelight/core';
+import { debug, defineIntegration, serializeEnvelope } from '@mytracelight/core';
+import { getNativeImplementation } from '@mytracelight/browser-utils';
 import { BROWSER_WEB_VITAL_INP_TARGET } from '@sentry/conventions/attributes';
 import { UI_INTERACTION_CLICK } from '@sentry/conventions/op';
 import { DEBUG_BUILD } from '../debug-build';
@@ -17,8 +17,8 @@ export type SpotlightConnectionOptions = {
 export const INTEGRATION_NAME = 'SpotlightBrowser' as const;
 
 export const SPOTLIGHT_IGNORE_SPANS = [
-  { op: UI_INTERACTION_CLICK, name: '#sentry-spotlight' },
-  { op: UI_INTERACTION_CLICK, attributes: { [BROWSER_WEB_VITAL_INP_TARGET]: '#sentry-spotlight' } },
+  { op: UI_INTERACTION_CLICK, name: '#mytracelight-spotlight' },
+  { op: UI_INTERACTION_CLICK, attributes: { [BROWSER_WEB_VITAL_INP_TARGET]: '#mytracelight-spotlight' } },
 ];
 
 const _spotlightIntegration = ((options: Partial<SpotlightConnectionOptions> = {}) => {
@@ -46,7 +46,7 @@ function setupSidecarForwarding(client: Client, sidecarUrl: string): void {
   client.on('beforeEnvelope', (envelope: Envelope) => {
     if (failCount > 3) {
       DEBUG_BUILD &&
-        debug.warn('[Spotlight] Disabled Sentry -> Spotlight integration due to too many failed requests:', failCount);
+        debug.warn('[Spotlight] Disabled MyTraceLight -> Spotlight integration due to too many failed requests:', failCount);
       return;
     }
 
@@ -68,7 +68,7 @@ function setupSidecarForwarding(client: Client, sidecarUrl: string): void {
         failCount++;
         DEBUG_BUILD &&
           debug.error(
-            "Sentry SDK can't connect to Sidecar is it running? See: https://spotlightjs.com/sidecar/npx/",
+            "MyTraceLight SDK can't connect to Sidecar is it running? See: https://spotlightjs.com/sidecar/npx/",
             err,
           );
       },

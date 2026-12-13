@@ -1,4 +1,4 @@
-import { makeBaseNPMConfig, makeNPMConfigVariants } from '@sentry-internal/rollup-utils';
+import { makeBaseNPMConfig, makeNPMConfigVariants } from '@mytracelight-internal/rollup-utils';
 
 export default makeNPMConfigVariants(
   makeBaseNPMConfig({
@@ -7,7 +7,7 @@ export default makeNPMConfigVariants(
       'src/cli.ts',
       'src/cloudflare.ts',
       'src/tunnel-suite.ts',
-      'src/with-mock-sentry-sourcemaps-server.ts',
+      'src/with-mock-mytracelight-sourcemaps-server.ts',
     ],
     packageSpecificConfig: {
       output: {

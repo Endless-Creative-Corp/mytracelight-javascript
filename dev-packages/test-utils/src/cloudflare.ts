@@ -116,7 +116,7 @@ async function waitForWorker(url: string): Promise<void> {
 
   while (Date.now() < deadline) {
     try {
-      // The SDK does not trace HEAD requests, so the probe leaves no spans behind in Sentry.
+      // The SDK does not trace HEAD requests, so the probe leaves no spans behind in MyTraceLight.
       const response = await fetch(url, { method: 'HEAD' });
 
       if (response.ok) {
@@ -251,7 +251,7 @@ export async function fetchWorkersLogsEvents(values: Record<string, string>): Pr
       method: 'POST',
       headers: { Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        queryId: 'sentry-e2e-tests',
+        queryId: 'mytracelight-e2e-tests',
         // Runs the query without saving it to the account.
         dry: true,
         view: 'events',

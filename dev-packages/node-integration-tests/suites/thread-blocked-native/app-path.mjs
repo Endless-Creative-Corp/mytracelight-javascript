@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/node';
-import { eventLoopBlockIntegration } from '@sentry/node-native';
+import * as MyTraceLight from '@mytracelight/node';
+import { eventLoopBlockIntegration } from '@mytracelight/node-native';
 import * as path from 'path';
 import * as url from 'url';
 import { longWork } from './long-work.js';
@@ -12,8 +12,8 @@ setTimeout(() => {
   process.exit();
 }, 10000);
 
-Sentry.init({
-  dsn: process.env.SENTRY_DSN,
+MyTraceLight.init({
+  dsn: process.env.MYTRACELIGHT_DSN,
   release: '1.0',
   integrations: [eventLoopBlockIntegration({ appRootPath: __dirname })],
 });

@@ -1,7 +1,7 @@
-import { startSpan } from '@sentry/browser';
+import { startSpan } from '@mytracelight/browser';
 import { CODE_FUNCTION_NAME, SENTRY_DESCRIPTION, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { FUNCTION } from '@sentry/conventions/op';
-import { getClient, hasSpanStreamingEnabled } from '@sentry/core';
+import { getClient, hasSpanStreamingEnabled } from '@mytracelight/core';
 
 import type Route from '@ember/routing/route';
 
@@ -11,7 +11,7 @@ type RouteConstructor = new (...args: ConstructorParameters<typeof Route>) => Ro
  * Enables monitoring the performance of an Ember app.
  *
  * This wraps the route's lifecycle hooks (beforeModel, model, afterModel, setupController)
- * with Sentry spans to track their performance.
+ * with MyTraceLight spans to track their performance.
  *
  * @param BaseRoute - The Route class to instrument
  * @returns The instrumented Route class
@@ -19,7 +19,7 @@ type RouteConstructor = new (...args: ConstructorParameters<typeof Route>) => Ro
  * @example
  * ```ts
  * import Route from '@ember/routing/route';
- * import { instrumentRoutePerformance } from '@sentry/ember';
+ * import { instrumentRoutePerformance } from '@mytracelight/ember';
  *
  * class ApplicationRoute extends Route {
  *   async model() {

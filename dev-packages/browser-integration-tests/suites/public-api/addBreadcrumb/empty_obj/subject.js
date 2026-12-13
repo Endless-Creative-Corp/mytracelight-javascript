@@ -1,3 +1,3 @@
-Sentry.addBreadcrumb({});
+MyTraceLight.addBreadcrumb({});
 
-Sentry.captureMessage('test_empty_obj');
+MyTraceLight.captureMessage('test_empty_obj');

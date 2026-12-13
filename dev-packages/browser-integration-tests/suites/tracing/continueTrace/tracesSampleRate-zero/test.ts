@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
-import { parseBaggageHeader } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
+import { parseBaggageHeader } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import {
   countEnvelopes,
   eventAndTraceHeaderRequestParser,
@@ -10,7 +10,7 @@ import {
 } from '../../../../utils/helpers';
 import { waitForStreamedSpanAndTraceHeader } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
 const SAMPLED_TRACE_ID = '12345678901234567890123456789012';
 const SAMPLED_SPAN_ID = '1234567890123456';
@@ -18,21 +18,21 @@ const UNSAMPLED_TRACE_ID = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 const DEFERRED_TRACE_ID = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
 
 for (const lifecycle of ['stream', 'static'] as const) {
-  sentryTest.describe(`traceLifecycle: ${lifecycle}`, () => {
-    sentryTest.beforeEach(async ({ page }) => {
+  mytracelightTest.describe(`traceLifecycle: ${lifecycle}`, () => {
+    mytracelightTest.beforeEach(async ({ page }) => {
       await page.addInitScript(lifecycle => {
         (window as any)._testTraceLifecycle = lifecycle;
       }, lifecycle);
-      await page.route('http://sentry-test-site.example/**', route => {
+      await page.route('http://mytracelight-test-site.example/**', route => {
         return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({}) });
       });
     });
 
-    sentryTest(
+    mytracelightTest(
       'continueTrace honors a positive incoming sampling decision over tracesSampleRate=0',
       async ({ getLocalTestUrl, page }) => {
         const url = await getLocalTestUrl({ testDir: __dirname });
-        const outgoingRequestPromise = page.waitForRequest('http://sentry-test-site.example/**');
+        const outgoingRequestPromise = page.waitForRequest('http://mytracelight-test-site.example/**');
 
         // The incoming DSC is frozen as-is.
         const expectedTraceHeader = {
@@ -86,11 +86,11 @@ for (const lifecycle of ['stream', 'static'] as const) {
       { button: 'deferred', traceId: DEFERRED_TRACE_ID },
       { button: 'unsampled', traceId: UNSAMPLED_TRACE_ID },
     ]) {
-      sentryTest(
+      mytracelightTest(
         `continueTrace does not emit a span for the ${button} incoming trace with tracesSampleRate=0`,
         async ({ getLocalTestUrl, page }) => {
           const url = await getLocalTestUrl({ testDir: __dirname });
-          const outgoingRequestPromise = page.waitForRequest('http://sentry-test-site.example/**');
+          const outgoingRequestPromise = page.waitForRequest('http://mytracelight-test-site.example/**');
           await page.goto(url);
 
           const errorPromise = waitForErrorRequest(page);
@@ -121,7 +121,7 @@ for (const lifecycle of ['stream', 'static'] as const) {
             'sentry-sample_rand': traceHeader?.sample_rand,
           });
 
-          await page.evaluate(() => (window as any).Sentry.flush());
+          await page.evaluate(() => (window as any).MyTraceLight.flush());
           expect(await segmentEnvelopeCount).toBe(0);
         },
       );

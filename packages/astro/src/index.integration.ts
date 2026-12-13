@@ -1,5 +1,5 @@
-import { sentryAstro } from './integration';
+import { mytracelightAstro } from './integration';
 
-export { sentryAstro };
+export { mytracelightAstro };
 
-export default sentryAstro;
+export default mytracelightAstro;

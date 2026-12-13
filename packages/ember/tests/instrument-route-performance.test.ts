@@ -1,13 +1,13 @@
 import type Route from '@ember/routing/route';
-import { startSpan } from '@sentry/browser';
-import { hasSpanStreamingEnabled } from '@sentry/core';
+import { startSpan } from '@mytracelight/browser';
+import { hasSpanStreamingEnabled } from '@mytracelight/core';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@sentry/browser', () => ({
+vi.mock('@mytracelight/browser', () => ({
   startSpan: vi.fn((_options: unknown, callback: () => unknown) => callback()),
 }));
-vi.mock('@sentry/core', () => ({
-  SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN: 'sentry.origin',
+vi.mock('@mytracelight/core', () => ({
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN: 'sentry.origin',
   getClient: vi.fn(() => ({})),
   hasSpanStreamingEnabled: vi.fn(() => false),
 }));

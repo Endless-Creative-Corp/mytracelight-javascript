@@ -1,16 +1,16 @@
 import { DurableObject, WorkerEntrypoint } from 'cloudflare:workers';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   SELF: Fetcher;
   COUNTER: DurableObjectNamespace;
 }
 
 // A single worker exporting both a plain `WorkerEntrypoint` and a plain
 // `DurableObject` alongside a plain default handler — none manually wrapped. The
-// `@sentry/cloudflare/vite` plugin's auto-instrumentation must wrap all three at
+// `@mytracelight/cloudflare/vite` plugin's auto-instrumentation must wrap all three at
 // build time: `GreeterEntrypoint` (self-bound in wrangler.jsonc), `Counter` via
-// `instrumentDurableObjectWithSentry`, and the default export via `withSentry`.
+// `instrumentDurableObjectWithMyTraceLight`, and the default export via `withMyTraceLight`.
 export class GreeterEntrypoint extends WorkerEntrypoint<Env> {
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);

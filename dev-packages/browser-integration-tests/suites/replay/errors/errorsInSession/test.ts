@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequest } from '../../../../utils/helpers';
 import { expectedClickBreadcrumb, getExpectedReplayEvent } from '../../../../utils/replayEventTemplates';
 import {
@@ -11,21 +11,21 @@ import {
   waitForReplayRequest,
 } from '../../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest(
+mytracelightTest(
   '[session-mode] replay event should contain an error id of an error that occurred during session recording',
   async ({ getLocalTestUrl, page, browserName, forceFlushReplay }) => {
     // Skipping this in webkit because it is flakey there
     if (browserName === 'webkit') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     let errorEventId: string = 'invalid_id';
 
     const reqPromise0 = waitForReplayRequest(page, 0);
 
-    await page.route(/^https:\/\/dsn\.ingest\.sentry\.io\//, route => {
+    await page.route(/^https:\/\/dsn\.ingest\.mytracelight\.io\//, route => {
       const event = envelopeRequestParser(route.request());
       // error events have no type field
       if (event && !event.type && event.event_id) {
@@ -88,12 +88,12 @@ sentryTest(
   },
 );
 
-sentryTest(
+mytracelightTest(
   '[session-mode] replay event should not contain an error id of a dropped error while recording',
   async ({ getLocalTestUrl, page, forceFlushReplay, browserName }) => {
     // Skipping this in webkit because it is flakey there
     if (browserName === 'webkit') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const reqPromise0 = waitForReplayRequest(page, 0);

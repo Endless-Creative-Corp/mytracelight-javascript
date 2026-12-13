@@ -2,17 +2,17 @@
  * Copyright The OpenTelemetry Authors, Aspecto
  * SPDX-License-Identifier: Apache-2.0
  *
- * NOTICE from the Sentry authors:
+ * NOTICE from the MyTraceLight authors:
  * - Vendored from: https://github.com/open-telemetry/opentelemetry-js-contrib/tree/15ef7506553f631ea4181391e0c5725a56f0d082/packages/instrumentation-kafkajs
  * - Upstream version: @opentelemetry/instrumentation-kafkajs@0.27.0
  * - Span-creating wrappers for the consumer callbacks (`_getConsumerEachMessagePatch`/
- *   `_getConsumerEachBatchPatch`), migrated to the `@sentry/core` span API. The `run` channel's `start`
+ *   `_getConsumerEachBatchPatch`), migrated to the `@mytracelight/core` span API. The `run` channel's `start`
  *   subscriber swaps the user's `eachMessage`/`eachBatch` for these before the original runs.
  */
 
 import { MESSAGING_BATCH_MESSAGE_COUNT } from '@sentry/conventions/attributes';
-import type { Span } from '@sentry/core';
-import { continueTrace, startNewTrace, startSpan, withActiveSpan } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
+import { continueTrace, startNewTrace, startSpan, withActiveSpan } from '@mytracelight/core';
 import {
   ATTR_MESSAGING_DESTINATION_PARTITION_ID,
   MESSAGING_OPERATION_TYPE_VALUE_PROCESS,
@@ -31,7 +31,7 @@ import type { EachBatchHandler, EachMessageHandler, KafkaMessage } from './types
 // Marks a callback we've already wrapped. A user can reuse one config object across multiple
 // `consumer.run(config)` calls (e.g. a second consumer); without this guard the second `start` would
 // wrap the wrapper and emit duplicate spans per message.
-const consumerCallbackWrapped: unique symbol = Symbol('sentry-kafkajs-consumer-callback-wrapped');
+const consumerCallbackWrapped: unique symbol = Symbol('mytracelight-kafkajs-consumer-callback-wrapped');
 
 type MaybeWrapped = { [consumerCallbackWrapped]?: true };
 
@@ -43,11 +43,11 @@ export function isWrappedConsumerCallback(fn: unknown): boolean {
 /** Wraps `eachMessage` so each processed message becomes a consumer span parented to the message's producer. */
 export function wrapEachMessage(original: EachMessageHandler): EachMessageHandler {
   const wrapped: EachMessageHandler & MaybeWrapped = function eachMessage(this: unknown, payload) {
-    const sentryTrace = getHeaderAsString(payload.message.headers, 'sentry-trace');
+    const mytracelightTrace = getHeaderAsString(payload.message.headers, 'sentry-trace');
     const baggage = getHeaderAsString(payload.message.headers, 'baggage');
 
     // Continue the producer's trace so the consumer span is parented to the message's producer.
-    return continueTrace({ sentryTrace, baggage }, () =>
+    return continueTrace({ mytracelightTrace, baggage }, () =>
       startSpan(
         getConsumerSpanOptions({
           topic: payload.topic,

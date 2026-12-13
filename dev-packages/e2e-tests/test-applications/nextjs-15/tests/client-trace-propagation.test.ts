@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
-import { parseSemver } from '@sentry/core';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
+import { parseSemver } from '@mytracelight/core';
 
 const nextPackageJson = require('next/package.json');
 const nextjsVersion = nextPackageJson.version;

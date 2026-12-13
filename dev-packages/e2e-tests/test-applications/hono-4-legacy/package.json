@@ -14,24 +14,24 @@
     "test:assert": "TEST_ENV=production playwright test"
   },
   "dependencies": {
-    "@sentry/bun": "latest || *",
-    "@sentry/cloudflare": "latest || *",
-    "@sentry/core": "latest || *",
-    "@sentry/deno": "latest || *",
-    "@sentry/hono": "latest || *",
-    "@sentry/node": "latest || *",
+    "@mytracelight/bun": "latest || *",
+    "@mytracelight/cloudflare": "latest || *",
+    "@mytracelight/core": "latest || *",
+    "@mytracelight/deno": "latest || *",
+    "@mytracelight/hono": "latest || *",
+    "@mytracelight/node": "latest || *",
     "@hono/node-server": "^2.0.5",
     "hono": "^4.13.1"
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",
     "@cloudflare/workers-types": "^4.20240725.0",
-    "@sentry-internal/test-utils": "file:../../packed/sentry-internal-test-utils-packed.tgz",
+    "@mytracelight-internal/test-utils": "file:../../packed/mytracelight-internal-test-utils-packed.tgz",
     "tsx": "4.23.15",
     "typescript": "^5.5.2",
     "wrangler": "^4.61.0"
   },
-  "sentryTest": {
+  "mytracelightTest": {
     "variants": [
       {
         "assert-command": "RUNTIME=node pnpm test:assert",

@@ -7,14 +7,14 @@
  * empty interface.
  */
 import { DurableObject, WorkerEntrypoint, WorkflowEntrypoint } from 'cloudflare:workers';
-import { instrumentDurableObjectWithSentry, instrumentWorkflowWithSentry, withSentry } from '@sentry/cloudflare';
+import { instrumentDurableObjectWithMyTraceLight, instrumentWorkflowWithMyTraceLight, withMyTraceLight } from '@mytracelight/cloudflare';
 import { expectTypeOf } from 'vitest';
 
 // Simulates `wrangler types` output.
 declare global {
   namespace Cloudflare {
     interface Env {
-      SENTRY_DSN: string;
+      MYTRACELIGHT_DSN: string;
       MY_KV: KVNamespace;
     }
   }
@@ -23,10 +23,10 @@ declare global {
 // ---------------------------------------------------------------------------
 // Bare handler, no annotations: env picks up the generated `Cloudflare.Env`
 // ---------------------------------------------------------------------------
-export const typegen = withSentry(
+export const typegen = withMyTraceLight(
   env => {
     expectTypeOf(env).toEqualTypeOf<Cloudflare.Env>();
-    return { dsn: env.SENTRY_DSN };
+    return { dsn: env.MYTRACELIGHT_DSN };
   },
   {
     async fetch(request, env) {
@@ -42,9 +42,9 @@ export const typegen = withSentry(
 // ---------------------------------------------------------------------------
 class MyDurableObject extends DurableObject {}
 
-export const instrumentedDo = instrumentDurableObjectWithSentry(env => {
+export const instrumentedDo = instrumentDurableObjectWithMyTraceLight(env => {
   expectTypeOf(env).toEqualTypeOf<Cloudflare.Env>();
-  return { dsn: env.SENTRY_DSN };
+  return { dsn: env.MYTRACELIGHT_DSN };
 }, MyDurableObject);
 
 // ---------------------------------------------------------------------------
@@ -53,16 +53,16 @@ export const instrumentedDo = instrumentDurableObjectWithSentry(env => {
 // ---------------------------------------------------------------------------
 class MyEntrypoint extends WorkerEntrypoint {}
 
-export const entrypoint = withSentry(env => {
+export const entrypoint = withMyTraceLight(env => {
   expectTypeOf(env).toEqualTypeOf<Cloudflare.Env>();
-  return { dsn: env.SENTRY_DSN };
+  return { dsn: env.MYTRACELIGHT_DSN };
 }, MyEntrypoint);
 
 class MyWorkflow extends WorkflowEntrypoint {}
 
-export const workflow = instrumentWorkflowWithSentry(env => {
+export const workflow = instrumentWorkflowWithMyTraceLight(env => {
   expectTypeOf(env).toEqualTypeOf<Cloudflare.Env>();
-  return { dsn: env.SENTRY_DSN };
+  return { dsn: env.MYTRACELIGHT_DSN };
 }, MyWorkflow);
 
 // ---------------------------------------------------------------------------
@@ -75,7 +75,7 @@ type ServerEntry = {
 
 declare const serverEntry: ServerEntry;
 
-export const tanstack = withSentry(env => {
+export const tanstack = withMyTraceLight(env => {
   expectTypeOf(env).toEqualTypeOf<Cloudflare.Env>();
-  return { dsn: env.SENTRY_DSN };
+  return { dsn: env.MYTRACELIGHT_DSN };
 }, serverEntry);

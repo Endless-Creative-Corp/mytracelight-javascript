@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/effect';
+import * as MyTraceLight from '@mytracelight/effect';
 import { HttpRouter, HttpServer, HttpServerResponse } from '@effect/platform';
 import { NodeHttpServer, NodeRuntime } from '@effect/platform-node';
 import * as Effect from 'effect/Effect';
@@ -11,17 +11,17 @@ import * as MetricBoundaries from 'effect/MetricBoundaries';
 import * as Tracer from 'effect/Tracer';
 import { createServer } from 'http';
 
-const SentryLayer = Layer.mergeAll(
-  Sentry.layer({
+const MyTraceLightLayer = Layer.mergeAll(
+  MyTraceLight.layer({
     dsn: process.env.E2E_TEST_DSN,
     environment: 'qa',
     debug: !!process.env.DEBUG,
     tunnel: 'http://localhost:3031/',
     tracesSampleRate: 1,
   }),
-  Sentry.layerTracer,
-  Sentry.layerLogger,
-  Sentry.layerMetrics,
+  MyTraceLight.layerTracer,
+  MyTraceLight.layerLogger,
+  MyTraceLight.layerMetrics,
 );
 
 const ordersPlaced = Metric.counter('orders_placed').pipe(Metric.tagged('shop', 'e2e'));
@@ -76,14 +76,14 @@ const router = HttpRouter.empty.pipe(
         }),
       );
       return yield* HttpServerResponse.json({ status: 'ok' });
-    }).pipe(Effect.provide(Sentry.layerExternalSpan)),
+    }).pipe(Effect.provide(MyTraceLight.layerExternalSpan)),
   ),
 
   HttpRouter.get(
     '/test-error',
     Effect.gen(function* () {
-      const exceptionId = Sentry.captureException(new Error('This is an error'));
-      yield* Effect.promise(() => Sentry.flush(2000));
+      const exceptionId = MyTraceLight.captureException(new Error('This is an error'));
+      yield* Effect.promise(() => MyTraceLight.flush(2000));
       return yield* HttpServerResponse.json({ exceptionId });
     }),
   ),
@@ -144,9 +144,9 @@ const router = HttpRouter.empty.pipe(
 
   HttpRouter.catchAllCause(cause => {
     const error = Cause.squash(cause);
-    Sentry.captureException(error);
+    MyTraceLight.captureException(error);
     return Effect.gen(function* () {
-      yield* Effect.promise(() => Sentry.flush(2000));
+      yield* Effect.promise(() => MyTraceLight.flush(2000));
       return yield* HttpServerResponse.json({ error: String(error) }, { status: 500 });
     });
   }),
@@ -158,7 +158,7 @@ const ServerLayer = router.pipe(
   HttpServer.serve(),
   HttpServer.withLogAddress,
   Layer.provide(NodeHttpServer.layer(createServer, { port: 3030 })),
-  Layer.provide(SentryLayer),
+  Layer.provide(MyTraceLightLayer),
   Layer.provide(LogLevelLayer),
 );
 

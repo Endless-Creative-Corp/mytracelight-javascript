@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { generateText, streamText } from 'ai';
 import { simulateReadableStream } from 'ai/test';
 
@@ -31,7 +31,7 @@ const model = {
 };
 
 async function run() {
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async span => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async span => {
     await generateText({ experimental_telemetry: { isEnabled: true }, model, prompt: 'Generate' });
 
     const result = streamText({ experimental_telemetry: { isEnabled: true }, model, prompt: 'Stream' });

@@ -1,9 +1,9 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 import { shouldSkipReplayTest } from '../../../../utils/replayHelpers';
 
-sentryTest('should handle custom added integrations & default integrations', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should handle custom added integrations & default integrations', async ({ getLocalTestUrl, page }) => {
   const shouldHaveReplay = !shouldSkipReplayTest();
   const shouldHaveBrowserTracing = !shouldSkipTracingTest();
 
@@ -15,14 +15,14 @@ sentryTest('should handle custom added integrations & default integrations', asy
   });
 
   const hasCustomIntegration = await page.evaluate(() => {
-    return !!(window as any).Sentry.getClient().getIntegrationByName('CustomIntegration');
+    return !!(window as any).MyTraceLight.getClient().getIntegrationByName('CustomIntegration');
   });
 
   const hasReplay = await page.evaluate(() => {
-    return !!(window as any).Sentry.getClient().getIntegrationByName('Replay');
+    return !!(window as any).MyTraceLight.getClient().getIntegrationByName('Replay');
   });
   const hasBrowserTracing = await page.evaluate(() => {
-    return !!(window as any).Sentry.getClient().getIntegrationByName('BrowserTracing');
+    return !!(window as any).MyTraceLight.getClient().getIntegrationByName('BrowserTracing');
   });
 
   expect(hasCustomIntegration).toEqual(true);

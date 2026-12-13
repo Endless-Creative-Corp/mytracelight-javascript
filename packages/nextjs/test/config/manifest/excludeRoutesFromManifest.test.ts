@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RouteManifest } from '../../../src/config/manifest/types';
-import { filterRouteManifest } from '../../../src/config/withSentryConfig/getFinalConfigObjectUtils';
+import { filterRouteManifest } from '../../../src/config/withMyTraceLightConfig/getFinalConfigObjectUtils';
 
 describe('routeManifestInjection.exclude', () => {
   const mockManifest: RouteManifest = {

@@ -20,7 +20,7 @@ type Annotation = {
   attributes: Record<string, string>;
 };
 
-const SENTRY_ATTRIBUTES = new Set(['data-sentry-component', 'data-sentry-element', 'data-sentry-source-file']);
+const MYTRACELIGHT_ATTRIBUTES = new Set(['data-mytracelight-component', 'data-mytracelight-element', 'data-mytracelight-source-file']);
 
 const parseWithBabel: ModuleParser = (code, id) =>
   parse(code, {
@@ -49,7 +49,7 @@ function collectAnnotations(code: string, id: string): Annotation[] {
         if (
           !t.isJSXAttribute(attribute) ||
           !t.isJSXIdentifier(attribute.name) ||
-          !SENTRY_ATTRIBUTES.has(attribute.name.name) ||
+          !MYTRACELIGHT_ATTRIBUTES.has(attribute.name.name) ||
           !t.isStringLiteral(attribute.value)
         ) {
           continue;
@@ -317,9 +317,9 @@ export const List = <T,>(props: Props<T>) => {
       {
         elementName,
         attributes: {
-          'data-sentry-component': 'App',
-          'data-sentry-element': elementName,
-          'data-sentry-source-file': 'app.jsx',
+          'data-mytracelight-component': 'App',
+          'data-mytracelight-element': elementName,
+          'data-mytracelight-source-file': 'app.jsx',
         },
       },
     ]);
@@ -435,7 +435,7 @@ export function Header() {
       'existing component attributes',
       '/src/existing.jsx',
       `export function Existing() {
-  return <div data-sentry-component="Custom" />;
+  return <div data-mytracelight-component="Custom" />;
 }
 
 export function Fresh() {
@@ -520,7 +520,7 @@ describe('componentAnnotationRule', () => {
     const result = await annotateWithOxc(code, '/src/app.jsx', [], parseWithBabel, false, { magicString });
 
     expect(result?.code).toBe(magicString as unknown as string);
-    expect(result?.code.toString()).toContain(`data-sentry-component="App"`);
+    expect(result?.code.toString()).toContain(`data-mytracelight-component="App"`);
   });
 
   it.each([
@@ -537,7 +537,7 @@ describe('componentAnnotationRule', () => {
   it('annotates a file with a query in its id', async () => {
     const result = await annotateWithOxc('export const App = () => <Custom />;', '/src/app.tsx?v=1', [], parseModule);
 
-    expect(result?.code).toContain('data-sentry-source-file="app.tsx"');
+    expect(result?.code).toContain('data-mytracelight-source-file="app.tsx"');
     expect(result?.map).toMatchObject({ sources: ['/src/app.tsx'] });
   });
 

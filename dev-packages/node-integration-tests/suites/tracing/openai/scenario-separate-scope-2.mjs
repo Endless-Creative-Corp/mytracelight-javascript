@@ -1,7 +1,7 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
 import OpenAI from 'openai';
-import { openAiChatCompletion, startMockServer } from '@sentry-internal/node-integration-tests';
+import { openAiChatCompletion, startMockServer } from '@mytracelight-internal/node-integration-tests';
 
 function startMockApi() {
   const app = express();
@@ -25,11 +25,11 @@ async function run() {
   });
 
   // Second request/conversation scope (completely separate)
-  await Sentry.withScope(async scope => {
+  await MyTraceLight.withScope(async scope => {
     // Set different conversation ID for this request scope BEFORE starting the span
     scope.setConversationId('conv_user2_session_xyz');
 
-    await Sentry.startSpan({ op: 'http.server', name: 'GET /chat/conversation-2' }, async () => {
+    await MyTraceLight.startSpan({ op: 'http.server', name: 'GET /chat/conversation-2' }, async () => {
       // First message in conversation 2
       await client.chat.completions.create({
         model: 'gpt-4',
@@ -45,7 +45,7 @@ async function run() {
   });
 
   server.close();
-  await Sentry.flush(2000);
+  await MyTraceLight.flush(2000);
 }
 
 run();

@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { SDK_VERSION, SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE } from '@sentry/core';
+import { SDK_VERSION, SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '@mytracelight/core';
 import {
   SENTRY_IDLE_SPAN_FINISH_REASON,
   SENTRY_SEGMENT_ID,
@@ -24,7 +24,7 @@ import {
   SENTRY_OP,
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 import {
   collectStreamedSpans,
@@ -34,9 +34,9 @@ import {
   waitForStreamedSpanEnvelope,
 } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('starts a streamed navigation span on page navigation', async ({ browserName, getLocalTestUrl, page }) => {
+mytracelightTest('starts a streamed navigation span on page navigation', async ({ browserName, getLocalTestUrl, page }) => {
   const collectedSpans = collectStreamedSpans(page);
   const pageloadSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'pageload');
   const navigationSpanEnvelopePromise = waitForStreamedSpanEnvelope(
@@ -69,7 +69,7 @@ sentryTest('starts a streamed navigation span on page navigation', async ({ brow
       sampled: 'true',
     },
     sdk: {
-      name: 'sentry.javascript.browser',
+      name: 'mytracelight.javascript.browser',
       version: SDK_VERSION,
     },
   });
@@ -87,14 +87,14 @@ sentryTest('starts a streamed navigation span on page navigation', async ({ brow
   expect(pageloadSpan.name).toEqual('Pageload');
   expect(pageloadSpan.attributes).toMatchObject({
     [URL_PATH]: { type: 'string', value: '/index.html' },
-    [URL_FULL]: { type: 'string', value: 'http://sentry-test.io/index.html' },
+    [URL_FULL]: { type: 'string', value: 'http://mytracelight-test.io/index.html' },
     [SENTRY_ORIGIN]: { type: 'string', value: 'auto.pageload.browser' },
-    [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: { type: 'integer', value: 1 },
+    [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: { type: 'integer', value: 1 },
     [SENTRY_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'url' },
     [SENTRY_IDLE_SPAN_FINISH_REASON]: { type: 'string', value: 'idleTimeout' },
   });
   expect(pageloadSpan.span_id).not.toBe(navigationSpan.span_id);
-  await page.evaluate(() => (window as any).Sentry.flush());
+  await page.evaluate(() => (window as any).MyTraceLight.flush());
   for (const root of [pageloadSpan, navigationSpan]) {
     collectedSpans
       .filter(span => !span.is_segment && span.attributes[SENTRY_SEGMENT_ID]?.value === root.span_id)
@@ -126,7 +126,7 @@ sentryTest('starts a streamed navigation span on page navigation', async ({ brow
       },
       [URL_FULL]: {
         type: 'string',
-        value: 'http://sentry-test.io/index.html#foo',
+        value: 'http://mytracelight-test.io/index.html#foo',
       },
       [URL_PATH]: {
         type: 'string',
@@ -162,13 +162,13 @@ sentryTest('starts a streamed navigation span on page navigation', async ({ brow
         type: 'string',
         value: `${pageloadTraceId}-${pageloadSpan.span_id}-1`,
       },
-      [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: {
+      [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: {
         type: 'integer',
         value: 1,
       },
       [SENTRY_SDK_NAME]: {
         type: 'string',
-        value: 'sentry.javascript.browser',
+        value: 'mytracelight.javascript.browser',
       },
       [SENTRY_SDK_VERSION]: {
         type: 'string',
@@ -218,7 +218,7 @@ sentryTest('starts a streamed navigation span on page navigation', async ({ brow
   });
 });
 
-sentryTest('handles pushState with full URL', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('handles pushState with full URL', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const pageloadSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'pageload');
@@ -240,7 +240,7 @@ sentryTest('handles pushState with full URL', async ({ getLocalTestUrl, page }) 
 
   expect(navigationSpan1.name).toEqual('Navigation');
   expect(navigationSpan1.attributes).toMatchObject({
-    [URL_FULL]: { type: 'string', value: 'http://sentry-test.io/sub-page' },
+    [URL_FULL]: { type: 'string', value: 'http://mytracelight-test.io/sub-page' },
     [USER_AGENT_ORIGINAL]: { type: 'string', value: expect.any(String) },
     [SENTRY_IDLE_SPAN_FINISH_REASON]: { type: 'string', value: 'idleTimeout' },
   });
@@ -254,7 +254,7 @@ sentryTest('handles pushState with full URL', async ({ getLocalTestUrl, page }) 
       type: 'string',
       value: 'auto.navigation.browser',
     },
-    [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: {
+    [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: {
       type: 'integer',
       value: 1,
     },
@@ -274,7 +274,7 @@ sentryTest('handles pushState with full URL', async ({ getLocalTestUrl, page }) 
 
   expect(navigationSpan2.name).toEqual('Navigation');
   expect(navigationSpan2.attributes).toMatchObject({
-    [URL_FULL]: { type: 'string', value: 'http://sentry-test.io/sub-page-2' },
+    [URL_FULL]: { type: 'string', value: 'http://mytracelight-test.io/sub-page-2' },
     [USER_AGENT_ORIGINAL]: { type: 'string', value: expect.any(String) },
     [SENTRY_IDLE_SPAN_FINISH_REASON]: { type: 'string', value: 'idleTimeout' },
   });
@@ -288,7 +288,7 @@ sentryTest('handles pushState with full URL', async ({ getLocalTestUrl, page }) 
       type: 'string',
       value: 'auto.navigation.browser',
     },
-    [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: {
+    [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: {
       type: 'integer',
       value: 1,
     },

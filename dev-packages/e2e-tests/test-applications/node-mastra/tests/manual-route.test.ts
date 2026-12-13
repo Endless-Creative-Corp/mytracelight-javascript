@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getSpanOp, SerializedStreamedSpan } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp, SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
 
 const APP = 'node-mastra';
 

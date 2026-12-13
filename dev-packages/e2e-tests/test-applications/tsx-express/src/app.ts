@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 
 declare global {
   namespace globalThis {
@@ -22,7 +22,7 @@ app.get('/test-success', function (req, res) {
 });
 
 app.get('/test-log', function (req, res) {
-  Sentry.logger.debug('Accessed /test-log route');
+  MyTraceLight.logger.debug('Accessed /test-log route');
   res.send({ message: 'Log sent' });
 });
 
@@ -31,12 +31,12 @@ app.get('/test-param/:param', function (req, res) {
 });
 
 app.get('/test-transaction', function (req, res) {
-  Sentry.withActiveSpan(null, async () => {
-    Sentry.startSpan({ name: 'test-transaction', op: 'e2e-test' }, () => {
-      Sentry.startSpan({ name: 'test-span' }, () => undefined);
+  MyTraceLight.withActiveSpan(null, async () => {
+    MyTraceLight.startSpan({ name: 'test-transaction', op: 'e2e-test' }, () => {
+      MyTraceLight.startSpan({ name: 'test-span' }, () => undefined);
     });
 
-    await Sentry.flush();
+    await MyTraceLight.flush();
 
     res.send({
       transactionIds: global.transactionIds || [],
@@ -45,9 +45,9 @@ app.get('/test-transaction', function (req, res) {
 });
 
 app.get('/test-error', async function (req, res) {
-  const exceptionId = Sentry.captureException(new Error('This is an error'));
+  const exceptionId = MyTraceLight.captureException(new Error('This is an error'));
 
-  await Sentry.flush(2000);
+  await MyTraceLight.flush(2000);
 
   res.send({ exceptionId });
 });
@@ -68,7 +68,7 @@ app.get('/test-local-variables-caught', function (req, res) {
   try {
     throw new Error('Local Variable Error');
   } catch (e) {
-    exceptionId = Sentry.captureException(e);
+    exceptionId = MyTraceLight.captureException(e);
   }
 
   res.send({ exceptionId, randomVariableToRecord });
@@ -76,17 +76,17 @@ app.get('/test-local-variables-caught', function (req, res) {
 
 // @ts-ignore
 app.use(function onError(err, req, res, next) {
-  // The error id is attached to `res.sentry` to be returned
+  // The error id is attached to `res.mytracelight` to be returned
   // and optionally displayed to the user for support.
   res.statusCode = 500;
-  res.end(res.sentry + '\n');
+  res.end(res.mytracelight + '\n');
 });
 
 app.listen(port, () => {
   console.log(`Example app listening on port ${port}`);
 });
 
-Sentry.addEventProcessor(event => {
+MyTraceLight.addEventProcessor(event => {
   global.transactionIds = global.transactionIds || [];
 
   if (event.type === 'transaction') {
@@ -102,7 +102,7 @@ Sentry.addEventProcessor(event => {
 
 export const t = initTRPC.context<Context>().create();
 
-const procedure = t.procedure.use(Sentry.trpcMiddleware({ attachRpcInput: true }));
+const procedure = t.procedure.use(MyTraceLight.trpcMiddleware({ attachRpcInput: true }));
 
 export const appRouter = t.router({
   getSomething: procedure.input(z.string()).query(opts => {

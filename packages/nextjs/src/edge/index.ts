@@ -12,10 +12,10 @@ import {
   hasSpanStreamingEnabled,
   HTTP_SPAN_NAME_FALLBACK,
   spanToJSON,
-} from '@sentry/core';
-import type { VercelEdgeClient, VercelEdgeOptions } from '@sentry/vercel-edge';
-import { getDefaultIntegrations, init as vercelEdgeInit } from '@sentry/vercel-edge';
-import { forwardTunnelRequest, setTunnelDefaults } from '@sentry/core/server';
+} from '@mytracelight/core';
+import type { VercelEdgeClient, VercelEdgeOptions } from '@mytracelight/vercel-edge';
+import { getDefaultIntegrations, init as vercelEdgeInit } from '@mytracelight/vercel-edge';
+import { forwardTunnelRequest, setTunnelDefaults } from '@mytracelight/core/server';
 import { DEBUG_BUILD } from '../common/debug-build';
 import { getInjectedBasePath } from '../common/utils/basePath';
 import { ATTR_NEXT_SPAN_NAME, ATTR_NEXT_SPAN_TYPE } from '../common/nextSpanAttributes';
@@ -55,7 +55,7 @@ import {
 } from '@sentry/conventions/attributes';
 import { HTTP_SERVER, MIDDLEWARE } from '@sentry/conventions/op';
 
-export * from '@sentry/vercel-edge';
+export * from '@mytracelight/vercel-edge';
 export * from '../common';
 export { captureUnderscoreErrorException } from '../common/pages-router-instrumentation/_error';
 
@@ -64,7 +64,7 @@ export { vercelAIIntegration } from '../common/vercelAIIntegrationShim';
 
 // Override core span methods with Next.js-specific implementations that support Cache Components
 export { startSpan, startSpanManual, startInactiveSpan } from '../common/utils/nextSpan';
-export { wrapApiHandlerWithSentry } from './wrapApiHandlerWithSentry';
+export { wrapApiHandlerWithMyTraceLight } from './wrapApiHandlerWithMyTraceLight';
 
 export type EdgeOptions = VercelEdgeOptions;
 
@@ -73,7 +73,7 @@ const globalWithInjectedValues = GLOBAL_OBJ as typeof GLOBAL_OBJ & {
   _sentryRelease?: string;
 };
 
-/** Inits the Sentry NextJS SDK on the Edge Runtime. */
+/** Inits the MyTraceLight NextJS SDK on the Edge Runtime. */
 export function init(options: VercelEdgeOptions = {}): void {
   if (isBuild()) {
     return;
@@ -83,7 +83,7 @@ export function init(options: VercelEdgeOptions = {}): void {
     // TODO(v12): Remove the `webpack.treeshake` mention together with that option
     // oxlint-disable-next-line sdk/no-unsandboxed-console -- runs before `init()` instruments the console
     console.warn(
-      '[@sentry/nextjs] You have enabled `debug: true`, but Sentry debug logging was removed from your bundle (likely via `bundleSizeOptimizations.excludeDebugStatements: true` or `webpack.treeshake.removeDebugLogging: true`). Set that option to `false` to see Sentry debug output.',
+      '[@mytracelight/nextjs] You have enabled `debug: true`, but MyTraceLight debug logging was removed from your bundle (likely via `bundleSizeOptimizations.excludeDebugStatements: true` or `webpack.treeshake.removeDebugLogging: true`). Set that option to `false` to see MyTraceLight debug output.',
     );
   }
 
@@ -102,7 +102,7 @@ export function init(options: VercelEdgeOptions = {}): void {
 
   const opts: VercelEdgeOptions = {
     defaultIntegrations: customDefaultIntegrations,
-    environment: options.environment || process.env.SENTRY_ENVIRONMENT,
+    environment: options.environment || process.env.MYTRACELIGHT_ENVIRONMENT,
     release: process.env._sentryRelease || globalWithInjectedValues._sentryRelease,
     ..._INTERNAL_captureOptionsSetByUser(options),
     // Override runtime to 'cloudflare' when running on OpenNext/Cloudflare
@@ -122,7 +122,7 @@ export function init(options: VercelEdgeOptions = {}): void {
     forward: forwardTunnelRequest,
   });
 
-  // Before the Cloudflare check, so that the events of the client of `withSentry` get the tag too.
+  // Before the Cloudflare check, so that the events of the client of `withMyTraceLight` get the tag too.
   try {
     // @ts-expect-error `process.turbopack` is a magic string that will be replaced by Next.js
     if (process.turbopack) {
@@ -138,7 +138,7 @@ export function init(options: VercelEdgeOptions = {}): void {
     setCloudflareWorkerRelease(opts.release);
     DEBUG_BUILD &&
       debug.log(
-        'The client of `withSentry` handles this Worker, so `init` creates no client and only applies `release`. Set the other options in `withSentry`.',
+        'The client of `withMyTraceLight` handles this Worker, so `init` creates no client and only applies `release`. Set the other options in `withMyTraceLight`.',
       );
     return;
   }
@@ -158,7 +158,7 @@ export function init(options: VercelEdgeOptions = {}): void {
   const clientOptions = client.getOptions();
   clientOptions.ignoreSpans = [...(clientOptions.ignoreSpans || []), ...getTunnelRouteIgnoreSpans(client)];
 
-  // Next.js's OTel instrumentation samples root spans before the Sentry middleware wrapper can set
+  // Next.js's OTel instrumentation samples root spans before the MyTraceLight middleware wrapper can set
   // `normalizedRequest` on the isolation scope. Seed it from span attributes so `tracesSampler` has access.
   client.on('beforeSampling', ({ spanAttributes }) => {
     const spanType = spanAttributes[ATTR_NEXT_SPAN_TYPE];

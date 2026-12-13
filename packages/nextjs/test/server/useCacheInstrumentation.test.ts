@@ -1,4 +1,4 @@
-import type * as SentryCore from '@sentry/core';
+import type * as MyTraceLightCore from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => {
@@ -40,8 +40,8 @@ const mocks = vi.hoisted(() => {
   };
 });
 
-vi.mock('@sentry/core', async importOriginal => ({
-  ...(await importOriginal<typeof SentryCore>()),
+vi.mock('@mytracelight/core', async importOriginal => ({
+  ...(await importOriginal<typeof MyTraceLightCore>()),
   getClient: () => mocks.client,
   getActiveSpan: () => mocks.activeSpan,
   spanIsSampled: () => mocks.sampled,
@@ -53,9 +53,9 @@ import { _instrumentUseCacheHandlers } from '../../src/server/useCacheInstrument
 const NEXT_CACHE_HANDLERS_MAP = Symbol.for('@next/cache-handlers-map');
 const NEXT_PRIVATE_CACHE_HANDLER = Symbol.for('@next/cache-handlers-private');
 const NEXT_MANIFESTS_SINGLETON = Symbol.for('next.server.manifests');
-const SENTRY_CACHE_INSTRUMENTED = Symbol.for('sentry.nextjs.cacheHandlersInstrumented');
-const SENTRY_WRAPPED_HANDLERS = Symbol.for('sentry.nextjs.wrappedCacheHandlers');
-const SENTRY_CACHE_ORIGINS = Symbol.for('sentry.nextjs.cacheOrigins');
+const MYTRACELIGHT_CACHE_INSTRUMENTED = Symbol.for('sentry.nextjs.cacheHandlersInstrumented');
+const MYTRACELIGHT_WRAPPED_HANDLERS = Symbol.for('sentry.nextjs.wrappedCacheHandlers');
+const MYTRACELIGHT_CACHE_ORIGINS = Symbol.for('sentry.nextjs.cacheOrigins');
 
 function createHandler(entry?: unknown) {
   return {
@@ -101,7 +101,7 @@ function installHandlers(handlers: Record<string, unknown>): void {
 
 /** A hit served by another instance starts with an empty origin table. */
 function simulateNewServerInstance(): void {
-  Reflect.deleteProperty(globalThis, SENTRY_CACHE_ORIGINS);
+  Reflect.deleteProperty(globalThis, MYTRACELIGHT_CACHE_ORIGINS);
 }
 
 function setGlobal(symbol: symbol, value: unknown): void {
@@ -137,9 +137,9 @@ describe('instrumentUseCacheHandlers', () => {
       NEXT_CACHE_HANDLERS_MAP,
       NEXT_PRIVATE_CACHE_HANDLER,
       NEXT_MANIFESTS_SINGLETON,
-      SENTRY_CACHE_INSTRUMENTED,
-      SENTRY_WRAPPED_HANDLERS,
-      SENTRY_CACHE_ORIGINS,
+      MYTRACELIGHT_CACHE_INSTRUMENTED,
+      MYTRACELIGHT_WRAPPED_HANDLERS,
+      MYTRACELIGHT_CACHE_ORIGINS,
     ]) {
       Reflect.deleteProperty(globalThis, symbol);
     }
@@ -502,7 +502,7 @@ describe('instrumentUseCacheHandlers', () => {
 
     it.each([
       { name: 'not a string', storedOrigin: 42 },
-      { name: 'malformed', storedOrigin: 'not-a-sentry-trace-header' },
+      { name: 'malformed', storedOrigin: 'not-a-mytracelight-trace-header' },
       { name: 'an unsampled fill', storedOrigin: `${'a'.repeat(32)}-${'b'.repeat(16)}-0` },
     ])('does not link a hit whose stored origin is $name', async ({ storedOrigin }) => {
       const handler = installWithDefaultHandler({ timestamp: nowMs(), __sentryCacheOrigin: storedOrigin });

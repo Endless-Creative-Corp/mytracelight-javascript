@@ -1,13 +1,13 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { stringifyForCodeInjection, uniq } from '@sentry/core';
+import { stringifyForCodeInjection, uniq } from '@mytracelight/core';
 import type { Plugin } from 'vite';
 
 const ROUTE_TREE_FILE_NAME = 'routeTree.gen.ts';
 
 /**
  * Extracts route patterns from TanStack Start's generated routeTree.gen.ts
- * and replaces `__SENTRY_ROUTE_PATTERNS__` references with the extracted patterns.
+ * and replaces `__MYTRACELIGHT_ROUTE_PATTERNS__` references with the extracted patterns.
  *
  * The route tree file is read during `transform` rather than `config` because
  * TanStack Start generates it during the build.
@@ -16,17 +16,17 @@ export function makeRoutePatternPlugin(): Plugin {
   let resolvedRoot = '';
 
   return {
-    name: 'sentry-tanstackstart-route-patterns',
+    name: 'mytracelight-tanstackstart-route-patterns',
     enforce: 'post',
 
-    // The transform below must see the SDK's own `wrapFetchWithSentry` file. Vite externalizes dependencies in
+    // The transform below must see the SDK's own `wrapFetchWithMyTraceLight` file. Vite externalizes dependencies in
     // server builds, and Nitro 3 copies external dependencies into its output instead of bundling them.
     configEnvironment(name, config, env) {
       if (env.command === 'serve' || (config.consumer ?? (name === 'client' ? 'client' : 'server')) !== 'server') {
         return null;
       }
 
-      return { resolve: { noExternal: ['@sentry/tanstackstart-react'] } };
+      return { resolve: { noExternal: ['@mytracelight/tanstackstart-react'] } };
     },
 
     configResolved(config) {
@@ -34,9 +34,9 @@ export function makeRoutePatternPlugin(): Plugin {
     },
 
     transform(code, _id) {
-      // this is set in the `wrapFetchWithSentry` where the paths are getting replaced by their parametrized counterparts
-      // so this extraction should only happen once during the build (for the `wrapFetchWithSentry` file)
-      if (!code.includes('__SENTRY_ROUTE_PATTERNS__')) {
+      // this is set in the `wrapFetchWithMyTraceLight` where the paths are getting replaced by their parametrized counterparts
+      // so this extraction should only happen once during the build (for the `wrapFetchWithMyTraceLight` file)
+      if (!code.includes('__MYTRACELIGHT_ROUTE_PATTERNS__')) {
         return null;
       }
 
@@ -51,7 +51,7 @@ export function makeRoutePatternPlugin(): Plugin {
       }
 
       return {
-        code: code.replace(/__SENTRY_ROUTE_PATTERNS__/g, stringifyForCodeInjection(patterns)),
+        code: code.replace(/__MYTRACELIGHT_ROUTE_PATTERNS__/g, stringifyForCodeInjection(patterns)),
         map: null,
       };
     },

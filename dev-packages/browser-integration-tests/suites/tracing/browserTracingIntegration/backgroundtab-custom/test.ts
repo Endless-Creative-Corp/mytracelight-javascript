@@ -1,12 +1,12 @@
 import { SENTRY_STATUS_MESSAGE, SENTRY_CANCELLATION_REASON } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
-import type { StreamedSpanJSON } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
+import type { StreamedSpanJSON } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('should finish a custom span when the page goes background', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should finish a custom span when the page goes background', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
   await page.goto(url);
 

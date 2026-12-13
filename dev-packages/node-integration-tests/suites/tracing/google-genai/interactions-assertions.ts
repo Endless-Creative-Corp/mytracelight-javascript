@@ -1,4 +1,4 @@
-import type { SerializedStreamedSpan } from '@sentry/core';
+import type { SerializedStreamedSpan } from '@mytracelight/core';
 import { expect } from 'vitest';
 import {
   GEN_AI_AGENT_NAME,

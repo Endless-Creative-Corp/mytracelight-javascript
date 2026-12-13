@@ -32,29 +32,29 @@ it('records only included attributes', function () {
   ).toEqual({});
 });
 
-it('records data-sentry-element as data-sentry-component when appropriate', function () {
+it('records data-mytracelight-element as data-mytracelight-component when appropriate', function () {
   expect(
     getAttributesToRecord({
-      ['data-sentry-component']: 'component',
-      ['data-sentry-element']: 'element',
+      ['data-mytracelight-component']: 'component',
+      ['data-mytracelight-element']: 'element',
     }),
   ).toEqual({
-    ['data-sentry-component']: 'component',
+    ['data-mytracelight-component']: 'component',
   });
   expect(
     getAttributesToRecord({
-      ['data-sentry-element']: 'element',
+      ['data-mytracelight-element']: 'element',
     }),
   ).toEqual({
-    ['data-sentry-component']: 'element',
+    ['data-mytracelight-component']: 'element',
   });
 });
 
-it('does not write the data-sentry-component fallback back onto the passed attributes', function () {
+it('does not write the data-mytracelight-component fallback back onto the passed attributes', function () {
   // These are rrweb's serialized attributes, shared with events that may not be serialized yet.
-  const attributes = { ['data-sentry-element']: 'element' };
+  const attributes = { ['data-mytracelight-element']: 'element' };
 
   getAttributesToRecord(attributes);
 
-  expect(attributes).toEqual({ ['data-sentry-element']: 'element' });
+  expect(attributes).toEqual({ ['data-mytracelight-element']: 'element' });
 });

@@ -3,7 +3,7 @@ import type { EventHint } from './types/event';
 import type { FeedbackEvent, SendFeedbackParams } from './types/feedback';
 
 /**
- * Send user feedback to Sentry.
+ * Send user feedback to MyTraceLight.
  */
 export function captureFeedback(
   params: SendFeedbackParams,

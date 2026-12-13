@@ -2,17 +2,17 @@
  * @vitest-environment jsdom
  */
 
-import type { Span } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
 import {
   getMainCarrier,
-  SentrySpan,
+  MyTraceLightSpan,
   setCurrentClient,
   spanToJSON,
   startInactiveSpan,
   TRACING_DEFAULTS,
   updateSpanName,
   withActiveSpan,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as performanceObserver from '../../src/instrumentation/performanceObserver';
 import { interactionsIntegration } from '../../src/performance/interactions';
@@ -25,7 +25,7 @@ describe('interactionsIntegration', () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
 
     client = new TestClient(getDefaultClientOptions({ tracesSampleRate: 1 }));
     setCurrentClient(client);
@@ -52,7 +52,7 @@ describe('interactionsIntegration', () => {
   });
 
   /** Runs a full pageload/navigation span through the client hooks the integration listens on. */
-  function completeRouteSpan(span: SentrySpan): void {
+  function completeRouteSpan(span: MyTraceLightSpan): void {
     client.emit('spanStart', span);
     span.end();
   }
@@ -91,7 +91,7 @@ describe('interactionsIntegration', () => {
   it('starts an interaction span named after the last route', () => {
     interactionsIntegration().setup?.(client);
     completeRouteSpan(
-      new SentrySpan({
+      new MyTraceLightSpan({
         op: 'pageload',
         name: '/users/:id',
         sampled: true,
@@ -114,7 +114,7 @@ describe('interactionsIntegration', () => {
   it('prefers the route id over the parameterized route', () => {
     interactionsIntegration().setup?.(client);
     completeRouteSpan(
-      new SentrySpan({
+      new MyTraceLightSpan({
         op: 'pageload',
         name: 'UserProfile',
         sampled: true,
@@ -137,7 +137,7 @@ describe('interactionsIntegration', () => {
 
   it('falls back to Click when the route span has no parameterized route', () => {
     interactionsIntegration().setup?.(client);
-    completeRouteSpan(new SentrySpan({ op: 'pageload', name: 'Pageload', sampled: true }));
+    completeRouteSpan(new MyTraceLightSpan({ op: 'pageload', name: 'Pageload', sampled: true }));
 
     click();
     flushIdleSpan();
@@ -152,7 +152,7 @@ describe('interactionsIntegration', () => {
   it('inherits the source of the route span', () => {
     interactionsIntegration().setup?.(client);
     completeRouteSpan(
-      new SentrySpan({
+      new MyTraceLightSpan({
         op: 'navigation',
         name: '/users/:id',
         sampled: true,
@@ -173,7 +173,7 @@ describe('interactionsIntegration', () => {
 
   it('uses a custom source when the streamed span falls back to Click', () => {
     interactionsIntegration().setup?.(client);
-    completeRouteSpan(new SentrySpan({ op: 'pageload', name: '/users/1', sampled: true }));
+    completeRouteSpan(new MyTraceLightSpan({ op: 'pageload', name: '/users/1', sampled: true }));
 
     click();
     flushIdleSpan();
@@ -186,7 +186,7 @@ describe('interactionsIntegration', () => {
   it('picks up the route name a router set after the route span started', () => {
     interactionsIntegration().setup?.(client);
 
-    const pageloadSpan = new SentrySpan({
+    const pageloadSpan = new MyTraceLightSpan({
       op: 'pageload',
       name: '/users/1',
       sampled: true,
@@ -213,9 +213,9 @@ describe('interactionsIntegration', () => {
 
   it('does not start an interaction span while a route span is in progress', () => {
     interactionsIntegration().setup?.(client);
-    completeRouteSpan(new SentrySpan({ op: 'pageload', name: '/', sampled: true }));
+    completeRouteSpan(new MyTraceLightSpan({ op: 'pageload', name: '/', sampled: true }));
 
-    client.emit('spanStart', new SentrySpan({ op: 'navigation', name: '/users', sampled: true }));
+    client.emit('spanStart', new MyTraceLightSpan({ op: 'navigation', name: '/users', sampled: true }));
     click();
     flushIdleSpan();
 
@@ -240,7 +240,7 @@ describe('interactionsIntegration', () => {
 
   it('interrupts a still running interaction span when the next click happens', () => {
     interactionsIntegration().setup?.(client);
-    completeRouteSpan(new SentrySpan({ op: 'pageload', name: '/', sampled: true }));
+    completeRouteSpan(new MyTraceLightSpan({ op: 'pageload', name: '/', sampled: true }));
 
     click();
     click();
@@ -256,7 +256,7 @@ describe('interactionsIntegration', () => {
 
   it('honors custom idle span timeouts', () => {
     interactionsIntegration({ idleTimeout: 5000 }).setup?.(client);
-    completeRouteSpan(new SentrySpan({ op: 'pageload', name: '/', sampled: true }));
+    completeRouteSpan(new MyTraceLightSpan({ op: 'pageload', name: '/', sampled: true }));
 
     click();
     vi.advanceTimersByTime(TRACING_DEFAULTS.idleTimeout + 1);
@@ -278,7 +278,7 @@ describe('interactionsIntegration', () => {
       });
 
       interactionsIntegration().setup?.(client);
-      completeRouteSpan(new SentrySpan({ op: 'pageload', name: '/', sampled: true }));
+      completeRouteSpan(new MyTraceLightSpan({ op: 'pageload', name: '/', sampled: true }));
       click();
 
       handler?.({
@@ -329,7 +329,7 @@ describe('interactionsIntegration', () => {
 
     it('prefers the annotated component name over the element name', () => {
       const spans = clickAndReportEventTiming(
-        appendButton({ 'data-sentry-component': 'AnnotatedButton', 'data-sentry-element': 'StyledButton' }),
+        appendButton({ 'data-mytracelight-component': 'AnnotatedButton', 'data-mytracelight-element': 'StyledButton' }),
       );
 
       expect(spanToJSON(spans[0]!).name).toBe('AnnotatedButton');
@@ -340,7 +340,7 @@ describe('interactionsIntegration', () => {
     });
 
     it('falls back to the annotated element name when there is no component name', () => {
-      const spans = clickAndReportEventTiming(appendButton({ 'data-sentry-element': 'StyledButton' }));
+      const spans = clickAndReportEventTiming(appendButton({ 'data-mytracelight-element': 'StyledButton' }));
 
       expect(spanToJSON(spans[0]!).name).toBe('StyledButton');
       expect(spanToJSON(spans[0]!).attributes).toMatchObject({
@@ -380,7 +380,7 @@ describe('interactionsIntegration', () => {
     });
 
     interactionsIntegration().setup?.(client);
-    completeRouteSpan(new SentrySpan({ op: 'pageload', name: 'Pageload', sampled: true }));
+    completeRouteSpan(new MyTraceLightSpan({ op: 'pageload', name: 'Pageload', sampled: true }));
 
     click();
     flushIdleSpan();

@@ -2,10 +2,10 @@ import { pageTitle } from 'ember-page-title';
 import { LinkTo } from '@ember/routing';
 
 <template>
-  {{pageTitle "Sentry Ember Demo"}}
+  {{pageTitle "MyTraceLight Ember Demo"}}
 
   <div class="app">
-    <h1>Sentry Ember SDK Demo</h1>
+    <h1>MyTraceLight Ember SDK Demo</h1>
     <nav>
       <LinkTo @route="index">Home</LinkTo>
       |

@@ -11,7 +11,7 @@ import type { HttpClientRequest } from './types';
 import { mergeBaggageHeaders } from '../../utils/baggage';
 
 /**
- * Inject Sentry trace-propagation headers into an outgoing request if the
+ * Inject MyTraceLight trace-propagation headers into an outgoing request if the
  * target URL matches the configured `tracePropagationTargets`.
  *
  * Note: this must be called *before* calling `request.end()` (or firing the
@@ -30,9 +30,9 @@ export function injectTracePropagationHeaders(
     return;
   }
 
-  const hasExistingSentryTraceHeader = !!request.getHeader('sentry-trace');
+  const hasExistingMyTraceLightTraceHeader = !!request.getHeader('sentry-trace');
 
-  if (hasExistingSentryTraceHeader) {
+  if (hasExistingMyTraceLightTraceHeader) {
     // add nothing if there's already a sentry-trace header,
     // or else baggage can be sent twice.
     return;
@@ -41,11 +41,11 @@ export function injectTracePropagationHeaders(
   const traceData = getTraceData({ propagateTraceparent });
   if (!traceData) return;
 
-  const { 'sentry-trace': sentryTrace, baggage, traceparent } = traceData;
+  const { 'sentry-trace': mytracelightTrace, baggage, traceparent } = traceData;
 
-  if (sentryTrace) {
+  if (mytracelightTrace) {
     try {
-      request.setHeader('sentry-trace', sentryTrace);
+      request.setHeader('sentry-trace', mytracelightTrace);
       DEBUG_BUILD && debug.log(LOG_PREFIX, 'Added sentry-trace header');
     } catch (e) {
       DEBUG_BUILD &&

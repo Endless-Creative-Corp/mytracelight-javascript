@@ -7,9 +7,9 @@ import { getClient, getCurrentScope, getIsolationScope, withScope } from '../cur
 import { DEBUG_BUILD } from '../debug-build';
 import type { Scope } from '../scope';
 import { SENTRY_SEGMENT_NAME_SOURCE, SENTRY_OP } from '@sentry/conventions/attributes';
-import { SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE } from '../semanticAttributes';
+import { SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '../semanticAttributes';
 import type { ClientOptions } from '../types/options';
-import type { SentrySpanArguments, Span, SpanTimeInput } from '../types/span';
+import type { MyTraceLightSpanArguments, Span, SpanTimeInput } from '../types/span';
 import type { StartSpanOptions } from '../types/startSpanOptions';
 import { baggageHeaderToDynamicSamplingContext } from '../utils/baggage';
 import { debug } from '../utils/debug-logger';
@@ -35,8 +35,8 @@ import { propagationContextFromHeaders, shouldContinueTrace } from '../utils/tra
 import { freezeDscOnSpan, getDynamicSamplingContextFromSpan } from './dynamicSamplingContext';
 import { logSpanStart } from './logSpans';
 import { sampleSpan } from './sampling';
-import { SentryNonRecordingSpan, spanIsNonRecordingSpan } from './sentryNonRecordingSpan';
-import { SentrySpan } from './sentrySpan';
+import { MyTraceLightNonRecordingSpan, spanIsNonRecordingSpan } from './mytracelightNonRecordingSpan';
+import { MyTraceLightSpan } from './mytracelightSpan';
 import { SPAN_STATUS_ERROR } from './spanstatus';
 import { getCapturedScopesOnSpan, setCapturedScopesOnSpan } from './utils';
 import type { Client } from '../client';
@@ -45,7 +45,7 @@ import { SUPPRESS_TRACING_KEY } from './constants';
 /**
  * Wraps a function with a transaction/span and finishes the span after the function is done.
  * The created span is the active span and will be used as parent by other spans created inside the function
- * and can be accessed via `Sentry.getActiveSpan()`, as long as the function is executed while the scope is active.
+ * and can be accessed via `MyTraceLight.getActiveSpan()`, as long as the function is executed while the scope is active.
  *
  * If you want to create a span that is not set as active, use {@link startInactiveSpan}.
  *
@@ -53,7 +53,7 @@ import { SUPPRESS_TRACING_KEY } from './constants';
  * it may just be a non-recording span if the span is not sampled or if tracing is disabled.
  */
 export function startSpan<T>(options: StartSpanOptions, callback: (span: Span) => T): T {
-  const spanArguments = parseSentrySpanArguments(options);
+  const spanArguments = parseMyTraceLightSpanArguments(options);
   // oxlint-disable-next-line typescript/no-deprecated
   const { forceTransaction, parentSpan: customParentSpan, scope: customScope } = options;
 
@@ -91,17 +91,17 @@ export function startSpan<T>(options: StartSpanOptions, callback: (span: Span) =
 }
 
 /**
- * Similar to `Sentry.startSpan`. Wraps a function with a transaction/span, but does not finish the span
+ * Similar to `MyTraceLight.startSpan`. Wraps a function with a transaction/span, but does not finish the span
  * after the function is done automatically. Use `span.end()` to end the span.
  *
  * The created span is the active span and will be used as parent by other spans created inside the function
- * and can be accessed via `Sentry.getActiveSpan()`, as long as the function is executed while the scope is active.
+ * and can be accessed via `MyTraceLight.getActiveSpan()`, as long as the function is executed while the scope is active.
  *
  * You'll always get a span passed to the callback,
  * it may just be a non-recording span if the span is not sampled or if tracing is disabled.
  */
 export function startSpanManual<T>(options: StartSpanOptions, callback: (span: Span, finish: () => void) => T): T {
-  const spanArguments = parseSentrySpanArguments(options);
+  const spanArguments = parseMyTraceLightSpanArguments(options);
   // oxlint-disable-next-line typescript/no-deprecated
   const { forceTransaction, parentSpan: customParentSpan, scope: customScope } = options;
 
@@ -135,7 +135,7 @@ export function startSpanManual<T>(options: StartSpanOptions, callback: (span: S
 
 /**
  * Creates a span. This span is not set as active, so will not get automatic instrumentation spans
- * as children or be able to be accessed via `Sentry.getActiveSpan()`.
+ * as children or be able to be accessed via `MyTraceLight.getActiveSpan()`.
  *
  * If you want to create a span that is set as active, use {@link startSpan}.
  *
@@ -143,7 +143,7 @@ export function startSpanManual<T>(options: StartSpanOptions, callback: (span: S
  * it may just be a non-recording span if the span is not sampled or if tracing is disabled.
  */
 export function startInactiveSpan(options: StartSpanOptions): Span {
-  const spanArguments = parseSentrySpanArguments(options);
+  const spanArguments = parseMyTraceLightSpanArguments(options);
   // oxlint-disable-next-line typescript/no-deprecated
   const { forceTransaction, parentSpan: customParentSpan, scope: customScope } = options;
 
@@ -185,7 +185,7 @@ export function startInactiveSpan(options: StartSpanOptions): Span {
  */
 export const continueTrace = <V>(
   options: {
-    sentryTrace: Parameters<typeof propagationContextFromHeaders>[0];
+    mytracelightTrace: Parameters<typeof propagationContextFromHeaders>[0];
     baggage: Parameters<typeof propagationContextFromHeaders>[1];
   },
   callback: () => V,
@@ -196,7 +196,7 @@ export const continueTrace = <V>(
     return acs.continueTrace(options, callback);
   }
 
-  const { sentryTrace, baggage } = options;
+  const { mytracelightTrace, baggage } = options;
 
   const client = getClient();
   const incomingDsc = baggageHeaderToDynamicSamplingContext(baggage);
@@ -205,7 +205,7 @@ export const continueTrace = <V>(
   }
 
   return withScope(scope => {
-    const propagationContext = propagationContextFromHeaders(sentryTrace, baggage);
+    const propagationContext = propagationContextFromHeaders(mytracelightTrace, baggage);
     scope.setPropagationContext(propagationContext);
     return withActiveSpan(null, callback);
   });
@@ -299,10 +299,10 @@ export function startNewTrace<T>(callback: () => T): T {
  * span that resolves it as its root via `getRootSpan`) reads its DSC from the scope, preserving a
  * continued trace's DSC instead of fabricating a fresh client one. Also records the dropped-span outcome.
  */
-function startMissingRequiredParentSpan(scope: Scope, client: Client | undefined): SentryNonRecordingSpan {
+function startMissingRequiredParentSpan(scope: Scope, client: Client | undefined): MyTraceLightNonRecordingSpan {
   client?.recordDroppedEvent('no_parent_span', 'span');
   // Spans nested inside the placeholder inherit its drop reason in `_startChildSpan`
-  const span = new SentryNonRecordingSpan({
+  const span = new MyTraceLightNonRecordingSpan({
     dropReason: 'no_parent_span',
     traceId: scope.getPropagationContext().traceId,
   });
@@ -326,7 +326,7 @@ function createChildOrRootSpan({
   scope: currentScope,
 }: {
   parentSpan: Span | undefined;
-  spanArguments: SentrySpanArguments;
+  spanArguments: MyTraceLightSpanArguments;
   forceTransaction?: boolean;
   scope: Scope;
 }): Span {
@@ -348,7 +348,7 @@ function createChildOrRootSpan({
 
     // The placeholder is a thin marker; it carries no sampling decision or DSC. Both are read from
     // the scope: the sampling decision in `getTraceData`, the DSC in `getDynamicSamplingContextFromSpan`.
-    const span = new SentryNonRecordingSpan({ traceId });
+    const span = new MyTraceLightNonRecordingSpan({ traceId });
 
     // Nested placeholders link to their parent so `getRootSpan` resolves to the root placeholder,
     // whose captured scope is the source of truth. Root/forced placeholders are their own root.
@@ -356,7 +356,7 @@ function createChildOrRootSpan({
       addChildSpanToSpan(parentSpan, span);
     }
 
-    // Capture scopes so consumers (e.g. SentryTraceProvider) can read them and so the DSC can be
+    // Capture scopes so consumers (e.g. MyTraceLightTraceProvider) can read them and so the DSC can be
     // resolved from the scope by `getDynamicSamplingContextFromSpan`. Consistent with `startIdleSpan`.
     setCapturedScopesOnSpan(span, scope, isolationScope);
 
@@ -366,12 +366,12 @@ function createChildOrRootSpan({
   const client = getClient();
   if (_shouldIgnoreStreamedSpan(client, spanArguments)) {
     if (!isTracingSuppressed(scope)) {
-      // if tracing is actively suppressed (Sentry.suppressTracing(...)),
+      // if tracing is actively suppressed (MyTraceLight.suppressTracing(...)),
       // we don't want to record a client outcome for the ignored span
       client?.recordDroppedEvent('ignored', 'span');
     }
 
-    const ignoredSpan = new SentryNonRecordingSpan({
+    const ignoredSpan = new MyTraceLightNonRecordingSpan({
       dropReason: 'ignored',
       traceId: parentSpan?.spanContext().traceId ?? scope.getPropagationContext().traceId,
     });
@@ -434,19 +434,19 @@ function createChildOrRootSpan({
 }
 
 /**
- * This converts StartSpanOptions to SentrySpanArguments.
+ * This converts StartSpanOptions to MyTraceLightSpanArguments.
  * For the most part (for now) we accept the same options,
  * but some of them need to be transformed.
  */
-function parseSentrySpanArguments(options: StartSpanOptions): SentrySpanArguments {
-  const initialCtx: SentrySpanArguments = {
+function parseMyTraceLightSpanArguments(options: StartSpanOptions): MyTraceLightSpanArguments {
+  const initialCtx: MyTraceLightSpanArguments = {
     // TODO(standalone): remove once the static (transaction) trace lifecycle is dropped.
     // oxlint-disable-next-line typescript/no-deprecated
     isStandalone: options.experimental?.standalone,
     ...options,
   };
 
-  // Fold `op` into the attributes up front so samplers see `sentry.op`; the `SentrySpan`
+  // Fold `op` into the attributes up front so samplers see `sentry.op`; the `MyTraceLightSpan`
   // constructor only adds it after the sampling decision. An explicit `sentry.op` attribute wins.
   if (options.op) {
     initialCtx.attributes = {
@@ -456,7 +456,7 @@ function parseSentrySpanArguments(options: StartSpanOptions): SentrySpanArgument
   }
 
   if (options.startTime) {
-    const ctx: SentrySpanArguments & { startTime?: SpanTimeInput } = { ...initialCtx };
+    const ctx: MyTraceLightSpanArguments & { startTime?: SpanTimeInput } = { ...initialCtx };
     ctx.startTimestamp = spanTimeInputToSeconds(options.startTime);
     delete ctx.startTime;
     return ctx;
@@ -476,11 +476,11 @@ function getAcs(): AsyncContextStrategy {
  * instrumentation-created child spans nest under it; the scope alone is not consulted there.
  */
 function _startRootSpan(
-  spanArguments: SentrySpanArguments,
+  spanArguments: MyTraceLightSpanArguments,
   scope: Scope,
   isolationScope: Scope,
   parentSampled?: boolean,
-): SentrySpan {
+): MyTraceLightSpan {
   const client = getClient();
   const options: Partial<ClientOptions> = client?.getOptions() || {};
 
@@ -512,11 +512,11 @@ function _startRootSpan(
         currentPropagationContext.sampleRand,
       );
 
-  const rootSpan = new SentrySpan({
+  const rootSpan = new MyTraceLightSpan({
     ...spanArguments,
     attributes: {
       [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
-      [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]:
+      [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]:
         sampleRate !== undefined && localSampleRateWasApplied ? sampleRate : undefined,
       ...finalAttributes,
     },
@@ -551,7 +551,7 @@ function _startRootSpan(
 function _startChildSpan(
   parentSpan: Span,
   scope: Scope,
-  spanArguments: SentrySpanArguments,
+  spanArguments: MyTraceLightSpanArguments,
   isolationScope: Scope,
 ): Span {
   const { spanId, traceId } = parentSpan.spanContext();
@@ -559,13 +559,13 @@ function _startChildSpan(
   const sampled = _isTracingSuppressed ? false : spanIsSampled(parentSpan);
 
   const childSpan = sampled
-    ? new SentrySpan({
+    ? new MyTraceLightSpan({
         ...spanArguments,
         parentSpanId: spanId,
         traceId,
         sampled,
       })
-    : new SentryNonRecordingSpan({ traceId });
+    : new MyTraceLightNonRecordingSpan({ traceId });
 
   addChildSpanToSpan(parentSpan, childSpan);
 
@@ -636,7 +636,7 @@ function withForkedScopeAndParentSpan<T>(
 }
 
 /* Checks if `ignoreSpans` applies (extracted for bundle size)*/
-function _shouldIgnoreStreamedSpan(client: Client | undefined, spanArguments: SentrySpanArguments): boolean {
+function _shouldIgnoreStreamedSpan(client: Client | undefined, spanArguments: MyTraceLightSpanArguments): boolean {
   const ignoreSpans = client?.getOptions().ignoreSpans;
 
   if (!client || !hasSpanStreamingEnabled(client) || !ignoreSpans?.length) {
@@ -658,7 +658,7 @@ function _shouldIgnoreStreamedSpan(client: Client | undefined, spanArguments: Se
  * span when it has a parent, so its children attach to that parent and get re-parented rather than
  * dropped with it. Shared with the OTel-based provider so both span pipelines apply the same rule.
  */
-export function spanIsIgnored(span: Span): span is SentryNonRecordingSpan {
+export function spanIsIgnored(span: Span): span is MyTraceLightNonRecordingSpan {
   return spanIsNonRecordingSpan(span) && span.dropReason === 'ignored';
 }
 

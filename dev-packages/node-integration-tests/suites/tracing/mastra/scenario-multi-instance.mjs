@@ -1,11 +1,11 @@
 import express from 'express';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { z } from 'zod';
 import { Mastra } from '@mastra/core';
 import { Agent } from '@mastra/core/agent';
 import { createTool } from '@mastra/core/tools';
 import { Observability } from '@mastra/observability';
-import { SentryMastraExporter } from '@sentry/node';
+import { MyTraceLightMastraExporter } from '@mytracelight/node';
 import DataLoader from 'dataloader';
 
 // Two independent `Mastra` instances (each with its own exporter) run concurrently. The span registry
@@ -72,7 +72,7 @@ function makeInstance(name, toolName) {
     agents: { [name]: agent },
     logger: false,
     observability: new Observability({
-      configs: { default: { serviceName: 'mastra-test', exporters: [new SentryMastraExporter()] } },
+      configs: { default: { serviceName: 'mastra-test', exporters: [new MyTraceLightMastraExporter()] } },
     }),
   });
   return { mastra, provider, name };
@@ -84,7 +84,7 @@ async function run() {
 
   // One trace, both instances running concurrently, so their spans interleave through the one shared
   // registry.
-  await Sentry.startSpan({ op: 'function', name: 'mastra-multi' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'mastra-multi' }, async () => {
     await Promise.all([
       a.mastra.getAgent('agent_a').generate('count apple and banana', { maxSteps: 3 }),
       b.mastra.getAgent('agent_b').generate('count apple and banana', { maxSteps: 3 }),

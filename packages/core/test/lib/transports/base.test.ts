@@ -5,7 +5,7 @@ import type { AttachmentItem, Envelope, EventEnvelope, EventItem } from '../../.
 import type { TransportMakeRequestResponse } from '../../../src/types/transport';
 import { createClientReportEnvelope } from '../../../src/utils/clientreport';
 import { createEnvelope, serializeEnvelope } from '../../../src/utils/envelope';
-import { type PromiseBuffer, SENTRY_BUFFER_FULL_ERROR } from '../../../src/utils/promisebuffer';
+import { type PromiseBuffer, MYTRACELIGHT_BUFFER_FULL_ERROR } from '../../../src/utils/promisebuffer';
 import { resolvedSyncPromise } from '../../../src/utils/syncpromise';
 
 const ERROR_ENVELOPE = createEnvelope<EventEnvelope>({ event_id: 'aa3ff046696b4bc6b609ce6d28fde9e2', sent_at: '123' }, [
@@ -48,7 +48,7 @@ const defaultDiscardedEvents: ClientReport['discarded_events'] = [
 
 const CLIENT_REPORT_ENVELOPE = createClientReportEnvelope(
   defaultDiscardedEvents,
-  'https://public@dsn.ingest.sentry.io/1337',
+  'https://public@dsn.ingest.mytracelight.my.id/1337',
   123456,
 );
 
@@ -73,7 +73,7 @@ describe('createTransport', () => {
   });
 
   describe('send', () => {
-    it('constructs a request to send to Sentry', async () => {
+    it('constructs a request to send to MyTraceLight', async () => {
       expect.assertions(1);
       const transport = createTransport(transportOptions, req => {
         expect(req.body).toEqual(serializeEnvelope(ERROR_ENVELOPE));
@@ -408,7 +408,7 @@ describe('createTransport', () => {
         const mockRecordDroppedEventCallback = vi.fn();
         const mockBuffer: PromiseBuffer<TransportMakeRequestResponse> = {
           $: [],
-          add: vi.fn(() => Promise.reject(SENTRY_BUFFER_FULL_ERROR)),
+          add: vi.fn(() => Promise.reject(MYTRACELIGHT_BUFFER_FULL_ERROR)),
           drain: vi.fn(),
         };
 

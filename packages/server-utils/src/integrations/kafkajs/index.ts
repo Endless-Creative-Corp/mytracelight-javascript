@@ -1,7 +1,7 @@
 import * as diagnosticsChannel from '../../utils/diagnosticsChannel';
 import type { TracingChannelSubscribers } from 'node:diagnostics_channel';
-import type { IntegrationFn, Span } from '@sentry/core';
-import { defineIntegration } from '@sentry/core';
+import type { IntegrationFn, Span } from '@mytracelight/core';
+import { defineIntegration } from '@mytracelight/core';
 import type { OrchestrionChannelContext } from '../../orchestrion/types';
 import { CHANNELS } from '../../orchestrion/channels';
 import { kafkajsModuleNames } from '../../orchestrion/config/kafkajs';
@@ -98,9 +98,9 @@ function instrumentKafkajs(): void {
 /**
  * Diagnostics-channel-based kafkajs integration.
  *
- * Subscribes to the `orchestrion:kafkajs:*` diagnostics_channels that Sentry's code transform
+ * Subscribes to the `orchestrion:kafkajs:*` diagnostics_channels that MyTraceLight's code transform
  * injects into `kafkajs`'s `producer/messageProducer.js` (`sendBatch`) and `consumer/index.js` (`run`).
- * Requires the Sentry runtime hook or bundler plugin to be active.
+ * Requires the MyTraceLight runtime hook or bundler plugin to be active.
  *
  * Known limitation vs. the OTel integration it replaces: the wrapping producer-`transaction` span is
  * not emitted (the transformer can't replace `transaction()`'s return value to patch commit/abort).

@@ -1,6 +1,6 @@
 import { SENTRY_STATUS_MESSAGE } from '@sentry/conventions/attributes';
 import { describe, expect, it } from 'vitest';
-import { SentrySpan, setHttpStatus, spanToJSON } from '../../../src/index';
+import { MyTraceLightSpan, setHttpStatus, spanToJSON } from '../../../src/index';
 
 describe('setHttpStatus', () => {
   it.each([
@@ -18,7 +18,7 @@ describe('setHttpStatus', () => {
     [504, 'error', 'deadline_exceeded'],
     [520, 'error', 'internal_error'],
   ])('applies the correct span status and http status code to the span (%s - $%s)', (code, status, statusMessage) => {
-    const span = new SentrySpan({ name: 'test' });
+    const span = new MyTraceLightSpan({ name: 'test' });
 
     setHttpStatus(span, code as number);
 
@@ -30,7 +30,7 @@ describe('setHttpStatus', () => {
   });
 
   it('defaults to internal_error', () => {
-    const span = new SentrySpan({ name: 'test' });
+    const span = new MyTraceLightSpan({ name: 'test' });
 
     setHttpStatus(span, 600);
 

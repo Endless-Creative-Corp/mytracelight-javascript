@@ -1,6 +1,6 @@
-import { sentryRollupPlugin } from "@sentry/bundler-plugins/rollup";
+import { mytracelightRollupPlugin } from "@mytracelight/bundler-plugins/rollup";
 import { defineConfig } from "rolldown";
-import { sentryConfig } from "../configs/component-annotation-disabled.config.js";
+import { mytracelightConfig } from "../configs/component-annotation-disabled.config.js";
 
 export default defineConfig({
   input: "src/app.jsx",
@@ -10,5 +10,5 @@ export default defineConfig({
   output: {
     file: "out/component-annotation-disabled/app.js",
   },
-  plugins: [sentryRollupPlugin(sentryConfig)],
+  plugins: [mytracelightRollupPlugin(mytracelightConfig)],
 });

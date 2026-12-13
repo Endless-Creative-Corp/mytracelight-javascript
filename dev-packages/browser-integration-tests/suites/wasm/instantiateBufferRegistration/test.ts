@@ -1,17 +1,17 @@
 import { expect } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { shouldSkipWASMTests } from '../../../utils/wasmHelpers';
 
 // `named.wasm` is `../simple.wasm` plus a module-name subsection (`namedmodule`)
 // in its `name` section. Chrome labels bytes-compiled modules with that name
 // as `wasm://wasm/namedmodule-<hash>`, not with the fetch URL.
-sentryTest(
+mytracelightTest(
   'maps frames of a module compiled from fetched bytes to its debug image',
   async ({ getLocalTestUrl, page, browserName }) => {
     if (shouldSkipWASMTests(browserName)) {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const url = await getLocalTestUrl({ testDir: __dirname });

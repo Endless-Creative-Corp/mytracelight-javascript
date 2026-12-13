@@ -1,6 +1,6 @@
-import type { Client } from '@sentry/core';
-import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata, GLOBAL_OBJ } from '@sentry/core';
-import { init as reactInit } from '@sentry/react';
+import type { Client } from '@mytracelight/core';
+import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata, GLOBAL_OBJ } from '@mytracelight/core';
+import { init as reactInit } from '@mytracelight/react';
 import type { RemixOptions } from '../utils/remixOptions';
 import { createRemixRouteProvider } from './routeProvider';
 
@@ -16,7 +16,7 @@ export function init(options: RemixOptions): Client | undefined {
     // tracing disabled.
     routeProvider: createRemixRouteProvider(),
     ..._INTERNAL_captureOptionsSetByUser(options),
-    // Left unset when unknown, so the browser SDK still falls back to an injected `SENTRY_RELEASE`.
+    // Left unset when unknown, so the browser SDK still falls back to an injected `MYTRACELIGHT_RELEASE`.
     ...(release !== undefined && { release }),
     environment: options.environment || process.env.NODE_ENV,
   };
@@ -31,6 +31,6 @@ export function init(options: RemixOptions): Client | undefined {
  * content-hashed client chunks.
  */
 function getReleaseFromRemixContext(): string | undefined {
-  const release = (GLOBAL_OBJ as { __remixContext?: { sentryRelease?: unknown } }).__remixContext?.sentryRelease;
+  const release = (GLOBAL_OBJ as { __remixContext?: { mytracelightRelease?: unknown } }).__remixContext?.mytracelightRelease;
   return typeof release === 'string' ? release : undefined;
 }

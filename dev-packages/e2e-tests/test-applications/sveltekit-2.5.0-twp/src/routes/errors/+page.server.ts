@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/sveltekit';
+import * as MyTraceLight from '@mytracelight/sveltekit';
 
 export const load = async ({ url }) => {
   if (!url.search) {
-    Sentry.captureException(new Error('No search query provided'));
+    MyTraceLight.captureException(new Error('No search query provided'));
     return {
       error: 'No search query provided',
     };

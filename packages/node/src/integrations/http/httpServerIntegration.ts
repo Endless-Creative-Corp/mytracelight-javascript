@@ -1,16 +1,16 @@
 import type { RequestOptions } from 'node:http';
 import { context, createContextKey, propagation } from '@opentelemetry/api';
-import type { Integration, IntegrationFn } from '@sentry/core';
-import { addNonEnumerableProperty, debug, defineIntegration, getClient } from '@sentry/core';
-import type { HttpIncomingMessage, HttpServerResponse } from '@sentry/core/server';
+import type { Integration, IntegrationFn } from '@mytracelight/core';
+import { addNonEnumerableProperty, debug, defineIntegration, getClient } from '@mytracelight/core';
+import type { HttpIncomingMessage, HttpServerResponse } from '@mytracelight/core/server';
 import {
   getHttpServerSubscriptions,
   HTTP2_ON_SERVER_STREAM,
   HTTP_ON_SERVER_REQUEST,
   recordRequestSession,
-} from '@sentry/core/server';
-import { subscribeDiagnosticsChannel } from '@sentry/server-utils';
-import type { RequestEventData } from '@sentry/core';
+} from '@mytracelight/core/server';
+import { subscribeDiagnosticsChannel } from '@mytracelight/server-utils';
+import type { RequestEventData } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../../debug-build';
 
 // Re-export so existing test imports continue to work; the implementation now lives in core.
@@ -31,8 +31,8 @@ type RequestWithOptionalStartSpanCallback = HttpIncomingMessage & {
 
 export interface HttpServerIntegrationOptions {
   /**
-   * Whether the integration should create [Sessions](https://docs.sentry.io/product/releases/health/#sessions) for incoming requests to track the health and crash-free rate of your releases in Sentry.
-   * Read more about Release Health: https://docs.sentry.io/product/releases/health/
+   * Whether the integration should create [Sessions](https://docs.mytracelight.my.id/product/releases/health/#sessions) for incoming requests to track the health and crash-free rate of your releases in MyTraceLight.
+   * Read more about Release Health: https://docs.mytracelight.my.id/product/releases/health/
    *
    * Defaults to `true`.
    */
@@ -159,7 +159,7 @@ const _httpServerIntegration = ((options: HttpServerIntegrationOptions = {}) => 
 }) satisfies IntegrationFn;
 
 /**
- * This integration handles request isolation, trace continuation and other core Sentry functionality around incoming http requests
+ * This integration handles request isolation, trace continuation and other core MyTraceLight functionality around incoming http requests
  * handled via the node `http` module, or via the compat API of the `http2` module.
  *
  * This version uses OpenTelemetry for context propagation and span management.

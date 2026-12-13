@@ -1,7 +1,7 @@
-Sentry.addBreadcrumb({
+MyTraceLight.addBreadcrumb({
   category: 'foo',
   message: 'bar',
   level: 'baz',
 });
 
-Sentry.captureMessage('test');
+MyTraceLight.captureMessage('test');

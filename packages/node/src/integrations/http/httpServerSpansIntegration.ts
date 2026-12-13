@@ -29,13 +29,13 @@ import {
   HTTP_RESPONSE_STATUS_TEXT,
 } from '@sentry/conventions/attributes';
 import { HTTP_SERVER } from '@sentry/conventions/op';
-import type { Event, Integration, IntegrationFn, Span, SpanAttributes, SpanStatus } from '@sentry/core';
-import type { HttpIncomingMessage, HttpServerResponse } from '@sentry/core/server';
+import type { Event, Integration, IntegrationFn, Span, SpanAttributes, SpanStatus } from '@mytracelight/core';
+import type { HttpIncomingMessage, HttpServerResponse } from '@mytracelight/core/server';
 import {
   DEFAULT_IGNORE_STATUS_CODES,
   getClientIPAddress,
   processHttpServerTransactionEvent,
-} from '@sentry/core/server';
+} from '@mytracelight/core/server';
 import {
   debug,
   defineIntegration,
@@ -57,7 +57,7 @@ import {
   filterCollectedUrlQuery,
   hasSpanStreamingEnabled,
   HTTP_SPAN_NAME_FALLBACK,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { DEBUG_BUILD } from '../../debug-build';
 import type { NodeClient } from '../../sdk/client';
 import { addStartSpanCallback } from './httpServerIntegration';
@@ -65,7 +65,7 @@ import { addStartSpanCallback } from './httpServerIntegration';
 const INTEGRATION_NAME = 'Http.ServerSpans' as const;
 
 // Tree-shakable guard to remove all code related to tracing
-declare const __SENTRY_TRACING__: boolean;
+declare const __MYTRACELIGHT_TRACING__: boolean;
 
 export interface HttpServerSpansIntegrationOptions {
   /**
@@ -129,7 +129,7 @@ const _httpServerSpansIntegration = ((options: HttpServerSpansIntegrationOptions
     name: INTEGRATION_NAME,
     setup(client: NodeClient) {
       // If no tracing, we can just skip everything here
-      if (typeof __SENTRY_TRACING__ !== 'undefined' && !__SENTRY_TRACING__) {
+      if (typeof __MYTRACELIGHT_TRACING__ !== 'undefined' && !__MYTRACELIGHT_TRACING__) {
         return;
       }
 
@@ -176,7 +176,7 @@ const _httpServerSpansIntegration = ((options: HttpServerSpansIntegrationOptions
                 ? requestMethod || HTTP_SPAN_NAME_FALLBACK
                 : bestEffortTransactionName,
               attributes: {
-                // Sentry specific attributes
+                // MyTraceLight specific attributes
                 [SENTRY_KIND]: 'server',
                 [SENTRY_OP]: HTTP_SERVER,
                 [SENTRY_SEGMENT_NAME_SOURCE]: 'url',

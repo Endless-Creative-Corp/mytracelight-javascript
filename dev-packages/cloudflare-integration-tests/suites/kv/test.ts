@@ -17,7 +17,7 @@ import {
   URL_PATH,
 } from '@sentry/conventions/attributes';
 import { CACHE_GET, CACHE_PUT, CACHE_REMOVE } from '@sentry/conventions/op';
-import { CACHE_OPERATION_NAMES, SDK_VERSION } from '@sentry/core';
+import { CACHE_OPERATION_NAMES, SDK_VERSION } from '@mytracelight/core';
 import { expect, it } from 'vitest';
 import { createRunner } from '../../runner';
 import { getSpansFromEnvelope } from '../../spanUtils';
@@ -42,7 +42,7 @@ it('emits cache.get for a KV read with key and hit attributes', async ({ signal 
         [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
         [SENTRY_SEGMENT_NAME]: { type: 'string', value: 'GET' },
         [SENTRY_SEGMENT_ID]: { type: 'string', value: segmentSpan?.span_id },
-        [SENTRY_SDK_NAME]: { type: 'string', value: 'sentry.javascript.cloudflare' },
+        [SENTRY_SDK_NAME]: { type: 'string', value: 'mytracelight.javascript.cloudflare' },
         [SENTRY_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
         [SENTRY_ENVIRONMENT]: { type: 'string', value: 'production' },
         [SENTRY_IS_LOCALHOST]: { type: 'boolean', value: true },
@@ -74,7 +74,7 @@ it('emits cache.get with cache.hit false for a KV read of a missing key', async 
         [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
         [SENTRY_SEGMENT_NAME]: { type: 'string', value: 'GET' },
         [SENTRY_SEGMENT_ID]: { type: 'string', value: segmentSpan?.span_id },
-        [SENTRY_SDK_NAME]: { type: 'string', value: 'sentry.javascript.cloudflare' },
+        [SENTRY_SDK_NAME]: { type: 'string', value: 'mytracelight.javascript.cloudflare' },
         [SENTRY_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
         [SENTRY_ENVIRONMENT]: { type: 'string', value: 'production' },
         [SENTRY_IS_LOCALHOST]: { type: 'boolean', value: true },
@@ -106,7 +106,7 @@ it('emits cache.get for a bulk KV read with all keys in cache.key', async ({ sig
         [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
         [SENTRY_SEGMENT_NAME]: { type: 'string', value: 'GET' },
         [SENTRY_SEGMENT_ID]: { type: 'string', value: segmentSpan?.span_id },
-        [SENTRY_SDK_NAME]: { type: 'string', value: 'sentry.javascript.cloudflare' },
+        [SENTRY_SDK_NAME]: { type: 'string', value: 'mytracelight.javascript.cloudflare' },
         [SENTRY_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
         [SENTRY_ENVIRONMENT]: { type: 'string', value: 'production' },
         [SENTRY_IS_LOCALHOST]: { type: 'boolean', value: true },
@@ -138,7 +138,7 @@ it('emits cache.get for getWithMetadata', async ({ signal }) => {
         [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
         [SENTRY_SEGMENT_NAME]: { type: 'string', value: 'GET' },
         [SENTRY_SEGMENT_ID]: { type: 'string', value: segmentSpan?.span_id },
-        [SENTRY_SDK_NAME]: { type: 'string', value: 'sentry.javascript.cloudflare' },
+        [SENTRY_SDK_NAME]: { type: 'string', value: 'mytracelight.javascript.cloudflare' },
         [SENTRY_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
         [SENTRY_ENVIRONMENT]: { type: 'string', value: 'production' },
         [SENTRY_IS_LOCALHOST]: { type: 'boolean', value: true },
@@ -169,7 +169,7 @@ it('emits cache.put for KV writes', async ({ signal }) => {
         [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
         [SENTRY_SEGMENT_NAME]: { type: 'string', value: 'GET' },
         [SENTRY_SEGMENT_ID]: { type: 'string', value: segmentSpan?.span_id },
-        [SENTRY_SDK_NAME]: { type: 'string', value: 'sentry.javascript.cloudflare' },
+        [SENTRY_SDK_NAME]: { type: 'string', value: 'mytracelight.javascript.cloudflare' },
         [SENTRY_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
         [SENTRY_ENVIRONMENT]: { type: 'string', value: 'production' },
         [SENTRY_IS_LOCALHOST]: { type: 'boolean', value: true },
@@ -200,7 +200,7 @@ it('emits cache.remove for KV deletes', async ({ signal }) => {
         [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
         [SENTRY_SEGMENT_NAME]: { type: 'string', value: 'GET' },
         [SENTRY_SEGMENT_ID]: { type: 'string', value: segmentSpan?.span_id },
-        [SENTRY_SDK_NAME]: { type: 'string', value: 'sentry.javascript.cloudflare' },
+        [SENTRY_SDK_NAME]: { type: 'string', value: 'mytracelight.javascript.cloudflare' },
         [SENTRY_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
         [SENTRY_ENVIRONMENT]: { type: 'string', value: 'production' },
         [SENTRY_IS_LOCALHOST]: { type: 'boolean', value: true },
@@ -230,7 +230,7 @@ it('emits cache.get without cache.key or cache.hit for KV list operations', asyn
         [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
         [SENTRY_SEGMENT_NAME]: { type: 'string', value: 'GET' },
         [SENTRY_SEGMENT_ID]: { type: 'string', value: segmentSpan?.span_id },
-        [SENTRY_SDK_NAME]: { type: 'string', value: 'sentry.javascript.cloudflare' },
+        [SENTRY_SDK_NAME]: { type: 'string', value: 'mytracelight.javascript.cloudflare' },
         [SENTRY_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
         [SENTRY_ENVIRONMENT]: { type: 'string', value: 'production' },
         [SENTRY_IS_LOCALHOST]: { type: 'boolean', value: true },

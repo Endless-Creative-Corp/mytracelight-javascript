@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/aws-serverless';
+import * as MyTraceLight from '@mytracelight/aws-serverless';
 import { createHash } from 'crypto';
 import { DynamoDBClient, PutItemCommand, QueryCommand } from '@aws-sdk/client-dynamodb';
 import { KinesisClient, PutRecordCommand } from '@aws-sdk/client-kinesis';
@@ -68,7 +68,7 @@ async function dynamodb() {
 async function sqs() {
   const client = new SQSClient({ region, credentials, maxAttempts: 1 });
   const queueUrl = `https://sqs.${region}.amazonaws.com/123456789012/my-queue`;
-  const messageBody = 'Hello from Sentry';
+  const messageBody = 'Hello from MyTraceLight';
   const md5 = createHash('md5').update(messageBody).digest('hex');
 
   nock(`https://sqs.${region}.amazonaws.com`)
@@ -168,7 +168,7 @@ async function stepfunctions() {
 }
 
 async function run() {
-  await Sentry.startSpan({ name: 'Test Transaction' }, async () => {
+  await MyTraceLight.startSpan({ name: 'Test Transaction' }, async () => {
     await s3();
     await dynamodb();
     await sqs();

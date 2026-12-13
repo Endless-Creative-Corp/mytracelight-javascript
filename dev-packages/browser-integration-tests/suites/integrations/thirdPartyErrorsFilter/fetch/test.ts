@@ -1,19 +1,19 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequest } from '../../../../utils/helpers';
 
 const bundle = process.env.PW_BUNDLE || '';
 // thirdPartyErrorFilterIntegration is only available in the NPM package
 if (bundle.startsWith('bundle')) {
-  sentryTest.skip();
+  mytracelightTest.skip();
 }
 
-sentryTest('tags a failed fetch from a third-party script as third-party code', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('tags a failed fetch from a third-party script as third-party code', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
-  await page.route('http://sentry-test-external.io/fail', route => route.abort());
+  await page.route('http://mytracelight-test-external.io/fail', route => route.abort());
   await page.route('**/thirdPartyScript.js', route =>
     route.fulfill({
       status: 200,

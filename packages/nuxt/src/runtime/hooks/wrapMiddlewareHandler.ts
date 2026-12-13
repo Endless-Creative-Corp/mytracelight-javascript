@@ -15,8 +15,8 @@ import {
   SPAN_STATUS_OK,
   type SpanAttributes,
   startSpan,
-} from '@sentry/core';
-import { flushIfServerless } from '@sentry/core/server';
+} from '@mytracelight/core';
+import { flushIfServerless } from '@mytracelight/core/server';
 import type {
   _ResponseMiddleware as ResponseMiddleware,
   EventHandler,
@@ -40,12 +40,12 @@ type EventHandlerObjectH3 = EventHandlerObject & {
 };
 
 /**
- * Wraps a middleware handler with Sentry instrumentation.
+ * Wraps a middleware handler with MyTraceLight instrumentation.
  *
  * @param handler The middleware handler.
  * @param fileName The name of the middleware file.
  */
-export function wrapMiddlewareHandlerWithSentry<THandler extends EventHandler | EventHandlerObject>(
+export function wrapMiddlewareHandlerWithMyTraceLight<THandler extends EventHandler | EventHandlerObject>(
   handler: THandler,
   fileName: string,
 ): THandler {
@@ -82,7 +82,7 @@ export function wrapMiddlewareHandlerWithSentry<THandler extends EventHandler | 
 }
 
 /**
- * Wraps a callable event handler with Sentry instrumentation.
+ * Wraps a callable event handler with MyTraceLight instrumentation.
  */
 function wrapEventHandler(
   handler: EventHandler,
@@ -91,7 +91,7 @@ function wrapEventHandler(
   index?: number,
 ): EventHandler {
   return async (event: H3Event<EventHandlerRequest>) => {
-    debug.log(`Sentry middleware: ${middlewareName}${hookName ? `.${hookName}` : ''} handling ${event.path}`);
+    debug.log(`MyTraceLight middleware: ${middlewareName}${hookName ? `.${hookName}` : ''} handling ${event.path}`);
 
     const attributes = getSpanAttributes(event, middlewareName, hookName, index);
 
@@ -100,11 +100,11 @@ function wrapEventHandler(
 }
 
 /**
- * Wraps a middleware response handler with Sentry instrumentation (h3 v1 only).
+ * Wraps a middleware response handler with MyTraceLight instrumentation (h3 v1 only).
  */
 function wrapResponseHandler(handler: ResponseMiddleware, middlewareName: string, index?: number): ResponseMiddleware {
   return async (event: H3Event<EventHandlerRequest>, response: EventHandlerResponse) => {
-    debug.log(`Sentry middleware: ${middlewareName}.onBeforeResponse handling ${event.path}`);
+    debug.log(`MyTraceLight middleware: ${middlewareName}.onBeforeResponse handling ${event.path}`);
 
     const attributes = getSpanAttributes(event, middlewareName, 'onBeforeResponse', index);
 

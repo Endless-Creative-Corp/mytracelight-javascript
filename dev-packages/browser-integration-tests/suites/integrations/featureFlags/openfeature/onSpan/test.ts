@@ -1,12 +1,12 @@
 import { expect } from '@playwright/test';
 import { waitForStreamedSpan } from '../../../../../utils/spanUtils';
-import { sentryTest } from '../../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../../utils/fixtures';
 import { shouldSkipFeatureFlagsTest, shouldSkipTracingTest, MAX_FLAGS_PER_SPAN } from '../../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest() || shouldSkipFeatureFlagsTest());
+mytracelightTest.skip(shouldSkipTracingTest() || shouldSkipFeatureFlagsTest());
 
-sentryTest("Feature flags are added to active span's attributes on span end.", async ({ getLocalTestUrl, page }) => {
-  await page.route(/^https:\/\/dsn\.ingest\.sentry\.io\//, route => {
+mytracelightTest("Feature flags are added to active span's attributes on span end.", async ({ getLocalTestUrl, page }) => {
+  await page.route(/^https:\/\/dsn\.ingest\.mytracelight\.io\//, route => {
     return route.fulfill({
       status: 200,
       contentType: 'application/json',

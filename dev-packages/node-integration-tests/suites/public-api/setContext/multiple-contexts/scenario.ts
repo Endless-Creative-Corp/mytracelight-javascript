@@ -1,24 +1,24 @@
-import * as Sentry from '@sentry/node';
-import { loggingTransport } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { loggingTransport } from '@mytracelight-internal/node-integration-tests';
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   release: '1.0',
   transport: loggingTransport,
 });
 
-Sentry.setContext('context_1', {
+MyTraceLight.setContext('context_1', {
   foo: 'bar',
   baz: {
     qux: 'quux',
   },
 });
 
-Sentry.setContext('context_2', {
+MyTraceLight.setContext('context_2', {
   1: 'foo',
   bar: false,
 });
 
-Sentry.setContext('context_3', null);
+MyTraceLight.setContext('context_3', null);
 
-Sentry.captureMessage('multiple_contexts');
+MyTraceLight.captureMessage('multiple_contexts');

@@ -1,13 +1,13 @@
 import { serve } from '@hono/node-server';
-import * as Sentry from '@sentry/node';
-import { sendPortToRunner } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { sendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 
 // Hono 5 only: `onError()` and `notFound()` register `(c, next)` middleware that reads the error from
 // `c.error`. `honoMiddleware(app)` installs the route hook, so the sub-app below is instrumented at mount.
 const app = new Hono();
-app.use(Sentry.honoMiddleware(app));
+app.use(MyTraceLight.honoMiddleware(app));
 
 app.notFound('/not-found-error/*', () => {
   throw new Error('Error from a not-found handler');

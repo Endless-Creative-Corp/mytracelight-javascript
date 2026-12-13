@@ -1,5 +1,5 @@
 {
-  "name": "@sentry/replay-canvas",
+  "name": "@mytracelight/replay-canvas",
   "version": "11.27.0",
   "description": "Replay canvas integration",
   "main": "build/npm/cjs/index.js",
@@ -30,7 +30,7 @@
     "build:dev": "pnpm run \"/^build:(transpile|types)$/\"",
     "build:types": "tsc -p tsconfig.types.json",
     "build:tarball": "pnpm pack",
-    "clean": "node ../../scripts/rm.mjs build sentry-replay-*.tgz",
+    "clean": "node ../../scripts/rm.mjs build mytracelight-replay-*.tgz",
     "lint:fix": "oxlint . --fix --type-aware",
     "lint": "oxlint . --type-aware",
     "lint:types": "oxlint src --type-aware --type-check",
@@ -44,22 +44,22 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/getsentry/sentry-javascript.git"
+    "url": "git+https://github.com/enrichoalkalas01/mytracelight-javascript.git"
   },
-  "author": "Sentry",
+  "author": "MyTraceLight",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/getsentry/sentry-javascript/issues"
+    "url": "https://github.com/enrichoalkalas01/mytracelight-javascript/issues"
   },
-  "homepage": "https://docs.sentry.io/platforms/javascript/session-replay/",
+  "homepage": "https://docs.mytracelight.my.id/platforms/javascript/session-replay/",
   "devDependencies": {
-    "@sentry-internal/rollup-utils": "11.27.0",
+    "@mytracelight-internal/rollup-utils": "11.27.0",
     "@sentry/rrweb": "2.48.2"
   },
   "dependencies": {
-    "@sentry/browser-utils": "11.27.0",
-    "@sentry/replay": "11.27.0",
-    "@sentry/core": "11.27.0"
+    "@mytracelight/browser-utils": "11.27.0",
+    "@mytracelight/replay": "11.27.0",
+    "@mytracelight/core": "11.27.0"
   },
   "engines": {
     "node": ">=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0"

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('Propagates server trace to client pageload via Server-Timing headers', async ({ page }) => {
   test.skip(process.env.TEST_ENV?.endsWith('-nitro') ?? false, 'The Nitro CLI does not build the Vite client');

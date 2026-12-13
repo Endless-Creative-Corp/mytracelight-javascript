@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 import { waitForStreamedSpanAndTraceHeaderOnUrl } from '../../../../utils/spanUtils';
 import {
@@ -8,12 +8,12 @@ import {
   NETWORK_CONNECTION_RTT,
 } from '@sentry/conventions/attributes';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   'records connection RTT on pageload and navigation spans',
   async ({ getLocalTestUrl, page, browserName }) => {
-    sentryTest.skip(browserName !== 'chromium');
+    mytracelightTest.skip(browserName !== 'chromium');
     const url = await getLocalTestUrl({ testDir: __dirname });
     const [pageload] = await waitForStreamedSpanAndTraceHeaderOnUrl(page, url);
     const [navigation] = await waitForStreamedSpanAndTraceHeaderOnUrl(page, `${url}#foo`);

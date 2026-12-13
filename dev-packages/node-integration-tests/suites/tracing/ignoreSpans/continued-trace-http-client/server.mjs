@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/node';
-import { startExpressServerAndSendPortToRunner } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { startExpressServerAndSendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 import express from 'express';
 import * as http from 'http';
 
@@ -9,7 +9,7 @@ app.get('/ignored-http-client', async (_req, res) => {
   await fetch(`${process.env.SERVER_URL}/outgoing`);
   res.send({ status: 'ok' });
   setTimeout(() => {
-    Sentry.flush();
+    MyTraceLight.flush();
   });
 });
 
@@ -17,7 +17,7 @@ app.get('/ignored-node-http-client', async (_req, res) => {
   await makeHttpRequest(`${process.env.SERVER_URL}/outgoing`);
   res.send({ status: 'ok' });
   setTimeout(() => {
-    Sentry.flush();
+    MyTraceLight.flush();
   });
 });
 

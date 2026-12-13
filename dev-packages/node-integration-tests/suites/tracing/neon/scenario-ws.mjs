@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/node';
-import { waitForConnection } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { waitForConnection } from '@mytracelight-internal/node-integration-tests';
 import { Client, neonConfig } from '@neondatabase/serverless';
 import ws from 'ws';
 
@@ -20,7 +20,7 @@ async function run() {
     await probe.end();
   });
 
-  await Sentry.startSpan({ name: 'Test Span', op: 'test' }, async () => {
+  await MyTraceLight.startSpan({ name: 'Test Span', op: 'test' }, async () => {
     try {
       await client.connect();
 

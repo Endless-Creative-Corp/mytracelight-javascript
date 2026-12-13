@@ -1,7 +1,7 @@
-import { defineCloudflareOptions, httpServerIntegration } from '@sentry/cloudflare';
+import { defineCloudflareOptions, httpServerIntegration } from '@mytracelight/cloudflare';
 
-export default defineCloudflareOptions((env: { SENTRY_DSN: string }) => ({
-  dsn: env.SENTRY_DSN,
+export default defineCloudflareOptions((env: { MYTRACELIGHT_DSN: string }) => ({
+  dsn: env.MYTRACELIGHT_DSN,
   tracesSampleRate: 1.0,
   traceLifecycle: 'static',
   integrations: [

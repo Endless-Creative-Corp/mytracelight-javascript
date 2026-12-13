@@ -125,7 +125,7 @@ export function wrapLocalBinding(
   const existing = state.wrappedLocals.get(localName);
   if (existing) return existing;
 
-  const wrappedName = `__SENTRY_WRAPPED_${localName}__`;
+  const wrappedName = `__MYTRACELIGHT_WRAPPED_${localName}__`;
   state.wrappedLocals.set(localName, wrappedName);
   state.insert(declaringNode.end, `\nconst ${wrappedName} = ${wrap(localName)};\n`);
   state.needsImport = true;
@@ -224,11 +224,11 @@ export function wrapForeignExport(
   let target = localName;
 
   if (sourceLiteral) {
-    target = `__SENTRY_REEXPORT_${exportedAs}__`;
+    target = `__MYTRACELIGHT_REEXPORT_${exportedAs}__`;
     prelude.push(importAs(localName, target, sourceLiteral));
   }
 
-  const wrappedName = `__SENTRY_WRAPPED_${exportedAs}__`;
+  const wrappedName = `__MYTRACELIGHT_WRAPPED_${exportedAs}__`;
   prelude.push(`const ${wrappedName} = ${wrap(target)};`);
   state.needsImport = true;
   return `${wrappedName} as ${exportedAs}`;
@@ -263,22 +263,22 @@ export function wrapDefaultExport(state: RewriteState, node: ExportDefaultNode, 
   // As with `export { handler as default }`, the export is set in two steps: bound as-is where the
   // original statement set it, then rebound at the end of the module to the wrapper, which sees
   // methods added in between. See `wrapDefaultSpecifier`.
-  let wrapped = '__SENTRY_DEFAULT_EXPORT__';
+  let wrapped = '__MYTRACELIGHT_DEFAULT_EXPORT__';
   if (declaredName) {
     // `export default class Handler {}`: the declaration stays, so `Handler` stays bound in the module.
     state.remove(node.start, decl.start);
-    state.insert(node.end, `\nvar __SENTRY_DEFAULT_EXPORT__ = ${declaredName};`);
+    state.insert(node.end, `\nvar __MYTRACELIGHT_DEFAULT_EXPORT__ = ${declaredName};`);
     wrapped = declaredName;
   } else if (isAnonymousFunctionOrClass(decl)) {
     // As a property value, the class or function gets the name `default`, as `export default` gives it.
     const hasSemicolon = source[node.end - 1] === ';';
-    state.replace(node.start, keywordsEnd, 'var __SENTRY_DEFAULT_EXPORT__ = { default:');
+    state.replace(node.start, keywordsEnd, 'var __MYTRACELIGHT_DEFAULT_EXPORT__ = { default:');
     state.insert(hasSemicolon ? node.end - 1 : node.end, hasSemicolon ? ' }.default' : ' }.default;');
   } else {
-    state.replace(node.start, keywordsEnd, 'var __SENTRY_DEFAULT_EXPORT__ =');
+    state.replace(node.start, keywordsEnd, 'var __MYTRACELIGHT_DEFAULT_EXPORT__ =');
   }
-  state.insert(node.end, '\nexport { __SENTRY_DEFAULT_EXPORT__ as default };');
-  state.append(`\n__SENTRY_DEFAULT_EXPORT__ = ${wrap(wrapped)};`);
+  state.insert(node.end, '\nexport { __MYTRACELIGHT_DEFAULT_EXPORT__ as default };');
+  state.append(`\n__MYTRACELIGHT_DEFAULT_EXPORT__ = ${wrap(wrapped)};`);
   state.needsImport = true;
 }
 
@@ -324,11 +324,11 @@ export function wrapDefaultSpecifier(
   if (wrappedName) return `${wrappedName} as default`;
 
   if (declaringStatement) {
-    state.insert(declaringStatement.end, `\nvar __SENTRY_DEFAULT_EXPORT__ = ${localName};`);
+    state.insert(declaringStatement.end, `\nvar __MYTRACELIGHT_DEFAULT_EXPORT__ = ${localName};`);
   }
-  state.append(`\n${declaringStatement ? '' : 'var '}__SENTRY_DEFAULT_EXPORT__ = ${wrap(localName)};`);
+  state.append(`\n${declaringStatement ? '' : 'var '}__MYTRACELIGHT_DEFAULT_EXPORT__ = ${wrap(localName)};`);
   state.needsImport = true;
-  return '__SENTRY_DEFAULT_EXPORT__ as default';
+  return '__MYTRACELIGHT_DEFAULT_EXPORT__ as default';
 }
 
 /**
@@ -348,10 +348,10 @@ export function wrapDefaultReexport(
   prelude: string[],
   wrap: WrapExpression,
 ): string {
-  const target = '__SENTRY_REEXPORT_default__';
-  prelude.push(importAs(localName, target, sourceLiteral), `var __SENTRY_DEFAULT_EXPORT__ = ${wrap(target)};`);
+  const target = '__MYTRACELIGHT_REEXPORT_default__';
+  prelude.push(importAs(localName, target, sourceLiteral), `var __MYTRACELIGHT_DEFAULT_EXPORT__ = ${wrap(target)};`);
   state.needsImport = true;
-  return '__SENTRY_DEFAULT_EXPORT__ as default';
+  return '__MYTRACELIGHT_DEFAULT_EXPORT__ as default';
 }
 
 function importAs(importedName: string, localName: string, sourceLiteral: string): string {

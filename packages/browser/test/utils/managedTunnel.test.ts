@@ -2,13 +2,13 @@
  * @vitest-environment jsdom
  */
 
-import { getTunnelPath } from '@sentry/core';
+import { getTunnelPath } from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getClient, getCurrentScope, init } from '../../src';
 import { makeFetchTransport } from '../../src/transports/fetch';
 import { resolveBrowserTunnelOption } from '../../src/utils/managedTunnel';
 
-const DSN = 'https://public@o123.ingest.sentry.io/1337';
+const DSN = 'https://public@o123.ingest.mytracelight.my.id/1337';
 
 describe('resolveBrowserTunnelOption', () => {
   it('resolves `tunnel: true` to the path the server derives from the same DSN', () => {

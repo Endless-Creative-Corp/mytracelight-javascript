@@ -1,4 +1,4 @@
-import { getCurrentScope, setCurrentClient } from '@sentry/core';
+import { getCurrentScope, setCurrentClient } from '@mytracelight/core';
 import { describe, expect, it, vi } from 'vitest';
 import { cronExpressionToMonitorConfig, shouldMonitorJob, wrapScheduledJob } from '../../src/utils/cronMonitoring';
 import { getDefaultTestClientOptions, TestClient } from '../mocks/client';
@@ -257,7 +257,7 @@ describe('shouldMonitorJob', () => {
     expect(shouldMonitorJob('debug-job', job, [/^debug-/])).toBe(false);
   });
 
-  it('skips jobs that `Sentry.cron.instrument*` already monitors', () => {
+  it('skips jobs that `MyTraceLight.cron.instrument*` already monitors', () => {
     const monitored = Object.assign((): void => {}, { [Symbol.for('sentry.cron.monitored')]: true });
     expect(shouldMonitorJob('job', monitored, undefined)).toBe(false);
   });

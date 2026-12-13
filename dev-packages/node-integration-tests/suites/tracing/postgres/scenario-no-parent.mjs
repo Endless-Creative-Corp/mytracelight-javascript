@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/node';
-import { waitForConnection } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { waitForConnection } from '@mytracelight-internal/node-integration-tests';
 import { Client } from 'pg';
 
 const connectionConfig = { port: 5494, user: 'test', password: 'test', database: 'tests' };
@@ -19,7 +19,7 @@ async function run() {
   await client.query('SELECT 1 AS unparented');
 
   // With an active span, the query is instrumented as a child span.
-  await Sentry.startSpan(
+  await MyTraceLight.startSpan(
     {
       name: 'Test Transaction',
       op: 'transaction',

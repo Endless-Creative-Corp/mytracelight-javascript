@@ -1,12 +1,12 @@
 /**
  * Newer `@modelcontextprotocol/server` versions start their own OpenTelemetry span for every inbound
- * message. When that span reaches Sentry, we add our attributes to it instead of starting a second one.
+ * message. When that span reaches MyTraceLight, we add our attributes to it instead of starting a second one.
  *
  * The SDK starts that span in `_instrumentation.receive`, which it calls synchronously from
  * `transport.onmessage`. So our `onmessage` wrapper parks the message's span data in `pendingHandoff`
  * (see `withUpstreamSpanHandoff`), and our wrapped `receive` picks it up and decides per message:
- * - The SDK's span reaches Sentry: enrich it.
- * - It doesn't (a non-Sentry tracer provider, or none at all): start our own span instead.
+ * - The SDK's span reaches MyTraceLight: enrich it.
+ * - It doesn't (a non-MyTraceLight tracer provider, or none at all): start our own span instead.
  */
 
 import { getClient } from '../../currentScopes';
@@ -89,7 +89,7 @@ function startUpstreamScope(start: () => UpstreamScope | undefined): {
   scope: UpstreamScope | undefined;
   upstreamSpan: Span | undefined;
 } {
-  // The span the SDK starts here only reaches `spanStart` if it is a Sentry span.
+  // The span the SDK starts here only reaches `spanStart` if it is a MyTraceLight span.
   let upstreamSpan: Span | undefined;
   const unsubscribe = getClient()?.on('spanStart', span => {
     upstreamSpan ??= span;
@@ -101,7 +101,7 @@ function startUpstreamScope(start: () => UpstreamScope | undefined): {
   }
 }
 
-// The SDK activates its span through the OpenTelemetry context, which is not Sentry's scope on every
+// The SDK activates its span through the OpenTelemetry context, which is not MyTraceLight's scope on every
 // runtime (e.g. Deno, which has no OpenTelemetry context manager).
 function runInUpstreamSpan<T>(span: Span, scope: UpstreamScope, fn: () => T): T {
   return withActiveSpan(span, () => scope.run(fn));

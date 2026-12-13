@@ -1,2 +1,2 @@
-fetch('http://sentry-test-site.example/0');
-fetch('http://sentry-test-site.example/1');
+fetch('http://mytracelight-test-site.example/0');
+fetch('http://mytracelight-test-site.example/1');

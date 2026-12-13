@@ -1,12 +1,12 @@
 import { HTTP_ROUTE } from '@sentry/conventions/attributes';
-import type { Client, Span } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import type { Client, Span } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ATTR_NEXT_SEGMENT, ATTR_NEXT_SPAN_NAME, ATTR_NEXT_SPAN_TYPE } from '../../../src/common/nextSpanAttributes';
 import { maybeEnhanceServerComponentSpanName } from '../../../src/common/utils/tracingUtils';
 
 function mockClient(traceLifecycle: 'stream' | 'static'): void {
-  vi.spyOn(SentryCore, 'getClient').mockReturnValue({
+  vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue({
     getOptions: () => ({ traceLifecycle }),
   } as unknown as Client);
 }
@@ -43,7 +43,7 @@ function enhance(segment: string, route: string | null = '/nested-layout/[dynami
     span as unknown as Span,
     resolveSegmentAttributes(segment) as never,
     (route === null ? {} : { [HTTP_ROUTE]: route }) as never,
-    SentryCore.getClient()!,
+    MyTraceLightCore.getClient()!,
   );
   return span;
 }
@@ -61,7 +61,7 @@ describe('maybeEnhanceServerComponentSpanName', () => {
       span as unknown as Span,
       { [ATTR_NEXT_SPAN_TYPE]: 'BaseServer.handleRequest' } as never,
       {} as never,
-      SentryCore.getClient()!,
+      MyTraceLightCore.getClient()!,
     );
 
     expect(span.name).toBeUndefined();

@@ -1,20 +1,20 @@
-const { loggingTransport } = require('@sentry-internal/node-integration-tests');
-const Sentry = require('@sentry/node');
+const { loggingTransport } = require('@mytracelight-internal/node-integration-tests');
+const MyTraceLight = require('@mytracelight/node');
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   release: '1.0',
   transport: loggingTransport,
   beforeSend(event) {
     event.contexts = {
       ...event.contexts,
       traceData: {
-        ...Sentry.getTraceData(),
-        metaTags: Sentry.getTraceMetaTags(),
+        ...MyTraceLight.getTraceData(),
+        metaTags: MyTraceLight.getTraceMetaTags(),
       },
     };
     return event;
   },
 });
 
-Sentry.captureException(new Error('test error'));
+MyTraceLight.captureException(new Error('test error'));

@@ -5,9 +5,9 @@ import { defaultStackParser as parser } from '../../src/stack-parsers';
 describe('Tracekit - React Native Tests', () => {
   it('should parse exceptions for react-native-v8', () => {
     const REACT_NATIVE_V8_EXCEPTION = {
-      message: 'Manually triggered crash to test Sentry reporting',
+      message: 'Manually triggered crash to test MyTraceLight reporting',
       name: 'Error',
-      stack: `Error: Manually triggered crash to test Sentry reporting
+      stack: `Error: Manually triggered crash to test MyTraceLight reporting
           at Object.onPress(index.android.bundle:2342:3773)
           at s.touchableHandlePress(index.android.bundle:214:2048)
           at s._performSideEffectsForTransition(index.android.bundle:198:9608)
@@ -19,7 +19,7 @@ describe('Tracekit - React Native Tests', () => {
     const stacktrace = exceptionFromError(parser, REACT_NATIVE_V8_EXCEPTION);
 
     expect(stacktrace).toEqual({
-      value: 'Manually triggered crash to test Sentry reporting',
+      value: 'Manually triggered crash to test MyTraceLight reporting',
       type: 'Error',
       stacktrace: {
         frames: [
@@ -57,10 +57,10 @@ describe('Tracekit - React Native Tests', () => {
     const REACT_NATIVE_EXPO_EXCEPTION = {
       message: 'Test Error Expo',
       name: 'Error',
-      stack: `onPress@/data/user/0/com.sentrytest/files/.expo-internal/bundle-613EDD44F3305B9D75D4679663900F2BCDDDC326F247CA3202A3A4219FD412D3:595:658
-          value@/data/user/0/com.sentrytest/files/.expo-internal/bundle-613EDD44F3305B9D75D4679663900F2BCDDDC326F247CA3202A3A4219FD412D3:221:7656
-          onResponderRelease@/data/user/0/com.sentrytest/files/.expo-internal/bundle-613EDD44F3305B9D75D4679663900F2BCDDDC326F247CA3202A3A4219FD412D3:221:5666
-          p@/data/user/0/com.sentrytest/files/.expo-internal/bundle-613EDD44F3305B9D75D4679663900F2BCDDDC326F247CA3202A3A4219FD412D3:96:385
+      stack: `onPress@/data/user/0/com.mytracelighttest/files/.expo-internal/bundle-613EDD44F3305B9D75D4679663900F2BCDDDC326F247CA3202A3A4219FD412D3:595:658
+          value@/data/user/0/com.mytracelighttest/files/.expo-internal/bundle-613EDD44F3305B9D75D4679663900F2BCDDDC326F247CA3202A3A4219FD412D3:221:7656
+          onResponderRelease@/data/user/0/com.mytracelighttest/files/.expo-internal/bundle-613EDD44F3305B9D75D4679663900F2BCDDDC326F247CA3202A3A4219FD412D3:221:5666
+          p@/data/user/0/com.mytracelighttest/files/.expo-internal/bundle-613EDD44F3305B9D75D4679663900F2BCDDDC326F247CA3202A3A4219FD412D3:96:385
           forEach@[native code]`,
     };
     const stacktrace = exceptionFromError(parser, REACT_NATIVE_EXPO_EXCEPTION);
@@ -73,7 +73,7 @@ describe('Tracekit - React Native Tests', () => {
           { filename: '[native code]', function: 'forEach', in_app: true },
           {
             filename:
-              '/data/user/0/com.sentrytest/files/.expo-internal/bundle-613EDD44F3305B9D75D4679663900F2BCDDDC326F247CA3202A3A4219FD412D3',
+              '/data/user/0/com.mytracelighttest/files/.expo-internal/bundle-613EDD44F3305B9D75D4679663900F2BCDDDC326F247CA3202A3A4219FD412D3',
             function: 'p',
             lineno: 96,
             colno: 385,
@@ -81,7 +81,7 @@ describe('Tracekit - React Native Tests', () => {
           },
           {
             filename:
-              '/data/user/0/com.sentrytest/files/.expo-internal/bundle-613EDD44F3305B9D75D4679663900F2BCDDDC326F247CA3202A3A4219FD412D3',
+              '/data/user/0/com.mytracelighttest/files/.expo-internal/bundle-613EDD44F3305B9D75D4679663900F2BCDDDC326F247CA3202A3A4219FD412D3',
             function: 'onResponderRelease',
             lineno: 221,
             colno: 5666,
@@ -89,7 +89,7 @@ describe('Tracekit - React Native Tests', () => {
           },
           {
             filename:
-              '/data/user/0/com.sentrytest/files/.expo-internal/bundle-613EDD44F3305B9D75D4679663900F2BCDDDC326F247CA3202A3A4219FD412D3',
+              '/data/user/0/com.mytracelighttest/files/.expo-internal/bundle-613EDD44F3305B9D75D4679663900F2BCDDDC326F247CA3202A3A4219FD412D3',
             function: 'value',
             lineno: 221,
             colno: 7656,
@@ -97,7 +97,7 @@ describe('Tracekit - React Native Tests', () => {
           },
           {
             filename:
-              '/data/user/0/com.sentrytest/files/.expo-internal/bundle-613EDD44F3305B9D75D4679663900F2BCDDDC326F247CA3202A3A4219FD412D3',
+              '/data/user/0/com.mytracelighttest/files/.expo-internal/bundle-613EDD44F3305B9D75D4679663900F2BCDDDC326F247CA3202A3A4219FD412D3',
             function: 'onPress',
             lineno: 595,
             colno: 658,

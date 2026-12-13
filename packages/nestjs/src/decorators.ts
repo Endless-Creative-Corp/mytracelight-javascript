@@ -1,33 +1,33 @@
-import type { MonitorConfig } from '@sentry/core';
+import type { MonitorConfig } from '@mytracelight/core';
 import { CODE_FUNCTION_NAME, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { captureException, debug } from '@sentry/core';
-import * as Sentry from '@sentry/node';
-import { startSpan } from '@sentry/node';
-import { _INTERNAL_cronExpressionToMonitorConfig as cronExpressionToMonitorConfig } from '@sentry/server-utils';
+import { captureException, debug } from '@mytracelight/core';
+import * as MyTraceLight from '@mytracelight/node';
+import { startSpan } from '@mytracelight/node';
+import { _INTERNAL_cronExpressionToMonitorConfig as cronExpressionToMonitorConfig } from '@mytracelight/server-utils';
 import { DEBUG_BUILD } from './debug-build';
 import { isExpectedError } from './helpers';
 import type { ReflectWithMetadata } from './helpers';
-import { copyReflectMetadata, getNestScheduleVersion, markSentryCronMethod } from './integrations/helpers';
+import { copyReflectMetadata, getNestScheduleVersion, markMyTraceLightCronMethod } from './integrations/helpers';
 
 /**
- * Monitor settings for `@SentryCron` whose schedule and time zone come from the `@Cron()` decorator
+ * Monitor settings for `@MyTraceLightCron` whose schedule and time zone come from the `@Cron()` decorator
  * of `@nestjs/schedule` on the same method. Set `fromCronDecorator: false` to not send them.
  */
-export type SentryCronMonitorSettings = Omit<MonitorConfig, 'schedule' | 'timezone'> & {
+export type MyTraceLightCronMonitorSettings = Omit<MonitorConfig, 'schedule' | 'timezone'> & {
   schedule?: never;
   timezone?: never;
   fromCronDecorator?: boolean;
 };
 
 /**
- * A decorator wrapping the native nest Cron decorator, sending check-ins to Sentry.
+ * A decorator wrapping the native nest Cron decorator, sending check-ins to MyTraceLight.
  *
  * Unless a monitor config with a `schedule` is passed, the schedule and time zone of the method's
- * `@Cron()` decorator are sent with each check-in, so Sentry can create the monitor on the first run.
+ * `@Cron()` decorator are sent with each check-in, so MyTraceLight can create the monitor on the first run.
  */
-export const SentryCron = (
+export const MyTraceLightCron = (
   monitorSlug: string,
-  monitorConfig?: (MonitorConfig & { fromCronDecorator?: never }) | SentryCronMonitorSettings,
+  monitorConfig?: (MonitorConfig & { fromCronDecorator?: never }) | MyTraceLightCronMonitorSettings,
 ): MethodDecorator => {
   return (target: unknown, propertyKey, descriptor: PropertyDescriptor) => {
     const originalMethod = descriptor.value as (...args: unknown[]) => Promise<unknown>;
@@ -39,7 +39,7 @@ export const SentryCron = (
     const wrappedMethod = function (this: unknown, ...args: unknown[]): unknown {
       if (!resolved) {
         resolved = true;
-        // A `@Cron()` applied after `@SentryCron()` puts its metadata on this wrapper, so read it at call time.
+        // A `@Cron()` applied after `@MyTraceLightCron()` puts its metadata on this wrapper, so read it at call time.
         resolvedMonitorConfig = resolveMonitorConfig(monitorSlug, monitorConfig, [
           wrappedMethod,
           (target as Record<PropertyKey, unknown> | undefined)?.[propertyKey],
@@ -48,7 +48,7 @@ export const SentryCron = (
       }
 
       const runWithMonitor = (): unknown =>
-        Sentry.withMonitor(
+        MyTraceLight.withMonitor(
           monitorSlug,
           () => {
             return originalMethod.apply(this, args);
@@ -57,13 +57,13 @@ export const SentryCron = (
         );
 
       // `withMonitor` reads `isolateTrace` from the monitor config, which is not sent without a schedule.
-      return isolateTraceWithoutConfig ? Sentry.startNewTrace(runWithMonitor) : runWithMonitor();
+      return isolateTraceWithoutConfig ? MyTraceLight.startNewTrace(runWithMonitor) : runWithMonitor();
     };
 
     descriptor.value = wrappedMethod;
 
     copyFunctionNameAndMetadata({ originalMethod, descriptor });
-    markSentryCronMethod(wrappedMethod);
+    markMyTraceLightCronMethod(wrappedMethod);
 
     return descriptor;
   };
@@ -71,7 +71,7 @@ export const SentryCron = (
 
 function resolveMonitorConfig(
   monitorSlug: string,
-  monitorConfig: MonitorConfig | SentryCronMonitorSettings | undefined,
+  monitorConfig: MonitorConfig | MyTraceLightCronMonitorSettings | undefined,
   candidates: unknown[],
 ): MonitorConfig | undefined {
   if (monitorConfig?.schedule) {
@@ -88,7 +88,7 @@ function resolveMonitorConfig(
         ? 'no schedule could be taken from @Cron()'
         : 'fromCronDecorator is false and no schedule was passed';
       debug.warn(
-        `[SentryCron] The monitor settings for "${monitorSlug}" are not sent, because ${reason}. A monitor config needs a schedule.`,
+        `[MyTraceLightCron] The monitor settings for "${monitorSlug}" are not sent, because ${reason}. A monitor config needs a schedule.`,
       );
     }
     return undefined;
@@ -125,8 +125,8 @@ function getMonitorConfigFromNestCron(candidates: unknown[]): MonitorConfig | un
 }
 
 /**
- * Converts the options `@Cron()` stores as metadata into a Sentry monitor config.
- * Returns `undefined` for schedules Sentry can't represent.
+ * Converts the options `@Cron()` stores as metadata into a MyTraceLight monitor config.
+ * Returns `undefined` for schedules MyTraceLight can't represent.
  */
 export function nestCronOptionsToMonitorConfig(
   cronOptions: NestCronOptions,
@@ -153,7 +153,7 @@ export function nestCronOptionsToMonitorConfig(
 /**
  * A decorator usable to wrap arbitrary functions with spans.
  */
-export function SentryTraced(op: string = 'function') {
+export function MyTraceLightTraced(op: string = 'function') {
   return function (_target: unknown, propertyKey: string, descriptor: PropertyDescriptor) {
     const originalMethod = descriptor.value as (...args: unknown[]) => Promise<unknown> | unknown; // function can be sync or async
 
@@ -181,9 +181,9 @@ export function SentryTraced(op: string = 'function') {
 }
 
 /**
- * A decorator to wrap user-defined exception filters and add Sentry error reporting.
+ * A decorator to wrap user-defined exception filters and add MyTraceLight error reporting.
  */
-export function SentryExceptionCaptured() {
+export function MyTraceLightExceptionCaptured() {
   return function (target: unknown, propertyKey: string, descriptor: PropertyDescriptor) {
     const originalCatch = descriptor.value as (exception: unknown, host: unknown, ...args: unknown[]) => void;
 

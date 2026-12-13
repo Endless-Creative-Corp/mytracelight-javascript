@@ -1,7 +1,7 @@
 {
-  "name": "@sentry/replay",
+  "name": "@mytracelight/replay",
   "version": "11.27.0",
-  "description": "User replays for Sentry",
+  "description": "User replays for MyTraceLight",
   "main": "build/npm/cjs/index.js",
   "module": "build/npm/esm/index.js",
   "types": "build/npm/types/index.d.ts",
@@ -44,7 +44,7 @@
     "build:dev": "pnpm run \"/^build:(transpile|types)$/\"",
     "build:types": "tsc -p tsconfig.types.json",
     "build:tarball": "pnpm pack",
-    "clean": "node ../../scripts/rm.mjs build sentry-replay-*.tgz",
+    "clean": "node ../../scripts/rm.mjs build mytracelight-replay-*.tgz",
     "format": "oxfmt \"src/**/*.ts\" \"test/**/*.ts\" --write",
     "format:check": "oxfmt \"src/**/*.ts\" \"test/**/*.ts\" --check",
     "lint": "oxlint . --type-aware",
@@ -57,17 +57,17 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/getsentry/sentry-javascript.git"
+    "url": "git+https://github.com/enrichoalkalas01/mytracelight-javascript.git"
   },
-  "author": "Sentry",
+  "author": "MyTraceLight",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/getsentry/sentry-javascript/issues"
+    "url": "https://github.com/enrichoalkalas01/mytracelight-javascript/issues"
   },
-  "homepage": "https://docs.sentry.io/platforms/javascript/session-replay/",
+  "homepage": "https://docs.mytracelight.my.id/platforms/javascript/session-replay/",
   "devDependencies": {
-    "@sentry-internal/replay-worker": "11.27.0",
-    "@sentry-internal/rollup-utils": "11.27.0",
+    "@mytracelight-internal/replay-worker": "11.27.0",
+    "@mytracelight-internal/rollup-utils": "11.27.0",
     "@sentry/conventions": "^0.38.0",
     "@sentry/rrweb": "2.48.2",
     "@sentry/rrweb-snapshot": "2.48.2",
@@ -75,8 +75,8 @@
     "jsdom-worker": "^0.3.0"
   },
   "dependencies": {
-    "@sentry/browser-utils": "11.27.0",
-    "@sentry/core": "11.27.0"
+    "@mytracelight/browser-utils": "11.27.0",
+    "@mytracelight/core": "11.27.0"
   },
   "engines": {
     "node": ">=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0"

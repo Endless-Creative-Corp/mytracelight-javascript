@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import { DurableObject } from 'cloudflare:workers';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   COUNTER: DurableObjectNamespace<Counter>;
 }
 
@@ -23,7 +23,7 @@ export class Counter extends DurableObject<Env> {
     }
 
     await this.allCallsArrived;
-    Sentry.getActiveSpan()?.setAttribute('test.label', label);
+    MyTraceLight.getActiveSpan()?.setAttribute('test.label', label);
     return label;
   }
 }

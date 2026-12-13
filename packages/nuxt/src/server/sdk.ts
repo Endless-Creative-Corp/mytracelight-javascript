@@ -1,6 +1,6 @@
 import { HTTP_REQUEST_METHOD, URL_PATH } from '@sentry/conventions/attributes';
 import { HTTP_SERVER } from '@sentry/conventions/op';
-import type { Client, EventProcessor } from '@sentry/core';
+import type { Client, EventProcessor } from '@mytracelight/core';
 import {
   _INTERNAL_captureOptionsSetByUser,
   applySdkMetadata,
@@ -11,8 +11,8 @@ import {
   escapeStringForRegex,
   getClient,
   isClientClosed,
-} from '@sentry/core';
-import { init as initNode, nitroIntegration } from '@sentry/node';
+} from '@mytracelight/core';
+import { init as initNode, nitroIntegration } from '@mytracelight/node';
 import { getNuxtBuildAssetsPath, getNuxtPublicFilePaths } from '../common/buildAssets';
 import { DEBUG_BUILD } from '../common/debug-build';
 import {
@@ -21,7 +21,7 @@ import {
   isNuxtServerInitialized,
   markNuxtServerInitialized,
 } from '../common/devMode';
-import type { SentryNuxtServerOptions } from '../common/types';
+import type { MyTraceLightNuxtServerOptions } from '../common/types';
 import { getBuildAssetRequestFilters } from '../runtime/utils/buildAssetRequestFilters';
 import { withNuxtTracingChannelIntegration } from '../runtime/utils/nuxtTracingChannelIntegration';
 
@@ -30,11 +30,11 @@ import { withNuxtTracingChannelIntegration } from '../runtime/utils/nuxtTracingC
  *
  * @param options Configuration options for the SDK.
  */
-export function init(options: SentryNuxtServerOptions): Client | undefined {
+export function init(options: MyTraceLightNuxtServerOptions): Client | undefined {
   // The prerenderer executes the server bundle (including nitro plugins) at build time (pollutes release health and adds build-time traces)
   if (isNuxtPrerenderRuntime()) {
     // potential follow-up: configurable with `capturePrerenderErrors`
-    DEBUG_BUILD && debug.log('Detected a Nitro prerender build. Skipping Sentry server initialization.');
+    DEBUG_BUILD && debug.log('Detected a Nitro prerender build. Skipping MyTraceLight server initialization.');
     return undefined;
   }
 
@@ -45,7 +45,7 @@ export function init(options: SentryNuxtServerOptions): Client | undefined {
   if (isNuxtServerInitialized() && existingClient && !isClientClosed(existingClient)) {
     consoleSandbox(() => {
       console.log(
-        '[Sentry] The Sentry server SDK is already initialized, skipping a second initialization. The Sentry server config is bundled into the Nitro server build, so a `node --import` preload of the config file is no longer needed and can be removed.',
+        '[MyTraceLight] The MyTraceLight server SDK is already initialized, skipping a second initialization. The MyTraceLight server config is bundled into the Nitro server build, so a `node --import` preload of the config file is no longer needed and can be removed.',
       );
     });
     return existingClient;
@@ -62,8 +62,8 @@ export function init(options: SentryNuxtServerOptions): Client | undefined {
 
   const userOptions = _INTERNAL_captureOptionsSetByUser(options);
 
-  const sentryOptions = {
-    environment: options.environment ?? process.env.SENTRY_ENVIRONMENT ?? envFallback,
+  const mytracelightOptions = {
+    environment: options.environment ?? process.env.MYTRACELIGHT_ENVIRONMENT ?? envFallback,
     ...userOptions,
     integrations: withNuxtIntegrations(userOptions.integrations),
     ignoreSpans: [
@@ -73,9 +73,9 @@ export function init(options: SentryNuxtServerOptions): Client | undefined {
     ],
   };
 
-  applySdkMetadata(sentryOptions, 'nuxt', ['nuxt', 'node']);
+  applySdkMetadata(mytracelightOptions, 'nuxt', ['nuxt', 'node']);
 
-  const client = initNode(sentryOptions);
+  const client = initNode(mytracelightOptions);
 
   if (client) {
     markNuxtServerInitialized();
@@ -94,11 +94,11 @@ export function init(options: SentryNuxtServerOptions): Client | undefined {
  * Also adds `nuxtTracingChannelIntegration`.
  *
  * It wraps `integrations` and not `defaultIntegrations`, because only `initNode` resolves the defaults correctly
- * (it also reads `SENTRY_TRACES_SAMPLE_RATE`).
+ * (it also reads `MYTRACELIGHT_TRACES_SAMPLE_RATE`).
  */
 function withNuxtIntegrations(
-  userIntegrations: SentryNuxtServerOptions['integrations'],
-): NonNullable<SentryNuxtServerOptions['integrations']> {
+  userIntegrations: MyTraceLightNuxtServerOptions['integrations'],
+): NonNullable<MyTraceLightNuxtServerOptions['integrations']> {
   // Keep the SDK spans, not the channel spans. Nitro v2 has no channels, and h3 does not tell which middleware ran.
   const nuxtNitroIntegration = nitroIntegration({ middleware: false, storage: false, serverTiming: false });
   const withTracingChannelIntegration = withNuxtTracingChannelIntegration(userIntegrations);
@@ -116,7 +116,7 @@ function withNuxtIntegrations(
  * Ignores files from `public/` that the HTTP integration's static asset filter misses, such as `.pdf` and `.txt` files.
  * Matches exact paths, because a route can share a prefix with a public dir.
  */
-function getPublicFileRequestFilters(): NonNullable<SentryNuxtServerOptions['ignoreSpans']> {
+function getPublicFileRequestFilters(): NonNullable<MyTraceLightNuxtServerOptions['ignoreSpans']> {
   const paths = getNuxtPublicFilePaths();
   return paths.length
     ? [
@@ -136,7 +136,7 @@ function getPublicFileRequestFilters(): NonNullable<SentryNuxtServerOptions['ign
  *
  * Only exported for testing
  */
-export function clientSourceMapErrorFilter(options: SentryNuxtServerOptions): EventProcessor {
+export function clientSourceMapErrorFilter(options: MyTraceLightNuxtServerOptions): EventProcessor {
   return Object.assign(
     (event => {
       const errorMsg = event.exception?.values?.[0]?.value;

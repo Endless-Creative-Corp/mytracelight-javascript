@@ -31,10 +31,10 @@ export interface ServerRuntimeClientOptions extends ClientOptions<BaseTransportO
   serverName?: string;
 }
 
-declare const __SENTRY_TRACING__: boolean;
+declare const __MYTRACELIGHT_TRACING__: boolean;
 
 /**
- * The Sentry Server Runtime Client SDK.
+ * The MyTraceLight Server Runtime Client SDK.
  */
 export class ServerRuntimeClient<
   O extends ClientOptions & ServerRuntimeClientOptions = ServerRuntimeClientOptions,
@@ -52,7 +52,7 @@ export class ServerRuntimeClient<
     // is required to flush spans. We add it here so the individual server SDKs don't have to.
     // A user-provided `spanStreamingIntegration` always takes precedence over the one we add.
     if (
-      (typeof __SENTRY_TRACING__ === 'undefined' || __SENTRY_TRACING__) &&
+      (typeof __MYTRACELIGHT_TRACING__ === 'undefined' || __MYTRACELIGHT_TRACING__) &&
       options.traceLifecycle !== 'static' &&
       !options.integrations.some(i => i.name === SPAN_STREAMING_INTEGRATION_NAME)
     ) {
@@ -120,7 +120,7 @@ export class ServerRuntimeClient<
   }
 
   /**
-   * Create a cron monitor check in and send it to Sentry.
+   * Create a cron monitor check in and send it to MyTraceLight.
    *
    * @param checkIn An object that describes a check in.
    * @param upsertMonitorConfig An optional object that describes a monitor config. Use this if you want

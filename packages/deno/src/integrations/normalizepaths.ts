@@ -1,6 +1,6 @@
-import type { IntegrationFn } from '@sentry/core';
-import { createStackParser, defineIntegration, dirname } from '@sentry/core';
-import { nodeStackLineParser } from '@sentry/core/server';
+import type { IntegrationFn } from '@mytracelight/core';
+import { createStackParser, defineIntegration, dirname } from '@mytracelight/core';
+import { nodeStackLineParser } from '@mytracelight/core/server';
 
 const INTEGRATION_NAME = 'NormalizePaths' as const;
 
@@ -109,9 +109,9 @@ const _normalizePathsIntegration = (() => {
  * Enabled by default in the Deno SDK.
  *
  * ```js
- * Sentry.init({
+ * MyTraceLight.init({
  *   integrations: [
- *     Sentry.normalizePathsIntegration(),
+ *     MyTraceLight.normalizePathsIntegration(),
  *   ],
  * })
  * ```

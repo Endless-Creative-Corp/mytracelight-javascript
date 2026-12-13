@@ -1,5 +1,5 @@
-import type { Contexts, Envelope, Event, SdkInfo } from '@sentry/core';
-import { SDK_VERSION } from '@sentry/core';
+import type { Contexts, Envelope, Event, SdkInfo } from '@mytracelight/core';
+import { SDK_VERSION } from '@mytracelight/core';
 import { expect } from 'vitest';
 import { supports } from './runtime';
 
@@ -23,13 +23,13 @@ function dropUndefinedKeys<T extends Record<string, unknown>>(obj: T): T {
 function getSdk(sdk: 'cloudflare' | 'hono'): SdkInfo {
   return {
     integrations: expect.any(Array),
-    name: `sentry.javascript.${sdk}`,
+    name: `mytracelight.javascript.${sdk}`,
     packages: [
       {
-        name: `npm:@sentry/${sdk}`,
+        name: `npm:@mytracelight/${sdk}`,
         version: SDK_VERSION,
       },
-      ...(sdk === 'hono' ? [{ name: 'npm:@sentry/cloudflare', version: SDK_VERSION }] : []),
+      ...(sdk === 'hono' ? [{ name: 'npm:@mytracelight/cloudflare', version: SDK_VERSION }] : []),
     ],
     version: SDK_VERSION,
   };
@@ -80,7 +80,7 @@ export function eventEnvelope(
     {
       event_id: UUID_MATCHER,
       sent_at: ISO_DATE_MATCHER,
-      sdk: { name: `sentry.javascript.${sdk}`, version: SDK_VERSION },
+      sdk: { name: `mytracelight.javascript.${sdk}`, version: SDK_VERSION },
       trace: {
         environment: event.environment || 'production',
         public_key: 'public',

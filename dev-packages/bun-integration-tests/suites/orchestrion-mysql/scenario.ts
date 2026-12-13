@@ -56,8 +56,8 @@ try {
   // ignore
 }
 
-const marker = (globalThis as { __SENTRY_ORCHESTRION__?: { runtime?: string[]; bundler?: Set<string> } })
-  .__SENTRY_ORCHESTRION__;
+const marker = (globalThis as { __MYTRACELIGHT_ORCHESTRION__?: { runtime?: string[]; bundler?: Set<string> } })
+  .__MYTRACELIGHT_ORCHESTRION__;
 // `bundler` is a `Set`, which `JSON.stringify` renders as `{}`. Spread it into
 // an array so the test can read the recorded module names.
 const reportedMarker = marker ? { ...marker, bundler: marker.bundler ? [...marker.bundler] : undefined } : null;

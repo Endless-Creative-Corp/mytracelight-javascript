@@ -1,7 +1,7 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
 import { initChatModel } from 'langchain';
-import { openAiChatCompletion, startMockServer } from '@sentry-internal/node-integration-tests';
+import { openAiChatCompletion, startMockServer } from '@mytracelight-internal/node-integration-tests';
 
 function startMockOpenAIServer() {
   const app = express();
@@ -39,7 +39,7 @@ async function run() {
   const server = await startMockOpenAIServer();
   const baseUrl = `${server.url}/v1`;
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     // Set OpenAI API key in environment
     process.env.OPENAI_API_KEY = 'mock-api-key';
 
@@ -84,7 +84,7 @@ async function run() {
     }
   });
 
-  await Sentry.flush(2000);
+  await MyTraceLight.flush(2000);
 
   server.close();
 }

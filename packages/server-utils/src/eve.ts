@@ -1,4 +1,4 @@
-import { defineIntegration, setConversationId } from '@sentry/core';
+import { defineIntegration, setConversationId } from '@mytracelight/core';
 import { markEveGenAiRecordingDefault } from './integrations/vercel-ai/gen-ai-recording-mode';
 
 /**
@@ -14,7 +14,7 @@ type EveHookHandler = (event: unknown, context: EveHookContext) => void;
 
 interface EveConversationHookOptions {
   /**
-   * Derive the Sentry conversation id from the eve hook context. Defaults to the durable session id
+   * Derive the MyTraceLight conversation id from the eve hook context. Defaults to the durable session id
    * (`ctx.session.id`), which is stable across every turn of a session and so groups them into one
    * conversation.
    */
@@ -23,14 +23,14 @@ interface EveConversationHookOptions {
 
 /**
  * Builds the hook definition for an eve `agent/hooks/*.ts` file that tags a session's AI spans with
- * a Sentry conversation id, linking every turn of the session in the Agents "Conversations" view.
+ * a MyTraceLight conversation id, linking every turn of the session in the Agents "Conversations" view.
  *
  * ```ts
- * // agent/hooks/sentry.ts
- * import * as Sentry from '@sentry/node';
+ * // agent/hooks/mytracelight.ts
+ * import * as MyTraceLight from '@mytracelight/node';
  * import { defineHook } from 'eve/hooks';
  *
- * export default defineHook(Sentry.eveConversationHook());
+ * export default defineHook(MyTraceLight.eveConversationHook());
  * ```
  *
  * The id is set on the isolation scope; the default (always-on) `conversationIdIntegration` then
@@ -75,7 +75,7 @@ export const eveIntegration = /* @__PURE__ */ defineIntegration(() => {
 });
 
 /**
- * The eve `tracePolicy` for Sentry's instrumentation file. It always asks for full results, and Sentry filters content
+ * The eve `tracePolicy` for MyTraceLight's instrumentation file. It always asks for full results, and MyTraceLight filters content
  * when it builds spans, like the other AI integrations do.
  *
  * On eve >= 1.0.0-rc.10 this also sets the AI SDK's `recordInputs`/`recordOutputs` flags, which `ai` >= 7.0.163

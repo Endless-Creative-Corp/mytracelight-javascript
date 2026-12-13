@@ -1,6 +1,6 @@
 import type { Page, TestInfo } from '@playwright/test';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
-import { getSpanOp, waitForStreamedSpans } from '@sentry-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
+import { getSpanOp, waitForStreamedSpans } from '@mytracelight-internal/test-utils';
 
 // Parallel tests exercise the same routes, so URL and span name cannot identify their browser.
 export async function setTestUser({ page }: { page: Page }, testInfo: TestInfo): Promise<void> {
@@ -53,13 +53,13 @@ export function endedByIdleTimeout(span: SerializedStreamedSpan): boolean {
   return span.attributes['sentry.idle_span_finish_reason']?.value === 'idleTimeout';
 }
 
-type TestWindow = { __SENTRY_ACTIVE_SPAN_OP__: () => unknown; __SENTRY_STARTED_NAVIGATION_SPANS__: number };
+type TestWindow = { __MYTRACELIGHT_ACTIVE_SPAN_OP__: () => unknown; __MYTRACELIGHT_STARTED_NAVIGATION_SPANS__: number };
 
 /** Waits for the open pageload or navigation span to end, which is earlier than it reaches the proxy. */
 export async function waitForIdleSpanEnd(page: Page): Promise<void> {
-  await page.waitForFunction(() => !(window as unknown as TestWindow).__SENTRY_ACTIVE_SPAN_OP__());
+  await page.waitForFunction(() => !(window as unknown as TestWindow).__MYTRACELIGHT_ACTIVE_SPAN_OP__());
 }
 
 export function getStartedNavigationSpanCount(page: Page): Promise<number> {
-  return page.evaluate(() => (window as unknown as TestWindow).__SENTRY_STARTED_NAVIGATION_SPANS__);
+  return page.evaluate(() => (window as unknown as TestWindow).__MYTRACELIGHT_STARTED_NAVIGATION_SPANS__);
 }

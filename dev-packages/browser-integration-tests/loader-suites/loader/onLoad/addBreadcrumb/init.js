@@ -1,6 +1,6 @@
-Sentry.onLoad(function () {
-  Sentry.init({ traceLifecycle: 'static' });
-  Sentry.addBreadcrumb({
+MyTraceLight.onLoad(function () {
+  MyTraceLight.init({ traceLifecycle: 'static' });
+  MyTraceLight.addBreadcrumb({
     category: 'auth',
     message: 'testing loader',
     level: 'error',

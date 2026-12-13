@@ -1,10 +1,10 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import amqp from 'amqplib';
 
 // Dedicated queue to keep this scenario isolated from the others sharing the broker.
 const queueName = 'queue-error';
-const amqpUsername = 'sentry';
-const amqpPassword = 'sentry';
+const amqpUsername = 'mytracelight';
+const amqpPassword = 'mytracelight';
 
 const AMQP_URL = `amqp://${amqpUsername}:${amqpPassword}@localhost:5672/`;
 const ACKNOWLEDGEMENT = { noAck: false };
@@ -25,7 +25,7 @@ const QUEUE_OPTIONS = {
 
   const consumeMessagePromise = consumeMessageFromQueue(queueName, channel);
 
-  await Sentry.startSpan({ name: 'root span' }, async () => {
+  await MyTraceLight.startSpan({ name: 'root span' }, async () => {
     sendMessageToQueue(queueName, channel, JSON.stringify({ foo: 'bar01' }));
   });
 

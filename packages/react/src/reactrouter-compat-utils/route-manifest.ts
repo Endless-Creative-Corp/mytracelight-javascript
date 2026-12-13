@@ -1,4 +1,4 @@
-import { debug } from '@sentry/core';
+import { debug } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../debug-build';
 
 /**

@@ -52,10 +52,10 @@ snapshot[`captureMessage 1`] = `
     integrations: [
       "{{integrations}}",
     ],
-    name: "sentry.javascript.deno",
+    name: "mytracelight.javascript.deno",
     packages: [
       {
-        name: "denoland:sentry",
+        name: "denoland:mytracelight",
         version: "{{version}}",
       },
     ],
@@ -125,10 +125,10 @@ snapshot[`captureMessage twice 1`] = `
     integrations: [
       "{{integrations}}",
     ],
-    name: "sentry.javascript.deno",
+    name: "mytracelight.javascript.deno",
     packages: [
       {
-        name: "denoland:sentry",
+        name: "denoland:mytracelight",
         version: "{{version}}",
       },
     ],
@@ -205,10 +205,10 @@ snapshot[`captureMessage twice 2`] = `
     integrations: [
       "{{integrations}}",
     ],
-    name: "sentry.javascript.deno",
+    name: "mytracelight.javascript.deno",
     packages: [
       {
-        name: "denoland:sentry",
+        name: "denoland:mytracelight",
         version: "{{version}}",
       },
     ],

@@ -1,4 +1,4 @@
-import type { Event, SpanJSON } from '@sentry/core';
+import type { Event, SpanJSON } from '@mytracelight/core';
 import {
   conversationIdIntegration,
   getCurrentScope,
@@ -6,15 +6,15 @@ import {
   setConversationId,
   setCurrentClient,
   startSpan,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { setAsyncLocalStorageAsyncContextStrategy } from '@sentry/server-utils/no-diagnostic-channels';
+import { setAsyncLocalStorageAsyncContextStrategy } from '@mytracelight/server-utils/no-diagnostic-channels';
 import { CloudflareClient, type CloudflareClientOptions } from '../src/client';
 import { withStaticSpan } from '../src/index';
 import { instrumentCloudflareAgent } from '../src/instrumentations/agents';
 import { resetSdk } from './testUtils';
 
-const dsn = 'https://123@sentry.io/42';
+const dsn = 'https://123@mytracelight.my.id/42';
 
 /** Resolves the conversation id the way `conversationIdIntegration` does at `spanStart`. */
 function effectiveConversationId(): string | undefined {
@@ -53,7 +53,7 @@ describe('instrumentCloudflareAgent', () => {
       traceLifecycle: 'static',
       stackParser: () => [],
       // The integration that turns the scope's conversation id into `gen_ai.conversation.id`, so the
-      // tests below assert the attribute the way it actually reaches Sentry.
+      // tests below assert the attribute the way it actually reaches MyTraceLight.
       integrations: [conversationIdIntegration()],
       transport: () => ({
         send: vi.fn().mockResolvedValue({}),
@@ -155,7 +155,7 @@ describe('instrumentCloudflareAgent', () => {
   });
 
   describe('conversation id', () => {
-    /** `uuid4()` from `@sentry/core` returns 32 hex characters, without dashes. */
+    /** `uuid4()` from `@mytracelight/core` returns 32 hex characters, without dashes. */
     const UUID_PATTERN = /^[0-9a-f]{32}$/;
 
     it('sets a generated conversation id during a chat turn', async () => {

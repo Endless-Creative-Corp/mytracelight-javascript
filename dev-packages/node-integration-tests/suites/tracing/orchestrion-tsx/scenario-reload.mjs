@@ -1,12 +1,12 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { tracingChannel } from 'node:diagnostics_channel';
 import { createRequire } from 'node:module';
 
-Sentry.init({ tracesSampleRate: 0 });
+MyTraceLight.init({ tracesSampleRate: 0 });
 
 let loads = 0;
 let injections = 0;
-Sentry.getClient().on('orchestrion.module-injected', moduleName => {
+MyTraceLight.getClient().on('orchestrion.module-injected', moduleName => {
   if (moduleName === 'dataloader') {
     injections++;
   }

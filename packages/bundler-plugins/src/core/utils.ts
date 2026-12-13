@@ -9,8 +9,8 @@ import MagicString from 'magic-string';
 import {
   _INTERNAL_getReleaseFromCommitEnv as getReleaseFromCommitEnv,
   _INTERNAL_readCommitEnvVar as readCoreCommitEnvVar,
-} from '@sentry/core/server';
-import { stringifyForCodeInjection } from '@sentry/core';
+} from '@mytracelight/core/server';
+import { stringifyForCodeInjection } from '@mytracelight/core';
 
 /**
  * Checks whether the given input is already an array, and if it isn't, wraps it in one.
@@ -249,8 +249,8 @@ export function canAutoDetectRepository(remote = 'origin'): boolean {
 }
 
 /**
- * Reads the `owner/repo` path of a git remote, e.g. `getsentry/sentry-javascript` for
- * `git@github.com:getsentry/sentry-javascript.git`.
+ * Reads the `owner/repo` path of a git remote, e.g. `enrichoalkalas01/mytracelight-javascript` for
+ * `git@github.com:enrichoalkalas01/mytracelight-javascript.git`.
  */
 export function getGitRemoteRepository(remote: string): string | undefined {
   let url: string;
@@ -282,13 +282,13 @@ export function determineReleaseName(): string | undefined {
 }
 
 /**
- * Resolves the release name the way the bundler plugins do: the configured name, then the `SENTRY_RELEASE`
+ * Resolves the release name the way the bundler plugins do: the configured name, then the `MYTRACELIGHT_RELEASE`
  * environment variable, then a name detected from CI environment variables or git.
  *
  * Framework SDKs that pass the release to the SDK at runtime use this to get the same name the plugin uses.
  */
 export function resolveReleaseName(name?: string): string | undefined {
-  return name ?? process.env['SENTRY_RELEASE'] ?? determineReleaseName();
+  return name ?? process.env['MYTRACELIGHT_RELEASE'] ?? determineReleaseName();
 }
 
 // Release detection and commit association can read the same variable in one build.
@@ -303,13 +303,13 @@ function warnAboutPlaceholderCommitEnvVar(name: string): void {
   // deliberate: a warning that is easy to miss is how this misconfiguration went unnoticed.
   // oxlint-disable-next-line sdk/no-unsandboxed-console -- build-time plugin output
   console.warn(
-    `[@sentry/bundler-plugins] Ignoring the ${name} environment variable as a release name, because its value is its own name. Set the release explicitly, or fix the variable in your build environment.`,
+    `[@mytracelight/bundler-plugins] Ignoring the ${name} environment variable as a release name, because its value is its own name. Set the release explicitly, or fix the variable in your build environment.`,
   );
 }
 
 /**
  * Reads an environment variable that should hold a commit SHA, ignoring a value that is the
- * variable's own name. See `_INTERNAL_readCommitEnvVar` in `@sentry/core/server`.
+ * variable's own name. See `_INTERNAL_readCommitEnvVar` in `@mytracelight/core/server`.
  */
 export function readCommitEnvVar(name: string): string | undefined {
   return readCoreCommitEnvVar(name, warnAboutPlaceholderCommitEnvVar);
@@ -317,7 +317,7 @@ export function readCommitEnvVar(name: string): string | undefined {
 
 /**
  * Generates code for the global injector which is responsible for setting the global
- * `SENTRY_RELEASE` & `SENTRY_BUILD_INFO` variables.
+ * `MYTRACELIGHT_RELEASE` & `MYTRACELIGHT_BUILD_INFO` variables.
  */
 export function generateReleaseInjectorCode({
   release,
@@ -326,12 +326,12 @@ export function generateReleaseInjectorCode({
   release: string;
   injectBuildInformation: boolean;
 }): CodeInjection {
-  let code = `e.SENTRY_RELEASE={id:${stringifyForCodeInjection(release)}};`;
+  let code = `e.MYTRACELIGHT_RELEASE={id:${stringifyForCodeInjection(release)}};`;
 
   if (injectBuildInformation) {
     const buildInfo = getBuildInformation();
 
-    code += `e.SENTRY_BUILD_INFO=${stringifyForCodeInjection(buildInfo)};`;
+    code += `e.MYTRACELIGHT_BUILD_INFO=${stringifyForCodeInjection(buildInfo)};`;
   }
 
   return new CodeInjection(code);
@@ -370,7 +370,7 @@ export function stripQueryAndHashFromPath(path: string): string {
 }
 
 /** The placeholder that the Node SDK's `modulesIntegration` reads the module versions from. */
-export const SERVER_MODULES_PLACEHOLDER = '__SENTRY_SERVER_MODULES__';
+export const SERVER_MODULES_PLACEHOLDER = '__MYTRACELIGHT_SERVER_MODULES__';
 
 /** The `define` entry that replaces the module versions placeholder, for bundlers with `define` support. */
 export function getServerModulesDefinition(serverModules: Record<string, string>): Record<string, string> {
@@ -449,11 +449,11 @@ export function getProjects(project: string | string[] | undefined): string[] | 
  *
  * In Vite MPA (multi-page application) mode, HTML entry points create "facade" chunks
  * that only contain import statements to load shared modules. These should not have
- * Sentry code injected. However, in SPA mode, the main bundle also has an HTML facade
+ * MyTraceLight code injected. However, in SPA mode, the main bundle also has an HTML facade
  * but contains substantial application code that SHOULD have debug IDs injected.
  *
- * @ref https://github.com/getsentry/sentry-javascript-bundler-plugins/issues/829
- * @ref https://github.com/getsentry/sentry-javascript-bundler-plugins/issues/839
+ * @ref https://github.com/enrichoalkalas01/mytracelight-javascript-bundler-plugins/issues/829
+ * @ref https://github.com/enrichoalkalas01/mytracelight-javascript-bundler-plugins/issues/839
  */
 export function containsOnlyImports(code: string): boolean {
   const codeWithoutImports = code

@@ -3,7 +3,7 @@ import type { Contexts, Span, StreamedSpanJSON } from '../../../../src';
 import {
   captureSpan,
   debug,
-  SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE,
   spanStreamingIntegration,
   startInactiveSpan,
   startSpan,
@@ -85,7 +85,7 @@ describe('captureSpan', () => {
           type: 'string',
           value: 'manual',
         },
-        [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: {
+        [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: {
           type: 'integer',
           value: 1,
         },
@@ -140,7 +140,7 @@ describe('captureSpan', () => {
         environment: 'staging',
         _metadata: {
           sdk: {
-            name: 'sentry.javascript.node',
+            name: 'mytracelight.javascript.node',
             version: '1.0.0',
             integrations: ['UnhandledRejection', 'Dedupe'],
           },
@@ -182,7 +182,7 @@ describe('captureSpan', () => {
           type: 'string',
           value: 'manual',
         },
-        [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: {
+        [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: {
           type: 'integer',
           value: 1,
         },
@@ -211,7 +211,7 @@ describe('captureSpan', () => {
           type: 'string',
         },
         [SENTRY_SDK_NAME]: {
-          value: 'sentry.javascript.node',
+          value: 'mytracelight.javascript.node',
           type: 'string',
         },
         [SENTRY_SDK_VERSION]: {
@@ -279,7 +279,7 @@ describe('captureSpan', () => {
           type: 'string',
           value: 'manual',
         },
-        [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: {
+        [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: {
           type: 'integer',
           value: 1,
         },
@@ -326,7 +326,7 @@ describe('captureSpan', () => {
         ],
         _metadata: {
           sdk: {
-            name: 'sentry.javascript.browser',
+            name: 'mytracelight.javascript.browser',
             version: '9.0.0',
           },
         },
@@ -355,13 +355,13 @@ describe('captureSpan', () => {
         [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
         [SENTRY_OP]: { type: 'string', value: 'http.client' },
         [SENTRY_ORIGIN]: { type: 'string', value: 'manual' },
-        [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: { type: 'integer', value: 1 },
+        [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: { type: 'integer', value: 1 },
         [SENTRY_SEGMENT_NAME]: { value: 'my-span', type: 'string' },
         [SENTRY_SEGMENT_ID]: { value: span.spanContext().spanId, type: 'string' },
         [SENTRY_SEGMENT_NAME_SOURCE]: { value: 'custom', type: 'string' },
         [SENTRY_RELEASE]: { value: '1.0.0', type: 'string' },
         [SENTRY_ENVIRONMENT]: { value: 'staging', type: 'string' },
-        [SENTRY_SDK_NAME]: { value: 'sentry.javascript.browser', type: 'string' },
+        [SENTRY_SDK_NAME]: { value: 'mytracelight.javascript.browser', type: 'string' },
         [SENTRY_SDK_VERSION]: { value: '9.0.0', type: 'string' },
         [SENTRY_SDK_INTEGRATIONS]: {
           type: 'array',

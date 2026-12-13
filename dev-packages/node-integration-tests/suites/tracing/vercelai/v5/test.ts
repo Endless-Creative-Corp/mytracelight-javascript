@@ -1,5 +1,5 @@
-import type { SerializedStreamedSpanContainer } from '@sentry/core';
-import type { Event } from '@sentry/node';
+import type { SerializedStreamedSpanContainer } from '@mytracelight/core';
+import type { Event } from '@mytracelight/node';
 import { afterAll, describe, expect } from 'vitest';
 import {
   GEN_AI_INPUT_MESSAGES,

@@ -1,4 +1,4 @@
-import { parseBaggageHeader, SDK_VERSION } from '@sentry/core';
+import { parseBaggageHeader, SDK_VERSION } from '@mytracelight/core';
 import { afterAll, describe, expect, test } from 'vitest';
 import { cleanupChildProcesses, createRunner } from '../../../node-integration-tests/utils/runner';
 
@@ -12,7 +12,7 @@ const PARENT_SPAN_ID = '1121201211212012';
 type Dsc = { sample_rate: string; sampled: string; transaction?: string };
 
 type Case = {
-  sentryTrace: string;
+  mytracelightTrace: string;
   baggage?: string;
   path: string;
   tracesSampleRate: string;
@@ -24,7 +24,7 @@ type Lifecycle = 'stream' | 'static';
 
 async function runCase(
   lifecycle: Lifecycle,
-  { sentryTrace, baggage, path, tracesSampleRate, sampled, dsc }: Case,
+  { mytracelightTrace, baggage, path, tracesSampleRate, sampled, dsc }: Case,
 ): Promise<void> {
   const trace = {
     trace_id: TRACE_ID,
@@ -35,17 +35,17 @@ async function runCase(
     ...dsc,
   };
 
-  const header = { sdk: { name: 'sentry.javascript.bun', version: SDK_VERSION }, trace };
+  const header = { sdk: { name: 'mytracelight.javascript.bun', version: SDK_VERSION }, trace };
 
   const runner = createRunner(__dirname, 'index.ts')
-    .withMockSentryServer()
+    .withMockMyTraceLightServer()
     .withEnv({ TRACES_SAMPLE_RATE: tracesSampleRate, TRACE_LIFECYCLE: lifecycle })
     .ignore(...(sampled ? (['event'] as const) : (['span', 'transaction'] as const)))
     .expectHeader(!sampled ? { event: header } : lifecycle === 'stream' ? { span: header } : { transaction: header })
     .start();
 
   const response = await runner.makeRequest<{ headers: Record<string, string> }>('get', path, {
-    headers: { 'sentry-trace': sentryTrace, ...(baggage ? { baggage } : {}) },
+    headers: { 'sentry-trace': mytracelightTrace, ...(baggage ? { baggage } : {}) },
   });
 
   const sampledFlag = dsc.sampled === 'true' ? '1' : '0';
@@ -65,7 +65,7 @@ async function runCase(
 describe.each<Lifecycle>(['stream', 'static'])('traceLifecycle: %s', lifecycle => {
   test('creates the DSC for an incoming sampled trace without baggage', async () => {
     await runCase(lifecycle, {
-      sentryTrace: `${TRACE_ID}-${PARENT_SPAN_ID}-1`,
+      mytracelightTrace: `${TRACE_ID}-${PARENT_SPAN_ID}-1`,
       path: '/fetch/123',
       tracesSampleRate: '0',
       sampled: true,
@@ -75,7 +75,7 @@ describe.each<Lifecycle>(['stream', 'static'])('traceLifecycle: %s', lifecycle =
 
   test('creates the DSC for an incoming sampled trace with only third-party baggage', async () => {
     await runCase(lifecycle, {
-      sentryTrace: `${TRACE_ID}-${PARENT_SPAN_ID}-1`,
+      mytracelightTrace: `${TRACE_ID}-${PARENT_SPAN_ID}-1`,
       baggage: 'foo=bar',
       path: '/fetch/123',
       tracesSampleRate: '0',
@@ -86,7 +86,7 @@ describe.each<Lifecycle>(['stream', 'static'])('traceLifecycle: %s', lifecycle =
 
   test('creates the DSC for an incoming unsampled trace without baggage', async () => {
     await runCase(lifecycle, {
-      sentryTrace: `${TRACE_ID}-${PARENT_SPAN_ID}-0`,
+      mytracelightTrace: `${TRACE_ID}-${PARENT_SPAN_ID}-0`,
       path: '/fetch/123',
       tracesSampleRate: '1',
       sampled: false,
@@ -96,7 +96,7 @@ describe.each<Lifecycle>(['stream', 'static'])('traceLifecycle: %s', lifecycle =
 
   test('creates the DSC for an incoming deferred trace without baggage, omitting a url-sourced transaction', async () => {
     await runCase(lifecycle, {
-      sentryTrace: `${TRACE_ID}-${PARENT_SPAN_ID}`,
+      mytracelightTrace: `${TRACE_ID}-${PARENT_SPAN_ID}`,
       path: '/plain',
       tracesSampleRate: '1',
       sampled: true,

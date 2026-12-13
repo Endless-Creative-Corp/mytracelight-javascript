@@ -1,4 +1,4 @@
-import type { StreamedSpanJSON } from '@sentry/core';
+import type { StreamedSpanJSON } from '@mytracelight/core';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -7,8 +7,8 @@ import { awsLambdaIntegration, redirectLambdaHandler } from '../src/integration/
 
 const mockGetScopeData = vi.fn();
 
-vi.mock('@sentry/core', async () => {
-  const original = await vi.importActual('@sentry/core');
+vi.mock('@mytracelight/core', async () => {
+  const original = await vi.importActual('@mytracelight/core');
   return {
     ...original,
     getCurrentScope: () => ({
@@ -22,11 +22,11 @@ describe('redirectLambdaHandler', () => {
   const originalEnv = { ...process.env };
 
   beforeEach(() => {
-    taskRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-lambda-test-'));
+    taskRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-lambda-test-'));
     fs.writeFileSync(path.join(taskRoot, 'index.js'), 'exports.handler = async () => {};');
     delete process.env._HANDLER;
     delete process.env.LAMBDA_TASK_ROOT;
-    delete process.env.SENTRY_ORIGINAL_HANDLER;
+    delete process.env.MYTRACELIGHT_ORIGINAL_HANDLER;
   });
 
   afterEach(() => {
@@ -40,7 +40,7 @@ describe('redirectLambdaHandler', () => {
 
     redirectLambdaHandler();
 
-    expect(process.env.SENTRY_ORIGINAL_HANDLER).toBe('index.handler');
+    expect(process.env.MYTRACELIGHT_ORIGINAL_HANDLER).toBe('index.handler');
     expect(process.env._HANDLER).toMatch(/\/run-lambda-handler\.handler$/);
     expect(process.env._HANDLER).not.toContain('..');
   });
@@ -51,7 +51,7 @@ describe('redirectLambdaHandler', () => {
     redirectLambdaHandler();
 
     expect(process.env._HANDLER).toBe('index.handler');
-    expect(process.env.SENTRY_ORIGINAL_HANDLER).toBeUndefined();
+    expect(process.env.MYTRACELIGHT_ORIGINAL_HANDLER).toBeUndefined();
   });
 
   test('does nothing when the handler file cannot be resolved', () => {
@@ -61,7 +61,7 @@ describe('redirectLambdaHandler', () => {
     redirectLambdaHandler();
 
     expect(process.env._HANDLER).toBe('missing.handler');
-    expect(process.env.SENTRY_ORIGINAL_HANDLER).toBeUndefined();
+    expect(process.env.MYTRACELIGHT_ORIGINAL_HANDLER).toBeUndefined();
   });
 
   test('does nothing when the handler string is invalid', () => {
@@ -71,7 +71,7 @@ describe('redirectLambdaHandler', () => {
     redirectLambdaHandler();
 
     expect(process.env._HANDLER).toBe('no-function-name');
-    expect(process.env.SENTRY_ORIGINAL_HANDLER).toBeUndefined();
+    expect(process.env.MYTRACELIGHT_ORIGINAL_HANDLER).toBeUndefined();
   });
 
   test('does not redirect twice', () => {
@@ -84,7 +84,7 @@ describe('redirectLambdaHandler', () => {
     redirectLambdaHandler();
 
     expect(process.env._HANDLER).toBe(redirectedHandler);
-    expect(process.env.SENTRY_ORIGINAL_HANDLER).toBe('index.handler');
+    expect(process.env.MYTRACELIGHT_ORIGINAL_HANDLER).toBe('index.handler');
   });
 
   test('setupOnce redirects the handler', () => {
@@ -94,7 +94,7 @@ describe('redirectLambdaHandler', () => {
     awsLambdaIntegration().setupOnce!();
 
     expect(process.env._HANDLER).toMatch(/\/run-lambda-handler\.handler$/);
-    expect(process.env.SENTRY_ORIGINAL_HANDLER).toBe('index.handler');
+    expect(process.env.MYTRACELIGHT_ORIGINAL_HANDLER).toBe('index.handler');
   });
 });
 

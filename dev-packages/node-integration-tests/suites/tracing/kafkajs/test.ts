@@ -1,4 +1,4 @@
-import type { TransactionEvent } from '@sentry/core';
+import type { TransactionEvent } from '@mytracelight/core';
 import { afterAll, expect } from 'vitest';
 import { cleanupChildProcesses, createEsmAndCjsTests, describeWithDockerCompose } from '../../../utils/runner';
 

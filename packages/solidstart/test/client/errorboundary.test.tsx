@@ -1,25 +1,25 @@
 /* eslint-disable @typescript-eslint/unbound-method */
-import type * as SentryBrowser from '@sentry/browser';
-import { createTransport, getCurrentScope, setCurrentClient } from '@sentry/core';
+import type * as MyTraceLightBrowser from '@mytracelight/browser';
+import { createTransport, getCurrentScope, setCurrentClient } from '@mytracelight/core';
 import { render } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
 import { ErrorBoundary } from 'solid-js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BrowserClient, withSentryErrorBoundary } from '../../src/client';
+import { BrowserClient, withMyTraceLightErrorBoundary } from '../../src/client';
 
 const mockCaptureException = vi.fn();
-vi.mock('@sentry/browser', async () => {
-  const actual = await vi.importActual<typeof SentryBrowser>('@sentry/browser');
+vi.mock('@mytracelight/browser', async () => {
+  const actual = await vi.importActual<typeof MyTraceLightBrowser>('@mytracelight/browser');
   return {
     ...actual,
     captureException: (...args) => mockCaptureException(...args),
-  } as typeof SentryBrowser;
+  } as typeof MyTraceLightBrowser;
 });
 
 const user = userEvent.setup();
-const SentryErrorBoundary = withSentryErrorBoundary(ErrorBoundary);
+const MyTraceLightErrorBoundary = withMyTraceLightErrorBoundary(ErrorBoundary);
 
-describe('withSentryErrorBoundary', () => {
+describe('withMyTraceLightErrorBoundary', () => {
   function createMockBrowserClient(): BrowserClient {
     return new BrowserClient({
       integrations: [],
@@ -42,10 +42,10 @@ describe('withSentryErrorBoundary', () => {
 
   it('calls `captureException` when an error occurs`', () => {
     render(() => (
-      <SentryErrorBoundary fallback={<div>Ooops, an error occurred.</div>}>
+      <MyTraceLightErrorBoundary fallback={<div>Ooops, an error occurred.</div>}>
         {/* @ts-expect-error: component doesn't exist on purpose */}
         <NonExistentComponent />
-      </SentryErrorBoundary>
+      </MyTraceLightErrorBoundary>
     ));
 
     expect(mockCaptureException).toHaveBeenCalledTimes(1);
@@ -59,10 +59,10 @@ describe('withSentryErrorBoundary', () => {
 
   it('renders the fallback component', async () => {
     const { findByText } = render(() => (
-      <SentryErrorBoundary fallback={<div>Ooops, an error occurred.</div>}>
+      <MyTraceLightErrorBoundary fallback={<div>Ooops, an error occurred.</div>}>
         {/* @ts-expect-error: component doesn't exist on purpose */}
         <NonExistentComponent />
-      </SentryErrorBoundary>
+      </MyTraceLightErrorBoundary>
     ));
 
     expect(await findByText('Ooops, an error occurred.')).toBeInTheDocument();
@@ -72,10 +72,10 @@ describe('withSentryErrorBoundary', () => {
     const mockFallback = vi.fn();
 
     render(() => (
-      <SentryErrorBoundary fallback={mockFallback}>
+      <MyTraceLightErrorBoundary fallback={mockFallback}>
         {/* @ts-expect-error: component doesn't exist on purpose */}
         <NonExistentComponent />
-      </SentryErrorBoundary>
+      </MyTraceLightErrorBoundary>
     ));
 
     expect(mockFallback).toHaveBeenCalledTimes(1);
@@ -87,10 +87,10 @@ describe('withSentryErrorBoundary', () => {
 
   it('calls `captureException` again after resetting', async () => {
     const { findByRole } = render(() => (
-      <SentryErrorBoundary fallback={(_, reset) => <button onClick={reset}>Reset</button>}>
+      <MyTraceLightErrorBoundary fallback={(_, reset) => <button onClick={reset}>Reset</button>}>
         {/* @ts-expect-error: component doesn't exist on purpose */}
         <NonExistentComponent />
-      </SentryErrorBoundary>
+      </MyTraceLightErrorBoundary>
     ));
 
     expect(mockCaptureException).toHaveBeenCalledTimes(1);
@@ -115,9 +115,9 @@ describe('withSentryErrorBoundary', () => {
 
   it('renders children when there is no error', async () => {
     const { queryByText } = render(() => (
-      <SentryErrorBoundary fallback={<div>Oops, an error occurred.</div>}>
+      <MyTraceLightErrorBoundary fallback={<div>Oops, an error occurred.</div>}>
         <div>Adopt a cat</div>
-      </SentryErrorBoundary>
+      </MyTraceLightErrorBoundary>
     ));
 
     expect(await queryByText('Adopt a cat')).toBeInTheDocument();

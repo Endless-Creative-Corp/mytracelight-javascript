@@ -1,7 +1,7 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
 import OpenAI from 'openai';
-import { startMockServer, streamSseEvents } from '@sentry-internal/node-integration-tests';
+import { startMockServer, streamSseEvents } from '@mytracelight-internal/node-integration-tests';
 
 function startMockApi() {
   const app = express();
@@ -47,25 +47,25 @@ function startMockApi() {
 async function run() {
   const server = await startMockApi();
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     const client = new OpenAI({
       baseURL: `${server.url}/openai`,
       apiKey: 'mock-api-key',
     });
     const messages = [{ role: 'user', content: 'What is the capital of France?' }];
 
-    await Sentry.withScope(async scope => {
+    await MyTraceLight.withScope(async scope => {
       scope.setTag('privacy', 'public');
       await client.chat.completions.create({ model: 'gpt-4o', messages, user: 'public' });
     });
 
-    await Sentry.withScope(async scope => {
+    await MyTraceLight.withScope(async scope => {
       scope.setTag('privacy', 'private');
       await client.chat.completions.create({ model: 'gpt-4o', messages, user: 'private' });
 
       // Changing the tag after the call started must not change its outputs decision.
       const stream = await client.chat.completions.create({ model: 'gpt-4o', messages, user: 'public', stream: true });
-      Sentry.getCurrentScope().setTag('privacy', 'public');
+      MyTraceLight.getCurrentScope().setTag('privacy', 'public');
       for await (const chunk of stream) {
         void chunk;
       }

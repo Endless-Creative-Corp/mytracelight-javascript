@@ -7,7 +7,7 @@ const query = `query Test{
 
 const requestBody = JSON.stringify({ query });
 
-fetch('http://sentry-test.io/foo', {
+fetch('http://mytracelight-test.io/foo', {
   method: 'POST',
   headers: {
     Accept: 'application/json',

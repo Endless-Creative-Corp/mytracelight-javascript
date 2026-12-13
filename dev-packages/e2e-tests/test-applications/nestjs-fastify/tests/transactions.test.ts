@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
-import { collectStreamedSpansUntilSegment } from '@sentry-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
+import { collectStreamedSpansUntilSegment } from '@mytracelight-internal/test-utils';
 
 const APP_NAME = 'nestjs-fastify';
 
@@ -127,7 +127,7 @@ test('Sends streamed spans for an API route', async ({ baseURL }) => {
     attributes: expect.objectContaining({ 'sentry.origin': { type: 'string', value: 'manual' } }),
   });
 
-  expect(spans.map(span => span.name)).not.toContain('SentryTracingInterceptor');
+  expect(spans.map(span => span.name)).not.toContain('MyTraceLightTracingInterceptor');
 
   for (const span of spans) {
     expect(span.trace_id).toBe(segmentSpan.trace_id);

@@ -1,11 +1,11 @@
 import Application from '@ember/application';
-import * as Sentry from '@sentry/ember';
+import * as MyTraceLight from '@mytracelight/ember';
 import config from 'ember-embroider/config/environment';
 import loadInitializers from 'ember-load-initializers';
 import Resolver from 'ember-resolver';
 
-Sentry.init({
-  dsn: config.sentryDsn,
+MyTraceLight.init({
+  dsn: config.mytracelightDsn,
   tracesSampleRate: 1,
   replaysSessionSampleRate: 1,
   replaysOnErrorSampleRate: 1,

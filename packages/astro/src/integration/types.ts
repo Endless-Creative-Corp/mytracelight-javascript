@@ -1,21 +1,21 @@
-import type { AutoInstrumentOption } from '@sentry/bundler-plugins/core';
-import type { BuildTimeOptionsBase } from '@sentry/core';
+import type { AutoInstrumentOption } from '@mytracelight/bundler-plugins/core';
+import type { BuildTimeOptionsBase } from '@mytracelight/core';
 import type { RouteData } from 'astro';
 
 type SdkInitPaths = {
   /**
-   * Path to a `sentry.client.config.(js|ts)` file that contains a `Sentry.init` call.
+   * Path to a `mytracelight.client.config.(js|ts)` file that contains a `MyTraceLight.init` call.
    *
-   * If this option is not specified, the default location (`<projectRoot>/sentry.client.config.(js|ts)`)
+   * If this option is not specified, the default location (`<projectRoot>/mytracelight.client.config.(js|ts)`)
    * will be used to look up the config file.
    * If there is no file at the default location either, the SDK will initialize with default options.
    */
   clientInitPath?: string;
 
   /**
-   * Path to a `sentry.server.config.(js|ts)` file that contains a `Sentry.init` call.
+   * Path to a `mytracelight.server.config.(js|ts)` file that contains a `MyTraceLight.init` call.
    *
-   * If this option is not specified, the default location (`<projectRoot>/sentry.server.config.(js|ts)`)
+   * If this option is not specified, the default location (`<projectRoot>/mytracelight.server.config.(js|ts)`)
    * will be used to look up the config file.
    * If there is no file at the default location either, the SDK will initialize with default options.
    */
@@ -46,7 +46,7 @@ type InstrumentationOptions = {
   autoInstrumentation?: {
     /**
      * If this flag is `true` and your application is configured for SSR (or hybrid) mode,
-     * the Sentry integration will automatically add middleware to:
+     * the MyTraceLight integration will automatically add middleware to:
      *
      * - capture server performance data and spans for incoming server requests
      * - enable distributed tracing between server and client
@@ -60,13 +60,13 @@ type InstrumentationOptions = {
 
 type SdkEnabledOptions = {
   /**
-   * Controls if the Sentry SDK is enabled or not.
+   * Controls if the MyTraceLight SDK is enabled or not.
    *
    * You can either set a boolean value to enable/disable the SDK for both client and server,
    * or pass an object with `client` and `server` properties to enable/disable the SDK.
    *
-   * If the SDK is disabled, no data will be caught or sent to Sentry. In this case, also no
-   * Sentry code will be added to your bundle.
+   * If the SDK is disabled, no data will be caught or sent to MyTraceLight. In this case, also no
+   * MyTraceLight code will be added to your bundle.
    *
    * @default true - the SDK is enabled by default for both, client and server.
    *
@@ -80,14 +80,14 @@ type SdkEnabledOptions = {
 };
 
 /**
- * Options for the `sentryAstro` integration.
+ * Options for the `mytracelightAstro` integration.
  *
  * Build-time options (source maps, release management, etc.) are configured here.
- * Runtime SDK options must be set in `sentry.client.config.(js|ts)` or `sentry.server.config.(js|ts)`.
+ * Runtime SDK options must be set in `mytracelight.client.config.(js|ts)` or `mytracelight.server.config.(js|ts)`.
  *
- * If you specify a dedicated init file, the SDK options passed to `sentryAstro` will be ignored for init.
+ * If you specify a dedicated init file, the SDK options passed to `mytracelightAstro` will be ignored for init.
  */
-export type SentryOptions = BuildTimeOptionsBase & SdkInitPaths & InstrumentationOptions & SdkEnabledOptions;
+export type MyTraceLightOptions = BuildTimeOptionsBase & SdkInitPaths & InstrumentationOptions & SdkEnabledOptions;
 
 /**
  * Routes inside 'astro:routes:resolved' hook (Astro v5+)

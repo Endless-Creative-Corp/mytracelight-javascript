@@ -1,7 +1,7 @@
 import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import * as diagnosticsChannel from '../utils/diagnosticsChannel';
-import type { IntegrationFn, Span, SpanAttributeValue } from '@sentry/core';
-import { defineIntegration, getClient, hasSpanStreamingEnabled, startInactiveSpan } from '@sentry/core';
+import type { IntegrationFn, Span, SpanAttributeValue } from '@mytracelight/core';
+import { defineIntegration, getClient, hasSpanStreamingEnabled, startInactiveSpan } from '@mytracelight/core';
 import { getGenAiSpanOp, getRequestSignal, markCancelledIfAborted, resolveGenAiCallRecording } from '../ai/core/utils';
 import { addRequestAttributes, extractRequestAttributes } from '../ai/openai';
 import { wrapApiPromiseResponse } from '../ai/core/apiPromise';
@@ -149,6 +149,6 @@ function wrapStreamResult(span: Span, data: OpenAiChannelContext): boolean {
 /**
  * Diagnostics-channel-based OpenAI integration. Subscribes to the `orchestrion:openai:*`
  * diagnostics_channels injected into `openai`'s `create` methods (chat completions, responses, embeddings,
- * conversations, decisions), so it requires the Sentry runtime hook or bundler plugin.
+ * conversations, decisions), so it requires the MyTraceLight runtime hook or bundler plugin.
  */
 export const openAIIntegration = /* @__PURE__ */ defineIntegration(_openAIIntegration);

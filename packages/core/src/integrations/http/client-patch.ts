@@ -2,12 +2,12 @@
  * Platform-portable HTTP(S) outgoing-request patching integration
  *
  * Patches the `http` and `https` Node.js built-in module exports to create
- * Sentry spans for outgoing requests and optionally inject distributed trace
+ * MyTraceLight spans for outgoing requests and optionally inject distributed trace
  * propagation headers.
  *
  * @module
  *
- * This Sentry integration is a derivative work based on the OpenTelemetry
+ * This MyTraceLight integration is a derivative work based on the OpenTelemetry
  * HTTP instrumentation.
  *
  * <https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/opentelemetry-instrumentation-http>
@@ -119,7 +119,7 @@ function patchModule(httpModuleExport: HttpModuleExport, options: HttpInstrument
  * @example
  * ```javascript
  * import http from 'http';
- * import { patchHttpModuleClient } from '@sentry/core';
+ * import { patchHttpModuleClient } from '@mytracelight/core';
  * patchHttpModuleClient(http, { tracePropagation: true });
  * ```
  */

@@ -1,7 +1,7 @@
-import type { Span } from '@sentry/core';
-import { addChildSpanToSpan, GLOBAL_OBJ, SentrySpan, spanToJSON } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
+import { addChildSpanToSpan, GLOBAL_OBJ, MyTraceLightSpan, spanToJSON } from '@mytracelight/core';
 import { HTTP_METHOD, HTTP_TARGET, SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
-import type * as VercelEdgeModule from '@sentry/vercel-edge';
+import type * as VercelEdgeModule from '@mytracelight/vercel-edge';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ATTR_NEXT_SPAN_TYPE } from '../../src/common/nextSpanAttributes';
 
@@ -15,8 +15,8 @@ globalWithInjectedValues._sentryRewriteFramesDistDir = '.next';
 
 let spanStartHandler: ((span: Span) => void) | undefined;
 
-vi.mock('@sentry/vercel-edge', async () => {
-  const actual = (await vi.importActual('@sentry/vercel-edge')) as typeof VercelEdgeModule;
+vi.mock('@mytracelight/vercel-edge', async () => {
+  const actual = (await vi.importActual('@mytracelight/vercel-edge')) as typeof VercelEdgeModule;
   return {
     ...actual,
     init: vi.fn(() => ({
@@ -47,7 +47,7 @@ describe('edge spanStart handler', () => {
   });
 
   it.each(['Middleware.execute', 'Next.request'])('names a %s root span after the route at its start', spanType => {
-    const span = new SentrySpan({
+    const span = new MyTraceLightSpan({
       name: 'middleware GET',
       attributes: { [ATTR_NEXT_SPAN_TYPE]: spanType, [HTTP_METHOD]: 'GET', [HTTP_TARGET]: '/users/123?tab=posts' },
     });
@@ -59,8 +59,8 @@ describe('edge spanStart handler', () => {
   });
 
   it('does not name a middleware span that is not the root span', () => {
-    const rootSpan = new SentrySpan({ name: 'GET', attributes: { [ATTR_NEXT_SPAN_TYPE]: 'BaseServer.handleRequest' } });
-    const span = new SentrySpan({
+    const rootSpan = new MyTraceLightSpan({ name: 'GET', attributes: { [ATTR_NEXT_SPAN_TYPE]: 'BaseServer.handleRequest' } });
+    const span = new MyTraceLightSpan({
       name: 'middleware GET',
       attributes: { [ATTR_NEXT_SPAN_TYPE]: 'Middleware.execute', [HTTP_METHOD]: 'GET', [HTTP_TARGET]: '/users/123' },
     });

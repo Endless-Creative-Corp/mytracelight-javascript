@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
-import { getFirstSentryEnvelopeRequest } from '../../../../utils/helpers';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
+import { getFirstMyTraceLightEnvelopeRequest } from '../../../../utils/helpers';
 
 /**
  * Why does this test exist?
@@ -12,12 +12,12 @@ import { getFirstSentryEnvelopeRequest } from '../../../../utils/helpers';
  *
  * This test nevertheless covers the behavior so that we're aware.
  */
-sentryTest(
+mytracelightTest(
   'withScope scope is NOT applied to thrown error caught by global handler',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
 
-    const eventData = await getFirstSentryEnvelopeRequest<Event>(page, url);
+    const eventData = await getFirstMyTraceLightEnvelopeRequest<Event>(page, url);
 
     const ex = eventData.exception?.values ? eventData.exception.values[0] : undefined;
 

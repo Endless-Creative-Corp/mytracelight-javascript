@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
-import { getSpanOp } from '@sentry-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
+import { getSpanOp } from '@mytracelight-internal/test-utils';
 
 /** Mirrors `src/libraries.ts`, and records how strictly each library's spans can be asserted. */
 export interface LibraryUnderTest {

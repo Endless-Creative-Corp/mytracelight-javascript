@@ -1,4 +1,4 @@
-import { defineCloudflareOptions, serveTunnelIntegration } from '@sentry/cloudflare';
+import { defineCloudflareOptions, serveTunnelIntegration } from '@mytracelight/cloudflare';
 
 export default defineCloudflareOptions({
   dsn: 'http://public@localhost:3031/1337',

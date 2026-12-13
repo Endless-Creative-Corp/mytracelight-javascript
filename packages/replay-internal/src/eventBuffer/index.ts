@@ -1,5 +1,5 @@
-import { getWorkerURL } from '@sentry-internal/replay-worker';
-import { getTrustedScriptURL } from '@sentry/browser-utils';
+import { getWorkerURL } from '@mytracelight-internal/replay-worker';
+import { getTrustedScriptURL } from '@mytracelight/browser-utils';
 import { DEBUG_BUILD } from '../debug-build';
 import type { EventBuffer, ReplayWorkerURL } from '../types';
 import { debug } from '../util/logger';
@@ -12,7 +12,7 @@ interface CreateEventBufferParams {
 }
 
 // Treeshakable guard to remove the code of the included compression worker
-declare const __SENTRY_EXCLUDE_REPLAY_WORKER__: boolean;
+declare const __MYTRACELIGHT_EXCLUDE_REPLAY_WORKER__: boolean;
 
 /**
  * Create an event buffer for replays.
@@ -55,7 +55,7 @@ function _loadWorker(customWorkerUrl?: ReplayWorkerURL): EventBufferProxy | void
 }
 
 function _getWorkerUrl(): string {
-  if (typeof __SENTRY_EXCLUDE_REPLAY_WORKER__ === 'undefined' || !__SENTRY_EXCLUDE_REPLAY_WORKER__) {
+  if (typeof __MYTRACELIGHT_EXCLUDE_REPLAY_WORKER__ === 'undefined' || !__MYTRACELIGHT_EXCLUDE_REPLAY_WORKER__) {
     return getTrustedScriptURL(getWorkerURL());
   }
 

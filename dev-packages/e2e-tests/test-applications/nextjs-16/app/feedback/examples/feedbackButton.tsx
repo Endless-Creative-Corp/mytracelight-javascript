@@ -1,7 +1,7 @@
 'use client';
 
 import type { RefObject } from 'react';
-import * as Sentry from '@sentry/nextjs';
+import * as MyTraceLight from '@mytracelight/nextjs';
 import { useEffect, useRef, useState } from 'react';
 
 export default function FeedbackButton() {
@@ -31,10 +31,10 @@ function useFeedbackWidget({
     tags?: Record<string, string>;
   };
 }) {
-  const [feedback, setFeedback] = useState<ReturnType<typeof Sentry.getFeedback>>();
+  const [feedback, setFeedback] = useState<ReturnType<typeof MyTraceLight.getFeedback>>();
   // Read `getFeedback` on the client only, to avoid hydration errors when server rendering
   useEffect(() => {
-    setFeedback(Sentry.getFeedback());
+    setFeedback(MyTraceLight.getFeedback());
   }, []);
 
   useEffect(() => {

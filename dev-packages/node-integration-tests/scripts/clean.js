@@ -7,23 +7,23 @@ for (const path of globSync(['suites/**/node_modules', 'suites/**/tmp_*'])) {
 }
 
 // The runner (utils/runner/createRunner.ts) starts each suite's docker compose
-// stack under a project name prefixed with `sentry-it-`, derived by hashing the
+// stack under a project name prefixed with `mytracelight-it-`, derived by hashing the
 // working directory. Some suites (e.g. the Prisma tests) run from a temporary
 // directory whose path — and therefore whose derived project name — isn't known
 // ahead of time and no longer exists on disk by the time this script runs (the
 // `tmp_*` dirs are removed above). Reconstructing project names
 // from compose file paths therefore misses those stacks and leaks containers.
 //
-// Instead, ask Docker for every `sentry-it-*` project it still knows about and
+// Instead, ask Docker for every `mytracelight-it-*` project it still knows about and
 // tear those down by name. `docker compose -p <name> down` operates purely from
 // the containers' labels, so it succeeds even when the original compose file is
 // gone.
-const PROJECT_PREFIX = 'sentry-it-';
+const PROJECT_PREFIX = 'mytracelight-it-';
 
 // eslint-disable-next-line no-console
 console.log('Cleaning up docker containers and volumes...');
 
-function listSentryProjects() {
+function listMyTraceLightProjects() {
   let output;
   try {
     output = execSync('docker compose ls --all --format json', { encoding: 'utf8' });
@@ -47,7 +47,7 @@ function listSentryProjects() {
     .filter(name => typeof name === 'string' && name.startsWith(PROJECT_PREFIX));
 }
 
-for (const name of listSentryProjects()) {
+for (const name of listMyTraceLightProjects()) {
   try {
     // eslint-disable-next-line no-console
     console.log(`docker compose -p ${name} down --volumes`);

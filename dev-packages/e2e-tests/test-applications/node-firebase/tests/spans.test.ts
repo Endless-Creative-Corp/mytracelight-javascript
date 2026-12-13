@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpansUntilSegment } from '@sentry-internal/test-utils';
+import { collectStreamedSpansUntilSegment } from '@mytracelight-internal/test-utils';
 
-// The orchestrion spans are Sentry-native, so they carry no span-kind attribute (`sentry.kind`).
+// The orchestrion spans are MyTraceLight-native, so they carry no span-kind attribute (`sentry.kind`).
 const origin = 'auto.db.firebase.firestore';
 
 function firestoreSpan(operation: string): unknown {
@@ -19,7 +19,7 @@ function firestoreSpan(operation: string): unknown {
       'db.namespace': { value: '[DEFAULT]', type: 'string' },
       'db.operation.name': { value: operation, type: 'string' },
       'db.system.name': { value: 'firebase.firestore', type: 'string' },
-      'firebase.firestore.options.projectId': { value: 'sentry-15d85', type: 'string' },
+      'firebase.firestore.options.projectId': { value: 'mytracelight-15d85', type: 'string' },
       'firebase.firestore.type': { value: 'collection', type: 'string' },
       'server.address': { value: '127.0.0.1', type: 'string' },
       'server.port': { value: 8080, type: 'integer' },

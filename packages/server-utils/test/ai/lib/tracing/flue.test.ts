@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
-import type { Event, Span } from '@sentry/core';
+import type { Event, Span } from '@mytracelight/core';
 import {
   conversationIdIntegration,
   getCurrentScope,
@@ -13,7 +13,7 @@ import {
   startSpan,
   withActiveSpan,
   withIsolationScope,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { setAsyncLocalStorageAsyncContextStrategy } from '../../../../src/async-context';
 import { createFlueInstrumentation } from '../../../../src/ai/flue';
 import { resolvePiAiRecordingOptions } from '../../../../src/ai/pi-ai/recording';
@@ -31,10 +31,10 @@ describe('createFlueInstrumentation', () => {
   let instrumentation: FlueInstrumentation;
 
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
     client = new TestClient(
       getDefaultTestClientOptions({
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
         tracesSampleRate: 1,
         traceLifecycle: 'stream',
       }),
@@ -48,7 +48,7 @@ describe('createFlueInstrumentation', () => {
   });
 
   afterEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   /** Run `fn` inside an agent operation, the way Flue's interceptor would. */
@@ -86,7 +86,7 @@ describe('createFlueInstrumentation', () => {
     expect(findSpan('invoke_agent Hello')?.data['gen_ai.conversation.id']).toBe('conv_1');
   });
 
-  it('puts the Flue conversation id on tool spans over one from Sentry.setConversationId', async () => {
+  it('puts the Flue conversation id on tool spans over one from MyTraceLight.setConversationId', async () => {
     client.addIntegration(conversationIdIntegration());
     getIsolationScope().setConversationId('app-chat');
     await withAgent(() => {
@@ -494,7 +494,7 @@ describe('createFlueInstrumentation', () => {
       endedSpans.length = 0;
       const strict = new TestClient(
         getDefaultTestClientOptions({
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
           tracesSampleRate: 1,
           traceLifecycle: 'stream',
           dataCollection: { genAI: { inputs: false, outputs: false } },

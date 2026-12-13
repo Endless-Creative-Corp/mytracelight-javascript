@@ -1,4 +1,4 @@
-import type { IntegrationFn, StackFrame } from '@sentry/core';
+import type { IntegrationFn, StackFrame } from '@mytracelight/core';
 import {
   basename,
   defineIntegration,
@@ -6,8 +6,8 @@ import {
   GLOBAL_OBJ,
   join,
   rewriteFramesIntegration as originalRewriteFramesIntegration,
-} from '@sentry/core';
-import type { GlobalWithSentryValues } from '../../vite/injectGlobalValues';
+} from '@mytracelight/core';
+import type { GlobalWithMyTraceLightValues } from '../../vite/injectGlobalValues';
 
 type StackFrameIteratee = (frame: StackFrame) => StackFrame;
 interface RewriteFramesOptions {
@@ -42,8 +42,8 @@ export function rewriteFramesIteratee(frame: StackFrame): StackFrame {
   if (!frame.filename) {
     return frame;
   }
-  const globalWithSentryValues: GlobalWithSentryValues = GLOBAL_OBJ;
-  const svelteKitBuildOutDir = globalWithSentryValues.__sentry_sveltekit_output_dir;
+  const globalWithMyTraceLightValues: GlobalWithMyTraceLightValues = GLOBAL_OBJ;
+  const svelteKitBuildOutDir = globalWithMyTraceLightValues.__sentry_sveltekit_output_dir;
   const prefix = 'app:///';
 
   // Check if the frame filename begins with `/` or a Windows-style prefix such as `C:\`

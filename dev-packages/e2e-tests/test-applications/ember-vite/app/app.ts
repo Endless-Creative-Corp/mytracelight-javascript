@@ -3,12 +3,12 @@ import compatModules from '@embroider/virtual/compat-modules';
 import Resolver from 'ember-resolver';
 import loadInitializers from 'ember-load-initializers';
 import setupInspector from '@embroider/legacy-inspector-support/ember-source-4.12';
-import * as Sentry from '@sentry/ember';
+import * as MyTraceLight from '@mytracelight/ember';
 
 import config from 'ember-vite/config/environment';
 
-Sentry.init({
-  dsn: config.sentryDsn,
+MyTraceLight.init({
+  dsn: config.mytracelightDsn,
   tracesSampleRate: 1,
   replaysSessionSampleRate: 1,
   replaysOnErrorSampleRate: 1,

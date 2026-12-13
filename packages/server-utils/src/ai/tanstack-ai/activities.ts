@@ -1,5 +1,5 @@
-import type { Span } from '@sentry/core';
-import { isObjectLike, startInactiveSpan, stringify } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
+import { isObjectLike, startInactiveSpan, stringify } from '@mytracelight/core';
 import {
   GEN_AI_EMBEDDINGS_INPUT,
   GEN_AI_INPUT_MESSAGES,

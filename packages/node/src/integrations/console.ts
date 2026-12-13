@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { ConsoleLevel, WrappedFunction } from '@sentry/core';
+import type { ConsoleLevel, WrappedFunction } from '@mytracelight/core';
 import {
   CONSOLE_LEVELS,
   GLOBAL_OBJ,
@@ -10,7 +10,7 @@ import {
   maybeInstrument,
   originalConsoleMethods,
   triggerHandlers,
-} from '@sentry/core';
+} from '@mytracelight/core';
 
 interface ConsoleIntegrationOptions {
   levels: ConsoleLevel[];
@@ -98,7 +98,7 @@ function patchWithDefineProperty(consoleObj: Console, level: ConsoleLevel): void
   markFunctionWrapped(wrapper, nativeMethod);
 
   // consoleSandbox reads originalConsoleMethods[level] to temporarily bypass instrumentation. We replace it with a distinct reference (.bind creates a
-  // new function identity) so the setter can tell apart "consoleSandbox bypass" from "external code restoring a native method captured before Sentry init."
+  // new function identity) so the setter can tell apart "consoleSandbox bypass" from "external code restoring a native method captured before MyTraceLight init."
   const sandboxBypass = nativeMethod.bind(consoleObj);
   originalConsoleMethods[level] = sandboxBypass;
 

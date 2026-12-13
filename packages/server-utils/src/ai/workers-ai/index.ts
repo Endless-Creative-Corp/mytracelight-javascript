@@ -1,6 +1,6 @@
 import { SENTRY_OP } from '@sentry/conventions/attributes';
-import { getClient, hasSpanStreamingEnabled, startSpan, startSpanManual } from '@sentry/core';
-import type { Span } from '@sentry/core';
+import { getClient, hasSpanStreamingEnabled, startSpan, startSpanManual } from '@mytracelight/core';
+import type { Span } from '@mytracelight/core';
 import { getErrorStatus, getRequestSignal, isReadableStream, resolveGenAiCallRecording } from '../core/utils';
 import { runGenAiSpanEnd, runGenAiSpanStart } from '../core/span-hooks';
 import { shouldSkipAiProviderSpan } from '../pi-ai/providers';
@@ -18,7 +18,7 @@ import {
 const originalClients = new WeakMap<object, object>();
 
 /**
- * Wrap the `run` method of the Workers AI binding with Sentry tracing.
+ * Wrap the `run` method of the Workers AI binding with MyTraceLight tracing.
  */
 function instrumentRun(
   originalRun: (...args: unknown[]) => Promise<unknown>,
@@ -126,22 +126,22 @@ function instrumentRun(
 }
 
 /**
- * Instrument a Cloudflare Workers AI binding (`env.AI`) with Sentry tracing.
+ * Instrument a Cloudflare Workers AI binding (`env.AI`) with MyTraceLight tracing.
  *
  * This wraps the binding's `run` method to create `gen_ai` spans following the
- * Sentry AI Agents conventions. All other methods are passed through untouched.
+ * MyTraceLight AI Agents conventions. All other methods are passed through untouched.
  *
- * In `@sentry/cloudflare`, the `env.AI` binding is instrumented automatically —
+ * In `@mytracelight/cloudflare`, the `env.AI` binding is instrumented automatically —
  * wrapping manually is only needed to pass custom options.
  *
  * @example
  * ```javascript
- * const ai = Sentry.instrumentWorkersAiClient(env.AI, { recordInputs: true, recordOutputs: true });
+ * const ai = MyTraceLight.instrumentWorkersAiClient(env.AI, { recordInputs: true, recordOutputs: true });
  * const result = await ai.run('@cf/meta/llama-3.1-8b-instruct', { prompt: 'Hello' });
  * ```
  */
 export function instrumentWorkersAiClient<T extends object>(client: T, options?: WorkersAiOptions): T {
-  // `@sentry/cloudflare` already wraps `env.AI`. Wrapping that proxy again would nest a second span
+  // `@mytracelight/cloudflare` already wraps `env.AI`. Wrapping that proxy again would nest a second span
   // that ignores these options, so wrap the original binding instead.
   const original = (originalClients.get(client) ?? client) as T;
 

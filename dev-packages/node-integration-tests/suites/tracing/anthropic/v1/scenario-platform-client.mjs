@@ -1,7 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
-import { anthropicMessage, startMockServer } from '@sentry-internal/node-integration-tests';
+import { anthropicMessage, startMockServer } from '@mytracelight-internal/node-integration-tests';
 
 // `AnthropicBedrock` (`@anthropic-ai/bedrock-sdk`) is a `BaseAnthropic` subclass that names its platform this way
 // and reuses the SDK's `Messages` resource.
@@ -26,7 +26,7 @@ function startMockApi() {
 async function run() {
   const server = await startMockApi();
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     const client = new BedrockClient({ apiKey: 'mock-api-key', baseURL: server.url });
     await client.messages.create({
       model: 'anthropic.claude-3-5-sonnet-20240620-v1:0',
@@ -35,7 +35,7 @@ async function run() {
     });
   });
 
-  await Sentry.flush(2000);
+  await MyTraceLight.flush(2000);
 
   server.close();
 }

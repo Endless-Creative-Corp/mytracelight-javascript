@@ -2,12 +2,12 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ProvidedModulePluginOptions } from '../../src/vite/providedModulePlugin';
 import { createIntegrationModuleMatcher, createProvidedModulePlugin } from '../../src/vite/providedModulePlugin';
 
-const TARGET = '/app/node_modules/@sentry/server-utils/build/esm/integrations/mastra.js';
+const TARGET = '/app/node_modules/@mytracelight/server-utils/build/esm/integrations/mastra.js';
 
 const OPTIONS: ProvidedModulePluginOptions = {
-  name: 'sentry-test-provider',
+  name: 'mytracelight-test-provider',
   moduleName: '@scope/pkg',
-  identifier: '__SENTRY_TEST_PKG__',
+  identifier: '__MYTRACELIGHT_TEST_PKG__',
   integrationModule: 'mastra',
 };
 
@@ -51,18 +51,18 @@ describe('createIntegrationModuleMatcher', () => {
 
   it('normalizes Windows separators', () => {
     expect(
-      isMastraIntegrationModuleId('C:\\app\\node_modules\\@sentry\\server-utils\\build\\esm\\integrations\\mastra.js'),
+      isMastraIntegrationModuleId('C:\\app\\node_modules\\@mytracelight\\server-utils\\build\\esm\\integrations\\mastra.js'),
     ).toBe(true);
   });
 
   it('does not match the CJS build (workers load ESM)', () => {
-    expect(isMastraIntegrationModuleId('/app/node_modules/@sentry/server-utils/build/cjs/integrations/mastra.js')).toBe(
+    expect(isMastraIntegrationModuleId('/app/node_modules/@mytracelight/server-utils/build/cjs/integrations/mastra.js')).toBe(
       false,
     );
   });
 
   it('does not match another integration module', () => {
-    expect(isMastraIntegrationModuleId('/app/node_modules/@sentry/server-utils/build/esm/integrations/flue.js')).toBe(
+    expect(isMastraIntegrationModuleId('/app/node_modules/@mytracelight/server-utils/build/esm/integrations/flue.js')).toBe(
       false,
     );
   });
@@ -81,8 +81,8 @@ describe('createProvidedModulePlugin', () => {
 
     const result = plugin.transform('export const x = 1;', TARGET);
 
-    expect(result?.code).toContain("import * as __SENTRY_TEST_PKG__ from '@scope/pkg';");
-    expect(result?.code).toContain('__SENTRY_ORCHESTRION__.providedModules');
+    expect(result?.code).toContain("import * as __MYTRACELIGHT_TEST_PKG__ from '@scope/pkg';");
+    expect(result?.code).toContain('__MYTRACELIGHT_ORCHESTRION__.providedModules');
     expect(result?.code).toContain('export const x = 1;');
   });
 
@@ -122,13 +122,13 @@ describe('createProvidedModulePlugin', () => {
 
   it('exposes the namespace through an enumerable getter, never an assignment', async () => {
     // Assignment reads the binding at injection time, so it stores `undefined` whenever the
-    // bundler evaluates Sentry's module first.
+    // bundler evaluates MyTraceLight's module first.
     const plugin = await start({}, found());
 
     const code = plugin.transform('', TARGET)?.code;
 
     expect(code).toContain('enumerable: true');
-    expect(code).toContain('get() { return __SENTRY_TEST_PKG__; }');
+    expect(code).toContain('get() { return __MYTRACELIGHT_TEST_PKG__; }');
     expect(code).not.toContain("providedModules['@scope/pkg'] =");
   });
 

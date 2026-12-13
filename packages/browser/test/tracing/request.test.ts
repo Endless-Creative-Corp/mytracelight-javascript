@@ -1,7 +1,7 @@
-import type { Client } from '@sentry/core';
-import * as utils from '@sentry/core';
-import * as coreBrowser from '@sentry/core/browser';
-import * as browserUtils from '@sentry/browser-utils';
+import type { Client } from '@mytracelight/core';
+import * as utils from '@mytracelight/core';
+import * as coreBrowser from '@mytracelight/core/browser';
+import * as browserUtils from '@mytracelight/browser-utils';
 import {
   HTTP_REQUEST_METHOD,
   SENTRY_KIND,
@@ -76,7 +76,7 @@ describe('instrumentOutgoingRequests', () => {
     });
     const tracingClient = new BrowserClient(getDefaultBrowserClientOptions({ tracesSampleRate: 1 }));
     utils.setCurrentClient(tracingClient);
-    utils._INTERNAL_setSpanForScope(utils.getCurrentScope(), new utils.SentrySpan({ sampled: true }));
+    utils._INTERNAL_setSpanForScope(utils.getCurrentScope(), new utils.MyTraceLightSpan({ sampled: true }));
 
     instrumentOutgoingRequests(tracingClient, {
       traceXHR: false,
@@ -107,7 +107,7 @@ describe('instrumentOutgoingRequests', () => {
     });
     const tracingClient = new BrowserClient(getDefaultBrowserClientOptions({ tracesSampleRate: 1 }));
     utils.setCurrentClient(tracingClient);
-    utils._INTERNAL_setSpanForScope(utils.getCurrentScope(), new utils.SentrySpan({ sampled: true }));
+    utils._INTERNAL_setSpanForScope(utils.getCurrentScope(), new utils.MyTraceLightSpan({ sampled: true }));
 
     instrumentOutgoingRequests(tracingClient, {
       traceFetch: false,
@@ -118,7 +118,7 @@ describe('instrumentOutgoingRequests', () => {
     });
     xhrHandler?.({
       xhr: {
-        [browserUtils.SENTRY_XHR_DATA_KEY]: {
+        [browserUtils.MYTRACELIGHT_XHR_DATA_KEY]: {
           method: 'QUERY',
           url: 'https://example.com/rest/v1/users?select=id',
           request_headers: {},
@@ -146,7 +146,7 @@ describe('instrumentOutgoingRequests', () => {
       getDefaultBrowserClientOptions({ tracesSampleRate: 1, traceLifecycle: 'static' }),
     );
     utils.setCurrentClient(tracingClient);
-    utils._INTERNAL_setSpanForScope(utils.getCurrentScope(), new utils.SentrySpan({ sampled: true }));
+    utils._INTERNAL_setSpanForScope(utils.getCurrentScope(), new utils.MyTraceLightSpan({ sampled: true }));
 
     instrumentOutgoingRequests(tracingClient, {
       traceXHR: false,
@@ -175,7 +175,7 @@ describe('instrumentOutgoingRequests', () => {
       getDefaultBrowserClientOptions({ tracesSampleRate: 1, traceLifecycle: 'static' }),
     );
     utils.setCurrentClient(tracingClient);
-    utils._INTERNAL_setSpanForScope(utils.getCurrentScope(), new utils.SentrySpan({ sampled: true }));
+    utils._INTERNAL_setSpanForScope(utils.getCurrentScope(), new utils.MyTraceLightSpan({ sampled: true }));
 
     instrumentOutgoingRequests(tracingClient, {
       traceFetch: false,
@@ -186,7 +186,7 @@ describe('instrumentOutgoingRequests', () => {
     });
     xhrHandler?.({
       xhr: {
-        [browserUtils.SENTRY_XHR_DATA_KEY]: {
+        [browserUtils.MYTRACELIGHT_XHR_DATA_KEY]: {
           method: 'QUERY',
           url: 'https://example.com/rest/v1/users?select=id',
           request_headers: {},
@@ -208,7 +208,7 @@ describe('instrumentOutgoingRequests', () => {
     });
     const tracingClient = new BrowserClient(getDefaultBrowserClientOptions({ tracesSampleRate: 1 }));
     utils.setCurrentClient(tracingClient);
-    utils._INTERNAL_setSpanForScope(utils.getCurrentScope(), new utils.SentrySpan({ sampled: true }));
+    utils._INTERNAL_setSpanForScope(utils.getCurrentScope(), new utils.MyTraceLightSpan({ sampled: true }));
 
     instrumentOutgoingRequests(tracingClient, {
       traceFetch: false,
@@ -219,7 +219,7 @@ describe('instrumentOutgoingRequests', () => {
     });
     xhrHandler?.({
       xhr: {
-        [browserUtils.SENTRY_XHR_DATA_KEY]: {
+        [browserUtils.MYTRACELIGHT_XHR_DATA_KEY]: {
           method: 'GET',
           url: 'https://user:pass@example.com:8443/rest/v1/users',
           request_headers: {},
@@ -247,7 +247,7 @@ describe('instrumentOutgoingRequests', () => {
     });
     const tracingClient = new BrowserClient(getDefaultBrowserClientOptions({ tracesSampleRate: 1 }));
     utils.setCurrentClient(tracingClient);
-    utils._INTERNAL_setSpanForScope(utils.getCurrentScope(), new utils.SentrySpan({ sampled: true }));
+    utils._INTERNAL_setSpanForScope(utils.getCurrentScope(), new utils.MyTraceLightSpan({ sampled: true }));
 
     instrumentOutgoingRequests(tracingClient, {
       traceXHR: false,
@@ -284,7 +284,7 @@ describe('instrumentOutgoingRequests', () => {
     });
     const tracingClient = new BrowserClient(getDefaultBrowserClientOptions({ tracesSampleRate: 1 }));
     utils.setCurrentClient(tracingClient);
-    utils._INTERNAL_setSpanForScope(utils.getCurrentScope(), new utils.SentrySpan({ sampled: true }));
+    utils._INTERNAL_setSpanForScope(utils.getCurrentScope(), new utils.MyTraceLightSpan({ sampled: true }));
 
     instrumentOutgoingRequests(tracingClient, {
       traceFetch: false,
@@ -295,7 +295,7 @@ describe('instrumentOutgoingRequests', () => {
     });
     xhrHandler?.({
       xhr: {
-        [browserUtils.SENTRY_XHR_DATA_KEY]: {
+        [browserUtils.MYTRACELIGHT_XHR_DATA_KEY]: {
           method: 'GET',
           url: '/rest/v1/users?select=id',
           request_headers: {},
@@ -344,7 +344,7 @@ describe('instrumentOutgoingRequests', () => {
       });
       const tracingClient = new BrowserClient(getDefaultBrowserClientOptions({ tracesSampleRate: 1 }));
       utils.setCurrentClient(tracingClient);
-      utils._INTERNAL_setSpanForScope(utils.getCurrentScope(), new utils.SentrySpan({ sampled: true }));
+      utils._INTERNAL_setSpanForScope(utils.getCurrentScope(), new utils.MyTraceLightSpan({ sampled: true }));
 
       instrumentOutgoingRequests(tracingClient, {
         traceFetch: false,
@@ -355,7 +355,7 @@ describe('instrumentOutgoingRequests', () => {
       });
       xhrHandler?.({
         xhr: {
-          [browserUtils.SENTRY_XHR_DATA_KEY]: {
+          [browserUtils.MYTRACELIGHT_XHR_DATA_KEY]: {
             method: 'GET',
             url: requestUrl,
             request_headers: {},
@@ -379,7 +379,7 @@ describe('instrumentOutgoingRequests', () => {
       });
       const tracingClient = new BrowserClient(getDefaultBrowserClientOptions({ tracesSampleRate: 1 }));
       utils.setCurrentClient(tracingClient);
-      utils._INTERNAL_setSpanForScope(utils.getCurrentScope(), new utils.SentrySpan({ sampled: true }));
+      utils._INTERNAL_setSpanForScope(utils.getCurrentScope(), new utils.MyTraceLightSpan({ sampled: true }));
 
       instrumentOutgoingRequests(tracingClient, {
         traceXHR: false,
@@ -407,7 +407,7 @@ describe('instrumentOutgoingRequests', () => {
     });
     const tracingClient = new BrowserClient(getDefaultBrowserClientOptions({ tracesSampleRate: 1 }));
     utils.setCurrentClient(tracingClient);
-    utils._INTERNAL_setSpanForScope(utils.getCurrentScope(), new utils.SentrySpan({ sampled: true }));
+    utils._INTERNAL_setSpanForScope(utils.getCurrentScope(), new utils.MyTraceLightSpan({ sampled: true }));
 
     instrumentOutgoingRequests(tracingClient, {
       traceXHR: false,
@@ -433,8 +433,8 @@ describe('instrumentOutgoingRequests', () => {
     });
 
     it('uses the active propagation context for an ignored child span', () => {
-      const activeSpan = new utils.SentryNonRecordingSpan();
-      const ignoredSpan = new utils.SentryNonRecordingSpan({ dropReason: 'ignored' });
+      const activeSpan = new utils.MyTraceLightNonRecordingSpan();
+      const ignoredSpan = new utils.MyTraceLightNonRecordingSpan({ dropReason: 'ignored' });
       let xhrHandler: ((data: browserUtils.HandlerDataXhr) => void) | undefined;
 
       vi.spyOn(browserUtils, 'addXhrInstrumentationHandler').mockImplementation(handler => {
@@ -456,7 +456,7 @@ describe('instrumentOutgoingRequests', () => {
       });
       xhrHandler?.({
         xhr: {
-          [browserUtils.SENTRY_XHR_DATA_KEY]: {
+          [browserUtils.MYTRACELIGHT_XHR_DATA_KEY]: {
             method: 'GET',
             url: 'https://example.com/outgoing',
             request_headers: {},

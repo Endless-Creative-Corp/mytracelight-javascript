@@ -2,11 +2,11 @@ import { expect, it } from 'vitest';
 import { createRunner } from '../../../runner';
 import { getSpanOp } from '../../../spanUtils';
 
-// The worker is built by the Sentry Vite plugin (auto-instrumentation on). The
+// The worker is built by the MyTraceLight Vite plugin (auto-instrumentation on). The
 // runner detects `vite.config.mts`, runs `vite build`, and serves the generated
 // output — so these spans only arrive if the build-time transform wrapped
-// `MyWorkflow` with `instrumentWorkflowWithSentry` and the default export with
-// `withSentry`.
+// `MyWorkflow` with `instrumentWorkflowWithMyTraceLight` and the default export with
+// `withMyTraceLight`.
 it('auto-instruments a Workflow class', async ({ signal }) => {
   const runner = createRunner(__dirname).start(signal);
 

@@ -1,7 +1,7 @@
 import type ApplicationInstance from '@ember/application/instance';
 import type Transition from '@ember/routing/transition';
 import { SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
-import { getCurrentScope, SentrySpan, spanToJSON, type Client, type StartSpanOptions } from '@sentry/core';
+import { getCurrentScope, MyTraceLightSpan, spanToJSON, type Client, type StartSpanOptions } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { instrumentEmberAppInstanceForPerformance } from '../src/utils/instrumentEmberAppInstanceForPerformance.ts';
 
@@ -28,8 +28,8 @@ function createRouterFixture(traceLifecycle: 'stream' | 'static' = 'stream') {
     getOptions: () => ({ traceLifecycle }),
     getDataCollectionOptions: () => ({ urlQueryParams: true }),
   } as unknown as Client;
-  const pageloadSpan = new SentrySpan({ name: 'Pageload' });
-  const navigationSpan = new SentrySpan({ name: 'Navigation' });
+  const pageloadSpan = new MyTraceLightSpan({ name: 'Pageload' });
+  const navigationSpan = new MyTraceLightSpan({ name: 'Navigation' });
   const startPageloadSpan = vi.fn((_client: Client, options: StartSpanOptions) => {
     pageloadSpan.updateName(options.name);
     pageloadSpan.setAttributes(options.attributes ?? {});

@@ -4,7 +4,7 @@ import {
   getSpanOp,
   waitForEnvelopeItem,
   waitForStreamedSpan,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 
 type StreamedSpan = Awaited<ReturnType<typeof waitForStreamedSpan>>;
 
@@ -54,7 +54,7 @@ test('Sends server-side Supabase auth admin `createUser` span', async ({ baseURL
   expect(createUserSpan.parent_span_id).toEqual(expect.stringMatching(/[a-f0-9]{16}/));
 });
 
-test('Sends client-side Supabase db-operation spans to Sentry', async ({ page }) => {
+test('Sends client-side Supabase db-operation spans to MyTraceLight', async ({ page }) => {
   const pageloadSpanPromise = waitForStreamedSpan('nextjs-14-supabase', span => {
     return span.name === '/' && getSpanOp(span) === 'pageload' && span.is_segment;
   });
@@ -90,7 +90,7 @@ test('Sends client-side Supabase db-operation spans to Sentry', async ({ page })
 
   // Fill in login credentials
   // The email and password should be the same as the ones used in the `create-test-user` endpoint
-  await page.locator('input[name=email]').fill('test@sentry.test');
+  await page.locator('input[name=email]').fill('test@mytracelight.test');
   await page.locator('input[name=password]').fill('sentry.test');
   await page.locator('button[type=submit]').click();
 
@@ -125,7 +125,7 @@ test('Sends client-side Supabase db-operation spans to Sentry', async ({ page })
   expect(insertSpanSent).toBe(false);
 });
 
-test('Sends server-side Supabase db-operation spans to Sentry', async ({ baseURL }) => {
+test('Sends server-side Supabase db-operation spans to MyTraceLight', async ({ baseURL }) => {
   const spansPromise = collectStreamedSpansUntilSegment('nextjs-14-supabase', 'GET /api/add-todo-entry');
 
   await fetch(`${baseURL}/api/add-todo-entry`);

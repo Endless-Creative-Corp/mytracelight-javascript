@@ -1,4 +1,4 @@
-import { createSentryBuildPluginManager, _resetDeployedReleasesForTesting } from '../../src/core/build-plugin-manager';
+import { createMyTraceLightBuildPluginManager, _resetDeployedReleasesForTesting } from '../../src/core/build-plugin-manager';
 import fs from 'fs';
 import { globFiles } from '../../src/core/glob';
 import { prepareBundleForDebugIdUpload } from '../../src/core/debug-id-upload';
@@ -25,8 +25,8 @@ const {
   mockRun: vi.fn(),
 }));
 
-vi.mock('sentry', () => ({
-  createSentrySDK: (options: unknown) => {
+vi.mock('../../src/core/mytracelight-cli', () => ({
+  createMyTraceLightSDK: (options: unknown) => {
     mockSdkConstructor(options);
     return {
       release: {
@@ -44,13 +44,13 @@ vi.mock('sentry', () => ({
   },
 }));
 
-vi.mock('../../src/core/sentry/telemetry', async () => ({
-  ...(await vi.importActual('../../src/core/sentry/telemetry')),
+vi.mock('../../src/core/mytracelight/telemetry', async () => ({
+  ...(await vi.importActual('../../src/core/mytracelight/telemetry')),
   safeFlushTelemetry: vi.fn(),
 }));
 
-vi.mock('@sentry/core', async () => ({
-  ...(await vi.importActual('@sentry/core')),
+vi.mock('@mytracelight/core', async () => ({
+  ...(await vi.importActual('@mytracelight/core')),
   startSpan: vi.fn((options: unknown, callback: () => unknown) => callback()),
 }));
 
@@ -62,16 +62,16 @@ const mockPrepareBundleForDebugIdUpload = prepareBundleForDebugIdUpload as unkno
   typeof prepareBundleForDebugIdUpload
 >;
 
-describe('createSentryBuildPluginManager', () => {
+describe('createMyTraceLightBuildPluginManager', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     // Clean up environment variables
-    delete process.env['SENTRY_LOG_LEVEL'];
+    delete process.env['MYTRACELIGHT_LOG_LEVEL'];
   });
 
   describe('debug option', () => {
-    it('should set SENTRY_LOG_LEVEL environment variable when debug is true', () => {
-      createSentryBuildPluginManager(
+    it('should set MYTRACELIGHT_LOG_LEVEL environment variable when debug is true', () => {
+      createMyTraceLightBuildPluginManager(
         {
           authToken: 'test-token',
           org: 'test-org',
@@ -80,18 +80,18 @@ describe('createSentryBuildPluginManager', () => {
         },
         {
           buildTool: 'webpack',
-          loggerPrefix: '[sentry-webpack-plugin]',
+          loggerPrefix: '[mytracelight-webpack-plugin]',
         },
       );
 
-      expect(process.env['SENTRY_LOG_LEVEL']).toBe('debug');
+      expect(process.env['MYTRACELIGHT_LOG_LEVEL']).toBe('debug');
     });
 
-    it('should NOT override existing SENTRY_LOG_LEVEL even when debug is true', () => {
-      // User explicitly set SENTRY_LOG_LEVEL to "info"
-      process.env['SENTRY_LOG_LEVEL'] = 'info';
+    it('should NOT override existing MYTRACELIGHT_LOG_LEVEL even when debug is true', () => {
+      // User explicitly set MYTRACELIGHT_LOG_LEVEL to "info"
+      process.env['MYTRACELIGHT_LOG_LEVEL'] = 'info';
 
-      createSentryBuildPluginManager(
+      createMyTraceLightBuildPluginManager(
         {
           authToken: 'test-token',
           org: 'test-org',
@@ -100,16 +100,16 @@ describe('createSentryBuildPluginManager', () => {
         },
         {
           buildTool: 'webpack',
-          loggerPrefix: '[sentry-webpack-plugin]',
+          loggerPrefix: '[mytracelight-webpack-plugin]',
         },
       );
 
       // Should respect the user's explicit setting
-      expect(process.env['SENTRY_LOG_LEVEL']).toBe('info');
+      expect(process.env['MYTRACELIGHT_LOG_LEVEL']).toBe('info');
     });
 
-    it('should not set SENTRY_LOG_LEVEL environment variable when debug is false', () => {
-      createSentryBuildPluginManager(
+    it('should not set MYTRACELIGHT_LOG_LEVEL environment variable when debug is false', () => {
+      createMyTraceLightBuildPluginManager(
         {
           authToken: 'test-token',
           org: 'test-org',
@@ -118,15 +118,15 @@ describe('createSentryBuildPluginManager', () => {
         },
         {
           buildTool: 'webpack',
-          loggerPrefix: '[sentry-webpack-plugin]',
+          loggerPrefix: '[mytracelight-webpack-plugin]',
         },
       );
 
-      expect(process.env['SENTRY_LOG_LEVEL']).toBeUndefined();
+      expect(process.env['MYTRACELIGHT_LOG_LEVEL']).toBeUndefined();
     });
 
-    it('should not set SENTRY_LOG_LEVEL environment variable when debug is not specified', () => {
-      createSentryBuildPluginManager(
+    it('should not set MYTRACELIGHT_LOG_LEVEL environment variable when debug is not specified', () => {
+      createMyTraceLightBuildPluginManager(
         {
           authToken: 'test-token',
           org: 'test-org',
@@ -134,21 +134,21 @@ describe('createSentryBuildPluginManager', () => {
         },
         {
           buildTool: 'webpack',
-          loggerPrefix: '[sentry-webpack-plugin]',
+          loggerPrefix: '[mytracelight-webpack-plugin]',
         },
       );
 
-      expect(process.env['SENTRY_LOG_LEVEL']).toBeUndefined();
+      expect(process.env['MYTRACELIGHT_LOG_LEVEL']).toBeUndefined();
     });
 
-    it('should have SENTRY_LOG_LEVEL set when CLI operations are performed with debug enabled', async () => {
+    it('should have MYTRACELIGHT_LOG_LEVEL set when CLI operations are performed with debug enabled', async () => {
       mockSourcemapInject.mockImplementation(() => {
         // Verify the environment variable is set at the time the CLI is called
-        expect(process.env['SENTRY_LOG_LEVEL']).toBe('debug');
+        expect(process.env['MYTRACELIGHT_LOG_LEVEL']).toBe('debug');
         return Promise.resolve(undefined);
       });
 
-      const buildPluginManager = createSentryBuildPluginManager(
+      const buildPluginManager = createMyTraceLightBuildPluginManager(
         {
           authToken: 'test-token',
           org: 'test-org',
@@ -157,12 +157,12 @@ describe('createSentryBuildPluginManager', () => {
         },
         {
           buildTool: 'webpack',
-          loggerPrefix: '[sentry-webpack-plugin]',
+          loggerPrefix: '[mytracelight-webpack-plugin]',
         },
       );
 
       // Verify it's set immediately after creation
-      expect(process.env['SENTRY_LOG_LEVEL']).toBe('debug');
+      expect(process.env['MYTRACELIGHT_LOG_LEVEL']).toBe('debug');
 
       // Perform a CLI operation and verify the env var is still set
       await buildPluginManager.injectDebugIds(['/path/to/bundle']);
@@ -170,16 +170,16 @@ describe('createSentryBuildPluginManager', () => {
       expect(mockSourcemapInject).toHaveBeenCalled();
     });
 
-    it('should have SENTRY_LOG_LEVEL set during error scenarios with debug enabled', async () => {
+    it('should have MYTRACELIGHT_LOG_LEVEL set during error scenarios with debug enabled', async () => {
       // Simulate CLI error
       mockSourcemapInject.mockImplementation(() => {
         // Verify the environment variable is set even when CLI encounters an error
         // This ensures the CLI won't emit the "Add --log-level=debug" warning
-        expect(process.env['SENTRY_LOG_LEVEL']).toBe('debug');
+        expect(process.env['MYTRACELIGHT_LOG_LEVEL']).toBe('debug');
         return Promise.reject(new Error('CLI error'));
       });
 
-      const buildPluginManager = createSentryBuildPluginManager(
+      const buildPluginManager = createMyTraceLightBuildPluginManager(
         {
           authToken: 'test-token',
           org: 'test-org',
@@ -188,30 +188,30 @@ describe('createSentryBuildPluginManager', () => {
         },
         {
           buildTool: 'webpack',
-          loggerPrefix: '[sentry-webpack-plugin]',
+          loggerPrefix: '[mytracelight-webpack-plugin]',
         },
       );
 
       // Verify it's set before the error
-      expect(process.env['SENTRY_LOG_LEVEL']).toBe('debug');
+      expect(process.env['MYTRACELIGHT_LOG_LEVEL']).toBe('debug');
 
       // Perform a CLI operation that will fail
       await buildPluginManager.injectDebugIds(['/path/to/bundle']);
 
       // The error should have been caught, but env var should still be set
-      expect(process.env['SENTRY_LOG_LEVEL']).toBe('debug');
+      expect(process.env['MYTRACELIGHT_LOG_LEVEL']).toBe('debug');
     });
 
-    it('should NOT have SENTRY_LOG_LEVEL set during error scenarios when debug is disabled', async () => {
+    it('should NOT have MYTRACELIGHT_LOG_LEVEL set during error scenarios when debug is disabled', async () => {
       // Simulate CLI error
       mockSourcemapInject.mockImplementation(() => {
         // Verify the environment variable is NOT set
         // In this case, the CLI WOULD emit the "Add --log-level=debug" warning
-        expect(process.env['SENTRY_LOG_LEVEL']).toBeUndefined();
+        expect(process.env['MYTRACELIGHT_LOG_LEVEL']).toBeUndefined();
         return Promise.reject(new Error('CLI error'));
       });
 
-      const buildPluginManager = createSentryBuildPluginManager(
+      const buildPluginManager = createMyTraceLightBuildPluginManager(
         {
           authToken: 'test-token',
           org: 'test-org',
@@ -220,30 +220,30 @@ describe('createSentryBuildPluginManager', () => {
         },
         {
           buildTool: 'webpack',
-          loggerPrefix: '[sentry-webpack-plugin]',
+          loggerPrefix: '[mytracelight-webpack-plugin]',
         },
       );
 
       // Verify it's not set
-      expect(process.env['SENTRY_LOG_LEVEL']).toBeUndefined();
+      expect(process.env['MYTRACELIGHT_LOG_LEVEL']).toBeUndefined();
 
       // Perform a CLI operation that will fail
       await buildPluginManager.injectDebugIds(['/path/to/bundle']);
 
       // The error should have been caught, and env var should still not be set
-      expect(process.env['SENTRY_LOG_LEVEL']).toBeUndefined();
+      expect(process.env['MYTRACELIGHT_LOG_LEVEL']).toBeUndefined();
     });
   });
 
   describe('when disabled', () => {
     it('initializes a no-op build plugin manager', () => {
-      const buildPluginManager = createSentryBuildPluginManager(
+      const buildPluginManager = createMyTraceLightBuildPluginManager(
         {
           disable: true,
         },
         {
           buildTool: 'webpack',
-          loggerPrefix: '[sentry-webpack-plugin]',
+          loggerPrefix: '[mytracelight-webpack-plugin]',
         },
       );
 
@@ -259,7 +259,7 @@ describe('createSentryBuildPluginManager', () => {
       const warnSpy = vi.spyOn(console, 'warn');
       const errorSpy = vi.spyOn(console, 'error');
 
-      createSentryBuildPluginManager(
+      createMyTraceLightBuildPluginManager(
         {
           disable: true,
           release: {
@@ -271,7 +271,7 @@ describe('createSentryBuildPluginManager', () => {
         },
         {
           buildTool: 'webpack',
-          loggerPrefix: '[sentry-webpack-plugin]',
+          loggerPrefix: '[mytracelight-webpack-plugin]',
         },
       );
 
@@ -287,7 +287,7 @@ describe('createSentryBuildPluginManager', () => {
     it('uploads in-place when prepareArtifacts is false', async () => {
       mockSourcemapUpload.mockResolvedValue(undefined);
 
-      const manager = createSentryBuildPluginManager(
+      const manager = createMyTraceLightBuildPluginManager(
         {
           authToken: 't',
           org: 'o',
@@ -295,7 +295,7 @@ describe('createSentryBuildPluginManager', () => {
           release: { name: 'some-release-name', dist: '1' },
           sourcemaps: { assets: ['/app/dist/**/*'] },
         },
-        { buildTool: 'webpack', loggerPrefix: '[sentry-webpack-plugin]' },
+        { buildTool: 'webpack', loggerPrefix: '[mytracelight-webpack-plugin]' },
       );
 
       await manager.uploadSourcemaps(['/unused'], { prepareArtifacts: false });
@@ -318,7 +318,7 @@ describe('createSentryBuildPluginManager', () => {
     it('uploads build artifact paths when prepareArtifacts is false and no assets provided', async () => {
       mockSourcemapUpload.mockResolvedValue(undefined);
 
-      const manager = createSentryBuildPluginManager(
+      const manager = createMyTraceLightBuildPluginManager(
         {
           authToken: 't',
           org: 'o',
@@ -326,7 +326,7 @@ describe('createSentryBuildPluginManager', () => {
           release: { name: 'some-release-name', dist: '1' },
           // No assets provided
         },
-        { buildTool: 'webpack', loggerPrefix: '[sentry-webpack-plugin]' },
+        { buildTool: 'webpack', loggerPrefix: '[mytracelight-webpack-plugin]' },
       );
 
       await manager.uploadSourcemaps(['.next', 'dist'], { prepareArtifacts: false });
@@ -348,9 +348,9 @@ describe('createSentryBuildPluginManager', () => {
     it('keeps uploading the other directories when one has no source maps', async () => {
       mockSourcemapUpload.mockResolvedValueOnce({ filesUploaded: 0 }).mockResolvedValueOnce({ filesUploaded: 4 });
 
-      const manager = createSentryBuildPluginManager(
+      const manager = createMyTraceLightBuildPluginManager(
         { authToken: 't', org: 'o', project: 'p', release: { name: 'some-release-name' } },
-        { buildTool: 'webpack', loggerPrefix: '[sentry-webpack-plugin]' },
+        { buildTool: 'webpack', loggerPrefix: '[mytracelight-webpack-plugin]' },
       );
       const warnSpy = vi.spyOn(manager.logger, 'warn');
       const infoSpy = vi.spyOn(manager.logger, 'info');
@@ -366,7 +366,7 @@ describe('createSentryBuildPluginManager', () => {
       );
       expect(warnSpy).toHaveBeenCalledOnce();
       expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('  - .next/server\n'));
-      expect(infoSpy).toHaveBeenCalledWith('Successfully uploaded source maps to Sentry');
+      expect(infoSpy).toHaveBeenCalledWith('Successfully uploaded source maps to MyTraceLight');
       expect(result).toEqual({ uploaded: true, uploadedSourceMapPaths: [] });
 
       vi.restoreAllMocks();
@@ -378,9 +378,9 @@ describe('createSentryBuildPluginManager', () => {
         .mockResolvedValueOnce({ filesUploaded: 0 })
         .mockResolvedValueOnce({ filesUploaded: 4 });
 
-      const manager = createSentryBuildPluginManager(
+      const manager = createMyTraceLightBuildPluginManager(
         { authToken: 't', org: 'o', project: 'p', release: { name: 'some-release-name' } },
-        { buildTool: 'webpack', loggerPrefix: '[sentry-webpack-plugin]' },
+        { buildTool: 'webpack', loggerPrefix: '[mytracelight-webpack-plugin]' },
       );
       const warnSpy = vi.spyOn(manager.logger, 'warn');
 
@@ -397,22 +397,22 @@ describe('createSentryBuildPluginManager', () => {
     it('does not report success when no directory has source maps', async () => {
       mockSourcemapUpload.mockResolvedValue({ filesUploaded: 0 });
 
-      const manager = createSentryBuildPluginManager(
+      const manager = createMyTraceLightBuildPluginManager(
         { authToken: 't', org: 'o', project: 'p', release: { name: 'some-release-name' } },
-        { buildTool: 'webpack', loggerPrefix: '[sentry-webpack-plugin]' },
+        { buildTool: 'webpack', loggerPrefix: '[mytracelight-webpack-plugin]' },
       );
       const infoSpy = vi.spyOn(manager.logger, 'info');
 
       const result = await manager.uploadSourcemaps(['.next/server'], { prepareArtifacts: false });
 
-      expect(infoSpy).not.toHaveBeenCalledWith('Successfully uploaded source maps to Sentry');
+      expect(infoSpy).not.toHaveBeenCalledWith('Successfully uploaded source maps to MyTraceLight');
       expect(result).toEqual({ uploaded: false, uploadedSourceMapPaths: [] });
 
       vi.restoreAllMocks();
     });
 
     it('exits early when assets is an empty array', async () => {
-      const manager = createSentryBuildPluginManager(
+      const manager = createMyTraceLightBuildPluginManager(
         {
           authToken: 't',
           org: 'o',
@@ -420,7 +420,7 @@ describe('createSentryBuildPluginManager', () => {
           release: { name: 'some-release-name', dist: '1' },
           sourcemaps: { assets: [] },
         },
-        { buildTool: 'webpack', loggerPrefix: '[sentry-webpack-plugin]' },
+        { buildTool: 'webpack', loggerPrefix: '[mytracelight-webpack-plugin]' },
       );
 
       await manager.uploadSourcemaps(['.next'], { prepareArtifacts: false });
@@ -431,7 +431,7 @@ describe('createSentryBuildPluginManager', () => {
     });
 
     it('exits early when assets is an empty array even for default mode', async () => {
-      const manager = createSentryBuildPluginManager(
+      const manager = createMyTraceLightBuildPluginManager(
         {
           authToken: 't',
           org: 'o',
@@ -439,7 +439,7 @@ describe('createSentryBuildPluginManager', () => {
           release: { name: 'some-release-name', dist: '1' },
           sourcemaps: { assets: [] },
         },
-        { buildTool: 'webpack', loggerPrefix: '[sentry-webpack-plugin]' },
+        { buildTool: 'webpack', loggerPrefix: '[mytracelight-webpack-plugin]' },
       );
 
       await manager.uploadSourcemaps(['.next']);
@@ -454,14 +454,14 @@ describe('createSentryBuildPluginManager', () => {
 
       mockGlobFiles.mockResolvedValue(['/app/dist/a.js', '/app/dist/a.js.map', '/app/dist/other.txt']);
 
-      vi.spyOn(fs.promises, 'mkdtemp').mockResolvedValue('/tmp/sentry-upload-xyz');
+      vi.spyOn(fs.promises, 'mkdtemp').mockResolvedValue('/tmp/mytracelight-upload-xyz');
       vi.spyOn(fs.promises, 'readdir').mockResolvedValue(['a.js', 'a.js.map'] as never);
       vi.spyOn(fs.promises, 'stat').mockResolvedValue({ size: 10 } as fs.Stats);
       vi.spyOn(fs.promises, 'rm').mockResolvedValue(undefined as never);
 
       mockPrepareBundleForDebugIdUpload.mockResolvedValue({ sourceMapPath: '/app/dist/a.js.map' });
 
-      const manager = createSentryBuildPluginManager(
+      const manager = createMyTraceLightBuildPluginManager(
         {
           authToken: 't',
           org: 'o',
@@ -469,7 +469,7 @@ describe('createSentryBuildPluginManager', () => {
           release: { name: 'some-release-name', dist: '1' },
           sourcemaps: { assets: ['/app/dist/**/*'] },
         },
-        { buildTool: 'webpack', loggerPrefix: '[sentry-webpack-plugin]' },
+        { buildTool: 'webpack', loggerPrefix: '[mytracelight-webpack-plugin]' },
       );
 
       const result = await manager.uploadSourcemaps(['/unused']);
@@ -479,7 +479,7 @@ describe('createSentryBuildPluginManager', () => {
       expect(result).toEqual({ uploaded: true, uploadedSourceMapPaths: ['/app/dist/a.js.map'] });
       // Should upload from the temp folder, where debug IDs are already injected
       expect(mockSourcemapUpload).toHaveBeenCalledWith({
-        directory: '/tmp/sentry-upload-xyz',
+        directory: '/tmp/mytracelight-upload-xyz',
         release: 'some-release-name',
         dist: '1',
         ext: undefined,
@@ -498,14 +498,14 @@ describe('createSentryBuildPluginManager', () => {
       // Bundles were found, but preparation produced no artifacts
       mockGlobFiles.mockResolvedValue(['/app/dist/a.js', '/app/dist/b.js']);
 
-      vi.spyOn(fs.promises, 'mkdtemp').mockResolvedValue('/tmp/sentry-upload-empty');
+      vi.spyOn(fs.promises, 'mkdtemp').mockResolvedValue('/tmp/mytracelight-upload-empty');
       vi.spyOn(fs.promises, 'readdir').mockResolvedValue([] as never);
       vi.spyOn(fs.promises, 'stat').mockResolvedValue({ size: 0 } as fs.Stats);
       vi.spyOn(fs.promises, 'rm').mockResolvedValue(undefined as never);
 
       mockPrepareBundleForDebugIdUpload.mockResolvedValue(undefined);
 
-      const manager = createSentryBuildPluginManager(
+      const manager = createMyTraceLightBuildPluginManager(
         {
           authToken: 't',
           org: 'o',
@@ -513,7 +513,7 @@ describe('createSentryBuildPluginManager', () => {
           release: { name: 'some-release-name', dist: '1' },
           sourcemaps: { assets: ['/app/dist/**/*'] },
         },
-        { buildTool: 'webpack', loggerPrefix: '[sentry-webpack-plugin]' },
+        { buildTool: 'webpack', loggerPrefix: '[mytracelight-webpack-plugin]' },
       );
 
       const warnSpy = vi.spyOn(manager.logger, 'warn');
@@ -538,11 +538,11 @@ describe('createSentryBuildPluginManager', () => {
       telemetry: false,
       silent: true,
     };
-    const meta = { buildTool: 'esbuild', loggerPrefix: '[sentry-esbuild-plugin]' };
+    const meta = { buildTool: 'esbuild', loggerPrefix: '[mytracelight-esbuild-plugin]' };
 
     it('deletes the source maps', async () => {
       const rmSpy = vi.spyOn(fs.promises, 'rm').mockResolvedValue(undefined);
-      const manager = createSentryBuildPluginManager(managerOptions, meta);
+      const manager = createMyTraceLightBuildPluginManager(managerOptions, meta);
 
       await manager.sourceMaps.deleteFromOutput(['/app/dist/a.js.map', '/app/dist/b.js.map']);
 
@@ -553,7 +553,7 @@ describe('createSentryBuildPluginManager', () => {
     it('throws when a source map cannot be deleted', async () => {
       const error = new Error('EBUSY');
       vi.spyOn(fs.promises, 'rm').mockRejectedValue(error);
-      const manager = createSentryBuildPluginManager(managerOptions, meta);
+      const manager = createMyTraceLightBuildPluginManager(managerOptions, meta);
 
       await expect(manager.sourceMaps.deleteFromOutput(['/app/dist/a.js.map'])).rejects.toBe(error);
     });
@@ -562,7 +562,7 @@ describe('createSentryBuildPluginManager', () => {
       const error = new Error('EBUSY');
       vi.spyOn(fs.promises, 'rm').mockRejectedValue(error);
       const errorHandler = vi.fn();
-      const manager = createSentryBuildPluginManager({ ...managerOptions, errorHandler }, meta);
+      const manager = createMyTraceLightBuildPluginManager({ ...managerOptions, errorHandler }, meta);
 
       await expect(manager.sourceMaps.deleteFromOutput(['/app/dist/a.js.map'])).resolves.toBeUndefined();
       expect(errorHandler).toHaveBeenCalledWith(error);
@@ -578,14 +578,14 @@ describe('createSentryBuildPluginManager', () => {
       telemetry: false,
       silent: true,
     };
-    const meta = { buildTool: 'esbuild', loggerPrefix: '[sentry-esbuild-plugin]' };
+    const meta = { buildTool: 'esbuild', loggerPrefix: '[mytracelight-esbuild-plugin]' };
 
     it("deletes the files of the user's and the SDK's globs once", async () => {
       const rmSpy = vi.spyOn(fs.promises, 'rm').mockResolvedValue(undefined);
       mockGlobFiles.mockImplementation(async patterns =>
         patterns === 'user/**/*.map' ? ['/app/user/a.js.map', '/app/shared.js.map'] : ['/app/shared.js.map'],
       );
-      const manager = createSentryBuildPluginManager(
+      const manager = createMyTraceLightBuildPluginManager(
         {
           ...managerOptions,
           sourcemaps: {
@@ -608,7 +608,7 @@ describe('createSentryBuildPluginManager', () => {
     it('deletes the files of the SDK glob without a user glob', async () => {
       const rmSpy = vi.spyOn(fs.promises, 'rm').mockResolvedValue(undefined);
       mockGlobFiles.mockResolvedValue(['/app/sdk/a.js.map']);
-      const manager = createSentryBuildPluginManager(
+      const manager = createMyTraceLightBuildPluginManager(
         { ...managerOptions, sourcemaps: { sdkFilesToDeleteAfterUpload: 'sdk/**/*.map' } },
         meta,
       );
@@ -622,7 +622,7 @@ describe('createSentryBuildPluginManager', () => {
 
     it('deletes nothing without a glob', async () => {
       const rmSpy = vi.spyOn(fs.promises, 'rm').mockResolvedValue(undefined);
-      const manager = createSentryBuildPluginManager(
+      const manager = createMyTraceLightBuildPluginManager(
         { ...managerOptions, sourcemaps: { sdkFilesToDeleteAfterUpload: Promise.resolve(undefined) } },
         meta,
       );
@@ -638,7 +638,7 @@ describe('createSentryBuildPluginManager', () => {
     it('should call the CLI inject command for each build artifact path', async () => {
       mockSourcemapInject.mockResolvedValue(undefined);
 
-      const buildPluginManager = createSentryBuildPluginManager(
+      const buildPluginManager = createMyTraceLightBuildPluginManager(
         {
           authToken: 'test-token',
           org: 'test-org',
@@ -646,7 +646,7 @@ describe('createSentryBuildPluginManager', () => {
         },
         {
           buildTool: 'webpack',
-          loggerPrefix: '[sentry-webpack-plugin]',
+          loggerPrefix: '[mytracelight-webpack-plugin]',
         },
       );
 
@@ -661,7 +661,7 @@ describe('createSentryBuildPluginManager', () => {
     it('should forward configured ignore globs to the inject command', async () => {
       mockSourcemapInject.mockResolvedValue(undefined);
 
-      const buildPluginManager = createSentryBuildPluginManager(
+      const buildPluginManager = createMyTraceLightBuildPluginManager(
         {
           authToken: 'test-token',
           org: 'test-org',
@@ -670,7 +670,7 @@ describe('createSentryBuildPluginManager', () => {
         },
         {
           buildTool: 'webpack',
-          loggerPrefix: '[sentry-webpack-plugin]',
+          loggerPrefix: '[mytracelight-webpack-plugin]',
         },
       );
 
@@ -689,7 +689,7 @@ describe('createSentryBuildPluginManager', () => {
 
       // Mock fs operations needed for temp folder upload path. `readdir` returns a prepared artifact
       // so the upload path runs (an empty temp folder warns and skips the upload instead).
-      vi.spyOn(fs.promises, 'mkdtemp').mockResolvedValue('/tmp/sentry-test');
+      vi.spyOn(fs.promises, 'mkdtemp').mockResolvedValue('/tmp/mytracelight-test');
       vi.spyOn(fs.promises, 'readdir').mockResolvedValue(['bundle.js', 'bundle.js.map'] as never);
       vi.spyOn(fs.promises, 'stat').mockResolvedValue({ size: 1000 } as fs.Stats);
       vi.spyOn(fs.promises, 'rm').mockResolvedValue(undefined);
@@ -700,7 +700,7 @@ describe('createSentryBuildPluginManager', () => {
     });
 
     it('should create a CLI client per project when multiple projects configured', async () => {
-      const buildPluginManager = createSentryBuildPluginManager(
+      const buildPluginManager = createMyTraceLightBuildPluginManager(
         {
           authToken: 'test-token',
           org: 'test-org',
@@ -709,7 +709,7 @@ describe('createSentryBuildPluginManager', () => {
         },
         {
           buildTool: 'webpack',
-          loggerPrefix: '[sentry-webpack-plugin]',
+          loggerPrefix: '[mytracelight-webpack-plugin]',
         },
       );
 
@@ -722,7 +722,7 @@ describe('createSentryBuildPluginManager', () => {
     });
 
     it('should create a CLI client for a single project', async () => {
-      const buildPluginManager = createSentryBuildPluginManager(
+      const buildPluginManager = createMyTraceLightBuildPluginManager(
         {
           authToken: 'test-token',
           org: 'test-org',
@@ -731,7 +731,7 @@ describe('createSentryBuildPluginManager', () => {
         },
         {
           buildTool: 'webpack',
-          loggerPrefix: '[sentry-webpack-plugin]',
+          loggerPrefix: '[mytracelight-webpack-plugin]',
         },
       );
 
@@ -741,7 +741,7 @@ describe('createSentryBuildPluginManager', () => {
     });
 
     it('should create a CLI client per project in direct upload mode', async () => {
-      const buildPluginManager = createSentryBuildPluginManager(
+      const buildPluginManager = createMyTraceLightBuildPluginManager(
         {
           authToken: 'test-token',
           org: 'test-org',
@@ -750,7 +750,7 @@ describe('createSentryBuildPluginManager', () => {
         },
         {
           buildTool: 'webpack',
-          loggerPrefix: '[sentry-webpack-plugin]',
+          loggerPrefix: '[mytracelight-webpack-plugin]',
         },
       );
 
@@ -768,7 +768,7 @@ describe('createSentryBuildPluginManager', () => {
     it('should pass project as string and projects as array when multiple projects configured', () => {
       const moduleMetadataCallback = vi.fn().mockReturnValue({ custom: 'metadata' });
 
-      createSentryBuildPluginManager(
+      createMyTraceLightBuildPluginManager(
         {
           authToken: 'test-token',
           org: 'test-org',
@@ -778,7 +778,7 @@ describe('createSentryBuildPluginManager', () => {
         },
         {
           buildTool: 'webpack',
-          loggerPrefix: '[sentry-webpack-plugin]',
+          loggerPrefix: '[mytracelight-webpack-plugin]',
         },
       );
 
@@ -793,7 +793,7 @@ describe('createSentryBuildPluginManager', () => {
     it('should pass project as string and projects as array with single project', () => {
       const moduleMetadataCallback = vi.fn().mockReturnValue({ custom: 'metadata' });
 
-      createSentryBuildPluginManager(
+      createMyTraceLightBuildPluginManager(
         {
           authToken: 'test-token',
           org: 'test-org',
@@ -803,7 +803,7 @@ describe('createSentryBuildPluginManager', () => {
         },
         {
           buildTool: 'webpack',
-          loggerPrefix: '[sentry-webpack-plugin]',
+          loggerPrefix: '[mytracelight-webpack-plugin]',
         },
       );
 
@@ -818,7 +818,7 @@ describe('createSentryBuildPluginManager', () => {
     it('should pass undefined for projects when no project configured', () => {
       const moduleMetadataCallback = vi.fn().mockReturnValue({ custom: 'metadata' });
 
-      createSentryBuildPluginManager(
+      createMyTraceLightBuildPluginManager(
         {
           authToken: 'test-token',
           org: 'test-org',
@@ -827,7 +827,7 @@ describe('createSentryBuildPluginManager', () => {
         },
         {
           buildTool: 'webpack',
-          loggerPrefix: '[sentry-webpack-plugin]',
+          loggerPrefix: '[mytracelight-webpack-plugin]',
         },
       );
 
@@ -844,7 +844,7 @@ describe('createSentryBuildPluginManager', () => {
     it('should not pass sentry-trace or baggage headers to the CLI client', async () => {
       mockSourcemapInject.mockResolvedValue(undefined);
 
-      const buildPluginManager = createSentryBuildPluginManager(
+      const buildPluginManager = createMyTraceLightBuildPluginManager(
         {
           authToken: 'test-token',
           org: 'test-org',
@@ -853,7 +853,7 @@ describe('createSentryBuildPluginManager', () => {
         },
         {
           buildTool: 'webpack',
-          loggerPrefix: '[sentry-webpack-plugin]',
+          loggerPrefix: '[mytracelight-webpack-plugin]',
         },
       );
 
@@ -878,7 +878,7 @@ describe('createSentryBuildPluginManager', () => {
     });
 
     function createManagerWithLegacyUpload(uploadLegacySourcemaps: unknown) {
-      return createSentryBuildPluginManager(
+      return createMyTraceLightBuildPluginManager(
         {
           authToken: 'test-token',
           org: 'test-org',
@@ -888,7 +888,7 @@ describe('createSentryBuildPluginManager', () => {
             uploadLegacySourcemaps: uploadLegacySourcemaps as string,
           },
         },
-        { buildTool: 'webpack', loggerPrefix: '[sentry-webpack-plugin]' },
+        { buildTool: 'webpack', loggerPrefix: '[mytracelight-webpack-plugin]' },
       );
     }
 
@@ -896,7 +896,7 @@ describe('createSentryBuildPluginManager', () => {
       const manager = createManagerWithLegacyUpload({
         paths: ['./dist'],
         urlPrefix: '~/static/js',
-        ignoreFile: '.sentryignore',
+        ignoreFile: '.mytracelightignore',
       });
 
       await manager.createRelease();
@@ -905,7 +905,7 @@ describe('createSentryBuildPluginManager', () => {
         expect.objectContaining({
           directory: './dist',
           urlPrefix: '~/static/js',
-          ignoreFile: '.sentryignore',
+          ignoreFile: '.mytracelightignore',
         }),
       );
     });
@@ -921,12 +921,12 @@ describe('createSentryBuildPluginManager', () => {
     });
 
     it('does not apply the node_modules default when an ignoreFile is set', async () => {
-      const manager = createManagerWithLegacyUpload({ paths: ['./dist'], ignoreFile: '.sentryignore' });
+      const manager = createManagerWithLegacyUpload({ paths: ['./dist'], ignoreFile: '.mytracelightignore' });
 
       await manager.createRelease();
 
       expect(mockSourcemapUpload).toHaveBeenCalledWith(
-        expect.objectContaining({ directory: './dist', ignore: undefined, ignoreFile: '.sentryignore' }),
+        expect.objectContaining({ directory: './dist', ignore: undefined, ignoreFile: '.mytracelightignore' }),
       );
     });
 
@@ -946,7 +946,7 @@ describe('createSentryBuildPluginManager', () => {
     });
 
     it('should create a deploy record on the first call', async () => {
-      const manager = createSentryBuildPluginManager(
+      const manager = createMyTraceLightBuildPluginManager(
         {
           authToken: 'test-token',
           org: 'test-org',
@@ -956,7 +956,7 @@ describe('createSentryBuildPluginManager', () => {
             deploy: { env: 'production' },
           },
         },
-        { buildTool: 'webpack', loggerPrefix: '[sentry-webpack-plugin]' },
+        { buildTool: 'webpack', loggerPrefix: '[mytracelight-webpack-plugin]' },
       );
 
       await manager.createRelease();
@@ -968,7 +968,7 @@ describe('createSentryBuildPluginManager', () => {
     });
 
     it('should not create duplicate deploy records when createRelease is called multiple times on the same instance', async () => {
-      const manager = createSentryBuildPluginManager(
+      const manager = createMyTraceLightBuildPluginManager(
         {
           authToken: 'test-token',
           org: 'test-org',
@@ -978,7 +978,7 @@ describe('createSentryBuildPluginManager', () => {
             deploy: { env: 'production' },
           },
         },
-        { buildTool: 'webpack', loggerPrefix: '[sentry-webpack-plugin]' },
+        { buildTool: 'webpack', loggerPrefix: '[mytracelight-webpack-plugin]' },
       );
 
       await manager.createRelease();
@@ -989,7 +989,7 @@ describe('createSentryBuildPluginManager', () => {
     });
 
     it('should not create duplicate deploy records across separate plugin instances with the same release name', async () => {
-      const managerA = createSentryBuildPluginManager(
+      const managerA = createMyTraceLightBuildPluginManager(
         {
           authToken: 'test-token',
           org: 'test-org',
@@ -999,10 +999,10 @@ describe('createSentryBuildPluginManager', () => {
             deploy: { env: 'production' },
           },
         },
-        { buildTool: 'webpack', loggerPrefix: '[sentry-webpack-plugin]' },
+        { buildTool: 'webpack', loggerPrefix: '[mytracelight-webpack-plugin]' },
       );
 
-      const managerB = createSentryBuildPluginManager(
+      const managerB = createMyTraceLightBuildPluginManager(
         {
           authToken: 'test-token',
           org: 'test-org',
@@ -1012,7 +1012,7 @@ describe('createSentryBuildPluginManager', () => {
             deploy: { env: 'production' },
           },
         },
-        { buildTool: 'webpack', loggerPrefix: '[sentry-webpack-plugin]' },
+        { buildTool: 'webpack', loggerPrefix: '[mytracelight-webpack-plugin]' },
       );
 
       await managerA.createRelease();
@@ -1022,7 +1022,7 @@ describe('createSentryBuildPluginManager', () => {
     });
 
     it('should allow deploys for different release names', async () => {
-      const managerA = createSentryBuildPluginManager(
+      const managerA = createMyTraceLightBuildPluginManager(
         {
           authToken: 'test-token',
           org: 'test-org',
@@ -1032,10 +1032,10 @@ describe('createSentryBuildPluginManager', () => {
             deploy: { env: 'production' },
           },
         },
-        { buildTool: 'webpack', loggerPrefix: '[sentry-webpack-plugin]' },
+        { buildTool: 'webpack', loggerPrefix: '[mytracelight-webpack-plugin]' },
       );
 
-      const managerB = createSentryBuildPluginManager(
+      const managerB = createMyTraceLightBuildPluginManager(
         {
           authToken: 'test-token',
           org: 'test-org',
@@ -1045,7 +1045,7 @@ describe('createSentryBuildPluginManager', () => {
             deploy: { env: 'production' },
           },
         },
-        { buildTool: 'webpack', loggerPrefix: '[sentry-webpack-plugin]' },
+        { buildTool: 'webpack', loggerPrefix: '[mytracelight-webpack-plugin]' },
       );
 
       await managerA.createRelease();
@@ -1061,14 +1061,14 @@ describe('createSentryBuildPluginManager', () => {
     });
 
     it('should not create a deploy when deploy option is not set', async () => {
-      const manager = createSentryBuildPluginManager(
+      const manager = createMyTraceLightBuildPluginManager(
         {
           authToken: 'test-token',
           org: 'test-org',
           project: 'test-project',
           release: { name: 'test-release' },
         },
-        { buildTool: 'webpack', loggerPrefix: '[sentry-webpack-plugin]' },
+        { buildTool: 'webpack', loggerPrefix: '[mytracelight-webpack-plugin]' },
       );
 
       await manager.createRelease();

@@ -1,5 +1,5 @@
-import type { TransactionEvent } from '@sentry/core';
-import { createStackParser, setCurrentClient, startSpan } from '@sentry/core';
+import type { TransactionEvent } from '@mytracelight/core';
+import { createStackParser, setCurrentClient, startSpan } from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { VercelEdgeClient } from '../src/index';
 import { winterCGFetchIntegration } from '../src/integrations/wintercg-fetch';
@@ -22,7 +22,7 @@ describe('winterCGFetchIntegration', () => {
 
     const transactions: TransactionEvent[] = [];
     const client = new VercelEdgeClient({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       tracesSampleRate: 1,
       traceLifecycle: 'static',
       integrations: [winterCGFetchIntegration()],

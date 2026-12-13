@@ -1,7 +1,7 @@
 import { RunnableLambda } from '@langchain/core/runnables';
 import { FakeListChatModel } from '@langchain/core/utils/testing';
 import { END, MessagesAnnotation, START, StateGraph } from '@langchain/langgraph';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const user = content => ({ messages: [{ role: 'user', content }] });
@@ -17,7 +17,7 @@ function weatherGraph(name, model) {
 async function run() {
   const model = new FakeListChatModel({ responses: ['Sunny'] });
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     const graph = weatherGraph('weather_graph', model);
 
     for await (const _chunk of await graph.stream(user('Read the whole stream'))) {
@@ -77,7 +77,7 @@ async function run() {
         // drain
       }
     }).invoke(user('Stream inside a parent run'), { callbacks: [parentCallback] });
-    Sentry.startSpan(
+    MyTraceLight.startSpan(
       { name: 'parent callbacks', attributes: { 'test.parent_saw_graph_run': parentSawGraphRun } },
       () => {},
     );

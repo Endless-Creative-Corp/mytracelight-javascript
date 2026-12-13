@@ -1,5 +1,5 @@
-import type { ServerTunnelOptions } from '@sentry/core';
-import { serveTunnelIntegration as nodeServeTunnelIntegration } from '@sentry/node';
+import type { ServerTunnelOptions } from '@mytracelight/core';
+import { serveTunnelIntegration as nodeServeTunnelIntegration } from '@mytracelight/node';
 
 export function serveTunnelIntegration(options: ServerTunnelOptions = {}) {
   const isVercelDeployment = !!process.env.VERCEL && process.env.VERCEL_ENV !== 'development';

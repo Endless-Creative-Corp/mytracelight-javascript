@@ -1,6 +1,6 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import postgres from 'postgres';
-import { waitForConnection } from '@sentry-internal/node-integration-tests';
+import { waitForConnection } from '@mytracelight-internal/node-integration-tests';
 
 const TEST_DB_URL = 'postgres://test:test@localhost:5444/test_db';
 
@@ -14,7 +14,7 @@ async function run() {
   await waitForConnection(() => probeSql`SELECT 1`);
   await probeSql.end();
 
-  await Sentry.startSpan({ name: 'Test Transaction', op: 'transaction' }, async () => {
+  await MyTraceLight.startSpan({ name: 'Test Transaction', op: 'transaction' }, async () => {
     try {
       await testDbSql`SELECT 1 AS test_db_new_connection`;
       await testDbSql`SELECT 1 AS test_db_open_connection`;

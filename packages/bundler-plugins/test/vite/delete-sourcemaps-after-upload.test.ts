@@ -4,13 +4,13 @@ import * as path from 'path';
 import { build, createBuilder } from 'vite';
 import type { Plugin, ResolvedConfig } from 'vite';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { sentryVitePlugin } from '../../src/vite';
+import { mytracelightVitePlugin } from '../../src/vite';
 import type { InternalOptions, Options } from '../../src/core';
 
 const { mockSourcemapUpload } = vi.hoisted(() => ({ mockSourcemapUpload: vi.fn() }));
 
-vi.mock('sentry', () => ({
-  createSentrySDK: () => ({
+vi.mock('../../src/core/mytracelight-cli', () => ({
+  createMyTraceLightSDK: () => ({
     release: { create: vi.fn(), finalize: vi.fn(), 'set-commits': vi.fn(), deploy: vi.fn() },
     sourcemap: { upload: mockSourcemapUpload, inject: vi.fn() },
     run: vi.fn(),
@@ -57,7 +57,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (vite)', () => {
       uploads.push({ directory, files });
     });
 
-    root = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-vite-delete-maps-'));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-vite-delete-maps-'));
     entry = path.join(root, 'main.js');
     outDir = path.join(root, 'dist');
     // A dynamic import makes Vite's import analysis regenerate the source map in `generateBundle`.
@@ -75,7 +75,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (vite)', () => {
       configFile: false as const,
       logLevel: 'silent' as const,
       root,
-      plugins: [...sentryVitePlugin({ ...credentials, ...pluginOptions }), ...plugins],
+      plugins: [...mytracelightVitePlugin({ ...credentials, ...pluginOptions }), ...plugins],
       build: { outDir, minify: false as const, rollupOptions: { input: entry } },
     };
   }
@@ -250,7 +250,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (vite)', () => {
       ...config,
       plugins: [
         sdkPlugin,
-        ...sentryVitePlugin({ ...credentials, sourcemaps: { sdkDeleteSourceMaps: () => deleteMaps } }),
+        ...mytracelightVitePlugin({ ...credentials, sourcemaps: { sdkDeleteSourceMaps: () => deleteMaps } }),
       ],
     });
 
@@ -379,7 +379,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (vite)', () => {
   });
 
   it('uploads a client build and an SSR build of the same plugin instances on their own', async () => {
-    const plugins = sentryVitePlugin(credentials);
+    const plugins = mytracelightVitePlugin(credentials);
     const serverOutDir = path.join(root, 'dist-server');
 
     await build({ ...viteConfig({}), plugins });

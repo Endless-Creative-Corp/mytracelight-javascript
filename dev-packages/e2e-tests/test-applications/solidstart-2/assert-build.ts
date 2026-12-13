@@ -9,7 +9,7 @@ import {
   findSourceMappingUrlComments,
   getChunkUploadPosts,
   loadMockServerResults,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 
 const CLIENT_OUTPUT = path.join('.output', 'public');
 const SERVER_OUTPUT = path.join('.output', 'server');
@@ -24,7 +24,7 @@ const debugIdsWithoutSourceMap = [
 ];
 
 // The app does not set `build.sourcemap`, so the SDK enables hidden maps and asks the bundler plugin to
-// remove them from the client output, also when no upload runs. `@sentry/nitro` handles the server output.
+// remove them from the client output, also when no upload runs. `@mytracelight/nitro` handles the server output.
 if (process.env.E2E_NO_UPLOAD) {
   assert.deepEqual(findSourceMapFiles({ outputDir: CLIENT_OUTPUT }), [], `Expected no source maps in ${CLIENT_OUTPUT}`);
   assert.deepEqual(
@@ -33,7 +33,7 @@ if (process.env.E2E_NO_UPLOAD) {
     `Expected no sourceMappingURL comments in ${CLIENT_OUTPUT}`,
   );
 } else if (process.env.E2E_VARIANT === 'manual-upload') {
-  // `upload: false` with `delete: false`: nothing reaches Sentry, and the hidden maps Sentry turned on
+  // `upload: false` with `delete: false`: nothing reaches MyTraceLight, and the hidden maps MyTraceLight turned on
   // stay with the debug IDs of their chunks, ready for an upload with the CLI.
   assert.deepEqual(getChunkUploadPosts(loadMockServerResults()), [], 'Expected no source map upload');
 

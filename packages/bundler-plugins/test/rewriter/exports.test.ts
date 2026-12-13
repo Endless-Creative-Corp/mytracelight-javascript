@@ -127,11 +127,11 @@ describe('findNamedExports', () => {
 describe('wrapLocalBinding', () => {
   it('binds the wrapper after the declaration and reuses it', () => {
     const output = rewrite('class A {}\nexport { A };', (state, ast) => {
-      expect(wrapLocalBinding(state, 'A', ast.body[0]!, wrap)).toBe('__SENTRY_WRAPPED_A__');
-      expect(wrapLocalBinding(state, 'A', ast.body[0]!, wrap)).toBe('__SENTRY_WRAPPED_A__');
+      expect(wrapLocalBinding(state, 'A', ast.body[0]!, wrap)).toBe('__MYTRACELIGHT_WRAPPED_A__');
+      expect(wrapLocalBinding(state, 'A', ast.body[0]!, wrap)).toBe('__MYTRACELIGHT_WRAPPED_A__');
       expect(state.needsImport).toBe(true);
     });
-    expect(output).toBe('class A {}\nconst __SENTRY_WRAPPED_A__ = wrap(A);\n\nexport { A };');
+    expect(output).toBe('class A {}\nconst __MYTRACELIGHT_WRAPPED_A__ = wrap(A);\n\nexport { A };');
   });
 });
 
@@ -140,18 +140,18 @@ describe('wrapInlineExport', () => {
     const output = rewrite('export class A {}', (state, ast) => {
       expect(wrapInlineExport(state, namedExportsOf(ast)[0]!, 'A', wrap)).toBe(true);
     });
-    expect(output).toBe('export { __SENTRY_WRAPPED_A__ as A };\nclass A {}\nconst __SENTRY_WRAPPED_A__ = wrap(A);\n');
+    expect(output).toBe('export { __MYTRACELIGHT_WRAPPED_A__ as A };\nclass A {}\nconst __MYTRACELIGHT_WRAPPED_A__ = wrap(A);\n');
   });
 
   it.each([
-    ['@dec export class A {}', 'export { __SENTRY_WRAPPED_A__ as A };\n@dec class A {}'],
-    ['export @dec class A {}', 'export { __SENTRY_WRAPPED_A__ as A };\n@dec class A {}'],
-    ['export abstract class A {}', 'export { __SENTRY_WRAPPED_A__ as A };\nabstract class A {}'],
+    ['@dec export class A {}', 'export { __MYTRACELIGHT_WRAPPED_A__ as A };\n@dec class A {}'],
+    ['export @dec class A {}', 'export { __MYTRACELIGHT_WRAPPED_A__ as A };\n@dec class A {}'],
+    ['export abstract class A {}', 'export { __MYTRACELIGHT_WRAPPED_A__ as A };\nabstract class A {}'],
   ])('keeps the class modifiers of `%s`', (code, expected) => {
     const output = rewrite(code, (state, ast) => {
       expect(wrapInlineExport(state, namedExportsOf(ast)[0]!, 'A', wrap)).toBe(true);
     });
-    expect(output).toBe(`${expected}\nconst __SENTRY_WRAPPED_A__ = wrap(A);\n`);
+    expect(output).toBe(`${expected}\nconst __MYTRACELIGHT_WRAPPED_A__ = wrap(A);\n`);
   });
 
   it('wraps an exported function', () => {
@@ -159,8 +159,8 @@ describe('wrapInlineExport', () => {
       wrapInlineExport(state, namedExportsOf(ast)[0]!, 'load', wrap);
     });
     expect(output).toContain('async function load() {}');
-    expect(output).toContain('const __SENTRY_WRAPPED_load__ = wrap(load);');
-    expect(output).toContain('export { __SENTRY_WRAPPED_load__ as load };');
+    expect(output).toContain('const __MYTRACELIGHT_WRAPPED_load__ = wrap(load);');
+    expect(output).toContain('export { __MYTRACELIGHT_WRAPPED_load__ as load };');
   });
 
   it('keeps the other names of the same declaration exported', () => {
@@ -168,7 +168,7 @@ describe('wrapInlineExport', () => {
       wrapInlineExport(state, namedExportsOf(ast)[0]!, 'load', wrap);
     });
     expect(output).toContain('const load = () => {}, prerender = true;');
-    expect(output).toContain('export { __SENTRY_WRAPPED_load__ as load, prerender };');
+    expect(output).toContain('export { __MYTRACELIGHT_WRAPPED_load__ as load, prerender };');
   });
 
   it('wraps two names of the same declaration', () => {
@@ -179,11 +179,11 @@ describe('wrapInlineExport', () => {
     });
     expect(output).toBe(
       [
-        'export { __SENTRY_WRAPPED_load__ as load, __SENTRY_WRAPPED_actions__ as actions };',
+        'export { __MYTRACELIGHT_WRAPPED_load__ as load, __MYTRACELIGHT_WRAPPED_actions__ as actions };',
         'const load = () => {}, actions = {};',
-        'const __SENTRY_WRAPPED_load__ = wrap(load);',
+        'const __MYTRACELIGHT_WRAPPED_load__ = wrap(load);',
         '',
-        'const __SENTRY_WRAPPED_actions__ = wrap(actions);',
+        'const __MYTRACELIGHT_WRAPPED_actions__ = wrap(actions);',
         '',
       ].join('\n'),
     );
@@ -225,10 +225,10 @@ describe('wrapSpecifierExports', () => {
     expect(output).toBe(
       [
         'function load() {}',
-        'const __SENTRY_WRAPPED_load__ = wrap(load);',
+        'const __MYTRACELIGHT_WRAPPED_load__ = wrap(load);',
         '',
         'const other = 1;',
-        'export { __SENTRY_WRAPPED_load__ as load };',
+        'export { __MYTRACELIGHT_WRAPPED_load__ as load };',
         'export { other };',
       ].join('\n'),
     );
@@ -236,22 +236,22 @@ describe('wrapSpecifierExports', () => {
 
   it('re-points an aliased specifier', () => {
     const output = wrapNamed('const impl = () => {};\nexport { impl as load };', 'load');
-    expect(output).toContain('const __SENTRY_WRAPPED_impl__ = wrap(impl);');
-    expect(output).toContain('export { __SENTRY_WRAPPED_impl__ as load };');
+    expect(output).toContain('const __MYTRACELIGHT_WRAPPED_impl__ = wrap(impl);');
+    expect(output).toContain('export { __MYTRACELIGHT_WRAPPED_impl__ as load };');
   });
 
   it('re-points a string literal export name', () => {
     const output = wrapNamed('const impl = () => {};\nexport { impl as "load" };', 'load');
-    expect(output).toContain('export { __SENTRY_WRAPPED_impl__ as load };');
+    expect(output).toContain('export { __MYTRACELIGHT_WRAPPED_impl__ as load };');
   });
 
   it('binds a re-export under a private name', () => {
     const output = wrapNamed("export { load, other } from './shared';", 'load');
     expect(output).toBe(
       [
-        "import { load as __SENTRY_REEXPORT_load__ } from './shared';",
-        'const __SENTRY_WRAPPED_load__ = wrap(__SENTRY_REEXPORT_load__);',
-        'export { __SENTRY_WRAPPED_load__ as load };',
+        "import { load as __MYTRACELIGHT_REEXPORT_load__ } from './shared';",
+        'const __MYTRACELIGHT_WRAPPED_load__ = wrap(__MYTRACELIGHT_REEXPORT_load__);',
+        'export { __MYTRACELIGHT_WRAPPED_load__ as load };',
         "export { other } from './shared';",
       ].join('\n'),
     );
@@ -259,7 +259,7 @@ describe('wrapSpecifierExports', () => {
 
   it('wraps an imported binding that is exported again', () => {
     const output = wrapNamed("import { load } from './shared';\nexport { load };", 'load');
-    expect(output).toContain("import { load } from './shared';\nconst __SENTRY_WRAPPED_load__ = wrap(load);");
+    expect(output).toContain("import { load } from './shared';\nconst __MYTRACELIGHT_WRAPPED_load__ = wrap(load);");
   });
 
   it('leaves type-only exports alone', () => {
@@ -281,16 +281,16 @@ describe('wrapDefaultExport', () => {
   it('wraps an object-literal default export', () => {
     expect(wrapDefault('export default { fetch() {} };')).toBe(
       [
-        'var __SENTRY_DEFAULT_EXPORT__ = { fetch() {} };',
-        'export { __SENTRY_DEFAULT_EXPORT__ as default };',
-        '__SENTRY_DEFAULT_EXPORT__ = wrap(__SENTRY_DEFAULT_EXPORT__);',
+        'var __MYTRACELIGHT_DEFAULT_EXPORT__ = { fetch() {} };',
+        'export { __MYTRACELIGHT_DEFAULT_EXPORT__ as default };',
+        '__MYTRACELIGHT_DEFAULT_EXPORT__ = wrap(__MYTRACELIGHT_DEFAULT_EXPORT__);',
       ].join('\n'),
     );
   });
 
   it('wraps a default export of an identifier', () => {
     expect(wrapDefault('const handler = {};\nexport default handler;')).toContain(
-      'var __SENTRY_DEFAULT_EXPORT__ = handler;',
+      'var __MYTRACELIGHT_DEFAULT_EXPORT__ = handler;',
     );
   });
 
@@ -298,9 +298,9 @@ describe('wrapDefaultExport', () => {
     expect(wrapDefault('export default class Handler {}')).toBe(
       [
         'class Handler {}',
-        'var __SENTRY_DEFAULT_EXPORT__ = Handler;',
-        'export { __SENTRY_DEFAULT_EXPORT__ as default };',
-        '__SENTRY_DEFAULT_EXPORT__ = wrap(Handler);',
+        'var __MYTRACELIGHT_DEFAULT_EXPORT__ = Handler;',
+        'export { __MYTRACELIGHT_DEFAULT_EXPORT__ as default };',
+        '__MYTRACELIGHT_DEFAULT_EXPORT__ = wrap(Handler);',
       ].join('\n'),
     );
   });
@@ -308,16 +308,16 @@ describe('wrapDefaultExport', () => {
   it('keeps the name `default` for an anonymous class', () => {
     expect(wrapDefault('export default class {}')).toBe(
       [
-        'var __SENTRY_DEFAULT_EXPORT__ = { default: class {} }.default;',
-        'export { __SENTRY_DEFAULT_EXPORT__ as default };',
-        '__SENTRY_DEFAULT_EXPORT__ = wrap(__SENTRY_DEFAULT_EXPORT__);',
+        'var __MYTRACELIGHT_DEFAULT_EXPORT__ = { default: class {} }.default;',
+        'export { __MYTRACELIGHT_DEFAULT_EXPORT__ as default };',
+        '__MYTRACELIGHT_DEFAULT_EXPORT__ = wrap(__MYTRACELIGHT_DEFAULT_EXPORT__);',
       ].join('\n'),
     );
   });
 
   it('wraps an anonymous function without a trailing semicolon', () => {
     expect(wrapDefault('export default function () {}')).toContain(
-      'var __SENTRY_DEFAULT_EXPORT__ = { default: function () {} }.default;',
+      'var __MYTRACELIGHT_DEFAULT_EXPORT__ = { default: function () {} }.default;',
     );
   });
 
@@ -325,12 +325,12 @@ describe('wrapDefaultExport', () => {
     [
       'a block comment',
       'export /* default handler */ default /* the default */ { fetch() {} };',
-      'var __SENTRY_DEFAULT_EXPORT__ = /* the default */ { fetch() {} };',
+      'var __MYTRACELIGHT_DEFAULT_EXPORT__ = /* the default */ { fetch() {} };',
     ],
     [
       'a line comment',
       'export // default handler\ndefault { fetch() {} };',
-      'var __SENTRY_DEFAULT_EXPORT__ = { fetch() {} };',
+      'var __MYTRACELIGHT_DEFAULT_EXPORT__ = { fetch() {} };',
     ],
   ])('finds the `default` keyword past %s that names it', (_, code, expected) => {
     expect(wrapDefault(code)).toContain(expected);
@@ -345,7 +345,7 @@ describe('wrapDefaultExport', () => {
       },
       'module.js',
     );
-    expect(output).toBe('class A {}\nconst __SENTRY_WRAPPED_A__ = wrap(A);\n\nexport default __SENTRY_WRAPPED_A__;');
+    expect(output).toBe('class A {}\nconst __MYTRACELIGHT_WRAPPED_A__ = wrap(A);\n\nexport default __MYTRACELIGHT_WRAPPED_A__;');
   });
 });
 
@@ -364,9 +364,9 @@ describe('wrapDefaultSpecifier', () => {
     expect(output).toBe(
       [
         'const handler = {};',
-        'var __SENTRY_DEFAULT_EXPORT__ = handler;',
-        'export { __SENTRY_DEFAULT_EXPORT__ as default };',
-        '__SENTRY_DEFAULT_EXPORT__ = wrap(handler);',
+        'var __MYTRACELIGHT_DEFAULT_EXPORT__ = handler;',
+        'export { __MYTRACELIGHT_DEFAULT_EXPORT__ as default };',
+        '__MYTRACELIGHT_DEFAULT_EXPORT__ = wrap(handler);',
       ].join('\n'),
     );
   });
@@ -381,16 +381,16 @@ describe('wrapDefaultSpecifier', () => {
       },
       'module.js',
     );
-    expect(output).toContain('var __SENTRY_DEFAULT_EXPORT__ = wrap(handler);');
+    expect(output).toContain('var __MYTRACELIGHT_DEFAULT_EXPORT__ = wrap(handler);');
   });
 });
 
 describe('wrapDefaultReexport', () => {
   it.each([
-    ["export { default } from './handler';", "import __SENTRY_REEXPORT_default__ from './handler';"],
+    ["export { default } from './handler';", "import __MYTRACELIGHT_REEXPORT_default__ from './handler';"],
     [
       "export { handler as default } from './handler';",
-      "import { handler as __SENTRY_REEXPORT_default__ } from './handler';",
+      "import { handler as __MYTRACELIGHT_REEXPORT_default__ } from './handler';",
     ],
   ])('wraps %s', (code, importStatement) => {
     const output = rewrite(
@@ -405,8 +405,8 @@ describe('wrapDefaultReexport', () => {
     expect(output).toBe(
       [
         importStatement,
-        'var __SENTRY_DEFAULT_EXPORT__ = wrap(__SENTRY_REEXPORT_default__);',
-        'export { __SENTRY_DEFAULT_EXPORT__ as default };',
+        'var __MYTRACELIGHT_DEFAULT_EXPORT__ = wrap(__MYTRACELIGHT_REEXPORT_default__);',
+        'export { __MYTRACELIGHT_DEFAULT_EXPORT__ as default };',
       ].join('\n'),
     );
   });

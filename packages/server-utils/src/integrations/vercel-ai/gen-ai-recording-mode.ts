@@ -1,4 +1,4 @@
-import type { Client } from '@sentry/core';
+import type { Client } from '@mytracelight/core';
 
 const eveRecordingClients = new WeakSet<Client>();
 
@@ -15,7 +15,7 @@ const eveRecordingClients = new WeakSet<Client>();
  *
  * `ai` >= 7.0.163 strips content from calls with these flags set to false and publishes no channel result. The
  * subscriber then reads the result itself and honors the per-call flags, so this mode only applies to results
- * `ai` publishes. eve >= 1.0.0-rc.10 sets the flags from `Sentry.eveInstrumentation()`'s `tracePolicy`.
+ * `ai` publishes. eve >= 1.0.0-rc.10 sets the flags from `MyTraceLight.eveInstrumentation()`'s `tracePolicy`.
  */
 export function markEveGenAiRecordingDefault(client: Client): void {
   eveRecordingClients.add(client);

@@ -1,5 +1,5 @@
 import { createReadableStreamFromReadable } from '@react-router/node';
-import * as Sentry from '@sentry/react-router';
+import * as MyTraceLight from '@mytracelight/react-router';
 import { randomBytes } from 'node:crypto';
 import { renderToPipeableStream } from 'react-dom/server';
 import { ServerRouter } from 'react-router';
@@ -7,7 +7,7 @@ import { type HandleErrorFunction } from 'react-router';
 
 const ABORT_DELAY = 5_000;
 
-const handleRequest = Sentry.createSentryHandleRequest({
+const handleRequest = MyTraceLight.createMyTraceLightHandleRequest({
   streamTimeout: ABORT_DELAY,
   ServerRouter,
   renderToPipeableStream,
@@ -17,6 +17,6 @@ const handleRequest = Sentry.createSentryHandleRequest({
 
 export default handleRequest;
 
-export const handleError: HandleErrorFunction = Sentry.createSentryHandleError({ logErrors: true });
+export const handleError: HandleErrorFunction = MyTraceLight.createMyTraceLightHandleError({ logErrors: true });
 
-export const instrumentations = [Sentry.createSentryServerInstrumentation()];
+export const instrumentations = [MyTraceLight.createMyTraceLightServerInstrumentation()];

@@ -1,10 +1,10 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { __flueBindAgentModule, init, instrument, useModel, useTool } from '@flue/runtime';
 import { start } from '@flue/runtime/node';
 import { fauxAssistantMessage, fauxProvider, fauxToolCall } from '@earendil-works/pi-ai/providers/faux';
 import * as v from 'valibot';
 
-instrument(Sentry.createFlueInstrumentation());
+instrument(MyTraceLight.createFlueInstrumentation());
 
 const faux = fauxProvider({
   provider: 'faux',
@@ -22,13 +22,13 @@ function Hello() {
     description: 'Get the current weather for a city.',
     input: v.object({ city: v.string() }),
     run: ({ data }) =>
-      Sentry.startSpan({ name: 'weather lookup' }, () => `It is 21 degrees and sunny in ${data.city}.`),
+      MyTraceLight.startSpan({ name: 'weather lookup' }, () => `It is 21 degrees and sunny in ${data.city}.`),
   });
   return 'You are a helpful assistant.';
 }
 __flueBindAgentModule(Hello, { identity: 'Hello' });
 
-await Sentry.startSpan({ name: 'flue-test', op: 'function' }, async () => {
+await MyTraceLight.startSpan({ name: 'flue-test', op: 'function' }, async () => {
   const flue = await start({ agents: [Hello], providers: [faux.provider] });
   const agent = init(Hello, { id: 'e2e' });
   const receipt = await agent.dispatch('What is the weather in Berlin?');
@@ -36,4 +36,4 @@ await Sentry.startSpan({ name: 'flue-test', op: 'function' }, async () => {
   await flue[Symbol.asyncDispose]?.();
 });
 
-await Sentry.flush(2000);
+await MyTraceLight.flush(2000);

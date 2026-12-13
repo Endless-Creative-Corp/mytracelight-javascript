@@ -1,4 +1,4 @@
-fetch('http://sentry-test-site-fetch.example/', {
+fetch('http://mytracelight-test-site-fetch.example/', {
   headers: {
     foo: 'fetch',
   },
@@ -6,6 +6,6 @@ fetch('http://sentry-test-site-fetch.example/', {
 
 const xhr = new XMLHttpRequest();
 
-xhr.open('GET', 'http://sentry-test-site-xhr.example/');
+xhr.open('GET', 'http://mytracelight-test-site-xhr.example/');
 xhr.setRequestHeader('foo', 'xhr');
 xhr.send();

@@ -9,7 +9,7 @@ afterAll(() => {
 // The `false` case is covered by the unit tests for `isLocalhostRequest`.
 test('sets sentry.is_localhost on every streamed span', async () => {
   const runner = createRunner(__dirname, 'index.ts')
-    .withMockSentryServer()
+    .withMockMyTraceLightServer()
     .expect({
       span: container => {
         expect(container.items.some(span => span.is_segment)).toBe(true);

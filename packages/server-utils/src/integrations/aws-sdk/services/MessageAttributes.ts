@@ -1,15 +1,15 @@
-import type { SerializedTraceData } from '@sentry/core';
-import { debug, uniq } from '@sentry/core';
+import type { SerializedTraceData } from '@mytracelight/core';
+import { debug, uniq } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../../../debug-build';
 import type { SNS, SQS } from '../aws-sdk.types';
 
 // https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-quotas.html
 export const MAX_MESSAGE_ATTRIBUTES = 10;
 
-// Sentry trace-propagation headers written into / read from AWS message attributes.
-const SENTRY_TRACE_HEADER = 'sentry-trace';
+// MyTraceLight trace-propagation headers written into / read from AWS message attributes.
+const MYTRACELIGHT_TRACE_HEADER = 'sentry-trace';
 const BAGGAGE_HEADER = 'baggage';
-const PROPAGATION_FIELDS = [SENTRY_TRACE_HEADER, BAGGAGE_HEADER];
+const PROPAGATION_FIELDS = [MYTRACELIGHT_TRACE_HEADER, BAGGAGE_HEADER];
 
 export interface AwsSdkContextObject {
   [key: string]: {
@@ -21,7 +21,7 @@ export interface AwsSdkContextObject {
 /**
  * Inject trace-propagation headers (from `getTraceData({ span })`) into an SQS/SNS message-attribute
  * map, so the consumer can continue the trace. Respects the SQS 10-attribute quota. Mirrors the OTel
- * integration's `injectPropagationContext`, but writes Sentry's `sentry-trace`/`baggage` instead of
+ * integration's `injectPropagationContext`, but writes MyTraceLight's `sentry-trace`/`baggage` instead of
  * W3C headers. Callers pass the precomputed headers so batch sends serialize them only once.
  */
 export function injectPropagationContext(
@@ -52,14 +52,14 @@ export function injectPropagationContext(
 /** Read the propagation headers back off a received SQS message, if present. */
 export function extractPropagationHeaders(
   message: SQS.Message,
-): { sentryTrace?: string; baggage?: string } | undefined {
+): { mytracelightTrace?: string; baggage?: string } | undefined {
   const carrier = (message.MessageAttributes ?? {}) as AwsSdkContextObject;
-  const sentryTrace = carrier[SENTRY_TRACE_HEADER]?.StringValue ?? carrier[SENTRY_TRACE_HEADER]?.Value;
-  if (!sentryTrace) {
+  const mytracelightTrace = carrier[MYTRACELIGHT_TRACE_HEADER]?.StringValue ?? carrier[MYTRACELIGHT_TRACE_HEADER]?.Value;
+  if (!mytracelightTrace) {
     return undefined;
   }
   return {
-    sentryTrace,
+    mytracelightTrace,
     baggage: carrier[BAGGAGE_HEADER]?.StringValue ?? carrier[BAGGAGE_HEADER]?.Value,
   };
 }

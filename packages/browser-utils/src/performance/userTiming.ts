@@ -1,12 +1,12 @@
 import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import type { IntegrationFn, Span, SpanAttributes, SpanAttributeValue } from '@sentry/core';
+import type { IntegrationFn, Span, SpanAttributes, SpanAttributeValue } from '@mytracelight/core';
 import {
   defineIntegration,
   isPrimitive,
   _INTERNAL_performanceTimeToSeconds,
   spanToJSON,
   stringMatchesSomePattern,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { getBrowserPerformanceAPI, startAndEndSpan } from './utils';
 import { getNavigationEntry } from '../web-vitals/utils';
 
@@ -77,15 +77,15 @@ const _userTimingIntegration = ((options: UserTimingOptions = {}) => {
 /**
  * Captures spans created with the browser's User Timing APIs, `performance.mark` and `performance.measure`.
  *
- * The integration must be explicitly added to `Sentry.init`. Entries are attached to the active pageload or
+ * The integration must be explicitly added to `MyTraceLight.init`. Entries are attached to the active pageload or
  * navigation span when it ends.
  *
  * @example
  * ```ts
- * Sentry.init({
+ * MyTraceLight.init({
  *   integrations: [
- *     Sentry.browserTracingIntegration(),
- *     Sentry.userTimingIntegration({
+ *     MyTraceLight.browserTracingIntegration(),
+ *     MyTraceLight.userTimingIntegration({
  *       ignore: ['third-party-mark', /framework-measure/],
  *     }),
  *   ],

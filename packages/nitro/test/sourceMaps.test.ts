@@ -1,7 +1,7 @@
 import type { NitroConfig } from 'nitro/types';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SentryNitroOptions } from '../src/config';
-import { setupSentryNitroModule } from '../src/config';
+import type { MyTraceLightNitroOptions } from '../src/config';
+import { setupMyTraceLightNitroModule } from '../src/config';
 import { configureSourcemapSettings, getPluginOptions, setupSourceMaps } from '../src/sourceMaps';
 
 vi.mock('../src/instruments/instrumentServer', () => ({
@@ -51,7 +51,7 @@ describe('getPluginOptions', () => {
     expect(options.sourcemaps?.sdkFilesToDeleteAfterUpload).toBeUndefined();
   });
 
-  it('respects user-provided filesToDeleteAfterUpload even when Sentry enabled sourcemaps', () => {
+  it('respects user-provided filesToDeleteAfterUpload even when MyTraceLight enabled sourcemaps', () => {
     const options = getPluginOptions(
       { sourcemaps: { filesToDeleteAfterUpload: ['dist/**/*.map'] } },
       true,
@@ -66,7 +66,7 @@ describe('getPluginOptions', () => {
     getPluginOptions({ debug: true }, true, '/project/.output/server');
 
     expect(logSpy).toHaveBeenCalledWith(
-      '[@sentry/nitro] Deleting the generated source maps after the upload: /project/.output/server/**/*.map',
+      '[@mytracelight/nitro] Deleting the generated source maps after the upload: /project/.output/server/**/*.map',
     );
     logSpy.mockRestore();
   });
@@ -84,41 +84,41 @@ describe('getPluginOptions', () => {
   });
 
   it('uses environment variables as fallback', () => {
-    process.env.SENTRY_ORG = 'env-org';
-    process.env.SENTRY_PROJECT = 'env-project';
-    process.env.SENTRY_AUTH_TOKEN = 'env-token';
-    process.env.SENTRY_URL = 'https://custom.sentry.io';
+    process.env.MYTRACELIGHT_ORG = 'env-org';
+    process.env.MYTRACELIGHT_PROJECT = 'env-project';
+    process.env.MYTRACELIGHT_AUTH_TOKEN = 'env-token';
+    process.env.MYTRACELIGHT_URL = 'https://custom.mytracelight.my.id';
 
     const options = getPluginOptions();
 
     expect(options.org).toBe('env-org');
     expect(options.project).toBe('env-project');
     expect(options.authToken).toBe('env-token');
-    expect(options.url).toBe('https://custom.sentry.io'); // sentryUrl maps to url
+    expect(options.url).toBe('https://custom.mytracelight.my.id'); // mytracelightUrl maps to url
   });
 
   it('prefers direct options over environment variables', () => {
-    process.env.SENTRY_ORG = 'env-org';
-    process.env.SENTRY_AUTH_TOKEN = 'env-token';
-    process.env.SENTRY_URL = 'https://env.sentry.io';
+    process.env.MYTRACELIGHT_ORG = 'env-org';
+    process.env.MYTRACELIGHT_AUTH_TOKEN = 'env-token';
+    process.env.MYTRACELIGHT_URL = 'https://env.mytracelight.my.id';
 
     const options = getPluginOptions({
       org: 'direct-org',
       authToken: 'direct-token',
-      sentryUrl: 'https://direct.sentry.io',
+      mytracelightUrl: 'https://direct.mytracelight.my.id',
     });
 
     expect(options.org).toBe('direct-org');
     expect(options.authToken).toBe('direct-token');
-    expect(options.url).toBe('https://direct.sentry.io');
+    expect(options.url).toBe('https://direct.mytracelight.my.id');
   });
 
   it('passes through all user options', () => {
-    const sentryOptions: SentryNitroOptions = {
+    const mytracelightOptions: MyTraceLightNitroOptions = {
       org: 'my-org',
       project: 'my-project',
       authToken: 'my-token',
-      sentryUrl: 'https://my-sentry.io',
+      mytracelightUrl: 'https://my-mytracelight.io',
       headers: { 'X-Custom': 'header' },
       debug: true,
       silent: true,
@@ -132,12 +132,12 @@ describe('getPluginOptions', () => {
       },
     };
 
-    const options = getPluginOptions(sentryOptions);
+    const options = getPluginOptions(mytracelightOptions);
 
     expect(options.org).toBe('my-org');
     expect(options.project).toBe('my-project');
     expect(options.authToken).toBe('my-token');
-    expect(options.url).toBe('https://my-sentry.io');
+    expect(options.url).toBe('https://my-mytracelight.io');
     expect(options.headers).toEqual({ 'X-Custom': 'header' });
     expect(options.debug).toBe(true);
     expect(options.silent).toBe(true);
@@ -187,7 +187,7 @@ describe('configureSourcemapSettings', () => {
     const result = configureSourcemapSettings(config);
 
     expect(config.sourcemap).toBe('hidden');
-    expect(result.sentryEnabledSourcemaps).toBe(true);
+    expect(result.mytracelightEnabledSourcemaps).toBe(true);
   });
 
   it('respects user explicitly disabling sourcemaps and warns', () => {
@@ -196,7 +196,7 @@ describe('configureSourcemapSettings', () => {
     const result = configureSourcemapSettings(config);
 
     expect(config.sourcemap).toBe(false);
-    expect(result.sentryEnabledSourcemaps).toBe(false);
+    expect(result.mytracelightEnabledSourcemaps).toBe(false);
     expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('explicitly disabled source maps'));
     warnSpy.mockRestore();
   });
@@ -223,7 +223,7 @@ describe('configureSourcemapSettings', () => {
     const result = configureSourcemapSettings(config);
 
     expect(config.sourcemap).toBe(true);
-    expect(result.sentryEnabledSourcemaps).toBe(false);
+    expect(result.mytracelightEnabledSourcemaps).toBe(false);
   });
 
   it('keeps sourcemap "hidden" when user already set it and does not enable deletion', () => {
@@ -231,7 +231,7 @@ describe('configureSourcemapSettings', () => {
     const result = configureSourcemapSettings(config);
 
     expect((config as { sourcemap?: unknown }).sourcemap).toBe('hidden');
-    expect(result.sentryEnabledSourcemaps).toBe(false);
+    expect(result.mytracelightEnabledSourcemaps).toBe(false);
   });
 
   it('keeps sourcemap "inline", warns, and does not enable uploads', () => {
@@ -240,7 +240,7 @@ describe('configureSourcemapSettings', () => {
     const result = configureSourcemapSettings(config);
 
     expect((config as { sourcemap?: unknown }).sourcemap).toBe('inline');
-    expect(result.sentryEnabledSourcemaps).toBe(false);
+    expect(result.mytracelightEnabledSourcemaps).toBe(false);
     expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('`sourcemap: "inline"`'));
     warnSpy.mockRestore();
   });
@@ -286,16 +286,16 @@ describe('configureSourcemapSettings', () => {
     [{ delete: false }, 'hidden', true],
     [{ delete: true }, 'hidden', true],
     [{ disable: true, upload: true }, 'hidden', true],
-  ] as const)('with an unset setting and `sourcemaps: %j` it sets %s', (sourcemaps, expected, sentryEnabled) => {
+  ] as const)('with an unset setting and `sourcemaps: %j` it sets %s', (sourcemaps, expected, mytracelightEnabled) => {
     const config: NitroConfig = {};
     const result = configureSourcemapSettings(config, { sourcemaps });
 
     expect(config.sourcemap).toBe(expected);
-    expect(result.sentryEnabledSourcemaps).toBe(sentryEnabled);
+    expect(result.mytracelightEnabledSourcemaps).toBe(mytracelightEnabled);
     expect(config.experimental?.sourcemapMinify).toBe(false);
   });
 
-  it('does not warn about `sourcemap: false` when Sentry uploads nothing', () => {
+  it('does not warn about `sourcemap: false` when MyTraceLight uploads nothing', () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
     configureSourcemapSettings({ sourcemap: false }, { sourcemaps: { upload: false } });
 
@@ -319,17 +319,17 @@ describe('getPluginOptions with the new source map options', () => {
       false,
       ['/output/server/**/*.map', 'extra/**'],
     ],
-    ['keeps the source maps Sentry enabled with `delete: false`', { delete: false }, true, undefined],
+    ['keeps the source maps MyTraceLight enabled with `delete: false`', { delete: false }, true, undefined],
     [
       'deletes only the user files with `delete: false`',
       { delete: false, filesToDeleteAfterUpload: ['extra/**'] },
       true,
       ['extra/**'],
     ],
-  ] as const)('%s', (_label, sourcemaps, sentryEnabled, expected) => {
+  ] as const)('%s', (_label, sourcemaps, mytracelightEnabled, expected) => {
     const result = getPluginOptions(
       { sourcemaps: { ...sourcemaps, filesToDeleteAfterUpload: sourcemaps.filesToDeleteAfterUpload?.slice() } },
-      sentryEnabled,
+      mytracelightEnabled,
       '/output/server',
     );
 
@@ -337,17 +337,17 @@ describe('getPluginOptions with the new source map options', () => {
   });
 });
 
-describe('setupSentryNitroModule', () => {
+describe('setupMyTraceLightNitroModule', () => {
   it('enables tracing', () => {
     const config: NitroConfig = {};
-    setupSentryNitroModule(config);
+    setupMyTraceLightNitroModule(config);
 
     expect(config.tracingChannel).toBe(true);
   });
 
-  it('adds the sentry module', () => {
+  it('adds the mytracelight module', () => {
     const config: NitroConfig = {};
-    setupSentryNitroModule(config);
+    setupMyTraceLightNitroModule(config);
 
     expect(config.modules).toBeDefined();
     expect(config.modules?.length).toBe(1);
@@ -355,7 +355,7 @@ describe('setupSentryNitroModule', () => {
 
   it('still adds module when sourcemaps are disabled', () => {
     const config: NitroConfig = {};
-    setupSentryNitroModule(config, { sourcemaps: { disable: true } });
+    setupMyTraceLightNitroModule(config, { sourcemaps: { disable: true } });
 
     expect(config.modules).toBeDefined();
     expect(config.modules?.length).toBe(1);

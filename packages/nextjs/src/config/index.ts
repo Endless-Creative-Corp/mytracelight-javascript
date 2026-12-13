@@ -1,2 +1,2 @@
-export { withSentryConfig } from './withSentryConfig';
-export type { SentryBuildOptions } from './types';
+export { withMyTraceLightConfig } from './withMyTraceLightConfig';
+export type { MyTraceLightBuildOptions } from './types';

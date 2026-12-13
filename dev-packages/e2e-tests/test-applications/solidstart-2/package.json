@@ -1,10 +1,10 @@
 {
   "name": "solidstart-2",
   "version": "0.0.0",
-  "//": "Sentry is initialized from server/plugins/sentry.ts, a Nitro plugin. Build-time instrumentation means there is no `--import` preload and nothing to copy into .output.",
+  "//": "MyTraceLight is initialized from server/plugins/mytracelight.ts, a Nitro plugin. Build-time instrumentation means there is no `--import` preload and nothing to copy into .output.",
   "scripts": {
     "clean": "pnpx rimraf node_modules pnpm-lock.yaml .nitro .output",
-    "build": "with-mock-sentry-sourcemaps-server vite build",
+    "build": "with-mock-mytracelight-sourcemaps-server vite build",
     "preview": "HOST=localhost PORT=3030 vite preview",
     "start": "HOST=localhost PORT=3030 node .output/server/index.mjs",
     "test:prod": "TEST_ENV=production playwright test",
@@ -19,12 +19,12 @@
   },
   "type": "module",
   "dependencies": {
-    "@sentry/solidstart": "file:../../packed/sentry-solidstart-packed.tgz",
+    "@mytracelight/solidstart": "file:../../packed/mytracelight-solidstart-packed.tgz",
     "nitro": "3.0.260610-beta"
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",
-    "@sentry-internal/test-utils": "file:../../packed/sentry-internal-test-utils-packed.tgz",
+    "@mytracelight-internal/test-utils": "file:../../packed/mytracelight-internal-test-utils-packed.tgz",
     "@solidjs/meta": "^0.29.4",
     "@solidjs/router": "^1.0.0",
     "@solidjs/start": "2.0.2",
@@ -36,7 +36,7 @@
   "engines": {
     "node": ">=24"
   },
-  "sentryTest": {
+  "mytracelightTest": {
     "optional": true,
     "optionalVariants": [
       {

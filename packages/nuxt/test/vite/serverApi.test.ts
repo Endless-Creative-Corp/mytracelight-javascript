@@ -11,7 +11,7 @@ import { resolveServerApi } from '../../src/vite/utils';
 let rootDir: string;
 
 beforeAll(() => {
-  rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-nuxt-server-api-'));
+  rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-nuxt-server-api-'));
   const nitropackDir = path.join(rootDir, 'node_modules', 'nitropack');
   fs.mkdirSync(nitropackDir, { recursive: true });
   fs.writeFileSync(

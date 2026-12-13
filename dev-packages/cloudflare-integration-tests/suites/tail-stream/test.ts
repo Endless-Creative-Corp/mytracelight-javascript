@@ -1,4 +1,4 @@
-import type { Event } from '@sentry/core';
+import type { Event } from '@mytracelight/core';
 import { join } from 'path';
 import { expect, it } from 'vitest';
 import { createRunner } from '../../runner';

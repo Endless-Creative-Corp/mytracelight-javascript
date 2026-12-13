@@ -1,4 +1,4 @@
-import type { Span } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
 import {
   captureException,
   isObjectLike,
@@ -9,7 +9,7 @@ import {
   startSpanManual,
   stringify,
   timestampInSeconds,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import {
   GEN_AI_CONVERSATION_ID,
   GEN_AI_OPERATION_NAME,
@@ -28,7 +28,7 @@ import { resolveGenAiCallRecording } from '../core/utils';
 import { piAiContentToString } from '../pi-ai/messages';
 import { MAX_TRACKED_PI_RUNS, PI_DURABLE_ORIGIN, PI_TOOL_RESULT_ENTRY_KIND } from './constants';
 import type { PiRuns, PiToolCall } from './runs';
-import { toSentryConversationId } from './runs';
+import { toMyTraceLightConversationId } from './runs';
 import type {
   PiAgent,
   PiCommitChange,
@@ -141,7 +141,7 @@ export function instrumentTool(
           [GEN_AI_TOOL_DESCRIPTION]: tool.description,
           [GEN_AI_TOOL_CALL_ID_ATTRIBUTE]: api?.callId,
           ...(api?.conversationId !== undefined
-            ? { [GEN_AI_CONVERSATION_ID]: toSentryConversationId(runs, api.conversationId) }
+            ? { [GEN_AI_CONVERSATION_ID]: toMyTraceLightConversationId(runs, api.conversationId) }
             : {}),
           ...(recordInputs && args !== undefined ? { [GEN_AI_TOOL_CALL_ARGUMENTS]: stringify(args) } : {}),
         },
@@ -259,7 +259,7 @@ function trackOwnedConversations(api: PiToolExecutionApi, span: Span, runs: PiRu
             }
             runs.owners.set(record.id, {
               span: makeWeakRef(span),
-              sentryTrace: spanToTraceHeader(span),
+              mytracelightTrace: spanToTraceHeader(span),
               baggage: spanToBaggageHeader(span),
             });
           }

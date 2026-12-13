@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 import { HTTP_SERVER, PAGELOAD } from '@sentry/conventions/op';
 
 test('sends App Router server and pageload spans with the release', async ({ page }) => {

@@ -1,4 +1,4 @@
-import { startProxyServer } from '@sentry-internal/test-utils';
+import { startProxyServer } from '@mytracelight-internal/test-utils';
 
 startProxyServer({
   port: 3032,

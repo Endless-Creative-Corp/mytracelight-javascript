@@ -1,10 +1,10 @@
-import * as SentryCore from '@sentry/core';
-import * as SentryServerUtils from '@sentry/server-utils';
+import * as MyTraceLightCore from '@mytracelight/core';
+import * as MyTraceLightServerUtils from '@mytracelight/server-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { captureErrorHook } from '../../../src/runtime/hooks/captureErrorHook';
 
-vi.mock('@sentry/core', async importOriginal => ({ ...(await importOriginal()), getClient: vi.fn() }));
-vi.mock('@sentry/server-utils', async importOriginal => ({
+vi.mock('@mytracelight/core', async importOriginal => ({ ...(await importOriginal()), getClient: vi.fn() }));
+vi.mock('@mytracelight/server-utils', async importOriginal => ({
   ...(await importOriginal()),
   captureNitroRequestError: vi.fn(),
 }));
@@ -18,20 +18,20 @@ describe('captureErrorHook', () => {
   });
 
   it('captures the error', async () => {
-    vi.mocked(SentryCore.getClient).mockReturnValue({ getOptions: () => ({}) } as SentryCore.Client);
+    vi.mocked(MyTraceLightCore.getClient).mockReturnValue({ getOptions: () => ({}) } as MyTraceLightCore.Client);
 
     await captureErrorHook(error, errorContext as never);
 
-    expect(SentryServerUtils.captureNitroRequestError).toHaveBeenCalledWith(error, errorContext);
+    expect(MyTraceLightServerUtils.captureNitroRequestError).toHaveBeenCalledWith(error, errorContext);
   });
 
   it('does not capture when enableNitroErrorHandler is false', async () => {
-    vi.mocked(SentryCore.getClient).mockReturnValue({
+    vi.mocked(MyTraceLightCore.getClient).mockReturnValue({
       getOptions: () => ({ enableNitroErrorHandler: false }),
-    } as unknown as SentryCore.Client);
+    } as unknown as MyTraceLightCore.Client);
 
     await captureErrorHook(error, errorContext as never);
 
-    expect(SentryServerUtils.captureNitroRequestError).not.toHaveBeenCalled();
+    expect(MyTraceLightServerUtils.captureNitroRequestError).not.toHaveBeenCalled();
   });
 });

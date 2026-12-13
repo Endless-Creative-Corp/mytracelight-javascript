@@ -1,5 +1,5 @@
 import { Annotation, END, START, StateGraph } from '@langchain/langgraph';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 
 // A graph built on a custom `Annotation.Root` state (no `messages` channel). The invoke_agent span
 // records the whole state object on both the input and the output side, unlike the MessagesAnnotation
@@ -10,7 +10,7 @@ const CustomState = Annotation.Root({
 });
 
 async function run() {
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     const summarize = state => {
       return { summary: `Summary of ${state.topic}` };
     };
@@ -24,7 +24,7 @@ async function run() {
     await graph.invoke({ topic: 'weather' });
   });
 
-  await Sentry.flush(2000);
+  await MyTraceLight.flush(2000);
 }
 
 run();

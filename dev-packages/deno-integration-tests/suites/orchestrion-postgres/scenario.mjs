@@ -1,10 +1,10 @@
 // Spawned by test.ts via `deno run`.
 //
-// Importing `@sentry/deno/import` FIRST registers the orchestrion module hook,
+// Importing `@mytracelight/deno/import` FIRST registers the orchestrion module hook,
 // so the subsequent `pg` import is transformed to publish to the
 // `orchestrion:pg:query` tracing channel. `client.query()` publishes `start`
 // synchronously, so no live database is needed.
-import '@sentry/deno/import';
+import '@mytracelight/deno/import';
 
 import { tracingChannel } from 'node:diagnostics_channel';
 const { default: pg } = await import('pg');
@@ -35,6 +35,6 @@ try {
   // No live server, `start` has already published synchronously by now.
 }
 
-const marker = globalThis.__SENTRY_ORCHESTRION__ ?? null;
+const marker = globalThis.__MYTRACELIGHT_ORCHESTRION__ ?? null;
 // eslint-disable-next-line no-console
 console.log(`SCENARIO events=${events.join(',')} statement=${statement} marker=${JSON.stringify(marker)}`);

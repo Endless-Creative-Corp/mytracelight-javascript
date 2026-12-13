@@ -1,6 +1,6 @@
-# Repeated `Sentry.init()` Calls
+# Repeated `MyTraceLight.init()` Calls
 
-This document records how `Sentry.init()` should act when an app calls it
+This document records how `MyTraceLight.init()` should act when an app calls it
 more than once. Use it when you add or change an `init()` in any SDK.
 
 ## The rule
@@ -10,7 +10,7 @@ more than once. Use it when you add or change an `init()` in any SDK.
 > reconfigure, call `close()` first.
 
 "Active" means a client is bound to the current scope and is not closed.
-`Sentry.close()` closes the client and unbinds it, so a later `init()` sets
+`MyTraceLight.close()` closes the client and unbinds it, so a later `init()` sets
 up a new client. Other scopes can still hold the closed client (for example,
 when `close()` runs inside a request, or when code calls `client.close()`
 directly). Use `isClientClosed()` when a check for "already initialized"
@@ -43,11 +43,11 @@ When `init()` replaces a client, nothing closes the old one:
 | TanStack Start server                                                     | Keeps the first client and returns it. Logs that a `--import` preload is no longer needed.                                                                            |
 | Cloudflare (default)                                                      | Keeps the first client of the isolate and returns it, unless that client is closed or closing. `cacheClient: false` makes a new client on each call, with no warning. |
 | Next.js edge                                                              | Warns, then replaces the client. Returns `void`.                                                                                                                      |
-| Next.js server and edge in a request of `withSentry` (Cloudflare)         | Creates no client, because the client of `withSentry` handles the request. Returns `undefined`.                                                                       |
+| Next.js server and edge in a request of `withMyTraceLight` (Cloudflare)         | Creates no client, because the client of `withMyTraceLight` handles the request. Returns `undefined`.                                                                       |
 
 The shared warning lives in `warnIfClientIsActive()` in
 `packages/core/src/sdk.ts`. SDKs that build their client without
-`initAndBind` call it from `@sentry/core`.
+`initAndBind` call it from `@mytracelight/core`.
 
 A wrapper that expects a repeated call, such as a server bundle and a
 `--import` preload that both run the config, keeps its own guard and
@@ -70,8 +70,8 @@ A test that calls `init()` again without a reset now prints the warning.
 Reset between tests with one of these:
 
 - `getCurrentScope().setClient(undefined)`, or a helper that clears the
-  carrier (`getMainCarrier().__SENTRY__ = undefined`).
-- `await Sentry.close()`. This also flushes, so it is slower.
+  carrier (`getMainCarrier().__MYTRACELIGHT__ = undefined`).
+- `await MyTraceLight.close()`. This also flushes, so it is slower.
 
 The warning goes through `consoleSandbox`, which calls the method stored
 in `originalConsoleMethods`. To assert on it, replace

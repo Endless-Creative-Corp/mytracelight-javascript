@@ -12,7 +12,7 @@
  * human.
  */
 
-const ORIGIN_KEYS = new Set(['SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN', 'SENTRY_ORIGIN', 'sentry.origin']);
+const ORIGIN_KEYS = new Set(['SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN', 'MYTRACELIGHT_ORIGIN', 'sentry.origin']);
 const ORIGIN_FORMAT = /^(auto|manual)(\.[a-zA-Z0-9_]+){0,3}$/;
 const TOOLING_PARTS = new Set(['otel', 'orchestrion']);
 const ORIGIN_CONSTANT = /(^|_)ORIGIN$/;
@@ -69,7 +69,7 @@ module.exports = {
           check(node.value);
         }
       },
-      // span.setAttribute(SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN, '...')
+      // span.setAttribute(SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN, '...')
       CallExpression(node) {
         const callee = node.callee;
         if (

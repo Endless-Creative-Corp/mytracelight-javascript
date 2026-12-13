@@ -1,7 +1,7 @@
-import type { Client, Event, Integration, IntegrationFn, MaxRequestBodySize, Span } from '@sentry/core';
-import { debug, defineIntegration } from '@sentry/core';
-import type { AssertTrue, CheckServerRequestOptions, ServerRequestOptions } from '@sentry/core/server';
-import { DEFAULT_IGNORE_STATUS_CODES, processHttpServerTransactionEvent } from '@sentry/core/server';
+import type { Client, Event, Integration, IntegrationFn, MaxRequestBodySize, Span } from '@mytracelight/core';
+import { debug, defineIntegration } from '@mytracelight/core';
+import type { AssertTrue, CheckServerRequestOptions, ServerRequestOptions } from '@mytracelight/core/server';
+import { DEFAULT_IGNORE_STATUS_CODES, processHttpServerTransactionEvent } from '@mytracelight/core/server';
 import type { RequestHandlerWrapperOptions } from '../wrap-deno-request-handler';
 import { wrapDenoRequestHandler } from '../wrap-deno-request-handler';
 
@@ -63,8 +63,8 @@ export type DenoServeIntegrationOptions = {
   onSpanEnd?: (span: Span, request: Request, response: Response) => void;
 
   /**
-   * Whether the integration should create [Sessions](https://docs.sentry.io/product/releases/health/#sessions) for
-   * incoming requests to track the health and crash-free rate of your releases in Sentry.
+   * Whether the integration should create [Sessions](https://docs.mytracelight.my.id/product/releases/health/#sessions) for
+   * incoming requests to track the health and crash-free rate of your releases in MyTraceLight.
    *
    * For a streamed response, the session ends when the stream finishes.
    *

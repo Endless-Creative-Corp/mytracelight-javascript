@@ -13,7 +13,7 @@ import {
   SERVER_PORT,
 } from '@sentry/conventions/attributes';
 import { DB } from '@sentry/conventions/op';
-import type { Event, SerializedStreamedSpanContainer } from '@sentry/core';
+import type { Event, SerializedStreamedSpanContainer } from '@mytracelight/core';
 import { afterAll, describe, expect } from 'vitest';
 import { supports } from '../../../utils';
 import { cleanupChildProcesses, createEsmTests, describeWithDockerCompose } from '../../../utils/runner';

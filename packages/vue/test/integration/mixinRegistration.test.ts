@@ -2,18 +2,18 @@
  * @vitest-environment jsdom
  */
 
-import type * as SentryCore from '@sentry/core';
-import { spanToJSON } from '@sentry/core';
+import type * as MyTraceLightCore from '@mytracelight/core';
+import { spanToJSON } from '@mytracelight/core';
 import type { MockInstance } from 'vitest';
 import { afterEach, beforeEach, describe, expect, it as baseIt, vi } from 'vitest';
 import type { App, Component, Ref } from 'vue';
 import { createApp, defineAsyncComponent, h, nextTick, ref } from 'vue';
-import * as Sentry from '../../src';
+import * as MyTraceLight from '../../src';
 import type { Options, TracingOptions } from '../../src/types';
 
-vi.mock('@sentry/core', async importOriginal => {
+vi.mock('@mytracelight/core', async importOriginal => {
   return {
-    ...(await importOriginal<typeof SentryCore>()),
+    ...(await importOriginal<typeof MyTraceLightCore>()),
     timestampInSeconds: () => Date.now() / 1000,
   };
 });
@@ -22,8 +22,8 @@ const PUBLIC_DSN = 'https://username@domain/123';
 const ROOT_SPAN_TIMEOUT_MS = 100;
 
 // Not imported from `@sentry/conventions` to catch changed OPs
-const SENTRY_OP_ATTRIBUTE = 'sentry.op';
-const SENTRY_ORIGIN_ATTRIBUTE = 'sentry.origin';
+const MYTRACELIGHT_OP_ATTRIBUTE = 'sentry.op';
+const MYTRACELIGHT_ORIGIN_ATTRIBUTE = 'sentry.origin';
 const VUE_SPAN_ORIGIN = 'auto.ui.vue';
 const UI_MOUNT_SPAN_OP = 'ui.mount';
 const UI_RENDER_SPAN_OP = 'ui.render';
@@ -73,7 +73,7 @@ function getRegisteredMixins(app: App): unknown[] {
 function mountUnderActiveSpan(app: App): HTMLElement {
   const container = document.createElement('div');
 
-  Sentry.startSpan({ name: 'pageload' }, () => {
+  MyTraceLight.startSpan({ name: 'pageload' }, () => {
     app.mount(container);
     vi.advanceTimersByTime(ROOT_SPAN_TIMEOUT_MS + 1);
   });
@@ -84,9 +84,9 @@ function mountUnderActiveSpan(app: App): HTMLElement {
 interface Fixtures {
   fakeTimers: void;
   app: App;
-  /** Vue UI spans that ended, in the order they ended. `initSentry` starts the recording. */
+  /** Vue UI spans that ended, in the order they ended. `initMyTraceLight` starts the recording. */
   uiSpans: UiSpan[];
-  initSentry: (overrides?: { tracing?: Partial<TracingOptions>; sdk?: Partial<Options> }) => void;
+  initMyTraceLight: (overrides?: { tracing?: Partial<TracingOptions>; sdk?: Partial<Options> }) => void;
 }
 
 // Vitest reads the destructured keys of the first parameter to resolve fixture dependencies, so a
@@ -111,55 +111,55 @@ const it = baseIt.extend<Fixtures>({
     await use([]);
   },
 
-  initSentry: async ({ app, uiSpans }, use) => {
+  initMyTraceLight: async ({ app, uiSpans }, use) => {
     await use(({ tracing, sdk } = {}) => {
-      const client = Sentry.init({
+      const client = MyTraceLight.init({
         dsn: PUBLIC_DSN,
         defaultIntegrations: false,
         traceLifecycle: 'static',
         tracesSampleRate: 1,
         app,
-        integrations: [Sentry.vueIntegration({ tracingOptions: { timeout: ROOT_SPAN_TIMEOUT_MS, ...tracing } })],
+        integrations: [MyTraceLight.vueIntegration({ tracingOptions: { timeout: ROOT_SPAN_TIMEOUT_MS, ...tracing } })],
         ...sdk,
       });
 
       client?.on('spanEnd', span => {
         const { name, attributes } = spanToJSON(span);
-        if (attributes?.[SENTRY_ORIGIN_ATTRIBUTE] === VUE_SPAN_ORIGIN) {
-          uiSpans.push({ name, op: attributes[SENTRY_OP_ATTRIBUTE] });
+        if (attributes?.[MYTRACELIGHT_ORIGIN_ATTRIBUTE] === VUE_SPAN_ORIGIN) {
+          uiSpans.push({ name, op: attributes[MYTRACELIGHT_OP_ATTRIBUTE] });
         }
       });
     });
-    Sentry.getCurrentScope().setClient(undefined);
+    MyTraceLight.getCurrentScope().setClient(undefined);
   },
 });
 /* oxlint-enable no-empty-pattern */
 
 describe('tracing mixin registration', () => {
-  it('registers the tracing mixin on the app when tracing is enabled', ({ app, initSentry }) => {
-    initSentry();
+  it('registers the tracing mixin on the app when tracing is enabled', ({ app, initMyTraceLight }) => {
+    initMyTraceLight();
 
     expect(getRegisteredMixins(app)).toHaveLength(1);
   });
 
-  it('registers no mixin when tracing is disabled', ({ app, initSentry }) => {
-    initSentry({ sdk: { tracesSampleRate: undefined } });
+  it('registers no mixin when tracing is disabled', ({ app, initMyTraceLight }) => {
+    initMyTraceLight({ sdk: { tracesSampleRate: undefined } });
 
     expect(getRegisteredMixins(app)).toEqual([]);
   });
 
-  it('registers the tracing mixin on every app when an array of apps is passed', ({ initSentry }) => {
+  it('registers the tracing mixin on every app when an array of apps is passed', ({ initMyTraceLight }) => {
     const firstApp = createTestApp();
     const secondApp = createTestApp();
 
-    initSentry({ sdk: { app: [firstApp, secondApp] } });
+    initMyTraceLight({ sdk: { app: [firstApp, secondApp] } });
 
     expect(getRegisteredMixins(firstApp)).toHaveLength(1);
     expect(getRegisteredMixins(secondApp)).toHaveLength(1);
   });
 
-  it('registers the tracing mixin on the constructor passed as `Vue` (Vue 2 setup)', ({ app, initSentry }) => {
-    initSentry({ sdk: { app: undefined, Vue: app } });
+  it('registers the tracing mixin on the constructor passed as `Vue` (Vue 2 setup)', ({ app, initMyTraceLight }) => {
+    initMyTraceLight({ sdk: { app: undefined, Vue: app } });
 
     // The tracing mixin, plus the one that picks up the router for the route provider.
     expect(getRegisteredMixins(app)).toHaveLength(2);
@@ -170,9 +170,9 @@ describe('tracing mixin span creation', () => {
   it('creates a root render span and a root component span when trackComponents is off', ({
     app,
     uiSpans,
-    initSentry,
+    initMyTraceLight,
   }) => {
-    initSentry();
+    initMyTraceLight();
 
     mountUnderActiveSpan(app);
 
@@ -182,8 +182,8 @@ describe('tracing mixin span creation', () => {
     ]);
   });
 
-  it('creates a component span for a name listed in trackComponents', ({ app, uiSpans, initSentry }) => {
-    initSentry({ tracing: { trackComponents: ['ChildComponent'] } });
+  it('creates a component span for a name listed in trackComponents', ({ app, uiSpans, initMyTraceLight }) => {
+    initMyTraceLight({ tracing: { trackComponents: ['ChildComponent'] } });
 
     mountUnderActiveSpan(app);
 
@@ -194,8 +194,8 @@ describe('tracing mixin span creation', () => {
     ]);
   });
 
-  it('creates no component span for a name missing from trackComponents', ({ app, uiSpans, initSentry }) => {
-    initSentry({ tracing: { trackComponents: ['SomeOtherComponent'] } });
+  it('creates no component span for a name missing from trackComponents', ({ app, uiSpans, initMyTraceLight }) => {
+    initMyTraceLight({ tracing: { trackComponents: ['SomeOtherComponent'] } });
 
     mountUnderActiveSpan(app);
 
@@ -208,12 +208,12 @@ describe('tracing mixin span creation', () => {
   // The mixin always tracks the root component: `isRootComponent || …` short-circuits before the
   // `trackComponents` filter runs. The following tests record what that means for each hook.
 
-  it('tracks the root component for update hooks without trackComponents', async ({ uiSpans, initSentry }) => {
+  it('tracks the root component for update hooks without trackComponents', async ({ uiSpans, initMyTraceLight }) => {
     const { app, message } = createReactiveTestApp();
-    initSentry({ tracing: { hooks: ['update'] }, sdk: { app } });
+    initMyTraceLight({ tracing: { hooks: ['update'] }, sdk: { app } });
     const container = document.createElement('div');
 
-    await Sentry.startSpan({ name: 'pageload' }, async () => {
+    await MyTraceLight.startSpan({ name: 'pageload' }, async () => {
       app.mount(container);
       message.value = 'updated message';
       // Works under fake timers: Vue flushes re-renders through microtasks, not timers.
@@ -230,8 +230,8 @@ describe('tracing mixin span creation', () => {
 
   // The mixin creates the root render span in the same `beforeCreate` handler, so the `create`
   // span has a parent even this early in `app.mount()`. The `create` operation maps to `ui.mount`.
-  it('tracks the root component for create hooks without trackComponents', ({ app, uiSpans, initSentry }) => {
-    initSentry({ tracing: { hooks: ['create'] } });
+  it('tracks the root component for create hooks without trackComponents', ({ app, uiSpans, initMyTraceLight }) => {
+    initMyTraceLight({ tracing: { hooks: ['create'] } });
 
     mountUnderActiveSpan(app);
 
@@ -244,8 +244,8 @@ describe('tracing mixin span creation', () => {
 
   // `activate` maps to the `activated`/`deactivated` hooks, which Vue only calls inside
   // `<KeepAlive>`. A root component is never kept alive, so `activate` produces no root span.
-  it('does not track the root component for activate hooks', ({ app, uiSpans, initSentry }) => {
-    initSentry({ tracing: { hooks: ['activate'] } });
+  it('does not track the root component for activate hooks', ({ app, uiSpans, initMyTraceLight }) => {
+    initMyTraceLight({ tracing: { hooks: ['activate'] } });
 
     mountUnderActiveSpan(app);
 
@@ -257,8 +257,8 @@ describe('tracing mixin span creation', () => {
 
   // Component spans are keyed by operation, not by span op, so `create` and `mount` each emit their
   // own root span even though both map to `ui.mount`.
-  it('emits two root mount spans when both create and mount hooks are enabled', ({ app, uiSpans, initSentry }) => {
-    initSentry({ tracing: { hooks: ['create', 'mount'] } });
+  it('emits two root mount spans when both create and mount hooks are enabled', ({ app, uiSpans, initMyTraceLight }) => {
+    initMyTraceLight({ tracing: { hooks: ['create', 'mount'] } });
 
     mountUnderActiveSpan(app);
 
@@ -271,9 +271,9 @@ describe('tracing mixin span creation', () => {
 
   // The debounce only waits for recorded render activity, so a child that never mounts records
   // none and cannot keep the root render span open.
-  it('ends the root render span before a deferred child mounts', ({ uiSpans, initSentry }) => {
+  it('ends the root render span before a deferred child mounts', ({ uiSpans, initMyTraceLight }) => {
     const { app } = createAppWithDeferredChild();
-    initSentry({ sdk: { app } });
+    initMyTraceLight({ sdk: { app } });
 
     mountUnderActiveSpan(app);
 
@@ -285,15 +285,15 @@ describe('tracing mixin span creation', () => {
 
   it('extends the root render span while children keep mounting within the timeout', async ({
     uiSpans,
-    initSentry,
+    initMyTraceLight,
   }) => {
     const showChild = ref(false);
     const child = { name: 'ChildComponent', render: () => h('p', 'child') };
     const app = createApp({ name: 'RootComponent', render: () => h('div', [showChild.value ? h(child) : null]) });
-    initSentry({ sdk: { app } });
+    initMyTraceLight({ sdk: { app } });
     const container = document.createElement('div');
 
-    await Sentry.startSpan({ name: 'pageload' }, async () => {
+    await MyTraceLight.startSpan({ name: 'pageload' }, async () => {
       app.mount(container);
 
       vi.advanceTimersByTime(ROOT_SPAN_TIMEOUT_MS - 1);
@@ -316,9 +316,9 @@ describe('tracing mixin span creation', () => {
   it('names UI spans after the component and preserves the original description when span streaming is enabled', ({
     app,
     uiSpans,
-    initSentry,
+    initMyTraceLight,
   }) => {
-    initSentry({ tracing: { trackComponents: ['ChildComponent'] }, sdk: { traceLifecycle: 'stream' } });
+    initMyTraceLight({ tracing: { trackComponents: ['ChildComponent'] }, sdk: { traceLifecycle: 'stream' } });
 
     mountUnderActiveSpan(app);
 
@@ -331,11 +331,11 @@ describe('tracing mixin span creation', () => {
 
   it('uses the component mount fallback for anonymous components when span streaming is enabled', ({
     uiSpans,
-    initSentry,
+    initMyTraceLight,
   }) => {
     const anonymousChild = { render: () => h('p', 'child') };
     const app = createApp({ render: () => h('div', [h(anonymousChild)]) });
-    initSentry({
+    initMyTraceLight({
       tracing: { trackComponents: true },
       sdk: { app, traceLifecycle: 'stream' },
     });
@@ -357,9 +357,9 @@ describe('tracing mixin span creation', () => {
       app.mixin = () => app;
     }
 
-    it('creates the same UI spans as with the Options API enabled', ({ app, uiSpans, initSentry }) => {
+    it('creates the same UI spans as with the Options API enabled', ({ app, uiSpans, initMyTraceLight }) => {
       disableOptionsApi(app);
-      initSentry();
+      initMyTraceLight();
 
       mountUnderActiveSpan(app);
 
@@ -369,9 +369,9 @@ describe('tracing mixin span creation', () => {
       ]);
     });
 
-    it('mounts the component tree', ({ app, initSentry }) => {
+    it('mounts the component tree', ({ app, initMyTraceLight }) => {
       disableOptionsApi(app);
-      initSentry();
+      initMyTraceLight();
 
       const container = mountUnderActiveSpan(app);
 
@@ -379,9 +379,9 @@ describe('tracing mixin span creation', () => {
     });
 
     // Users rely on `const instance = app.mount(container)`; the wrap must not swallow it.
-    it('returns the root instance from the wrapped mount', ({ app, initSentry }) => {
+    it('returns the root instance from the wrapped mount', ({ app, initMyTraceLight }) => {
       disableOptionsApi(app);
-      initSentry();
+      initMyTraceLight();
       const container = document.createElement('div');
 
       const rootInstance = app.mount(container);
@@ -391,10 +391,10 @@ describe('tracing mixin span creation', () => {
 
     // Unlike the mixin path, the `app.mount()` wrap only observes the root, so a late child can
     // never extend the root render span here.
-    it('ends the root render span before a deferred child mounts', ({ uiSpans, initSentry }) => {
+    it('ends the root render span before a deferred child mounts', ({ uiSpans, initMyTraceLight }) => {
       const { app } = createAppWithDeferredChild();
       disableOptionsApi(app);
-      initSentry({ sdk: { app } });
+      initMyTraceLight({ sdk: { app } });
 
       mountUnderActiveSpan(app);
 
@@ -404,10 +404,10 @@ describe('tracing mixin span creation', () => {
       ]);
     });
 
-    it('records no further spans when a child mounts after the root span ended', async ({ uiSpans, initSentry }) => {
+    it('records no further spans when a child mounts after the root span ended', async ({ uiSpans, initMyTraceLight }) => {
       const { app, resolveChild } = createAppWithDeferredChild();
       disableOptionsApi(app);
-      initSentry({ sdk: { app } });
+      initMyTraceLight({ sdk: { app } });
       const container = mountUnderActiveSpan(app);
 
       resolveChild();
@@ -421,10 +421,10 @@ describe('tracing mixin span creation', () => {
       ]);
     });
 
-    it('attaches the Vue error handler', ({ app, initSentry }) => {
+    it('attaches the Vue error handler', ({ app, initMyTraceLight }) => {
       disableOptionsApi(app);
 
-      initSentry();
+      initMyTraceLight();
 
       expect(app.config.errorHandler).toBeDefined();
     });
@@ -446,81 +446,81 @@ describe('Options API detection guard', () => {
 
   // The default spans survive without the mixin (see the fallback tests above), so warning about a
   // default config would be noise on every Nuxt 5 app.
-  it('does not warn with default options when the app dropped the tracing mixin', ({ app, initSentry }) => {
+  it('does not warn with default options when the app dropped the tracing mixin', ({ app, initMyTraceLight }) => {
     app.mixin = () => app;
 
-    initSentry();
+    initMyTraceLight();
 
     expect(consoleWarn).not.toHaveBeenCalledWith(OPTIONS_API_WARNING);
   });
 
-  it('warns when trackComponents is enabled and the app dropped the tracing mixin', ({ app, initSentry }) => {
+  it('warns when trackComponents is enabled and the app dropped the tracing mixin', ({ app, initMyTraceLight }) => {
     app.mixin = () => app;
 
-    initSentry({ tracing: { trackComponents: true } });
+    initMyTraceLight({ tracing: { trackComponents: true } });
 
     expect(consoleWarn).toHaveBeenCalledWith(OPTIONS_API_WARNING);
   });
 
   it('warns when a tracked component list is configured and the app dropped the tracing mixin', ({
     app,
-    initSentry,
+    initMyTraceLight,
   }) => {
     app.mixin = () => app;
 
-    initSentry({ tracing: { trackComponents: ['ChildComponent'] } });
+    initMyTraceLight({ tracing: { trackComponents: ['ChildComponent'] } });
 
     expect(consoleWarn).toHaveBeenCalledWith(OPTIONS_API_WARNING);
   });
 
   // A custom `hooks` config also degrades without the mixin, but the fallback still covers
   // `mount` for the root, so only `trackComponents` is worth a warning.
-  it('does not warn when only hooks are configured', ({ app, initSentry }) => {
+  it('does not warn when only hooks are configured', ({ app, initMyTraceLight }) => {
     app.mixin = () => app;
 
-    initSentry({ tracing: { hooks: ['update'] } });
+    initMyTraceLight({ tracing: { hooks: ['update'] } });
 
     expect(consoleWarn).not.toHaveBeenCalledWith(OPTIONS_API_WARNING);
   });
 
-  it('points a plain Vue app at its bundler config', ({ app, initSentry }) => {
+  it('points a plain Vue app at its bundler config', ({ app, initMyTraceLight }) => {
     app.mixin = () => app;
 
-    initSentry({ tracing: { trackComponents: true } });
+    initMyTraceLight({ tracing: { trackComponents: true } });
 
     expect(consoleWarn).toHaveBeenCalledWith(expect.stringContaining('`define` config of your bundler'));
     expect(consoleWarn).not.toHaveBeenCalledWith(expect.stringContaining('nuxt.config.ts'));
   });
 
   // `createNuxtApp()` sets `$nuxt` on the Vue app before the `app:created` hook the Nuxt SDK uses.
-  it('points a Nuxt app at `nuxt.config.ts`', ({ app, initSentry }) => {
+  it('points a Nuxt app at `nuxt.config.ts`', ({ app, initMyTraceLight }) => {
     app.mixin = () => app;
     Object.defineProperty(app, '$nuxt', { get: () => ({}) });
 
-    initSentry({ tracing: { trackComponents: true } });
+    initMyTraceLight({ tracing: { trackComponents: true } });
 
     expect(consoleWarn).toHaveBeenCalledWith(expect.stringContaining('`vue: { optionsApi: true }`'));
   });
 
-  it('does not warn when the app accepted the tracing mixin', ({ initSentry }) => {
-    initSentry({ tracing: { trackComponents: true } });
+  it('does not warn when the app accepted the tracing mixin', ({ initMyTraceLight }) => {
+    initMyTraceLight({ tracing: { trackComponents: true } });
 
     expect(consoleWarn).not.toHaveBeenCalledWith(OPTIONS_API_WARNING);
   });
 
-  it('does not warn when tracing is disabled, because no mixin is registered', ({ app, initSentry }) => {
+  it('does not warn when tracing is disabled, because no mixin is registered', ({ app, initMyTraceLight }) => {
     app.mixin = () => app;
 
-    initSentry({ tracing: { trackComponents: true }, sdk: { tracesSampleRate: undefined } });
+    initMyTraceLight({ tracing: { trackComponents: true }, sdk: { tracesSampleRate: undefined } });
 
     expect(consoleWarn).not.toHaveBeenCalledWith(OPTIONS_API_WARNING);
   });
 
   // A Vue 2 constructor has no `_context`, so the guard has nothing to read back and must stay quiet.
-  it('does not warn for a Vue 2 constructor', ({ initSentry }) => {
+  it('does not warn for a Vue 2 constructor', ({ initMyTraceLight }) => {
     const vue2Constructor = { config: {}, mixin: () => {} };
 
-    initSentry({ tracing: { trackComponents: true }, sdk: { app: undefined, Vue: vue2Constructor } });
+    initMyTraceLight({ tracing: { trackComponents: true }, sdk: { app: undefined, Vue: vue2Constructor } });
 
     expect(consoleWarn).not.toHaveBeenCalledWith(OPTIONS_API_WARNING);
   });

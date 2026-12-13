@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/node';
-import { startExpressServerAndSendPortToRunner } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { startExpressServerAndSendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 import express from 'express';
 import * as http from 'http';
 
@@ -17,7 +17,7 @@ app.use(async function ignoredMiddleware(req, _res, next) {
 app.get(['/ignored-child', '/ignored-child-http'], (_req, res) => {
   res.send({ status: 'ok' });
   setTimeout(() => {
-    Sentry.flush();
+    MyTraceLight.flush();
   });
 });
 

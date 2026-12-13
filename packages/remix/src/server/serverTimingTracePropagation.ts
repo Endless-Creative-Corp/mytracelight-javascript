@@ -1,10 +1,10 @@
-import { debug, getTraceServerTimingHeader } from '@sentry/core';
-import { isNodeEnv } from '@sentry/core/server';
+import { debug, getTraceServerTimingHeader } from '@mytracelight/core';
+import { isNodeEnv } from '@mytracelight/core/server';
 import { DEBUG_BUILD } from '../utils/debug-build';
 import { isCloudflareEnv } from '../utils/utils';
 
-/** Generate a Server-Timing header value containing Sentry trace context. */
-export function generateSentryServerTimingHeader(): string | null {
+/** Generate a Server-Timing header value containing MyTraceLight trace context. */
+export function generateMyTraceLightServerTimingHeader(): string | null {
   if (!isNodeEnv() && !isCloudflareEnv()) {
     return null;
   }

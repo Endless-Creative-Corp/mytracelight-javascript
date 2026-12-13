@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
 window._triggerError = function (errorCount) {
-  Sentry.captureException(new Error(`This is error #${errorCount}`));
+  MyTraceLight.captureException(new Error(`This is error #${errorCount}`));
 };

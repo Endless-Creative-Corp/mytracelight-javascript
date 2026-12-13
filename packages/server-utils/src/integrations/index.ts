@@ -39,7 +39,7 @@ import { hapiIntegration } from './hapi';
 import { honoIntegration } from './hono';
 import { koaIntegration } from './koa';
 import { orpcIntegration } from './orpc';
-import type { Integration } from '@sentry/core';
+import type { Integration } from '@mytracelight/core';
 import { awsIntegration } from './aws-sdk';
 
 /** These are integrations that are tracing-only integrations. */

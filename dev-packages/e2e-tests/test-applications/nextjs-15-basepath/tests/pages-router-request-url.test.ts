@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('Includes the basePath in the request url of getServerSideProps errors and spans', async ({ request }) => {
   const errorEventPromise = waitForError('nextjs-15-basepath', errorEvent => {

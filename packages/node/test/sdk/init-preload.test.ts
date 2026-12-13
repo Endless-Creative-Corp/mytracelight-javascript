@@ -1,4 +1,4 @@
-import { originalConsoleMethods } from '@sentry/core';
+import { originalConsoleMethods } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 import { getClient } from '../../src/';
 import { init } from '../../src/sdk';
@@ -44,7 +44,7 @@ function spyOnConsoleWarn(): Mock {
 
 describe('init() preload guards', () => {
   beforeEach(() => {
-    global.__SENTRY__ = {};
+    global.__MYTRACELIGHT__ = {};
     thread.isMainThread = true;
     thread.parentPort = {};
     entryPointType = 'app';

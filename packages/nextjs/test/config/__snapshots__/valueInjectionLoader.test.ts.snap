@@ -2,15 +2,15 @@
 
 exports[`valueInjectionLoader > should correctly insert values for basic config 1`] = `
 "
-      ;globalThis["foo"] = "bar";import * as Sentry from '@sentry/nextjs';
-      Sentry.init();
+      ;globalThis["foo"] = "bar";import * as MyTraceLight from '@mytracelight/nextjs';
+      MyTraceLight.init();
     "
 `;
 
 exports[`valueInjectionLoader > should correctly insert values for basic config 2`] = `
 "
-      ;globalThis["foo"] = "bar";import * as Sentry from '@sentry/nextjs';
-      Sentry.init();
+      ;globalThis["foo"] = "bar";import * as MyTraceLight from '@mytracelight/nextjs';
+      MyTraceLight.init();
     "
 `;
 
@@ -21,8 +21,8 @@ exports[`valueInjectionLoader > should correctly insert values with a misplaced 
 
 
 
-      import * as Sentry from '@sentry/nextjs';
-      Sentry.init();
+      import * as MyTraceLight from '@mytracelight/nextjs';
+      MyTraceLight.init();
     "
 `;
 
@@ -33,24 +33,24 @@ exports[`valueInjectionLoader > should correctly insert values with a misplaced 
 
 
 
-      import * as Sentry from '@sentry/nextjs';
-      Sentry.init();
+      import * as MyTraceLight from '@mytracelight/nextjs';
+      MyTraceLight.init();
     "
 `;
 
 exports[`valueInjectionLoader > should correctly insert values with directive 1`] = `
 "
       "use client"
-      ;globalThis["foo"] = "bar";import * as Sentry from '@sentry/nextjs';
-      Sentry.init();
+      ;globalThis["foo"] = "bar";import * as MyTraceLight from '@mytracelight/nextjs';
+      MyTraceLight.init();
     "
 `;
 
 exports[`valueInjectionLoader > should correctly insert values with directive 2`] = `
 "
       "use client"
-      ;globalThis["foo"] = "bar";import * as Sentry from '@sentry/nextjs';
-      Sentry.init();
+      ;globalThis["foo"] = "bar";import * as MyTraceLight from '@mytracelight/nextjs';
+      MyTraceLight.init();
     "
 `;
 
@@ -58,8 +58,8 @@ exports[`valueInjectionLoader > should correctly insert values with directive an
 "
       /* test */
       "use client";
-      ;globalThis["foo"] = "bar";import * as Sentry from '@sentry/nextjs';
-      Sentry.init();
+      ;globalThis["foo"] = "bar";import * as MyTraceLight from '@mytracelight/nextjs';
+      MyTraceLight.init();
     "
 `;
 
@@ -67,8 +67,8 @@ exports[`valueInjectionLoader > should correctly insert values with directive an
 "
       /* test */
       "use client";
-      ;globalThis["foo"] = "bar";import * as Sentry from '@sentry/nextjs';
-      Sentry.init();
+      ;globalThis["foo"] = "bar";import * as MyTraceLight from '@mytracelight/nextjs';
+      MyTraceLight.init();
     "
 `;
 
@@ -76,8 +76,8 @@ exports[`valueInjectionLoader > should correctly insert values with directive an
 "
       // test
       "use client";
-      ;globalThis["foo"] = "bar";import * as Sentry from '@sentry/nextjs';
-      Sentry.init();
+      ;globalThis["foo"] = "bar";import * as MyTraceLight from '@mytracelight/nextjs';
+      MyTraceLight.init();
     "
 `;
 
@@ -85,8 +85,8 @@ exports[`valueInjectionLoader > should correctly insert values with directive an
 "
       // test
       "use client";
-      ;globalThis["foo"] = "bar";import * as Sentry from '@sentry/nextjs';
-      Sentry.init();
+      ;globalThis["foo"] = "bar";import * as MyTraceLight from '@mytracelight/nextjs';
+      MyTraceLight.init();
     "
 `;
 
@@ -96,8 +96,8 @@ exports[`valueInjectionLoader > should correctly insert values with directive an
         test
       */
       "use client";
-      ;globalThis["foo"] = "bar";import * as Sentry from '@sentry/nextjs';
-      Sentry.init();
+      ;globalThis["foo"] = "bar";import * as MyTraceLight from '@mytracelight/nextjs';
+      MyTraceLight.init();
     "
 `;
 
@@ -107,8 +107,8 @@ exports[`valueInjectionLoader > should correctly insert values with directive an
         test
       */
       "use client";
-      ;globalThis["foo"] = "bar";import * as Sentry from '@sentry/nextjs';
-      Sentry.init();
+      ;globalThis["foo"] = "bar";import * as MyTraceLight from '@mytracelight/nextjs';
+      MyTraceLight.init();
     "
 `;
 
@@ -125,8 +125,8 @@ exports[`valueInjectionLoader > should correctly insert values with directive an
 
 
 
-      ;globalThis["foo"] = "bar";import * as Sentry from '@sentry/nextjs';
-      Sentry.init();
+      ;globalThis["foo"] = "bar";import * as MyTraceLight from '@mytracelight/nextjs';
+      MyTraceLight.init();
     "
 `;
 
@@ -143,23 +143,23 @@ exports[`valueInjectionLoader > should correctly insert values with directive an
 
 
 
-      ;globalThis["foo"] = "bar";import * as Sentry from '@sentry/nextjs';
-      Sentry.init();
+      ;globalThis["foo"] = "bar";import * as MyTraceLight from '@mytracelight/nextjs';
+      MyTraceLight.init();
     "
 `;
 
 exports[`valueInjectionLoader > should correctly insert values with directive and semicolon 1`] = `
 "
       "use client";
-      ;globalThis["foo"] = "bar";import * as Sentry from '@sentry/nextjs';
-      Sentry.init();
+      ;globalThis["foo"] = "bar";import * as MyTraceLight from '@mytracelight/nextjs';
+      MyTraceLight.init();
     "
 `;
 
 exports[`valueInjectionLoader > should correctly insert values with directive and semicolon 2`] = `
 "
       "use client";
-      ;globalThis["foo"] = "bar";import * as Sentry from '@sentry/nextjs';
-      Sentry.init();
+      ;globalThis["foo"] = "bar";import * as MyTraceLight from '@mytracelight/nextjs';
+      MyTraceLight.init();
     "
 `;

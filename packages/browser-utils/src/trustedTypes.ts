@@ -1,10 +1,10 @@
-import type { ScriptURLPolicy } from '@sentry/core';
-import { debug, getClient, getGlobalSingleton, getReportDialogEndpoint, SDK_VERSION } from '@sentry/core';
+import type { ScriptURLPolicy } from '@mytracelight/core';
+import { debug, getClient, getGlobalSingleton, getReportDialogEndpoint, SDK_VERSION } from '@mytracelight/core';
 import { DEBUG_BUILD } from './debug-build';
 import { WINDOW } from './types';
 
 // Part of the public contract: pages allow this name in their `trusted-types` CSP directive.
-const POLICY_NAME = 'sentry-sdk';
+const POLICY_NAME = 'mytracelight-sdk';
 
 interface TrustedTypesWindow {
   trustedTypes?: {
@@ -15,7 +15,7 @@ interface TrustedTypesWindow {
 /** The base URL that `lazyLoadIntegration` loads bundles from. */
 export function getCdnBaseUrl(): string {
   const options = getClient()?.getOptions() as { cdnBaseUrl?: string } | undefined;
-  return options?.cdnBaseUrl || 'https://browser.sentry-cdn.com';
+  return options?.cdnBaseUrl || 'https://cdn.mytracelight.my.id';
 }
 
 function isReportDialogURL(input: string): boolean {
@@ -37,7 +37,7 @@ function isBlobURL(input: string): boolean {
 
 function createScriptURL(input: string): string {
   if (!isBlobURL(input) && !isReportDialogURL(input) && !isCdnBundleURL(input)) {
-    throw new TypeError(`Refusing to load ${input} as a Sentry SDK script`);
+    throw new TypeError(`Refusing to load ${input} as a MyTraceLight SDK script`);
   }
   return input;
 }

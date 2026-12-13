@@ -1,11 +1,11 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { sentryOrchestrionPlugin } from '@sentry/server-utils/orchestrion/rollup';
+import { mytracelightOrchestrionPlugin } from '@mytracelight/server-utils/orchestrion/rollup';
 import { createNitro } from 'nitro/builder';
 import type { Nitro, NitroModule, RollupConfig } from 'nitro/types';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { withSentryConfig } from '../src/config';
+import { withMyTraceLightConfig } from '../src/config';
 import { createOrchestrionModule } from '../src/orchestrion';
 
 function userModule(plugin: { name: string }): NitroModule {
@@ -44,7 +44,7 @@ describe('createOrchestrionModule', () => {
   }
 
   beforeEach(() => {
-    rootDir = mkdtempSync(join(tmpdir(), 'sentry-nitro-orchestrion-'));
+    rootDir = mkdtempSync(join(tmpdir(), 'mytracelight-nitro-orchestrion-'));
   });
 
   afterEach(async () => {
@@ -63,26 +63,26 @@ describe('createOrchestrionModule', () => {
     ['before', (own: NitroModule) => [own, createOrchestrionModule()]],
     ['after', (own: NitroModule) => [createOrchestrionModule(), own]],
   ])('keeps an orchestrion plugin that a module listed %s it adds', async (_order, modules) => {
-    const config = await buildConfig({ modules: modules(userModule(sentryOrchestrionPlugin())) });
+    const config = await buildConfig({ modules: modules(userModule(mytracelightOrchestrionPlugin())) });
 
     expect(pluginNames(config)).toEqual(['nitro:app', 'code-transformer']);
   });
 
-  it('keeps an orchestrion plugin from `rollupConfig.plugins`, nested as `@sentry/node/rollup` returns it', async () => {
+  it('keeps an orchestrion plugin from `rollupConfig.plugins`, nested as `@mytracelight/node/rollup` returns it', async () => {
     const config = await buildConfig({
       modules: [createOrchestrionModule()],
-      plugins: [[{ name: 'sentry-rollup' }, sentryOrchestrionPlugin()]],
+      plugins: [[{ name: 'mytracelight-rollup' }, mytracelightOrchestrionPlugin()]],
     });
 
-    expect(pluginNames(config)).toEqual(['nitro:app', 'sentry-rollup', 'code-transformer']);
+    expect(pluginNames(config)).toEqual(['nitro:app', 'mytracelight-rollup', 'code-transformer']);
   });
 
   it('respects a disabled orchestrion plugin that the app adds', async () => {
     const config = await buildConfig({
-      modules: [userModule(sentryOrchestrionPlugin({ buildTimeInstrumentation: false })), createOrchestrionModule()],
+      modules: [userModule(mytracelightOrchestrionPlugin({ buildTimeInstrumentation: false })), createOrchestrionModule()],
     });
 
-    expect(pluginNames(config)).toEqual(['nitro:app', 'sentry-orchestrion-disabled']);
+    expect(pluginNames(config)).toEqual(['nitro:app', 'mytracelight-orchestrion-disabled']);
   });
 
   it('does not add the plugin to Vite builds', async () => {
@@ -92,16 +92,16 @@ describe('createOrchestrionModule', () => {
   });
 });
 
-describe('withSentryConfig', () => {
-  function moduleNames(config: ReturnType<typeof withSentryConfig>): unknown[] {
+describe('withMyTraceLightConfig', () => {
+  function moduleNames(config: ReturnType<typeof withMyTraceLightConfig>): unknown[] {
     return (config.modules ?? []).map(module => (module as NitroModule).name);
   }
 
   it('adds the orchestrion module', () => {
-    expect(moduleNames(withSentryConfig({}))).toEqual(['sentry', 'sentry-orchestrion']);
+    expect(moduleNames(withMyTraceLightConfig({}))).toEqual(['mytracelight', 'mytracelight-orchestrion']);
   });
 
   it('does not add the orchestrion module with `buildTimeInstrumentation: false`', () => {
-    expect(moduleNames(withSentryConfig({}, { buildTimeInstrumentation: false }))).toEqual(['sentry']);
+    expect(moduleNames(withMyTraceLightConfig({}, { buildTimeInstrumentation: false }))).toEqual(['mytracelight']);
   });
 });

@@ -5,9 +5,9 @@ afterAll(() => {
   cleanupChildProcesses();
 });
 
-test('initializes when @sentry/bun is loaded with require()', async () => {
+test('initializes when @mytracelight/bun is loaded with require()', async () => {
   const runner = createRunner(__dirname, 'index.cjs')
-    .withMockSentryServer()
+    .withMockMyTraceLightServer()
     .ignore('span')
     .expect({
       event: {
@@ -28,7 +28,7 @@ test('initializes when @sentry/bun is loaded with require()', async () => {
           method: 'GET',
           url: expect.stringContaining('/error'),
         }),
-        sdk: expect.objectContaining({ name: 'sentry.javascript.bun' }),
+        sdk: expect.objectContaining({ name: 'mytracelight.javascript.bun' }),
       },
     })
     .start();

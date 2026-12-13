@@ -18,7 +18,7 @@ export type {
   User,
   Metric,
   ExhaustiveDataCollection,
-} from '@sentry/core';
+} from '@mytracelight/core';
 
 export type { VercelEdgeOptions } from './types';
 
@@ -86,10 +86,10 @@ export {
   zodErrorsIntegration,
   consoleIntegration,
   // oxlint-disable-next-line typescript/no-deprecated
-  SEMANTIC_ATTRIBUTE_SENTRY_OP,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_OP,
   // oxlint-disable-next-line typescript/no-deprecated
-  SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN,
-  SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE,
   spanToStaticSpanJSON,
   spanToJSON,
   spanToTraceHeader,
@@ -105,17 +105,17 @@ export {
   // oxlint-disable-next-line typescript/no-deprecated
   withStreamedSpan,
   spanStreamingIntegration,
-} from '@sentry/core';
+} from '@mytracelight/core';
 export {
   handleTunnelRequestIfMatched,
   isTunnelRequest,
   serveTunnelIntegration,
   trpcMiddleware,
-  wrapMcpServerWithSentry,
-} from '@sentry/core/server';
-export type { TunnelRequestLike } from '@sentry/core/server';
-export { getTunnelPath, handleTunnelRequest } from '@sentry/core';
-export type { HandleTunnelRequestOptions, ServerTunnelOptions } from '@sentry/core';
+  wrapMcpServerWithMyTraceLight,
+} from '@mytracelight/core/server';
+export type { TunnelRequestLike } from '@mytracelight/core/server';
+export { getTunnelPath, handleTunnelRequest } from '@mytracelight/core';
+export type { HandleTunnelRequestOptions, ServerTunnelOptions } from '@mytracelight/core';
 export {
   openTelemetryIntegration,
   getOtlpTracesEndpoint,
@@ -128,13 +128,13 @@ export {
   instrumentLangChainEmbeddings,
   instrumentStateGraph,
   instrumentCreateReactAgent,
-} from '@sentry/server-utils/no-diagnostic-channels';
+} from '@mytracelight/server-utils/no-diagnostic-channels';
 
 export { VercelEdgeClient } from './client';
 export { getDefaultIntegrations, init } from './sdk';
 
 export { winterCGFetchIntegration } from './integrations/wintercg-fetch';
-export type { FetchIntegrationOptions } from '@sentry/core';
+export type { FetchIntegrationOptions } from '@mytracelight/core';
 
 // vercelAIIntegration and prismaIntegration require diagnostics channels, unavailable on Vercel Edge.
 // Cloudflare's httpServerIntegration is consumed by its request wrapper, which Vercel Edge does not use.

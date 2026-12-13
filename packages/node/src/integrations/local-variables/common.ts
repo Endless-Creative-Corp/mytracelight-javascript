@@ -1,6 +1,6 @@
 import type { Debugger } from 'node:inspector';
-import type { CollectBehavior } from '@sentry/core';
-import { _INTERNAL_filterKeyValueData } from '@sentry/core';
+import type { CollectBehavior } from '@mytracelight/core';
+import { _INTERNAL_filterKeyValueData } from '@mytracelight/core';
 
 export type Variables = Record<string, unknown>;
 
@@ -19,7 +19,7 @@ export type RateLimitIncrement = () => void;
 /**
  * The key used to store the local variables on the error object.
  */
-export const LOCAL_VARIABLES_KEY = '__SENTRY_ERROR_LOCAL_VARIABLES__';
+export const LOCAL_VARIABLES_KEY = '__MYTRACELIGHT_ERROR_LOCAL_VARIABLES__';
 
 /**
  * Creates a rate limiter that will call the disable callback when the rate limit is reached and the enable callback

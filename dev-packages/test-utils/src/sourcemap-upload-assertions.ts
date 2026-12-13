@@ -37,7 +37,7 @@ export interface SourceMapUploadAssertionOptions {
   debugIdsWithoutSourceMap?: Iterable<string> | string;
   /** Build logs that must not carry the uploader's "no matching sources" warning. Missing files are skipped. */
   buildLogFiles?: string[];
-  /** Defaults to the requests the mock Sentry server recorded. */
+  /** Defaults to the requests the mock MyTraceLight server recorded. */
   requests?: RequestRecord[];
 }
 
@@ -69,10 +69,10 @@ function readDebugIdList(source: Iterable<string> | string | undefined): Set<str
 }
 
 /**
- * Asserts that a build uploaded its source maps to the mock Sentry server and stripped them from its output.
+ * Asserts that a build uploaded its source maps to the mock MyTraceLight server and stripped them from its output.
  *
  * This is the contract every framework SDK keeps when it manages source maps for the user: the maps reach
- * Sentry with the debug IDs the shipped bundles carry, the shipped bundles reference no map, and no map
+ * MyTraceLight with the debug IDs the shipped bundles carry, the shipped bundles reference no map, and no map
  * is left where it would be served.
  *
  * Returns what it read, so an app can add assertions of its own on top.
@@ -90,13 +90,13 @@ export function assertSourceMapUpload(options: SourceMapUploadAssertionOptions):
 
   const requests = options.requests ?? loadMockServerResults();
 
-  console.log(`Captured ${requests.length} requests to mock Sentry server:\n`);
+  console.log(`Captured ${requests.length} requests to mock MyTraceLight server:\n`);
   for (const request of requests) {
     console.log(`  ${request.method} ${request.url} (${request.bodySize} bytes)`);
   }
   console.log('');
 
-  // --- The upload reached Sentry ---
+  // --- The upload reached MyTraceLight ---
 
   assert.ok(
     requests.some(r => r.authorization.includes(authToken)),

@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { waitForEnvelopeItem, waitForMetric } from '@sentry-internal/test-utils';
-import type { SerializedMetricContainer } from '@sentry/core';
+import { waitForEnvelopeItem, waitForMetric } from '@mytracelight-internal/test-utils';
+import type { SerializedMetricContainer } from '@mytracelight/core';
 
 test('sends the increase of an Effect counter since the last flush', async ({ baseURL }) => {
-  // `Sentry.layerMetrics` reads the Effect metrics every 10 seconds, and this test waits for two reads.
+  // `MyTraceLight.layerMetrics` reads the Effect metrics every 10 seconds, and this test waits for two reads.
   test.slow();
 
   const firstMetricPromise = waitForMetric('effect-3-node', metric => metric.name === 'orders_placed');

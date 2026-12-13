@@ -1,14 +1,14 @@
-const { loggingTransport } = require('@sentry-internal/node-integration-tests');
-const Sentry = require('@sentry/node');
+const { loggingTransport } = require('@mytracelight-internal/node-integration-tests');
+const MyTraceLight = require('@mytracelight/node');
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   release: '1.0',
   tracesSampleRate: 1.0,
   transport: loggingTransport,
 
   integrations: [
-    Sentry.httpIntegration({
+    MyTraceLight.httpIntegration({
       ignoreIncomingRequests: (url, request) => {
         if (request.url === '/flush') {
           return true;
@@ -25,17 +25,17 @@ Sentry.init({
   ],
 });
 
-// express must be required after Sentry is initialized
+// express must be required after MyTraceLight is initialized
 const express = require('express');
 const cors = require('cors');
-const { startExpressServerAndSendPortToRunner } = require('@sentry-internal/node-integration-tests');
+const { startExpressServerAndSendPortToRunner } = require('@mytracelight-internal/node-integration-tests');
 
 const app = express();
 
 app.use(cors());
 
 app.get('/flush', async (_req, res) => {
-  await Sentry.flush();
+  await MyTraceLight.flush();
   res.send({ response: 'flushed' });
 });
 

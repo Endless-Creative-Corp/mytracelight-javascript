@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('should create a parameterized pageload span when the `app` directory is used', async ({ page }) => {
   const spanPromise = waitForStreamedSpan('nextjs-14', span => {

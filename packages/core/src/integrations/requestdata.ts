@@ -40,7 +40,7 @@ type RequestDataIntegrationOptions = {
   /**
    * Defines what request data should be collected.
    *
-   * @deprecated Use `dataCollection` from the `init()` options instead. Check the docs for more info: https://docs.sentry.io/platforms/javascript/configuration/options/#dataCollection
+   * @deprecated Use `dataCollection` from the `init()` options instead. Check the docs for more info: https://docs.mytracelight.my.id/platforms/javascript/configuration/options/#dataCollection
    */
   include?: RequestDataIncludeOptions;
 };
@@ -104,7 +104,7 @@ const _requestDataIntegration = ((options: RequestDataIntegrationOptions = {}) =
     processSpan(span) {
       const { user, sdkProcessingMetadata } = getIsolationScope().getScopeData();
 
-      // This attribute is used by the "Filter out localhost events" feature on the Sentry backend.
+      // This attribute is used by the "Filter out localhost events" feature on the MyTraceLight backend.
       // Therefore, it's set on every span, not just the segment span.
       safeSetSpanJSONAttributes(span, {
         [SENTRY_IS_LOCALHOST]: isLocalhostSpan(sdkProcessingMetadata, user.ip_address),
@@ -160,8 +160,8 @@ function isLocalhostSpan(sdkProcessingMetadata: SdkProcessingMetadata, scopeUser
 }
 
 /**
- * Add data about a request to an event. Primarily for use in Node-based SDKs, but included in `@sentry/core`
- * so it can be used in cross-platform SDKs like `@sentry/nextjs`.
+ * Add data about a request to an event. Primarily for use in Node-based SDKs, but included in `@mytracelight/core`
+ * so it can be used in cross-platform SDKs like `@mytracelight/nextjs`.
  */
 export const requestDataIntegration = defineIntegration(_requestDataIntegration);
 

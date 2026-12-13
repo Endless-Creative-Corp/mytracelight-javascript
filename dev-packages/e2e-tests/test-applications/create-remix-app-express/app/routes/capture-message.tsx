@@ -1,7 +1,7 @@
-import * as Sentry from '@sentry/remix';
+import * as MyTraceLight from '@mytracelight/remix';
 
 export default function CaptureMessage() {
-  Sentry.captureMessage('Sentry Manually Captured Message');
+  MyTraceLight.captureMessage('MyTraceLight Manually Captured Message');
 
   return <div />;
 }

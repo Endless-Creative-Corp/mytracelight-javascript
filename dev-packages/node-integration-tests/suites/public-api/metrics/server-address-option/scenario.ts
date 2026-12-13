@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/node';
-import { loggingTransport } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { loggingTransport } from '@mytracelight-internal/node-integration-tests';
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   release: '1.0.0',
   environment: 'test',
   serverName: 'mi-servidor.com',
@@ -10,9 +10,9 @@ Sentry.init({
 });
 
 async function run(): Promise<void> {
-  Sentry.metrics.count('test.counter', 1, { attributes: { endpoint: '/api/test' } });
+  MyTraceLight.metrics.count('test.counter', 1, { attributes: { endpoint: '/api/test' } });
 
-  await Sentry.flush();
+  await MyTraceLight.flush();
 }
 
 // eslint-disable-next-line @typescript-eslint/no-floating-promises

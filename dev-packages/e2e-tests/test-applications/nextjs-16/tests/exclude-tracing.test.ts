@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 import { isDevMode } from './isDevMode';
 import { isVinext } from './isVinext';
 
@@ -30,6 +30,6 @@ test.describe('with tracing excluded', () => {
 
     const errorEvent = await errorPromise;
 
-    expect(errorEvent.sdk?.name).toBe('sentry.javascript.nextjs');
+    expect(errorEvent.sdk?.name).toBe('mytracelight.javascript.nextjs');
   });
 });

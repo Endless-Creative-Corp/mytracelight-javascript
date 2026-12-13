@@ -1,12 +1,12 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
-Sentry.init({
+MyTraceLight.init({
   debug: true,
   // We assert on metric contents, not when they are sent, so a shorter flush interval avoids unnecessary waiting.
   _flushInterval: 100,
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
-  integrations: [Sentry.browserTracingIntegration(), Sentry.elementTimingIntegration()],
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
+  integrations: [MyTraceLight.browserTracingIntegration(), MyTraceLight.elementTimingIntegration()],
   tracesSampleRate: 1,
 });

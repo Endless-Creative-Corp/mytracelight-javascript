@@ -4,7 +4,7 @@ function throwError(message) {
   try {
     throw new Error(message);
   } catch (o_O) {
-    Sentry.captureException(o_O);
+    MyTraceLight.captureException(o_O);
   }
 }
 
@@ -12,7 +12,7 @@ function throwRandomError() {
   try {
     throw new Error('Exception no ' + (Date.now() + Math.random()));
   } catch (o_O) {
-    Sentry.captureException(o_O);
+    MyTraceLight.captureException(o_O);
   }
 }
 
@@ -42,14 +42,14 @@ for (var j = 0; j < 2; j++) {
 const syntheticError = createError();
 
 // Same exception, with transaction in between, dedupe
-Sentry.captureException(syntheticError);
-Sentry.captureEvent({
+MyTraceLight.captureException(syntheticError);
+MyTraceLight.captureEvent({
   event_id: 'aa3ff046696b4bc6b609ce6d28fde9e2',
   message: 'someMessage',
   transaction: 'wat',
   type: 'transaction',
 });
-Sentry.captureException(syntheticError);
+MyTraceLight.captureException(syntheticError);
 
 // Same exceptions, different stacktrace (different line number), don't dedupe
 throwSameConsecutiveErrors('bar');

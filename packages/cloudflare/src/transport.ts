@@ -1,5 +1,5 @@
-import type { BaseTransportOptions, Transport, TransportMakeRequestResponse, TransportRequest } from '@sentry/core';
-import { createTransport, SENTRY_BUFFER_FULL_ERROR, suppressTracing } from '@sentry/core';
+import type { BaseTransportOptions, Transport, TransportMakeRequestResponse, TransportRequest } from '@mytracelight/core';
+import { createTransport, MYTRACELIGHT_BUFFER_FULL_ERROR, suppressTracing } from '@mytracelight/core';
 
 export interface CloudflareTransportOptions extends BaseTransportOptions {
   /** Custom fetch function to use. This allows usage of things like Workers VPC */
@@ -50,7 +50,7 @@ export class IsolatedPromiseBuffer {
    */
   public add(taskProducer: () => PromiseLike<TransportMakeRequestResponse>): PromiseLike<TransportMakeRequestResponse> {
     if (this._taskProducers.length >= this._bufferSize) {
-      return Promise.reject(SENTRY_BUFFER_FULL_ERROR);
+      return Promise.reject(MYTRACELIGHT_BUFFER_FULL_ERROR);
     }
 
     this._taskProducers.push(taskProducer);
@@ -105,7 +105,7 @@ export class IsolatedPromiseBuffer {
 }
 
 /**
- * Creates a Transport that uses the native fetch API to send events to Sentry.
+ * Creates a Transport that uses the native fetch API to send events to MyTraceLight.
  */
 export function makeCloudflareTransport(options: CloudflareTransportOptions): Transport {
   const buffer = new IsolatedPromiseBuffer(options.bufferSize);
@@ -129,7 +129,7 @@ export function makeCloudflareTransport(options: CloudflareTransportOptions): Tr
         // Consume the response body to satisfy Cloudflare Workers' fetch requirements.
         // The runtime requires all fetch response bodies to be read or explicitly canceled
         // to prevent connection stalls and potential deadlocks. We read the body as text
-        // even though we don't use the content, as Sentry's response information is in the headers.
+        // even though we don't use the content, as MyTraceLight's response information is in the headers.
         // See: https://github.com/getsentry/sentry-javascript/issues/18534
         try {
           await response.text();

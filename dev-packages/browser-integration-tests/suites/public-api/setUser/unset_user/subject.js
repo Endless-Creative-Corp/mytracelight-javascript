@@ -1,13 +1,13 @@
-Sentry.captureMessage('no_user');
+MyTraceLight.captureMessage('no_user');
 
-Sentry.setUser({
+MyTraceLight.setUser({
   id: 'foo',
   ip_address: 'bar',
   other_key: 'baz',
 });
 
-Sentry.captureMessage('user');
+MyTraceLight.captureMessage('user');
 
-Sentry.setUser(null);
+MyTraceLight.setUser(null);
 
-Sentry.captureMessage('unset_user');
+MyTraceLight.captureMessage('unset_user');

@@ -40,7 +40,7 @@ interface CaptureLogMetadata {
  * @example
  *
  * ```
- * Sentry.logger.trace('User clicked submit button', {
+ * MyTraceLight.logger.trace('User clicked submit button', {
  *   buttonId: 'submit-form',
  *   formId: 'user-profile',
  *   timestamp: Date.now()
@@ -50,7 +50,7 @@ interface CaptureLogMetadata {
  * @example With template strings
  *
  * ```
- * Sentry.logger.trace(Sentry.logger.fmt`User ${user} navigated to ${page}`, {
+ * MyTraceLight.logger.trace(MyTraceLight.logger.fmt`User ${user} navigated to ${page}`, {
  *   userId: '123',
  *   sessionId: 'abc-xyz'
  * });
@@ -74,7 +74,7 @@ export function trace(
  * @example
  *
  * ```
- * Sentry.logger.debug('Component mounted', {
+ * MyTraceLight.logger.debug('Component mounted', {
  *   component: 'UserProfile',
  *   props: { userId: 123 },
  *   renderTime: 150
@@ -84,7 +84,7 @@ export function trace(
  * @example With template strings
  *
  * ```
- * Sentry.logger.debug(Sentry.logger.fmt`API request to ${endpoint} failed`, {
+ * MyTraceLight.logger.debug(MyTraceLight.logger.fmt`API request to ${endpoint} failed`, {
  *   statusCode: 404,
  *   requestId: 'req-123',
  *   duration: 250
@@ -109,7 +109,7 @@ export function debug(
  * @example
  *
  * ```
- * Sentry.logger.info('User completed checkout', {
+ * MyTraceLight.logger.info('User completed checkout', {
  *   orderId: 'order-123',
  *   amount: 99.99,
  *   paymentMethod: 'credit_card'
@@ -119,7 +119,7 @@ export function debug(
  * @example With template strings
  *
  * ```
- * Sentry.logger.info(Sentry.logger.fmt`User ${user} updated profile picture`, {
+ * MyTraceLight.logger.info(MyTraceLight.logger.fmt`User ${user} updated profile picture`, {
  *   userId: 'user-123',
  *   imageSize: '2.5MB',
  *   timestamp: Date.now()
@@ -144,7 +144,7 @@ export function info(
  * @example
  *
  * ```
- * Sentry.logger.warn('Browser compatibility issue detected', {
+ * MyTraceLight.logger.warn('Browser compatibility issue detected', {
  *   browser: 'Safari',
  *   version: '14.0',
  *   feature: 'WebRTC',
@@ -155,7 +155,7 @@ export function info(
  * @example With template strings
  *
  * ```
- * Sentry.logger.warn(Sentry.logger.fmt`API endpoint ${endpoint} is deprecated`, {
+ * MyTraceLight.logger.warn(MyTraceLight.logger.fmt`API endpoint ${endpoint} is deprecated`, {
  *   recommendedEndpoint: '/api/v2/users',
  *   sunsetDate: '2024-12-31',
  *   clientVersion: '1.2.3'
@@ -180,7 +180,7 @@ export function warn(
  * @example
  *
  * ```
- * Sentry.logger.error('Failed to load user data', {
+ * MyTraceLight.logger.error('Failed to load user data', {
  *   error: 'NetworkError',
  *   url: '/api/users/123',
  *   statusCode: 500,
@@ -191,7 +191,7 @@ export function warn(
  * @example With template strings
  *
  * ```
- * Sentry.logger.error(Sentry.logger.fmt`Payment processing failed for order ${orderId}`, {
+ * MyTraceLight.logger.error(MyTraceLight.logger.fmt`Payment processing failed for order ${orderId}`, {
  *   error: 'InsufficientFunds',
  *   amount: 100.00,
  *   currency: 'USD',
@@ -217,7 +217,7 @@ export function error(
  * @example
  *
  * ```
- * Sentry.logger.fatal('Application state corrupted', {
+ * MyTraceLight.logger.fatal('Application state corrupted', {
  *   lastKnownState: 'authenticated',
  *   sessionId: 'session-123',
  *   timestamp: Date.now(),
@@ -228,7 +228,7 @@ export function error(
  * @example With template strings
  *
  * ```
- * Sentry.logger.fatal(Sentry.logger.fmt`Critical system failure in ${service}`, {
+ * MyTraceLight.logger.fatal(MyTraceLight.logger.fmt`Critical system failure in ${service}`, {
  *   service: 'payment-processor',
  *   errorCode: 'CRITICAL_FAILURE',
  *   affectedUsers: 150,

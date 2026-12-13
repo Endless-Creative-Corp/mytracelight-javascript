@@ -1,5 +1,5 @@
-import type { IntegrationFn } from '@sentry/core';
-import { defineIntegration } from '@sentry/core';
+import type { IntegrationFn } from '@mytracelight/core';
+import { defineIntegration } from '@mytracelight/core';
 import { orpcModuleNames } from '../../orchestrion/config/orpc';
 import { invokeOrchestrionInstrumentation } from '../../orchestrion/instrumentation';
 import type { ORPCShouldHandleError } from './instrumentation';
@@ -29,8 +29,8 @@ const _orpcIntegration = ((options: ORPCIntegrationOptions = {}) => {
 }) satisfies IntegrationFn;
 
 /**
- * Adds Sentry tracing and error capture for [oRPC](https://orpc.dev) v2 procedures.
+ * Adds MyTraceLight tracing and error capture for [oRPC](https://orpc.dev) v2 procedures.
  *
- * Requires the Sentry runtime hook or bundler plugin, which instrument `@orpc/server`.
+ * Requires the MyTraceLight runtime hook or bundler plugin, which instrument `@orpc/server`.
  */
 export const orpcIntegration = defineIntegration(_orpcIntegration);

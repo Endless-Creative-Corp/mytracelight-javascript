@@ -1,4 +1,4 @@
-import { getActiveSpan, spanToJSON, startSpan } from '@sentry/browser';
+import { getActiveSpan, spanToJSON, startSpan } from '@mytracelight/browser';
 
 const waitForSeconds = seconds => new Promise(res => setTimeout(res, seconds * 1000));
 

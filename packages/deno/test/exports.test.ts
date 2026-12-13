@@ -1,10 +1,10 @@
 import { assertEquals } from 'https://deno.land/std@0.212.0/assert/assert_equals.ts';
-import * as Sentry from '../build/esm/index.js';
+import * as MyTraceLight from '../build/esm/index.js';
 import type { FlueOptions } from '../build/esm/index.js';
 
 // Exports that Cloudflare ships and that need no Node APIs.
 const EXPECTED_FUNCTION_EXPORTS = [
-  // @sentry/core
+  // @mytracelight/core
   'addIntegration',
   'withActiveSpan',
   'getSpanDescendants',
@@ -15,12 +15,12 @@ const EXPECTED_FUNCTION_EXPORTS = [
   'parameterize',
   'getTunnelPath',
   'handleTunnelRequest',
-  // @sentry/core/server
+  // @mytracelight/core/server
   'trpcMiddleware',
   'serveTunnelIntegration',
   'handleTunnelRequestIfMatched',
   'isTunnelRequest',
-  // @sentry/server-utils
+  // @mytracelight/server-utils
   'prismaIntegration',
   'instrumentOpenAiClient',
   'instrumentAnthropicAiClient',
@@ -42,21 +42,21 @@ const EXPECTED_FUNCTION_EXPORTS = [
 
 for (const name of EXPECTED_FUNCTION_EXPORTS) {
   Deno.test(`exports ${name}`, () => {
-    assertEquals(typeof (Sentry as Record<string, unknown>)[name], 'function');
+    assertEquals(typeof (MyTraceLight as Record<string, unknown>)[name], 'function');
   });
 }
 
-// Shared with `@sentry/node`, for libraries that run on Deno through npm.
-for (const name of ['pinoIntegration', 'createSentryWinstonTransport', 'BullMQTelemetry']) {
+// Shared with `@mytracelight/node`, for libraries that run on Deno through npm.
+for (const name of ['pinoIntegration', 'createMyTraceLightWinstonTransport', 'BullMQTelemetry']) {
   Deno.test(`exports ${name}`, () => {
-    assertEquals(typeof (Sentry as Record<string, unknown>)[name], 'function');
+    assertEquals(typeof (MyTraceLight as Record<string, unknown>)[name], 'function');
   });
 }
 
 Deno.test('exports the cron instrumentation', () => {
-  assertEquals(typeof Sentry.cron.instrumentCron, 'function');
-  assertEquals(typeof Sentry.cron.instrumentNodeCron, 'function');
-  assertEquals(typeof Sentry.cron.instrumentNodeSchedule, 'function');
+  assertEquals(typeof MyTraceLight.cron.instrumentCron, 'function');
+  assertEquals(typeof MyTraceLight.cron.instrumentNodeCron, 'function');
+  assertEquals(typeof MyTraceLight.cron.instrumentNodeSchedule, 'function');
 });
 
 Deno.test('exports the FlueOptions type', () => {

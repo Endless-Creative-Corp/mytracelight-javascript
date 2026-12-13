@@ -1,4 +1,4 @@
-import { getPlaywrightConfig } from '@sentry-internal/test-utils';
+import { getPlaywrightConfig } from '@mytracelight-internal/test-utils';
 
 const testEnv = process.env.TEST_ENV || 'production';
 
@@ -8,7 +8,7 @@ const getStartCommand = () => {
       // Without it, the Nitro CLI picks the Vite builder because `vite.config.ts` registers Nitro's plugin.
       return 'PORT=3030 NITRO_BUILDER=rolldown pnpm exec nitro dev --port 3030';
     case 'vite-development':
-      return 'PORT=3030 E2E_SENTRY_SETUP=vite pnpm exec vite dev --port 3030';
+      return 'PORT=3030 E2E_MYTRACELIGHT_SETUP=vite pnpm exec vite dev --port 3030';
     case 'production':
       return 'pnpm start';
     default:

@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
 import {
   collectStreamedSpansUntilSegment,
   getSpanOp,
   waitForError,
   waitForStreamedSpan,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 import { APP_NAME } from '../constants';
 
 function isErrorLoaderSegment(span: SerializedStreamedSpan, id: string): boolean {

@@ -1,13 +1,13 @@
 // mock helper functions not tested directly in this file
 import '../mocks';
-import * as coreServer from '@sentry/core/server';
+import * as coreServer from '@mytracelight/core/server';
 import * as fs from 'fs';
 import type * as os from 'os';
 import * as path from 'path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as getBuildPluginOptionsModule from '../../../src/config/getBuildPluginOptions';
 import { getDeleteSourceMapsOption } from '../../../src/config/sourceMapOptions';
-import type { SentryBuildOptions } from '../../../src/config/types';
+import type { MyTraceLightBuildOptions } from '../../../src/config/types';
 import * as util from '../../../src/config/util';
 import {
   CLIENT_SDK_CONFIG_FILE,
@@ -26,15 +26,15 @@ const realOs = await vi.importActual<typeof os>('os');
 
 // Only the plugin factory is stubbed — `resolveOrchestrionRuntimeRequest` must stay real because
 // the externals handler under test uses it.
-vi.mock('@sentry/server-utils/orchestrion/webpack', async importOriginal => ({
+vi.mock('@mytracelight/server-utils/orchestrion/webpack', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  sentryOrchestrionWebpackPlugin: () => ({ _name: 'sentry-orchestrion-webpack-plugin' }),
+  mytracelightOrchestrionWebpackPlugin: () => ({ _name: 'mytracelight-orchestrion-webpack-plugin' }),
 }));
 
 beforeEach(() => {
-  vi.stubEnv('SENTRY_AUTH_TOKEN', 'token');
-  vi.stubEnv('SENTRY_ORG', 'org');
-  vi.stubEnv('SENTRY_PROJECT', 'project');
+  vi.stubEnv('MYTRACELIGHT_AUTH_TOKEN', 'token');
+  vi.stubEnv('MYTRACELIGHT_ORG', 'org');
+  vi.stubEnv('MYTRACELIGHT_PROJECT', 'project');
 });
 
 afterEach(() => {
@@ -44,8 +44,8 @@ afterEach(() => {
 describe('constructWebpackConfigFunction()', () => {
   it('includes expected properties', async () => {
     vi.spyOn(coreServer, 'loadModule').mockImplementation(() => ({
-      sentryWebpackPlugin: () => ({
-        _name: 'sentry-webpack-plugin',
+      mytracelightWebpackPlugin: () => ({
+        _name: 'mytracelight-webpack-plugin',
       }),
     }));
 
@@ -59,7 +59,7 @@ describe('constructWebpackConfigFunction()', () => {
       expect.objectContaining({
         devtool: 'source-map',
         entry: expect.any(Object), // `entry` is tested specifically elsewhere
-        plugins: expect.arrayContaining([expect.objectContaining({ _name: 'sentry-webpack-plugin' })]),
+        plugins: expect.arrayContaining([expect.objectContaining({ _name: 'mytracelight-webpack-plugin' })]),
       }),
     );
   });
@@ -73,7 +73,7 @@ describe('constructWebpackConfigFunction()', () => {
         devtool: customDevtool,
       },
       incomingWebpackBuildContext: serverBuildContext,
-      sentryBuildTimeOptions: {},
+      mytracelightBuildTimeOptions: {},
     });
 
     expect(finalWebpackConfig.devtool).toEqual(customDevtool);
@@ -82,29 +82,29 @@ describe('constructWebpackConfigFunction()', () => {
   it('turns source map deletion on for client builds when not explicitly set', async () => {
     const getBuildPluginOptionsSpy = vi.spyOn(getBuildPluginOptionsModule, 'getBuildPluginOptions');
     vi.spyOn(coreServer, 'loadModule').mockImplementation(() => ({
-      sentryWebpackPlugin: () => ({
-        _name: 'sentry-webpack-plugin',
+      mytracelightWebpackPlugin: () => ({
+        _name: 'mytracelight-webpack-plugin',
       }),
     }));
-    const sentryBuildTimeOptions: SentryBuildOptions = { sourcemaps: {} };
+    const mytracelightBuildTimeOptions: MyTraceLightBuildOptions = { sourcemaps: {} };
 
     await materializeFinalWebpackConfig({
       exportedNextConfig,
       incomingWebpackConfig: clientWebpackConfig,
       incomingWebpackBuildContext: clientBuildContext,
-      sentryBuildTimeOptions,
+      mytracelightBuildTimeOptions,
     });
 
     expect(getBuildPluginOptionsSpy).toHaveBeenCalledWith(
       expect.objectContaining({
-        sentryBuildOptions: sentryBuildTimeOptions,
+        mytracelightBuildOptions: mytracelightBuildTimeOptions,
         buildTool: 'webpack-client',
         distDirAbsPath: expect.any(String),
         releaseName: undefined,
       }),
     );
-    expect(sentryBuildTimeOptions.sourcemaps).toEqual({});
-    expect(getDeleteSourceMapsOption(sentryBuildTimeOptions)).toBe(true);
+    expect(mytracelightBuildTimeOptions.sourcemaps).toEqual({});
+    expect(getDeleteSourceMapsOption(mytracelightBuildTimeOptions)).toBe(true);
 
     getBuildPluginOptionsSpy.mockRestore();
   });
@@ -132,17 +132,17 @@ describe('constructWebpackConfigFunction()', () => {
       true,
     ],
   ] as const)('client source map deletion when %s', async (_, devtool, sourcemaps, deletesAll) => {
-    const sentryWebpackPlugin = vi.fn(() => ({ _name: 'sentry-webpack-plugin' }));
-    vi.spyOn(coreServer, 'loadModule').mockImplementation(() => ({ sentryWebpackPlugin }));
+    const mytracelightWebpackPlugin = vi.fn(() => ({ _name: 'mytracelight-webpack-plugin' }));
+    vi.spyOn(coreServer, 'loadModule').mockImplementation(() => ({ mytracelightWebpackPlugin }));
 
     await materializeFinalWebpackConfig({
       exportedNextConfig,
       incomingWebpackConfig: { ...clientWebpackConfig, devtool },
       incomingWebpackBuildContext: clientBuildContext,
-      sentryBuildTimeOptions: { sourcemaps: { ...sourcemaps } },
+      mytracelightBuildTimeOptions: { sourcemaps: { ...sourcemaps } },
     });
 
-    expect(sentryWebpackPlugin).toHaveBeenCalledWith(
+    expect(mytracelightWebpackPlugin).toHaveBeenCalledWith(
       expect.objectContaining({
         sourcemaps: expect.objectContaining({ sdkDeleteSourceMaps: deletesAll }),
       }),
@@ -163,18 +163,18 @@ describe('constructWebpackConfigFunction()', () => {
   ] as const)(
     'with the client devtool %s and `sourcemaps: %j` it sets devtool %s',
     async (devtool, sourcemaps, expectedDevtool, deletesAll) => {
-      const sentryWebpackPlugin = vi.fn(() => ({ _name: 'sentry-webpack-plugin' }));
-      vi.spyOn(coreServer, 'loadModule').mockImplementation(() => ({ sentryWebpackPlugin }));
+      const mytracelightWebpackPlugin = vi.fn(() => ({ _name: 'mytracelight-webpack-plugin' }));
+      vi.spyOn(coreServer, 'loadModule').mockImplementation(() => ({ mytracelightWebpackPlugin }));
 
       const finalWebpackConfig = await materializeFinalWebpackConfig({
         exportedNextConfig,
         incomingWebpackConfig: { ...clientWebpackConfig, devtool },
         incomingWebpackBuildContext: clientBuildContext,
-        sentryBuildTimeOptions: { sourcemaps: { ...sourcemaps } },
+        mytracelightBuildTimeOptions: { sourcemaps: { ...sourcemaps } },
       });
 
       expect(finalWebpackConfig.devtool).toBe(expectedDevtool);
-      expect(sentryWebpackPlugin).toHaveBeenCalledWith(
+      expect(mytracelightWebpackPlugin).toHaveBeenCalledWith(
         expect.objectContaining({
           sourcemaps: expect.objectContaining({
             sdkDeleteSourceMaps: deletesAll,
@@ -184,7 +184,7 @@ describe('constructWebpackConfigFunction()', () => {
         }),
       );
       // The plugin would also remove the server source maps.
-      expect(sentryWebpackPlugin).not.toHaveBeenCalledWith(
+      expect(mytracelightWebpackPlugin).not.toHaveBeenCalledWith(
         expect.objectContaining({ sourcemaps: expect.objectContaining({ delete: expect.anything() }) }),
       );
     },
@@ -230,7 +230,7 @@ describe('constructWebpackConfigFunction()', () => {
     (_, nextConfig, nextJsVersion, sourcemaps, expectedDevtool) => {
       const getNextjsVersionSpy = vi.spyOn(util, 'getNextjsVersion').mockReturnValue(nextJsVersion);
       const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-      const sentryOptions: SentryBuildOptions = { useRunAfterProductionCompileHook: true, sourcemaps };
+      const mytracelightOptions: MyTraceLightBuildOptions = { useRunAfterProductionCompileHook: true, sourcemaps };
 
       const finalNextConfig = materializeFinalNextConfig(
         {
@@ -239,7 +239,7 @@ describe('constructWebpackConfigFunction()', () => {
           webpack: () => ({ ...clientWebpackConfig }) as any,
         } as typeof exportedNextConfig,
         undefined,
-        sentryOptions,
+        mytracelightOptions,
       );
 
       const finalWebpackConfig = finalNextConfig.webpack?.(clientWebpackConfig, clientBuildContext);
@@ -256,8 +256,8 @@ describe('constructWebpackConfigFunction()', () => {
   it('passes useRunAfterProductionCompileHook to getBuildPluginOptions when enabled', async () => {
     const getBuildPluginOptionsSpy = vi.spyOn(getBuildPluginOptionsModule, 'getBuildPluginOptions');
     vi.spyOn(coreServer, 'loadModule').mockImplementation(() => ({
-      sentryWebpackPlugin: () => ({
-        _name: 'sentry-webpack-plugin',
+      mytracelightWebpackPlugin: () => ({
+        _name: 'mytracelight-webpack-plugin',
       }),
     }));
 
@@ -265,7 +265,7 @@ describe('constructWebpackConfigFunction()', () => {
       exportedNextConfig,
       incomingWebpackConfig: serverWebpackConfig,
       incomingWebpackBuildContext: serverBuildContext,
-      sentryBuildTimeOptions: {
+      mytracelightBuildTimeOptions: {
         useRunAfterProductionCompileHook: true,
       },
     });
@@ -282,8 +282,8 @@ describe('constructWebpackConfigFunction()', () => {
   it('passes useRunAfterProductionCompileHook to getBuildPluginOptions when disabled', async () => {
     const getBuildPluginOptionsSpy = vi.spyOn(getBuildPluginOptionsModule, 'getBuildPluginOptions');
     vi.spyOn(coreServer, 'loadModule').mockImplementation(() => ({
-      sentryWebpackPlugin: () => ({
-        _name: 'sentry-webpack-plugin',
+      mytracelightWebpackPlugin: () => ({
+        _name: 'mytracelight-webpack-plugin',
       }),
     }));
 
@@ -291,7 +291,7 @@ describe('constructWebpackConfigFunction()', () => {
       exportedNextConfig,
       incomingWebpackConfig: serverWebpackConfig,
       incomingWebpackBuildContext: serverBuildContext,
-      sentryBuildTimeOptions: {
+      mytracelightBuildTimeOptions: {
         useRunAfterProductionCompileHook: false,
       },
     });
@@ -308,8 +308,8 @@ describe('constructWebpackConfigFunction()', () => {
   it('passes useRunAfterProductionCompileHook as undefined when not specified', async () => {
     const getBuildPluginOptionsSpy = vi.spyOn(getBuildPluginOptionsModule, 'getBuildPluginOptions');
     vi.spyOn(coreServer, 'loadModule').mockImplementation(() => ({
-      sentryWebpackPlugin: () => ({
-        _name: 'sentry-webpack-plugin',
+      mytracelightWebpackPlugin: () => ({
+        _name: 'mytracelight-webpack-plugin',
       }),
     }));
 
@@ -317,7 +317,7 @@ describe('constructWebpackConfigFunction()', () => {
       exportedNextConfig,
       incomingWebpackConfig: serverWebpackConfig,
       incomingWebpackBuildContext: serverBuildContext,
-      sentryBuildTimeOptions: {},
+      mytracelightBuildTimeOptions: {},
     });
 
     expect(getBuildPluginOptionsSpy).toHaveBeenCalledWith(
@@ -370,8 +370,8 @@ describe('constructWebpackConfigFunction()', () => {
 
   it('uses `hidden-source-map` as `devtool` value for client-side builds', async () => {
     vi.spyOn(coreServer, 'loadModule').mockImplementation(() => ({
-      sentryWebpackPlugin: () => ({
-        _name: 'sentry-webpack-plugin',
+      mytracelightWebpackPlugin: () => ({
+        _name: 'mytracelight-webpack-plugin',
       }),
     }));
 
@@ -379,14 +379,14 @@ describe('constructWebpackConfigFunction()', () => {
       exportedNextConfig: exportedNextConfig,
       incomingWebpackConfig: clientWebpackConfig,
       incomingWebpackBuildContext: clientBuildContext,
-      sentryBuildTimeOptions: {},
+      mytracelightBuildTimeOptions: {},
     });
 
     const finalServerWebpackConfig = await materializeFinalWebpackConfig({
       exportedNextConfig: exportedNextConfig,
       incomingWebpackConfig: serverWebpackConfig,
       incomingWebpackBuildContext: serverBuildContext,
-      sentryBuildTimeOptions: {},
+      mytracelightBuildTimeOptions: {},
     });
 
     expect(finalClientWebpackConfig.devtool).toEqual('hidden-source-map');
@@ -420,7 +420,7 @@ describe('constructWebpackConfigFunction()', () => {
       expect(finalWebpackConfig.entry).toEqual({
         main: './src/index.ts',
         // only _app has config file injected
-        'pages/_app': ['./sentry.client.config.js', 'next-client-pages-loader?page=%2F_app'],
+        'pages/_app': ['./mytracelight.client.config.js', 'next-client-pages-loader?page=%2F_app'],
         'pages/_error': 'next-client-pages-loader?page=%2F_error',
         'pages/sniffTour': ['./node_modules/smellOVision/index.js', 'private-next-pages/sniffTour.js'],
         'pages/simulator/leaderboard': {
@@ -434,8 +434,8 @@ describe('constructWebpackConfigFunction()', () => {
   describe('treeshaking flags', () => {
     it('does not add DefinePlugin when treeshake option is not set', async () => {
       vi.spyOn(coreServer, 'loadModule').mockImplementation(() => ({
-        sentryWebpackPlugin: () => ({
-          _name: 'sentry-webpack-plugin',
+        mytracelightWebpackPlugin: () => ({
+          _name: 'mytracelight-webpack-plugin',
         }),
       }));
 
@@ -443,19 +443,19 @@ describe('constructWebpackConfigFunction()', () => {
         exportedNextConfig,
         incomingWebpackConfig: serverWebpackConfig,
         incomingWebpackBuildContext: serverBuildContext,
-        sentryBuildTimeOptions: {},
+        mytracelightBuildTimeOptions: {},
       });
 
       const definePlugin = finalWebpackConfig.plugins?.find(plugin => plugin.constructor.name === 'DefinePlugin');
 
-      // The Sentry webpack plugin injects `__SENTRY_SERVER_MODULES__`, so nothing else needs a DefinePlugin.
+      // The MyTraceLight webpack plugin injects `__MYTRACELIGHT_SERVER_MODULES__`, so nothing else needs a DefinePlugin.
       expect(definePlugin).toBeUndefined();
     });
 
     it('does not add DefinePlugin when treeshake option is empty object', async () => {
       vi.spyOn(coreServer, 'loadModule').mockImplementation(() => ({
-        sentryWebpackPlugin: () => ({
-          _name: 'sentry-webpack-plugin',
+        mytracelightWebpackPlugin: () => ({
+          _name: 'mytracelight-webpack-plugin',
         }),
       }));
 
@@ -463,7 +463,7 @@ describe('constructWebpackConfigFunction()', () => {
         exportedNextConfig,
         incomingWebpackConfig: serverWebpackConfig,
         incomingWebpackBuildContext: serverBuildContext,
-        sentryBuildTimeOptions: {
+        mytracelightBuildTimeOptions: {
           webpack: {
             treeshake: {},
           },
@@ -475,10 +475,10 @@ describe('constructWebpackConfigFunction()', () => {
       expect(definePlugin).toBeUndefined();
     });
 
-    it('adds __SENTRY_DEBUG__ flag when debugLogging is true', async () => {
+    it('adds __MYTRACELIGHT_DEBUG__ flag when debugLogging is true', async () => {
       vi.spyOn(coreServer, 'loadModule').mockImplementation(() => ({
-        sentryWebpackPlugin: () => ({
-          _name: 'sentry-webpack-plugin',
+        mytracelightWebpackPlugin: () => ({
+          _name: 'mytracelight-webpack-plugin',
         }),
       }));
 
@@ -486,7 +486,7 @@ describe('constructWebpackConfigFunction()', () => {
         exportedNextConfig,
         incomingWebpackConfig: serverWebpackConfig,
         incomingWebpackBuildContext: serverBuildContext,
-        sentryBuildTimeOptions: {
+        mytracelightBuildTimeOptions: {
           webpack: {
             treeshake: {
               removeDebugLogging: true,
@@ -496,17 +496,17 @@ describe('constructWebpackConfigFunction()', () => {
       });
 
       const definePlugin = finalWebpackConfig.plugins?.find(
-        plugin => plugin.constructor.name === 'DefinePlugin' && plugin.definitions?.__SENTRY_DEBUG__ !== undefined,
+        plugin => plugin.constructor.name === 'DefinePlugin' && plugin.definitions?.__MYTRACELIGHT_DEBUG__ !== undefined,
       ) as any;
 
       expect(definePlugin).toBeDefined();
-      expect(definePlugin.definitions.__SENTRY_DEBUG__).toBe(false);
+      expect(definePlugin.definitions.__MYTRACELIGHT_DEBUG__).toBe(false);
     });
 
-    it('adds __SENTRY_TRACING__ flag when tracing is true', async () => {
+    it('adds __MYTRACELIGHT_TRACING__ flag when tracing is true', async () => {
       vi.spyOn(coreServer, 'loadModule').mockImplementation(() => ({
-        sentryWebpackPlugin: () => ({
-          _name: 'sentry-webpack-plugin',
+        mytracelightWebpackPlugin: () => ({
+          _name: 'mytracelight-webpack-plugin',
         }),
       }));
 
@@ -514,7 +514,7 @@ describe('constructWebpackConfigFunction()', () => {
         exportedNextConfig,
         incomingWebpackConfig: serverWebpackConfig,
         incomingWebpackBuildContext: serverBuildContext,
-        sentryBuildTimeOptions: {
+        mytracelightBuildTimeOptions: {
           webpack: {
             treeshake: {
               removeTracing: true,
@@ -524,17 +524,17 @@ describe('constructWebpackConfigFunction()', () => {
       });
 
       const definePlugin = finalWebpackConfig.plugins?.find(
-        plugin => plugin.constructor.name === 'DefinePlugin' && plugin.definitions?.__SENTRY_TRACING__ !== undefined,
+        plugin => plugin.constructor.name === 'DefinePlugin' && plugin.definitions?.__MYTRACELIGHT_TRACING__ !== undefined,
       ) as any;
 
       expect(definePlugin).toBeDefined();
-      expect(definePlugin.definitions.__SENTRY_TRACING__).toBe(false);
+      expect(definePlugin.definitions.__MYTRACELIGHT_TRACING__).toBe(false);
     });
 
     it('adds __RRWEB_EXCLUDE_IFRAME__ flag when excludeReplayIframe is true', async () => {
       vi.spyOn(coreServer, 'loadModule').mockImplementation(() => ({
-        sentryWebpackPlugin: () => ({
-          _name: 'sentry-webpack-plugin',
+        mytracelightWebpackPlugin: () => ({
+          _name: 'mytracelight-webpack-plugin',
         }),
       }));
 
@@ -542,7 +542,7 @@ describe('constructWebpackConfigFunction()', () => {
         exportedNextConfig,
         incomingWebpackConfig: serverWebpackConfig,
         incomingWebpackBuildContext: serverBuildContext,
-        sentryBuildTimeOptions: {
+        mytracelightBuildTimeOptions: {
           webpack: {
             treeshake: {
               excludeReplayIframe: true,
@@ -562,8 +562,8 @@ describe('constructWebpackConfigFunction()', () => {
 
     it('adds __RRWEB_EXCLUDE_SHADOW_DOM__ flag when excludeReplayShadowDOM is true', async () => {
       vi.spyOn(coreServer, 'loadModule').mockImplementation(() => ({
-        sentryWebpackPlugin: () => ({
-          _name: 'sentry-webpack-plugin',
+        mytracelightWebpackPlugin: () => ({
+          _name: 'mytracelight-webpack-plugin',
         }),
       }));
 
@@ -571,7 +571,7 @@ describe('constructWebpackConfigFunction()', () => {
         exportedNextConfig,
         incomingWebpackConfig: serverWebpackConfig,
         incomingWebpackBuildContext: serverBuildContext,
-        sentryBuildTimeOptions: {
+        mytracelightBuildTimeOptions: {
           webpack: {
             treeshake: {
               excludeReplayShadowDOM: true,
@@ -589,10 +589,10 @@ describe('constructWebpackConfigFunction()', () => {
       expect(definePlugin.definitions.__RRWEB_EXCLUDE_SHADOW_DOM__).toBe(true);
     });
 
-    it('adds __SENTRY_EXCLUDE_REPLAY_WORKER__ flag when excludeReplayCompressionWorker is true', async () => {
+    it('adds __MYTRACELIGHT_EXCLUDE_REPLAY_WORKER__ flag when excludeReplayCompressionWorker is true', async () => {
       vi.spyOn(coreServer, 'loadModule').mockImplementation(() => ({
-        sentryWebpackPlugin: () => ({
-          _name: 'sentry-webpack-plugin',
+        mytracelightWebpackPlugin: () => ({
+          _name: 'mytracelight-webpack-plugin',
         }),
       }));
 
@@ -600,7 +600,7 @@ describe('constructWebpackConfigFunction()', () => {
         exportedNextConfig,
         incomingWebpackConfig: serverWebpackConfig,
         incomingWebpackBuildContext: serverBuildContext,
-        sentryBuildTimeOptions: {
+        mytracelightBuildTimeOptions: {
           webpack: {
             treeshake: {
               excludeReplayCompressionWorker: true,
@@ -612,17 +612,17 @@ describe('constructWebpackConfigFunction()', () => {
       const definePlugin = finalWebpackConfig.plugins?.find(
         plugin =>
           plugin.constructor.name === 'DefinePlugin' &&
-          plugin.definitions?.__SENTRY_EXCLUDE_REPLAY_WORKER__ !== undefined,
+          plugin.definitions?.__MYTRACELIGHT_EXCLUDE_REPLAY_WORKER__ !== undefined,
       ) as any;
 
       expect(definePlugin).toBeDefined();
-      expect(definePlugin.definitions.__SENTRY_EXCLUDE_REPLAY_WORKER__).toBe(true);
+      expect(definePlugin.definitions.__MYTRACELIGHT_EXCLUDE_REPLAY_WORKER__).toBe(true);
     });
 
     it('adds all flags when all treeshake options are enabled', async () => {
       vi.spyOn(coreServer, 'loadModule').mockImplementation(() => ({
-        sentryWebpackPlugin: () => ({
-          _name: 'sentry-webpack-plugin',
+        mytracelightWebpackPlugin: () => ({
+          _name: 'mytracelight-webpack-plugin',
         }),
       }));
 
@@ -630,7 +630,7 @@ describe('constructWebpackConfigFunction()', () => {
         exportedNextConfig,
         incomingWebpackConfig: serverWebpackConfig,
         incomingWebpackBuildContext: serverBuildContext,
-        sentryBuildTimeOptions: {
+        mytracelightBuildTimeOptions: {
           webpack: {
             treeshake: {
               removeDebugLogging: true,
@@ -647,28 +647,28 @@ describe('constructWebpackConfigFunction()', () => {
         plugin => plugin.constructor.name === 'DefinePlugin',
       ) as any[];
 
-      // Find the plugin that has treeshaking flags (there may be another for __SENTRY_SERVER_MODULES__)
+      // Find the plugin that has treeshaking flags (there may be another for __MYTRACELIGHT_SERVER_MODULES__)
       const treeshakePlugin = definePlugins.find(
         plugin =>
-          plugin.definitions.__SENTRY_DEBUG__ !== undefined ||
-          plugin.definitions.__SENTRY_TRACING__ !== undefined ||
+          plugin.definitions.__MYTRACELIGHT_DEBUG__ !== undefined ||
+          plugin.definitions.__MYTRACELIGHT_TRACING__ !== undefined ||
           plugin.definitions.__RRWEB_EXCLUDE_IFRAME__ !== undefined ||
           plugin.definitions.__RRWEB_EXCLUDE_SHADOW_DOM__ !== undefined ||
-          plugin.definitions.__SENTRY_EXCLUDE_REPLAY_WORKER__ !== undefined,
+          plugin.definitions.__MYTRACELIGHT_EXCLUDE_REPLAY_WORKER__ !== undefined,
       );
 
       expect(treeshakePlugin).toBeDefined();
-      expect(treeshakePlugin.definitions.__SENTRY_DEBUG__).toBe(false);
-      expect(treeshakePlugin.definitions.__SENTRY_TRACING__).toBe(false);
+      expect(treeshakePlugin.definitions.__MYTRACELIGHT_DEBUG__).toBe(false);
+      expect(treeshakePlugin.definitions.__MYTRACELIGHT_TRACING__).toBe(false);
       expect(treeshakePlugin.definitions.__RRWEB_EXCLUDE_IFRAME__).toBe(true);
       expect(treeshakePlugin.definitions.__RRWEB_EXCLUDE_SHADOW_DOM__).toBe(true);
-      expect(treeshakePlugin.definitions.__SENTRY_EXCLUDE_REPLAY_WORKER__).toBe(true);
+      expect(treeshakePlugin.definitions.__MYTRACELIGHT_EXCLUDE_REPLAY_WORKER__).toBe(true);
     });
 
     it('adds flags from the top-level bundleSizeOptimizations option', async () => {
       vi.spyOn(coreServer, 'loadModule').mockImplementation(() => ({
-        sentryWebpackPlugin: () => ({
-          _name: 'sentry-webpack-plugin',
+        mytracelightWebpackPlugin: () => ({
+          _name: 'mytracelight-webpack-plugin',
         }),
       }));
 
@@ -676,7 +676,7 @@ describe('constructWebpackConfigFunction()', () => {
         exportedNextConfig,
         incomingWebpackConfig: serverWebpackConfig,
         incomingWebpackBuildContext: serverBuildContext,
-        sentryBuildTimeOptions: {
+        mytracelightBuildTimeOptions: {
           bundleSizeOptimizations: {
             excludeDebugStatements: true,
             excludeTracing: true,
@@ -688,22 +688,22 @@ describe('constructWebpackConfigFunction()', () => {
       });
 
       const definePlugin = finalWebpackConfig.plugins?.find(
-        plugin => plugin.constructor.name === 'DefinePlugin' && plugin.definitions?.__SENTRY_TRACING__ !== undefined,
+        plugin => plugin.constructor.name === 'DefinePlugin' && plugin.definitions?.__MYTRACELIGHT_TRACING__ !== undefined,
       ) as any;
 
       expect(definePlugin.definitions).toEqual({
-        __SENTRY_DEBUG__: false,
-        __SENTRY_TRACING__: false,
+        __MYTRACELIGHT_DEBUG__: false,
+        __MYTRACELIGHT_TRACING__: false,
         __RRWEB_EXCLUDE_IFRAME__: true,
         __RRWEB_EXCLUDE_SHADOW_DOM__: true,
-        __SENTRY_EXCLUDE_REPLAY_WORKER__: true,
+        __MYTRACELIGHT_EXCLUDE_REPLAY_WORKER__: true,
       });
     });
 
     it('does not add flags when treeshake options are false', async () => {
       vi.spyOn(coreServer, 'loadModule').mockImplementation(() => ({
-        sentryWebpackPlugin: () => ({
-          _name: 'sentry-webpack-plugin',
+        mytracelightWebpackPlugin: () => ({
+          _name: 'mytracelight-webpack-plugin',
         }),
       }));
 
@@ -711,7 +711,7 @@ describe('constructWebpackConfigFunction()', () => {
         exportedNextConfig,
         incomingWebpackConfig: serverWebpackConfig,
         incomingWebpackBuildContext: serverBuildContext,
-        sentryBuildTimeOptions: {
+        mytracelightBuildTimeOptions: {
           webpack: {
             treeshake: {
               removeDebugLogging: false,
@@ -728,18 +728,18 @@ describe('constructWebpackConfigFunction()', () => {
 
       // Should not have treeshaking flags
       if (definePlugin) {
-        expect(definePlugin.definitions).not.toHaveProperty('__SENTRY_DEBUG__');
-        expect(definePlugin.definitions).not.toHaveProperty('__SENTRY_TRACING__');
+        expect(definePlugin.definitions).not.toHaveProperty('__MYTRACELIGHT_DEBUG__');
+        expect(definePlugin.definitions).not.toHaveProperty('__MYTRACELIGHT_TRACING__');
         expect(definePlugin.definitions).not.toHaveProperty('__RRWEB_EXCLUDE_IFRAME__');
         expect(definePlugin.definitions).not.toHaveProperty('__RRWEB_EXCLUDE_SHADOW_DOM__');
-        expect(definePlugin.definitions).not.toHaveProperty('__SENTRY_EXCLUDE_REPLAY_WORKER__');
+        expect(definePlugin.definitions).not.toHaveProperty('__MYTRACELIGHT_EXCLUDE_REPLAY_WORKER__');
       }
     });
 
     it('works for client builds', async () => {
       vi.spyOn(coreServer, 'loadModule').mockImplementation(() => ({
-        sentryWebpackPlugin: () => ({
-          _name: 'sentry-webpack-plugin',
+        mytracelightWebpackPlugin: () => ({
+          _name: 'mytracelight-webpack-plugin',
         }),
       }));
 
@@ -747,7 +747,7 @@ describe('constructWebpackConfigFunction()', () => {
         exportedNextConfig,
         incomingWebpackConfig: clientWebpackConfig,
         incomingWebpackBuildContext: clientBuildContext,
-        sentryBuildTimeOptions: {
+        mytracelightBuildTimeOptions: {
           webpack: {
             treeshake: {
               removeDebugLogging: true,
@@ -763,18 +763,18 @@ describe('constructWebpackConfigFunction()', () => {
 
       const treeshakePlugin = definePlugins.find(
         plugin =>
-          plugin.definitions.__SENTRY_DEBUG__ !== undefined || plugin.definitions.__SENTRY_TRACING__ !== undefined,
+          plugin.definitions.__MYTRACELIGHT_DEBUG__ !== undefined || plugin.definitions.__MYTRACELIGHT_TRACING__ !== undefined,
       );
 
       expect(treeshakePlugin).toBeDefined();
-      expect(treeshakePlugin.definitions.__SENTRY_DEBUG__).toBe(false);
-      expect(treeshakePlugin.definitions.__SENTRY_TRACING__).toBe(false);
+      expect(treeshakePlugin.definitions.__MYTRACELIGHT_DEBUG__).toBe(false);
+      expect(treeshakePlugin.definitions.__MYTRACELIGHT_TRACING__).toBe(false);
     });
 
     it('works for edge builds', async () => {
       vi.spyOn(coreServer, 'loadModule').mockImplementation(() => ({
-        sentryWebpackPlugin: () => ({
-          _name: 'sentry-webpack-plugin',
+        mytracelightWebpackPlugin: () => ({
+          _name: 'mytracelight-webpack-plugin',
         }),
       }));
 
@@ -782,7 +782,7 @@ describe('constructWebpackConfigFunction()', () => {
         exportedNextConfig,
         incomingWebpackConfig: serverWebpackConfig,
         incomingWebpackBuildContext: edgeBuildContext,
-        sentryBuildTimeOptions: {
+        mytracelightBuildTimeOptions: {
           webpack: {
             treeshake: {
               excludeReplayIframe: true,
@@ -809,8 +809,8 @@ describe('constructWebpackConfigFunction()', () => {
 
     it('only adds flags for enabled options', async () => {
       vi.spyOn(coreServer, 'loadModule').mockImplementation(() => ({
-        sentryWebpackPlugin: () => ({
-          _name: 'sentry-webpack-plugin',
+        mytracelightWebpackPlugin: () => ({
+          _name: 'mytracelight-webpack-plugin',
         }),
       }));
 
@@ -818,7 +818,7 @@ describe('constructWebpackConfigFunction()', () => {
         exportedNextConfig,
         incomingWebpackConfig: serverWebpackConfig,
         incomingWebpackBuildContext: serverBuildContext,
-        sentryBuildTimeOptions: {
+        mytracelightBuildTimeOptions: {
           webpack: {
             treeshake: {
               removeDebugLogging: true,
@@ -837,32 +837,32 @@ describe('constructWebpackConfigFunction()', () => {
 
       const treeshakePlugin = definePlugins.find(
         plugin =>
-          plugin.definitions.__SENTRY_DEBUG__ !== undefined ||
+          plugin.definitions.__MYTRACELIGHT_DEBUG__ !== undefined ||
           plugin.definitions.__RRWEB_EXCLUDE_IFRAME__ !== undefined ||
-          plugin.definitions.__SENTRY_EXCLUDE_REPLAY_WORKER__ !== undefined,
+          plugin.definitions.__MYTRACELIGHT_EXCLUDE_REPLAY_WORKER__ !== undefined,
       );
 
       expect(treeshakePlugin).toBeDefined();
       // Should have enabled flags
-      expect(treeshakePlugin.definitions.__SENTRY_DEBUG__).toBe(false);
+      expect(treeshakePlugin.definitions.__MYTRACELIGHT_DEBUG__).toBe(false);
       expect(treeshakePlugin.definitions.__RRWEB_EXCLUDE_IFRAME__).toBe(true);
-      expect(treeshakePlugin.definitions.__SENTRY_EXCLUDE_REPLAY_WORKER__).toBe(true);
+      expect(treeshakePlugin.definitions.__MYTRACELIGHT_EXCLUDE_REPLAY_WORKER__).toBe(true);
       // Should not have disabled flags
-      expect(treeshakePlugin.definitions).not.toHaveProperty('__SENTRY_TRACING__');
+      expect(treeshakePlugin.definitions).not.toHaveProperty('__MYTRACELIGHT_TRACING__');
       expect(treeshakePlugin.definitions).not.toHaveProperty('__RRWEB_EXCLUDE_SHADOW_DOM__');
     });
   });
 
   describe('orchestrion webpack plugin', () => {
     const findOrchestrionPlugin = (config: { plugins?: unknown[] }): unknown =>
-      config.plugins?.find(plugin => (plugin as { _name?: string })._name === 'sentry-orchestrion-webpack-plugin');
+      config.plugins?.find(plugin => (plugin as { _name?: string })._name === 'mytracelight-orchestrion-webpack-plugin');
 
     it('adds the plugin to the node server build by default', async () => {
       const finalWebpackConfig = await materializeFinalWebpackConfig({
         exportedNextConfig,
         incomingWebpackConfig: serverWebpackConfig,
         incomingWebpackBuildContext: serverBuildContext,
-        sentryBuildTimeOptions: {},
+        mytracelightBuildTimeOptions: {},
       });
 
       expect(findOrchestrionPlugin(finalWebpackConfig)).toBeDefined();
@@ -873,7 +873,7 @@ describe('constructWebpackConfigFunction()', () => {
         exportedNextConfig,
         incomingWebpackConfig: serverWebpackConfig,
         incomingWebpackBuildContext: edgeBuildContext,
-        sentryBuildTimeOptions: {},
+        mytracelightBuildTimeOptions: {},
       });
 
       expect(findOrchestrionPlugin(finalWebpackConfig)).toBeUndefined();
@@ -884,7 +884,7 @@ describe('constructWebpackConfigFunction()', () => {
         exportedNextConfig,
         incomingWebpackConfig: clientWebpackConfig,
         incomingWebpackBuildContext: clientBuildContext,
-        sentryBuildTimeOptions: {},
+        mytracelightBuildTimeOptions: {},
       });
 
       expect(findOrchestrionPlugin(finalWebpackConfig)).toBeUndefined();
@@ -895,7 +895,7 @@ describe('constructWebpackConfigFunction()', () => {
         exportedNextConfig,
         incomingWebpackConfig: serverWebpackConfig,
         incomingWebpackBuildContext: serverBuildContext,
-        sentryBuildTimeOptions: { buildTimeInstrumentation: false },
+        mytracelightBuildTimeOptions: { buildTimeInstrumentation: false },
       });
 
       expect(findOrchestrionPlugin(finalWebpackConfig)).toBeUndefined();
@@ -903,19 +903,19 @@ describe('constructWebpackConfigFunction()', () => {
   });
 
   describe('orchestrion runtime externals', () => {
-    it('prepends an externals handler that forwards runtime packages through @sentry/nextjs', async () => {
+    it('prepends an externals handler that forwards runtime packages through @mytracelight/nextjs', async () => {
       const finalWebpackConfig = await materializeFinalWebpackConfig({
         exportedNextConfig,
         incomingWebpackConfig: serverWebpackConfig,
         incomingWebpackBuildContext: serverBuildContext,
-        sentryBuildTimeOptions: {},
+        mytracelightBuildTimeOptions: {},
       });
 
       const externals = finalWebpackConfig.externals as ((data: { request?: string }) => Promise<string | undefined>)[];
 
       expect(Array.isArray(externals)).toBe(true);
-      await expect(externals[0]({ request: '@sentry/server-runtime-injection/register' })).resolves.toBe(
-        'commonjs @sentry/nextjs/orchestrion-runtime/register',
+      await expect(externals[0]({ request: '@mytracelight/server-runtime-injection/register' })).resolves.toBe(
+        'commonjs @mytracelight/nextjs/orchestrion-runtime/register',
       );
       await expect(externals[0]({ request: 'some-other-package' })).resolves.toBeUndefined();
     });
@@ -925,7 +925,7 @@ describe('constructWebpackConfigFunction()', () => {
         exportedNextConfig,
         incomingWebpackConfig: serverWebpackConfig,
         incomingWebpackBuildContext: serverBuildContext,
-        sentryBuildTimeOptions: { buildTimeInstrumentation: false },
+        mytracelightBuildTimeOptions: { buildTimeInstrumentation: false },
       });
 
       expect(finalWebpackConfig.externals).toBeUndefined();
@@ -936,7 +936,7 @@ describe('constructWebpackConfigFunction()', () => {
         exportedNextConfig,
         incomingWebpackConfig: serverWebpackConfig,
         incomingWebpackBuildContext: edgeBuildContext,
-        sentryBuildTimeOptions: {},
+        mytracelightBuildTimeOptions: {},
       });
 
       expect(finalWebpackConfig.externals).toBeUndefined();
@@ -956,9 +956,9 @@ describe('constructWebpackConfigFunction()', () => {
     });
 
     it('injects the tunnel path and the handler mode', async () => {
-      projectDir = realFs.mkdtempSync(path.join(realOs.tmpdir(), 'sentry-nextjs-webpack-tunnel-'));
-      realFs.mkdirSync(path.join(projectDir, 'app/sentry-tunnel'), { recursive: true });
-      realFs.writeFileSync(path.join(projectDir, 'app/sentry-tunnel/route.ts'), '');
+      projectDir = realFs.mkdtempSync(path.join(realOs.tmpdir(), 'mytracelight-nextjs-webpack-tunnel-'));
+      realFs.mkdirSync(path.join(projectDir, 'app/mytracelight-tunnel'), { recursive: true });
+      realFs.writeFileSync(path.join(projectDir, 'app/mytracelight-tunnel/route.ts'), '');
       cwdSpy = vi.spyOn(process, 'cwd').mockReturnValue(projectDir);
       vi.mocked(fs.statSync).mockImplementation(realFs.statSync);
 
@@ -966,7 +966,7 @@ describe('constructWebpackConfigFunction()', () => {
         exportedNextConfig: userNextConfig,
         incomingWebpackConfig: clientWebpackConfig,
         incomingWebpackBuildContext: clientBuildContext,
-        sentryBuildTimeOptions: { tunnelRoute: '/monitoring' },
+        mytracelightBuildTimeOptions: { tunnelRoute: '/monitoring' },
       });
 
       const valueInjectionLoader = finalWebpackConfig.module.rules
@@ -1015,7 +1015,7 @@ describe('release value injection', () => {
       releaseName: 'my-release',
     });
 
-    expect(getInjectedValues(finalWebpackConfig)).toMatchObject({ values: { SENTRY_RELEASE: { id: 'my-release' } } });
+    expect(getInjectedValues(finalWebpackConfig)).toMatchObject({ values: { MYTRACELIGHT_RELEASE: { id: 'my-release' } } });
   });
 
   it('keeps the release out of the client bundle with `release.inject: false`', async () => {
@@ -1024,25 +1024,25 @@ describe('release value injection', () => {
       incomingWebpackConfig: clientWebpackConfig,
       incomingWebpackBuildContext: clientBuildContext,
       releaseName: 'my-release',
-      sentryBuildTimeOptions: { release: { inject: false } },
+      mytracelightBuildTimeOptions: { release: { inject: false } },
     });
 
-    expect(getInjectedValues(finalWebpackConfig)).toMatchObject({ values: { SENTRY_RELEASE: undefined } });
+    expect(getInjectedValues(finalWebpackConfig)).toMatchObject({ values: { MYTRACELIGHT_RELEASE: undefined } });
   });
 
   it('injects `deterministicPrerenders` into the server build only', async () => {
-    const sentryBuildTimeOptions = { deterministicPrerenders: true };
+    const mytracelightBuildTimeOptions = { deterministicPrerenders: true };
     const serverConfig = await materializeFinalWebpackConfig({
       exportedNextConfig: userNextConfig,
       incomingWebpackConfig: serverWebpackConfig,
       incomingWebpackBuildContext: serverBuildContext,
-      sentryBuildTimeOptions,
+      mytracelightBuildTimeOptions,
     });
     const clientConfig = await materializeFinalWebpackConfig({
       exportedNextConfig: userNextConfig,
       incomingWebpackConfig: clientWebpackConfig,
       incomingWebpackBuildContext: clientBuildContext,
-      sentryBuildTimeOptions,
+      mytracelightBuildTimeOptions,
     });
 
     expect(getInjectedValues(serverConfig)).toMatchObject({ values: { _sentryDeterministicPrerenders: 'true' } });
@@ -1062,7 +1062,7 @@ describe('release value injection', () => {
         incomingWebpackConfig: serverWebpackConfig,
         incomingWebpackBuildContext,
         releaseName: 'my-release',
-        sentryBuildTimeOptions: { release: { inject: false } },
+        mytracelightBuildTimeOptions: { release: { inject: false } },
       });
 
       expect(getInjectedValues(finalWebpackConfig)).toMatchObject({ values: { _sentryRelease: 'my-release' } });
@@ -1071,12 +1071,12 @@ describe('release value injection', () => {
 });
 
 describe('auto-instrumentation targets', () => {
-  async function getWrappingTargetKinds(sentryBuildTimeOptions: SentryBuildOptions): Promise<unknown[]> {
+  async function getWrappingTargetKinds(mytracelightBuildTimeOptions: MyTraceLightBuildOptions): Promise<unknown[]> {
     const finalWebpackConfig = await materializeFinalWebpackConfig({
       exportedNextConfig: userNextConfig,
       incomingWebpackConfig: serverWebpackConfig,
       incomingWebpackBuildContext: serverBuildContext,
-      sentryBuildTimeOptions,
+      mytracelightBuildTimeOptions,
     });
     return finalWebpackConfig.module.rules
       .flatMap(rule => rule.use ?? [])
@@ -1087,7 +1087,7 @@ describe('auto-instrumentation targets', () => {
 
   const ALL_KINDS = ['api-route', 'middleware', 'page', 'route-handler', 'server-component'];
 
-  it.each<[string, SentryBuildOptions, string[]]>([
+  it.each<[string, MyTraceLightBuildOptions, string[]]>([
     ['nothing set', {}, ALL_KINDS],
     ['`autoInstrument: true`', { autoInstrument: true }, ALL_KINDS],
     ['`autoInstrument: false`', { autoInstrument: false }, []],
@@ -1136,7 +1136,7 @@ describe('auto-instrumentation targets', () => {
       { autoInstrument: false, webpack: { autoInstrumentServerFunctions: true, autoInstrumentAppDirectory: true } },
       [],
     ],
-  ])('wraps the right targets with %s', async (_name, sentryBuildTimeOptions, expectedKinds) => {
-    expect(await getWrappingTargetKinds(sentryBuildTimeOptions)).toEqual(expectedKinds);
+  ])('wraps the right targets with %s', async (_name, mytracelightBuildTimeOptions, expectedKinds) => {
+    expect(await getWrappingTargetKinds(mytracelightBuildTimeOptions)).toEqual(expectedKinds);
   });
 });

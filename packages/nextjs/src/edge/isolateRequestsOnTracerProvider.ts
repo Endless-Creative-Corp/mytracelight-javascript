@@ -1,6 +1,6 @@
 import type { SpanOptions, Tracer, TracerProvider } from '@opentelemetry/api';
 import { context, createContextKey } from '@opentelemetry/api';
-import { withIsolationScope } from '@sentry/core';
+import { withIsolationScope } from '@mytracelight/core';
 import { ATTR_NEXT_SPAN_TYPE } from '../common/nextSpanAttributes';
 import { REQUEST_ROOT_SPAN_TYPES } from '../common/utils/forkIsolationScopeForRootSpan';
 

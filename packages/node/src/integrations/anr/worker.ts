@@ -1,6 +1,6 @@
 import { Session as InspectorSession } from 'node:inspector';
 import { parentPort, workerData } from 'node:worker_threads';
-import type { DebugImage, Event, ScopeData, Session, StackFrame } from '@sentry/core';
+import type { DebugImage, Event, ScopeData, Session, StackFrame } from '@mytracelight/core';
 import {
   applyScopeDataToEvent,
   createEventEnvelope,
@@ -9,12 +9,12 @@ import {
   getEnvelopeEndpointWithUrlEncodedAuth,
   makeSession,
   normalizeUrlToBase,
-  stripSentryFramesAndReverse,
+  stripMyTraceLightFramesAndReverse,
   updateSession,
   uuid4,
-} from '@sentry/core';
-import { callFrameToStackFrame, watchdogTimer } from '@sentry/core/server';
-import { createGetModuleFromFilename } from '@sentry/server-utils';
+} from '@mytracelight/core';
+import { callFrameToStackFrame, watchdogTimer } from '@mytracelight/core/server';
+import { createGetModuleFromFilename } from '@mytracelight/server-utils';
 import { makeNodeTransport } from '../../transports';
 import type { WorkerStartData } from './common';
 
@@ -74,8 +74,8 @@ function prepareStackFrames(stackFrames: StackFrame[] | undefined): StackFrame[]
     return undefined;
   }
 
-  // Strip Sentry frames and reverse the stack frames so they are in the correct order
-  const strippedFrames = stripSentryFramesAndReverse(stackFrames);
+  // Strip MyTraceLight frames and reverse the stack frames so they are in the correct order
+  const strippedFrames = stripMyTraceLightFramesAndReverse(stackFrames);
 
   // If we have an app root path, rewrite the filenames to be relative to the app root
   if (options.appRootPath) {
@@ -246,7 +246,7 @@ if (options.captureStackTrace) {
         'Runtime.evaluate',
         {
           // Grab the trace context from the current scope
-          expression: 'global.__SENTRY_GET_SCOPES__();',
+          expression: 'global.__MYTRACELIGHT_GET_SCOPES__();',
           // Don't re-trigger the debugger if this causes an error
           silent: true,
           // Serialize the result to json otherwise only primitives are supported

@@ -71,7 +71,7 @@ export function processHttpServerTransactionEvent(
 
   // Surface the HTTP status as the top-level `response` context. The OTel SDK span exporter
   // already does this on its path; doing it here covers transactions produced by tracer
-  // providers that bypass that exporter (Node's `SentryTracerProvider`, Deno's).
+  // providers that bypass that exporter (Node's `MyTraceLightTracerProvider`, Deno's).
   event.contexts = {
     ...event.contexts,
     response: {

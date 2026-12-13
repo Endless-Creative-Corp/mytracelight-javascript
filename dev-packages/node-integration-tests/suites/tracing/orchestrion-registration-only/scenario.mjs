@@ -7,7 +7,7 @@
 // The registration-only transform is wired into the bundler plugins only, so
 // before the runtime instrumentation set excluded these configs, the runtime
 // hook threw `TypeError: transform is not a function`, which the loader turned
-// into an always-on "`@sentry/server-runtime-injection` was bundled ..." warning
+// into an always-on "`@mytracelight/server-runtime-injection` was bundled ..." warning
 // on stderr. `ensureNoErrorOutput` fails the test if that warning (or anything
 // else) reaches stderr.
 //

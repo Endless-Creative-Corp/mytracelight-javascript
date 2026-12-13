@@ -3,8 +3,8 @@
  */
 
 /* eslint-disable @typescript-eslint/unbound-method */
-import type { Span } from '@sentry/core';
-import * as SentrySvelte from '@sentry/svelte';
+import type { Span } from '@mytracelight/core';
+import * as MyTraceLightSvelte from '@mytracelight/svelte';
 import {
   PAGE_SERVER_RENDERING_TYPE,
   SENTRY_OP,
@@ -15,7 +15,7 @@ import {
 import { PAGELOAD } from '@sentry/conventions/op';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { instrumentSvelteKitTracing } from '../../src/client/svelte5BrowserTracing';
-import { _INTERNAL_CACHE_ORIGIN_META_TAG_NAME } from '@sentry/core';
+import { _INTERNAL_CACHE_ORIGIN_META_TAG_NAME } from '@mytracelight/core';
 
 // The Svelte 5 variant reads navigation state from rune-backed helpers (`navigationState.svelte.ts`),
 // which need the Svelte compiler. We mock them here so the variant's orchestration logic (fetch
@@ -47,14 +47,14 @@ describe('svelte5 browser tracing', () => {
   let createdRootSpan: Partial<Span> | undefined;
 
   const startPageLoadSpanSpy = vi
-    .spyOn(SentrySvelte, 'startBrowserTracingPageLoadSpan')
+    .spyOn(MyTraceLightSvelte, 'startBrowserTracingPageLoadSpan')
     .mockImplementation((_client, ctx) => {
       createdRootSpan = { ...ctx, updateName: vi.fn(), setAttributes: vi.fn() };
       return createdRootSpan as Span;
     });
 
   const startNavigationSpanSpy = vi
-    .spyOn(SentrySvelte, 'startBrowserTracingNavigationSpan')
+    .spyOn(MyTraceLightSvelte, 'startBrowserTracingNavigationSpan')
     .mockImplementation((_client, ctx) => {
       createdRootSpan = { ...ctx, updateName: vi.fn(), setAttributes: vi.fn() };
       return createdRootSpan as Span;
@@ -62,12 +62,12 @@ describe('svelte5 browser tracing', () => {
 
   const routingSpan = { end: vi.fn() };
   const startInactiveSpanSpy = vi
-    .spyOn(SentrySvelte, 'startInactiveSpan')
+    .spyOn(MyTraceLightSvelte, 'startInactiveSpan')
     .mockImplementation(() => routingSpan as unknown as Span);
 
   const setTransactionNameSpy = vi.fn();
-  vi.spyOn(SentrySvelte, 'getCurrentScope').mockImplementation(
-    () => ({ setTransactionName: setTransactionNameSpy }) as unknown as ReturnType<typeof SentrySvelte.getCurrentScope>,
+  vi.spyOn(MyTraceLightSvelte, 'getCurrentScope').mockImplementation(
+    () => ({ setTransactionName: setTransactionNameSpy }) as unknown as ReturnType<typeof MyTraceLightSvelte.getCurrentScope>,
   );
 
   const client = { getOptions: () => ({}) } as Parameters<typeof instrumentSvelteKitTracing>[0];
@@ -140,9 +140,9 @@ describe('svelte5 browser tracing', () => {
   describe('navigation', () => {
     it('starts the navigation span from the outgoing fetch (before the request), sourced by route', async () => {
       instrumentSvelteKitTracing(client, {});
-      currentNavigation = navigationTo('/', '/users/[id]', '/users/7', 'https://sentry-test.io/users/7');
+      currentNavigation = navigationTo('/', '/users/[id]', '/users/7', 'https://mytracelight-test.io/users/7');
 
-      await window.fetch('https://sentry-test.io/users/7/__data.json');
+      await window.fetch('https://mytracelight-test.io/users/7/__data.json');
 
       expect(startNavigationSpanSpy).toHaveBeenCalledTimes(1);
       expect(startNavigationSpanSpy).toHaveBeenCalledWith(
@@ -156,16 +156,16 @@ describe('svelte5 browser tracing', () => {
             [URL_TEMPLATE]: '/users/[id]',
           }),
         }),
-        { url: 'https://sentry-test.io/users/7' },
+        { url: 'https://mytracelight-test.io/users/7' },
       );
     });
 
     it('deduplicates: several fetches within one navigation start exactly one span', async () => {
       instrumentSvelteKitTracing(client, {});
-      currentNavigation = navigationTo('/', '/a', '/a', 'https://sentry-test.io/a');
+      currentNavigation = navigationTo('/', '/a', '/a', 'https://mytracelight-test.io/a');
 
-      await window.fetch('https://sentry-test.io/a/__data.json');
-      await window.fetch('https://sentry-test.io/a/sub-request');
+      await window.fetch('https://mytracelight-test.io/a/__data.json');
+      await window.fetch('https://mytracelight-test.io/a/sub-request');
 
       expect(startNavigationSpanSpy).toHaveBeenCalledTimes(1);
     });
@@ -173,7 +173,7 @@ describe('svelte5 browser tracing', () => {
     it('falls back to the `onNavigationChange` effect for navigations without a fetch, and ends the routing span on completion', () => {
       instrumentSvelteKitTracing(client, {});
 
-      navigationChangeCb?.(navigationTo('/', '/a', '/a', 'https://sentry-test.io/a'));
+      navigationChangeCb?.(navigationTo('/', '/a', '/a', 'https://mytracelight-test.io/a'));
       expect(startNavigationSpanSpy).toHaveBeenCalledTimes(1);
       expect(startInactiveSpanSpy).toHaveBeenCalledTimes(1);
 
@@ -184,20 +184,20 @@ describe('svelte5 browser tracing', () => {
 
     it("doesn't start a navigation span when origin and destination raw paths are equal", async () => {
       instrumentSvelteKitTracing(client, {});
-      currentNavigation = navigationTo('/a', '/a', '/a', 'https://sentry-test.io/a');
+      currentNavigation = navigationTo('/a', '/a', '/a', 'https://mytracelight-test.io/a');
       // origin pathname is derived from `from.url.pathname` -> '//a'; make them equal explicitly
       (currentNavigation as { from: { url: { pathname: string } } }).from.url.pathname = '/a';
 
-      await window.fetch('https://sentry-test.io/a');
+      await window.fetch('https://mytracelight-test.io/a');
 
       expect(startNavigationSpanSpy).not.toHaveBeenCalled();
     });
 
     it('respects `instrumentNavigation: false` (no fetch wrapper span)', async () => {
       instrumentSvelteKitTracing(client, { instrumentNavigation: false });
-      currentNavigation = navigationTo('/', '/a', '/a', 'https://sentry-test.io/a');
+      currentNavigation = navigationTo('/', '/a', '/a', 'https://mytracelight-test.io/a');
 
-      await window.fetch('https://sentry-test.io/a');
+      await window.fetch('https://mytracelight-test.io/a');
 
       expect(startNavigationSpanSpy).not.toHaveBeenCalled();
     });

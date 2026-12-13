@@ -1,4 +1,4 @@
-import type { BrowserTunnelOptions } from '@sentry/core';
+import type { BrowserTunnelOptions } from '@mytracelight/core';
 import {
   debug,
   getTunnelPath,
@@ -6,7 +6,7 @@ import {
   makeDsn,
   normalizeTunnelBasePath,
   parseStringToURLObject,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { DEBUG_BUILD } from '../debug-build';
 import type { BrowserOptions } from '../client';
 import { WINDOW } from '../helpers';

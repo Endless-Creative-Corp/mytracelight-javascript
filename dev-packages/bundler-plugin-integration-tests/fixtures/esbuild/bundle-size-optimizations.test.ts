@@ -10,12 +10,12 @@ test(import.meta.url, ({ runBundler, readOutputFiles, runFileInNode }) => {
       !(function() {
         try {
           var e = "undefined" != typeof globalThis ? globalThis : "undefined" != typeof window ? window : "undefined" != typeof global ? global : "undefined" != typeof self ? self : {};
-          e.SENTRY_RELEASE = { id: "CURRENT_SHA" };
+          e.MYTRACELIGHT_RELEASE = { id: "CURRENT_SHA" };
         } catch (e2) {
         }
       })();
 
-      // sentry-debug-id-stub:_sentry-debug-id-injection-stub?sentry-module-id=00000000-0000-0000-0000-000000000000
+      // mytracelight-debug-id-stub:_sentry-debug-id-injection-stub?mytracelight-module-id=00000000-0000-0000-0000-000000000000
       !(function() {
         try {
           var e = "undefined" != typeof globalThis ? globalThis : "undefined" != typeof window ? window : "undefined" != typeof global ? global : "undefined" != typeof self ? self : {};
@@ -37,7 +37,7 @@ test(import.meta.url, ({ runBundler, readOutputFiles, runFileInNode }) => {
         })
       );
 
-      // src/bundle.js?sentryDebugIdProxy=true
+      // src/bundle.js?mytracelightDebugIdProxy=true
       var bundle_default = void 0;
     })();
     ",

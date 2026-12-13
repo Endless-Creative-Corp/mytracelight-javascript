@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { waitForEnvelopeItem, waitForStreamedSpan } from '@sentry-internal/test-utils';
-import type { SerializedLogContainer } from '@sentry/core';
+import { waitForEnvelopeItem, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
+import type { SerializedLogContainer } from '@mytracelight/core';
 import { APP_NAME } from './constants';
 
 test('sends a structured log correlated with the request trace', async ({ baseURL }) => {

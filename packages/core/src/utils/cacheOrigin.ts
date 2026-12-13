@@ -20,19 +20,19 @@ import { GLOBAL_OBJ } from './worldwide';
  * - Empty `content`: there is no trace of the render to link, for example for a page prerendered in the build
  * - A `sentry-trace` value: the client links the render
  */
-export const _INTERNAL_CACHE_ORIGIN_META_TAG_NAME = 'sentry-cache-origin';
+export const _INTERNAL_CACHE_ORIGIN_META_TAG_NAME = 'mytracelight-cache-origin';
 
 /**
  * Holds the start of the render of a cached or prerendered page, as UNIX time in whole seconds. The server writes it
- * next to `sentry-cache-origin`, except for an unsampled render. The client turns it into `page.server_rendering.age`.
+ * next to `mytracelight-cache-origin`, except for an unsampled render. The client turns it into `page.server_rendering.age`.
  */
-export const _INTERNAL_RENDER_START_META_TAG_NAME = 'sentry-render-start';
+export const _INTERNAL_RENDER_START_META_TAG_NAME = 'mytracelight-render-start';
 
 /**
- * Returns the `sentry-cache-origin` meta tag and the `sentry-render-start` meta tag for the request that rendered the
- * page. Without `renderTrace`, the `sentry-cache-origin` tag is empty. `requestStart` is in seconds.
+ * Returns the `mytracelight-cache-origin` meta tag and the `mytracelight-render-start` meta tag for the request that rendered the
+ * page. Without `renderTrace`, the `mytracelight-cache-origin` tag is empty. `requestStart` is in seconds.
  *
- * An unsampled `renderTrace` gets only the empty `sentry-cache-origin` tag. The client cannot link it, and values
+ * An unsampled `renderTrace` gets only the empty `mytracelight-cache-origin` tag. The client cannot link it, and values
  * that change with every render make a platform such as Vercel bill a regeneration with unchanged content as a write.
  */
 export function _INTERNAL_getCacheOriginMetaTags(renderTrace: string | undefined, requestStart: number): string {
@@ -51,7 +51,7 @@ export function _INTERNAL_getCacheOriginMetaTags(renderTrace: string | undefined
  * Returns the `sentry-trace` of the request's root span, which a cached page links as its render. Unlike
  * `getTraceData()`, it ignores an active child span, such as SvelteKit's `sveltekit.resolve`.
  */
-export function _INTERNAL_getRootSpanSentryTrace(): string | undefined {
+export function _INTERNAL_getRootSpanMyTraceLightTrace(): string | undefined {
   return getTraceData({ span: getActiveRootSpan() })['sentry-trace'];
 }
 
@@ -70,9 +70,9 @@ function getActiveRootSpan(): Span | undefined {
 }
 
 /**
- * Sets `page.server_rendering.type` on a pageload whose document has a `sentry-cache-origin` tag, even an
+ * Sets `page.server_rendering.type` on a pageload whose document has a `mytracelight-cache-origin` tag, even an
  * empty one. Links the render if the tag holds the `sentry-trace` of a sampled render, and sets
- * `page.server_rendering.age` if the document has a `sentry-render-start` tag. Pass `undefined` as
+ * `page.server_rendering.age` if the document has a `mytracelight-render-start` tag. Pass `undefined` as
  * `serverRenderingType` while the type is not known.
  *
  * Call it before the span starts, so `tracesSampler` and `ignoreSpans` see the attribute.

@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
-import type { replayIntegration as actualReplayIntegration } from '@sentry/replay';
-import { sentryTest } from '../../../utils/fixtures';
+import type { replayIntegration as actualReplayIntegration } from '@mytracelight/replay';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { getExpectedReplayEvent } from '../../../utils/replayEventTemplates';
 import {
   getFullRecordingSnapshots,
@@ -11,16 +11,16 @@ import {
   waitForReplayRequest,
 } from '../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
 // Session should expire after 2s - keep in sync with init.js
 const SESSION_TIMEOUT = 2000;
 
-sentryTest(
+mytracelightTest(
   'handles an expired session that re-samples to session',
   async ({ browserName, forceFlushReplay, getLocalTestUrl, page }) => {
     if (browserName !== 'chromium') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const reqPromise0 = waitForReplayRequest(page, 0);
@@ -72,11 +72,11 @@ sentryTest(
   },
 );
 
-sentryTest(
+mytracelightTest(
   'handles an expired session that re-samples to buffer',
   async ({ browserName, forceFlushReplay, getLocalTestUrl, page }) => {
     if (browserName !== 'chromium') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const reqPromise0 = waitForReplayRequest(page, 0);

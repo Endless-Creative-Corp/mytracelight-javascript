@@ -1,11 +1,11 @@
-import { generateReleaseInjectorCode, resolveReleaseName } from '@sentry/bundler-plugins/core';
-import { stringifyForCodeInjection } from '@sentry/core';
+import { generateReleaseInjectorCode, resolveReleaseName } from '@mytracelight/bundler-plugins/core';
+import { stringifyForCodeInjection } from '@mytracelight/core';
 import type { Plugin } from 'vite';
-import type { SentryRemixVitePluginOptions } from './types';
+import type { MyTraceLightRemixVitePluginOptions } from './types';
 
 const SERVER_BUILD_ID = '\0virtual:remix/server-build';
 const SERVER_BUILD_ENTRY_EXPORT = /export const entry\s*=\s*\{/;
-const RELEASE_MODULE_ID = 'virtual:sentry-remix-release';
+const RELEASE_MODULE_ID = 'virtual:mytracelight-remix-release';
 const RESOLVED_RELEASE_MODULE_ID = `\0${RELEASE_MODULE_ID}`;
 
 /**
@@ -14,21 +14,21 @@ const RESOLVED_RELEASE_MODULE_ID = `\0${RELEASE_MODULE_ID}`;
  *
  * Wraps `entry.server`'s default export in the Remix server build to add the release to
  * `window.__remixContext`, which `<Scripts />` already renders. The server build also sets
- * `SENTRY_RELEASE` itself, because the bundler plugin no longer injects it into any chunk.
+ * `MYTRACELIGHT_RELEASE` itself, because the bundler plugin no longer injects it into any chunk.
  */
-export function makeReleasePlugin(options: SentryRemixVitePluginOptions): Plugin {
+export function makeReleasePlugin(options: MyTraceLightRemixVitePluginOptions): Plugin {
   let release: string | undefined;
   let isSsrBuild = false;
   let transformedServerBuild = false;
 
   return {
-    name: 'sentry-remix-release',
+    name: 'mytracelight-remix-release',
     apply: 'build',
 
     configResolved(config) {
       isSsrBuild = !!config.build.ssr;
-      // Resolved here rather than up front: the bundler plugin loads `.env.sentry-build-plugin`,
-      // which can set `SENTRY_RELEASE`, when it is created.
+      // Resolved here rather than up front: the bundler plugin loads `.env.mytracelight-build-plugin`,
+      // which can set `MYTRACELIGHT_RELEASE`, when it is created.
       release = resolveReleaseName(options.release?.name);
     },
 
@@ -47,7 +47,7 @@ export function makeReleasePlugin(options: SentryRemixVitePluginOptions): Plugin
 
       transformedServerBuild = true;
 
-      // The import comes first so `SENTRY_RELEASE` is set before `entry.server` and the routes are
+      // The import comes first so `MYTRACELIGHT_RELEASE` is set before `entry.server` and the routes are
       // evaluated, and it shares the first line so the module's line numbers stay the same.
       return {
         code: `import { wrapHandleRequest as __sentryWrapHandleRequest } from ${JSON.stringify(RELEASE_MODULE_ID)};${code}
@@ -60,7 +60,7 @@ entry.module = { ...entry.module, default: __sentryWrapHandleRequest(entry.modul
     buildEnd() {
       if (isSsrBuild && release && !transformedServerBuild) {
         this.warn(
-          `Could not find the Remix server build, so the release "${release}" does not reach the browser SDK. Pass \`release\` to \`Sentry.init\` in your client entry.`,
+          `Could not find the Remix server build, so the release "${release}" does not reach the browser SDK. Pass \`release\` to \`MyTraceLight.init\` in your client entry.`,
         );
       }
     },
@@ -71,7 +71,7 @@ entry.module = { ...entry.module, default: __sentryWrapHandleRequest(entry.modul
  * Only exported for testing.
  */
 export function getReleaseModuleCode(release: string): string {
-  const handoffField = `"sentryRelease":${stringifyForCodeInjection(release)}`;
+  const handoffField = `"mytracelightRelease":${stringifyForCodeInjection(release)}`;
 
   return `${generateReleaseInjectorCode({ release, injectBuildInformation: false }).code()}
 const handoffField = ${stringifyForCodeInjection(handoffField)};

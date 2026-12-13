@@ -1,4 +1,4 @@
-import '../sentry-init.ts';
+import '../mytracelight-init.ts';
 import { createAgentRouter } from '@flue/runtime/routing';
 import { Hono } from 'hono';
 import { Hello } from './agents/hello.ts';

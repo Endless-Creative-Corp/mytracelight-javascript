@@ -1,5 +1,5 @@
 import { GEN_AI_EMBEDDINGS_INPUT, GEN_AI_INPUT_MESSAGES, GEN_AI_OUTPUT_MESSAGES } from '@sentry/conventions/attributes';
-import { getClient, getMainCarrier, setCurrentClient, spanToStaticSpanJSON } from '@sentry/core';
+import { getClient, getMainCarrier, setCurrentClient, spanToStaticSpanJSON } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { markEveGenAiRecordingDefault } from '../../../src/integrations/vercel-ai/gen-ai-recording-mode';
 import { createSpanFromMessage, enrichSpanOnEnd } from '../../../src/integrations/vercel-ai/vercel-ai-dc-subscriber';
@@ -10,17 +10,17 @@ import { getDefaultTestClientOptions, TestClient } from '../../mocks/client';
 // content is recorded by default under eve, while explicit settings still win.
 describe('Vercel AI recording under eve', () => {
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   afterEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   function setupClient(dataCollection: { genAI?: { inputs?: boolean } } = {}): void {
     const client = new TestClient(
       getDefaultTestClientOptions({
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
         tracesSampleRate: 1,
         dataCollection,
       }),

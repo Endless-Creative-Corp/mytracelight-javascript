@@ -1,6 +1,6 @@
 // inspired by https://justinribeiro.com/chronicle/2020/07/17/building-module-web-workers-for-cross-browser-compatibility-with-rollup/
 
-import { treeShakePreset } from '@sentry-internal/rollup-utils';
+import { treeShakePreset } from '@mytracelight-internal/rollup-utils';
 import { parse } from 'acorn';
 import { defineConfig } from 'rolldown';
 import { minifySync } from 'rolldown/utils';

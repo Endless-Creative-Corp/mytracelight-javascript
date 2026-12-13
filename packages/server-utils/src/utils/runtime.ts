@@ -1,4 +1,4 @@
-import { GLOBAL_OBJ } from '@sentry/core';
+import { GLOBAL_OBJ } from '@mytracelight/core';
 
 type GlobalWithRuntimes = typeof GLOBAL_OBJ & { Bun?: unknown; Deno?: unknown };
 

@@ -1,4 +1,4 @@
-import { stripUrlQueryAndFragment } from '@sentry/core';
+import { stripUrlQueryAndFragment } from '@mytracelight/core';
 import type * as OxcParser from 'oxc-parser';
 import type { ProgramBody } from './ast';
 
@@ -14,7 +14,7 @@ export interface ParserContext {
 }
 
 const PARSER_UNAVAILABLE_MESSAGE =
-  '[@sentry/bundler-plugins] Could not load `oxc-parser` for this platform. ' +
+  '[@mytracelight/bundler-plugins] Could not load `oxc-parser` for this platform. ' +
   'Modules that need it will not be auto-instrumented.';
 
 // `undefined` while loading, `null` when it failed to load.

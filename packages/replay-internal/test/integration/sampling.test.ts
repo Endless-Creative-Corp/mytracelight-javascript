@@ -3,7 +3,7 @@
  */
 
 import '../utils/mock-internal-setTimeout';
-import { getClient } from '@sentry/core';
+import { getClient } from '@mytracelight/core';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetSdkMock } from '../mocks/resetSdkMock';
 
@@ -21,7 +21,7 @@ describe('Integration | sampling', () => {
       replayOptions: {
         stickySession: true,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 0.0,
         replaysOnErrorSampleRate: 0.0,
       },
@@ -56,7 +56,7 @@ describe('Integration | sampling', () => {
       replayOptions: {
         stickySession: true,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 0.0,
         replaysOnErrorSampleRate: 1.0,
       },

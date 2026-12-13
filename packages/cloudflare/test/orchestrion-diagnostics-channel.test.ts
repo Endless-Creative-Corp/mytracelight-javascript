@@ -25,7 +25,7 @@ function throwOnPublish(ch: realDc.Channel, message = GLOBAL_SCOPE_ERROR_MESSAGE
 describe('orchestrion-diagnostics-channel', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
-    delete (globalThis as { __SENTRY_ORCHESTRION__?: unknown }).__SENTRY_ORCHESTRION__;
+    delete (globalThis as { __MYTRACELIGHT_ORCHESTRION__?: unknown }).__MYTRACELIGHT_ORCHESTRION__;
   });
 
   describe('in a request', () => {

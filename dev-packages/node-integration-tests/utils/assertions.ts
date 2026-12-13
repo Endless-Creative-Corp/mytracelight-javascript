@@ -9,8 +9,8 @@ import type {
   SerializedStreamedSpanContainer,
   SessionAggregates,
   TransactionEvent,
-} from '@sentry/core';
-import { SDK_VERSION } from '@sentry/core';
+} from '@mytracelight/core';
+import { SDK_VERSION } from '@mytracelight/core';
 import { expect } from 'vitest';
 import { EXPECTED_SDK_NAME } from './index';
 
@@ -27,12 +27,12 @@ export type DeepPartial<T> = T extends object
   : T;
 
 /**
- * Asserts against a Sentry Event ignoring non-deterministic properties
+ * Asserts against a MyTraceLight Event ignoring non-deterministic properties
  *
  * @param {Record<string, unknown>} actual
  * @param {Record<string, unknown>} expected
  */
-export const assertSentryEvent = (actual: Event, expected: Record<string, unknown>): void => {
+export const assertMyTraceLightEvent = (actual: Event, expected: Record<string, unknown>): void => {
   expect(actual).toMatchObject({
     event_id: expect.any(String),
     ...expected,
@@ -40,12 +40,12 @@ export const assertSentryEvent = (actual: Event, expected: Record<string, unknow
 };
 
 /**
- * Asserts against a Sentry Transaction ignoring non-deterministic properties
+ * Asserts against a MyTraceLight Transaction ignoring non-deterministic properties
  *
  * @param {Record<string, unknown>} actual
  * @param {Record<string, unknown>} expected
  */
-export const assertSentryTransaction = (actual: TransactionEvent, expected: Record<string, unknown>): void => {
+export const assertMyTraceLightTransaction = (actual: TransactionEvent, expected: Record<string, unknown>): void => {
   expect(actual).toMatchObject({
     event_id: expect.any(String),
     timestamp: expect.anything(),
@@ -56,33 +56,33 @@ export const assertSentryTransaction = (actual: TransactionEvent, expected: Reco
   });
 };
 
-export function assertSentrySession(actual: SerializedSession, expected: Partial<SerializedSession>): void {
+export function assertMyTraceLightSession(actual: SerializedSession, expected: Partial<SerializedSession>): void {
   expect(actual).toMatchObject({
     sid: expect.any(String),
     ...expected,
   });
 }
 
-export function assertSentrySessions(actual: SessionAggregates, expected: Partial<SessionAggregates>): void {
+export function assertMyTraceLightSessions(actual: SessionAggregates, expected: Partial<SessionAggregates>): void {
   expect(actual).toMatchObject({
     ...expected,
   });
 }
 
-export function assertSentryCheckIn(actual: SerializedCheckIn, expected: Partial<SerializedCheckIn>): void {
+export function assertMyTraceLightCheckIn(actual: SerializedCheckIn, expected: Partial<SerializedCheckIn>): void {
   expect(actual).toMatchObject({
     check_in_id: expect.any(String),
     ...expected,
   });
 }
 
-export function assertSentryClientReport(actual: ClientReport, expected: Partial<ClientReport>): void {
+export function assertMyTraceLightClientReport(actual: ClientReport, expected: Partial<ClientReport>): void {
   expect(actual).toMatchObject({
     ...expected,
   });
 }
 
-export function assertSentryLogContainer(
+export function assertMyTraceLightLogContainer(
   actual: SerializedLogContainer,
   expected: Partial<SerializedLogContainer>,
 ): void {
@@ -91,7 +91,7 @@ export function assertSentryLogContainer(
   });
 }
 
-export function assertSentryMetricContainer(
+export function assertMyTraceLightMetricContainer(
   actual: SerializedMetricContainer,
   expected: Partial<SerializedMetricContainer>,
 ): void {
@@ -100,7 +100,7 @@ export function assertSentryMetricContainer(
   });
 }
 
-export function assertSentrySpanContainer(
+export function assertMyTraceLightSpanContainer(
   actual: SerializedStreamedSpanContainer,
   expected: DeepPartial<SerializedStreamedSpanContainer>,
 ): void {

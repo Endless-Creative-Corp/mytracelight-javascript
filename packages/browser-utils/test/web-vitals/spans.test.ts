@@ -1,5 +1,5 @@
-import * as SentryCore from '@sentry/core';
-import * as SentryCoreBrowser from '@sentry/core/browser';
+import * as MyTraceLightCore from '@mytracelight/core';
+import * as MyTraceLightCoreBrowser from '@mytracelight/core/browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { htmlTreeAsString } from '../../src/htmlTreeAsString';
 import { WINDOW } from '../../src/types';
@@ -18,8 +18,8 @@ import {
   trackLcpAsSpan,
 } from '../../src/web-vitals/spans';
 
-vi.mock('@sentry/core', async () => {
-  const actual = await vi.importActual('@sentry/core');
+vi.mock('@mytracelight/core', async () => {
+  const actual = await vi.importActual('@mytracelight/core');
   return {
     ...actual,
     browserPerformanceTimeOrigin: vi.fn(),
@@ -33,9 +33,9 @@ vi.mock('@sentry/core', async () => {
   };
 });
 
-// `startInactiveSpan` comes from `@sentry/core/browser`, not the root entry - see `browserSpanApi.ts`.
-vi.mock('@sentry/core/browser', async () => {
-  const actual = await vi.importActual('@sentry/core/browser');
+// `startInactiveSpan` comes from `@mytracelight/core/browser`, not the root entry - see `browserSpanApi.ts`.
+vi.mock('@mytracelight/core/browser', async () => {
+  const actual = await vi.importActual('@mytracelight/core/browser');
   return {
     ...actual,
     startInactiveSpan: vi.fn(),
@@ -76,17 +76,17 @@ describe('_emitWebVitalSpan', () => {
   };
 
   beforeEach(() => {
-    vi.mocked(SentryCore.getCurrentScope).mockReturnValue(mockScope as any);
-    vi.mocked(SentryCoreBrowser.startInactiveSpan).mockReturnValue(mockSpan as any);
-    vi.mocked(SentryCore.spanToJSON).mockImplementation(
+    vi.mocked(MyTraceLightCore.getCurrentScope).mockReturnValue(mockScope as any);
+    vi.mocked(MyTraceLightCoreBrowser.startInactiveSpan).mockReturnValue(mockSpan as any);
+    vi.mocked(MyTraceLightCore.spanToJSON).mockImplementation(
       (span: any) =>
         (span === bfcacheNavigationSpan
           ? { attributes: { 'sentry.op': 'navigation', 'browser.navigation.type': 'back-forward-cache' } }
           : { attributes: {} }) as any,
     );
     // A root span is its own root, which is what the web vital spans are parented to.
-    vi.mocked(SentryCore.getRootSpan).mockImplementation(span => span);
-    vi.mocked(SentryCore.getClient).mockReturnValue({
+    vi.mocked(MyTraceLightCore.getRootSpan).mockImplementation(span => span);
+    vi.mocked(MyTraceLightCore.getClient).mockReturnValue({
       getOptions: () => ({ traceLifecycle: 'stream' }),
       getIntegrationByName: () => undefined,
     } as any);
@@ -106,7 +106,7 @@ describe('_emitWebVitalSpan', () => {
       startTime: 1.5,
     });
 
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith({
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith({
       name: 'Test Vital',
       attributes: {
         'sentry.origin': 'auto.ui.browser.lcp',
@@ -121,7 +121,7 @@ describe('_emitWebVitalSpan', () => {
     });
 
     // No standalone flag
-    expect(SentryCoreBrowser.startInactiveSpan).not.toHaveBeenCalledWith(
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).not.toHaveBeenCalledWith(
       expect.objectContaining({ experimental: expect.anything() }),
     );
 
@@ -130,8 +130,8 @@ describe('_emitWebVitalSpan', () => {
 
   it("takes 'sentry.segment.name' from the span it is parented to, not from the scope", () => {
     const parentSpan = { spanContext: () => ({ spanId: 'pageload-1' }) } as any;
-    vi.mocked(SentryCore.getRootSpan).mockReturnValue(parentSpan);
-    vi.mocked(SentryCore.spanToJSON).mockReturnValue({ name: 'Pageload', attributes: {} } as any);
+    vi.mocked(MyTraceLightCore.getRootSpan).mockReturnValue(parentSpan);
+    vi.mocked(MyTraceLightCore.spanToJSON).mockReturnValue({ name: 'Pageload', attributes: {} } as any);
 
     _emitWebVitalSpan({
       name: 'Test Vital',
@@ -143,7 +143,7 @@ describe('_emitWebVitalSpan', () => {
       parentSpan,
     });
 
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         attributes: expect.objectContaining({
           'sentry.segment.name': 'Pageload',
@@ -164,13 +164,13 @@ describe('_emitWebVitalSpan', () => {
       standalone: true,
     });
 
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({ experimental: { standalone: true } }),
     );
   });
 
   it('adds the replay id to a standalone span when a replay is recording', () => {
-    vi.mocked(SentryCore.getClient).mockReturnValue({
+    vi.mocked(MyTraceLightCore.getClient).mockReturnValue({
       getIntegrationByName: () => ({ getReplayId: () => 'replay-123', getRecordingMode: () => 'session' }),
     } as any);
 
@@ -184,7 +184,7 @@ describe('_emitWebVitalSpan', () => {
       standalone: true,
     });
 
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         attributes: expect.objectContaining({
           'sentry.replay_id': 'replay-123',
@@ -195,7 +195,7 @@ describe('_emitWebVitalSpan', () => {
   });
 
   it('flags buffering when the replay is in buffer mode', () => {
-    vi.mocked(SentryCore.getClient).mockReturnValue({
+    vi.mocked(MyTraceLightCore.getClient).mockReturnValue({
       getIntegrationByName: () => ({ getReplayId: () => 'replay-123', getRecordingMode: () => 'buffer' }),
     } as any);
 
@@ -209,7 +209,7 @@ describe('_emitWebVitalSpan', () => {
       standalone: true,
     });
 
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         attributes: expect.objectContaining({ 'sentry._internal.replay_is_buffering': true }),
       }),
@@ -217,7 +217,7 @@ describe('_emitWebVitalSpan', () => {
   });
 
   it('does not add a replay id to non-standalone spans', () => {
-    vi.mocked(SentryCore.getClient).mockReturnValue({
+    vi.mocked(MyTraceLightCore.getClient).mockReturnValue({
       getIntegrationByName: () => ({ getReplayId: () => 'replay-123', getRecordingMode: () => 'session' }),
     } as any);
 
@@ -230,13 +230,13 @@ describe('_emitWebVitalSpan', () => {
       startTime: 1.5,
     });
 
-    const attributes = vi.mocked(SentryCoreBrowser.startInactiveSpan).mock.calls[0]![0].attributes!;
+    const attributes = vi.mocked(MyTraceLightCoreBrowser.startInactiveSpan).mock.calls[0]![0].attributes!;
     expect(attributes['sentry.replay_id']).toBeUndefined();
   });
 
   it('includes pageload span id when parentSpan is a pageload span', () => {
     const mockPageloadSpan = createMockPageloadSpan('abc123');
-    vi.mocked(SentryCore.spanToJSON).mockReturnValue({
+    vi.mocked(MyTraceLightCore.spanToJSON).mockReturnValue({
       // The web vital span takes its segment name off the pageload span it is parented to.
       name: 'test-route',
       attributes: { 'sentry.op': 'pageload' },
@@ -252,7 +252,7 @@ describe('_emitWebVitalSpan', () => {
       startTime: 1.0,
     });
 
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         attributes: expect.objectContaining({
           'sentry.pageload.span_id': 'abc123',
@@ -264,7 +264,7 @@ describe('_emitWebVitalSpan', () => {
 
   it('does not include pageload span id when parentSpan is not a pageload span', () => {
     const mockNonPageloadSpan = createMockPageloadSpan('xyz789');
-    vi.mocked(SentryCore.spanToJSON).mockReturnValue({
+    vi.mocked(MyTraceLightCore.spanToJSON).mockReturnValue({
       attributes: { 'sentry.op': 'ui.interaction.click' },
     } as any);
 
@@ -278,7 +278,7 @@ describe('_emitWebVitalSpan', () => {
       startTime: 1.0,
     });
 
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         attributes: expect.not.objectContaining({
           'sentry.pageload.span_id': expect.anything(),
@@ -298,7 +298,7 @@ describe('_emitWebVitalSpan', () => {
       startTime: 1.0,
     });
 
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         attributes: expect.objectContaining({
           'custom.attr': 'value',
@@ -308,7 +308,7 @@ describe('_emitWebVitalSpan', () => {
   });
 
   it('handles when startInactiveSpan returns undefined', () => {
-    vi.mocked(SentryCoreBrowser.startInactiveSpan).mockReturnValue(undefined as any);
+    vi.mocked(MyTraceLightCoreBrowser.startInactiveSpan).mockReturnValue(undefined as any);
 
     expect(() => {
       _emitWebVitalSpan({
@@ -341,7 +341,7 @@ describe('_emitWebVitalSpan', () => {
       navigationType,
     });
 
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         attributes: expect.objectContaining({ 'browser.navigation.type': navigationType }),
       }),
@@ -358,7 +358,7 @@ describe('_emitWebVitalSpan', () => {
       startTime: 1.0,
     });
 
-    expect(SentryCoreBrowser.startInactiveSpan).not.toHaveBeenCalledWith(
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).not.toHaveBeenCalledWith(
       expect.objectContaining({
         attributes: expect.objectContaining({ 'browser.navigation.type': expect.anything() }),
       }),
@@ -378,19 +378,19 @@ describe('_sendLcpSpan', () => {
   };
 
   beforeEach(() => {
-    vi.mocked(SentryCore.getCurrentScope).mockReturnValue(mockScope as any);
-    vi.mocked(SentryCore.browserPerformanceTimeOrigin).mockReturnValue(1000);
-    vi.mocked(SentryCore._INTERNAL_performanceTimeToSeconds).mockImplementation(
-      (time, entryStartTime = time) => (SentryCore.browserPerformanceTimeOrigin(entryStartTime)! + time) / 1000,
+    vi.mocked(MyTraceLightCore.getCurrentScope).mockReturnValue(mockScope as any);
+    vi.mocked(MyTraceLightCore.browserPerformanceTimeOrigin).mockReturnValue(1000);
+    vi.mocked(MyTraceLightCore._INTERNAL_performanceTimeToSeconds).mockImplementation(
+      (time, entryStartTime = time) => (MyTraceLightCore.browserPerformanceTimeOrigin(entryStartTime)! + time) / 1000,
     );
     vi.mocked(htmlTreeAsString).mockImplementation((node: any) => `<${node?.tagName || 'div'}>`);
-    vi.mocked(SentryCoreBrowser.startInactiveSpan).mockReturnValue(mockSpan as any);
-    vi.mocked(SentryCore.spanToJSON).mockReturnValue({
+    vi.mocked(MyTraceLightCoreBrowser.startInactiveSpan).mockReturnValue(mockSpan as any);
+    vi.mocked(MyTraceLightCore.spanToJSON).mockReturnValue({
       // The web vital span takes its segment name off the pageload span it is parented to.
       name: 'test-route',
       attributes: { 'sentry.op': 'pageload' },
     } as any);
-    vi.mocked(SentryCore.getClient).mockReturnValue({
+    vi.mocked(MyTraceLightCore.getClient).mockReturnValue({
       getOptions: () => ({ traceLifecycle: 'static' }),
       getIntegrationByName: () => undefined,
       getDataCollectionOptions: () => ({ urlQueryParams: true }),
@@ -416,7 +416,7 @@ describe('_sendLcpSpan', () => {
 
     _sendLcpSpan(250, mockEntry, mockPageloadSpan as any);
 
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         name: '<img>',
         attributes: expect.objectContaining({
@@ -445,7 +445,7 @@ describe('_sendLcpSpan', () => {
   it('sends a streamed LCP span without entry data', () => {
     _sendLcpSpan(250, undefined);
 
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'Largest contentful paint',
         startTime: 1, // timeOrigin: 1000 / 1000
@@ -454,11 +454,11 @@ describe('_sendLcpSpan', () => {
   });
 
   it('names the LCP span after the fallback when span streaming is enabled', () => {
-    vi.mocked(SentryCore.getClient).mockReturnValue({ getOptions: () => ({ traceLifecycle: 'stream' }) } as any);
+    vi.mocked(MyTraceLightCore.getClient).mockReturnValue({ getOptions: () => ({ traceLifecycle: 'stream' }) } as any);
 
     _sendLcpSpan(250, undefined);
 
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'Largest contentful paint' }),
     );
   });
@@ -469,7 +469,7 @@ describe('_sendLcpSpan', () => {
 
     _sendLcpSpan(250, entry);
 
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(expect.objectContaining({ name: '' }));
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(expect.objectContaining({ name: '' }));
   });
 
   it('lasts the reported value when there is no entry to end at', () => {
@@ -477,21 +477,21 @@ describe('_sendLcpSpan', () => {
     // the start.
     _sendLcpSpan(250, undefined, undefined, 2, 'soft-navigation', 2000);
 
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(expect.objectContaining({ startTime: 3 }));
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(expect.objectContaining({ startTime: 3 }));
     expect(mockSpan.end).toHaveBeenCalledWith(3.25);
   });
 
   it('uses the time origin from the start of a soft navigation for LCP', () => {
     // The soft navigation happens after a time origin correction.
     const sleepDurationMs = 3_600_000;
-    vi.mocked(SentryCore.browserPerformanceTimeOrigin).mockImplementation((monotonicTimeInMs = 0) =>
+    vi.mocked(MyTraceLightCore.browserPerformanceTimeOrigin).mockImplementation((monotonicTimeInMs = 0) =>
       monotonicTimeInMs < 1500 ? 1000 : 1000 + sleepDurationMs,
     );
     const entry = { element: { tagName: 'img' } as Element, startTime: 2250 } as LargestContentfulPaint;
 
     _sendLcpSpan(250, entry, undefined, 2, 'soft-navigation', 2000);
 
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({ startTime: (1000 + sleepDurationMs + 2000) / 1000 }),
     );
     expect(mockSpan.end).toHaveBeenCalledWith((1000 + sleepDurationMs + 2250) / 1000);
@@ -514,7 +514,7 @@ describe('_sendLcpSpan', () => {
 
     function expectNoSubparts(): void {
       subpartKeys.forEach(key =>
-        expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+        expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
           expect.objectContaining({ attributes: expect.not.objectContaining({ [key]: expect.anything() }) }),
         ),
       );
@@ -536,7 +536,7 @@ describe('_sendLcpSpan', () => {
 
       _sendLcpSpan(400, imageEntry);
 
-      expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+      expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
         expect.objectContaining({
           attributes: expect.objectContaining({
             'browser.web_vital.lcp.resource_load_delay': 70,
@@ -552,7 +552,7 @@ describe('_sendLcpSpan', () => {
 
       _sendLcpSpan(400, imageEntry);
 
-      expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+      expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
         expect.objectContaining({
           attributes: expect.objectContaining({
             'browser.web_vital.lcp.resource_load_delay': 50,
@@ -568,7 +568,7 @@ describe('_sendLcpSpan', () => {
 
       _sendLcpSpan(400, { element: { tagName: 'p' } as Element, url: '', startTime: 400 } as LargestContentfulPaint);
 
-      expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+      expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
         expect.objectContaining({
           attributes: expect.objectContaining({
             'browser.web_vital.lcp.resource_load_delay': 0,
@@ -586,7 +586,7 @@ describe('_sendLcpSpan', () => {
 
       _sendLcpSpan(300, imageEntry, undefined, undefined, 'prerender');
 
-      expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+      expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
         expect.objectContaining({
           attributes: expect.objectContaining({
             'browser.web_vital.lcp.resource_load_delay': 100,
@@ -620,7 +620,7 @@ describe('_sendLcpSpan', () => {
     _sendLcpSpan(0, undefined);
     _sendLcpSpan(MAX_PLAUSIBLE_LCP_DURATION + 1, undefined);
 
-    expect(SentryCoreBrowser.startInactiveSpan).not.toHaveBeenCalled();
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).not.toHaveBeenCalled();
   });
 });
 
@@ -636,18 +636,18 @@ describe('_sendClsSpan', () => {
   };
 
   beforeEach(() => {
-    vi.mocked(SentryCore.getCurrentScope).mockReturnValue(mockScope as any);
-    vi.mocked(SentryCore.browserPerformanceTimeOrigin).mockReturnValue(1000);
-    vi.mocked(SentryCore._INTERNAL_performanceTimeToSeconds).mockImplementation(time => (1000 + time) / 1000);
-    vi.mocked(SentryCore.timestampInSeconds).mockReturnValue(1.5);
+    vi.mocked(MyTraceLightCore.getCurrentScope).mockReturnValue(mockScope as any);
+    vi.mocked(MyTraceLightCore.browserPerformanceTimeOrigin).mockReturnValue(1000);
+    vi.mocked(MyTraceLightCore._INTERNAL_performanceTimeToSeconds).mockImplementation(time => (1000 + time) / 1000);
+    vi.mocked(MyTraceLightCore.timestampInSeconds).mockReturnValue(1.5);
     vi.mocked(htmlTreeAsString).mockImplementation((node: any) => `<${node?.tagName || 'div'}>`);
-    vi.mocked(SentryCoreBrowser.startInactiveSpan).mockReturnValue(mockSpan as any);
-    vi.mocked(SentryCore.spanToJSON).mockReturnValue({
+    vi.mocked(MyTraceLightCoreBrowser.startInactiveSpan).mockReturnValue(mockSpan as any);
+    vi.mocked(MyTraceLightCore.spanToJSON).mockReturnValue({
       // The web vital span takes its segment name off the pageload span it is parented to.
       name: 'test-route',
       attributes: { 'sentry.op': 'pageload' },
     } as any);
-    vi.mocked(SentryCore.getClient).mockReturnValue({
+    vi.mocked(MyTraceLightCore.getClient).mockReturnValue({
       getOptions: () => ({ traceLifecycle: 'static' }),
       getIntegrationByName: () => undefined,
     } as any);
@@ -683,7 +683,7 @@ describe('_sendClsSpan', () => {
 
     _sendClsSpan(0.1, mockEntry, mockPageloadSpan as any);
 
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         name: '<div>',
         attributes: expect.objectContaining({
@@ -703,7 +703,7 @@ describe('_sendClsSpan', () => {
   it('anchors a CLS span without entry data to the start of the navigation', () => {
     _sendClsSpan(0, undefined);
 
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'Layout shift',
         // timeOrigin 1000 / 1000, i.e. the start of the page rather than the report time
@@ -727,17 +727,17 @@ describe('_sendClsSpan', () => {
 
     _sendClsSpan(0.1, entry);
 
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(expect.objectContaining({ name: '' }));
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(expect.objectContaining({ name: '' }));
   });
 
   it('falls back to the current time when there is no performance time origin', () => {
-    vi.mocked(SentryCore.browserPerformanceTimeOrigin).mockReturnValue(undefined);
-    vi.mocked(SentryCore._INTERNAL_performanceTimeToSeconds).mockReturnValue(undefined);
+    vi.mocked(MyTraceLightCore.browserPerformanceTimeOrigin).mockReturnValue(undefined);
+    vi.mocked(MyTraceLightCore._INTERNAL_performanceTimeToSeconds).mockReturnValue(undefined);
 
     _sendClsSpan(0, undefined);
 
-    expect(SentryCore.timestampInSeconds).toHaveBeenCalled();
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(expect.objectContaining({ startTime: 1.5 }));
+    expect(MyTraceLightCore.timestampInSeconds).toHaveBeenCalled();
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(expect.objectContaining({ startTime: 1.5 }));
   });
 });
 
@@ -753,21 +753,21 @@ describe('_sendInpSpan', () => {
   };
 
   beforeEach(() => {
-    vi.mocked(SentryCore.getCurrentScope).mockReturnValue(mockScope as any);
-    vi.mocked(SentryCore.browserPerformanceTimeOrigin).mockReturnValue(1000);
-    vi.mocked(SentryCore._INTERNAL_performanceTimeToSeconds).mockImplementation(time => (1000 + time) / 1000);
+    vi.mocked(MyTraceLightCore.getCurrentScope).mockReturnValue(mockScope as any);
+    vi.mocked(MyTraceLightCore.browserPerformanceTimeOrigin).mockReturnValue(1000);
+    vi.mocked(MyTraceLightCore._INTERNAL_performanceTimeToSeconds).mockImplementation(time => (1000 + time) / 1000);
     vi.mocked(htmlTreeAsString).mockReturnValue('<button>');
-    vi.mocked(SentryCoreBrowser.startInactiveSpan).mockReturnValue(mockSpan as any);
-    vi.mocked(SentryCore.getActiveSpan).mockReturnValue(undefined);
-    vi.mocked(SentryCore.spanToJSON).mockImplementation(
+    vi.mocked(MyTraceLightCoreBrowser.startInactiveSpan).mockReturnValue(mockSpan as any);
+    vi.mocked(MyTraceLightCore.getActiveSpan).mockReturnValue(undefined);
+    vi.mocked(MyTraceLightCore.spanToJSON).mockImplementation(
       (span: any) =>
         (span === bfcacheNavigationSpan
           ? { attributes: { 'sentry.op': 'navigation', 'browser.navigation.type': 'back-forward-cache' } }
           : { attributes: {} }) as any,
     );
     // A root span is its own root, which is what the web vital spans are parented to.
-    vi.mocked(SentryCore.getRootSpan).mockImplementation(span => span);
-    vi.mocked(SentryCore.getClient).mockReturnValue({
+    vi.mocked(MyTraceLightCore.getRootSpan).mockImplementation(span => span);
+    vi.mocked(MyTraceLightCore.getClient).mockReturnValue({
       getOptions: () => ({ traceLifecycle: 'static' }),
       getIntegrationByName: () => undefined,
     } as any);
@@ -791,7 +791,7 @@ describe('_sendInpSpan', () => {
     _sendInpSpan(120, mockEntry);
 
     // startTime = (1000 + 500) / 1000 = 1.5
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         name: '<button>',
         startTime: 1.5,
@@ -823,7 +823,7 @@ describe('_sendInpSpan', () => {
     _sendInpSpan(520, entry);
 
     expect(inpModule.getInpSubpartAttributes).toHaveBeenCalledWith(entry);
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         attributes: expect.objectContaining({
           'browser.web_vital.inp.input_delay': 5,
@@ -847,7 +847,7 @@ describe('_sendInpSpan', () => {
     } as any);
 
     ['input_delay', 'processing_duration', 'presentation_delay'].forEach(subpart =>
-      expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+      expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
         expect.objectContaining({
           attributes: expect.not.objectContaining({ [`browser.web_vital.inp.${subpart}`]: expect.anything() }),
         }),
@@ -859,7 +859,7 @@ describe('_sendInpSpan', () => {
     _sendInpSpan(120, undefined);
 
     ['input_delay', 'processing_duration', 'presentation_delay'].forEach(subpart =>
-      expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+      expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
         expect.objectContaining({
           attributes: expect.not.objectContaining({ [`browser.web_vital.inp.${subpart}`]: expect.anything() }),
         }),
@@ -873,8 +873,8 @@ describe('_sendInpSpan', () => {
     // INP is reported on pagehide. If the device slept in between, the time origin was corrected, but the interaction
     // should still use the old one.
     const sleepDurationMs = 3_600_000;
-    vi.mocked(SentryCore.browserPerformanceTimeOrigin).mockReturnValue(1000 + sleepDurationMs);
-    vi.mocked(SentryCore._INTERNAL_performanceTimeToSeconds).mockImplementation(time =>
+    vi.mocked(MyTraceLightCore.browserPerformanceTimeOrigin).mockReturnValue(1000 + sleepDurationMs);
+    vi.mocked(MyTraceLightCore._INTERNAL_performanceTimeToSeconds).mockImplementation(time =>
       time < 500 ? (1000 + sleepDurationMs + time) / 1000 : (1000 + time) / 1000,
     );
 
@@ -886,7 +886,7 @@ describe('_sendInpSpan', () => {
       target: { tagName: 'button' },
     } as any);
 
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(expect.objectContaining({ startTime: 1.5 }));
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(expect.objectContaining({ startTime: 1.5 }));
     expect(mockSpan.end).toHaveBeenCalledWith(1.62);
   });
 
@@ -903,7 +903,7 @@ describe('_sendInpSpan', () => {
 
     _sendInpSpan(80, mockEntry);
 
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         attributes: expect.objectContaining({
           'sentry.op': 'ui.interaction.press',
@@ -913,11 +913,11 @@ describe('_sendInpSpan', () => {
   });
 
   it('uses the click fallback for a streamed INP span without entry data', () => {
-    vi.mocked(SentryCore.getClient).mockReturnValue({ getOptions: () => ({ traceLifecycle: 'stream' }) } as any);
+    vi.mocked(MyTraceLightCore.getClient).mockReturnValue({ getOptions: () => ({ traceLifecycle: 'stream' }) } as any);
 
     _sendInpSpan(120, undefined);
 
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(expect.objectContaining({ name: 'Click' }));
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(expect.objectContaining({ name: 'Click' }));
   });
 
   it('preserves an empty INP selector as the static span name', () => {
@@ -933,12 +933,12 @@ describe('_sendInpSpan', () => {
 
     _sendInpSpan(120, entry);
 
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(expect.objectContaining({ name: '' }));
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(expect.objectContaining({ name: '' }));
   });
 
   it('uses cached element name and span from registerInpInteractionListener', () => {
     const mockRootSpan = createMockPageloadSpan('span-42');
-    vi.mocked(SentryCore.spanToJSON).mockReturnValue({
+    vi.mocked(MyTraceLightCore.spanToJSON).mockReturnValue({
       name: 'cached-route',
       attributes: { 'sentry.op': 'navigation' },
     } as any);
@@ -961,7 +961,7 @@ describe('_sendInpSpan', () => {
 
     expect(inpModule.getCachedInteractionContext).toHaveBeenCalledWith(mockEntry);
 
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'body > CachedButton',
         attributes: expect.objectContaining({
@@ -979,7 +979,7 @@ describe('_sendInpSpan', () => {
 
     _sendInpSpan(80, { name: 'keydown', startTime: 600, duration: 80, interactionId: 2, target: null } as any);
 
-    const attributes = vi.mocked(SentryCoreBrowser.startInactiveSpan).mock.calls[0]![0].attributes!;
+    const attributes = vi.mocked(MyTraceLightCoreBrowser.startInactiveSpan).mock.calls[0]![0].attributes!;
     expect(attributes).not.toHaveProperty('browser.web_vital.inp.target');
     expect(attributes['browser.web_vital.inp.interaction_type']).toBe('press');
   });
@@ -988,13 +988,13 @@ describe('_sendInpSpan', () => {
     _sendInpSpan(40, undefined);
 
     // The name and op still have a value, which is why they can't stand in for these attributes.
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'Interaction to next paint',
         attributes: expect.objectContaining({ 'sentry.op': 'ui.interaction.click' }),
       }),
     );
-    const attributes = vi.mocked(SentryCoreBrowser.startInactiveSpan).mock.calls[0]![0].attributes!;
+    const attributes = vi.mocked(MyTraceLightCoreBrowser.startInactiveSpan).mock.calls[0]![0].attributes!;
     expect(attributes).not.toHaveProperty('browser.web_vital.inp.target');
     expect(attributes).not.toHaveProperty('browser.web_vital.inp.interaction_type');
   });
@@ -1016,21 +1016,21 @@ describe('trackInpAsSpan', () => {
   let inpCallback: (arg: { metric: any }) => void;
 
   beforeEach(() => {
-    vi.mocked(SentryCore.browserPerformanceTimeOrigin).mockReturnValue(1000);
-    vi.mocked(SentryCore._INTERNAL_performanceTimeToSeconds).mockImplementation(time => (1000 + time) / 1000);
-    vi.mocked(SentryCore.getCurrentScope).mockReturnValue(mockScope as any);
-    vi.mocked(SentryCore.getActiveSpan).mockReturnValue(undefined);
-    vi.mocked(SentryCoreBrowser.startInactiveSpan).mockReturnValue({ end: vi.fn() } as any);
-    vi.mocked(SentryCore.spanToJSON).mockImplementation(
+    vi.mocked(MyTraceLightCore.browserPerformanceTimeOrigin).mockReturnValue(1000);
+    vi.mocked(MyTraceLightCore._INTERNAL_performanceTimeToSeconds).mockImplementation(time => (1000 + time) / 1000);
+    vi.mocked(MyTraceLightCore.getCurrentScope).mockReturnValue(mockScope as any);
+    vi.mocked(MyTraceLightCore.getActiveSpan).mockReturnValue(undefined);
+    vi.mocked(MyTraceLightCoreBrowser.startInactiveSpan).mockReturnValue({ end: vi.fn() } as any);
+    vi.mocked(MyTraceLightCore.spanToJSON).mockImplementation(
       (span: any) =>
         (span === bfcacheNavigationSpan
           ? { attributes: { 'sentry.op': 'navigation', 'browser.navigation.type': 'back-forward-cache' } }
           : { attributes: {} }) as any,
     );
     // A root span is its own root, which is what the web vital spans are parented to.
-    vi.mocked(SentryCore.getRootSpan).mockImplementation(span => span);
+    vi.mocked(MyTraceLightCore.getRootSpan).mockImplementation(span => span);
     vi.mocked(htmlTreeAsString).mockReturnValue('<button>');
-    vi.mocked(SentryCore.getClient).mockReturnValue({
+    vi.mocked(MyTraceLightCore.getClient).mockReturnValue({
       getOptions: () => ({ traceLifecycle: 'static' }),
       getIntegrationByName: () => undefined,
     } as any);
@@ -1049,7 +1049,7 @@ describe('trackInpAsSpan', () => {
     trackInpAsSpan(streamingClient);
     inpCallback({ metric: validMetric });
 
-    const call = vi.mocked(SentryCoreBrowser.startInactiveSpan).mock.calls[0]![0];
+    const call = vi.mocked(MyTraceLightCoreBrowser.startInactiveSpan).mock.calls[0]![0];
     expect(call.experimental).toBeUndefined();
     expect(call.attributes?.['sentry.op']).toBe('ui.interaction.click');
   });
@@ -1059,20 +1059,20 @@ describe('trackInpAsSpan', () => {
     trackInpAsSpan(staticClient);
     inpCallback({ metric: validMetric });
 
-    const call = vi.mocked(SentryCoreBrowser.startInactiveSpan).mock.calls[0]![0];
+    const call = vi.mocked(MyTraceLightCoreBrowser.startInactiveSpan).mock.calls[0]![0];
     expect(call.experimental).toEqual({ standalone: true });
   });
 
   it('ignores INP metrics without a value', () => {
     trackInpAsSpan(streamingClient);
     inpCallback({ metric: { value: null, entries: [] } });
-    expect(SentryCoreBrowser.startInactiveSpan).not.toHaveBeenCalled();
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).not.toHaveBeenCalled();
   });
 
   it('ignores implausibly long INP durations', () => {
     trackInpAsSpan(streamingClient);
     inpCallback({ metric: { value: (inpModule.MAX_PLAUSIBLE_INP_DURATION + 1) * 1000, entries: validMetric.entries } });
-    expect(SentryCoreBrowser.startInactiveSpan).not.toHaveBeenCalled();
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).not.toHaveBeenCalled();
   });
 
   it('reports INP without an interaction entry to describe it', () => {
@@ -1081,7 +1081,7 @@ describe('trackInpAsSpan', () => {
     trackInpAsSpan(streamingClient);
     inpCallback({ metric: { value: 120, entries: [{ name: 'scroll', duration: 120 }] } });
 
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         attributes: expect.objectContaining({
           'sentry.op': 'ui.interaction.click',
@@ -1115,11 +1115,11 @@ describe('soft navigation web vitals', () => {
     vi.stubGlobal('PerformanceObserver', {
       supportedEntryTypes: ['largest-contentful-paint', 'layout-shift', 'soft-navigation'],
     });
-    vi.mocked(SentryCore.browserPerformanceTimeOrigin).mockReturnValue(1000);
-    vi.mocked(SentryCore._INTERNAL_performanceTimeToSeconds).mockImplementation(time => (1000 + time) / 1000);
-    vi.mocked(SentryCore.getCurrentScope).mockReturnValue(mockScope as any);
-    vi.mocked(SentryCoreBrowser.startInactiveSpan).mockReturnValue({ end: vi.fn() } as any);
-    vi.mocked(SentryCore.spanToJSON).mockImplementation(
+    vi.mocked(MyTraceLightCore.browserPerformanceTimeOrigin).mockReturnValue(1000);
+    vi.mocked(MyTraceLightCore._INTERNAL_performanceTimeToSeconds).mockImplementation(time => (1000 + time) / 1000);
+    vi.mocked(MyTraceLightCore.getCurrentScope).mockReturnValue(mockScope as any);
+    vi.mocked(MyTraceLightCoreBrowser.startInactiveSpan).mockReturnValue({ end: vi.fn() } as any);
+    vi.mocked(MyTraceLightCore.spanToJSON).mockImplementation(
       (span: any) =>
         (span === bfcacheNavigationSpan
           ? { attributes: { 'sentry.op': 'navigation', 'browser.navigation.type': 'back-forward-cache' } }
@@ -1164,7 +1164,7 @@ describe('soft navigation web vitals', () => {
     lcpCallback({ metric: lcpMetric(1, 800, 'navigate') });
     lcpCallback({ metric: lcpMetric(2, 300) });
 
-    const calls = vi.mocked(SentryCoreBrowser.startInactiveSpan).mock.calls;
+    const calls = vi.mocked(MyTraceLightCoreBrowser.startInactiveSpan).mock.calls;
     expect(calls).toHaveLength(2);
     expect(calls[0]![0].attributes?.['browser.web_vital.lcp.value']).toBe(800);
     expect(calls[0]![0].attributes?.['browser.navigation.id']).toBeUndefined();
@@ -1178,7 +1178,7 @@ describe('soft navigation web vitals', () => {
 
   it('starts a soft navigation LCP span at the navigation, not the document time origin', () => {
     const end = vi.fn();
-    vi.mocked(SentryCoreBrowser.startInactiveSpan).mockReturnValue({ end } as any);
+    vi.mocked(MyTraceLightCoreBrowser.startInactiveSpan).mockReturnValue({ end } as any);
 
     trackLcpAsSpan(client, true);
 
@@ -1195,7 +1195,7 @@ describe('soft navigation web vitals', () => {
     });
 
     // (timeOrigin 1000 + navigationStartTime 2000) / 1000
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(expect.objectContaining({ startTime: 3 }));
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(expect.objectContaining({ startTime: 3 }));
     // Ends 300ms later, so the span lasts exactly the LCP it reports and stays inside its parent.
     expect(end).toHaveBeenCalledWith(3.3);
   });
@@ -1216,7 +1216,7 @@ describe('soft navigation web vitals', () => {
     });
 
     // (timeOrigin 1000 + navigationStartTime 2000) / 1000
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(expect.objectContaining({ startTime: 3 }));
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(expect.objectContaining({ startTime: 3 }));
   });
 
   it('keeps a page load LCP span anchored to the document time origin', () => {
@@ -1224,7 +1224,7 @@ describe('soft navigation web vitals', () => {
 
     lcpCallback({ metric: lcpMetric(1, 800, 'navigate') });
 
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(expect.objectContaining({ startTime: 1 }));
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(expect.objectContaining({ startTime: 1 }));
   });
 
   it('reports a bfcache restore against the restore navigation span, not the frozen pageload', () => {
@@ -1239,13 +1239,13 @@ describe('soft navigation web vitals', () => {
       },
     });
 
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         parentSpan: bfcacheNavigationSpan,
         attributes: expect.objectContaining({ 'browser.navigation.type': 'back-forward-cache' }),
       }),
     );
-    expect(SentryCoreBrowser.startInactiveSpan).not.toHaveBeenCalledWith(
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).not.toHaveBeenCalledWith(
       expect.objectContaining({ parentSpan: pageloadSpan }),
     );
   });
@@ -1253,7 +1253,7 @@ describe('soft navigation web vitals', () => {
   it('keeps the restore span as the parent once it has ended', () => {
     // CLS is only finalized on pagehide, long after the restore navigation span's idle timeout, so
     // there is no active span left to read it back from.
-    vi.mocked(SentryCore.getActiveSpan).mockReturnValue(undefined);
+    vi.mocked(MyTraceLightCore.getActiveSpan).mockReturnValue(undefined);
 
     trackClsAsSpan(client, true);
 
@@ -1267,7 +1267,7 @@ describe('soft navigation web vitals', () => {
       },
     });
 
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenCalledWith(
       expect.objectContaining({ parentSpan: bfcacheNavigationSpan }),
     );
   });
@@ -1275,7 +1275,7 @@ describe('soft navigation web vitals', () => {
   it("does not let a restore's own vital span become the parent of the next one", () => {
     // Web vital spans for a restore carry the same `back-forward-cache` navigation type as the navigation span
     // they hang off, so the second vital would otherwise be parented to the first.
-    vi.mocked(SentryCore.getActiveSpan).mockReturnValue(undefined);
+    vi.mocked(MyTraceLightCore.getActiveSpan).mockReturnValue(undefined);
 
     trackLcpAsSpan(client, true);
     trackClsAsSpan(client, true);
@@ -1295,7 +1295,7 @@ describe('soft navigation web vitals', () => {
       metric: { value: 0.05, navigationId: 9, navigationType: 'back-forward-cache', entries: [] },
     });
 
-    expect(SentryCoreBrowser.startInactiveSpan).toHaveBeenLastCalledWith(
+    expect(MyTraceLightCoreBrowser.startInactiveSpan).toHaveBeenLastCalledWith(
       expect.objectContaining({ parentSpan: bfcacheNavigationSpan }),
     );
   });
@@ -1308,7 +1308,7 @@ describe('soft navigation web vitals', () => {
     lcpCallback({ metric: lcpMetric(1, 800, 'navigate') });
     lcpCallback({ metric: lcpMetric(2, 300) });
 
-    expect(vi.mocked(SentryCoreBrowser.startInactiveSpan)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(MyTraceLightCoreBrowser.startInactiveSpan)).toHaveBeenCalledTimes(1);
   });
 
   it('sends a CLS of 0 for a soft navigation without layout shifts', () => {
@@ -1316,7 +1316,7 @@ describe('soft navigation web vitals', () => {
 
     clsCallback({ metric: { value: 0, navigationId: 2, navigationType: 'soft-navigation', entries: [] } });
 
-    const call = vi.mocked(SentryCoreBrowser.startInactiveSpan).mock.calls[0]![0];
+    const call = vi.mocked(MyTraceLightCoreBrowser.startInactiveSpan).mock.calls[0]![0];
     expect(call.attributes?.['browser.web_vital.cls.value']).toBe(0);
     expect(call.attributes?.['browser.navigation.id']).toBe(2);
     expect(call.parentSpan).toBe(navigationSpan);
@@ -1341,7 +1341,7 @@ describe('soft navigation web vitals', () => {
     inpCallback({ metric: { value: 120, navigationId: 1, navigationType: 'navigate', entries: [entry] } });
     inpCallback({ metric: { value: 120, navigationId: 2, navigationType: 'soft-navigation', entries: [entry] } });
 
-    const calls = vi.mocked(SentryCoreBrowser.startInactiveSpan).mock.calls;
+    const calls = vi.mocked(MyTraceLightCoreBrowser.startInactiveSpan).mock.calls;
     expect(calls).toHaveLength(2);
     expect(calls[0]![0].parentSpan).toBe(pageloadSpan);
     expect(calls[0]![0].attributes?.['browser.navigation.id']).toBeUndefined();
@@ -1365,7 +1365,7 @@ describe('soft navigation web vitals', () => {
       metric: { value: 8, navigationId: 2, navigationType: 'soft-navigation', navigationStartTime: 500, entries: [] },
     });
 
-    const call = vi.mocked(SentryCoreBrowser.startInactiveSpan).mock.calls[0]![0];
+    const call = vi.mocked(MyTraceLightCoreBrowser.startInactiveSpan).mock.calls[0]![0];
     expect(call.name).toBe('Interaction to next paint');
     // No entry means no interaction type. The op still has to stay inside `ui.interaction.*` so
     // these fast navigations are not excluded from INP aggregations.

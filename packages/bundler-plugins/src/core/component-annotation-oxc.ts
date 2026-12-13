@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import { stripUrlQueryAndFragment } from '@sentry/core';
+import { stripUrlQueryAndFragment } from '@mytracelight/core';
 
 import type { RewriteRule } from '../rewriter';
 import type { AstNode, AttributeInsertion } from './component-annotation-oxc-ast';
@@ -28,7 +28,7 @@ function makeAttributeText(
   return `${prefix}${attributeText}${suffix}`;
 }
 
-/** Adds the `data-sentry-*` attributes to the JSX of React components. */
+/** Adds the `data-mytracelight-*` attributes to the JSX of React components. */
 export function componentAnnotationRule(options: {
   ignoredComponents?: string[];
   injectIntoHtml?: boolean;

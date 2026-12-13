@@ -1,5 +1,5 @@
-import type { Client, Integration, Options, StackParser } from '@sentry/core';
-import type { ServerRuntimeClientOptions } from '@sentry/core/server';
+import type { Client, Integration, Options, StackParser } from '@mytracelight/core';
+import type { ServerRuntimeClientOptions } from '@mytracelight/core/server';
 import {
   _INTERNAL_captureOptionsSetByUser,
   consoleIntegration,
@@ -14,15 +14,15 @@ import {
   linkedErrorsIntegration,
   requestDataIntegration,
   stackParserFromStackParserOptions,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import {
   createGetModuleFromFilename,
   detectOrchestrionSetup,
   getTracingIntegrations,
   getErrorIntegrations,
-} from '@sentry/server-utils';
+} from '@mytracelight/server-utils';
 import { DenoClient } from './client';
-import { nodeStackLineParser } from '@sentry/core/server';
+import { nodeStackLineParser } from '@mytracelight/core/server';
 import { breadcrumbsIntegration } from './integrations/breadcrumbs';
 import { denoContextIntegration } from './integrations/context';
 import { contextLinesIntegration } from './integrations/contextlines';
@@ -71,7 +71,7 @@ export function getDefaultIntegrations(options: Options): Integration[] {
 const defaultStackParser: StackParser = createStackParser(nodeStackLineParser(createGetModuleFromFilename()));
 
 /**
- * The Sentry Deno SDK Client.
+ * The MyTraceLight Deno SDK Client.
  *
  * To use this SDK, call the {@link init} function as early as possible in the
  * main entry module. To set context information or send manual events, use the
@@ -80,7 +80,7 @@ const defaultStackParser: StackParser = createStackParser(nodeStackLineParser(cr
  * @example
  * ```
  *
- * import { init } from 'npm:@sentry/deno';
+ * import { init } from 'npm:@mytracelight/deno';
  *
  * init({
  *   dsn: '__DSN__',
@@ -91,7 +91,7 @@ const defaultStackParser: StackParser = createStackParser(nodeStackLineParser(cr
  * @example
  * ```
  *
- * import { addBreadcrumb } from 'npm:@sentry/deno';
+ * import { addBreadcrumb } from 'npm:@mytracelight/deno';
  * addBreadcrumb({
  *   message: 'My Breadcrumb',
  *   // ...
@@ -101,10 +101,10 @@ const defaultStackParser: StackParser = createStackParser(nodeStackLineParser(cr
  * @example
  * ```
  *
- * import * as Sentry from 'npm:@sentry/deno';
- * Sentry.captureMessage('Hello, world!');
- * Sentry.captureException(new Error('Good bye'));
- * Sentry.captureEvent({
+ * import * as MyTraceLight from 'npm:@mytracelight/deno';
+ * MyTraceLight.captureMessage('Hello, world!');
+ * MyTraceLight.captureException(new Error('Good bye'));
+ * MyTraceLight.captureEvent({
  *   message: 'Manual',
  *   stacktrace: [
  *     // ...
@@ -119,7 +119,7 @@ export function init(options: DenoOptions = {}): Client {
 }
 
 /**
- * Initialize Sentry for Deno, without any integrations added by default.
+ * Initialize MyTraceLight for Deno, without any integrations added by default.
  */
 export function initWithoutDefaultIntegrations(options: DenoOptions = {}): Client {
   return _init(options, () => []);

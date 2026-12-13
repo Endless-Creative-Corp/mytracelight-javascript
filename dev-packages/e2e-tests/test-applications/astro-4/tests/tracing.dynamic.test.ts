@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 const APP_NAME = 'astro-4';
 
@@ -36,7 +36,7 @@ test.describe('tracing in dynamically rendered (ssr) routes', () => {
       'sentry.origin': { value: 'auto.pageload.astro', type: 'string' },
       'sentry.segment.name.source': { value: 'route', type: 'string' },
       'sentry.environment': { value: 'qa', type: 'string' },
-      'sentry.sdk.name': { value: 'sentry.javascript.astro', type: 'string' },
+      'sentry.sdk.name': { value: 'mytracelight.javascript.astro', type: 'string' },
       'sentry.sdk.version': { value: expect.any(String), type: 'string' },
       'url.template': { value: '/test-ssr', type: 'string' },
       'url.path': { value: '/test-ssr', type: 'string' },
@@ -58,7 +58,7 @@ test.describe('tracing in dynamically rendered (ssr) routes', () => {
       'sentry.sample_rate': { value: 1, type: 'integer' },
       'sentry.segment.name.source': { value: 'route', type: 'string' },
       'sentry.environment': { value: 'qa', type: 'string' },
-      'sentry.sdk.name': { value: 'sentry.javascript.astro', type: 'string' },
+      'sentry.sdk.name': { value: 'mytracelight.javascript.astro', type: 'string' },
       'url.full': { value: expect.stringContaining('/test-ssr'), type: 'string' },
       // demonstrates that the request data integration can extract headers
       'http.request.header.accept': { value: [expect.any(String)], type: 'array' },
@@ -127,7 +127,7 @@ test.describe('nested SSR routes (client, server, server request)', () => {
 
     await page.goto('/user-page/myUsername123');
 
-    const routeNameMetaContent = await page.locator('meta[name="sentry-route-name"]').getAttribute('content');
+    const routeNameMetaContent = await page.locator('meta[name="mytracelight-route-name"]').getAttribute('content');
     expect(routeNameMetaContent).toBe('%2Fuser-page%2F%5BuserId%5D');
 
     const [clientPageloadSpan, serverPageRequestSpan, serverHTTPServerRequestSpan, serverRequestHTTPClientSpan] =
@@ -192,7 +192,7 @@ test.describe('nested SSR routes (client, server, server request)', () => {
 
     await page.goto('/catchAll/hell0/whatever-do');
 
-    const routeNameMetaContent = await page.locator('meta[name="sentry-route-name"]').getAttribute('content');
+    const routeNameMetaContent = await page.locator('meta[name="mytracelight-route-name"]').getAttribute('content');
     expect(routeNameMetaContent).toBe('%2FcatchAll%2F%5Bpath%5D');
 
     const clientPageloadSpan = await clientPageloadSpanPromise;

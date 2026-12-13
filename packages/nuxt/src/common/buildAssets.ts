@@ -1,4 +1,4 @@
-import { GLOBAL_OBJ } from '@sentry/core';
+import { GLOBAL_OBJ } from '@mytracelight/core';
 import { NUXT_BASE_PATH_GLOBAL } from './tunnel';
 
 /** Holds `app.buildAssetsDir`. Set by the generated client config plugin and server runtime-flags module. */

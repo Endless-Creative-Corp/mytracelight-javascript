@@ -3,13 +3,13 @@
  */
 
 /* eslint-disable @typescript-eslint/unbound-method */
-import type { Span } from '@sentry/core';
-import * as SentrySvelte from '@sentry/svelte';
+import type { Span } from '@mytracelight/core';
+import * as MyTraceLightSvelte from '@mytracelight/svelte';
 import { writable } from 'svelte/store';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { navigating, page } from '$app/stores';
 import { browserTracingIntegration } from '../../src/client';
-import { _INTERNAL_CACHE_ORIGIN_META_TAG_NAME } from '@sentry/core';
+import { _INTERNAL_CACHE_ORIGIN_META_TAG_NAME } from '@mytracelight/core';
 import {
   PAGE_SERVER_RENDERING_TYPE,
   SENTRY_SEGMENT_NAME_SOURCE,
@@ -33,17 +33,17 @@ vi.mock('$app/stores', async () => {
 let navigatingStore = writable();
 
 describe('browserTracingIntegration', () => {
-  const svelteBrowserTracingIntegrationSpy = vi.spyOn(SentrySvelte, 'browserTracingIntegration');
+  const svelteBrowserTracingIntegrationSpy = vi.spyOn(MyTraceLightSvelte, 'browserTracingIntegration');
 
   let createdRootSpan: Partial<Span> | undefined;
 
   // @ts-expect-error - only returning a partial span here, that's fine
-  vi.spyOn(SentrySvelte, 'getActiveSpan').mockImplementation(() => {
+  vi.spyOn(MyTraceLightSvelte, 'getActiveSpan').mockImplementation(() => {
     return createdRootSpan;
   });
 
   const startBrowserTracingPageLoadSpanSpy = vi
-    .spyOn(SentrySvelte, 'startBrowserTracingPageLoadSpan')
+    .spyOn(MyTraceLightSvelte, 'startBrowserTracingPageLoadSpan')
     .mockImplementation((_client, txnCtx) => {
       createdRootSpan = {
         ...txnCtx,
@@ -55,7 +55,7 @@ describe('browserTracingIntegration', () => {
     });
 
   const startBrowserTracingNavigationSpanSpy = vi
-    .spyOn(SentrySvelte, 'startBrowserTracingNavigationSpan')
+    .spyOn(MyTraceLightSvelte, 'startBrowserTracingNavigationSpan')
     .mockImplementation((_client, txnCtx) => {
       createdRootSpan = {
         ...txnCtx,
@@ -75,7 +75,7 @@ describe('browserTracingIntegration', () => {
   const routingSpanEndSpy = vi.spyOn(mockedRoutingSpan, 'end');
 
   // @ts-expect-error - mockedRoutingSpan is not a complete Span, that's fine
-  const startInactiveSpanSpy = vi.spyOn(SentrySvelte, 'startInactiveSpan').mockImplementation(() => mockedRoutingSpan);
+  const startInactiveSpanSpy = vi.spyOn(MyTraceLightSvelte, 'startInactiveSpan').mockImplementation(() => mockedRoutingSpan);
 
   beforeEach(() => {
     createdRootSpan = undefined;
@@ -164,7 +164,7 @@ describe('browserTracingIntegration', () => {
     const scopeSetTransactionNameSpy = vi.fn();
 
     // @ts-expect-error - only returning a partial scope here, that's fine
-    vi.spyOn(SentrySvelte, 'getCurrentScope').mockImplementation(() => {
+    vi.spyOn(MyTraceLightSvelte, 'getCurrentScope').mockImplementation(() => {
       return {
         setTransactionName: scopeSetTransactionNameSpy,
       };
@@ -243,7 +243,7 @@ describe('browserTracingIntegration', () => {
     // eslint-disable-next-line typescript/no-deprecated
     navigating.set({
       from: { route: { id: '/users' }, url: { pathname: '/users' } },
-      to: { route: { id: '/users/[id]' }, url: { pathname: '/users/7762', href: 'https://sentry-test.io/users/7762' } },
+      to: { route: { id: '/users/[id]' }, url: { pathname: '/users/7762', href: 'https://mytracelight-test.io/users/7762' } },
       type: 'link',
     });
 
@@ -263,7 +263,7 @@ describe('browserTracingIntegration', () => {
           'sentry.sveltekit.navigation.type': 'link',
         },
       },
-      { url: 'https://sentry-test.io/users/7762' },
+      { url: 'https://mytracelight-test.io/users/7762' },
     );
 
     expect(startInactiveSpanSpy).toHaveBeenCalledWith({
@@ -306,7 +306,7 @@ describe('browserTracingIntegration', () => {
     // eslint-disable-next-line typescript/no-deprecated
     navigating.set({
       from: { route: { id: '/users' }, url: { pathname: '/users' } },
-      to: { route: { id: '/users/[id]' }, url: { pathname: '/users/7762', href: 'https://sentry-test.io/users/7762' } },
+      to: { route: { id: '/users/[id]' }, url: { pathname: '/users/7762', href: 'https://mytracelight-test.io/users/7762' } },
       type: 'link',
     });
 
@@ -337,7 +337,7 @@ describe('browserTracingIntegration', () => {
     // eslint-disable-next-line typescript/no-deprecated
     navigating.set({
       from: { route: {}, url: { pathname: '/users' } },
-      to: { route: {}, url: { pathname: '/users/7762', href: 'https://sentry-test.io/users/7762' } },
+      to: { route: {}, url: { pathname: '/users/7762', href: 'https://mytracelight-test.io/users/7762' } },
       type: 'link',
     });
 
@@ -348,7 +348,7 @@ describe('browserTracingIntegration', () => {
         name: 'Navigation',
         attributes: expect.objectContaining({ [SENTRY_SEGMENT_NAME_SOURCE]: 'url' }),
       }),
-      { url: 'https://sentry-test.io/users/7762' },
+      { url: 'https://mytracelight-test.io/users/7762' },
     );
   });
 
@@ -388,7 +388,7 @@ describe('browserTracingIntegration', () => {
         from: { route: { id: '/users/[id]' }, url: { pathname: '/users/7762' } },
         to: {
           route: { id: '/users/[id]' },
-          url: { pathname: '/users/223412', href: 'https://sentry-test.io/users/223412' },
+          url: { pathname: '/users/223412', href: 'https://mytracelight-test.io/users/223412' },
         },
       });
 
@@ -406,7 +406,7 @@ describe('browserTracingIntegration', () => {
             'sentry.sveltekit.navigation.to': '/users/[id]',
           },
         },
-        { url: 'https://sentry-test.io/users/223412' },
+        { url: 'https://mytracelight-test.io/users/223412' },
       );
 
       expect(startInactiveSpanSpy).toHaveBeenCalledWith({

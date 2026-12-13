@@ -1,6 +1,6 @@
 import { on } from '@ember/modifier';
 import { scheduleOnce } from '@ember/runloop';
-import * as Sentry from '@sentry/ember';
+import * as MyTraceLight from '@mytracelight/ember';
 
 function createError(): void {
   // @ts-expect-error this is fine
@@ -15,7 +15,7 @@ function createCaughtEmberError(): void {
   try {
     throw new Error('Looks like you have a caught EmberError');
   } catch {
-    // do nothing - this should NOT be captured by Sentry
+    // do nothing - this should NOT be captured by MyTraceLight
   }
 }
 

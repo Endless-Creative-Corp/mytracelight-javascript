@@ -24,7 +24,7 @@ export interface ServerRequestOptions<TRequest, TResponse> {
   spans?: boolean;
 
   /**
-   * Whether to create [Sessions](https://docs.sentry.io/product/releases/health/#sessions) for incoming
+   * Whether to create [Sessions](https://docs.mytracelight.my.id/product/releases/health/#sessions) for incoming
    * requests, to track the health and crash-free rate of releases.
    *
    * @default `true`

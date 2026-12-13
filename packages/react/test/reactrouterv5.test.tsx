@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import { createTransport, getCurrentScope, setCurrentClient } from '@sentry/core';
+import { createTransport, getCurrentScope, setCurrentClient } from '@mytracelight/core';
 import { render } from '@testing-library/react';
 import { createMemoryHistory } from 'history-4';
 import * as React from 'react';
@@ -9,7 +9,7 @@ import { act } from 'react';
 import { matchPath, Route, Router, Switch } from 'react-router-5';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SENTRY_SEGMENT_NAME_SOURCE, URL_TEMPLATE, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { BrowserClient, reactRouterV5BrowserTracingIntegration, withSentryRouting } from '../src';
+import { BrowserClient, reactRouterV5BrowserTracingIntegration, withMyTraceLightRouting } from '../src';
 import type { RouteConfig } from '../src/reactrouter';
 
 const mockStartBrowserTracingPageLoadSpan = vi.fn();
@@ -27,7 +27,7 @@ const mockRootSpan = {
   },
 };
 
-vi.mock('@sentry/browser', async requireActual => {
+vi.mock('@mytracelight/browser', async requireActual => {
   const actual = (await requireActual()) as any;
   return {
     ...actual,
@@ -42,7 +42,7 @@ vi.mock('@sentry/browser', async requireActual => {
   };
 });
 
-vi.mock('@sentry/core', async requireActual => {
+vi.mock('@mytracelight/core', async requireActual => {
   return {
     ...(await requireActual()),
     getRootSpan: () => {
@@ -212,14 +212,14 @@ describe('browserTracingReactRouterV5', () => {
 
     client.init();
 
-    const SentryRoute = withSentryRouting(Route);
+    const MyTraceLightRoute = withMyTraceLightRouting(Route);
 
     const { getByText } = render(
       <Router history={history as any}>
         <Switch>
-          <SentryRoute path="/users/:userid" component={() => <div>UserId</div>} />
-          <SentryRoute path="/users" component={() => <div>Users</div>} />
-          <SentryRoute path="/" component={() => <div>Home</div>} />
+          <MyTraceLightRoute path="/users/:userid" component={() => <div>UserId</div>} />
+          <MyTraceLightRoute path="/users" component={() => <div>Users</div>} />
+          <MyTraceLightRoute path="/" component={() => <div>Home</div>} />
         </Switch>
       </Router>,
     );
@@ -257,14 +257,14 @@ describe('browserTracingReactRouterV5', () => {
 
     client.init();
 
-    const SentryRoute = withSentryRouting(Route);
+    const MyTraceLightRoute = withMyTraceLightRouting(Route);
 
     const { getByText } = render(
       <Router history={history as any}>
         <Switch>
-          <SentryRoute path="/organizations/:orgid/v1/:teamid" component={() => <div>Team</div>} />
-          <SentryRoute path="/organizations/:orgid" component={() => <div>OrgId</div>} />
-          <SentryRoute path="/" component={() => <div>Home</div>} />
+          <MyTraceLightRoute path="/organizations/:orgid/v1/:teamid" component={() => <div>Team</div>} />
+          <MyTraceLightRoute path="/organizations/:orgid" component={() => <div>OrgId</div>} />
+          <MyTraceLightRoute path="/" component={() => <div>Home</div>} />
         </Switch>
       </Router>,
     );
@@ -387,14 +387,14 @@ describe('browserTracingReactRouterV5', () => {
 
     client.init();
 
-    const SentryRoute = withSentryRouting(Route);
+    const MyTraceLightRoute = withMyTraceLightRouting(Route);
 
     render(
       <Router history={history as any}>
         <Switch>
-          <SentryRoute path="/organizations/:orgid/v1/:teamid" component={() => <div>Team</div>} />
-          <SentryRoute path="/organizations/:orgid" component={() => <div>OrgId</div>} />
-          <SentryRoute path="/" component={() => <div>Home</div>} />
+          <MyTraceLightRoute path="/organizations/:orgid/v1/:teamid" component={() => <div>Team</div>} />
+          <MyTraceLightRoute path="/organizations/:orgid" component={() => <div>OrgId</div>} />
+          <MyTraceLightRoute path="/" component={() => <div>Home</div>} />
         </Switch>
       </Router>,
     );

@@ -1,5 +1,5 @@
-import { captureException, getClient, stripUrlQueryAndFragment, withScope } from '@sentry/core';
-import { flushIfServerless } from '@sentry/core/server';
+import { captureException, getClient, stripUrlQueryAndFragment, withScope } from '@mytracelight/core';
+import { flushIfServerless } from '@mytracelight/core/server';
 import type { CapturedErrorContext } from 'nitropack/types';
 import { extractErrorContext, getEventRequestInfo } from '../utils';
 
@@ -24,16 +24,16 @@ function getH3ErrorStatusCode(error: Error): number | undefined {
 }
 
 /**
- *  Hook that can be added in a Nitro plugin. It captures an error and sends it to Sentry.
+ *  Hook that can be added in a Nitro plugin. It captures an error and sends it to MyTraceLight.
  */
-export async function sentryCaptureErrorHook(error: Error, errorContext: CapturedErrorContext): Promise<void> {
-  const sentryClient = getClient();
-  const sentryClientOptions = sentryClient?.getOptions();
+export async function mytracelightCaptureErrorHook(error: Error, errorContext: CapturedErrorContext): Promise<void> {
+  const mytracelightClient = getClient();
+  const mytracelightClientOptions = mytracelightClient?.getOptions();
 
   if (
-    sentryClientOptions &&
-    'enableNitroErrorHandler' in sentryClientOptions &&
-    sentryClientOptions.enableNitroErrorHandler === false
+    mytracelightClientOptions &&
+    'enableNitroErrorHandler' in mytracelightClientOptions &&
+    mytracelightClientOptions.enableNitroErrorHandler === false
   ) {
     return;
   }

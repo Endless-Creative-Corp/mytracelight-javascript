@@ -1,1 +1,1 @@
-export { longTasksIntegration } from '@sentry/browser-utils';
+export { longTasksIntegration } from '@mytracelight/browser-utils';

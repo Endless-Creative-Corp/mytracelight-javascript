@@ -9,7 +9,7 @@
     "react-router": "^8.3.0",
     "@react-router/node": "^8.3.0",
     "@react-router/serve": "^8.3.0",
-    "@sentry/react-router": "file:../../packed/sentry-react-router-packed.tgz",
+    "@mytracelight/react-router": "file:../../packed/mytracelight-react-router-packed.tgz",
     "isbot": "^5.1.17"
   },
   "devDependencies": {
@@ -18,13 +18,13 @@
     "@types/node": "^20",
     "@react-router/dev": "^8.3.0",
     "@playwright/test": "1.64.1",
-    "@sentry-internal/test-utils": "file:../../packed/sentry-internal-test-utils-packed.tgz",
+    "@mytracelight-internal/test-utils": "file:../../packed/mytracelight-internal-test-utils-packed.tgz",
     "tsx": "^4.23.0",
     "typescript": "^5.6.3",
     "vite": "^7.3.2"
   },
   "scripts": {
-    "build": "with-mock-sentry-sourcemaps-server react-router build",
+    "build": "with-mock-mytracelight-sourcemaps-server react-router build",
     "clean": "npx rimraf node_modules pnpm-lock.yaml",
     "test:build": "pnpm install && pnpm build",
     "test:assert": "pnpm tsx assert-build.ts",
@@ -33,7 +33,7 @@
     "test:build:delete-all": "pnpm install && E2E_VARIANT=delete-all pnpm build",
     "test:assert:delete-all": "E2E_VARIANT=delete-all pnpm test:assert"
   },
-  "sentryTest": {
+  "mytracelightTest": {
     "variants": [
       {
         "build-command": "pnpm test:build:manual-upload",

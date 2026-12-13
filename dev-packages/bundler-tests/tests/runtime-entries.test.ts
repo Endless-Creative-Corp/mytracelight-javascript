@@ -17,7 +17,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.join(__dirname, '../../..');
 const FIXTURE_DIR = path.join(__dirname, '..', 'dist', 'runtime-entries');
 
-/** Third-party build tools. No Sentry code is reachable through them. */
+/** Third-party build tools. No MyTraceLight code is reachable through them. */
 const BUILD_TOOL_PATTERNS: RegExp[] = [
   /(^|\/)node_modules\/(vite|webpack|rollup|esbuild|oxc-parser)\//,
   /(^|\/)node_modules\/@(babel|rollup|oxc-parser)\//,
@@ -26,24 +26,24 @@ const BUILD_TOOL_PATTERNS: RegExp[] = [
 
 const BUILD_TIME_PATTERNS: RegExp[] = [
   /(^|\/)packages\/bundler-plugins\//,
-  /(^|\/)node_modules\/@sentry\/bundler-plugins(\/|$)/,
+  /(^|\/)node_modules\/@mytracelight\/bundler-plugins(\/|$)/,
   /(^|\/)packages\/server-utils\/build\/[^/]+\/orchestrion\/bundler\//,
   ...BUILD_TOOL_PATTERNS,
 ];
 
 const RUNTIME_INJECTION_PATTERNS: RegExp[] = [
   /(^|\/)packages\/server-runtime-injection\//,
-  /(^|\/)node_modules\/@sentry\/server-runtime-injection(\/|$)/,
+  /(^|\/)node_modules\/@mytracelight\/server-runtime-injection(\/|$)/,
 ];
 
-// These config entries import the `@sentry/node` root, which installs
+// These config entries import the `@mytracelight/node` root, which installs
 // runtime injection when a client is made.
 const KNOWN_RUNTIME_INJECTION_VIOLATIONS = new Set([
-  // `getSentryRelease`
-  '@sentry/nextjs/config',
-  '@sentry/sveltekit/vite',
-  // `setupSentryNitroModule`, through the `@sentry/nitro` root
-  '@sentry/solidstart/vite',
+  // `getMyTraceLightRelease`
+  '@mytracelight/nextjs/config',
+  '@mytracelight/sveltekit/vite',
+  // `setupMyTraceLightNitroModule`, through the `@mytracelight/nitro` root
+  '@mytracelight/solidstart/vite',
 ]);
 
 type Format = 'esm' | 'cjs';
@@ -62,75 +62,75 @@ const BOTH: Format[] = ['esm', 'cjs'];
 const ESM: Format[] = ['esm'];
 
 const CASES: Case[] = [
-  { specifier: '@sentry/node', conditions: NODE, formats: BOTH },
+  { specifier: '@mytracelight/node', conditions: NODE, formats: BOTH },
   // The per-module ESM build, which tools that resolve with `module` and without `node` get. The
   // `exports` maps list `node` first, so adding `node` here would trace the flat build again.
-  { specifier: '@sentry/node', conditions: ['module'], formats: ESM },
-  { specifier: '@sentry/node/import', conditions: NODE, formats: ESM },
-  { specifier: '@sentry/bun', conditions: ['bun', 'node'], formats: BOTH },
-  { specifier: '@sentry/bun/import', conditions: ['bun', 'node'], formats: ESM },
-  { specifier: '@sentry/deno', conditions: ['deno', 'node'], formats: ESM },
-  { specifier: '@sentry/vercel-edge', conditions: ['edge-light'], formats: BOTH },
-  { specifier: '@sentry/cloudflare', conditions: WORKERD, formats: BOTH },
-  { specifier: '@sentry/cloudflare', conditions: [...WORKERD, 'development'], formats: BOTH },
-  { specifier: '@sentry/cloudflare/request', conditions: WORKERD, formats: BOTH },
-  { specifier: '@sentry/cloudflare/orchestrion-diagnostics-channel', conditions: WORKERD, formats: BOTH },
-  { specifier: '@sentry/deno/import', conditions: ['deno', 'node'], formats: ESM },
+  { specifier: '@mytracelight/node', conditions: ['module'], formats: ESM },
+  { specifier: '@mytracelight/node/import', conditions: NODE, formats: ESM },
+  { specifier: '@mytracelight/bun', conditions: ['bun', 'node'], formats: BOTH },
+  { specifier: '@mytracelight/bun/import', conditions: ['bun', 'node'], formats: ESM },
+  { specifier: '@mytracelight/deno', conditions: ['deno', 'node'], formats: ESM },
+  { specifier: '@mytracelight/vercel-edge', conditions: ['edge-light'], formats: BOTH },
+  { specifier: '@mytracelight/cloudflare', conditions: WORKERD, formats: BOTH },
+  { specifier: '@mytracelight/cloudflare', conditions: [...WORKERD, 'development'], formats: BOTH },
+  { specifier: '@mytracelight/cloudflare/request', conditions: WORKERD, formats: BOTH },
+  { specifier: '@mytracelight/cloudflare/orchestrion-diagnostics-channel', conditions: WORKERD, formats: BOTH },
+  { specifier: '@mytracelight/deno/import', conditions: ['deno', 'node'], formats: ESM },
 
-  { specifier: '@sentry/nextjs', conditions: NODE, formats: BOTH },
-  { specifier: '@sentry/nextjs', conditions: ['edge-light'], formats: BOTH },
-  { specifier: '@sentry/nextjs', conditions: WORKERD, formats: BOTH },
-  { specifier: '@sentry/nextjs/cloudflare', conditions: WORKERD, formats: BOTH },
-  { specifier: '@sentry/nextjs/import', conditions: NODE, formats: ESM },
-  { specifier: '@sentry/nextjs/tunnel', conditions: NODE, formats: BOTH },
-  { specifier: '@sentry/nextjs/tunnel', conditions: ['edge-light'], formats: BOTH },
-  { specifier: '@sentry/nextjs/async-storage-shim', conditions: NODE, formats: BOTH },
-  { specifier: '@sentry/nextjs/orchestrion-runtime/index', conditions: NODE, formats: BOTH },
-  { specifier: '@sentry/nextjs/orchestrion-runtime/register', conditions: NODE, formats: BOTH },
+  { specifier: '@mytracelight/nextjs', conditions: NODE, formats: BOTH },
+  { specifier: '@mytracelight/nextjs', conditions: ['edge-light'], formats: BOTH },
+  { specifier: '@mytracelight/nextjs', conditions: WORKERD, formats: BOTH },
+  { specifier: '@mytracelight/nextjs/cloudflare', conditions: WORKERD, formats: BOTH },
+  { specifier: '@mytracelight/nextjs/import', conditions: NODE, formats: ESM },
+  { specifier: '@mytracelight/nextjs/tunnel', conditions: NODE, formats: BOTH },
+  { specifier: '@mytracelight/nextjs/tunnel', conditions: ['edge-light'], formats: BOTH },
+  { specifier: '@mytracelight/nextjs/async-storage-shim', conditions: NODE, formats: BOTH },
+  { specifier: '@mytracelight/nextjs/orchestrion-runtime/index', conditions: NODE, formats: BOTH },
+  { specifier: '@mytracelight/nextjs/orchestrion-runtime/register', conditions: NODE, formats: BOTH },
 
-  // The root entry also exports config-time code (`withSentryConfig`).
-  { specifier: '@sentry/nitro', conditions: NODE, formats: ESM, knownViolation: true },
-  { specifier: '@sentry/nitro/import', conditions: NODE, formats: ESM },
+  // The root entry also exports config-time code (`withMyTraceLightConfig`).
+  { specifier: '@mytracelight/nitro', conditions: NODE, formats: ESM, knownViolation: true },
+  { specifier: '@mytracelight/nitro/import', conditions: NODE, formats: ESM },
 
-  { specifier: '@sentry/nuxt', conditions: NODE, formats: BOTH },
-  { specifier: '@sentry/nuxt/module/plugins', conditions: NODE, formats: ESM },
+  { specifier: '@mytracelight/nuxt', conditions: NODE, formats: BOTH },
+  { specifier: '@mytracelight/nuxt/module/plugins', conditions: NODE, formats: ESM },
 
-  { specifier: '@sentry/sveltekit', conditions: NODE, formats: BOTH },
-  { specifier: '@sentry/sveltekit', conditions: WORKERD, formats: BOTH },
-  { specifier: '@sentry/sveltekit', conditions: ['worker'], formats: BOTH },
-  { specifier: '@sentry/sveltekit/opentelemetry-api', conditions: NODE, formats: BOTH },
+  { specifier: '@mytracelight/sveltekit', conditions: NODE, formats: BOTH },
+  { specifier: '@mytracelight/sveltekit', conditions: WORKERD, formats: BOTH },
+  { specifier: '@mytracelight/sveltekit', conditions: ['worker'], formats: BOTH },
+  { specifier: '@mytracelight/sveltekit/opentelemetry-api', conditions: NODE, formats: BOTH },
 
-  // The Node root entry also re-exports config-time code (`sentryAstro`). It must keep it until v12
+  // The Node root entry also re-exports config-time code (`mytracelightAstro`). It must keep it until v12
   // for backwards compatibility.
-  { specifier: '@sentry/astro', conditions: NODE, formats: BOTH, knownViolation: true },
-  { specifier: '@sentry/astro', conditions: WORKERD, formats: BOTH },
-  { specifier: '@sentry/astro', conditions: ['worker'], formats: BOTH },
-  { specifier: '@sentry/astro/middleware', conditions: NODE, formats: BOTH },
-  { specifier: '@sentry/astro/import', conditions: NODE, formats: ESM },
+  { specifier: '@mytracelight/astro', conditions: NODE, formats: BOTH, knownViolation: true },
+  { specifier: '@mytracelight/astro', conditions: WORKERD, formats: BOTH },
+  { specifier: '@mytracelight/astro', conditions: ['worker'], formats: BOTH },
+  { specifier: '@mytracelight/astro/middleware', conditions: NODE, formats: BOTH },
+  { specifier: '@mytracelight/astro/import', conditions: NODE, formats: ESM },
 
-  { specifier: '@sentry/react-router', conditions: NODE, formats: BOTH },
-  { specifier: '@sentry/react-router', conditions: WORKERD, formats: BOTH },
-  { specifier: '@sentry/react-router/cloudflare', conditions: WORKERD, formats: BOTH },
+  { specifier: '@mytracelight/react-router', conditions: NODE, formats: BOTH },
+  { specifier: '@mytracelight/react-router', conditions: WORKERD, formats: BOTH },
+  { specifier: '@mytracelight/react-router/cloudflare', conditions: WORKERD, formats: BOTH },
 
-  { specifier: '@sentry/remix', conditions: NODE, formats: BOTH },
-  { specifier: '@sentry/remix', conditions: ['worker'], formats: BOTH },
-  { specifier: '@sentry/remix/cloudflare', conditions: WORKERD, formats: BOTH },
-  { specifier: '@sentry/remix/import', conditions: NODE, formats: ESM },
+  { specifier: '@mytracelight/remix', conditions: NODE, formats: BOTH },
+  { specifier: '@mytracelight/remix', conditions: ['worker'], formats: BOTH },
+  { specifier: '@mytracelight/remix/cloudflare', conditions: WORKERD, formats: BOTH },
+  { specifier: '@mytracelight/remix/import', conditions: NODE, formats: ESM },
   // Remix 3 has no bundler. Its asset server runs the orchestrion transform on browser modules at
   // request time.
-  { specifier: '@sentry/remix/v3', conditions: NODE, formats: ESM, knownViolation: true },
-  { specifier: '@sentry/remix/v3/node', conditions: NODE, formats: ESM, knownViolation: true },
+  { specifier: '@mytracelight/remix/v3', conditions: NODE, formats: ESM, knownViolation: true },
+  { specifier: '@mytracelight/remix/v3/node', conditions: NODE, formats: ESM, knownViolation: true },
 
-  // The root entry also re-exports config-time code (`withSentry`). It must keep it until v12 for
+  // The root entry also re-exports config-time code (`withMyTraceLight`). It must keep it until v12 for
   // backwards compatibility.
-  { specifier: '@sentry/solidstart', conditions: NODE, formats: BOTH, knownViolation: true },
+  { specifier: '@mytracelight/solidstart', conditions: NODE, formats: BOTH, knownViolation: true },
 
-  { specifier: '@sentry/solid/solid2', conditions: NODE, formats: BOTH },
-  { specifier: '@sentry/solid/solid2', conditions: WORKERD, formats: BOTH },
-  { specifier: '@sentry/solid/solid2/cloudflare', conditions: WORKERD, formats: BOTH },
+  { specifier: '@mytracelight/solid/solid2', conditions: NODE, formats: BOTH },
+  { specifier: '@mytracelight/solid/solid2', conditions: WORKERD, formats: BOTH },
+  { specifier: '@mytracelight/solid/solid2/cloudflare', conditions: WORKERD, formats: BOTH },
 
-  { specifier: '@sentry/tanstackstart-react', conditions: NODE, formats: BOTH },
-  { specifier: '@sentry/tanstackstart-react/import', conditions: NODE, formats: ESM },
+  { specifier: '@mytracelight/tanstackstart-react', conditions: NODE, formats: BOTH },
+  { specifier: '@mytracelight/tanstackstart-react/import', conditions: NODE, formats: ESM },
 ];
 
 /**
@@ -138,32 +138,32 @@ const CASES: Case[] = [
  * `BUILD_TIME_PATTERNS` no longer matches the tooling that we use.
  */
 const BUILD_TIME_CASES: Case[] = [
-  { specifier: '@sentry/node/vite', conditions: NODE, formats: BOTH },
-  { specifier: '@sentry/node/rollup', conditions: NODE, formats: BOTH },
-  { specifier: '@sentry/node/webpack', conditions: NODE, formats: BOTH },
-  { specifier: '@sentry/node/esbuild', conditions: NODE, formats: BOTH },
-  { specifier: '@sentry/node/nitro', conditions: NODE, formats: ESM },
-  { specifier: '@sentry/bun/plugin', conditions: NODE, formats: BOTH },
-  { specifier: '@sentry/cloudflare/vite', conditions: NODE, formats: BOTH },
-  { specifier: '@sentry/nextjs/config', conditions: NODE, formats: BOTH },
-  { specifier: '@sentry/nuxt/module', conditions: NODE, formats: ESM },
-  { specifier: '@sentry/sveltekit/vite', conditions: NODE, formats: BOTH },
-  { specifier: '@sentry/astro/integration', conditions: NODE, formats: BOTH },
-  { specifier: '@sentry/react-router/vite', conditions: NODE, formats: BOTH },
-  { specifier: '@sentry/remix/vite', conditions: NODE, formats: BOTH },
-  { specifier: '@sentry/solidstart/vite', conditions: NODE, formats: BOTH },
-  { specifier: '@sentry/tanstackstart-react/vite', conditions: NODE, formats: BOTH },
+  { specifier: '@mytracelight/node/vite', conditions: NODE, formats: BOTH },
+  { specifier: '@mytracelight/node/rollup', conditions: NODE, formats: BOTH },
+  { specifier: '@mytracelight/node/webpack', conditions: NODE, formats: BOTH },
+  { specifier: '@mytracelight/node/esbuild', conditions: NODE, formats: BOTH },
+  { specifier: '@mytracelight/node/nitro', conditions: NODE, formats: ESM },
+  { specifier: '@mytracelight/bun/plugin', conditions: NODE, formats: BOTH },
+  { specifier: '@mytracelight/cloudflare/vite', conditions: NODE, formats: BOTH },
+  { specifier: '@mytracelight/nextjs/config', conditions: NODE, formats: BOTH },
+  { specifier: '@mytracelight/nuxt/module', conditions: NODE, formats: ESM },
+  { specifier: '@mytracelight/sveltekit/vite', conditions: NODE, formats: BOTH },
+  { specifier: '@mytracelight/astro/integration', conditions: NODE, formats: BOTH },
+  { specifier: '@mytracelight/react-router/vite', conditions: NODE, formats: BOTH },
+  { specifier: '@mytracelight/remix/vite', conditions: NODE, formats: BOTH },
+  { specifier: '@mytracelight/solidstart/vite', conditions: NODE, formats: BOTH },
+  { specifier: '@mytracelight/tanstackstart-react/vite', conditions: NODE, formats: BOTH },
 ];
 
 /** Browser entries of the packages above. This test does not check them. */
 const CLIENT_ENTRIES = new Set([
-  '@sentry/sveltekit/browser-tracing-variant',
-  '@sentry/remix/v3/client',
-  '@sentry/solidstart/solidrouter',
-  '@sentry/solid',
-  '@sentry/solid/solidrouter',
-  '@sentry/solid/tanstackrouter',
-  '@sentry/solid/solid2/solidrouter',
+  '@mytracelight/sveltekit/browser-tracing-variant',
+  '@mytracelight/remix/v3/client',
+  '@mytracelight/solidstart/solidrouter',
+  '@mytracelight/solid',
+  '@mytracelight/solid/solidrouter',
+  '@mytracelight/solid/tanstackrouter',
+  '@mytracelight/solid/solid2/solidrouter',
 ]);
 
 function writeFixture(specifier: string, conditions: string[], format: Format): string {
@@ -180,7 +180,7 @@ function matches(file: string, patterns: RegExp[]): boolean {
 
 type Reasons = Awaited<ReturnType<typeof nodeFileTrace>>['reasons'];
 
-// Most entries share `@sentry/node` and its dependencies, so sharing the
+// Most entries share `@mytracelight/node` and its dependencies, so sharing the
 // file and analysis cache saves most of the work.
 const traceCache = {};
 
@@ -325,7 +325,7 @@ test('every export of a tested package is classified', () => {
 
   const unclassified: string[] = [];
   for (const pkg of packages) {
-    const manifest = path.join(ROOT_DIR, 'packages', pkg.replace('@sentry/', ''), 'package.json');
+    const manifest = path.join(ROOT_DIR, 'packages', pkg.replace('@mytracelight/', ''), 'package.json');
     const { exports } = JSON.parse(fs.readFileSync(manifest, 'utf8')) as { exports: Record<string, unknown> };
     for (const subpath of Object.keys(exports)) {
       if (subpath === './package.json') {

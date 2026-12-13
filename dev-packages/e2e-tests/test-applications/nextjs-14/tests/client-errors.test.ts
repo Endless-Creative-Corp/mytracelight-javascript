@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 import { isDevMode } from './isDevMode';
 
-test('Sends a client-side exception to Sentry', async ({ page }) => {
+test('Sends a client-side exception to MyTraceLight', async ({ page }) => {
   await page.goto('/?test=client-errors');
 
   const errorEventPromise = waitForError('nextjs-14', errorEvent => {

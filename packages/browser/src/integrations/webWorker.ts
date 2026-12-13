@@ -1,4 +1,4 @@
-import type { DebugImage, Integration, IntegrationFn } from '@sentry/core';
+import type { DebugImage, Integration, IntegrationFn } from '@mytracelight/core';
 import {
   addNonEnumerableProperty,
   captureEvent,
@@ -13,7 +13,7 @@ import {
   normalize,
   setFetchErrorStack,
   setFetchErrorUrlHost,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { DEBUG_BUILD } from '../debug-build';
 import { eventFromUnknownInput, extractMessage, extractType } from '../eventbuilder';
 import { ignoreNextOnErrorMatching, WINDOW } from '../helpers';
@@ -67,13 +67,13 @@ interface WebWorkerIntegration extends Integration {
 }
 
 /**
- * Use this integration to set up Sentry with web workers.
+ * Use this integration to set up MyTraceLight with web workers.
  *
  * IMPORTANT: This integration must be added **before** you start listening to
  * any messages from the worker. Otherwise, your message handlers will receive
- * messages from the Sentry SDK which you need to ignore.
+ * messages from the MyTraceLight SDK which you need to ignore.
  *
- * This integration only has an effect, if you call `Sentry.registerWebWorker(self)`
+ * This integration only has an effect, if you call `MyTraceLight.registerWebWorker(self)`
  * from within the worker(s) you're adding to the integration.
  *
  * Given that you want to initialize the SDK as early as possible, you most likely
@@ -81,17 +81,17 @@ interface WebWorkerIntegration extends Integration {
  *
  * @example:
  * ```ts filename={main.js}
- * import * as Sentry from '@sentry/<your-sdk>';
+ * import * as MyTraceLight from '@mytracelight/<your-sdk>';
  *
  * // some time earlier:
- * Sentry.init(...)
+ * MyTraceLight.init(...)
  *
  * // 1. Initialize the worker
  * const worker = new Worker(new URL('./worker.ts', import.meta.url));
  *
  * // 2. Add the integration
- * const webWorkerIntegration = Sentry.webWorkerIntegration({ worker });
- * Sentry.addIntegration(webWorkerIntegration);
+ * const webWorkerIntegration = MyTraceLight.webWorkerIntegration({ worker });
+ * MyTraceLight.addIntegration(webWorkerIntegration);
  *
  * // 3. Register message listeners on the worker
  * worker.addEventListener('message', event => {
@@ -103,31 +103,31 @@ interface WebWorkerIntegration extends Integration {
  * to the integration:
  *
  * ```ts filename={main.js}
- * const webWorkerIntegration = Sentry.webWorkerIntegration({ worker: [worker1, worker2] });
- * Sentry.addIntegration(webWorkerIntegration);
+ * const webWorkerIntegration = MyTraceLight.webWorkerIntegration({ worker: [worker1, worker2] });
+ * MyTraceLight.addIntegration(webWorkerIntegration);
  * ```
  *
  * If you have any additional workers that you initialize at a later point,
  * you can add them to the integration as follows:
  *
  * ```ts filename={main.js}
- * const webWorkerIntegration = Sentry.webWorkerIntegration({ worker: worker1 });
- * Sentry.addIntegration(webWorkerIntegration);
+ * const webWorkerIntegration = MyTraceLight.webWorkerIntegration({ worker: worker1 });
+ * MyTraceLight.addIntegration(webWorkerIntegration);
  *
  * // sometime later:
  * webWorkerIntegration.addWorker(worker2);
  * ```
  *
- * Of course, you can also directly add the integration in Sentry.init:
+ * Of course, you can also directly add the integration in MyTraceLight.init:
  * ```ts filename={main.js}
- * import * as Sentry from '@sentry/<your-sdk>';
+ * import * as MyTraceLight from '@mytracelight/<your-sdk>';
  *
  * // 1. Initialize the worker
  * const worker = new Worker(new URL('./worker.ts', import.meta.url));
  *
  * // 2. Initialize the SDK
- * Sentry.init({
- *  integrations: [Sentry.webWorkerIntegration({ worker })]
+ * MyTraceLight.init({
+ *  integrations: [MyTraceLight.webWorkerIntegration({ worker })]
  * });
  *
  * // 3. Register message listeners on the worker
@@ -142,12 +142,12 @@ interface WebWorkerIntegration extends Integration {
 export const webWorkerIntegration = defineIntegration(({ worker }: WebWorkerIntegrationOptions) => ({
   name: INTEGRATION_NAME,
   setupOnce: () => {
-    (Array.isArray(worker) ? worker : [worker]).forEach(w => listenForSentryMessages(w));
+    (Array.isArray(worker) ? worker : [worker]).forEach(w => listenForMyTraceLightMessages(w));
   },
-  addWorker: (worker: Worker) => listenForSentryMessages(worker),
+  addWorker: (worker: Worker) => listenForMyTraceLightMessages(worker),
 })) as IntegrationFn<WebWorkerIntegration>;
 
-function listenForSentryMessages(worker: Worker): void {
+function listenForMyTraceLightMessages(worker: Worker): void {
   // Forwarded errors whose message-only copy has yet to bubble to the page.
   const forwardedErrors: Array<Pick<SerializedWorkerError, 'message' | 'url' | 'lineno' | 'colno'>> = [];
 
@@ -166,12 +166,12 @@ function listenForSentryMessages(worker: Worker): void {
   });
 
   worker.addEventListener('message', event => {
-    if (isSentryMessage(event.data)) {
+    if (isMyTraceLightMessage(event.data)) {
       event.stopImmediatePropagation(); // other listeners should not receive this message
 
       // Handle debug IDs
       if (event.data._sentryDebugIds) {
-        DEBUG_BUILD && debug.log('Sentry debugId web worker message received', event.data);
+        DEBUG_BUILD && debug.log('MyTraceLight debugId web worker message received', event.data);
         WINDOW._sentryDebugIds = {
           ...event.data._sentryDebugIds,
           // debugIds of the main thread have precedence over the worker's in case of a collision.
@@ -181,7 +181,7 @@ function listenForSentryMessages(worker: Worker): void {
 
       // Handle module metadata
       if (event.data._sentryModuleMetadata) {
-        DEBUG_BUILD && debug.log('Sentry module metadata web worker message received', event.data);
+        DEBUG_BUILD && debug.log('MyTraceLight module metadata web worker message received', event.data);
         // Merge worker's raw metadata into the global object
         // It will be parsed lazily when needed by getMetadataForUrl
         WINDOW._sentryModuleMetadata = {
@@ -193,7 +193,7 @@ function listenForSentryMessages(worker: Worker): void {
 
       // Handle WASM images from worker
       if (event.data._sentryWasmImages) {
-        DEBUG_BUILD && debug.log('Sentry WASM images web worker message received', event.data);
+        DEBUG_BUILD && debug.log('MyTraceLight WASM images web worker message received', event.data);
         const existingImages =
           (WINDOW as typeof WINDOW & { _sentryWasmImages?: Array<DebugImage> })._sentryWasmImages || [];
         const newImages = event.data._sentryWasmImages.filter(
@@ -210,7 +210,7 @@ function listenForSentryMessages(worker: Worker): void {
 
       // Handle errors and unhandled rejections forwarded from worker
       if (event.data._sentryWorkerError) {
-        DEBUG_BUILD && debug.log('Sentry worker error message received', event.data._sentryWorkerError);
+        DEBUG_BUILD && debug.log('MyTraceLight worker error message received', event.data._sentryWorkerError);
         const { kind, message, url, lineno, colno } = event.data._sentryWorkerError;
         if (kind === 'error') {
           // Bounded because a worker that cancels its own errors never bubbles them.
@@ -309,7 +309,7 @@ interface RegisterWebWorkerOptions {
 }
 
 /**
- * Use this function to register the worker with the Sentry SDK.
+ * Use this function to register the worker with the MyTraceLight SDK.
  *
  * This function will:
  * - Send debug IDs to the parent thread
@@ -323,10 +323,10 @@ interface RegisterWebWorkerOptions {
  *
  * @example
  * ```ts filename={worker.js}
- * import * as Sentry from '@sentry/<your-sdk>';
+ * import * as MyTraceLight from '@mytracelight/<your-sdk>';
  *
  * // Do this as early as possible in your worker.
- * Sentry.registerWebWorker({ self });
+ * MyTraceLight.registerWebWorker({ self });
  *
  * // continue setting up your worker
  * self.postMessage(...)
@@ -350,7 +350,7 @@ export function registerWebWorker({ self }: RegisterWebWorkerOptions): void {
   const forward = (serializedError: Omit<SerializedWorkerError, 'filename' | 'name'>): void => {
     const { reason } = serializedError;
 
-    DEBUG_BUILD && debug.log(`[Sentry Worker] Forwarding ${serializedError.kind} to parent`, serializedError);
+    DEBUG_BUILD && debug.log(`[MyTraceLight Worker] Forwarding ${serializedError.kind} to parent`, serializedError);
 
     postSerializedWorkerError(self, {
       ...serializedError,
@@ -380,7 +380,7 @@ export function registerWebWorker({ self }: RegisterWebWorkerOptions): void {
     forward({ kind: 'unhandledrejection', reason: _getUnhandledRejectionError(event) });
   });
 
-  DEBUG_BUILD && debug.log('[Sentry Worker] Registered worker with error and unhandled rejection handling');
+  DEBUG_BUILD && debug.log('[MyTraceLight Worker] Registered worker with error and unhandled rejection handling');
 }
 
 /**
@@ -423,7 +423,7 @@ function errorFromPlain(plain: Record<string, unknown>): Error {
   return error;
 }
 
-function isSentryMessage(eventData: unknown): eventData is WebWorkerMessage {
+function isMyTraceLightMessage(eventData: unknown): eventData is WebWorkerMessage {
   if (!isPlainObject(eventData) || eventData._sentryMessage !== true) {
     return false;
   }

@@ -1,9 +1,9 @@
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../../../utils/fixtures';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequest } from '../../../../../utils/helpers';
 
-sentryTest(
+mytracelightTest(
   'should not capture headers or cookies when dataCollection disables them',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
@@ -29,7 +29,7 @@ sentryTest(
     expect(eventData.message).toBe('HTTP Client Error with status code: 500');
 
     // Request URL and method are always present
-    expect(eventData.request?.url).toBe('http://sentry-test.io/foo');
+    expect(eventData.request?.url).toBe('http://mytracelight-test.io/foo');
     expect(eventData.request?.method).toBe('GET');
 
     // Request headers set in subject.js should not be captured

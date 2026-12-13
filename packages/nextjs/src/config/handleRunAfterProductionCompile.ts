@@ -1,16 +1,16 @@
-import type { createSentryBuildPluginManager as createSentryBuildPluginManagerType } from '@sentry/bundler-plugins/core';
-import { resolveSourceMapsFeatures } from '@sentry/core';
-import { loadModule } from '@sentry/core/server';
+import type { createMyTraceLightBuildPluginManager as createMyTraceLightBuildPluginManagerType } from '@mytracelight/bundler-plugins/core';
+import { resolveSourceMapsFeatures } from '@mytracelight/core';
+import { loadModule } from '@mytracelight/core/server';
 import * as fs from 'fs';
 import * as path from 'path';
 import { getBuildLogger } from './buildLogger';
 import { getBuildPluginOptions } from './getBuildPluginOptions';
 import { getDeleteSourceMapsOption } from './sourceMapOptions';
-import type { SentryBuildOptions } from './types';
+import type { MyTraceLightBuildOptions } from './types';
 
 /**
  * This function is called by Next.js after the production build is complete.
- * It is used to upload sourcemaps to Sentry.
+ * It is used to upload sourcemaps to MyTraceLight.
  */
 export async function handleRunAfterProductionCompile(
   {
@@ -26,53 +26,53 @@ export async function handleRunAfterProductionCompile(
     usesNativeDebugIds?: boolean;
     sriEnabled?: boolean;
   },
-  sentryBuildOptions: SentryBuildOptions,
+  mytracelightBuildOptions: MyTraceLightBuildOptions,
 ): Promise<void> {
-  const logger = getBuildLogger(sentryBuildOptions.silent);
+  const logger = getBuildLogger(mytracelightBuildOptions.silent);
 
-  if (sentryBuildOptions.debug) {
-    logger.debug('[@sentry/nextjs] Running runAfterProductionCompile logic.');
+  if (mytracelightBuildOptions.debug) {
+    logger.debug('[@mytracelight/nextjs] Running runAfterProductionCompile logic.');
   }
 
-  const { createSentryBuildPluginManager } =
-    loadModule<{ createSentryBuildPluginManager: typeof createSentryBuildPluginManagerType }>(
-      '@sentry/bundler-plugins/core',
+  const { createMyTraceLightBuildPluginManager } =
+    loadModule<{ createMyTraceLightBuildPluginManager: typeof createMyTraceLightBuildPluginManagerType }>(
+      '@mytracelight/bundler-plugins/core',
       module,
     ) ?? {};
 
-  if (!createSentryBuildPluginManager) {
-    logger.warn('[@sentry/nextjs] Could not load build manager package. Will not run runAfterProductionCompile logic.');
+  if (!createMyTraceLightBuildPluginManager) {
+    logger.warn('[@mytracelight/nextjs] Could not load build manager package. Will not run runAfterProductionCompile logic.');
     return;
   }
 
   const options = getBuildPluginOptions({
-    sentryBuildOptions,
+    mytracelightBuildOptions,
     releaseName,
     distDirAbsPath: distDir,
     buildTool: `after-production-compile-${buildTool}`,
   });
 
-  const sentryBuildPluginManager = createSentryBuildPluginManager(options, {
+  const mytracelightBuildPluginManager = createMyTraceLightBuildPluginManager(options, {
     buildTool,
-    loggerPrefix: '[@sentry/nextjs - After Production Compile]',
+    loggerPrefix: '[@mytracelight/nextjs - After Production Compile]',
   });
 
-  await sentryBuildPluginManager.telemetry.emitBundlerPluginExecutionSignal();
-  await sentryBuildPluginManager.createRelease();
+  await mytracelightBuildPluginManager.telemetry.emitBundlerPluginExecutionSignal();
+  await mytracelightBuildPluginManager.createRelease();
 
   // Skip debug ID injection if sourcemaps are disabled which are only relevant for sourcemap correlation
-  const { injectDebugIds } = resolveSourceMapsFeatures(sentryBuildOptions.sourcemaps);
+  const { injectDebugIds } = resolveSourceMapsFeatures(mytracelightBuildOptions.sourcemaps);
 
   if (!usesNativeDebugIds && injectDebugIds) {
-    await sentryBuildPluginManager.injectDebugIds([distDir]);
+    await mytracelightBuildPluginManager.injectDebugIds([distDir]);
   }
 
-  await sentryBuildPluginManager.uploadSourcemaps([distDir], {
+  await mytracelightBuildPluginManager.uploadSourcemaps([distDir], {
     // We don't want to prepare the artifacts because we injected debug ids manually before
     prepareArtifacts: false,
   });
 
-  const deleteSourcemapsAfterUpload = getDeleteSourceMapsOption(sentryBuildOptions) ?? false;
+  const deleteSourcemapsAfterUpload = getDeleteSourceMapsOption(mytracelightBuildOptions) ?? false;
 
   // Deletion covers all of `static/`, so if Next.js emits chunks outside the upload
   // patterns, their maps would be deleted without ever having been uploaded — warn instead
@@ -80,17 +80,17 @@ export async function handleRunAfterProductionCompile(
   if (
     deleteSourcemapsAfterUpload &&
     buildTool === 'turbopack' &&
-    !sentryBuildOptions.sourcemaps?.assets &&
+    !mytracelightBuildOptions.sourcemaps?.assets &&
     resolveSourceMapsFeatures(options.sourcemaps).injectDebugIds
   ) {
     await warnAboutUncoveredSourcemaps(
       path.join(distDir, 'static'),
       options.sourcemaps?.assets,
-      sentryBuildOptions.silent,
+      mytracelightBuildOptions.silent,
     );
   }
 
-  await sentryBuildPluginManager.deleteArtifacts();
+  await mytracelightBuildPluginManager.deleteArtifacts();
 
   // After deleting source map files in turbopack builds, strip any remaining
   // sourceMappingURL comments from client JS files. Without this, browsers request
@@ -100,12 +100,12 @@ export async function handleRunAfterProductionCompile(
   // When SRI is enabled, we must skip this step because Next.js computes integrity
   // hashes during the build — modifying files afterward invalidates those hashes.
   if (deleteSourcemapsAfterUpload && buildTool === 'turbopack' && !sriEnabled) {
-    await stripSourceMappingURLComments(path.join(distDir, 'static'), sentryBuildOptions);
+    await stripSourceMappingURLComments(path.join(distDir, 'static'), mytracelightBuildOptions);
   }
 
-  if (deleteSourcemapsAfterUpload && buildTool === 'turbopack' && sriEnabled && sentryBuildOptions.debug) {
+  if (deleteSourcemapsAfterUpload && buildTool === 'turbopack' && sriEnabled && mytracelightBuildOptions.debug) {
     logger.debug(
-      '[@sentry/nextjs] Skipping sourceMappingURL comment stripping because Subresource Integrity (SRI) is enabled.',
+      '[@mytracelight/nextjs] Skipping sourceMappingURL comment stripping because Subresource Integrity (SRI) is enabled.',
     );
   }
 }
@@ -134,9 +134,9 @@ async function warnAboutUncoveredSourcemaps(
 
   if (uncovered.length > 0) {
     getBuildLogger(silent).warn(
-      `[@sentry/nextjs] Found ${uncovered.length} source map file(s) under "${staticDir}" (e.g. "${
+      `[@mytracelight/nextjs] Found ${uncovered.length} source map file(s) under "${staticDir}" (e.g. "${
         uncovered[0]
-      }") that are not covered by the source map upload patterns and will be deleted without having been uploaded to Sentry. Stack traces for the affected files will not be symbolicated. Set the \`sourcemaps.assets\` option in \`withSentryConfig\` to cover these files.`,
+      }") that are not covered by the source map upload patterns and will be deleted without having been uploaded to MyTraceLight. Stack traces for the affected files will not be symbolicated. Set the \`sourcemaps.assets\` option in \`withMyTraceLightConfig\` to cover these files.`,
     );
   }
 }
@@ -151,7 +151,7 @@ const CSS_SOURCEMAPPING_URL_COMMENT_REGEX = /\n?\/\*[#@] sourceMappingURL=[^\s*]
  */
 export async function stripSourceMappingURLComments(
   staticDir: string,
-  { debug, silent }: Pick<SentryBuildOptions, 'debug' | 'silent'> = {},
+  { debug, silent }: Pick<MyTraceLightBuildOptions, 'debug' | 'silent'> = {},
 ): Promise<void> {
   let entries: string[];
   try {
@@ -190,7 +190,7 @@ export async function stripSourceMappingURLComments(
 
   if (debug && strippedCount > 0) {
     getBuildLogger(silent).debug(
-      `[@sentry/nextjs] Stripped sourceMappingURL comments from ${String(strippedCount)} file(s) to prevent requests for deleted source maps.`,
+      `[@mytracelight/nextjs] Stripped sourceMappingURL comments from ${String(strippedCount)} file(s) to prevent requests for deleted source maps.`,
     );
   }
 }

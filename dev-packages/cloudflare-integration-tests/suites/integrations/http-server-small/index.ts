@@ -1,25 +1,25 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
-    integrations: [Sentry.httpServerIntegration({ maxRequestBodySize: 'small' })],
+    dsn: env.MYTRACELIGHT_DSN,
+    integrations: [MyTraceLight.httpServerIntegration({ maxRequestBodySize: 'small' })],
   }),
   {
     async fetch(request, _env, _ctx) {
       const url = new URL(request.url);
 
       if (url.pathname === '/small-body') {
-        Sentry.captureMessage('Small body request');
+        MyTraceLight.captureMessage('Small body request');
         return new Response('ok');
       }
 
       if (url.pathname === '/large-body') {
-        Sentry.captureMessage('Large body request');
+        MyTraceLight.captureMessage('Large body request');
         return new Response('ok');
       }
 

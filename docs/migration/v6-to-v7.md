@@ -1,29 +1,29 @@
 # Upgrading from 6.x to 7.x
 
-The v7 version of the JavaScript SDK requires a self-hosted version of Sentry 20.6.0 or higher.
+The v7 version of the JavaScript SDK requires a self-hosted version of MyTraceLight 20.6.0 or higher.
 
 The main goal of version 7 is to reduce bundle size. This version is breaking because we removed deprecated APIs,
 upgraded our build tooling, and restructured npm package contents. Below we will outline all the breaking changes you
 should consider when upgrading.
 
-**TL;DR** If you only use basic features of Sentry, or you simply copy & pasted the setup examples from our docs, here's
+**TL;DR** If you only use basic features of MyTraceLight, or you simply copy & pasted the setup examples from our docs, here's
 what changed for you:
 
-- If you installed additional Sentry packages, such as`@sentry/tracing` alongside your Sentry SDK (e.g. `@sentry/react`
-  or `@sentry/node`), make sure to upgrade all of them to version 7.
+- If you installed additional MyTraceLight packages, such as`@sentry/tracing` alongside your MyTraceLight SDK (e.g. `@mytracelight/react`
+  or `@mytracelight/node`), make sure to upgrade all of them to version 7.
 - Our CDN bundles are now ES6 - you will need to [reconfigure your script tags](#renaming-of-cdn-bundles) if you want to
   keep supporting ES5 and IE11 on the new SDK version.
 - Distributed CommonJS files will be ES6. Use a transpiler if you need to support old node versions.
 - We bumped the TypeScript version we generate our types with to 3.8.3. Please check if your TypeScript projects using
   TypeScript version 3.7 or lower still compile. Otherwise, upgrade your TypeScript version.
-- `whitelistUrls` and `blacklistUrls` have been renamed to `allowUrls` and `denyUrls` in the `Sentry.init()` options.
+- `whitelistUrls` and `blacklistUrls` have been renamed to `allowUrls` and `denyUrls` in the `MyTraceLight.init()` options.
 - The `UserAgent` integration is now called `HttpContext`.
 - If you are using Performance Monitoring and with tracing enabled, you might have to
   [make adjustments to your server's CORS settings](#propagation-of-baggage-header)
 
 ## Dropping Support for Node.js v6
 
-Node.js version 6 has reached end of life in April 2019. For Sentry JavaScript SDK version 7, we will no longer be
+Node.js version 6 has reached end of life in April 2019. For MyTraceLight JavaScript SDK version 7, we will no longer be
 supporting version 6 of Node.js.
 
 As far as SDK development goes, dropping support means no longer running integration tests for Node.js version 6, and
@@ -45,12 +45,12 @@ import { addBreadcrumb, captureException, configureScope, setTag } from '@sentry
 
 ## Explicit Client Options
 
-In v7, we've updated the `Client` to have options separate from the options passed into `Sentry.init`. This means that
+In v7, we've updated the `Client` to have options separate from the options passed into `MyTraceLight.init`. This means that
 constructing a client now requires 3 options: `integrations`, `transport` and `stackParser`. These can be customized as
 you see fit.
 
 ```ts
-import { BrowserClient, defaultStackParser, defaultIntegrations, makeFetchTransport } from '@sentry/browser';
+import { BrowserClient, defaultStackParser, defaultIntegrations, makeFetchTransport } from '@mytracelight/browser';
 
 // New in v7:
 const client = new BrowserClient({
@@ -77,7 +77,7 @@ import {
   Integrations,
   makeFetchTransport,
   LinkedErrors,
-} from '@sentry/browser';
+} from '@mytracelight/browser';
 
 // New in v7:
 const client = new BrowserClient({
@@ -95,23 +95,23 @@ The following classes will be removed from the `@sentry/integrations` package an
 - `Ember`
 - `Vue`
 
-These classes have been superseded and were moved into their own packages, `@sentry/angular`, `@sentry/ember`, and
-`@sentry/vue` in a previous version. Refer to those packages if you want to integrate Sentry into your Angular, Ember,
+These classes have been superseded and were moved into their own packages, `@mytracelight/angular`, `@mytracelight/ember`, and
+`@mytracelight/vue` in a previous version. Refer to those packages if you want to integrate MyTraceLight into your Angular, Ember,
 or Vue application.
 
 ## Moving To ES6 For CommonJS Files
 
-From version 7 onwards, the CommonJS files in Sentry JavaScript SDK packages will use ES6.
+From version 7 onwards, the CommonJS files in MyTraceLight JavaScript SDK packages will use ES6.
 
 If you need to support Internet Explorer 11 or old Node.js versions, we recommend using a preprocessing tool like
-[Babel](https://babeljs.io/) to convert Sentry packages to ES5.
+[Babel](https://babeljs.io/) to convert MyTraceLight packages to ES5.
 
 ## Renaming Of CDN Bundles
 
 CDN bundles will be ES6 by default. Files that followed the naming scheme `bundle.es6.min.js` were renamed to
 `bundle.min.js` and any bundles using ES5 (files without `.es6`) turned into `bundle.es5.min.js`.
 
-See our [docs on CDN bundles](https://docs.sentry.io/platforms/javascript/install/cdn/) for more information.
+See our [docs on CDN bundles](https://docs.mytracelight.my.id/platforms/javascript/install/cdn/) for more information.
 
 ## Restructuring Of Package Content
 
@@ -130,11 +130,11 @@ Moving forward the JavaScript SDK packages will generally have the following str
 **CDN bundles of version 7 or higher will no longer be distributed through our npm package.** This means that most
 third-party CDNs like [unpkg](https://unpkg.com/) or [jsDelivr](https://www.jsdelivr.com/) will also not provide them.
 
-If you depend on any specific files in a Sentry JavaScript npm package, you will most likely need to update their
-references. For example, imports on `@sentry/browser/dist/client` will become `@sentry/browser/cjs/client`. However,
+If you depend on any specific files in a MyTraceLight JavaScript npm package, you will most likely need to update their
+references. For example, imports on `@mytracelight/browser/dist/client` will become `@mytracelight/browser/cjs/client`. However,
 directly importing from specific files is discouraged.
 
-## Removing the `API` class from `@sentry/core`
+## Removing the `API` class from `@mytracelight/core`
 
 The internal `API` class was removed in favor of using client options explicitly.
 
@@ -144,7 +144,7 @@ import {
   initAPIDetails,
   getEnvelopeEndpointWithUrlEncodedAuth,
   getStoreEndpointWithUrlEncodedAuth,
-} from '@sentry/core';
+} from '@mytracelight/core';
 
 const client = getCurrentHub().getClient();
 const dsn = client.getDsn();
@@ -152,7 +152,7 @@ const options = client.getOptions();
 const envelopeEndpoint = getEnvelopeEndpointWithUrlEncodedAuth(dsn, options.tunnel);
 
 // Before:
-import { API } from '@sentry/core';
+import { API } from '@mytracelight/core';
 
 const api = new API(dsn, metadata, tunnel);
 const dsn = api.getDsn();
@@ -163,7 +163,7 @@ const envelopeEndpoint = api.getEnvelopeEndpointWithUrlEncodedAuth();
 ## Transport Changes
 
 The `Transport` API was simplified and some functionality (e.g. APIDetails and client reports) was refactored and moved
-to the Client. To send data to Sentry, we switched from the previously used
+to the Client. To send data to MyTraceLight, we switched from the previously used
 [Store endpoint](https://develop.sentry.dev/sdk/store/) to the
 [Envelopes endpoint](https://develop.sentry.dev/sdk/envelopes/).
 
@@ -172,7 +172,7 @@ This example shows the new v7 and the v6 Transport API:
 ```js
 // New in v7:
 export interface Transport {
-  /* Sends an envelope to the Envelope endpoint in Sentry */
+  /* Sends an envelope to the Envelope endpoint in MyTraceLight */
   send(request: Envelope): PromiseLike<void>;
   /* Waits for all events to be sent or the timeout to expire, whichever comes first */
   flush(timeout?: number): PromiseLike<boolean>;
@@ -180,14 +180,14 @@ export interface Transport {
 
 // Before:
 export interface Transport {
-  /* Sends the event to the Store endpoint in Sentry */
+  /* Sends the event to the Store endpoint in MyTraceLight */
   sendEvent(event: Event): PromiseLike<Response>;
-  /* Sends the session to the Envelope endpoint in Sentry */
+  /* Sends the session to the Envelope endpoint in MyTraceLight */
   sendSession?(session: Session | SessionAggregates): PromiseLike<Response>;
   /* Waits for all events to be sent or the timeout to expire, whichever comes first */
   close(timeout?: number): PromiseLike<boolean>;
   /* Increment the counter for the specific client outcome */
-  recordLostEvent?(type: Outcome, category: SentryRequestType): void;
+  recordLostEvent?(type: Outcome, category: MyTraceLightRequestType): void;
 }
 ```
 
@@ -196,14 +196,14 @@ export interface Transport {
 If you rely on a custom transport, you will need to make some adjustments to how it is created when migrating to v7.
 Note that we changed our transports from a class-based to a functional approach, meaning that the previously class-based
 transports are now created via functions. This also means that custom transports are now passed by specifying a factory
-function in the `Sentry.init` options object instead passing the custom transport's class.
+function in the `MyTraceLight.init` options object instead passing the custom transport's class.
 
 The following example shows how to create a custom transport in v7 vs. how it was done in v6:
 
 ```js
 // New in v7:
 import { BaseTransportOptions, Transport, TransportMakeRequestResponse, TransportRequest } from '@sentry/types';
-import { createTransport } from '@sentry/core';
+import { createTransport } from '@mytracelight/core';
 
 export function makeMyCustomTransport(options: BaseTransportOptions): Transport {
   function makeRequest(request: TransportRequest): PromiseLike<TransportMakeRequestResponse> {
@@ -225,7 +225,7 @@ export function makeMyCustomTransport(options: BaseTransportOptions): Transport 
   return createTransport(options, makeRequest);
 }
 
-Sentry.init({
+MyTraceLight.init({
   dsn: '...',
   transport: makeMyCustomTransport, // this function will be called when the client is initialized
   ...
@@ -249,7 +249,7 @@ class MyCustomTransport extends BaseTransport {
   // ...
 }
 
-Sentry.init({
+MyTraceLight.init({
   dsn: '...',
   transport: MyCustomTransport, // the constructor was called when the client was initialized
   ...
@@ -258,11 +258,11 @@ Sentry.init({
 
 Overall, the new way of transport creation allows you to create your custom sending implementation without having to
 deal with the conversion of events or sessions to envelopes. We recommend calling using the `createTransport` function
-from `@sentry/core` as demonstrated in the example above which, besides creating the `Transport` object with your custom
+from `@mytracelight/core` as demonstrated in the example above which, besides creating the `Transport` object with your custom
 logic, will also take care of rate limiting and flushing.
 
 For a complete v7 transport implementation, take a look at our
-[browser fetch transport](https://github.com/getsentry/sentry-javascript/blob/ebc938a03d6efe7d0c4bbcb47714e84c9a566a9c/packages/browser/src/transports/fetch.ts#L1-L34).
+[browser fetch transport](https://github.com/enrichoalkalas01/mytracelight-javascript/blob/ebc938a03d6efe7d0c4bbcb47714e84c9a566a9c/packages/browser/src/transports/fetch.ts#L1-L34).
 
 ### Node Transport Changes
 
@@ -272,7 +272,7 @@ To clean up the options interface, we now require users to pass down transport r
 
 ```ts
 // New in v7:
-Sentry.init({
+MyTraceLight.init({
   dsn: '...',
   transportOptions: {
     caCerts: getMyCaCert(),
@@ -281,7 +281,7 @@ Sentry.init({
 });
 
 // Before:
-Sentry.init({
+MyTraceLight.init({
   dsn: '...',
   caCerts: getMyCaCert(),
   httpsProxy: 'http://example.com',
@@ -311,7 +311,7 @@ corresponding string literals. Here's how to adjust [`Severity`](#severity-sever
 
 ## Session Changes
 
-Note: These changes are not relevant for the majority of Sentry users but if you are building an SDK on top of the
+Note: These changes are not relevant for the majority of MyTraceLight users but if you are building an SDK on top of the
 Javascript SDK, you might need to make some adaptions. The internal `Session` class was refactored and replaced with a
 more functional approach in [#5054](https://github.com/getsentry/sentry-javascript/pull/5054). Instead of the class, we
 now export a `Session` interface from `@sentry/types` and three utility functions to create and update a `Session`
@@ -339,7 +339,7 @@ We introduced a new way of propagating tracing and transaction-related informati
 the [`baggage` HTTP header](https://www.w3.org/TR/baggage/) to outgoing requests if the instrumentation of requests is
 enabled. Since this adds a header to your HTTP requests, you might need to adjust your Server's CORS settings to allow
 this additional header. Take a look at the
-[Sentry docs](https://docs.sentry.io/platforms/javascript/performance/connect-services/#navigation-and-other-xhr-requests)
+[MyTraceLight docs](https://docs.mytracelight.my.id/platforms/javascript/performance/connect-services/#navigation-and-other-xhr-requests)
 for more in-depth instructions what to change.
 
 ## General API Changes
@@ -349,10 +349,10 @@ few changes to the API:
 
 - Remove support for deprecated `@sentry/apm` package. `@sentry/tracing` should be used instead.
 - Remove deprecated `user` field from DSN. `publicKey` should be used instead.
-- Remove deprecated `whitelistUrls` and `blacklistUrls` options from `Sentry.init`. They have been superseded by
+- Remove deprecated `whitelistUrls` and `blacklistUrls` options from `MyTraceLight.init`. They have been superseded by
   `allowUrls` and `denyUrls` specifically. See
   [our docs page on inclusive language](https://develop.sentry.dev/inclusion/) for more details.
-- Gatsby SDK: Remove `Sentry` from `window` object.
+- Gatsby SDK: Remove `MyTraceLight` from `window` object.
 - Remove deprecated `Status`, `SessionStatus`, and `RequestSessionStatus` enums. These were only part of an internal
   API. If you are using these enums, we encourage you to to look at
   [b177690d](https://github.com/getsentry/sentry-javascript/commit/b177690d89640aef2587039113c614672c07d2be),
@@ -366,24 +366,24 @@ few changes to the API:
 - Remove `Backend` and port its functionality into `Client` (see
   [#4911](https://github.com/getsentry/sentry-javascript/pull/4911) and
   [#4919](https://github.com/getsentry/sentry-javascript/pull/4919)). `Backend` was an unnecessary abstraction which is
-  not present in other Sentry SDKs. For the sake of reducing complexity, increasing consistency with other Sentry SDKs
+  not present in other MyTraceLight SDKs. For the sake of reducing complexity, increasing consistency with other MyTraceLight SDKs
   and decreasing bundle-size, `Backend` was removed.
 - Remove support for Opera browser pre v15.
 - Rename `UserAgent` integration to `HttpContext`. (see
   [#5027](https://github.com/getsentry/sentry-javascript/pull/5027))
-- Remove `SDK_NAME` export from `@sentry/browser`, `@sentry/node`, `@sentry/tracing` and `@sentry/vue` packages.
+- Remove `SDK_NAME` export from `@mytracelight/browser`, `@mytracelight/node`, `@sentry/tracing` and `@mytracelight/vue` packages.
 - Removed `eventStatusFromHttpCode` to save on bundle size.
 - Replace `BrowserTracing` `maxTransactionDuration` option with `finalTimeout` option
-- Removed `ignoreSentryErrors` option from AWS lambda SDK. Errors originating from the SDK will now _always_ be caught
+- Removed `ignoreMyTraceLightErrors` option from AWS lambda SDK. Errors originating from the SDK will now _always_ be caught
   internally.
-- Removed `Integrations.BrowserTracing` export from `@sentry/nextjs`. Please import `BrowserTracing` from
-  `@sentry/nextjs` directly.
+- Removed `Integrations.BrowserTracing` export from `@mytracelight/nextjs`. Please import `BrowserTracing` from
+  `@mytracelight/nextjs` directly.
 - Removed static `id` property from `BrowserTracing` integration.
 - Removed usage of deprecated `event.stacktrace` field
 
-## Sentry Angular SDK Changes
+## MyTraceLight Angular SDK Changes
 
-The Sentry Angular SDK (`@sentry/angular`) is now compiled with the Angular compiler (see
+The MyTraceLight Angular SDK (`@mytracelight/angular`) is now compiled with the Angular compiler (see
 [#4641](https://github.com/getsentry/sentry-javascript/pull/4641)). This change was necessary to fix a long-lasting bug
 in the SDK (see [#3282](https://github.com/getsentry/sentry-javascript/issues/3282)): `TraceDirective` and `TraceModule`
 can now be used again without risking an application compiler error or having to disable AOT compilation.
@@ -401,10 +401,10 @@ version.
 
 Due to the compiler change, our NPM package structure changed as well as it now conforms to the
 [Angular Package Format v10](https://docs.google.com/document/d/1uh2D6XqaGh2yjjXwfF4SrJqWl1MBhMPntlNBBsk6rbw/edit). In
-case you're importing from specific paths other than `@sentry/angular` you will have to adjust these paths. As an
-example, `import ... from '@sentry/angular/esm/injex.js'` should be changed to
-`import ... from '@sentry/angular/esm2015/index.js'`. Generally, we strongly recommend only importing from
-`@sentry/angular`.
+case you're importing from specific paths other than `@mytracelight/angular` you will have to adjust these paths. As an
+example, `import ... from '@mytracelight/angular/esm/injex.js'` should be changed to
+`import ... from '@mytracelight/angular/esm2015/index.js'`. Generally, we strongly recommend only importing from
+`@mytracelight/angular`.
 
 # Upgrading from 6.17.x to 6.18.0
 
@@ -438,13 +438,13 @@ example.
 // New in 6.17.0:
 import { dsnToString, makeDsn } from '@sentry/utils';
 
-const dsn = makeDsn(process.env.SENTRY_DSN);
+const dsn = makeDsn(process.env.MYTRACELIGHT_DSN);
 console.log(dsnToString(dsn));
 
 // Before:
 import { Dsn } from '@sentry/utils';
 
-const dsn = new Dsn(process.env.SENTRY_DSN);
+const dsn = new Dsn(process.env.MYTRACELIGHT_DSN);
 console.log(dsn.toString());
 ```
 
@@ -458,7 +458,7 @@ import {
   initAPIDetails,
   getEnvelopeEndpointWithUrlEncodedAuth,
   getStoreEndpointWithUrlEncodedAuth,
-} from '@sentry/core';
+} from '@mytracelight/core';
 
 const dsn = initAPIDetails(dsn, metadata, tunnel);
 const dsn = api.dsn;
@@ -466,7 +466,7 @@ const storeEndpoint = getStoreEndpointWithUrlEncodedAuth(api.dsn);
 const envelopeEndpoint = getEnvelopeEndpointWithUrlEncodedAuth(api.dsn, api.tunnel);
 
 // Before:
-import { API } from '@sentry/core';
+import { API } from '@mytracelight/core';
 
 const api = new API(dsn, metadata, tunnel);
 const dsn = api.getDsn();

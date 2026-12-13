@@ -1,5 +1,5 @@
-import type { Span } from '@sentry/core';
-import { withActiveSpan } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
+import { withActiveSpan } from '@mytracelight/core';
 import type { TanstackAITool } from './types';
 
 // The tools that we wrapped, so that `onConfig` does not wrap them again.

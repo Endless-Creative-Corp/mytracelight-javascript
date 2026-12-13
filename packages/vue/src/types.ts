@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { BrowserOptions } from '@sentry/browser';
+import type { BrowserOptions } from '@mytracelight/browser';
 
 // This is not great, but kinda necessary to make it work with Vue@2 and Vue@3 at the same time.
 export interface Vue {
@@ -36,17 +36,17 @@ export interface VueOptions {
   app?: Vue | Vue[];
 
   /**
-   * When set to `false`, Sentry will suppress reporting of all props data
+   * When set to `false`, MyTraceLight will suppress reporting of all props data
    * from your Vue components for privacy concerns.
    */
   attachProps: boolean;
 
   /**
-   *  By default, Sentry attaches an error handler to capture exceptions and report them to Sentry.
+   *  By default, MyTraceLight attaches an error handler to capture exceptions and report them to MyTraceLight.
    *  When `attachErrorHandler` is set to `false`, automatic error reporting is disabled.
    *
-   *  Usually, this option should stay enabled, unless you want to set up Sentry error reporting yourself.
-   *  For example, the Sentry Nuxt SDK does not attach an error handler as it's using the error hooks provided by Nuxt.
+   *  Usually, this option should stay enabled, unless you want to set up MyTraceLight error reporting yourself.
+   *  For example, the MyTraceLight Nuxt SDK does not attach an error handler as it's using the error hooks provided by Nuxt.
    *
    *  @default true
    */
@@ -67,7 +67,7 @@ export interface TracingOptions {
    */
   trackComponents: boolean | string[];
 
-  /** How long to wait until the tracked root activity is marked as finished and sent of to Sentry */
+  /** How long to wait until the tracked root activity is marked as finished and sent of to MyTraceLight */
   timeout: number;
 
   /**

@@ -1,23 +1,15 @@
-<p align="center">
-  <a href="https://sentry.io/?utm_source=github&utm_medium=logo" target="_blank">
-    <picture>
-      <source srcset="https://sentry-brand.storage.googleapis.com/sentry-logo-white.png" media="(prefers-color-scheme: dark)" />
-      <source srcset="https://sentry-brand.storage.googleapis.com/sentry-wordmark-dark-280x84.png" media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)" />
-      <img src="https://sentry-brand.storage.googleapis.com/sentry-wordmark-dark-280x84.png" alt="Sentry" width="280">
-    </picture>
-  </a>
-</p>
+<p align="center"><strong>MyTraceLight</strong></p>
 
-# Sentry TypeScript Configuration
+# MyTraceLight TypeScript Configuration
 
-[![npm version](https://img.shields.io/npm/v/@sentry/typescript.svg)](https://www.npmjs.com/package/@sentry/typescript)
-[![npm dm](https://img.shields.io/npm/dm/@sentry/typescript.svg)](https://www.npmjs.com/package/@sentry/typescript)
-[![npm dt](https://img.shields.io/npm/dt/@sentry/typescript.svg)](https://www.npmjs.com/package/@sentry/typescript)
+[![npm version](https://img.shields.io/npm/v/@mytracelight/typescript.svg)](https://www.npmjs.com/package/@mytracelight/typescript)
+[![npm dm](https://img.shields.io/npm/dm/@mytracelight/typescript.svg)](https://www.npmjs.com/package/@mytracelight/typescript)
+[![npm dt](https://img.shields.io/npm/dt/@mytracelight/typescript.svg)](https://www.npmjs.com/package/@mytracelight/typescript)
 
-Shared typescript configuration used at Sentry.
+Shared typescript configuration used at MyTraceLight.
 
 > [!NOTE]
-> This package is an internal library published for use by Sentry-owned JavaScript SDK packages and repositories. It is
+> This package is an internal library published for use by MyTraceLight-owned JavaScript SDK packages and repositories. It is
 > not part of the public API contract and may change in any release. Do not rely on SemVer compatibility if you depend on
 > it directly.
 
@@ -25,10 +17,10 @@ Shared typescript configuration used at Sentry.
 
 ```sh
 # With Yarn:
-yarn add --dev @sentry/typescript
+yarn add --dev @mytracelight/typescript
 
 # With NPM:
-npm install --save-dev @sentry/typescript
+npm install --save-dev @mytracelight/typescript
 ```
 
 ## Usage
@@ -39,7 +31,7 @@ Add the following config files to your project's root directory:
 
 ```json
 {
-  "extends": "./node_modules/@sentry/typescript/tsconfig.json",
+  "extends": "./node_modules/@mytracelight/typescript/tsconfig.json",
   "compilerOptions": {
     "baseUrl": ".",
     "rootDir": "src",
@@ -49,9 +41,9 @@ Add the following config files to your project's root directory:
 ```
 
 For an example of how to use this package in a monorepo, check out this package's own parent repo,
-https://github.com/getsentry/sentry-javascript.
+https://github.com/enrichoalkalas01/mytracelight-javascript.
 
 ## Support
 
-- [Report a bug](https://github.com/getsentry/sentry-javascript/issues/new/choose)
-- [Contributing](https://github.com/getsentry/sentry-javascript/blob/develop/CONTRIBUTING.md)
+- [Report a bug](https://github.com/enrichoalkalas01/mytracelight-javascript/issues/new/choose)
+- [Contributing](https://github.com/enrichoalkalas01/mytracelight-javascript/blob/main/CONTRIBUTING.md)

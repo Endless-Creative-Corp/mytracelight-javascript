@@ -1,7 +1,7 @@
 import { Client } from '@modelcontextprotocol/client';
 import { InMemoryTransport, McpServer } from '@modelcontextprotocol/server';
 
-// Not wrapped with `wrapMcpServerWithSentry`: the `mcpServer` integration auto-instruments the constructor.
+// Not wrapped with `wrapMcpServerWithMyTraceLight`: the `mcpServer` integration auto-instruments the constructor.
 const server = new McpServer({ name: 'Echo', version: '1.0.0' });
 
 server.registerTool('fails', {}, async () => {

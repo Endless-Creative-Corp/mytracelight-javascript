@@ -1,9 +1,9 @@
 const { ApolloServer } = require('@apollo/server');
 const gql = require('graphql-tag');
-const Sentry = require('@sentry/aws-serverless');
+const MyTraceLight = require('@mytracelight/aws-serverless');
 
 module.exports = () => {
-  return Sentry.startSpan({ name: 'Test Server Start' }, () => {
+  return MyTraceLight.startSpan({ name: 'Test Server Start' }, () => {
     return new ApolloServer({
       typeDefs: gql`
         type Query {

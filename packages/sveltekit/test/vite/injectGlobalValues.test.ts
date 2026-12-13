@@ -2,7 +2,7 @@ import * as path from 'path';
 import type { Plugin } from 'vite';
 import { describe, expect, it, vi } from 'vitest';
 import { getGlobalValueInjectionCode, VIRTUAL_GLOBAL_VALUES_FILE } from '../../src/vite/injectGlobalValues';
-import { sentrySvelteKit } from '../../src/vite/sentryVitePlugins';
+import { mytracelightSvelteKit } from '../../src/vite/mytracelightVitePlugins';
 
 describe('getGlobalValueInjectionCode', () => {
   it('returns code that injects values into the global object', () => {
@@ -29,7 +29,7 @@ describe('getGlobalValueInjectionCode', () => {
 });
 
 function getGlobalValuesPlugin(plugins: Plugin[]): Plugin {
-  return plugins.find(plugin => plugin.name === 'sentry-sveltekit-global-values-injection-plugin')!;
+  return plugins.find(plugin => plugin.name === 'mytracelight-sveltekit-global-values-injection-plugin')!;
 }
 
 /** SvelteKit resolves config paths against the cwd before exposing them, so fixtures must be absolute. */
@@ -41,9 +41,9 @@ describe('global values injection plugin', () => {
   // Exercises the whole chain: the SvelteKit Vite plugin's `api.options` -> kit config resolver ->
   // adapter detection -> adapter output dir + hooks file.
   async function getPluginsForKitConfig(kitConfigOptions: unknown): Promise<Plugin[]> {
-    const plugins = await sentrySvelteKit({ autoUploadSourceMaps: true, autoInstrument: false });
+    const plugins = await mytracelightSvelteKit({ autoUploadSourceMaps: true, autoInstrument: false });
 
-    const resolver = plugins.find(plugin => plugin.name === 'sentry-sveltekit-kit-config-resolver')!;
+    const resolver = plugins.find(plugin => plugin.name === 'mytracelight-sveltekit-kit-config-resolver')!;
     // @ts-expect-error this hook exists and is callable
     resolver.config({
       plugins: [{ name: 'vite-plugin-sveltekit-setup', api: { options: kitConfigOptions } }],
@@ -128,13 +128,13 @@ describe('adapter output dir resolution', () => {
       builder.writeClient('custom-build/client');
     });
 
-    const plugins = await sentrySvelteKit({
+    const plugins = await mytracelightSvelteKit({
       autoUploadSourceMaps: true,
       autoInstrument: false,
       sourcemaps: { filesToDeleteAfterUpload: ['./custom-build/**/*.map'] },
     });
 
-    const resolver = plugins.find(plugin => plugin.name === 'sentry-sveltekit-kit-config-resolver')!;
+    const resolver = plugins.find(plugin => plugin.name === 'mytracelight-sveltekit-kit-config-resolver')!;
     // @ts-expect-error this hook exists and is callable
     resolver.config({
       plugins: [
@@ -146,10 +146,10 @@ describe('adapter output dir resolution', () => {
     });
 
     const sourceMapSettingPlugin = plugins.find(
-      plugin => plugin.name === 'sentry-sveltekit-update-source-map-setting-plugin',
+      plugin => plugin.name === 'mytracelight-sveltekit-update-source-map-setting-plugin',
     )!;
     const filesToDeletePlugin = plugins.find(
-      plugin => plugin.name === 'sentry-sveltekit-files-to-delete-after-upload-setting-plugin',
+      plugin => plugin.name === 'mytracelight-sveltekit-files-to-delete-after-upload-setting-plugin',
     )!;
     const globalValuesPlugin = getGlobalValuesPlugin(plugins);
 

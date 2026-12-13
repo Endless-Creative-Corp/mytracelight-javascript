@@ -1,7 +1,7 @@
 /* eslint-disable typescript-eslint/no-deprecated */
 import { DEBUG_BUILD } from '../../debug-build';
-import { getClient, hasSpanStreamingEnabled, startSpan, startSpanManual, debug, stringify } from '@sentry/core';
-import type { Span, SpanAttributeValue } from '@sentry/core';
+import { getClient, hasSpanStreamingEnabled, startSpan, startSpanManual, debug, stringify } from '@mytracelight/core';
+import type { Span, SpanAttributeValue } from '@mytracelight/core';
 import {
   GEN_AI_EMBEDDINGS_INPUT,
   GEN_AI_INPUT_MESSAGES,
@@ -135,9 +135,9 @@ export function addRequestAttributes(span: Span, params: Record<string, unknown>
 }
 
 /**
- * Instrument a method with Sentry spans
- * Following Sentry AI Agents Manual Instrumentation conventions
- * @see https://docs.sentry.io/platforms/javascript/guides/node/tracing/instrumentation/ai-agents-module/#manual-instrumentation
+ * Instrument a method with MyTraceLight spans
+ * Following MyTraceLight AI Agents Manual Instrumentation conventions
+ * @see https://docs.mytracelight.my.id/platforms/javascript/guides/node/tracing/instrumentation/ai-agents-module/#manual-instrumentation
  */
 function instrumentMethod<T extends unknown[], R>(
   originalMethod: (...args: T) => Promise<R>,
@@ -283,7 +283,7 @@ function createDeepProxy<T extends object>(target: T, currentPath = '', options:
 }
 
 /**
- * Instrument an OpenAI client with Sentry tracing
+ * Instrument an OpenAI client with MyTraceLight tracing
  * Can be used across Node.js, Cloudflare Workers, and Vercel Edge
  */
 export function instrumentOpenAiClient<T extends object>(client: T, options?: OpenAiOptions): T {

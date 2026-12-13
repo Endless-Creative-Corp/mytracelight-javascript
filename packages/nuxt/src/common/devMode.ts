@@ -1,13 +1,13 @@
-import { GLOBAL_OBJ } from '@sentry/core';
+import { GLOBAL_OBJ } from '@mytracelight/core';
 
-/** Global flag set by the generated runtime-flags module before the Sentry server config evaluates. */
-export const NUXT_DEV_MODE_FLAG = '__SENTRY_NUXT_DEV_MODE__';
+/** Global flag set by the generated runtime-flags module before the MyTraceLight server config evaluates. */
+export const NUXT_DEV_MODE_FLAG = '__MYTRACELIGHT_NUXT_DEV_MODE__';
 
 /** Global flag set by the generated runtime-flags module during a prerender build. */
-export const NUXT_PRERENDER_FLAG = '__SENTRY_NUXT_PRERENDER__';
+export const NUXT_PRERENDER_FLAG = '__MYTRACELIGHT_NUXT_PRERENDER__';
 
 /** Global flag set by the Nuxt server SDK after a successful `init`, to guard against a second init. */
-export const NUXT_SERVER_INITIALIZED_FLAG = '__SENTRY_NUXT_SERVER_INITIALIZED__';
+export const NUXT_SERVER_INITIALIZED_FLAG = '__MYTRACELIGHT_NUXT_SERVER_INITIALIZED__';
 
 /** Whether the server runs in `nuxt dev`. */
 export function isNuxtDevRuntime(): boolean {

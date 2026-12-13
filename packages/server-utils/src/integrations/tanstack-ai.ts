@@ -1,6 +1,6 @@
 import * as diagnosticsChannel from '../utils/diagnosticsChannel';
-import type { IntegrationFn } from '@sentry/core';
-import { consoleSandbox, defineIntegration, isObjectLike } from '@sentry/core';
+import type { IntegrationFn } from '@mytracelight/core';
+import { consoleSandbox, defineIntegration, isObjectLike } from '@mytracelight/core';
 import type { TanstackAIOptions } from '../ai/tanstack-ai';
 import { instrumentTanstackAIChatCall } from '../ai/tanstack-ai';
 import type { TanstackAIActivityOperation } from '../ai/tanstack-ai/activities';
@@ -95,7 +95,7 @@ function warnOtelMiddleware(): void {
   consoleSandbox(() => {
     // eslint-disable-next-line no-console
     console.warn(
-      "[Sentry] `tanstackAIIntegration` is active and a `chat()` call also uses TanStack's otelMiddleware, so each run is recorded twice. Remove otelMiddleware to avoid duplicate spans.",
+      "[MyTraceLight] `tanstackAIIntegration` is active and a `chat()` call also uses TanStack's otelMiddleware, so each run is recorded twice. Remove otelMiddleware to avoid duplicate spans.",
     );
   });
 }
@@ -108,12 +108,12 @@ function warnOtelMiddleware(): void {
  * Each `embed()` call gets a `gen_ai.embeddings` span, and each `decide()` call a `gen_ai.decide` span.
  * The provider integrations (OpenAI, Anthropic, Google GenAI, ...) skip the model calls of TanStack AI.
  * Enabled by default.
- * Needs the Sentry runtime hook (`--import`) or bundler plugin.
+ * Needs the MyTraceLight runtime hook (`--import`) or bundler plugin.
  *
  * @example
  * ```javascript
- * Sentry.init({
- *   integrations: [Sentry.tanstackAIIntegration({ recordInputs: true, recordOutputs: true })],
+ * MyTraceLight.init({
+ *   integrations: [MyTraceLight.tanstackAIIntegration({ recordInputs: true, recordOutputs: true })],
  * });
  * ```
  */

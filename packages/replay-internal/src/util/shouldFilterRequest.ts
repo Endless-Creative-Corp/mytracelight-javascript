@@ -1,10 +1,10 @@
-import { getClient, isSentryRequestUrl } from '@sentry/core';
+import { getClient, isMyTraceLightRequestUrl } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../debug-build';
 import type { ReplayContainer } from '../types';
 
 /**
  * Check whether a given request URL should be filtered out. This is so we
- * don't log Sentry ingest requests.
+ * don't log MyTraceLight ingest requests.
  */
 export function shouldFilterRequest(replay: ReplayContainer, url: string): boolean {
   // If we enabled the `traceInternals` experiment, we want to trace everything
@@ -12,5 +12,5 @@ export function shouldFilterRequest(replay: ReplayContainer, url: string): boole
     return false;
   }
 
-  return isSentryRequestUrl(url, getClient());
+  return isMyTraceLightRequestUrl(url, getClient());
 }

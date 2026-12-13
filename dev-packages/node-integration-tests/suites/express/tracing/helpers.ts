@@ -1,4 +1,4 @@
-import type { SerializedStreamedSpan, SerializedStreamedSpanContainer } from '@sentry/core';
+import type { SerializedStreamedSpan, SerializedStreamedSpanContainer } from '@mytracelight/core';
 
 export function findSegmentSpan(container: SerializedStreamedSpanContainer): SerializedStreamedSpan | undefined {
   return container.items.find(item => item.is_segment);

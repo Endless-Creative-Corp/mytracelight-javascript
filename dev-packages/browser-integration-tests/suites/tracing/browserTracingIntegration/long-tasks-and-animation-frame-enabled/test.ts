@@ -8,17 +8,17 @@ import {
 } from '@sentry/conventions/attributes';
 import type { Route } from '@playwright/test';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest, waitForNextFrame } from '../../../../utils/helpers';
 import { collectStreamedSpans, getSpanOp, waitForStreamedSpan } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   'captures long animation frame span for top-level script.',
   async ({ browserName, getLocalTestUrl, page }) => {
     // Long animation frames only work on chrome
-    sentryTest.skip(browserName !== 'chromium');
+    mytracelightTest.skip(browserName !== 'chromium');
 
     // Long animation frame should take priority over long tasks
 
@@ -34,7 +34,7 @@ sentryTest(
     await page.goto(url);
 
     await pageloadSpanPromise;
-    await page.evaluate(() => (window as any).Sentry.flush());
+    await page.evaluate(() => (window as any).MyTraceLight.flush());
     const pageloadSpan = spans.find(s => getSpanOp(s) === 'pageload')!;
 
     const uiSpans = spans.filter(s => getSpanOp(s)?.startsWith('ui.long_animation_frame'));
@@ -42,7 +42,7 @@ sentryTest(
     expect(uiSpans.length).toBeGreaterThanOrEqual(1);
 
     const topLevelUISpan = uiSpans.find(
-      s => s.attributes[BROWSER_SCRIPT_INVOKER]?.value === 'https://sentry-test-site.example/path/to/script.js',
+      s => s.attributes[BROWSER_SCRIPT_INVOKER]?.value === 'https://mytracelight-test-site.example/path/to/script.js',
     )!;
 
     expect(topLevelUISpan).toEqual(
@@ -50,11 +50,11 @@ sentryTest(
         name: 'Main UI thread blocked',
         parent_span_id: pageloadSpan.span_id,
         attributes: expect.objectContaining({
-          [CODE_FILE_PATH]: { type: 'string', value: 'https://sentry-test-site.example/path/to/script.js' },
+          [CODE_FILE_PATH]: { type: 'string', value: 'https://mytracelight-test-site.example/path/to/script.js' },
           [BROWSER_SCRIPT_SOURCE_CHAR_POSITION]: expect.objectContaining({ value: 0 }),
           [BROWSER_SCRIPT_INVOKER]: {
             type: 'string',
-            value: 'https://sentry-test-site.example/path/to/script.js',
+            value: 'https://mytracelight-test-site.example/path/to/script.js',
           },
           [BROWSER_SCRIPT_INVOKER_TYPE]: { type: 'string', value: 'classic-script' },
           [SENTRY_OP]: { type: 'string', value: 'ui.long_animation_frame' },
@@ -72,9 +72,9 @@ sentryTest(
   },
 );
 
-sentryTest('captures long animation frame span for event listener.', async ({ browserName, getLocalTestUrl, page }) => {
+mytracelightTest('captures long animation frame span for event listener.', async ({ browserName, getLocalTestUrl, page }) => {
   // Long animation frames only work on chrome
-  sentryTest.skip(browserName !== 'chromium');
+  mytracelightTest.skip(browserName !== 'chromium');
 
   await page.route('**/path/to/script.js', (route: Route) => route.fulfill({ path: `${__dirname}/assets/script.js` }));
 
@@ -92,7 +92,7 @@ sentryTest('captures long animation frame span for event listener.', async ({ br
   await page.mouse.up();
 
   const pageloadSpan = await pageloadSpanPromise;
-  await page.evaluate(() => (window as any).Sentry.flush());
+  await page.evaluate(() => (window as any).MyTraceLight.flush());
 
   const uiSpans = spans.filter(s => getSpanOp(s)?.startsWith('ui.long_animation_frame'));
 
@@ -109,7 +109,7 @@ sentryTest('captures long animation frame span for event listener.', async ({ br
       attributes: expect.objectContaining({
         [BROWSER_SCRIPT_INVOKER]: { type: 'string', value: 'BUTTON#clickme.onclick' },
         [BROWSER_SCRIPT_INVOKER_TYPE]: { type: 'string', value: 'event-listener' },
-        [CODE_FILE_PATH]: { type: 'string', value: 'https://sentry-test-site.example/path/to/script.js' },
+        [CODE_FILE_PATH]: { type: 'string', value: 'https://mytracelight-test-site.example/path/to/script.js' },
         [SENTRY_OP]: { type: 'string', value: 'ui.long_animation_frame' },
         [SENTRY_ORIGIN]: { type: 'string', value: 'auto.ui.browser.metrics' },
       }),

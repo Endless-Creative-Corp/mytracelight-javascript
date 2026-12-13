@@ -14,13 +14,13 @@ import { startSpanManual } from './tracing/trace';
 import { normalize } from './utils/normalize';
 import { setNormalizationDepthOverrideHint } from './utils/normalizationHints';
 
-interface SentryTrpcMiddlewareOptions {
+interface MyTraceLightTrpcMiddlewareOptions {
   /** Whether to include procedure inputs in reported events. Defaults to `false`. */
   attachRpcInput?: boolean;
   forceTransaction?: boolean;
 }
 
-export interface SentryTrpcMiddlewareArguments<T> {
+export interface MyTraceLightTrpcMiddlewareArguments<T> {
   path?: unknown;
   type?: unknown;
   next: () => T;
@@ -43,15 +43,15 @@ function captureIfError(nextResult: unknown): void {
   }
 }
 
-type SentryTrpcMiddleware<T> = T extends Promise<unknown> ? T : Promise<T>;
+type MyTraceLightTrpcMiddleware<T> = T extends Promise<unknown> ? T : Promise<T>;
 
 /**
- * Sentry tRPC middleware that captures errors and creates spans for tRPC procedures.
+ * MyTraceLight tRPC middleware that captures errors and creates spans for tRPC procedures.
  */
-export function trpcMiddleware(options: SentryTrpcMiddlewareOptions = {}) {
+export function trpcMiddleware(options: MyTraceLightTrpcMiddlewareOptions = {}) {
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
-  return async function <T>(opts: SentryTrpcMiddlewareArguments<T>): SentryTrpcMiddleware<T> {
+  return async function <T>(opts: MyTraceLightTrpcMiddlewareArguments<T>): MyTraceLightTrpcMiddleware<T> {
     const { path, type, next, rawInput, getRawInput } = opts;
 
     const client = getClient();
@@ -118,7 +118,7 @@ export function trpcMiddleware(options: SentryTrpcMiddlewareOptions = {}) {
             throw e;
           }
         },
-      ) as SentryTrpcMiddleware<T>;
+      ) as MyTraceLightTrpcMiddleware<T>;
     });
   };
 }

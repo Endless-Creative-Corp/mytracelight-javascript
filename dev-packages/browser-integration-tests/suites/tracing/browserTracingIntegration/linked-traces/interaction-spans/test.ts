@@ -1,11 +1,11 @@
 import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
 
-import { sentryTest } from '../../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../../utils/helpers';
 import { getSpanOp, waitForStreamedSpan } from '../../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
 /*
   This is quite peculiar behavior but it's a result of the route-based trace lifetime.
@@ -13,12 +13,12 @@ sentryTest.skip(shouldSkipTracingTest());
   spans will be their own trace. So most likely, we can replace this test with a new one
   that covers the new default behavior.
 */
-sentryTest(
+mytracelightTest(
   'only the first root spans in the trace link back to the previous trace',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
 
-    const pageloadSpan = await sentryTest.step('Initial pageload', async () => {
+    const pageloadSpan = await mytracelightTest.step('Initial pageload', async () => {
       const pageloadSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'pageload');
       await page.goto(url);
       const span = await pageloadSpanPromise;
@@ -29,7 +29,7 @@ sentryTest(
       return span;
     });
 
-    await sentryTest.step('Click Before navigation', async () => {
+    await mytracelightTest.step('Click Before navigation', async () => {
       const interactionSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'ui.action.click');
       await page.click('#btn');
       const interactionSpan = await interactionSpanPromise;
@@ -41,7 +41,7 @@ sentryTest(
       expect(interactionSpan.links).toBeUndefined();
     });
 
-    const navigationSpan = await sentryTest.step('Navigation', async () => {
+    const navigationSpan = await mytracelightTest.step('Navigation', async () => {
       const navigationSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'navigation');
       await page.goto(`${url}#foo`);
       const span = await navigationSpanPromise;
@@ -65,7 +65,7 @@ sentryTest(
       return span;
     });
 
-    await sentryTest.step('Click After navigation', async () => {
+    await mytracelightTest.step('Click After navigation', async () => {
       const interactionSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'ui.action.click');
       await page.click('#btn');
       const interactionSpan = await interactionSpanPromise;

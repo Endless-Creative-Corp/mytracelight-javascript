@@ -1,5 +1,5 @@
 import { tracingChannel } from 'node:diagnostics_channel';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { noul, TypeSafeClient } from '@typesafe-ai/sdk';
 import express from 'express';
 
@@ -13,13 +13,13 @@ const server = app.listen(0, async () => {
   });
 
   function decide(model) {
-    Sentry.getCurrentScope().setTag('privacy', model);
+    MyTraceLight.getCurrentScope().setTag('privacy', model);
     const pending = client.systemOne({
       state: 'I cannot log in.',
       questions: { authIssue: noul('Login problem?') },
       model,
     });
-    Sentry.getCurrentScope().setTag('privacy', 'public');
+    MyTraceLight.getCurrentScope().setTag('privacy', 'public');
     return pending;
   }
 
@@ -28,9 +28,9 @@ const server = app.listen(0, async () => {
     await new Promise(resolve => setTimeout(resolve, 1));
   }
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
-    await Sentry.withScope(() => decide('public'));
-    await Sentry.withScope(() => decide('private'));
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
+    await MyTraceLight.withScope(() => decide('public'));
+    await MyTraceLight.withScope(() => decide('private'));
   });
   server.close();
 });

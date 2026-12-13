@@ -1,14 +1,14 @@
 import { expect } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
-import { sentryTest } from '../../utils/fixtures';
+import { mytracelightTest } from '../../utils/fixtures';
 import { shouldSkipWASMTests } from '../../utils/wasmHelpers';
 
-sentryTest(
+mytracelightTest(
   'captured exception should include modified frames and debug_meta attribute',
   async ({ getLocalTestUrl, page, browserName }) => {
     if (shouldSkipWASMTests(browserName)) {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const url = await getLocalTestUrl({ testDir: __dirname });

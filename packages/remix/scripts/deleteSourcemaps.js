@@ -41,7 +41,7 @@ function walkDirectory(rootDir, extension) {
 }
 
 function deleteSourcemaps(buildPath) {
-  console.info(`[sentry] Deleting sourcemaps from ${buildPath}`);
+  console.info(`[mytracelight] Deleting sourcemaps from ${buildPath}`);
 
   // Delete all .map files in the build folder and its subfolders
   const mapFiles = walkDirectory(buildPath, '.map');
@@ -49,7 +49,7 @@ function deleteSourcemaps(buildPath) {
   mapFiles.forEach(file => {
     fs.unlinkSync(path.join(buildPath, file));
 
-    console.info(`[sentry] Deleted ${file}`);
+    console.info(`[mytracelight] Deleted ${file}`);
   });
 }
 

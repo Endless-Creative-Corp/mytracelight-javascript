@@ -1,8 +1,8 @@
-import { spanToJSON } from '@sentry/browser';
+import { spanToJSON } from '@mytracelight/browser';
 import { SENTRY_OP, SENTRY_SEGMENT_NAME_SOURCE, URL_FULL } from '@sentry/conventions/attributes';
 import { NAVIGATION } from '@sentry/conventions/op';
-import type { Span } from '@sentry/core';
-import { createTransport, getCurrentScope, setCurrentClient } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
+import { createTransport, getCurrentScope, setCurrentClient } from '@mytracelight/core';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { BrowserClient } from '../src';
 import { createRouterSpanUpdater, solidRouterBrowserTracingIntegration } from '../src/solidrouter-shared';

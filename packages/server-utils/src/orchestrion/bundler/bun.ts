@@ -14,8 +14,8 @@ interface BunPluginBuilder {
 }
 
 /**
- * Sentry orchestrion code-transform plugin for Bun's bundler (`bun build`), exposed to users via the
- * `@sentry/bun/plugin` subpath (which re-exports this as `sentryBunPlugin`).
+ * MyTraceLight orchestrion code-transform plugin for Bun's bundler (`bun build`), exposed to users via the
+ * `@mytracelight/bun/plugin` subpath (which re-exports this as `mytracelightBunPlugin`).
  *
  * This is BUILD-ONLY. Runtime instrumentation (`bun run`) is intentionally not offered: a module
  * returned by a runtime `onLoad` plugin in Bun loses its CommonJS named exports. When
@@ -25,15 +25,15 @@ interface BunPluginBuilder {
  *
  * The plugin injects `diagnostics_channel.tracingChannel` calls into the instrumented libraries as
  * `bun build` bundles them — plus, via the module-injected transform, the snippet that records each
- * module on `globalThis.__SENTRY_ORCHESTRION__` when it is evaluated — and injects the marker banner
+ * module on `globalThis.__MYTRACELIGHT_ORCHESTRION__` when it is evaluated — and injects the marker banner
  * so `bundler` is set (to an empty `Set`) from boot, which gates the SDK's channel-integration setup
  * at `init()`.
  */
-export function sentryOrchestrionPlugin(options: PluginOptions = {}): UnknownPlugin {
+export function mytracelightOrchestrionPlugin(options: PluginOptions = {}): UnknownPlugin {
   if (options.buildTimeInstrumentation === false) {
     // Inert plugin — no banner, no force-bundling, no code transform — so SDKs that
     // unconditionally push it into their plugin array can still opt out.
-    return { name: 'sentry-orchestrion-disabled', setup: () => undefined };
+    return { name: 'mytracelight-orchestrion-disabled', setup: () => undefined };
   }
 
   // Route through the shared assembly point so any future option reaches Bun too, but opt out of
@@ -54,7 +54,7 @@ export function sentryOrchestrionPlugin(options: PluginOptions = {}): UnknownPlu
   const moduleNames = instrumentedModuleNames(options.instrumentations);
 
   return {
-    name: 'sentry-orchestrion',
+    name: 'mytracelight-orchestrion',
     setup(build: BunPluginBuilder): void {
       // Inject the marker banner via Bun's native `banner` config (unlike the upstream
       // `injectDiagnostics` path, it needs no `outdir`). `config` is the `Bun.build` config and is
@@ -77,7 +77,7 @@ export function sentryOrchestrionPlugin(options: PluginOptions = {}): UnknownPlu
         // fallback. Forcing them back in via `onResolve` is not an option: Bun ignores
         // `{ external: false }` against a blanket strategy, and returning a resolved `path` corrupts
         // the package's ESM/CJS interop. So warn instead. This runs in the user's build script,
-        // where the Sentry debug logger isn't enabled, and `console` is the thing to use.
+        // where the MyTraceLight debug logger isn't enabled, and `console` is the thing to use.
         const blanketExternal =
           build.config.packages === 'external'
             ? "packages: 'external'"
@@ -87,7 +87,7 @@ export function sentryOrchestrionPlugin(options: PluginOptions = {}): UnknownPlu
         if (blanketExternal) {
           // oxlint-disable-next-line sdk/no-unsandboxed-console -- build-time output
           console.warn(
-            `[Sentry] This Bun build externalizes all dependencies (${blanketExternal}), so Sentry ` +
+            `[MyTraceLight] This Bun build externalizes all dependencies (${blanketExternal}), so MyTraceLight ` +
               'cannot instrument bundled libraries. Instrumentation will be missing for any of ' +
               `these packages your app uses: ${moduleNames.join(', ')}. To instrument them, ` +
               'externalize only the specific packages you need external instead of all of them.',

@@ -8,8 +8,8 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { DB } from '@sentry/conventions/op';
-import type { SpanAttributes } from '@sentry/core';
-import { startInactiveSpan } from '@sentry/core';
+import type { SpanAttributes } from '@mytracelight/core';
+import { startInactiveSpan } from '@mytracelight/core';
 import type { TracingChannelLifeCycleOptions } from '../../tracing-channel';
 import { bindTracingChannelToSpan } from '../../tracing-channel';
 import { setMysqlReturnedRows } from '../../utils/returned-rows';
@@ -89,7 +89,7 @@ export interface MySQL2ConnectData {
 export type MySQL2TracingChannelFactory = <T extends object>(name: string) => TracingChannel<T, T>;
 
 /**
- * Subscribe Sentry span handlers to mysql2's diagnostics-channel events
+ * Subscribe MyTraceLight span handlers to mysql2's diagnostics-channel events
  * (`mysql2:query`, `:execute`, `:connect`, `:pool:connect`), published by
  * mysql2 >= 3.20.0.
  *

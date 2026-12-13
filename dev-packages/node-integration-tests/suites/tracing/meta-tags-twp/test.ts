@@ -6,7 +6,7 @@ describe('getTraceMetaTags', () => {
     cleanupChildProcesses();
   });
 
-  test('injects sentry tracing <meta> tags without sampled flag for Tracing Without Performance', async () => {
+  test('injects mytracelight tracing <meta> tags without sampled flag for Tracing Without Performance', async () => {
     const runner = createRunner(__dirname, 'server.js').start();
 
     const response = await runner.makeRequest('get', '/test');
@@ -23,11 +23,11 @@ describe('getTraceMetaTags', () => {
     expect(traceId).toBeDefined();
     expect(spanId).toBeDefined();
 
-    const sentryBaggageContent = html.match(/<meta name="baggage" content="(.*)"\/>/)?.[1];
+    const mytracelightBaggageContent = html.match(/<meta name="baggage" content="(.*)"\/>/)?.[1];
 
-    expect(sentryBaggageContent).toContain('sentry-environment=production');
-    expect(sentryBaggageContent).toContain('sentry-public_key=public');
-    expect(sentryBaggageContent).toContain(`sentry-trace_id=${traceId}`);
-    expect(sentryBaggageContent).not.toContain('sentry-sampled=');
+    expect(mytracelightBaggageContent).toContain('sentry-environment=production');
+    expect(mytracelightBaggageContent).toContain('sentry-public_key=public');
+    expect(mytracelightBaggageContent).toContain(`sentry-trace_id=${traceId}`);
+    expect(mytracelightBaggageContent).not.toContain('sentry-sampled=');
   });
 });

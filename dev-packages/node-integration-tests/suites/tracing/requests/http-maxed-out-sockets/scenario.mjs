@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import * as http from 'http';
 
 // An agent that only allows a single concurrent socket. The second request is
@@ -7,7 +7,7 @@ import * as http from 'http';
 // `_storeHeader`. Trace-propagation headers must still be injected in this case.
 const agent = new http.Agent({ maxSockets: 1, keepAlive: false });
 
-Sentry.startSpan({ name: 'test_span' }, async () => {
+MyTraceLight.startSpan({ name: 'test_span' }, async () => {
   await Promise.all([
     makeHttpRequest(`${process.env.SERVER_URL}/api/request-1`),
     makeHttpRequest(`${process.env.SERVER_URL}/api/request-2`),

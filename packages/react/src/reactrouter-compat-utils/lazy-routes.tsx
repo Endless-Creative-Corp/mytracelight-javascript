@@ -1,6 +1,6 @@
-import { WINDOW } from '@sentry/browser';
-import type { Span } from '@sentry/core';
-import { addNonEnumerableProperty, debug, isThenable } from '@sentry/core';
+import { WINDOW } from '@mytracelight/browser';
+import type { Span } from '@mytracelight/core';
+import { addNonEnumerableProperty, debug, isThenable } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../debug-build';
 import type { Location, RouteObject } from '../types';
 import { getActiveRootSpan, getNavigationContext } from './utils';

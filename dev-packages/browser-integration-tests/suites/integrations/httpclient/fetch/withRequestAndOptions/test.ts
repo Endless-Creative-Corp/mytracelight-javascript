@@ -1,9 +1,9 @@
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../../../utils/fixtures';
-import { getFirstSentryEnvelopeRequest } from '../../../../../utils/helpers';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../../utils/fixtures';
+import { getFirstMyTraceLightEnvelopeRequest } from '../../../../../utils/helpers';
 
-sentryTest('works with a Request (without body) & options passed in', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('works with a Request (without body) & options passed in', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   await page.route('**/foo', route => {
@@ -20,7 +20,7 @@ sentryTest('works with a Request (without body) & options passed in', async ({ g
     });
   });
 
-  const eventData = await getFirstSentryEnvelopeRequest<Event>(page, url);
+  const eventData = await getFirstMyTraceLightEnvelopeRequest<Event>(page, url);
 
   expect(eventData.exception?.values).toHaveLength(1);
 
@@ -40,7 +40,7 @@ sentryTest('works with a Request (without body) & options passed in', async ({ g
           stacktrace: {
             frames: expect.arrayContaining([
               expect.objectContaining({
-                filename: 'http://sentry-test.io/subject.bundle.js',
+                filename: 'http://mytracelight-test.io/subject.bundle.js',
                 function: '?',
                 in_app: true,
               }),
@@ -50,7 +50,7 @@ sentryTest('works with a Request (without body) & options passed in', async ({ g
       ],
     },
     request: {
-      url: 'http://sentry-test.io/foo',
+      url: 'http://mytracelight-test.io/foo',
       method: 'POST',
       headers: {
         accept: 'application/json',

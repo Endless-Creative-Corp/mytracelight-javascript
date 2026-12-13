@@ -78,7 +78,7 @@ describe('no-unguarded-debug-logs', () => {
         // Aliased imports of `debug`.
         {
           filename: BROWSER_FILE,
-          code: "import { debug as coreDebug } from '@sentry/core'; coreDebug.log('a');",
+          code: "import { debug as coreDebug } from '@mytracelight/core'; coreDebug.log('a');",
           errors: [error],
         },
       ],

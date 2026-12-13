@@ -32,7 +32,7 @@
   var queue = function(content) {
     // content.e = error
     // content.p = promise rejection
-    // content.f = function call the Sentry
+    // content.f = function call the MyTraceLight
     if (
       ('e' in content ||
         'p' in content ||
@@ -74,7 +74,7 @@
         _window[_onunhandledrejection] = _oldOnunhandledrejection;
 
         // Add loader as SDK source
-        _window.SENTRY_SDK_SOURCE = 'loader';
+        _window.MYTRACELIGHT_SDK_SOURCE = 'loader';
 
         var SDK = _window[_namespace];
 
@@ -112,18 +112,18 @@
       }
 
       var initAlreadyCalled = false;
-      var __sentry = _window['__SENTRY__'];
-      // If there is a global __SENTRY__ that means that in any of the callbacks init() was already invoked
+      var __sentry = _window['__MYTRACELIGHT__'];
+      // If there is a global __MYTRACELIGHT__ that means that in any of the callbacks init() was already invoked
       if (!(typeof __sentry === 'undefined') && __sentry.hub?.getClient()) {
         initAlreadyCalled = true;
       }
 
-      // We want to replay all calls to Sentry and also make sure that `init` is called if it wasn't already
-      // We replay all calls to `Sentry.*` now
-      var calledSentry = false;
+      // We want to replay all calls to MyTraceLight and also make sure that `init` is called if it wasn't already
+      // We replay all calls to `MyTraceLight.*` now
+      var calledMyTraceLight = false;
       for (var i = 0; i < data.length; i++) {
         if (data[i].f) {
-          calledSentry = true;
+          calledMyTraceLight = true;
           var call = data[i];
           if (initAlreadyCalled === false && call.f !== 'init') {
             // First call always has to be init, this is a convenience for the user so call to init is optional
@@ -133,8 +133,8 @@
           SDK[call.f].apply(SDK, call.a);
         }
       }
-      if (initAlreadyCalled === false && calledSentry === false) {
-        // Sentry has never been called but we need Sentry.init() so call it
+      if (initAlreadyCalled === false && calledMyTraceLight === false) {
+        // MyTraceLight has never been called but we need MyTraceLight.init() so call it
         SDK.init();
       }
 
@@ -156,7 +156,7 @@
     }
   }
 
-  // We make sure we do not overwrite window.Sentry since there could be already integrations in there
+  // We make sure we do not overwrite window.MyTraceLight since there could be already integrations in there
   _window[_namespace] = _window[_namespace] || {};
 
   _window[_namespace].onLoad = function (callback) {
@@ -219,6 +219,6 @@
       injectSdk(onLoadCallbacks);
     });
   }
-})(window, document, 'script', 'onerror', 'onunhandledrejection', 'Sentry', 'loader.js', '../../build/bundles/bundle.js', {
+})(window, document, 'script', 'onerror', 'onunhandledrejection', 'MyTraceLight', 'loader.js', '../../build/bundles/bundle.js', {
   dsn: 'https://public@example.com/1'
 }, true);

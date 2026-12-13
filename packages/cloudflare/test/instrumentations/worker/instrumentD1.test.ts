@@ -1,6 +1,6 @@
 import { DB_RESPONSE_RETURNED_ROWS } from '@sentry/conventions/attributes';
 import type { D1Database, D1DatabaseSession, D1PreparedStatement } from '@cloudflare/workers-types';
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { instrumentD1 } from '../../../src/instrumentations/worker/instrumentD1';
 
@@ -58,8 +58,8 @@ describe('instrumentD1', () => {
     vi.clearAllMocks();
   });
 
-  const startSpanSpy = vi.spyOn(SentryCore, 'startSpan');
-  const addBreadcrumbSpy = vi.spyOn(SentryCore, 'addBreadcrumb');
+  const startSpanSpy = vi.spyOn(MyTraceLightCore, 'startSpan');
+  const addBreadcrumbSpy = vi.spyOn(MyTraceLightCore, 'addBreadcrumb');
 
   describe('statement.first()', () => {
     test('does not change return value', async () => {
@@ -115,9 +115,9 @@ describe('instrumentD1', () => {
       let getClientSpy: ReturnType<typeof vi.spyOn>;
 
       beforeEach(() => {
-        getClientSpy = vi.spyOn(SentryCore, 'getClient').mockReturnValue({
+        getClientSpy = vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue({
           getOptions: () => ({ traceLifecycle: 'stream' }),
-        } as unknown as ReturnType<typeof SentryCore.getClient>);
+        } as unknown as ReturnType<typeof MyTraceLightCore.getClient>);
       });
 
       afterEach(() => {
@@ -512,8 +512,8 @@ describe('instrumentD1', () => {
   describe('returned rows', () => {
     const MOCK_D1_RESULT = { ...MOCK_D1_RESPONSE, results: [{ id: 1 }, { id: 2 }] };
 
-    function spyOnSpan(): SentryCore.Span {
-      const span = { setAttribute: vi.fn(), setAttributes: vi.fn(), setStatus: vi.fn() } as unknown as SentryCore.Span;
+    function spyOnSpan(): MyTraceLightCore.Span {
+      const span = { setAttribute: vi.fn(), setAttributes: vi.fn(), setStatus: vi.fn() } as unknown as MyTraceLightCore.Span;
       startSpanSpy.mockImplementationOnce((_options, callback) => callback(span));
       return span;
     }

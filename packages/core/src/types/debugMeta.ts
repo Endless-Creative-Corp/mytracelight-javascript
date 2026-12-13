@@ -1,5 +1,5 @@
 /**
- * Holds meta information to customize the behavior of Sentry's server-side event processing.
+ * Holds meta information to customize the behavior of MyTraceLight's server-side event processing.
  **/
 export interface DebugMeta {
   images?: Array<DebugImage>;

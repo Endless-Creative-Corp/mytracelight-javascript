@@ -174,7 +174,7 @@ describe('getFilenameToDebugIdMap', () => {
 
   it('should prioritize native _debugIds over _sentryDebugIds', () => {
     (globalThis as any)._sentryDebugIds = {
-      'at mockFunction (/var/task/index.js:1:1)': 'sentry-debug-id',
+      'at mockFunction (/var/task/index.js:1:1)': 'mytracelight-debug-id',
     };
     (globalThis as any)._debugIds = {
       'at mockFunction (/var/task/index.js:1:1)': 'native-debug-id',

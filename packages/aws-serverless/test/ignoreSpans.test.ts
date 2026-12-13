@@ -1,7 +1,7 @@
 import { HTTP_REQUEST_METHOD, URL_PATH } from '@sentry/conventions/attributes';
 import { FUNCTION_AWS } from '@sentry/conventions/op';
-import type { Envelope } from '@sentry/core';
-import { createTransport, parseEnvelope, resolvedSyncPromise, shouldIgnoreSpan } from '@sentry/core';
+import type { Envelope } from '@mytracelight/core';
+import { createTransport, parseEnvelope, resolvedSyncPromise, shouldIgnoreSpan } from '@mytracelight/core';
 import type { Context, Handler } from 'aws-lambda';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { getIgnoreSpans, init } from '../src/init';

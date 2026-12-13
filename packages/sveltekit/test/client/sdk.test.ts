@@ -2,21 +2,21 @@
  * @vitest-environment jsdom
  */
 
-import type { BrowserClient } from '@sentry/svelte';
-import { getMainCarrier } from '@sentry/core';
-import * as SentrySvelte from '@sentry/svelte';
-import { getClient, SDK_VERSION } from '@sentry/svelte';
+import type { BrowserClient } from '@mytracelight/svelte';
+import { getMainCarrier } from '@mytracelight/core';
+import * as MyTraceLightSvelte from '@mytracelight/svelte';
+import { getClient, SDK_VERSION } from '@mytracelight/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { init } from '../../src/client';
 
-const svelteInit = vi.spyOn(SentrySvelte, 'init');
+const svelteInit = vi.spyOn(MyTraceLightSvelte, 'init');
 
-describe('Sentry client SDK', () => {
+describe('MyTraceLight client SDK', () => {
   describe('init', () => {
     afterEach(() => {
       vi.clearAllMocks();
 
-      getMainCarrier().__SENTRY__ = undefined;
+      getMainCarrier().__MYTRACELIGHT__ = undefined;
     });
 
     it('adds SvelteKit metadata to the SDK options', () => {
@@ -30,11 +30,11 @@ describe('Sentry client SDK', () => {
           _metadata: {
             optionsSetByUser: [],
             sdk: {
-              name: 'sentry.javascript.sveltekit',
+              name: 'mytracelight.javascript.sveltekit',
               version: SDK_VERSION,
               packages: [
-                { name: 'npm:@sentry/sveltekit', version: SDK_VERSION },
-                { name: 'npm:@sentry/svelte', version: SDK_VERSION },
+                { name: 'npm:@mytracelight/sveltekit', version: SDK_VERSION },
+                { name: 'npm:@mytracelight/svelte', version: SDK_VERSION },
               ],
               settings: {
                 infer_ip: 'auto',
@@ -52,7 +52,7 @@ describe('Sentry client SDK', () => {
         ['no tracing option set', {}],
       ])('adds a browserTracingIntegration if tracing is enabled via %s', (_, tracingOptions) => {
         init({
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
           ...tracingOptions,
         });
 
@@ -60,21 +60,21 @@ describe('Sentry client SDK', () => {
         expect(browserTracing).toBeDefined();
       });
 
-      it("doesn't add a browserTracingIntegration if `__SENTRY_TRACING__` is set to false", () => {
-        // This is the closest we can get to unit-testing the `__SENTRY_TRACING__` tree-shaking guard
+      it("doesn't add a browserTracingIntegration if `__MYTRACELIGHT_TRACING__` is set to false", () => {
+        // This is the closest we can get to unit-testing the `__MYTRACELIGHT_TRACING__` tree-shaking guard
         // IRL, the code to add the integration would most likely be removed by the bundler.
 
-        globalThis.__SENTRY_TRACING__ = false;
+        globalThis.__MYTRACELIGHT_TRACING__ = false;
 
         init({
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
           tracesSampleRate: 1,
         });
 
         const browserTracing = getClient<BrowserClient>()?.getIntegrationByName('BrowserTracing');
         expect(browserTracing).toBeUndefined();
 
-        delete globalThis.__SENTRY_TRACING__;
+        delete globalThis.__MYTRACELIGHT_TRACING__;
       });
     });
 
@@ -84,17 +84,17 @@ describe('Sentry client SDK', () => {
 
     describe('release', () => {
       beforeEach(() => {
-        SentrySvelte.getCurrentScope().setClient(undefined);
+        MyTraceLightSvelte.getCurrentScope().setClient(undefined);
       });
 
       afterEach(() => {
         document.head.innerHTML = '';
       });
 
-      it('uses the release that `sentryHandle` added to the page', () => {
+      it('uses the release that `mytracelightHandle` added to the page', () => {
         document.head.innerHTML = '<meta name="sentry-release" content="1.2.3"/>';
 
-        const client = init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+        const client = init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
         expect(client?.getOptions().release).toBe('1.2.3');
       });
@@ -102,7 +102,7 @@ describe('Sentry client SDK', () => {
       it('prefers an explicitly passed release over the one on the page', () => {
         document.head.innerHTML = '<meta name="sentry-release" content="1.2.3"/>';
 
-        const client = init({ dsn: 'https://public@dsn.ingest.sentry.io/1337', release: 'explicit' });
+        const client = init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', release: 'explicit' });
 
         expect(client?.getOptions().release).toBe('explicit');
       });

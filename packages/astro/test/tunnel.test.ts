@@ -1,4 +1,4 @@
-import { GLOBAL_OBJ } from '@sentry/core';
+import { GLOBAL_OBJ } from '@mytracelight/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { getAstroTunnelOptions, makeTunnelOptionsVitePlugin } from '../src/integration/tunnel';
 import { applyAstroTunnelOptions, TUNNEL_OPTIONS_GLOBAL } from '../src/tunnel';
@@ -23,7 +23,7 @@ describe('makeTunnelOptionsVitePlugin', () => {
   it('serves a module that sets the tunnel options global', () => {
     const plugin = makeTunnelOptionsVitePlugin({ basePath: '/docs' });
     const resolved = (plugin.resolveId as unknown as (id: string) => string | null)(
-      'virtual:@sentry/astro/tunnel-options',
+      'virtual:@mytracelight/astro/tunnel-options',
     );
 
     expect((plugin.load as unknown as (id: string) => string | null)(resolved!)).toBe(

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterAll, expect, test } from 'vitest';
 
 // Outside the repo, so no `node_modules` is above the bundle, as in a deployed app.
-const runDir = mkdtempSync(join(tmpdir(), 'sentry-bun-bundled-app-'));
+const runDir = mkdtempSync(join(tmpdir(), 'mytracelight-bun-bundled-app-'));
 
 afterAll(() => {
   rmSync(runDir, { recursive: true, force: true });
@@ -27,6 +27,6 @@ test('a bundled app initializes when Bun cannot create its package cache', () =>
   });
 
   expect(result.stderr).not.toContain('unable to write files');
-  expect(result.stdout).toContain('Sentry initialized');
+  expect(result.stdout).toContain('MyTraceLight initialized');
   expect(result.status).toBe(0);
 });

@@ -1,10 +1,10 @@
-import type { Client } from '@sentry/core';
-import { getCurrentScope, getTunnelPath, makeDsn } from '@sentry/core';
-import { resetTunnelDefaults, serveTunnelIntegration } from '@sentry/core/server';
+import type { Client } from '@mytracelight/core';
+import { getCurrentScope, getTunnelPath, makeDsn } from '@mytracelight/core';
+import { resetTunnelDefaults, serveTunnelIntegration } from '@mytracelight/core/server';
 import { afterEach, describe, expect, it } from 'vitest';
 import { setTunnelRoute } from '../../src/server/tunnelRoute';
 
-const DSN = 'https://public@o1.ingest.sentry.io/1337';
+const DSN = 'https://public@o1.ingest.mytracelight.my.id/1337';
 
 /** Sets a client, with `serveTunnelIntegration` set up when `managedTunnel` is given. */
 function setClient(managedTunnel: object | undefined): void {

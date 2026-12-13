@@ -1,4 +1,4 @@
-import type { Span, SpanStatus } from '@sentry/core';
+import type { Span, SpanStatus } from '@mytracelight/core';
 import {
   captureException,
   getActiveSpan,
@@ -7,7 +7,7 @@ import {
   startInactiveSpan,
   stringify,
   withActiveSpan,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import {
   GEN_AI_AGENT_NAME,
   GEN_AI_CONVERSATION_ID,
@@ -156,7 +156,7 @@ function createMiddleware(
   };
 
   const hooks: TanstackAIChatMiddleware = {
-    name: 'sentry',
+    name: 'mytracelight',
     [TANSTACK_AI_MIDDLEWARE_BRAND]: true,
 
     onConfig(ctx, config) {

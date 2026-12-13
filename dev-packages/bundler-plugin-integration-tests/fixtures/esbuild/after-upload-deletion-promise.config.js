@@ -1,6 +1,6 @@
 import * as esbuild from "esbuild";
-import { sentryEsbuildPlugin } from "@sentry/bundler-plugins/esbuild";
-import { getSentryConfig } from "../configs/after-upload-deletion-promise.config.js";
+import { mytracelightEsbuildPlugin } from "@mytracelight/bundler-plugins/esbuild";
+import { getMyTraceLightConfig } from "../configs/after-upload-deletion-promise.config.js";
 
 const outDir = "./out/after-upload-deletion-promise";
 
@@ -11,5 +11,5 @@ await esbuild.build({
   minify: false,
   format: "iife",
   sourcemap: true,
-  plugins: [sentryEsbuildPlugin(getSentryConfig(outDir))],
+  plugins: [mytracelightEsbuildPlugin(getMyTraceLightConfig(outDir))],
 });

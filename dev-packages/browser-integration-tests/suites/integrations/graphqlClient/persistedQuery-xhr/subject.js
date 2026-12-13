@@ -1,6 +1,6 @@
 const xhr = new XMLHttpRequest();
 
-xhr.open('POST', 'http://sentry-test.io/graphql');
+xhr.open('POST', 'http://mytracelight-test.io/graphql');
 xhr.setRequestHeader('Accept', 'application/json');
 xhr.setRequestHeader('Content-Type', 'application/json');
 

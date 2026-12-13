@@ -1,6 +1,6 @@
-import type { Client, Integration, IntegrationFn, MaxRequestBodySize, Span } from '@sentry/core';
-import { defineIntegration } from '@sentry/core';
-import type { AssertTrue, CheckServerRequestOptions, ServerRequestOptions } from '@sentry/core/server';
+import type { Client, Integration, IntegrationFn, MaxRequestBodySize, Span } from '@mytracelight/core';
+import { defineIntegration } from '@mytracelight/core';
+import type { AssertTrue, CheckServerRequestOptions, ServerRequestOptions } from '@mytracelight/core/server';
 
 const INTEGRATION_NAME = 'HttpServer' as const;
 
@@ -33,7 +33,7 @@ export interface HttpServerIntegrationOptions {
    *
    * @example
    * ```ts
-   * Sentry.httpServerIntegration({
+   * MyTraceLight.httpServerIntegration({
    *   ignoreRequestBody: (url) => url.includes('/health') || url.includes('/upload'),
    * })
    * ```
@@ -142,9 +142,9 @@ const _httpServerIntegration = ((options: HttpServerIntegrationOptions = {}): Ht
  *
  * @example
  * ```ts
- * Sentry.init({
+ * MyTraceLight.init({
  *   integrations: [
- *     Sentry.httpServerIntegration({
+ *     MyTraceLight.httpServerIntegration({
  *       maxRequestBodySize: 'medium',
  *       ignoreRequestBody: (url) => url.includes('/health'),
  *     }),

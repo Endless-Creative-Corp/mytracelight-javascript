@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
 import {
   collectStreamedSpans,
   getSpanOp,
   waitForStreamedSpan,
   waitForStreamedSpans,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { HANDLER, HTTP_SERVER } from '@sentry/conventions/op';
 

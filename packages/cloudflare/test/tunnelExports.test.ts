@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import * as Sentry from '../src';
+import * as MyTraceLight from '../src';
 import type { HandleTunnelRequestOptions, ServerTunnelOptions, TunnelRequestLike } from '../src';
 
 describe('managed tunnel exports', () => {
@@ -10,7 +10,7 @@ describe('managed tunnel exports', () => {
     'getTunnelPath',
     'handleTunnelRequest',
   ])('exports %s for wiring the tunnel by hand', name => {
-    expect(typeof (Sentry as Record<string, unknown>)[name]).toBe('function');
+    expect(typeof (MyTraceLight as Record<string, unknown>)[name]).toBe('function');
   });
 
   it('exports the tunnel types', () => {

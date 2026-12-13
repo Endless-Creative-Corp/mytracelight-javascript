@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { createClient } from 'redis-4';
 
 async function run() {
@@ -8,7 +8,7 @@ async function run() {
     },
   }).connect();
 
-  await Sentry.startSpan(
+  await MyTraceLight.startSpan(
     {
       name: 'Test Span Redis 4',
       op: 'test-span-redis-4',

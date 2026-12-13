@@ -1,10 +1,10 @@
 import type { Nuxt } from '@nuxt/schema';
-import { INSTRUMENTED_MODULE_NAMES } from '@sentry/server-utils/orchestrion/config';
+import { INSTRUMENTED_MODULE_NAMES } from '@mytracelight/server-utils/orchestrion/config';
 import {
   commonJSInteropOptions,
-  sentryCommonJSInteropPlugin,
-  sentryOrchestrionPlugin,
-} from '@sentry/server-utils/orchestrion/rollup';
+  mytracelightCommonJSInteropPlugin,
+  mytracelightOrchestrionPlugin,
+} from '@mytracelight/server-utils/orchestrion/rollup';
 import type { NitroConfig } from 'nitropack';
 import { isCloudflarePreset, type ServerApi } from './utils';
 
@@ -12,15 +12,15 @@ import { isCloudflarePreset, type ServerApi } from './utils';
 // external makes Nitro resolve the default export as a namespace object.
 const IORedisDependencies = ['standard-as-callback'];
 
-const CLOUDFLARE_DC_MODULE = '@sentry/cloudflare/orchestrion-diagnostics-channel';
+const CLOUDFLARE_DC_MODULE = '@mytracelight/cloudflare/orchestrion-diagnostics-channel';
 
 /**
  * Configures Nitro to bundle and transform dependencies that publish tracing
  * events through diagnostics channels.
  *
- * `hasServerConfig` reflects whether a `sentry.server.config` file was found. On Node the SDK is
+ * `hasServerConfig` reflects whether a `mytracelight.server.config` file was found. On Node the SDK is
  * initialized from that file, so orchestrion only makes sense when it exists. On Cloudflare the SDK
- * is initialized through `withSentry` or `sentryCloudflareNitroPlugin` instead (no server config file), so the
+ * is initialized through `withMyTraceLight` or `mytracelightCloudflareNitroPlugin` instead (no server config file), so the
  * transform must still run there, detected via the Nitro preset.
  */
 export function setupOrchestrion(
@@ -44,7 +44,7 @@ export function setupOrchestrion(
       return;
     }
 
-    // On Cloudflare (workerd) the SDK is initialized through `withSentry` or `sentryCloudflareNitroPlugin` (no
+    // On Cloudflare (workerd) the SDK is initialized through `withMyTraceLight` or `mytracelightCloudflareNitroPlugin` (no
     // server config file), so the transform must still run there, detected via the Nitro preset.
     const isCloudflare = isCloudflarePreset(nitroConfig.preset);
 
@@ -62,8 +62,8 @@ export function setupOrchestrion(
 
     nitroConfig.rollupConfig.plugins.push(
       // On workerd, the facade defers the channel events of module-scope calls until a request runs.
-      sentryOrchestrionPlugin(isCloudflare ? { dcModule: CLOUDFLARE_DC_MODULE } : {}),
-      sentryCommonJSInteropPlugin(),
+      mytracelightOrchestrionPlugin(isCloudflare ? { dcModule: CLOUDFLARE_DC_MODULE } : {}),
+      mytracelightCommonJSInteropPlugin(),
     );
 
     // Nitro v3 has no `externals` option. It bundles all dependencies except `traceDeps` and the ones it cannot bundle.

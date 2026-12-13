@@ -1,7 +1,7 @@
 import * as assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { assertSourceMapUpload, findSourceMappingUrlComments } from '@sentry-internal/test-utils';
+import { assertSourceMapUpload, findSourceMappingUrlComments } from '@mytracelight-internal/test-utils';
 
 const OUTPUT = 'dist';
 // See `build.ts` for the variants.

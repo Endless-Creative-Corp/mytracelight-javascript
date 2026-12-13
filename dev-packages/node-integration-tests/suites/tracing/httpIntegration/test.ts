@@ -1,5 +1,5 @@
 import { HTTP_CLIENT, HTTP_SERVER } from '@sentry/conventions/op';
-import { createTestServer } from '@sentry-internal/test-utils';
+import { createTestServer } from '@mytracelight-internal/test-utils';
 import {
   CLIENT_ADDRESS,
   CLIENT_PORT,
@@ -35,7 +35,7 @@ import {
   USER_AGENT_ORIGINAL,
   USER_IP_ADDRESS,
 } from '@sentry/conventions/attributes';
-import { SDK_VERSION, SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE } from '@sentry/core';
+import { SDK_VERSION, SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '@mytracelight/core';
 import { afterAll, describe, expect, test } from 'vitest';
 import { cleanupChildProcesses, createEsmAndCjsTests, createRunner } from '../../../utils/runner';
 import { EXPECTED_SDK_NAME, supports } from '../../../utils';
@@ -107,7 +107,7 @@ describe('httpIntegration', () => {
                 [SENTRY_SEGMENT_NAME]: { type: 'string', value: 'GET /test' },
                 [SENTRY_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'route' },
                 [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
-                [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: { type: 'integer', value: 1 },
+                [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: { type: 'integer', value: 1 },
                 [SENTRY_IS_LOCALHOST]: { type: 'boolean', value: true },
                 [SENTRY_ENVIRONMENT]: { type: 'string', value: 'production' },
                 [SENTRY_RELEASE]: { type: 'string', value: '1.0' },

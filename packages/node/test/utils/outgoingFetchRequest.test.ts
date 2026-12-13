@@ -2,25 +2,25 @@ import type { MockedFunction } from 'vitest';
 import { describe, beforeEach, vi, expect, it } from 'vitest';
 import type { UndiciRequest } from '../../src/integrations/node-fetch/types';
 import { addTracePropagationHeadersToFetchRequest } from '../../src/utils/outgoingFetchRequest';
-import { LRUMap } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import { LRUMap } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 
-const mockedGetTraceData: MockedFunction<() => ReturnType<typeof SentryCore.getTraceData>> = vi.hoisted(() =>
+const mockedGetTraceData: MockedFunction<() => ReturnType<typeof MyTraceLightCore.getTraceData>> = vi.hoisted(() =>
   vi.fn(() => ({
     'sentry-trace': 'trace_id_1-span_id_1-1',
     baggage: 'sentry-trace_id=trace_id_1,sentry-sampled=true,sentry-environment=staging',
   })),
 );
 
-const mockedClientGetOptions: MockedFunction<() => Partial<SentryCore.ClientOptions>> = vi.hoisted(() =>
+const mockedClientGetOptions: MockedFunction<() => Partial<MyTraceLightCore.ClientOptions>> = vi.hoisted(() =>
   vi.fn(() => ({
     tracePropagationTargets: ['https://example.com'],
     propagateTraceparent: true,
   })),
 );
 
-vi.mock('@sentry/core', async () => {
-  const actual = await vi.importActual('@sentry/core');
+vi.mock('@mytracelight/core', async () => {
+  const actual = await vi.importActual('@mytracelight/core');
   return {
     ...actual,
     getClient: vi.fn(() => ({
@@ -37,7 +37,7 @@ describe('addTracePropagationHeadersToFetchRequest', () => {
   });
 
   it("doesn't add headers if shouldPropagateTraceForUrl returns false", () => {
-    vi.spyOn(SentryCore, 'shouldPropagateTraceForUrl').mockReturnValueOnce(false);
+    vi.spyOn(MyTraceLightCore, 'shouldPropagateTraceForUrl').mockReturnValueOnce(false);
 
     const request = {
       headers: [] as string[],
@@ -93,9 +93,9 @@ describe('addTracePropagationHeadersToFetchRequest', () => {
       ]);
     });
 
-    it('preserves non-sentry entries in existing baggage header', () => {
+    it('preserves non-mytracelight entries in existing baggage header', () => {
       const request = {
-        headers: ['baggage', 'other=entry,not=sentry'],
+        headers: ['baggage', 'other=entry,not=mytracelight'],
         origin: 'https://some-service.com',
         path: '/api/test',
       } as UndiciRequest;
@@ -104,7 +104,7 @@ describe('addTracePropagationHeadersToFetchRequest', () => {
 
       expect(request.headers).toEqual([
         'baggage',
-        'other=entry,not=sentry,sentry-trace_id=trace_id_1,sentry-sampled=true,sentry-environment=staging',
+        'other=entry,not=mytracelight,sentry-trace_id=trace_id_1,sentry-sampled=true,sentry-environment=staging',
         'sentry-trace',
         'trace_id_1-span_id_1-1',
       ]);
@@ -281,7 +281,7 @@ describe('addTracePropagationHeadersToFetchRequest', () => {
         ]);
       });
 
-      it('dedupes multiple baggage headers with sentry- values keeps non-sentry values around', () => {
+      it('dedupes multiple baggage headers with sentry- values keeps non-mytracelight values around', () => {
         const request = {
           headers: [
             'sentry-trace',
@@ -309,7 +309,7 @@ describe('addTracePropagationHeadersToFetchRequest', () => {
         ]);
       });
 
-      it('dedupes multiple baggage headers keeps non-sentry values around', () => {
+      it('dedupes multiple baggage headers keeps non-mytracelight values around', () => {
         const request = {
           headers: ['baggage', 'user-added=value,another=one', 'baggage', 'yet-another=value,another=two'],
           origin: 'https://some-service.com',
@@ -454,7 +454,7 @@ describe('addTracePropagationHeadersToFetchRequest', () => {
       });
     });
 
-    it("doesn't dedupe nearly-sentry-tracing headers", () => {
+    it("doesn't dedupe nearly-mytracelight-tracing headers", () => {
       const request = {
         headers:
           'sentry-trace: user-trace_id-xyz-1\r\n' +

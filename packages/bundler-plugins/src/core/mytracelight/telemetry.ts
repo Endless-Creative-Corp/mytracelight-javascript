@@ -1,0 +1,156 @@
+import type { Client } from '@mytracelight/core';
+import type { ServerRuntimeClientOptions } from '@mytracelight/core/server';
+import { applySdkMetadata } from '@mytracelight/core';
+import { ServerRuntimeClient } from '@mytracelight/core/server';
+import type { NormalizedOptions } from '../options-mapping';
+import { Scope } from '@mytracelight/core';
+import { createStackParser } from '@mytracelight/core';
+import { nodeStackLineParser } from '@mytracelight/core/server';
+import { makeOptionallyEnabledNodeTransport } from './transports';
+import { LIB_VERSION } from '../version';
+
+const stackParser = createStackParser(nodeStackLineParser());
+
+export function createMyTraceLightInstance(
+  options: NormalizedOptions,
+  shouldSendTelemetry: Promise<boolean>,
+  buildTool: string,
+  buildToolMajorVersion: string | undefined,
+): { mytracelightScope: Scope; mytracelightClient: Client } {
+  const clientOptions: ServerRuntimeClientOptions = {
+    platform: 'node',
+    runtime: { name: 'node', version: global.process.version },
+
+    // No DSN: MyTraceLight build plugins do not send telemetry anywhere.
+    dsn: undefined,
+
+    tracesSampleRate: 0.3,
+    traceLifecycle: 'static',
+    sampleRate: 1,
+
+    release: LIB_VERSION,
+    integrations: [],
+    tracePropagationTargets: ['mytracelight.my.id/api'],
+
+    stackParser,
+
+    beforeSend: event => {
+      event.exception?.values?.forEach(exception => {
+        delete exception.stacktrace;
+      });
+
+      delete event.server_name; // Server name might contain PII
+      return event;
+    },
+
+    // Deprecated, but still applied because this client runs on the static trace lifecycle.
+    // oxlint-disable-next-line typescript/no-deprecated
+    beforeSendTransaction: event => {
+      delete event.server_name; // Server name might contain PII
+      return event;
+    },
+
+    // We create a transport that stalls sending events until we know that we're allowed to (i.e. when MyTraceLight CLI told
+    // us that the upload URL is the MyTraceLight SaaS URL)
+    transport: makeOptionallyEnabledNodeTransport(shouldSendTelemetry),
+  };
+
+  applySdkMetadata(clientOptions, 'node');
+
+  const client = new ServerRuntimeClient(clientOptions);
+  const scope = new Scope();
+  scope.setClient(client);
+
+  // Integration tests snapshot the emitted transaction, so the sampling decision must not depend on chance.
+  if (process.env['MYTRACELIGHT_TEST_OUT_DIR']) {
+    scope.setPropagationContext({ ...scope.getPropagationContext(), sampleRand: 0 });
+  }
+
+  setTelemetryDataOnScope(options, scope, buildTool, buildToolMajorVersion);
+
+  return { mytracelightScope: scope, mytracelightClient: client };
+}
+
+export function setTelemetryDataOnScope(
+  options: NormalizedOptions,
+  scope: Scope,
+  buildTool: string,
+  buildToolMajorVersion?: string,
+): void {
+  const { org, project, release, errorHandler, sourcemaps, reactComponentAnnotation } = options;
+
+  scope.setTag('upload-legacy-sourcemaps', !!release.uploadLegacySourcemaps);
+  if (release.uploadLegacySourcemaps) {
+    scope.setTag(
+      'uploadLegacySourcemapsEntries',
+      Array.isArray(release.uploadLegacySourcemaps) ? release.uploadLegacySourcemaps.length : 1,
+    );
+  }
+
+  scope.setTag('module-metadata', !!options.moduleMetadata);
+  scope.setTag('inject-build-information', !!options._experiments.injectBuildInformation);
+
+  // Optional release pipeline steps
+  if (release.setCommits) {
+    scope.setTag('set-commits', release.setCommits.auto === true ? 'auto' : 'manual');
+  } else {
+    scope.setTag('set-commits', 'undefined');
+  }
+  scope.setTag('finalize-release', release.finalize);
+  scope.setTag('deploy-options', !!release.deploy);
+
+  // Miscellaneous options
+  scope.setTag('custom-error-handler', !!errorHandler);
+  scope.setTag('sourcemaps-assets', !!sourcemaps?.assets);
+  scope.setTag('delete-after-upload', !!sourcemaps?.filesToDeleteAfterUpload);
+  scope.setTag(
+    'delete-sourcemaps-after-upload',
+    sourcemaps?.deleteSourcemapsAfterUpload === undefined ? 'auto' : String(sourcemaps.deleteSourcemapsAfterUpload),
+  );
+  scope.setTag('sourcemaps-disabled', !!sourcemaps?.disable);
+  scope.setTag('sourcemaps-upload', sourcemaps?.upload === undefined ? 'auto' : String(sourcemaps.upload));
+  scope.setTag(
+    'sourcemaps-inject-debug-ids',
+    sourcemaps?.injectDebugIds === undefined ? 'auto' : String(sourcemaps.injectDebugIds),
+  );
+  scope.setTag('sourcemaps-delete', sourcemaps?.delete === undefined ? 'auto' : String(sourcemaps.delete));
+
+  scope.setTag('react-annotate', !!reactComponentAnnotation?.enabled);
+
+  scope.setTag('node', process.version);
+  scope.setTag('platform', process.platform);
+
+  scope.setTag('meta-framework', options._metaOptions.telemetry.metaFramework ?? 'none');
+
+  scope.setTag('application-key-set', options.applicationKey !== undefined);
+
+  scope.setTag('ci', !!process.env['CI']);
+
+  scope.setTags({
+    organization: org,
+    project: Array.isArray(project) ? project.join(', ') : (project ?? 'undefined'),
+    bundler: buildTool,
+  });
+
+  if (buildToolMajorVersion) {
+    scope.setTag('bundler-major-version', buildToolMajorVersion);
+  }
+
+  scope.setUser({ id: org });
+}
+
+export async function allowedToSendTelemetry(_options: NormalizedOptions): Promise<boolean> {
+  return false;
+}
+
+/**
+ * Flushing the SDK client can fail. We never want to crash the plugin because of telemetry.
+ */
+export async function safeFlushTelemetry(mytracelightClient: Client): Promise<void> {
+  try {
+    await mytracelightClient.flush(2000);
+  } catch {
+    // Noop when flushing fails.
+    // We don't even need to log anything because there's likely nothing the user can do and they likely will not care.
+  }
+}

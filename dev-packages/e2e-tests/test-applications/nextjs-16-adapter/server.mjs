@@ -6,7 +6,7 @@ import { join } from 'node:path';
 const RENDER_SERVER_PORT = 3032;
 
 // Plays the platform: runs the proxy and the render in processes of their own, like functions of their own on
-// Vercel, and forwards a request to the render once the proxy lets it continue. This process has no Sentry SDK, so
+// Vercel, and forwards a request to the render once the proxy lets it continue. This process has no MyTraceLight SDK, so
 // only what the proxy hands over reaches the render.
 const { appRoutes } = JSON.parse(readFileSync(join(process.cwd(), '.next', 'e2e-adapter-outputs.json'), 'utf8'));
 

@@ -8,7 +8,7 @@ import {
   findSourceMappingUrlComments,
   getChunkUploadPosts,
   loadMockServerResults,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 
 const isStatic = process.env.E2E_ASTRO_OUTPUT === 'static';
 const noUpload = !!process.env.E2E_NO_UPLOAD;
@@ -43,7 +43,7 @@ if (noUpload) {
     'Expected no message about `sourcemaps.deleteSourcemapsAfterUpload`, which the app does not set',
   );
 } else if (process.env.E2E_VARIANT === 'manual-upload') {
-  // `upload: false` with `delete: false`: nothing reaches Sentry, and the hidden maps Sentry turned on
+  // `upload: false` with `delete: false`: nothing reaches MyTraceLight, and the hidden maps MyTraceLight turned on
   // stay with the debug IDs of their chunks, ready for an upload with the CLI.
   assert.deepEqual(getChunkUploadPosts(loadMockServerResults()), [], 'Expected no source map upload');
   assert.deepEqual(
@@ -107,7 +107,7 @@ for (const chunk of clientChunks) {
   assert.ok(!code.includes(RELEASE), `Expected no release in the client chunk ${chunk}`);
 }
 assert.ok(
-  fs.readFileSync(path.join(CLIENT_DIR, 'index.html'), 'utf-8').includes(`globalThis.SENTRY_RELEASE={id:"${RELEASE}"}`),
+  fs.readFileSync(path.join(CLIENT_DIR, 'index.html'), 'utf-8').includes(`globalThis.MYTRACELIGHT_RELEASE={id:"${RELEASE}"}`),
   'Expected the page HTML to set the release',
 );
 

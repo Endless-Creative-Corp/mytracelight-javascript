@@ -7,24 +7,24 @@ import {
   SPAN_STATUS_ERROR,
   startInactiveSpan,
   type WrappedFunction,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { type MiddlewareHandler } from './honoTypes';
-import { SENTRY_HONO_MIDDLEWARE } from './constants';
+import { MYTRACELIGHT_HONO_MIDDLEWARE } from './constants';
 import { defaultShouldHandleError } from './defaultShouldHandleError';
-import { sentryOriginalTraps } from './sentryOriginalTraps';
+import { mytracelightOriginalTraps } from './mytracelightOriginalTraps';
 
 const MIDDLEWARE_ORIGIN = 'auto.middleware.hono';
 
 /**
- * Wraps a Hono middleware handler so that its execution is traced as a Sentry span.
+ * Wraps a Hono middleware handler so that its execution is traced as a MyTraceLight span.
  * Explicitly parents each span under the root (transaction) span so that all middleware
  * spans are siblings — even when OTel instrumentation introduces nested active contexts
  * (onion order: A → B → handler → B → A would otherwise nest B under A).
  */
 export function wrapMiddlewareWithSpan(handler: MiddlewareHandler): MiddlewareHandler {
-  // Never turn Sentry's own request/response middleware into a middleware span — e.g. when an
+  // Never turn MyTraceLight's own request/response middleware into a middleware span — e.g. when an
   // auto-instrumented sub-app carrying it is mounted into a parent and its handlers get wrapped.
-  if ((handler as unknown as Record<PropertyKey, unknown>)[SENTRY_HONO_MIDDLEWARE]) {
+  if ((handler as unknown as Record<PropertyKey, unknown>)[MYTRACELIGHT_HONO_MIDDLEWARE]) {
     return handler;
   }
 
@@ -60,6 +60,6 @@ export function wrapMiddlewareWithSpan(handler: MiddlewareHandler): MiddlewareHa
         span.end();
       }
     },
-    ...sentryOriginalTraps(handler),
+    ...mytracelightOriginalTraps(handler),
   });
 }

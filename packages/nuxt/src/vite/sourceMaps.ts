@@ -1,12 +1,12 @@
 /* oxlint-disable max-lines */
 import type { Nuxt } from '@nuxt/schema';
-import { getDisabledSourcemapsOptions, type InternalOptions, resolveReleaseName } from '@sentry/bundler-plugins/core';
-import { sentryRollupPlugin } from '@sentry/bundler-plugins/rollup';
-import { sentryVitePlugin } from '@sentry/bundler-plugins/vite';
-import { resolveSourceMapsFeatures, warnOnRemovedBuildOptions } from '@sentry/core';
+import { getDisabledSourcemapsOptions, type InternalOptions, resolveReleaseName } from '@mytracelight/bundler-plugins/core';
+import { mytracelightRollupPlugin } from '@mytracelight/bundler-plugins/rollup';
+import { mytracelightVitePlugin } from '@mytracelight/bundler-plugins/vite';
+import { resolveSourceMapsFeatures, warnOnRemovedBuildOptions } from '@mytracelight/core';
 import type { NitroConfig } from 'nitropack';
 import type { Plugin } from 'vite';
-import type { SentryNuxtModuleOptions } from '../common/types';
+import type { MyTraceLightNuxtModuleOptions } from '../common/types';
 import {
   applyNitroSourceMapSettings,
   deletePublicSourceMaps,
@@ -14,16 +14,16 @@ import {
   type DeletionFallback,
   getFallbackFilesToDelete,
   isViteBuilder,
-  logSentryEnabledSourceMaps,
+  logMyTraceLightEnabledSourceMaps,
   withClientSourceMapDeletion,
   withoutSourceMapDeletion,
 } from './sourceMapDeletion';
-import { validateSourceMapsOptionsPlugin } from './sentryVitePlugin';
+import { validateSourceMapsOptionsPlugin } from './mytracelightVitePlugin';
 import {
   extractNuxtSourceMapSetting,
   logKeepEnabledSourceMapSetting,
-  logSentryEnablesSourceMap,
-  sentryEnablesSourceMaps,
+  logMyTraceLightEnablesSourceMap,
+  mytracelightEnablesSourceMaps,
   type SourceMapSetting,
   validateDifferentSourceMapSettings,
   warnExplicitlyDisabledSourceMap,
@@ -40,10 +40,10 @@ type AddVitePluginOptions = { dev?: boolean; build?: boolean; server?: boolean; 
 export const NUXT_RELEASE_RUNTIME_CONFIG_KEY = '_sentryRelease';
 
 /**
- *  Setup source maps for Sentry inside the Nuxt module during build time (in Vite for Nuxt and Rollup for Nitro).
+ *  Setup source maps for MyTraceLight inside the Nuxt module during build time (in Vite for Nuxt and Rollup for Nitro).
  */
 export function setupSourceMaps(
-  moduleOptions: SentryNuxtModuleOptions,
+  moduleOptions: MyTraceLightNuxtModuleOptions,
   nuxt: Nuxt,
   addVitePlugin: (plugin: Plugin[], options?: AddVitePluginOptions) => void,
   hasClientConfigFile = false,
@@ -55,7 +55,7 @@ export function setupSourceMaps(
 
   const isDebug = moduleOptions.debug;
 
-  // TODO(v12): Add the Sentry plugins with `sourcemaps.disable: true` too, like with the options that replace it.
+  // TODO(v12): Add the MyTraceLight plugins with `sourcemaps.disable: true` too, like with the options that replace it.
   const sourceMapsEnabled = resolveSourceMapsFeatures(moduleOptions.sourcemaps).legacyDisable !== true;
 
   // In case we overwrite the source map settings, we default to deleting the files
@@ -68,16 +68,16 @@ export function setupSourceMaps(
       // - for server to viteConfig.build.sourceMap and nitro.sourceMap
       // On server, nitro.rollupConfig.output.sourcemap remains unaffected from this change.
 
-      // ONLY THIS nuxt.sourcemap.(server/client) setting is the one Sentry will overwrite with 'hidden', if needed.
+      // ONLY THIS nuxt.sourcemap.(server/client) setting is the one MyTraceLight will overwrite with 'hidden', if needed.
       const previousSourceMapSettings = changeNuxtSourceMapSettings(nuxt, moduleOptions);
 
-      const sentryEnabled = sentryEnablesSourceMaps(moduleOptions);
+      const mytracelightEnabled = mytracelightEnablesSourceMaps(moduleOptions);
       // Mutate in place so the Vite plugin (which captured this object at registration time) sees the updated values
-      shouldDeleteFilesFallback.client = sentryEnabled && previousSourceMapSettings.client === 'unset';
-      shouldDeleteFilesFallback.server = sentryEnabled && previousSourceMapSettings.server === 'unset';
+      shouldDeleteFilesFallback.client = mytracelightEnabled && previousSourceMapSettings.client === 'unset';
+      shouldDeleteFilesFallback.server = mytracelightEnabled && previousSourceMapSettings.server === 'unset';
 
       if (isDebug) {
-        logSentryEnabledSourceMaps(shouldDeleteFilesFallback, moduleOptions.sourcemaps?.delete);
+        logMyTraceLightEnabledSourceMaps(shouldDeleteFilesFallback, moduleOptions.sourcemaps?.delete);
       }
     }
   });
@@ -91,7 +91,7 @@ export function setupSourceMaps(
 
     const clientPluginOptions = getPluginOptions(moduleOptions);
     addVitePlugin(
-      sentryVitePlugin(
+      mytracelightVitePlugin(
         withClientSourceMapDeletion(
           // Only the generated client config plugin reads the release from the runtime config.
           hasClientConfigFile
@@ -109,7 +109,7 @@ export function setupSourceMaps(
       // The Vite server runs no Nitro, so its SSR output is final and no Rollup plugin uploads it. A plugin of
       // its own injects the release, which the client plugin leaves to the runtime config.
       addVitePlugin(
-        sentryVitePlugin(
+        mytracelightVitePlugin(
           withClientSourceMapDeletion(clientPluginOptions, moduleOptions.sourcemaps, shouldDeleteFilesFallback, true),
         ),
         { dev: false, build: true, client: false },
@@ -135,7 +135,7 @@ export function setupSourceMaps(
       // TODO: Revisit which features the plugin should run when source maps are off. For now it only injects module
       // versions, so `modulesIntegration` reports them when `node_modules` is missing at runtime.
       nitroConfig.rollupConfig.plugins.push(
-        sentryRollupPlugin(
+        mytracelightRollupPlugin(
           getDisabledSourcemapsOptions({
             debug: moduleOptions.debug,
             injectModuleVersions: true,
@@ -150,15 +150,15 @@ export function setupSourceMaps(
     applyNitroSourceMapSettings(nitroConfig, shouldDeleteFilesFallback, moduleOptions.sourcemaps?.delete);
 
     if (isDebug) {
-      console.log('[Sentry] Adding Sentry Rollup plugin to the server runtime.');
+      console.log('[MyTraceLight] Adding MyTraceLight Rollup plugin to the server runtime.');
     }
 
-    // Add Sentry plugin
+    // Add MyTraceLight plugin
     // Runs only on server-side (Nitro)
     const serverPluginOptions = withoutSourceMapDeletion(getPluginOptions(moduleOptions, shouldDeleteFilesFallback));
     // Rollup cannot tell that Nitro's output runs on the server, and it has no root to find the app's `package.json`.
     nitroConfig.rollupConfig.plugins.push(
-      sentryRollupPlugin({
+      mytracelightRollupPlugin({
         ...serverPluginOptions,
         injectModuleVersions: true,
         _metaOptions: { ...serverPluginOptions._metaOptions, projectRoot: nuxt.options.rootDir },
@@ -178,7 +178,7 @@ export function setupSourceMaps(
       rollupConfig.plugins = [
         rollupConfig.plugins,
         {
-          name: 'sentry-nuxt-public-source-map-deletion',
+          name: 'mytracelight-nuxt-public-source-map-deletion',
           // By now the client build is in the public dir, and Nitro has not yet listed its files.
           async buildStart() {
             await deletePublicSourceMaps(getPluginOptions(moduleOptions, shouldDeleteFilesFallback), publicDir);
@@ -202,7 +202,7 @@ export function setupSourceMaps(
  */
 function moveClientReleaseToRuntimeConfig(
   nuxt: Nuxt,
-  moduleOptions: SentryNuxtModuleOptions,
+  moduleOptions: MyTraceLightNuxtModuleOptions,
   pluginOptions: InternalOptions,
 ): InternalOptions {
   if (moduleOptions.release?.inject === false) {
@@ -226,12 +226,12 @@ function normalizePath(path: string): string {
 }
 
 /**
- *  Generates source maps upload options for the Sentry Vite and Rollup plugin.
+ *  Generates source maps upload options for the MyTraceLight Vite and Rollup plugin.
  *
  *  Only exported for Testing purposes.
  */
 export function getPluginOptions(
-  moduleOptions: SentryNuxtModuleOptions,
+  moduleOptions: MyTraceLightNuxtModuleOptions,
   shouldDeleteFilesFallback?: DeletionFallback,
 ): InternalOptions {
   const sourcemapsOptions = moduleOptions.sourcemaps || {};
@@ -239,11 +239,11 @@ export function getPluginOptions(
 
   return {
     applicationKey: moduleOptions.applicationKey,
-    org: moduleOptions.org ?? process.env.SENTRY_ORG,
-    project: moduleOptions.project ?? process.env.SENTRY_PROJECT,
-    authToken: moduleOptions.authToken ?? process.env.SENTRY_AUTH_TOKEN,
+    org: moduleOptions.org ?? process.env.MYTRACELIGHT_ORG,
+    project: moduleOptions.project ?? process.env.MYTRACELIGHT_PROJECT,
+    authToken: moduleOptions.authToken ?? process.env.MYTRACELIGHT_AUTH_TOKEN,
     telemetry: moduleOptions.telemetry ?? true,
-    url: moduleOptions.sentryUrl ?? process.env.SENTRY_URL,
+    url: moduleOptions.mytracelightUrl ?? process.env.MYTRACELIGHT_URL,
     headers: moduleOptions.headers,
     debug: moduleOptions.debug ?? false,
     silent: moduleOptions.silent ?? false,
@@ -282,9 +282,9 @@ export function getPluginOptions(
 
 /**
  * Determines which files to delete after the build. If the user set `filesToDeleteAfterUpload`, we use
- * that. Otherwise we only delete the source maps Sentry generated itself, i.e. when the `sourcemap` setting
- * of a side resolved to `undefined` and Sentry enabled `'hidden'`. This covers the server maps, and the
- * client maps with a builder other than Vite. Sentry deletes them in Nitro's output directories, which are
+ * that. Otherwise we only delete the source maps MyTraceLight generated itself, i.e. when the `sourcemap` setting
+ * of a side resolved to `undefined` and MyTraceLight enabled `'hidden'`. This covers the server maps, and the
+ * client maps with a builder other than Vite. MyTraceLight deletes them in Nitro's output directories, which are
  * only known once Nitro is set up.
  *
  * `sourcemaps.delete: true` deletes the source maps of both sides next to the user's files, and
@@ -292,7 +292,7 @@ export function getPluginOptions(
  * @see https://nuxt.com/docs/4.x/api/nuxt-config#sourcemap
  */
 function resolveFilesToDeleteAfterUpload(
-  moduleOptions: SentryNuxtModuleOptions,
+  moduleOptions: MyTraceLightNuxtModuleOptions,
   shouldDeleteFilesFallback?: DeletionFallback,
 ): string | Array<string> | undefined {
   const deleteOption = moduleOptions.sourcemaps?.delete;
@@ -308,7 +308,7 @@ function resolveFilesToDeleteAfterUpload(
   }
 
   if (typeof filesToDeleteAfterUpload === 'undefined' && shouldDeleteFilesAfterUpload && moduleOptions.debug) {
-    console.log(`[Sentry] Deleting the generated source maps after the upload: ${fallbackFilesToDelete.join(', ')}`);
+    console.log(`[MyTraceLight] Deleting the generated source maps after the upload: ${fallbackFilesToDelete.join(', ')}`);
   }
 
   return filesToDeleteAfterUpload !== undefined
@@ -320,24 +320,24 @@ function resolveFilesToDeleteAfterUpload(
 
 /*  There are multiple ways to set up source maps (https://github.com/getsentry/sentry-javascript/issues/13993 and https://github.com/getsentry/sentry-javascript/pull/15859)
     1. User explicitly disabled source maps
-      - keep this setting (emit a warning that errors won't be unminified in Sentry)
+      - keep this setting (emit a warning that errors won't be unminified in MyTraceLight)
       - We will not upload anything
     2. users enabled source map generation (true, hidden, inline).
       - keep this setting (don't do anything - like deletion - besides uploading)
     3. users did not set source maps generation
-      - we enable 'hidden' source maps generation when Sentry uploads the maps, or when `sourcemaps.delete: false`
+      - we enable 'hidden' source maps generation when MyTraceLight uploads the maps, or when `sourcemaps.delete: false`
         keeps them for a manual upload. Otherwise we leave it unset
       - client with the Vite builder: pass `sdkDeleteSourceMaps: true`, so the maps never reach the build output
       - client with another builder: delete the .map files in Nitro's public dir
       - server: delete the .map files after the build (we emit a log about this)
 
-    Users only have to explicitly enable client source maps. Sentry only overwrites the base Nuxt source map settings as they propagate.
+    Users only have to explicitly enable client source maps. MyTraceLight only overwrites the base Nuxt source map settings as they propagate.
  */
 
 /** only exported for testing  */
 export function changeNuxtSourceMapSettings(
   nuxt: Nuxt,
-  sentryModuleOptions: SentryNuxtModuleOptions,
+  mytracelightModuleOptions: MyTraceLightNuxtModuleOptions,
 ): { client: UserSourceMapSetting; server: UserSourceMapSetting } {
   nuxt.options.sourcemap = nuxt.options.sourcemap ?? { server: undefined, client: undefined };
 
@@ -347,8 +347,8 @@ export function changeNuxtSourceMapSettings(
   };
 
   const nuxtSourceMap = nuxt.options.sourcemap;
-  const isDebug = sentryModuleOptions.debug;
-  const sentryEnabled = sentryEnablesSourceMaps(sentryModuleOptions);
+  const isDebug = mytracelightModuleOptions.debug;
+  const mytracelightEnabled = mytracelightEnablesSourceMaps(mytracelightModuleOptions);
 
   if (typeof nuxtSourceMap === 'string' || typeof nuxtSourceMap === 'boolean' || typeof nuxtSourceMap === 'undefined') {
     switch (nuxtSourceMap) {
@@ -359,14 +359,14 @@ export function changeNuxtSourceMapSettings(
 
       case 'hidden':
       case true:
-        logKeepEnabledSourceMapSetting(sentryModuleOptions, 'sourcemap', (nuxtSourceMap as true).toString());
+        logKeepEnabledSourceMapSetting(mytracelightModuleOptions, 'sourcemap', (nuxtSourceMap as true).toString());
         previousUserSourceMapSetting = { client: 'enabled', server: 'enabled' };
         break;
       case undefined:
-        if (sentryEnabled) {
+        if (mytracelightEnabled) {
           nuxt.options.sourcemap = { server: 'hidden', client: 'hidden' };
-          isDebug && logSentryEnablesSourceMap('sourcemap.client', 'hidden');
-          isDebug && logSentryEnablesSourceMap('sourcemap.server', 'hidden');
+          isDebug && logMyTraceLightEnablesSourceMap('sourcemap.client', 'hidden');
+          isDebug && logMyTraceLightEnablesSourceMap('sourcemap.server', 'hidden');
         }
         previousUserSourceMapSetting = { client: 'unset', server: 'unset' };
         break;
@@ -376,12 +376,12 @@ export function changeNuxtSourceMapSettings(
       warnExplicitlyDisabledSourceMap('sourcemap.client', isDebug);
       previousUserSourceMapSetting.client = 'disabled';
     } else if (['hidden', true].includes(nuxtSourceMap.client)) {
-      logKeepEnabledSourceMapSetting(sentryModuleOptions, 'sourcemap.client', nuxtSourceMap.client.toString());
+      logKeepEnabledSourceMapSetting(mytracelightModuleOptions, 'sourcemap.client', nuxtSourceMap.client.toString());
       previousUserSourceMapSetting.client = 'enabled';
     } else {
-      if (sentryEnabled) {
+      if (mytracelightEnabled) {
         nuxt.options.sourcemap.client = 'hidden';
-        isDebug && logSentryEnablesSourceMap('sourcemap.client', 'hidden');
+        isDebug && logMyTraceLightEnablesSourceMap('sourcemap.client', 'hidden');
       }
       previousUserSourceMapSetting.client = 'unset';
     }
@@ -390,12 +390,12 @@ export function changeNuxtSourceMapSettings(
       warnExplicitlyDisabledSourceMap('sourcemap.server', isDebug);
       previousUserSourceMapSetting.server = 'disabled';
     } else if (['hidden', true].includes(nuxtSourceMap.server)) {
-      logKeepEnabledSourceMapSetting(sentryModuleOptions, 'sourcemap.server', nuxtSourceMap.server.toString());
+      logKeepEnabledSourceMapSetting(mytracelightModuleOptions, 'sourcemap.server', nuxtSourceMap.server.toString());
       previousUserSourceMapSetting.server = 'enabled';
     } else {
-      if (sentryEnabled) {
+      if (mytracelightEnabled) {
         nuxt.options.sourcemap.server = 'hidden';
-        isDebug && logSentryEnablesSourceMap('sourcemap.server', 'hidden');
+        isDebug && logMyTraceLightEnablesSourceMap('sourcemap.server', 'hidden');
       }
       previousUserSourceMapSetting.server = 'unset';
     }
@@ -405,16 +405,16 @@ export function changeNuxtSourceMapSettings(
 }
 
 /** Logs warnings about potentially conflicting source map settings.
- *  Configures `sourcemapExcludeSources` and `sourcemapMinify` in Nitro to make source maps usable in Sentry.
+ *  Configures `sourcemapExcludeSources` and `sourcemapMinify` in Nitro to make source maps usable in MyTraceLight.
  *
  * only exported for testing
  */
 export function validateNitroSourceMapSettings(
   nuxt: { options: { sourcemap?: SourceMapSetting | { server?: SourceMapSetting } } },
   nitroConfig: NitroConfig,
-  sentryModuleOptions: SentryNuxtModuleOptions,
+  mytracelightModuleOptions: MyTraceLightNuxtModuleOptions,
 ): void {
-  const isDebug = sentryModuleOptions.debug;
+  const isDebug = mytracelightModuleOptions.debug;
   const nuxtSourceMap = extractNuxtSourceMapSetting(nuxt, 'server');
 
   // NITRO CONFIG ---
@@ -450,7 +450,7 @@ export function validateNitroSourceMapSettings(
   nitroConfig.experimental = { ...nitroConfig.experimental, sourcemapMinify: false };
   if (isDebug) {
     console.log(
-      '[Sentry] Set `sourcemapExcludeSources: false` (`nitro.rollupConfig.output`) and `sourcemapMinify: false` (`nitro.experimental`) in the Nuxt config. Source maps will now include the actual code to be able to un-minify code snippets in Sentry.',
+      '[MyTraceLight] Set `sourcemapExcludeSources: false` (`nitro.rollupConfig.output`) and `sourcemapMinify: false` (`nitro.experimental`) in the Nuxt config. Source maps will now include the actual code to be able to un-minify code snippets in MyTraceLight.',
     );
   }
 }

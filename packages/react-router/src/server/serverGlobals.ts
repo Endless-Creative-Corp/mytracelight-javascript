@@ -1,9 +1,9 @@
-import { GLOBAL_OBJ } from '@sentry/core';
+import { GLOBAL_OBJ } from '@mytracelight/core';
 
-const SENTRY_SERVER_INSTRUMENTATION_FLAG = '__sentryReactRouterServerInstrumentationUsed';
+const MYTRACELIGHT_SERVER_INSTRUMENTATION_FLAG = '__sentryReactRouterServerInstrumentationUsed';
 
 type GlobalObjWithFlag = typeof GLOBAL_OBJ & {
-  [SENTRY_SERVER_INSTRUMENTATION_FLAG]?: boolean;
+  [MYTRACELIGHT_SERVER_INSTRUMENTATION_FLAG]?: boolean;
 };
 
 /**
@@ -11,12 +11,12 @@ type GlobalObjWithFlag = typeof GLOBAL_OBJ & {
  * @internal
  */
 export function markInstrumentationApiUsed(): void {
-  (GLOBAL_OBJ as GlobalObjWithFlag)[SENTRY_SERVER_INSTRUMENTATION_FLAG] = true;
+  (GLOBAL_OBJ as GlobalObjWithFlag)[MYTRACELIGHT_SERVER_INSTRUMENTATION_FLAG] = true;
 }
 
 /**
  * Check if React Router's instrumentation API is being used on the server.
  */
 export function isInstrumentationApiUsed(): boolean {
-  return !!(GLOBAL_OBJ as GlobalObjWithFlag)[SENTRY_SERVER_INSTRUMENTATION_FLAG];
+  return !!(GLOBAL_OBJ as GlobalObjWithFlag)[MYTRACELIGHT_SERVER_INSTRUMENTATION_FLAG];
 }

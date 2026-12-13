@@ -31,15 +31,15 @@ export const mockExistsSync = (path: fs.PathLike): ReturnType<typeof realExistsS
 export const exitsSync = vi.spyOn(fs, 'existsSync').mockImplementation(mockExistsSync);
 
 // The automocked `readFileSync` returns `undefined`, which `util.parseEnv` rejects when the bundler plugins read
-// `.env.sentry-build-plugin`. Treat that file as missing, the way the real `readFileSync` would.
+// `.env.mytracelight-build-plugin`. Treat that file as missing, the way the real `readFileSync` would.
 vi.spyOn(fs, 'readFileSync').mockImplementation((filePath: fs.PathOrFileDescriptor) => {
-  if (typeof filePath === 'string' && filePath.endsWith('.env.sentry-build-plugin')) {
+  if (typeof filePath === 'string' && filePath.endsWith('.env.mytracelight-build-plugin')) {
     throw Object.assign(new Error(`ENOENT: no such file or directory, open '${filePath}'`), { code: 'ENOENT' });
   }
   return undefined as unknown as string;
 });
 
-/** Mocking of temporary directory creation (so that we have a place to stick files (like `sentry.client.config.js`) in
+/** Mocking of temporary directory creation (so that we have a place to stick files (like `mytracelight.client.config.js`) in
  * order to test that we can find them) */
 
 // Make it so that all temporary folders, either created directly by tests or by the code they're testing, will go into
@@ -49,7 +49,7 @@ const realTmpdir = osReal.tmpdir;
 
 // Including the random number ensures that even if multiple test files using these mocks are running at once, they have
 // separate temporary folders
-const TEMP_DIR_PATH = path.join(realTmpdir(), `sentry-nextjs-test-${Math.random()}`);
+const TEMP_DIR_PATH = path.join(realTmpdir(), `mytracelight-nextjs-test-${Math.random()}`);
 
 vi.spyOn(os, 'tmpdir').mockReturnValue(TEMP_DIR_PATH);
 // In theory, we should always land in the `else` here, but this saves the cases where the prior run got interrupted and

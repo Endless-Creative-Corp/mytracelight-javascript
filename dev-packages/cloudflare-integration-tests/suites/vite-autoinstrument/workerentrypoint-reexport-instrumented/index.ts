@@ -1,7 +1,7 @@
 import { GreeterEntrypoint } from './greeter';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   SELF: Fetcher;
 }
 

@@ -2,9 +2,9 @@
  * Middleware-specific options shared across all Hono runtime adapters.
  * These options are distinct from the SDK initialization options (DSN, sample rates, etc.).
  */
-export interface SentryHonoMiddlewareOptions {
+export interface MyTraceLightHonoMiddlewareOptions {
   /**
-   * Determines whether a given Hono error thrown in the response should be captured and sent to Sentry.
+   * Determines whether a given Hono error thrown in the response should be captured and sent to MyTraceLight.
    *
    * When not provided, the default behavior applies: 3xx and 4xx HTTP errors are
    * considered expected and are not captured. All other errors are captured.

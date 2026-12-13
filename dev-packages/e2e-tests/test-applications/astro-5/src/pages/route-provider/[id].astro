@@ -10,9 +10,9 @@ export const prerender = false;
 </Layout>
 
 <script>
-  import * as Sentry from '@sentry/astro';
+  import * as MyTraceLight from '@mytracelight/astro';
 
   document.getElementById('resolve-route')?.addEventListener('click', () => {
-    document.getElementById('resolved-route')!.textContent = Sentry.resolveCurrentRoute() ?? 'unresolved';
+    document.getElementById('resolved-route')!.textContent = MyTraceLight.resolveCurrentRoute() ?? 'unresolved';
   });
 </script>

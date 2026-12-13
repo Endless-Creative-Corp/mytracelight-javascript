@@ -4,10 +4,10 @@ import type { DsnComponents } from '../../src/types/dsn';
 import type { SdkInfo } from '../../src/types/sdkinfo';
 import { makeDsn } from '../../src/utils/dsn';
 
-const ingestDsn = 'https://abc@xxxx.ingest.sentry.io:1234/subpath/123';
-const dsnPublic = 'https://abc@sentry.io:1234/subpath/123';
+const ingestDsn = 'https://abc@xxxx.ingest.mytracelight.my.id:1234/subpath/123';
+const dsnPublic = 'https://abc@mytracelight.my.id:1234/subpath/123';
 const tunnel = 'https://hello.com/world';
-const sdkInfo = { name: 'sentry.javascript.browser', version: '12.31.12' };
+const sdkInfo = { name: 'mytracelight.javascript.browser', version: '12.31.12' };
 
 const dsnPublicComponents = makeDsn(dsnPublic)!;
 
@@ -19,7 +19,7 @@ describe('API', () => {
         dsnPublicComponents,
         undefined,
         undefined,
-        'https://sentry.io:1234/subpath/api/123/envelope/?sentry_version=7&sentry_key=abc',
+        'https://mytracelight.my.id:1234/subpath/api/123/envelope/?sentry_version=7&sentry_key=abc',
       ],
       ['uses `tunnel` value when called with `tunnel` option', dsnPublicComponents, tunnel, undefined, tunnel],
       [
@@ -34,7 +34,7 @@ describe('API', () => {
         dsnPublicComponents,
         undefined,
         sdkInfo,
-        'https://sentry.io:1234/subpath/api/123/envelope/?sentry_version=7&sentry_key=abc&sentry_client=sentry.javascript.browser%2F12.31.12',
+        'https://mytracelight.my.id:1234/subpath/api/123/envelope/?sentry_version=7&sentry_key=abc&sentry_client=mytracelight.javascript.browser%2F12.31.12',
       ],
     ])(
       '%s',
@@ -56,19 +56,19 @@ describe('API', () => {
         'with Ingest DSN',
         ingestDsn,
         {},
-        'https://xxxx.ingest.sentry.io:1234/subpath/api/embed/error-page/?dsn=https://abc@xxxx.ingest.sentry.io:1234/subpath/123',
+        'https://xxxx.ingest.mytracelight.my.id:1234/subpath/api/embed/error-page/?dsn=https://abc@xxxx.ingest.mytracelight.my.id:1234/subpath/123',
       ],
       [
         'with Public DSN',
         dsnPublic,
         {},
-        'https://sentry.io:1234/subpath/api/embed/error-page/?dsn=https://abc@sentry.io:1234/subpath/123',
+        'https://mytracelight.my.id:1234/subpath/api/embed/error-page/?dsn=https://abc@mytracelight.my.id:1234/subpath/123',
       ],
       [
         'with Public DSN and dynamic options',
         dsnPublic,
         { eventId: 'abc', testy: '2' },
-        'https://sentry.io:1234/subpath/api/embed/error-page/?dsn=https://abc@sentry.io:1234/subpath/123&eventId=abc&testy=2',
+        'https://mytracelight.my.id:1234/subpath/api/embed/error-page/?dsn=https://abc@mytracelight.my.id:1234/subpath/123&eventId=abc&testy=2',
       ],
       [
         'with Public DSN, dynamic options and user name and email',
@@ -80,7 +80,7 @@ describe('API', () => {
             name: 'yo',
           },
         },
-        'https://sentry.io:1234/subpath/api/embed/error-page/?dsn=https://abc@sentry.io:1234/subpath/123&eventId=abc&name=yo&email=email',
+        'https://mytracelight.my.id:1234/subpath/api/embed/error-page/?dsn=https://abc@mytracelight.my.id:1234/subpath/123&eventId=abc&name=yo&email=email',
       ],
       [
         'with Public DSN and user name',
@@ -90,7 +90,7 @@ describe('API', () => {
             name: 'yo',
           },
         },
-        'https://sentry.io:1234/subpath/api/embed/error-page/?dsn=https://abc@sentry.io:1234/subpath/123&name=yo',
+        'https://mytracelight.my.id:1234/subpath/api/embed/error-page/?dsn=https://abc@mytracelight.my.id:1234/subpath/123&name=yo',
       ],
       [
         'with Public DSN and user email',
@@ -100,7 +100,7 @@ describe('API', () => {
             email: 'email',
           },
         },
-        'https://sentry.io:1234/subpath/api/embed/error-page/?dsn=https://abc@sentry.io:1234/subpath/123&email=email',
+        'https://mytracelight.my.id:1234/subpath/api/embed/error-page/?dsn=https://abc@mytracelight.my.id:1234/subpath/123&email=email',
       ],
       [
         'with Public DSN, dynamic options and undefined user',
@@ -109,25 +109,25 @@ describe('API', () => {
           eventId: 'abc',
           user: undefined,
         },
-        'https://sentry.io:1234/subpath/api/embed/error-page/?dsn=https://abc@sentry.io:1234/subpath/123&eventId=abc',
+        'https://mytracelight.my.id:1234/subpath/api/embed/error-page/?dsn=https://abc@mytracelight.my.id:1234/subpath/123&eventId=abc',
       ],
       [
         'with Public DSN and undefined user',
         dsnPublic,
         { user: undefined },
-        'https://sentry.io:1234/subpath/api/embed/error-page/?dsn=https://abc@sentry.io:1234/subpath/123',
+        'https://mytracelight.my.id:1234/subpath/api/embed/error-page/?dsn=https://abc@mytracelight.my.id:1234/subpath/123',
       ],
       [
         'with Public DSN and onClose callback',
         dsnPublic,
         { onClose: () => {} },
-        'https://sentry.io:1234/subpath/api/embed/error-page/?dsn=https://abc@sentry.io:1234/subpath/123',
+        'https://mytracelight.my.id:1234/subpath/api/embed/error-page/?dsn=https://abc@mytracelight.my.id:1234/subpath/123',
       ],
       [
         'with Public DSN and onError callback',
         dsnPublic,
         { onError: () => {} },
-        'https://sentry.io:1234/subpath/api/embed/error-page/?dsn=https://abc@sentry.io:1234/subpath/123',
+        'https://mytracelight.my.id:1234/subpath/api/embed/error-page/?dsn=https://abc@mytracelight.my.id:1234/subpath/123',
       ],
     ])(
       '%s',

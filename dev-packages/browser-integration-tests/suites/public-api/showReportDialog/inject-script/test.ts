@@ -1,24 +1,24 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 
-sentryTest('should inject dialog script into <head> with correct attributes', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should inject dialog script into <head> with correct attributes', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
-  const dialogScriptSelector = 'head > script[src^="https://dsn.ingest.sentry.io/api/embed/error-page"]';
+  const dialogScriptSelector = 'head > script[src^="https://dsn.ingest.mytracelight.my.id/api/embed/error-page"]';
 
   await page.goto(url);
   const dialogScript = await page.waitForSelector(dialogScriptSelector, { state: 'attached' });
   const dialogScriptSrc = await dialogScript.getAttribute('src');
 
-  expect(dialogScriptSrc?.startsWith('https://dsn.ingest.sentry.io/api/embed/error-page/?')).toBe(true);
+  expect(dialogScriptSrc?.startsWith('https://dsn.ingest.mytracelight.my.id/api/embed/error-page/?')).toBe(true);
   // After `?` is searchParams.
 
   const searchParams = new URLSearchParams(new URL(dialogScriptSrc || '').searchParams);
 
-  expect(searchParams.get('dsn')).toBe('https://public@dsn.ingest.sentry.io/1337');
+  expect(searchParams.get('dsn')).toBe('https://public@dsn.ingest.mytracelight.my.id/1337');
   expect(searchParams.get('eventId')).toBe('test_id');
   expect(searchParams.get('name')).toBe('test');
-  expect(searchParams.get('email')).toBe('foo@bar.sentry.io');
+  expect(searchParams.get('email')).toBe('foo@bar.mytracelight.my.id');
   expect(searchParams.get('lang')).toBe('en-nz');
   expect(searchParams.get('title')).toBe('test_title');
   expect(searchParams.get('subtitle')).toBe('test_subtitle');

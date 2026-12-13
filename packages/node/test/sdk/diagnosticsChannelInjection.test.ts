@@ -1,4 +1,4 @@
-import { debug } from '@sentry/core';
+import { debug } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { registerDiagnosticsChannelInjection, detectOrchestrionSetup } = vi.hoisted(() => ({
@@ -6,10 +6,10 @@ const { registerDiagnosticsChannelInjection, detectOrchestrionSetup } = vi.hoist
   detectOrchestrionSetup: vi.fn(),
 }));
 
-vi.mock('@sentry/server-runtime-injection/register', () => ({
+vi.mock('@mytracelight/server-runtime-injection/register', () => ({
   registerDiagnosticsChannelInjection,
 }));
-vi.mock('@sentry/server-utils', async importOriginal => {
+vi.mock('@mytracelight/server-utils', async importOriginal => {
   const actual = (await importOriginal()) as Record<string, unknown>;
   return { ...actual, detectOrchestrionSetup };
 });
@@ -28,7 +28,7 @@ const PUBLIC_DSN = 'https://username@domain/123';
 // integrations capture errors as well as spans). It can be turned off via `enableRuntimeChannelInjection: false`.
 describe('diagnostics-channel injection', () => {
   beforeEach(() => {
-    global.__SENTRY__ = {};
+    global.__MYTRACELIGHT__ = {};
     vi.spyOn(debug, 'enable').mockImplementation(() => undefined);
   });
 
@@ -71,9 +71,9 @@ describe('diagnostics-channel injection', () => {
     expect(detectOrchestrionSetup).toHaveBeenCalledTimes(1);
   });
 
-  it('does not register the injection hooks but still runs detection when the `__SENTRY_CHANNEL_INJECTION__` build flag is false', () => {
+  it('does not register the injection hooks but still runs detection when the `__MYTRACELIGHT_CHANNEL_INJECTION__` build flag is false', () => {
     // Simulates the bundler plugins' `bundleSizeOptimizations.excludeChannelInjection` text-replacing the flag.
-    vi.stubGlobal('__SENTRY_CHANNEL_INJECTION__', false);
+    vi.stubGlobal('__MYTRACELIGHT_CHANNEL_INJECTION__', false);
 
     try {
       init({ dsn: PUBLIC_DSN, tracesSampleRate: 1, enableOpenTelemetrySetup: false });
@@ -90,7 +90,7 @@ describe('diagnostics-channel injection', () => {
 // directly (without going through the Node SDK's `init()`) still install the injection hooks.
 describe('diagnostics-channel injection on direct client construction', () => {
   beforeEach(() => {
-    global.__SENTRY__ = {};
+    global.__MYTRACELIGHT__ = {};
     vi.spyOn(debug, 'enable').mockImplementation(() => undefined);
   });
 
@@ -114,8 +114,8 @@ describe('diagnostics-channel injection on direct client construction', () => {
     expect(registerDiagnosticsChannelInjection).not.toHaveBeenCalled();
   });
 
-  it('does not register the injection hooks when the `__SENTRY_CHANNEL_INJECTION__` build flag is false', () => {
-    vi.stubGlobal('__SENTRY_CHANNEL_INJECTION__', false);
+  it('does not register the injection hooks when the `__MYTRACELIGHT_CHANNEL_INJECTION__` build flag is false', () => {
+    vi.stubGlobal('__MYTRACELIGHT_CHANNEL_INJECTION__', false);
 
     try {
       new NodeClient(getDefaultNodeClientOptions({ enableOpenTelemetrySetup: false }));

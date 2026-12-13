@@ -1,11 +1,11 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { getReplaySnapshot, shouldSkipReplayTest } from '../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest('should not send replays if both sample rates are 0', async ({ getLocalTestUrl, page }) => {
-  await page.route(/^https:\/\/dsn\.ingest\.sentry\.io\//, route => {
+mytracelightTest('should not send replays if both sample rates are 0', async ({ getLocalTestUrl, page }) => {
+  await page.route(/^https:\/\/dsn\.ingest\.mytracelight\.io\//, route => {
     // This should never be called!
     expect(true).toBe(false);
 
@@ -27,5 +27,5 @@ sentryTest('should not send replays if both sample rates are 0', async ({ getLoc
   expect(replay._isEnabled).toBe(false);
   expect(replay.recordingMode).toBe('session');
 
-  // Cannot wait on getFirstSentryEnvelopeRequest, as that never resolves
+  // Cannot wait on getFirstMyTraceLightEnvelopeRequest, as that never resolves
 });

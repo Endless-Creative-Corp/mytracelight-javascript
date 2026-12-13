@@ -1,4 +1,4 @@
-import { SDK_VERSION, SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE } from '@sentry/core';
+import { SDK_VERSION, SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '@mytracelight/core';
 import {
   SENTRY_SEGMENT_NAME_SOURCE,
   SENTRY_SEGMENT_ID,
@@ -144,7 +144,7 @@ test('sends a streamed span envelope with correct spans for a manually started s
           [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
           'sentry.is_localhost': { type: 'boolean', value: false },
           [SENTRY_OP]: { type: 'string', value: 'test' },
-          [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: { type: 'integer', value: 1 },
+          [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: { type: 'integer', value: 1 },
           [SENTRY_SDK_NAME]: { type: 'string', value: EXPECTED_SDK_NAME },
           [SENTRY_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
           [SENTRY_SDK_INTEGRATIONS]: {

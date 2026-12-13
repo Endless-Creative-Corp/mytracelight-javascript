@@ -101,7 +101,7 @@
                   "type": 2,
                   "tagName": "div",
                   "attributes": {
-                    "data-sentry-unmask": ""
+                    "data-mytracelight-unmask": ""
                   },
                   "childNodes": [
                     {
@@ -135,7 +135,7 @@
                   "type": 2,
                   "tagName": "input",
                   "attributes": {
-                    "data-sentry-unmask": "",
+                    "data-mytracelight-unmask": "",
                     "placeholder": "*********** *** ** ******** * *** *** **** ******* ********"
                   },
                   "childNodes": [],
@@ -188,7 +188,7 @@
                   "attributes": {
                     "style": "width:200px;height:200px",
                     "viewBox": "0 0 80 80",
-                    "data-sentry-unblock": ""
+                    "data-mytracelight-unblock": ""
                   },
                   "childNodes": [
                     {
@@ -245,7 +245,7 @@
                   "type": 2,
                   "tagName": "img",
                   "attributes": {
-                    "data-sentry-unblock": "",
+                    "data-mytracelight-unblock": "",
                     "style": "width:100px;height:100px",
                     "src": "file:///none.png"
                   },

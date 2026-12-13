@@ -2,9 +2,9 @@
  * @vitest-environment jsdom
  */
 
-import type * as BrowserUtils from '@sentry/browser-utils';
-import type { Scope, User } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import type * as BrowserUtils from '@mytracelight/browser-utils';
+import type { Scope, User } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { browserSessionIntegration } from '../../src/integrations/browsersession';
 
@@ -12,8 +12,8 @@ const scopeHolder = vi.hoisted(() => ({ current: undefined as unknown as FakeIso
 
 const historyHandlers = vi.hoisted(() => ({ current: [] as Array<(data: { from?: string; to?: string }) => void> }));
 
-vi.mock('@sentry/core', async importActual => {
-  const actual = (await importActual()) as typeof SentryCore;
+vi.mock('@mytracelight/core', async importActual => {
+  const actual = (await importActual()) as typeof MyTraceLightCore;
   return {
     ...actual,
     startSession: vi.fn(),
@@ -24,7 +24,7 @@ vi.mock('@sentry/core', async importActual => {
 
 // Capture the registered history handler so navigation can be driven deterministically,
 // while keeping the real `whenIdleOrHidden` (the tests drive its timers/events directly).
-vi.mock('@sentry/browser-utils', async importActual => {
+vi.mock('@mytracelight/browser-utils', async importActual => {
   const actual = (await importActual()) as typeof BrowserUtils;
   return {
     ...actual,
@@ -91,15 +91,15 @@ describe('browserSessionIntegration', () => {
   it('starts the session synchronously but defers the initial capture until the browser is idle', () => {
     setupBrowserSession({ lifecycle: 'page' });
 
-    expect(SentryCore.startSession).toHaveBeenCalledTimes(1);
-    expect(SentryCore.startSession).toHaveBeenCalledWith({ ignoreDuration: true });
+    expect(MyTraceLightCore.startSession).toHaveBeenCalledTimes(1);
+    expect(MyTraceLightCore.startSession).toHaveBeenCalledWith({ ignoreDuration: true });
 
     // The send must not happen synchronously during init.
-    expect(SentryCore.captureSession).not.toHaveBeenCalled();
+    expect(MyTraceLightCore.captureSession).not.toHaveBeenCalled();
 
     vi.runAllTimers();
 
-    expect(SentryCore.captureSession).toHaveBeenCalledTimes(1);
+    expect(MyTraceLightCore.captureSession).toHaveBeenCalledTimes(1);
   });
 
   it('captures the session immediately when the page is already hidden', () => {
@@ -107,20 +107,20 @@ describe('browserSessionIntegration', () => {
 
     setupBrowserSession({ lifecycle: 'page' });
 
-    expect(SentryCore.captureSession).toHaveBeenCalledTimes(1);
+    expect(MyTraceLightCore.captureSession).toHaveBeenCalledTimes(1);
   });
 
   it('flushes the deferred session when the page is hidden before the browser goes idle', () => {
     setupBrowserSession({ lifecycle: 'page' });
-    expect(SentryCore.captureSession).not.toHaveBeenCalled();
+    expect(MyTraceLightCore.captureSession).not.toHaveBeenCalled();
 
     setVisibilityState('hidden');
     window.dispatchEvent(new Event('visibilitychange'));
-    expect(SentryCore.captureSession).toHaveBeenCalledTimes(1);
+    expect(MyTraceLightCore.captureSession).toHaveBeenCalledTimes(1);
 
     // The idle fallback must not send the session a second time.
     vi.runAllTimers();
-    expect(SentryCore.captureSession).toHaveBeenCalledTimes(1);
+    expect(MyTraceLightCore.captureSession).toHaveBeenCalledTimes(1);
   });
 
   it('does not send a separate envelope for user data set before the initial capture', () => {
@@ -129,62 +129,62 @@ describe('browserSessionIntegration', () => {
     // User set during page load (before idle): folded into the deferred initial session,
     // so it must not trigger its own send.
     scopeHolder.current.setUser({ id: '1337' });
-    expect(SentryCore.captureSession).not.toHaveBeenCalled();
+    expect(MyTraceLightCore.captureSession).not.toHaveBeenCalled();
 
     vi.runAllTimers();
 
     // Only the (single) deferred initial session is sent.
-    expect(SentryCore.captureSession).toHaveBeenCalledTimes(1);
+    expect(MyTraceLightCore.captureSession).toHaveBeenCalledTimes(1);
   });
 
   it('captures an update when user data changes after the initial capture', () => {
     setupBrowserSession({ lifecycle: 'page' });
     vi.runAllTimers();
-    expect(SentryCore.captureSession).toHaveBeenCalledTimes(1);
+    expect(MyTraceLightCore.captureSession).toHaveBeenCalledTimes(1);
 
     // User set after the initial session was sent: emits a dedicated update envelope.
     scopeHolder.current.setUser({ id: '1337' });
-    expect(SentryCore.captureSession).toHaveBeenCalledTimes(2);
+    expect(MyTraceLightCore.captureSession).toHaveBeenCalledTimes(2);
   });
 
   it('does not re-send the navigation session when navigation happens before the deferred initial capture', () => {
     setupBrowserSession({ lifecycle: 'route' });
 
     // The initial capture is deferred, so nothing is sent synchronously.
-    expect(SentryCore.captureSession).not.toHaveBeenCalled();
+    expect(MyTraceLightCore.captureSession).not.toHaveBeenCalled();
 
     // User navigates before the browser goes idle: a new session is started and sent.
     navigate('/initial', '/next');
-    expect(SentryCore.startSession).toHaveBeenCalledTimes(2);
-    expect(SentryCore.captureSession).toHaveBeenCalledTimes(1);
+    expect(MyTraceLightCore.startSession).toHaveBeenCalledTimes(2);
+    expect(MyTraceLightCore.captureSession).toHaveBeenCalledTimes(1);
 
     // The deferred idle callback now fires. Since the navigation already sent the current
     // session, the deferred capture must not re-send it.
     vi.runAllTimers();
-    expect(SentryCore.captureSession).toHaveBeenCalledTimes(1);
+    expect(MyTraceLightCore.captureSession).toHaveBeenCalledTimes(1);
   });
 
   it('still captures a session on navigation that happens after the initial capture', () => {
     setupBrowserSession({ lifecycle: 'route' });
 
     vi.runAllTimers();
-    expect(SentryCore.captureSession).toHaveBeenCalledTimes(1);
+    expect(MyTraceLightCore.captureSession).toHaveBeenCalledTimes(1);
 
     navigate('/initial', '/next');
-    expect(SentryCore.startSession).toHaveBeenCalledTimes(2);
-    expect(SentryCore.captureSession).toHaveBeenCalledTimes(2);
+    expect(MyTraceLightCore.startSession).toHaveBeenCalledTimes(2);
+    expect(MyTraceLightCore.captureSession).toHaveBeenCalledTimes(2);
   });
 
   it('does not capture again when the user reference changes but id and ip stay the same', () => {
     setupBrowserSession({ lifecycle: 'page' });
     vi.runAllTimers();
-    expect(SentryCore.captureSession).toHaveBeenCalledTimes(1);
+    expect(MyTraceLightCore.captureSession).toHaveBeenCalledTimes(1);
 
     scopeHolder.current.setUser({ id: '1337', email: 'a@example.com' });
-    expect(SentryCore.captureSession).toHaveBeenCalledTimes(2);
+    expect(MyTraceLightCore.captureSession).toHaveBeenCalledTimes(2);
 
     // Same id and ip_address (only unrelated fields change) -> no extra capture.
     scopeHolder.current.setUser({ id: '1337', email: 'b@example.com' });
-    expect(SentryCore.captureSession).toHaveBeenCalledTimes(2);
+    expect(MyTraceLightCore.captureSession).toHaveBeenCalledTimes(2);
   });
 });

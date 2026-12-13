@@ -2,20 +2,20 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { createSentryBuildPluginManager } from '../../src/core/build-plugin-manager';
+import { createMyTraceLightBuildPluginManager } from '../../src/core/build-plugin-manager';
 
 const { mockSourcemapUpload } = vi.hoisted(() => ({ mockSourcemapUpload: vi.fn() }));
 
-vi.mock('sentry', () => ({
-  createSentrySDK: () => ({
+vi.mock('../../src/core/mytracelight-cli', () => ({
+  createMyTraceLightSDK: () => ({
     release: { create: vi.fn(), finalize: vi.fn(), 'set-commits': vi.fn(), deploy: vi.fn() },
     sourcemap: { upload: mockSourcemapUpload, inject: vi.fn() },
     run: vi.fn(),
   }),
 }));
 
-vi.mock('../../src/core/sentry/telemetry', async () => ({
-  ...(await vi.importActual('../../src/core/sentry/telemetry')),
+vi.mock('../../src/core/mytracelight/telemetry', async () => ({
+  ...(await vi.importActual('../../src/core/mytracelight/telemetry')),
   safeFlushTelemetry: vi.fn(),
 }));
 
@@ -29,7 +29,7 @@ function chunk(debugId: string): string {
 const MAP = JSON.stringify({ version: 3, sources: ['/abs/src/index.ts'], mappings: 'AAAA' });
 
 function createManager(rewriteSources?: (source: string) => string) {
-  return createSentryBuildPluginManager(
+  return createMyTraceLightBuildPluginManager(
     {
       authToken: 't',
       org: 'o',
@@ -48,11 +48,11 @@ describe('createUploadStaging', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockSourcemapUpload.mockResolvedValue(undefined);
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-staging-test-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-staging-test-'));
   });
 
   afterEach(() => {
-    delete process.env['SENTRY_TEST_OVERRIDE_TEMP_DIR'];
+    delete process.env['MYTRACELIGHT_TEST_OVERRIDE_TEMP_DIR'];
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
@@ -128,7 +128,7 @@ describe('createUploadStaging', () => {
   });
 
   it('does not stage chunks excluded by `sourcemaps.ignore` and leaves them uncounted', async () => {
-    const manager = createSentryBuildPluginManager(
+    const manager = createMyTraceLightBuildPluginManager(
       {
         authToken: 't',
         org: 'o',
@@ -180,8 +180,8 @@ describe('createUploadStaging', () => {
     expect(fs.existsSync(staging.dir)).toBe(false);
   });
 
-  it('keeps the folder on discard when SENTRY_TEST_OVERRIDE_TEMP_DIR is set', async () => {
-    process.env['SENTRY_TEST_OVERRIDE_TEMP_DIR'] = tmpDir;
+  it('keeps the folder on discard when MYTRACELIGHT_TEST_OVERRIDE_TEMP_DIR is set', async () => {
+    process.env['MYTRACELIGHT_TEST_OVERRIDE_TEMP_DIR'] = tmpDir;
     const manager = createManager();
     const staging = await manager.createUploadStaging();
 
@@ -210,7 +210,7 @@ describe('createUploadStaging', () => {
       expect(fs.existsSync(staging.dir)).toBe(true);
       expect(errorSpy).toHaveBeenCalledTimes(1);
       expect(errorSpy).toHaveBeenCalledWith(
-        `The upload did not run. The source maps were kept in ${staging.dir}. Upload them with \`sentry sourcemap upload ${staging.dir}\`.`,
+        `The upload did not run. The source maps were kept in ${staging.dir}. Upload them with \`mytracelight sourcemap upload ${staging.dir}\`.`,
       );
     } finally {
       fs.rmSync(staging.dir, { recursive: true, force: true });
@@ -339,7 +339,7 @@ describe('createUploadStaging', () => {
     });
 
     it('discards the staging folder when the upload cannot run', async () => {
-      const manager = createSentryBuildPluginManager(
+      const manager = createMyTraceLightBuildPluginManager(
         { org: 'o', project: 'p', release: { name: 'r' }, telemetry: false },
         { buildTool: 'rollup', loggerPrefix: '[test]' },
       );
@@ -374,7 +374,7 @@ describe('createUploadStaging', () => {
         const result = await manager.uploadSourcemaps([], { staging });
 
         expect(result).toEqual({ uploaded: false, uploadedSourceMapPaths: [] });
-        expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining(`sentry sourcemap upload ${staging.dir}`));
+        expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining(`mytracelight sourcemap upload ${staging.dir}`));
         expect(fs.existsSync(staging.dir)).toBe(true);
       } finally {
         await staging.discard();
@@ -439,7 +439,7 @@ describe('sourceMaps', () => {
     ['upload disabled', { org: 'o', project: 'p', authToken: 't', sourcemaps: { disable: true as const } }],
     ['an empty assets list', { org: 'o', project: 'p', authToken: 't', sourcemaps: { assets: [] } }],
   ])('reports that no upload is possible with %s', (_, options) => {
-    const manager = createSentryBuildPluginManager(
+    const manager = createMyTraceLightBuildPluginManager(
       { ...options, release: { name: 'r' }, telemetry: false },
       { buildTool: 'rollup', loggerPrefix: '[test]' },
     );
@@ -466,7 +466,7 @@ describe('sourceMaps', () => {
   });
 
   it('is inert on a disabled plugin', async () => {
-    const manager = createSentryBuildPluginManager(
+    const manager = createMyTraceLightBuildPluginManager(
       { disable: true, org: 'o', project: 'p', authToken: 't' },
       { buildTool: 'rollup', loggerPrefix: '[test]' },
     );

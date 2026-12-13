@@ -1,18 +1,18 @@
-import * as Sentry from '@sentry/node';
-import { waitForDebuggerReady } from '@sentry-internal/test-utils';
+import * as MyTraceLight from '@mytracelight/node';
+import { waitForDebuggerReady } from '@mytracelight-internal/test-utils';
 
 setTimeout(() => {
   process.exit();
 }, 10000);
 
-Sentry.init({
-  dsn: process.env.SENTRY_DSN,
+MyTraceLight.init({
+  dsn: process.env.MYTRACELIGHT_DSN,
   release: '1.0',
-  integrations: [Sentry.anrIntegration({ captureStackTrace: true, anrThreshold: 100 })],
+  integrations: [MyTraceLight.anrIntegration({ captureStackTrace: true, anrThreshold: 100 })],
 });
 
-Sentry.setUser({ email: 'person@home.com' });
-Sentry.addBreadcrumb({ message: 'important message!' });
+MyTraceLight.setUser({ email: 'person@home.com' });
+MyTraceLight.addBreadcrumb({ message: 'important message!' });
 
 function longWork() {
   let n = 1;

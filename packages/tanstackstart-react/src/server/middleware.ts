@@ -1,11 +1,11 @@
-import { isObjectLike, addNonEnumerableProperty } from '@sentry/core';
-import type { Span } from '@sentry/node';
-import { getActiveSpan, startSpanManual, withActiveSpan } from '@sentry/node';
+import { isObjectLike, addNonEnumerableProperty } from '@mytracelight/core';
+import type { Span } from '@mytracelight/node';
+import { getActiveSpan, startSpanManual, withActiveSpan } from '@mytracelight/node';
 import type { MiddlewareWrapperOptions, TanStackMiddlewareBase } from '../common/types';
 import { getMiddlewareSpanOptions } from './utils';
 
-const SENTRY_WRAPPED = '__SENTRY_WRAPPED__';
-export const SENTRY_INTERNAL = '__SENTRY_INTERNAL__';
+const MYTRACELIGHT_WRAPPED = '__MYTRACELIGHT_WRAPPED__';
+export const MYTRACELIGHT_INTERNAL = '__MYTRACELIGHT_INTERNAL__';
 
 /**
  * Creates a proxy for the next function that ends the current span and restores the parent span.
@@ -34,17 +34,17 @@ function getNextProxy<T extends (...args: unknown[]) => unknown>(
 }
 
 /**
- * Wraps a TanStack Start middleware with Sentry instrumentation to create spans.
+ * Wraps a TanStack Start middleware with MyTraceLight instrumentation to create spans.
  */
-function wrapMiddlewareWithSentry<T extends TanStackMiddlewareBase>(
+function wrapMiddlewareWithMyTraceLight<T extends TanStackMiddlewareBase>(
   middleware: T,
   options: MiddlewareWrapperOptions,
 ): T {
   if (
-    (middleware as TanStackMiddlewareBase & { [SENTRY_WRAPPED]?: boolean })[SENTRY_WRAPPED] ||
-    (middleware as TanStackMiddlewareBase & { [SENTRY_INTERNAL]?: boolean })[SENTRY_INTERNAL]
+    (middleware as TanStackMiddlewareBase & { [MYTRACELIGHT_WRAPPED]?: boolean })[MYTRACELIGHT_WRAPPED] ||
+    (middleware as TanStackMiddlewareBase & { [MYTRACELIGHT_INTERNAL]?: boolean })[MYTRACELIGHT_INTERNAL]
   ) {
-    // already instrumented or internal Sentry middleware
+    // already instrumented or internal MyTraceLight middleware
     return middleware;
   }
 
@@ -82,21 +82,21 @@ function wrapMiddlewareWithSentry<T extends TanStackMiddlewareBase>(
     });
 
     // mark as instrumented
-    addNonEnumerableProperty(middleware, SENTRY_WRAPPED, true);
+    addNonEnumerableProperty(middleware, MYTRACELIGHT_WRAPPED, true);
   }
 
   return middleware;
 }
 
 /**
- * Wraps multiple TanStack Start middlewares with Sentry instrumentation.
+ * Wraps multiple TanStack Start middlewares with MyTraceLight instrumentation.
  * Object keys are used as span names to avoid users having to specify this manually.
  *
  * @example
  * ```ts
- * import { wrapMiddlewaresWithSentry } from '@sentry/tanstackstart-react';
+ * import { wrapMiddlewaresWithMyTraceLight } from '@mytracelight/tanstackstart-react';
  *
- * const wrappedMiddlewares = wrapMiddlewaresWithSentry({
+ * const wrappedMiddlewares = wrapMiddlewaresWithMyTraceLight({
  *   authMiddleware,
  *   loggingMiddleware,
  * });
@@ -107,8 +107,8 @@ function wrapMiddlewareWithSentry<T extends TanStackMiddlewareBase>(
  * @param middlewares - An object containing middlewares
  * @returns An array of wrapped middlewares
  */
-export function wrapMiddlewaresWithSentry<T extends TanStackMiddlewareBase>(middlewares: Record<string, T>): T[] {
+export function wrapMiddlewaresWithMyTraceLight<T extends TanStackMiddlewareBase>(middlewares: Record<string, T>): T[] {
   return Object.entries(middlewares).map(([name, middleware]) => {
-    return wrapMiddlewareWithSentry(middleware, { name });
+    return wrapMiddlewareWithMyTraceLight(middleware, { name });
   });
 }

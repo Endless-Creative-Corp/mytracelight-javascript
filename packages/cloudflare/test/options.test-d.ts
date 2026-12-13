@@ -2,17 +2,17 @@ import { DurableObject, WorkerEntrypoint, WorkflowEntrypoint } from 'cloudflare:
 import { describe, it } from 'vitest';
 import type { CloudflareOptions } from '../src/client';
 import { defineCloudflareOptions } from '../src/defineCloudflareOptions';
-import { instrumentAgentWithSentry, instrumentDurableObjectWithSentry } from '../src/durableobject';
+import { instrumentAgentWithMyTraceLight, instrumentDurableObjectWithMyTraceLight } from '../src/durableobject';
 import { instrumentWorkerEntrypoint } from '../src/instrumentations/instrumentWorkerEntrypoint';
-import { sentryPagesPlugin } from '../src/pages-plugin';
-import { withSentry } from '../src/withSentry';
-import { instrumentWorkflowWithSentry } from '../src/workflows';
+import { mytracelightPagesPlugin } from '../src/pages-plugin';
+import { withMyTraceLight } from '../src/withMyTraceLight';
+import { instrumentWorkflowWithMyTraceLight } from '../src/workflows';
 
 interface TestEnv {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
-const dsn = 'https://public@dsn.ingest.sentry.io/1337';
+const dsn = 'https://public@dsn.ingest.mytracelight.my.id/1337';
 
 const handler = {
   fetch(): Response {
@@ -45,32 +45,32 @@ declare const makeOptions: () => CloudflareOptions;
 describe('options are checked for unknown keys', () => {
   it('rejects an unknown key alongside valid ones', () => {
     // @ts-expect-error - `wrongKey` is not a CloudflareOptions key
-    withSentry(env => ({ dsn: env.SENTRY_DSN, wrongKey: 123 }), handler);
+    withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN, wrongKey: 123 }), handler);
   });
 
   it('rejects an options object where every key is unknown', () => {
     // @ts-expect-error - `tracesSampleRte` is a typo for `tracesSampleRate`
-    withSentry(() => ({ tracesSampleRte: 1 }), handler);
+    withMyTraceLight(() => ({ tracesSampleRte: 1 }), handler);
   });
 
   it('rejects a wrong value type on a known key', () => {
     // @ts-expect-error - `tracesSampleRate` is a number
-    withSentry(() => ({ dsn, tracesSampleRate: 'high' }), handler);
+    withMyTraceLight(() => ({ dsn, tracesSampleRate: 'high' }), handler);
   });
 
   it('rejects a callback returning a function instead of options', () => {
     // @ts-expect-error - the options factory was returned instead of called
-    withSentry(() => makeOptions, handler);
+    withMyTraceLight(() => makeOptions, handler);
   });
 
-  it('rejects unknown keys in instrumentDurableObjectWithSentry', () => {
+  it('rejects unknown keys in instrumentDurableObjectWithMyTraceLight', () => {
     // @ts-expect-error - `wrongKey` is not a CloudflareOptions key
-    instrumentDurableObjectWithSentry(() => ({ dsn, wrongKey: 1 }), TestDurableObject);
+    instrumentDurableObjectWithMyTraceLight(() => ({ dsn, wrongKey: 1 }), TestDurableObject);
   });
 
-  it('rejects unknown keys in instrumentAgentWithSentry', () => {
+  it('rejects unknown keys in instrumentAgentWithMyTraceLight', () => {
     // @ts-expect-error - `wrongKey` is not a CloudflareOptions key
-    instrumentAgentWithSentry(() => ({ dsn, wrongKey: 1 }), TestDurableObject);
+    instrumentAgentWithMyTraceLight(() => ({ dsn, wrongKey: 1 }), TestDurableObject);
   });
 
   it('rejects unknown keys in instrumentWorkerEntrypoint', () => {
@@ -78,9 +78,9 @@ describe('options are checked for unknown keys', () => {
     instrumentWorkerEntrypoint(() => ({ dsn, wrongKey: 1 }), TestWorkerEntrypoint);
   });
 
-  it('rejects unknown keys in instrumentWorkflowWithSentry', () => {
+  it('rejects unknown keys in instrumentWorkflowWithMyTraceLight', () => {
     // @ts-expect-error - `wrongKey` is not a CloudflareOptions key
-    instrumentWorkflowWithSentry(() => ({ dsn, wrongKey: 1 }), TestWorkflow);
+    instrumentWorkflowWithMyTraceLight(() => ({ dsn, wrongKey: 1 }), TestWorkflow);
   });
 
   it('rejects unknown keys in defineCloudflareOptions', () => {
@@ -90,19 +90,19 @@ describe('options are checked for unknown keys', () => {
     defineCloudflareOptions({ dsn, wrongKey: 1 });
   });
 
-  it('rejects unknown keys in sentryPagesPlugin', () => {
+  it('rejects unknown keys in mytracelightPagesPlugin', () => {
     // @ts-expect-error - `wrongKey` is not a CloudflareOptions key
-    sentryPagesPlugin(() => ({ dsn, wrongKey: 1 }));
+    mytracelightPagesPlugin(() => ({ dsn, wrongKey: 1 }));
     // @ts-expect-error - `wrongKey` is not a CloudflareOptions key
-    sentryPagesPlugin({ dsn, wrongKey: 1 });
+    mytracelightPagesPlugin({ dsn, wrongKey: 1 });
   });
 });
 
 describe('valid options keep compiling', () => {
   it('accepts known keys, including Cloudflare-specific ones', () => {
-    withSentry(
+    withMyTraceLight(
       env => ({
-        dsn: env.SENTRY_DSN,
+        dsn: env.MYTRACELIGHT_DSN,
         tracesSampleRate: 1,
         serverName: 'my-worker',
         rpcTracePropagationBindings: ['ORDERS', /^SVC_/],
@@ -117,22 +117,22 @@ describe('valid options keep compiling', () => {
   });
 
   it('accepts arbitrary keys under `_experiments`', () => {
-    withSentry(() => ({ _experiments: { someExperimentalFlag: true } }), handler);
+    withMyTraceLight(() => ({ _experiments: { someExperimentalFlag: true } }), handler);
   });
 
   it('accepts an undefined return, conditional or not', () => {
-    withSentry(() => undefined, handler);
-    withSentry(() => (flag ? { dsn } : undefined), handler);
+    withMyTraceLight(() => undefined, handler);
+    withMyTraceLight(() => (flag ? { dsn } : undefined), handler);
   });
 
   it('accepts a pre-typed options object and spreads of it', () => {
-    withSentry(() => preTypedOptions, handler);
-    withSentry(() => ({ ...preTypedOptions, dsn }), handler);
+    withMyTraceLight(() => preTypedOptions, handler);
+    withMyTraceLight(() => ({ ...preTypedOptions, dsn }), handler);
   });
 
   it('still infers the env from the handler', () => {
-    withSentry(env => {
-      const envDsn: string = env.SENTRY_DSN;
+    withMyTraceLight(env => {
+      const envDsn: string = env.MYTRACELIGHT_DSN;
       return { dsn: envDsn };
     }, handler);
   });

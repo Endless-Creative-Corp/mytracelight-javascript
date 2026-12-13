@@ -1,9 +1,9 @@
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
-import { getFirstSentryEnvelopeRequest } from '../../../../utils/helpers';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
+import { getFirstMyTraceLightEnvelopeRequest } from '../../../../utils/helpers';
 
-sentryTest(
+mytracelightTest(
   'Instrumentation does not fail when using frozen callback for setTimeout',
   async ({ getLocalTestUrl, page }) => {
     const bundleKey = process.env.PW_BUNDLE || '';
@@ -17,7 +17,7 @@ sentryTest(
       logMessages.push(msg.text());
     });
 
-    const eventData = await getFirstSentryEnvelopeRequest<Event>(page, url);
+    const eventData = await getFirstMyTraceLightEnvelopeRequest<Event>(page, url);
 
     // It still captures the error
     expect(eventData.exception?.values).toHaveLength(1);
@@ -38,7 +38,7 @@ sentryTest(
       expect(logMessages).toEqual(
         expect.arrayContaining([
           expect.stringContaining(
-            'Sentry Logger [log]: Failed to add non-enumerable property "__sentry_wrapped__" to object function callback()',
+            'MyTraceLight Logger [log]: Failed to add non-enumerable property "__sentry_wrapped__" to object function callback()',
           ),
         ]),
       );

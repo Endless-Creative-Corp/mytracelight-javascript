@@ -68,7 +68,7 @@ interface CallFrame {
 }
 
 /**
- * Converts Debugger.CallFrame to Sentry StackFrame
+ * Converts Debugger.CallFrame to MyTraceLight StackFrame
  */
 export function callFrameToStackFrame(
   frame: CallFrame,

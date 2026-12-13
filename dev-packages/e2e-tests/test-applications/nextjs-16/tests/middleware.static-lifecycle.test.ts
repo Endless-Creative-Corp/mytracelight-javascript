@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError, waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForError, waitForTransaction } from '@mytracelight-internal/test-utils';
 import { isDevMode } from './isDevMode';
 
 test('Should create a transaction for middleware', async ({ request }) => {
@@ -24,7 +24,7 @@ test('Should create a transaction for middleware', async ({ request }) => {
   expect(middlewareTransaction.request?.method).toBe('GET');
   expect(middlewareTransaction.request?.url).toContain('/api/endpoint-behind-middleware');
 
-  // The build-time `wrapMiddlewareWithSentry` wrapper used to start a second, redundant `middleware` span nested inside
+  // The build-time `wrapMiddlewareWithMyTraceLight` wrapper used to start a second, redundant `middleware` span nested inside
   // the `Middleware.execute` span.
   const nestedMiddlewareSpans = middlewareTransaction.spans?.filter(
     span => span.op === 'middleware' && span.data?.['next.span_type'] !== 'Middleware.execute',

@@ -1,6 +1,6 @@
 import { createClient } from '@clickhouse/client-web';
 
-// The real web client runs in workerd, with its methods instrumented by the Sentry Vite plugin.
+// The real web client runs in workerd, with its methods instrumented by the MyTraceLight Vite plugin.
 // Only the HTTP responses are mocked, so this needs neither a ClickHouse service nor credentials.
 export default {
   async fetch() {

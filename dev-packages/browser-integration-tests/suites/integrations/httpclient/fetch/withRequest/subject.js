@@ -1,4 +1,4 @@
-const request = new Request('http://sentry-test.io/foo', {
+const request = new Request('http://mytracelight-test.io/foo', {
   method: 'POST',
   credentials: 'include',
   headers: {

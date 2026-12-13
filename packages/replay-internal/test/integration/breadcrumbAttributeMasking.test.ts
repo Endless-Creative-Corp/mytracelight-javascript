@@ -3,7 +3,7 @@
  */
 
 import '../utils/mock-internal-setTimeout';
-import type { Breadcrumb } from '@sentry/core';
+import type { Breadcrumb } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Replay } from '../../src/integration';
 import type { ReplayConfiguration } from '../../src/types';
@@ -23,7 +23,7 @@ describe('Integration | breadcrumb attribute masking', () => {
     vi.restoreAllMocks();
   });
 
-  describe.each(['data-sentry-component', 'data-sentry-element'])('%s', attribute => {
+  describe.each(['data-mytracelight-component', 'data-mytracelight-element'])('%s', attribute => {
     it.each([
       {
         label: 'configured masking',
@@ -32,7 +32,7 @@ describe('Integration | breadcrumb attribute masking', () => {
       },
       {
         label: 'explicit unmasking',
-        options: { maskAttributes: [attribute], unmask: ['.sentry-unmask'] },
+        options: { maskAttributes: [attribute], unmask: ['.mytracelight-unmask'] },
         expected: 'Account PIN > Pay Alice',
       },
       {
@@ -55,10 +55,10 @@ describe('Integration | breadcrumb attribute masking', () => {
       });
       integration = sdk.integration;
       const parent = document.createElement('div');
-      parent.className = 'sentry-unmask';
+      parent.className = 'mytracelight-unmask';
       parent.setAttribute(attribute, 'Account PIN');
       const target = document.createElement('button');
-      target.className = 'sentry-unmask';
+      target.className = 'mytracelight-unmask';
       target.setAttribute(attribute, 'Pay Alice');
       parent.appendChild(target);
       const event = new Event('click');
@@ -113,9 +113,9 @@ describe('Integration | breadcrumb attribute masking', () => {
     },
     {
       label: 'explicit unmasking',
-      options: { unmask: ['.sentry-unmask'] },
+      options: { unmask: ['.mytracelight-unmask'] },
       expected:
-        'button#secret.private.sentry-unmask[aria-label="Pay Alice"][name="account"][title="Account PIN"][alt="Alice"]',
+        'button#secret.private.mytracelight-unmask[aria-label="Pay Alice"][name="account"][title="Account PIN"][alt="Alice"]',
     },
     {
       label: 'an empty attribute mask list',
@@ -144,7 +144,7 @@ describe('Integration | breadcrumb attribute masking', () => {
     target.title = 'Account PIN';
     target.setAttribute('alt', 'Alice');
     if ('unmask' in options) {
-      target.classList.add('sentry-unmask');
+      target.classList.add('mytracelight-unmask');
     }
     const event = new Event('click');
     target.dispatchEvent(event);

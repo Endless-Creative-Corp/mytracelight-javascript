@@ -18,7 +18,7 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { GEN_AI_CHAT, GEN_AI_EXECUTE_TOOL, GEN_AI_INVOKE_AGENT } from '@sentry/conventions/op';
-import type { SerializedStreamedSpanContainer } from '@sentry/core';
+import type { SerializedStreamedSpanContainer } from '@mytracelight/core';
 import { afterAll, describe, expect } from 'vitest';
 import { GEN_AI_TOOL_CALL_ID_ATTRIBUTE } from '../../../../../packages/server-utils/src/ai/core/gen-ai-attributes';
 import { supports } from '../../../utils';
@@ -84,7 +84,7 @@ describe.runIf(supports({ min: 22 }))('pi-durable integration', () => {
             }
 
             // Mapped from pi-ai's shape to the conventions: the tool calls and tool results the
-            // second request carries are what Sentry's conversation view renders.
+            // second request carries are what MyTraceLight's conversation view renders.
             expect(JSON.parse(String(chats[0]!.attributes[GEN_AI_INPUT_MESSAGES]?.value))).toEqual([
               { role: 'user', parts: [{ type: 'text', content: 'What is the weather in Berlin?' }] },
             ]);

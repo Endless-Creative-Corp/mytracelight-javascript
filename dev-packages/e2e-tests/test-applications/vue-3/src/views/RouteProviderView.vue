@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import * as Sentry from '@sentry/vue';
+import * as MyTraceLight from '@mytracelight/vue';
 import { onMounted, ref } from 'vue';
 
 const route = ref<string>();
 
 onMounted(() => {
-  route.value = Sentry.resolveCurrentRoute() ?? 'unresolved';
+  route.value = MyTraceLight.resolveCurrentRoute() ?? 'unresolved';
 });
 </script>
 

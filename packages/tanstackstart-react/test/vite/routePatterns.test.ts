@@ -14,9 +14,9 @@ describe('makeRoutePatternPlugin', () => {
   it('bundles the SDK into server environments of a build', () => {
     const build = { command: 'build', mode: 'production' } as const;
 
-    expect(configEnvironment('ssr', {}, build)).toEqual({ resolve: { noExternal: ['@sentry/tanstackstart-react'] } });
+    expect(configEnvironment('ssr', {}, build)).toEqual({ resolve: { noExternal: ['@mytracelight/tanstackstart-react'] } });
     expect(configEnvironment('nitro', { consumer: 'server' }, build)).toEqual({
-      resolve: { noExternal: ['@sentry/tanstackstart-react'] },
+      resolve: { noExternal: ['@mytracelight/tanstackstart-react'] },
     });
   });
 
@@ -112,7 +112,7 @@ describe('findRouteTreeFile', () => {
   let root: string;
 
   beforeEach(() => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-tanstackstart-route-tree-'));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-tanstackstart-route-tree-'));
   });
 
   afterEach(() => {

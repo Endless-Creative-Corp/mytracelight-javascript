@@ -4,7 +4,7 @@ import * as path from 'path';
 import { EntryPlugin, webpack } from 'webpack';
 import type { Compiler, Configuration, Stats } from 'webpack';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { sentryWebpackPlugin } from '../../src/webpack/index';
+import { mytracelightWebpackPlugin } from '../../src/webpack/index';
 
 function build(config: Configuration): Promise<Stats> {
   return new Promise((resolve, reject) => {
@@ -44,7 +44,7 @@ describe('child compiler injection', () => {
   let tmpDir: string;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-webpack-child-compiler-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-webpack-child-compiler-'));
     fs.writeFileSync(path.join(tmpDir, 'entry.js'), 'globalThis.applicationLoaded = true;\n');
     fs.writeFileSync(path.join(tmpDir, 'worker.js'), 'globalThis.workerLoaded = true;\n');
   });
@@ -62,7 +62,7 @@ describe('child compiler injection', () => {
       entry: './entry.js',
       output: { path: outDir, filename: 'bundle.js' },
       plugins: [
-        sentryWebpackPlugin({
+        mytracelightWebpackPlugin({
           release: { name: 'child-compiler-release' },
           sourcemaps: { disable: true },
           telemetry: false,

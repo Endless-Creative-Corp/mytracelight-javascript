@@ -1,13 +1,13 @@
-const checkoutSpan = Sentry.startInactiveSpan({ name: 'checkout-flow' });
-Sentry.setActiveSpanInBrowser(checkoutSpan);
+const checkoutSpan = MyTraceLight.startInactiveSpan({ name: 'checkout-flow' });
+MyTraceLight.setActiveSpanInBrowser(checkoutSpan);
 
-Sentry.startSpan({ name: 'checkout-step-1' }, () => {
-  Sentry.startSpan({ name: 'checkout-step-1-1' }, () => {
+MyTraceLight.startSpan({ name: 'checkout-step-1' }, () => {
+  MyTraceLight.startSpan({ name: 'checkout-step-1-1' }, () => {
     // ... `
   });
 });
 
-Sentry.startSpan({ name: 'checkout-step-2' }, () => {
+MyTraceLight.startSpan({ name: 'checkout-step-2' }, () => {
   // ... `
 });
 

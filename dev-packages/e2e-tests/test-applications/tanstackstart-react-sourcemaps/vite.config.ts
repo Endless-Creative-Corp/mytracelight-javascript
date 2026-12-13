@@ -1,4 +1,4 @@
-import { sentryTanstackStart } from '@sentry/tanstackstart-react/vite';
+import { mytracelightTanstackStart } from '@mytracelight/tanstackstart-react/vite';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import viteReact from '@vitejs/plugin-react-swc';
 import { nitro } from 'nitro/vite';
@@ -6,7 +6,7 @@ import * as fs from 'node:fs';
 import { defineConfig } from 'vite';
 
 // A chunk without mappable source, such as Nitro's runtime, gets a debug ID but no source map to
-// upload. Recorded before the Sentry plugin removes the maps in its own `generateBundle` hook.
+// upload. Recorded before the MyTraceLight plugin removes the maps in its own `generateBundle` hook.
 function recordChunksWithoutSourceMap() {
   return {
     name: 'record-chunks-without-source-map',
@@ -27,8 +27,8 @@ function recordChunksWithoutSourceMap() {
   };
 }
 
-// `manual-upload`: Sentry uploads nothing and keeps the maps it turned on, for an upload with the CLI.
-// `delete-all`: the app turns source maps on itself, and Sentry removes them.
+// `manual-upload`: MyTraceLight uploads nothing and keeps the maps it turned on, for an upload with the CLI.
+// `delete-all`: the app turns source maps on itself, and MyTraceLight removes them.
 const variant = process.env.E2E_VARIANT;
 
 export default defineConfig({
@@ -39,8 +39,8 @@ export default defineConfig({
     nitro(),
     viteReact(),
     recordChunksWithoutSourceMap(),
-    sentryTanstackStart({
-      sentryUrl: 'http://localhost:3032',
+    mytracelightTanstackStart({
+      mytracelightUrl: 'http://localhost:3032',
       authToken: process.env.E2E_NO_UPLOAD ? undefined : 'fake-auth-token',
       org: 'test-org',
       project: 'test-project',

@@ -1,6 +1,6 @@
 import type { Context, SpanContext, TextMapGetter, TextMapPropagator, TextMapSetter } from '@opentelemetry/api';
 import { context, trace, TraceFlags } from '@opentelemetry/api';
-import type { continueTrace, DynamicSamplingContext } from '@sentry/core';
+import type { continueTrace, DynamicSamplingContext } from '@mytracelight/core';
 import {
   _INTERNAL_safeMathRandom,
   baggageHeaderToDynamicSamplingContext,
@@ -13,27 +13,27 @@ import {
   isTracingSuppressed,
   propagationContextFromHeaders,
   shouldContinueTrace,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { getScopesFromContext, setScopesOnContext } from './utils/contextData';
 import { makeTraceState } from './utils/makeTraceState';
 
-const SENTRY_TRACE_HEADER = 'sentry-trace';
-const SENTRY_BAGGAGE_HEADER = 'baggage';
+const MYTRACELIGHT_TRACE_HEADER = 'sentry-trace';
+const MYTRACELIGHT_BAGGAGE_HEADER = 'baggage';
 const W3C_TRACEPARENT_HEADER = 'traceparent';
 
 /**
- * A minimal OpenTelemetry `TextMapPropagator` that injects and extracts Sentry trace data.
+ * A minimal OpenTelemetry `TextMapPropagator` that injects and extracts MyTraceLight trace data.
  *
  * This propagator only supports injecting/extracting from current context, for simplicity sake.
  * It will bail and do nothing if using a different context.
  */
-export class SentryPropagator implements TextMapPropagator {
+export class MyTraceLightPropagator implements TextMapPropagator {
   /** @inheritDoc */
   public inject(ctx: Context, carrier: unknown, setter: TextMapSetter): void {
     if (ctx !== context.active()) {
       consoleSandbox(() => {
         console.warn(
-          'SentryPropagator: Injecting trace data of a different context than the active one is not supported. Skipping injection.',
+          'MyTraceLightPropagator: Injecting trace data of a different context than the active one is not supported. Skipping injection.',
         );
       });
       return;
@@ -46,13 +46,13 @@ export class SentryPropagator implements TextMapPropagator {
     const { propagateTraceparent } = getClient()?.getOptions() ?? {};
 
     // Pick trace data from the current scope
-    const { 'sentry-trace': sentryTrace, baggage, traceparent } = getTraceData({ propagateTraceparent });
+    const { 'sentry-trace': mytracelightTrace, baggage, traceparent } = getTraceData({ propagateTraceparent });
 
-    if (sentryTrace) {
-      setter.set(carrier, SENTRY_TRACE_HEADER, sentryTrace);
+    if (mytracelightTrace) {
+      setter.set(carrier, MYTRACELIGHT_TRACE_HEADER, mytracelightTrace);
     }
     if (baggage) {
-      setter.set(carrier, SENTRY_BAGGAGE_HEADER, baggage);
+      setter.set(carrier, MYTRACELIGHT_BAGGAGE_HEADER, baggage);
     }
     if (traceparent) {
       setter.set(carrier, W3C_TRACEPARENT_HEADER, traceparent);
@@ -61,26 +61,26 @@ export class SentryPropagator implements TextMapPropagator {
 
   /** @inheritDoc */
   public extract(ctx: Context, carrier: unknown, getter: TextMapGetter): Context {
-    const maybeSentryTraceHeader: string | string[] | undefined = getter.get(carrier, SENTRY_TRACE_HEADER);
-    const baggage = getter.get(carrier, SENTRY_BAGGAGE_HEADER);
+    const maybeMyTraceLightTraceHeader: string | string[] | undefined = getter.get(carrier, MYTRACELIGHT_TRACE_HEADER);
+    const baggage = getter.get(carrier, MYTRACELIGHT_BAGGAGE_HEADER);
 
-    const sentryTrace = Array.isArray(maybeSentryTraceHeader) ? maybeSentryTraceHeader[0] : maybeSentryTraceHeader;
+    const mytracelightTrace = Array.isArray(maybeMyTraceLightTraceHeader) ? maybeMyTraceLightTraceHeader[0] : maybeMyTraceLightTraceHeader;
 
     // Add remote parent span context. If there is no incoming trace, this returns the context as-is.
-    return getContextWithRemoteActiveSpanAndScopes(ctx, { sentryTrace, baggage });
+    return getContextWithRemoteActiveSpanAndScopes(ctx, { mytracelightTrace, baggage });
   }
 
   /** @inheritDoc */
   public fields(): string[] {
-    return [SENTRY_TRACE_HEADER, SENTRY_BAGGAGE_HEADER, W3C_TRACEPARENT_HEADER];
+    return [MYTRACELIGHT_TRACE_HEADER, MYTRACELIGHT_BAGGAGE_HEADER, W3C_TRACEPARENT_HEADER];
   }
 }
 
 function getContextWithRemoteActiveSpan(
   ctx: Context,
-  { sentryTrace, baggage }: Parameters<typeof continueTrace>[0],
+  { mytracelightTrace, baggage }: Parameters<typeof continueTrace>[0],
 ): Context {
-  const propagationContext = propagationContextFromHeaders(sentryTrace, baggage);
+  const propagationContext = propagationContextFromHeaders(mytracelightTrace, baggage);
 
   const { traceId, parentSpanId, sampled, dsc } = propagationContext;
 

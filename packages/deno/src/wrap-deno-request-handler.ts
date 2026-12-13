@@ -1,7 +1,7 @@
-import type { Client } from '@sentry/core';
-import { debug, getClient, withIsolationScope } from '@sentry/core';
-import type { ServerRequestOptions } from '@sentry/core/server';
-import { wrapServerRequestHandler } from '@sentry/server-utils/request-handler';
+import type { Client } from '@mytracelight/core';
+import { debug, getClient, withIsolationScope } from '@mytracelight/core';
+import type { ServerRequestOptions } from '@mytracelight/core/server';
+import { wrapServerRequestHandler } from '@mytracelight/server-utils/request-handler';
 
 export type RequestHandlerWrapperOptions<Addr extends Deno.Addr> = {
   request: Request;

@@ -1,18 +1,18 @@
-import { GLOBAL_OBJ } from '@sentry/core';
+import { GLOBAL_OBJ } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createAstroRouteProvider } from '../../src/client/routeProvider';
 
 let originalDocument: unknown;
 let originalLocation: unknown;
 
-/** Mirrors what the Astro middleware injects: an encoded route on a `sentry-route-name` meta tag. */
+/** Mirrors what the Astro middleware injects: an encoded route on a `mytracelight-route-name` meta tag. */
 function renderPage(pathname: string, routeName: string | undefined): void {
   const meta = routeName
     ? { getAttribute: (attr: string) => (attr === 'content' ? encodeURIComponent(routeName) : null) }
     : null;
 
   (GLOBAL_OBJ as { document?: unknown }).document = {
-    querySelector: (selector: string) => (selector === 'meta[name=sentry-route-name]' ? meta : null),
+    querySelector: (selector: string) => (selector === 'meta[name=mytracelight-route-name]' ? meta : null),
   };
   (GLOBAL_OBJ as { location?: unknown }).location = { pathname };
 }

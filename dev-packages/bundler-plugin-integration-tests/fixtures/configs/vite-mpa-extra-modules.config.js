@@ -1,3 +1,3 @@
-export const sentryConfig = {
+export const mytracelightConfig = {
   telemetry: false,
 };

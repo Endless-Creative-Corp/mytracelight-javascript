@@ -17,8 +17,8 @@ import {
 } from '../utils/spanUtils';
 import { timestampInSeconds } from '../utils/time';
 import { _INTERNAL_ensureBrowserSpanStreaming } from './browserSpanApi';
-import { SentryNonRecordingSpan, spanIsNonRecordingSpan } from './sentryNonRecordingSpan';
-import { SentrySpan } from './sentrySpan';
+import { MyTraceLightNonRecordingSpan, spanIsNonRecordingSpan } from './mytracelightNonRecordingSpan';
+import { MyTraceLightSpan } from './mytracelightSpan';
 import { SPAN_STATUS_ERROR, SPAN_STATUS_OK } from './spanstatus';
 import { startInactiveSpan } from './trace';
 import { setCapturedScopesOnSpan } from './utils';
@@ -127,9 +127,9 @@ export function startIdleSpan(startSpanOptions: StartSpanOptions, options: Parti
   if (!client || !hasSpansEnabled()) {
     // The placeholder is a thin marker; it carries no sampling decision or DSC. Both are read from
     // the scope: the sampling decision in `getTraceData`, the DSC in `getDynamicSamplingContextFromSpan`.
-    const span = new SentryNonRecordingSpan({ traceId: scope.getPropagationContext().traceId });
+    const span = new MyTraceLightNonRecordingSpan({ traceId: scope.getPropagationContext().traceId });
 
-    // Capture scopes so consumers (e.g. SentryTraceProvider) can read them and so the DSC can be
+    // Capture scopes so consumers (e.g. MyTraceLightTraceProvider) can read them and so the DSC can be
     // resolved from the scope by `getDynamicSamplingContextFromSpan`.
     setCapturedScopesOnSpan(span, scope, getIsolationScope());
 
@@ -379,7 +379,7 @@ export function startIdleSpan(startSpanOptions: StartSpanOptions, options: Parti
         _finished ||
         startedSpan === span ||
         !!spanToJSON(startedSpan).end_timestamp ||
-        (startedSpan instanceof SentrySpan && startedSpan.isStandaloneSpan())
+        (startedSpan instanceof MyTraceLightSpan && startedSpan.isStandaloneSpan())
       ) {
         return;
       }

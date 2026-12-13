@@ -1,6 +1,6 @@
-import type { SentrySpan, Span, SpanTimeInput, StartSpanOptions } from '@sentry/core';
-import { spanToStaticSpanJSON, withActiveSpan } from '@sentry/core';
-import { startInactiveSpan } from '@sentry/core/browser';
+import type { MyTraceLightSpan, Span, SpanTimeInput, StartSpanOptions } from '@mytracelight/core';
+import { spanToStaticSpanJSON, withActiveSpan } from '@mytracelight/core';
+import { startInactiveSpan } from '@mytracelight/core/browser';
 import { WINDOW } from '../types';
 
 /**
@@ -23,9 +23,9 @@ export function startAndEndSpan(
 ): Span | undefined {
   const parentStartTime = spanToStaticSpanJSON(parentSpan).start_timestamp;
   if (parentStartTime && parentStartTime > startTimeInSeconds) {
-    // We can only do this for SentrySpans...
-    if (typeof (parentSpan as Partial<SentrySpan>).updateStartTime === 'function') {
-      (parentSpan as SentrySpan).updateStartTime(startTimeInSeconds);
+    // We can only do this for MyTraceLightSpans...
+    if (typeof (parentSpan as Partial<MyTraceLightSpan>).updateStartTime === 'function') {
+      (parentSpan as MyTraceLightSpan).updateStartTime(startTimeInSeconds);
     }
   }
 

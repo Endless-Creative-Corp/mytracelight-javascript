@@ -15,9 +15,9 @@ type SourceMap = {
 
 export function runBundler(command: string, opt: ExecSyncOptions, outDir?: string): void {
   if (outDir) {
-    // The `sentry` CLI dependency is overridden with a recording stub (fixtures/sentry-stub) that
-    // writes the invoked args to `sentry-cli-mock.json` instead of talking to Sentry.
-    opt.env = { ...opt.env, SENTRY_TEST_OUT_DIR: outDir };
+    // The `mytracelight` CLI dependency is overridden with a recording stub (fixtures/mytracelight-stub) that
+    // writes the invoked args to `mytracelight-cli-mock.json` instead of talking to MyTraceLight.
+    opt.env = { ...opt.env, MYTRACELIGHT_TEST_OUT_DIR: outDir };
   }
 
   execSync(command, { stdio: DEBUG ? "inherit" : "ignore", ...opt });
@@ -61,13 +61,13 @@ export function readAllFiles(
           map.sources = map.sources.map((c) => c.replace(/\\/g, "/"));
           map.sourcesContent = map.sourcesContent.map((c) => c.replace(/\r\n/g, "\n"));
           contents = JSON.stringify(map);
-        } else if (entry === "sentry-cli-mock.json") {
+        } else if (entry === "mytracelight-cli-mock.json") {
           // Remove the temporary directory path too
           contents = contents.replace(
-            /"[^"]+sentry-bundler-plugin-upload[^"]*"/g,
-            '"sentry-bundler-plugin-upload-path"'
+            /"[^"]+mytracelight-bundler-plugin-upload[^"]*"/g,
+            '"mytracelight-bundler-plugin-upload-path"'
           );
-        } else if (entry === "sentry-telemetry.json") {
+        } else if (entry === "mytracelight-telemetry.json") {
           // Remove the temporary directory path too
           contents = contents
             .replace(
@@ -83,7 +83,7 @@ export function readAllFiles(
             .replace(/"start_timestamp":[\d.]+/g, '"start_timestamp":START_TIMESTAMP')
             .replace(/"timestamp":[\d.]+/g, '"timestamp":TIMESTAMP')
             .replace(/"release":"[\d.]+(?:-[\w.]+)?"/g, '"release":"PLUGIN_VERSION"')
-            // Normalize the Sentry SDK version (from the bundled-out, now-external `@sentry/core`).
+            // Normalize the MyTraceLight SDK version (from the bundled-out, now-external `@mytracelight/core`).
             // It tracks the live monorepo version and would otherwise rot this snapshot on every release.
             .replace(/"version":"[\d.]+(?:-[\w.]+)?"/g, '"version":"SDK_VERSION"')
             .replace(/"sample_rand":"\d.?\d*"/g, '"sample_rand":"SAMPLE_RAND"');
@@ -109,7 +109,7 @@ export function readAllFiles(
 const tempDirs: string[] = [];
 
 export function createTempDir(): string {
-  const tempDir = mkdtempSync(join(tmpdir(), `sentry-bundler-plugin-${randomUUID()}`));
+  const tempDir = mkdtempSync(join(tmpdir(), `mytracelight-bundler-plugin-${randomUUID()}`));
   tempDirs.push(tempDir);
   return tempDir;
 }
@@ -121,12 +121,12 @@ process.on("exit", () => {
 });
 
 /**
- * Runs a callback with a fake Sentry server running on an auto-allocated port.
+ * Runs a callback with a fake MyTraceLight server running on an auto-allocated port.
  * The server returns 503 errors for all requests.
  * Automatically starts and stops the server.
  * The allocated port is passed to the callback.
  */
-export async function withFakeSentryServer(
+export async function withFakeMyTraceLightServer(
   callback: (port: string) => void | Promise<void>
 ): Promise<void> {
   const { createServer } = await import("node:http");
@@ -134,10 +134,10 @@ export async function withFakeSentryServer(
   const server = createServer((req, res) => {
     if (DEBUG) {
       // eslint-disable-next-line no-console
-      console.log("[FAKE SENTRY] incoming request", req.url);
+      console.log("[FAKE MYTRACELIGHT] incoming request", req.url);
     }
     res.statusCode = 503;
-    res.end("Error: Sentry unreachable");
+    res.end("Error: MyTraceLight unreachable");
   });
 
   // Listen on port 0 to get an auto-allocated port
@@ -155,7 +155,7 @@ export async function withFakeSentryServer(
 
   if (DEBUG) {
     // eslint-disable-next-line no-console
-    console.log(`[FAKE SENTRY] running on http://localhost:${port}/`);
+    console.log(`[FAKE MYTRACELIGHT] running on http://localhost:${port}/`);
   }
 
   try {

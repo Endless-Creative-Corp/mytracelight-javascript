@@ -1,4 +1,4 @@
-import type { Mixins, VueSentry } from './tracing';
+import type { Mixins, VueMyTraceLight } from './tracing';
 import type { Vue } from './types';
 
 const instrumentedApps = new WeakSet<Vue>();
@@ -7,10 +7,10 @@ const instrumentedApps = new WeakSet<Vue>();
  * The mixin hooks only check `$root === this` to detect the root component, so a self-referential
  * stand-in works in place of the real instance, which does not exist yet at wrap time.
  */
-function createRootViewModel(): VueSentry {
+function createRootViewModel(): VueMyTraceLight {
   const vm: { $root?: unknown; $props: Record<string, unknown> } = { $props: {} };
   vm.$root = vm;
-  return vm as unknown as VueSentry;
+  return vm as unknown as VueMyTraceLight;
 }
 
 /**
@@ -38,7 +38,7 @@ export function instrumentAppMountWithoutMixin(app: Vue, mixins: Mixins): void {
   instrumentedApps.add(app);
 
   // `createTracingMixins` always merges `DEFAULT_HOOKS`, so the `mount` pair exists.
-  const mountHooks = mixins as Partial<Record<'beforeMount' | 'mounted', (this: VueSentry) => void>>;
+  const mountHooks = mixins as Partial<Record<'beforeMount' | 'mounted', (this: VueMyTraceLight) => void>>;
 
   appWithMount.mount = function (...args: unknown[]): unknown {
     mountHooks.beforeMount?.call(vm);

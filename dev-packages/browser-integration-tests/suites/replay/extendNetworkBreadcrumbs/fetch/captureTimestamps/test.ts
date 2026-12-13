@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequest } from '../../../../../utils/helpers';
 import {
   collectReplayRequests,
@@ -7,21 +7,21 @@ import {
   shouldSkipReplayTest,
 } from '../../../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest('captures correct timestamps', async ({ getLocalTestUrl, page, browserName }) => {
+mytracelightTest('captures correct timestamps', async ({ getLocalTestUrl, page, browserName }) => {
   // These are a bit flaky on non-chromium browsers
   if (browserName !== 'chromium') {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
-  await page.route('http://sentry-test.io/foo', route => {
+  await page.route('http://mytracelight-test.io/foo', route => {
     return route.fulfill({
       status: 200,
     });
   });
 
-  await page.route(/^https:\/\/dsn\.ingest\.sentry\.io\//, async route => {
+  await page.route(/^https:\/\/dsn\.ingest\.mytracelight\.io\//, async route => {
     await new Promise(resolve => setTimeout(resolve, 10));
     return route.fulfill({
       status: 200,
@@ -39,12 +39,12 @@ sentryTest('captures correct timestamps', async ({ getLocalTestUrl, page, browse
   await page.goto(url);
 
   await page.evaluate(() => {
-    fetch('http://sentry-test.io/foo', {
+    fetch('http://mytracelight-test.io/foo', {
       method: 'POST',
       body: '{"foo":"bar"}',
     }).then(() => {
-      // @ts-expect-error Sentry is a global
-      Sentry.captureException('test error');
+      // @ts-expect-error MyTraceLight is a global
+      MyTraceLight.captureException('test error');
     });
   });
 

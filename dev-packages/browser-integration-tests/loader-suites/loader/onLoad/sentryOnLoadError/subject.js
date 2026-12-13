@@ -1,1 +1,0 @@
-Sentry.captureException('Test exception');

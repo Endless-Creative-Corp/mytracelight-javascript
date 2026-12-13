@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getSpanOp, SerializedStreamedSpan, waitForError } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp, SerializedStreamedSpan, waitForError } from '@mytracelight-internal/test-utils';
 import { runAgentTurn } from './utils';
 
 const APP = 'cloudflare-mastra';
@@ -96,7 +96,7 @@ test('captures Mastra agent spans (invoke_agent, chat, execute_tool) with inputs
 
 test('captures a Mastra tool error as an issue and marks the tool span', async ({ baseURL }) => {
   // A thrown tool error surfaces both ways: reflected on the exporter's tool span (error status +
-  // `error.type`) and captured as a Sentry issue with the real error and stack, from the Mastra
+  // `error.type`) and captured as a MyTraceLight issue with the real error and stack, from the Mastra
   // integration (mechanism `auto.ai.mastra`). `fail_now` is unique to this test, so both the errored
   // tool span and the captured error isolate this turn.
   const erroredToolSpanPromise = collectStreamedSpans(APP, spansOfTrace =>

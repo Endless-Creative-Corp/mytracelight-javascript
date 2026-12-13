@@ -5,14 +5,14 @@ In v8, manual initialization of the SDK will work as follows.
 ## Classic initialization
 
 ```ts
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: 'xxx',
 });
 ```
 
-This will initialize the SDK with all defaults & make it the currently active Sentry instance. This will continue to use
+This will initialize the SDK with all defaults & make it the currently active MyTraceLight instance. This will continue to use
 the existing global, isolation & current scope, and just bind the client to it.
 
 ## Using multiple clients in Node
@@ -21,24 +21,24 @@ In an environment with multiple execution contexts (e.g. Node), you can setup mu
 different contexts, like this:
 
 ```js
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 
 // Sets up the _default_ client
-Sentry.init({
+MyTraceLight.init({
   dsn: 'xxx',
 });
 
 // One execution context with client A
-Sentry.withScope(() => {
+MyTraceLight.withScope(() => {
   const clientA = new Client();
-  Sentry.setCurrentClient(clientA); // binds this client to the current execution context only!
+  MyTraceLight.setCurrentClient(clientA); // binds this client to the current execution context only!
   clientA.init();
 });
 
 // One execution context with client B
-Sentry.withScope(() => {
+MyTraceLight.withScope(() => {
   const clientB = new Client();
-  Sentry.setCurrentClient(clientB); // binds this client to the current execution context only!
+  MyTraceLight.setCurrentClient(clientB); // binds this client to the current execution context only!
   clientB.init();
 });
 ```
@@ -50,7 +50,7 @@ however, create further clients and use them manually:
 
 ```js
 // Default client - this is used everywhere
-Sentry.init({
+MyTraceLight.init({
   dsn: 'xxx',
 });
 

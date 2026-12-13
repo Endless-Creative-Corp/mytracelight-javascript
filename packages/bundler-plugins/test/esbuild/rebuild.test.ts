@@ -3,7 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import * as esbuild from 'esbuild';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { sentryEsbuildPlugin } from '../../src/esbuild';
+import { mytracelightEsbuildPlugin } from '../../src/esbuild';
 
 const DEBUG_ID_MARKER = /sentry-dbid-([0-9a-f-]{36})/;
 
@@ -13,7 +13,7 @@ describe('rebuilds', () => {
   let outDir: string;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-esbuild-rebuild-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-esbuild-rebuild-'));
     entry = path.join(tmpDir, 'entry.js');
     outDir = path.join(tmpDir, 'dist');
     fs.writeFileSync(entry, 'export const answer = 42;\nconsole.log(answer);\n');
@@ -36,7 +36,7 @@ describe('rebuilds', () => {
       sourcemap: true,
       outdir: outDir,
       absWorkingDir: tmpDir,
-      plugins: [sentryEsbuildPlugin({ telemetry: false, sourcemaps: { disable: 'disable-upload' } })],
+      plugins: [mytracelightEsbuildPlugin({ telemetry: false, sourcemaps: { disable: 'disable-upload' } })],
     });
 
     try {

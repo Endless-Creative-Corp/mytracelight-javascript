@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import { DurableObject } from 'cloudflare:workers';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   TEST_DURABLE_OBJECT: DurableObjectNamespace;
 }
 
@@ -16,7 +16,7 @@ class TestDurableObjectBase extends DurableObject<Env> {
     const results: string[] = [];
 
     for (let i = 1; i <= 5; i++) {
-      await Sentry.startSpan({ name: `task-${i}`, op: 'task' }, async () => {
+      await MyTraceLight.startSpan({ name: `task-${i}`, op: 'task' }, async () => {
         // Simulate async work
         await new Promise<void>(resolve => setTimeout(resolve, 1));
         results.push(`done-${i}`);
@@ -27,17 +27,17 @@ class TestDurableObjectBase extends DurableObject<Env> {
   }
 }
 
-export const TestDurableObject = Sentry.instrumentDurableObjectWithSentry(
+export const TestDurableObject = MyTraceLight.instrumentDurableObjectWithMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1.0,
   }),
   TestDurableObjectBase,
 );
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1.0,
     rpcTracePropagationBindings: ['TEST_DURABLE_OBJECT'],
   }),

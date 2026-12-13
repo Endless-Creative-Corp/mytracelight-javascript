@@ -19,13 +19,13 @@ import type { Client } from './client';
 import { getClient } from './currentScopes';
 import { setHttpStatus, SPAN_STATUS_ERROR, spanIsIgnored } from './tracing';
 import { startInactiveSpan } from './tracing/trace';
-import { SentryNonRecordingSpan } from './tracing/sentryNonRecordingSpan';
+import { MyTraceLightNonRecordingSpan } from './tracing/mytracelightNonRecordingSpan';
 import { hasSpanStreamingEnabled } from './tracing/spans/hasSpanStreamingEnabled';
 import type { FetchBreadcrumbHint } from './types/breadcrumb';
 import type { HandlerDataFetch } from './types/instrument';
 import type { ResponseHookInfo } from './types/request';
 import type { Span, SpanAttributes, SpanOrigin } from './types/span';
-import { SENTRY_BAGGAGE_KEY_PREFIX } from './utils/baggage';
+import { MYTRACELIGHT_BAGGAGE_KEY_PREFIX } from './utils/baggage';
 import {
   filterCollectedUrl,
   filterCollectedUrlFragment,
@@ -117,7 +117,7 @@ export function instrumentFetchRequest(
   const span =
     shouldCreateSpanResult && shouldEmitSpan
       ? startInactiveSpan(getSpanStartOptions(url, method, spanOrigin, client, urlBase))
-      : new SentryNonRecordingSpan();
+      : new MyTraceLightNonRecordingSpan();
   const spanForTraceHeaders = spanIsIgnored(span) && hasParent ? undefined : span;
 
   if (shouldCreateSpanResult && !shouldEmitSpan) {
@@ -187,9 +187,9 @@ export function _callOnRequestSpanEnd(
  * and unit tests
  *
  * Baggage handling:
- * 1. No previous baggage header → include Sentry baggage
- * 2. Previous baggage has no Sentry entries → merge Sentry baggage in
- * 3. Previous baggage already has Sentry entries → leave as-is (may be user-defined)
+ * 1. No previous baggage header → include MyTraceLight baggage
+ * 2. Previous baggage has no MyTraceLight entries → merge MyTraceLight baggage in
+ * 3. Previous baggage already has MyTraceLight entries → leave as-is (may be user-defined)
  */
 // eslint-disable-next-line complexity -- yup it's this complicated :(
 export function _INTERNAL_getTracingHeadersForFetchRequest(
@@ -205,12 +205,12 @@ export function _INTERNAL_getTracingHeadersForFetchRequest(
   propagateTraceparent?: boolean,
 ): PolymorphicRequestHeaders | undefined {
   const traceHeaders = getTraceData({ span, propagateTraceparent });
-  const sentryTrace = traceHeaders['sentry-trace'];
+  const mytracelightTrace = traceHeaders['sentry-trace'];
   const baggage = traceHeaders.baggage;
   const traceparent = traceHeaders.traceparent;
 
   // Nothing to do, when we return undefined here, the original headers will be used
-  if (!sentryTrace) {
+  if (!mytracelightTrace) {
     return undefined;
   }
 
@@ -218,16 +218,16 @@ export function _INTERNAL_getTracingHeadersForFetchRequest(
 
   if (!originalHeaders) {
     return {
-      'sentry-trace': sentryTrace,
+      'sentry-trace': mytracelightTrace,
       ...(baggage && { baggage }),
       ...(traceparent && { traceparent }),
     };
   } else if (isHeaders(originalHeaders)) {
     const newHeaders = new Headers(originalHeaders);
 
-    // We don't want to override manually added sentry headers
+    // We don't want to override manually added mytracelight headers
     if (!newHeaders.get('sentry-trace')) {
-      newHeaders.set('sentry-trace', sentryTrace);
+      newHeaders.set('sentry-trace', mytracelightTrace);
     }
 
     if (propagateTraceparent && traceparent && !newHeaders.get('traceparent')) {
@@ -239,7 +239,7 @@ export function _INTERNAL_getTracingHeadersForFetchRequest(
 
       if (!prevBaggageHeader) {
         newHeaders.set('baggage', baggage);
-      } else if (!baggageHeaderHasSentryBaggageValues(prevBaggageHeader)) {
+      } else if (!baggageHeaderHasMyTraceLightBaggageValues(prevBaggageHeader)) {
         newHeaders.set('baggage', `${prevBaggageHeader},${baggage}`);
       }
     }
@@ -249,19 +249,19 @@ export function _INTERNAL_getTracingHeadersForFetchRequest(
     const newHeaders = [...originalHeaders];
 
     if (!newHeaders.find(header => header[0] === 'sentry-trace')) {
-      newHeaders.push(['sentry-trace', sentryTrace]);
+      newHeaders.push(['sentry-trace', mytracelightTrace]);
     }
 
     if (propagateTraceparent && traceparent && !newHeaders.find(header => header[0] === 'traceparent')) {
       newHeaders.push(['traceparent', traceparent]);
     }
 
-    const prevBaggageHeaderWithSentryValues = originalHeaders.find(
+    const prevBaggageHeaderWithMyTraceLightValues = originalHeaders.find(
       header =>
-        header[0] === 'baggage' && typeof header[1] === 'string' && baggageHeaderHasSentryBaggageValues(header[1]),
+        header[0] === 'baggage' && typeof header[1] === 'string' && baggageHeaderHasMyTraceLightBaggageValues(header[1]),
     );
 
-    if (baggage && !prevBaggageHeaderWithSentryValues) {
+    if (baggage && !prevBaggageHeaderWithMyTraceLightValues) {
       // If there are multiple entries with the same key, the browser will merge the values into a single request header.
       // Its therefore safe to simply push a "baggage" entry, even though there might already be another baggage header.
       newHeaders.push(['baggage', baggage]);
@@ -269,7 +269,7 @@ export function _INTERNAL_getTracingHeadersForFetchRequest(
 
     return newHeaders;
   } else {
-    const existingSentryTraceHeader = 'sentry-trace' in originalHeaders ? originalHeaders['sentry-trace'] : undefined;
+    const existingMyTraceLightTraceHeader = 'sentry-trace' in originalHeaders ? originalHeaders['sentry-trace'] : undefined;
     const existingTraceparentHeader = 'traceparent' in originalHeaders ? originalHeaders.traceparent : undefined;
     const existingBaggageHeader = 'baggage' in originalHeaders ? originalHeaders.baggage : undefined;
 
@@ -279,13 +279,13 @@ export function _INTERNAL_getTracingHeadersForFetchRequest(
         : [existingBaggageHeader]
       : [];
 
-    const prevBaggageHeaderWithSentryValues =
+    const prevBaggageHeaderWithMyTraceLightValues =
       existingBaggageHeader &&
       (Array.isArray(existingBaggageHeader)
-        ? existingBaggageHeader.find(headerItem => baggageHeaderHasSentryBaggageValues(headerItem))
-        : baggageHeaderHasSentryBaggageValues(existingBaggageHeader));
+        ? existingBaggageHeader.find(headerItem => baggageHeaderHasMyTraceLightBaggageValues(headerItem))
+        : baggageHeaderHasMyTraceLightBaggageValues(existingBaggageHeader));
 
-    if (baggage && !prevBaggageHeaderWithSentryValues) {
+    if (baggage && !prevBaggageHeaderWithMyTraceLightValues) {
       newBaggageHeaders.push(baggage);
     }
 
@@ -294,7 +294,7 @@ export function _INTERNAL_getTracingHeadersForFetchRequest(
       baggage?: string;
       traceparent?: string;
     } = Object.assign({}, originalHeaders, {
-      'sentry-trace': (existingSentryTraceHeader as string | undefined) ?? sentryTrace,
+      'sentry-trace': (existingMyTraceLightTraceHeader as string | undefined) ?? mytracelightTrace,
       ...(newBaggageHeaders.length > 0 && { baggage: newBaggageHeaders.join(',') }),
     });
 
@@ -324,12 +324,12 @@ function endSpan(span: Span, handlerData: HandlerDataFetch): void {
   span.end();
 }
 
-function baggageHeaderHasSentryBaggageValues(baggageHeader: unknown): boolean {
+function baggageHeaderHasMyTraceLightBaggageValues(baggageHeader: unknown): boolean {
   if (typeof baggageHeader !== 'string') {
     return false;
   }
 
-  return baggageHeader.split(',').some(baggageEntry => baggageEntry.trim().startsWith(SENTRY_BAGGAGE_KEY_PREFIX));
+  return baggageHeader.split(',').some(baggageEntry => baggageEntry.trim().startsWith(MYTRACELIGHT_BAGGAGE_KEY_PREFIX));
 }
 
 function isHeaders(headers: unknown): headers is Headers {

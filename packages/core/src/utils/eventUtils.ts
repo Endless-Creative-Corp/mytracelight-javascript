@@ -5,7 +5,7 @@ export function isInternalException(hint: EventHint): boolean {
 }
 
 /**
- * Get a list of possible event messages from a Sentry event.
+ * Get a list of possible event messages from a MyTraceLight event.
  */
 export function getPossibleEventMessages(event: Event): string[] {
   const possibleMessages: string[] = [];

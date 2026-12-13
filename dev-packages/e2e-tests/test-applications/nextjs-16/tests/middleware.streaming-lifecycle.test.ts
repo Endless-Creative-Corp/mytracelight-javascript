@@ -8,7 +8,7 @@ import {
   getSpanOp,
   waitForStreamedSpan,
   waitForStreamedSpanEnvelope,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 import { isDevMode } from './isDevMode';
 import { isVinext } from './isVinext';
 
@@ -36,7 +36,7 @@ test('Should create a span for middleware', async ({ request }) => {
   expect(middlewareSpan.attributes['http.request.method']?.value).toBe('GET');
   expect(String(middlewareSpan.attributes['http.target']?.value)).toContain('/api/endpoint-behind-middleware');
 
-  // The build-time `wrapMiddlewareWithSentry` wrapper used to start a second, redundant `middleware` span nested inside
+  // The build-time `wrapMiddlewareWithMyTraceLight` wrapper used to start a second, redundant `middleware` span nested inside
   // the `Middleware.execute` span.
   const nestedMiddlewareSpans = spans.filter(
     span =>
@@ -134,10 +134,10 @@ test('Should name the middleware segment after the route of the request', async 
   expect(renderSegment.parent_span_id).toBe(middlewareSegment.span_id);
 });
 
-// `withSentry` from `@sentry/nextjs/cloudflare` wraps the Worker entry, so middleware runs inside the request's
+// `withMyTraceLight` from `@mytracelight/nextjs/cloudflare` wraps the Worker entry, so middleware runs inside the request's
 // `http.server` segment and its span is a child of it rather than a segment of its own.
 test('Should create a span for middleware inside the request segment of the Worker', async ({ request }) => {
-  test.skip(getRuntime() !== 'cloudflare', 'Only on Workers the request span of `withSentry` is the segment');
+  test.skip(getRuntime() !== 'cloudflare', 'Only on Workers the request span of `withMyTraceLight` is the segment');
 
   const spansPromise = collectStreamedSpansUntilSegment('nextjs-16', 'GET /api/endpoint-behind-middleware');
 
@@ -181,8 +181,8 @@ test('Faulty middlewares', async ({ request }) => {
 });
 
 test('Faulty middlewares inside the request segment of the Worker', async ({ request }) => {
-  test.skip(getRuntime() !== 'cloudflare', 'Only on Workers the request span of `withSentry` is the segment');
-  // The middleware throws, so the request span of `withSentry` keeps the middleware name, like the middleware segment
+  test.skip(getRuntime() !== 'cloudflare', 'Only on Workers the request span of `withMyTraceLight` is the segment');
+  // The middleware throws, so the request span of `withMyTraceLight` keeps the middleware name, like the middleware segment
   // of Node.js.
   const spansPromise = collectStreamedSpans(
     'nextjs-16',
@@ -210,7 +210,7 @@ test('Should trace outgoing fetch requests inside middleware', async ({ request 
   test.skip(isDevMode, 'The fetch requests ends up in a separate tx in dev atm');
   test.skip(
     isVinext && getRuntime() === 'bun',
-    'vinext replaces `globalThis.fetch` with a wrapper of the `fetch` from before `Sentry.init`, so `@sentry/bun` creates no fetch spans',
+    'vinext replaces `globalThis.fetch` with a wrapper of the `fetch` from before `MyTraceLight.init`, so `@mytracelight/bun` creates no fetch spans',
   );
 
   // Only Node.js has the undici diagnostics channel. On the other runtimes the fetch integration of the runtime

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 import { RUNTIME } from './runtime';
 
 test.skip(RUNTIME !== 'cloudflare', 'Only the Cloudflare build has the Durable Object of Nitro');

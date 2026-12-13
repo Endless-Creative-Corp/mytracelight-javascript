@@ -1,8 +1,8 @@
 import { HTTP_REQUEST_METHOD, SENTRY_OP, URL_PATH } from '@sentry/conventions/attributes';
 import { HTTP_SERVER } from '@sentry/conventions/op';
-import { GLOBAL_OBJ, originalConsoleMethods } from '@sentry/core';
-import * as SentryNode from '@sentry/node';
-import { getGlobalScope, SDK_VERSION } from '@sentry/node';
+import { GLOBAL_OBJ, originalConsoleMethods } from '@mytracelight/core';
+import * as MyTraceLightNode from '@mytracelight/node';
+import { getGlobalScope, SDK_VERSION } from '@mytracelight/node';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NUXT_BUILD_ASSETS_DIR_GLOBAL, NUXT_PUBLIC_FILES_GLOBAL } from '../../src/common/buildAssets';
 import { NUXT_DEV_MODE_FLAG, NUXT_PRERENDER_FLAG, NUXT_SERVER_INITIALIZED_FLAG } from '../../src/common/devMode';
@@ -10,34 +10,34 @@ import { NUXT_BASE_PATH_GLOBAL } from '../../src/common/tunnel';
 import { init } from '../../src/server';
 import { clientSourceMapErrorFilter } from '../../src/server/sdk';
 
-const nodeInit = vi.spyOn(SentryNode, 'init');
+const nodeInit = vi.spyOn(MyTraceLightNode, 'init');
 
 describe('Nuxt Server SDK', () => {
   describe('init', () => {
     beforeEach(() => {
       vi.clearAllMocks();
       // Each test needs a fresh init; the double-init guard would otherwise skip every later call.
-      delete (globalThis as { __SENTRY_NUXT_SERVER_INITIALIZED__?: boolean }).__SENTRY_NUXT_SERVER_INITIALIZED__;
-      delete (globalThis as { __SENTRY_NUXT_PRERENDER__?: boolean }).__SENTRY_NUXT_PRERENDER__;
-      SentryNode.getCurrentScope().setClient(undefined);
+      delete (globalThis as { __MYTRACELIGHT_NUXT_SERVER_INITIALIZED__?: boolean }).__MYTRACELIGHT_NUXT_SERVER_INITIALIZED__;
+      delete (globalThis as { __MYTRACELIGHT_NUXT_PRERENDER__?: boolean }).__MYTRACELIGHT_NUXT_PRERENDER__;
+      MyTraceLightNode.getCurrentScope().setClient(undefined);
     });
 
     it('Adds Nuxt metadata to the SDK options', () => {
       expect(nodeInit).not.toHaveBeenCalled();
 
       init({
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       });
 
       const expectedMetadata = {
         _metadata: {
           optionsSetByUser: ['dsn'],
           sdk: {
-            name: 'sentry.javascript.nuxt',
+            name: 'mytracelight.javascript.nuxt',
             version: SDK_VERSION,
             packages: [
-              { name: 'npm:@sentry/nuxt', version: SDK_VERSION },
-              { name: 'npm:@sentry/node', version: SDK_VERSION },
+              { name: 'npm:@mytracelight/nuxt', version: SDK_VERSION },
+              { name: 'npm:@mytracelight/node', version: SDK_VERSION },
             ],
           },
         },
@@ -53,14 +53,14 @@ describe('Nuxt Server SDK', () => {
 
     describe('initialization guards', () => {
       it('skips initialization during a prerender build', () => {
-        const globalWithFlag = globalThis as { __SENTRY_NUXT_PRERENDER__?: boolean };
+        const globalWithFlag = globalThis as { __MYTRACELIGHT_NUXT_PRERENDER__?: boolean };
 
         // The generated runtime-flags module sets this by name, so a rename must break the test rather than the runtime.
-        expect(NUXT_PRERENDER_FLAG).toBe('__SENTRY_NUXT_PRERENDER__');
+        expect(NUXT_PRERENDER_FLAG).toBe('__MYTRACELIGHT_NUXT_PRERENDER__');
 
-        globalWithFlag.__SENTRY_NUXT_PRERENDER__ = true;
+        globalWithFlag.__MYTRACELIGHT_NUXT_PRERENDER__ = true;
 
-        const client = init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+        const client = init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
         expect(client).toBeUndefined();
         expect(nodeInit).not.toHaveBeenCalled();
@@ -68,7 +68,7 @@ describe('Nuxt Server SDK', () => {
 
       it('skips a second initialization and notifies that the `--import` preload is removable', () => {
         // A `node --import` preload of the config file initializes once before the bundled config does.
-        expect(NUXT_SERVER_INITIALIZED_FLAG).toBe('__SENTRY_NUXT_SERVER_INITIALIZED__');
+        expect(NUXT_SERVER_INITIALIZED_FLAG).toBe('__MYTRACELIGHT_NUXT_SERVER_INITIALIZED__');
         // `consoleSandbox` swaps in the method recorded in `originalConsoleMethods`, so a spy on
         // `console.log` never sees the notice — intercept the sandboxed method instead.
         const logMock = vi.fn();
@@ -76,8 +76,8 @@ describe('Nuxt Server SDK', () => {
         originalConsoleMethods.log = logMock;
 
         try {
-          const firstClient = init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
-          const secondClient = init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+          const firstClient = init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
+          const secondClient = init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
           expect(nodeInit).toHaveBeenCalledTimes(1);
           expect(secondClient).toBe(firstClient);
@@ -88,9 +88,9 @@ describe('Nuxt Server SDK', () => {
       });
 
       it('initializes again after close()', async () => {
-        const firstClient = init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
-        await SentryNode.close();
-        const secondClient = init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+        const firstClient = init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
+        await MyTraceLightNode.close();
+        const secondClient = init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
         expect(nodeInit).toHaveBeenCalledTimes(2);
         expect(secondClient).toBeDefined();
@@ -98,9 +98,9 @@ describe('Nuxt Server SDK', () => {
       });
 
       it('initializes again after the existing client is closed', async () => {
-        const firstClient = init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+        const firstClient = init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
         await firstClient?.close();
-        const secondClient = init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+        const secondClient = init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
         expect(nodeInit).toHaveBeenCalledTimes(2);
         expect(secondClient).toBeDefined();
@@ -108,19 +108,19 @@ describe('Nuxt Server SDK', () => {
       });
 
       it('marks a successful initialization for the double-init guard', () => {
-        init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+        init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
         expect(
-          (globalThis as { __SENTRY_NUXT_SERVER_INITIALIZED__?: boolean }).__SENTRY_NUXT_SERVER_INITIALIZED__,
+          (globalThis as { __MYTRACELIGHT_NUXT_SERVER_INITIALIZED__?: boolean }).__MYTRACELIGHT_NUXT_SERVER_INITIALIZED__,
         ).toBe(true);
       });
     });
 
     it('delegates default integrations to initNode when not provided in options', () => {
       // Resolving them here would pin the selection to the raw options, before `initNode`
-      // resolves `SENTRY_TRACES_SAMPLE_RATE`, and would drop the performance integrations
+      // resolves `MYTRACELIGHT_TRACES_SAMPLE_RATE`, and would drop the performance integrations
       // for anyone enabling tracing purely through the environment.
-      init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+      init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
       expect(nodeInit).toHaveBeenCalledTimes(1);
       expect(nodeInit).toHaveBeenCalledWith(expect.not.objectContaining({ defaultIntegrations: expect.anything() }));
@@ -130,7 +130,7 @@ describe('Nuxt Server SDK', () => {
       const customIntegrations = [{ name: 'CustomIntegration' }];
 
       init({
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
         defaultIntegrations: customIntegrations as any,
       });
 
@@ -142,7 +142,7 @@ describe('Nuxt Server SDK', () => {
 
     it('allows options.defaultIntegrations to be set to false', () => {
       init({
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
         defaultIntegrations: false,
       });
 
@@ -157,7 +157,7 @@ describe('Nuxt Server SDK', () => {
         const checkoutIntegration = { name: 'CheckoutAnalytics' };
 
         const client = init({
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
           integrations: [checkoutIntegration],
         });
 
@@ -167,7 +167,7 @@ describe('Nuxt Server SDK', () => {
 
       it('applies a user `integrations` function to the default integrations', () => {
         const client = init({
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
           integrations: defaults => defaults.filter(integration => integration.name !== 'Console'),
         });
 
@@ -176,10 +176,10 @@ describe('Nuxt Server SDK', () => {
       });
 
       it('uses a `nitroIntegration` from the user instead of its own', () => {
-        const userNitroIntegration = SentryNode.nitroIntegration({ serverTiming: false });
+        const userNitroIntegration = MyTraceLightNode.nitroIntegration({ serverTiming: false });
 
         const client = init({
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
           integrations: [userNitroIntegration],
         });
 
@@ -187,10 +187,10 @@ describe('Nuxt Server SDK', () => {
       });
 
       it('uses a `nitroIntegration` that a user `integrations` function puts before the defaults', () => {
-        const userNitroIntegration = SentryNode.nitroIntegration({ serverTiming: false });
+        const userNitroIntegration = MyTraceLightNode.nitroIntegration({ serverTiming: false });
 
         const client = init({
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
           integrations: defaults => [userNitroIntegration, ...defaults],
         });
 
@@ -199,7 +199,7 @@ describe('Nuxt Server SDK', () => {
 
       it('reports the integrations that a user `integrations` function adds and removes', () => {
         const client = init({
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
           integrations: defaults => [
             ...defaults.filter(integration => integration.name !== 'Console'),
             { name: 'CheckoutAnalytics' },
@@ -212,7 +212,7 @@ describe('Nuxt Server SDK', () => {
 
       it('adds no Nitro integration when the default integrations are off', () => {
         const client = init({
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
           defaultIntegrations: false,
         });
 
@@ -223,14 +223,14 @@ describe('Nuxt Server SDK', () => {
 
     describe('Nuxt tracing channel integration', () => {
       it('adds the integration to the default integrations', () => {
-        const client = init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+        const client = init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
         expect(client?.getIntegrationByName('NuxtTracingChannel')).toBeDefined();
       });
 
       it('lets a user `integrations` function remove the integration', () => {
         const client = init({
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
           integrations: defaults => defaults.filter(integration => integration.name !== 'NuxtTracingChannel'),
         });
 
@@ -240,23 +240,23 @@ describe('Nuxt Server SDK', () => {
     });
 
     describe('environment option', () => {
-      const originalEnv = process.env.SENTRY_ENVIRONMENT;
+      const originalEnv = process.env.MYTRACELIGHT_ENVIRONMENT;
 
       beforeEach(() => {
-        delete process.env.SENTRY_ENVIRONMENT;
+        delete process.env.MYTRACELIGHT_ENVIRONMENT;
       });
 
       afterEach(() => {
         if (originalEnv !== undefined) {
-          process.env.SENTRY_ENVIRONMENT = originalEnv;
+          process.env.MYTRACELIGHT_ENVIRONMENT = originalEnv;
         } else {
-          delete process.env.SENTRY_ENVIRONMENT;
+          delete process.env.MYTRACELIGHT_ENVIRONMENT;
         }
       });
 
       it('uses environment from options when provided', () => {
         init({
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
           environment: 'custom-env',
         });
 
@@ -266,10 +266,10 @@ describe('Nuxt Server SDK', () => {
       });
 
       it('uses SENTRY_ENVIRONMENT env var when options.environment is not provided', () => {
-        process.env.SENTRY_ENVIRONMENT = 'env-from-variable';
+        process.env.MYTRACELIGHT_ENVIRONMENT = 'env-from-variable';
 
         init({
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
         });
 
         expect(nodeInit).toHaveBeenCalledTimes(1);
@@ -279,7 +279,7 @@ describe('Nuxt Server SDK', () => {
 
       it('uses fallback environment when neither options.environment nor SENTRY_ENVIRONMENT is provided', () => {
         init({
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
         });
 
         expect(nodeInit).toHaveBeenCalledTimes(1);
@@ -289,37 +289,37 @@ describe('Nuxt Server SDK', () => {
       });
 
       it('falls back to the dev environment when preloaded by the generated dev config file', () => {
-        const globalWithFlag = globalThis as { __SENTRY_NUXT_DEV_MODE__?: boolean };
+        const globalWithFlag = globalThis as { __MYTRACELIGHT_NUXT_DEV_MODE__?: boolean };
 
         // The generated file sets this by name, so a rename must break the test rather than the runtime.
-        expect(NUXT_DEV_MODE_FLAG).toBe('__SENTRY_NUXT_DEV_MODE__');
+        expect(NUXT_DEV_MODE_FLAG).toBe('__MYTRACELIGHT_NUXT_DEV_MODE__');
 
-        globalWithFlag.__SENTRY_NUXT_DEV_MODE__ = true;
+        globalWithFlag.__MYTRACELIGHT_NUXT_DEV_MODE__ = true;
 
         try {
           init({
-            dsn: 'https://public@dsn.ingest.sentry.io/1337',
+            dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
           });
 
           expect(nodeInit).toHaveBeenCalledWith(expect.objectContaining({ environment: 'development' }));
         } finally {
-          globalWithFlag.__SENTRY_NUXT_DEV_MODE__ = undefined;
+          globalWithFlag.__MYTRACELIGHT_NUXT_DEV_MODE__ = undefined;
         }
       });
 
       it('falls back to the production environment without the dev flag', () => {
         init({
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
         });
 
         expect(nodeInit).toHaveBeenCalledWith(expect.objectContaining({ environment: 'production' }));
       });
 
       it('prioritizes options.environment over SENTRY_ENVIRONMENT env var', () => {
-        process.env.SENTRY_ENVIRONMENT = 'env-from-variable';
+        process.env.MYTRACELIGHT_ENVIRONMENT = 'env-from-variable';
 
         init({
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
           environment: 'options-env',
         });
 
@@ -330,8 +330,8 @@ describe('Nuxt Server SDK', () => {
     });
 
     describe('ignoreSpans', () => {
-      const startServerSpan = (path: string, method = 'GET'): SentryNode.Span =>
-        SentryNode.startInactiveSpan({
+      const startServerSpan = (path: string, method = 'GET'): MyTraceLightNode.Span =>
+        MyTraceLightNode.startInactiveSpan({
           name: method,
           forceTransaction: true,
           attributes: { [SENTRY_OP]: HTTP_SERVER, [URL_PATH]: path, [HTTP_REQUEST_METHOD]: method },
@@ -343,7 +343,7 @@ describe('Nuxt Server SDK', () => {
         '/_nuxt/builds/meta/b621250d-af25-415d-8df9-7e893c1af467.json',
         '/_nuxt/builds/latest.json',
       ])('ignores build asset requests (%s)', path => {
-        init({ dsn: 'https://public@dsn.ingest.sentry.io/1337', tracesSampleRate: 1 });
+        init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', tracesSampleRate: 1 });
 
         expect(startServerSpan(path).isRecording()).toBe(false);
       });
@@ -358,14 +358,14 @@ describe('Nuxt Server SDK', () => {
         '/blog/_nuxt/',
         '/api/_nuxt/entry.js.map',
       ])('keeps route requests (%s)', path => {
-        init({ dsn: 'https://public@dsn.ingest.sentry.io/1337', tracesSampleRate: 1 });
+        init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', tracesSampleRate: 1 });
 
         expect(startServerSpan(path).isRecording()).toBe(true);
       });
 
       it('merges the default with user-provided ignoreSpans', () => {
         init({
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
           tracesSampleRate: 1,
           ignoreSpans: [{ attributes: { [URL_PATH]: '/health' } }],
         });
@@ -388,7 +388,7 @@ describe('Nuxt Server SDK', () => {
         it('ignores requests for the configured `buildAssetsDir` instead of `/_nuxt/`', () => {
           globalWithNuxtPaths[NUXT_BUILD_ASSETS_DIR_GLOBAL] = '/assets/';
 
-          init({ dsn: 'https://public@dsn.ingest.sentry.io/1337', tracesSampleRate: 1 });
+          init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', tracesSampleRate: 1 });
 
           expect(startServerSpan('/assets/entry.js.map').isRecording()).toBe(false);
           expect(startServerSpan('/_nuxt/entry.js.map').isRecording()).toBe(true);
@@ -399,7 +399,7 @@ describe('Nuxt Server SDK', () => {
           path => {
             globalWithNuxtPaths[NUXT_BUILD_ASSETS_DIR_GLOBAL] = '/assets/';
 
-            init({ dsn: 'https://public@dsn.ingest.sentry.io/1337', tracesSampleRate: 1 });
+            init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', tracesSampleRate: 1 });
 
             expect(startServerSpan(path).isRecording()).toBe(true);
           },
@@ -408,7 +408,7 @@ describe('Nuxt Server SDK', () => {
         it('ignores build asset requests under the configured `baseURL`', () => {
           globalWithNuxtPaths[NUXT_BASE_PATH_GLOBAL] = '/shop/';
 
-          init({ dsn: 'https://public@dsn.ingest.sentry.io/1337', tracesSampleRate: 1 });
+          init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', tracesSampleRate: 1 });
 
           expect(startServerSpan('/shop/_nuxt/entry.js.map').isRecording()).toBe(false);
           expect(startServerSpan('/shop/blog/_nuxt/entry.js.map').isRecording()).toBe(true);
@@ -417,7 +417,7 @@ describe('Nuxt Server SDK', () => {
         it('keeps all requests when the build output is served from the root', () => {
           globalWithNuxtPaths[NUXT_BUILD_ASSETS_DIR_GLOBAL] = '/';
 
-          init({ dsn: 'https://public@dsn.ingest.sentry.io/1337', tracesSampleRate: 1 });
+          init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', tracesSampleRate: 1 });
 
           expect(startServerSpan('/user/jane.doe').isRecording()).toBe(true);
         });
@@ -439,7 +439,7 @@ describe('Nuxt Server SDK', () => {
         });
 
         it.each(['/docs/guide.pdf', '/humans.txt'])('ignores GET requests for public files (%s)', path => {
-          init({ dsn: 'https://public@dsn.ingest.sentry.io/1337', tracesSampleRate: 1 });
+          init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', tracesSampleRate: 1 });
 
           expect(startServerSpan(path).isRecording()).toBe(false);
         });
@@ -447,14 +447,14 @@ describe('Nuxt Server SDK', () => {
         it.each(['/docs/', '/docs/guide', '/docs/guide.pdf/', '/humans.txt.bak', '/blog/humans.txt'])(
           'keeps requests that only resemble a public file (%s)',
           path => {
-            init({ dsn: 'https://public@dsn.ingest.sentry.io/1337', tracesSampleRate: 1 });
+            init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', tracesSampleRate: 1 });
 
             expect(startServerSpan(path).isRecording()).toBe(true);
           },
         );
 
         it('keeps other methods than GET, which reach the routes', () => {
-          init({ dsn: 'https://public@dsn.ingest.sentry.io/1337', tracesSampleRate: 1 });
+          init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', tracesSampleRate: 1 });
 
           expect(startServerSpan('/humans.txt', 'POST').isRecording()).toBe(true);
         });
@@ -462,7 +462,7 @@ describe('Nuxt Server SDK', () => {
         it('ignores public files under the configured `baseURL`', () => {
           globalWithNuxtPaths[NUXT_BASE_PATH_GLOBAL] = '/shop/';
 
-          init({ dsn: 'https://public@dsn.ingest.sentry.io/1337', tracesSampleRate: 1 });
+          init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', tracesSampleRate: 1 });
 
           expect(startServerSpan('/shop/humans.txt').isRecording()).toBe(false);
           expect(startServerSpan('/humans.txt').isRecording()).toBe(true);
@@ -472,7 +472,7 @@ describe('Nuxt Server SDK', () => {
 
     it('registers its event processors on the client', () => {
       const client = init({
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       });
 
       const ids = client?.getEventProcessors().map(processor => processor.id);
@@ -482,9 +482,9 @@ describe('Nuxt Server SDK', () => {
     it('does not add event processors to the global scope after close()', async () => {
       const globalProcessorCount = getGlobalScope().getScopeData().eventProcessors.length;
 
-      init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
-      await SentryNode.close();
-      init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+      init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
+      await MyTraceLightNode.close();
+      init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
       expect(getGlobalScope().getScopeData().eventProcessors.length).toBe(globalProcessorCount);
     });

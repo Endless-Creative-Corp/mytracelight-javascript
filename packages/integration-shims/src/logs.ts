@@ -1,5 +1,5 @@
-import type { ParameterizedString } from '@sentry/core';
-import { consoleSandbox, defineIntegration } from '@sentry/core';
+import type { ParameterizedString } from '@mytracelight/core';
+import { consoleSandbox, defineIntegration } from '@mytracelight/core';
 import { FAKE_FUNCTION } from './common';
 import { DEBUG_BUILD } from './debug-build';
 
@@ -11,7 +11,7 @@ import { DEBUG_BUILD } from './debug-build';
 function logShim(_message: unknown, _attributes?: unknown): void {
   DEBUG_BUILD &&
     consoleSandbox(() => {
-      console.warn('You are using Sentry.logger.* even though this bundle does not include logs.');
+      console.warn('You are using MyTraceLight.logger.* even though this bundle does not include logs.');
     });
 }
 
@@ -23,7 +23,7 @@ function logShim(_message: unknown, _attributes?: unknown): void {
 function fmtShim(_strings: TemplateStringsArray, ..._values: unknown[]): ParameterizedString {
   DEBUG_BUILD &&
     consoleSandbox(() => {
-      console.warn('You are using Sentry.logger.fmt even though this bundle does not include logs.');
+      console.warn('You are using MyTraceLight.logger.fmt even though this bundle does not include logs.');
     });
   return '';
 }

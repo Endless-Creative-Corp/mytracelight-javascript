@@ -1,5 +1,5 @@
 /* eslint-disable max-lines */
-import type { Span } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
 import {
   addNonEnumerableProperty,
   debug,
@@ -7,7 +7,7 @@ import {
   isObjectLike,
   SPAN_STATUS_ERROR,
   withActiveSpan,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { DEBUG_BUILD } from '../../debug-build';
 import type { OrchestrionChannelContext } from '../../orchestrion/types';
 import { CHANNELS } from '../../orchestrion/channels';
@@ -70,7 +70,7 @@ interface ResolvedModel {
   doStream?: (...args: unknown[]) => Promise<unknown>;
 }
 
-const TOOL_PATCHED = Symbol('SentryVercelAiToolPatched');
+const TOOL_PATCHED = Symbol('MyTraceLightVercelAiToolPatched');
 
 /** A tool definition off an operation's `tools`, with our patch bookkeeping. */
 type PatchableTool = { execute?: (...args: unknown[]) => unknown; [TOOL_PATCHED]?: boolean };

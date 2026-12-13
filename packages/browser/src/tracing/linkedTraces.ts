@@ -1,12 +1,12 @@
-import type { Client, PropagationContext, Span, SpanContextData } from '@sentry/core';
+import type { Client, PropagationContext, Span, SpanContextData } from '@mytracelight/core';
 import {
   debug,
   getCurrentScope,
   getRootSpan,
-  SEMANTIC_ATTRIBUTE_SENTRY_PREVIOUS_TRACE_SAMPLE_RATE,
-  SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_PREVIOUS_TRACE_SAMPLE_RATE,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE,
   spanToJSON,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { DEBUG_BUILD } from '../debug-build';
 import { WINDOW } from '../exports';
 import { SENTRY_LINK_TYPE, SENTRY_OP } from '@sentry/conventions/attributes';
@@ -44,7 +44,7 @@ export const PREVIOUS_TRACE_TMP_SPAN_ATTRIBUTE = 'sentry.previous_trace';
 /**
  * Takes care of linking traces and applying the (consistent) sampling behavoiour based on the passed options
  * @param options - options for linking traces and consistent trace sampling (@see BrowserTracingOptions)
- * @param client - Sentry client
+ * @param client - MyTraceLight client
  */
 export function linkTraces(
   client: Client,
@@ -119,7 +119,7 @@ export function linkTraces(
 
       mutableSamplingContextData.spanAttributes = {
         ...mutableSamplingContextData.spanAttributes,
-        [SEMANTIC_ATTRIBUTE_SENTRY_PREVIOUS_TRACE_SAMPLE_RATE]: inMemoryPreviousTraceInfo.sampleRate,
+        [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_PREVIOUS_TRACE_SAMPLE_RATE]: inMemoryPreviousTraceInfo.sampleRate,
       };
     });
   }
@@ -142,7 +142,7 @@ export function addPreviousTraceSpanLink(
   function getSampleRate(): number {
     try {
       const oldSampleRate = Number(
-        spanJson.attributes[SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE] ?? oldPropagationContext.dsc?.sample_rate,
+        spanJson.attributes[SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE] ?? oldPropagationContext.dsc?.sample_rate,
       );
       return Number.isNaN(oldSampleRate) ? 0 : oldSampleRate;
     } catch {
@@ -173,7 +173,7 @@ export function addPreviousTraceSpanLink(
   // PREVIOUS_TRACE_MAX_DURATION (1h) of the current root span's startTimestamp
   // This is done to
   // - avoid adding links to "stale" traces
-  // - enable more efficient querying for previous/next traces in Sentry
+  // - enable more efficient querying for previous/next traces in MyTraceLight
   if (Date.now() / 1000 - previousTraceInfo.startTimestamp <= PREVIOUS_TRACE_MAX_DURATION) {
     if (DEBUG_BUILD) {
       debug.log(
@@ -191,8 +191,8 @@ export function addPreviousTraceSpanLink(
       },
     });
 
-    // TODO(v12): Remove once EAP can filter span links by type. The Sentry trace view searches this attribute to find the NEXT trace.
-    // Sentry 26.9 and older also read it to find the PREVIOUS trace. Newer versions read the span link.
+    // TODO(v12): Remove once EAP can filter span links by type. The MyTraceLight trace view searches this attribute to find the NEXT trace.
+    // MyTraceLight 26.9 and older also read it to find the PREVIOUS trace. Newer versions read the span link.
     span.setAttribute(
       PREVIOUS_TRACE_TMP_SPAN_ATTRIBUTE,
       `${previousTraceSpanCtx.traceId}-${previousTraceSpanCtx.spanId}-${
@@ -230,7 +230,7 @@ export function getPreviousTraceFromSessionStorage(): PreviousTraceInfo | undefi
 }
 
 /**
- * see {@link import('@sentry/core').spanIsSampled}
+ * see {@link import('@mytracelight/core').spanIsSampled}
  */
 export function spanContextSampled(ctx: SpanContextData): boolean {
   return ctx.traceFlags === 0x1;

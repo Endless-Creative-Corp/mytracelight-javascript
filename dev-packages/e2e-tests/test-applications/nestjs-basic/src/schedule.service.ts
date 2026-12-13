@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { Cron, Interval, SchedulerRegistry, Timeout } from '@nestjs/schedule';
-import * as Sentry from '@sentry/nestjs';
+import * as MyTraceLight from '@mytracelight/nestjs';
 
 @Injectable()
 export class ScheduleService {
   constructor(private schedulerRegistry: SchedulerRegistry) {}
 
-  // @Cron error test (auto-instrumentation, no @SentryCron)
+  // @Cron error test (auto-instrumentation, no @MyTraceLightCron)
   // The timestamp keeps the Dedupe integration from dropping the error on repeated ticks.
   @Cron('*/5 * * * * *', { name: 'test-schedule-cron-error' })
   handleCronError() {
@@ -30,7 +30,7 @@ export class ScheduleService {
   // Isolation scope test: adds breadcrumb that should NOT leak to HTTP requests
   @Interval('test-schedule-isolation', 2000)
   handleIsolationBreadcrumb() {
-    Sentry.addBreadcrumb({
+    MyTraceLight.addBreadcrumb({
       message: 'leaked-breadcrumb-from-schedule',
       level: 'info',
     });

@@ -19,7 +19,7 @@ function foo2() {
 try {
   bar();
 } catch (e) {
-  Sentry.captureException(e);
+  MyTraceLight.captureException(e);
 }
 
 // stack (different # frames):
@@ -28,7 +28,7 @@ try {
 try {
   foo();
 } catch (e) {
-  Sentry.captureException(e);
+  MyTraceLight.captureException(e);
 }
 
 // stack (same # frames, different frames):
@@ -37,5 +37,5 @@ try {
 try {
   foo2();
 } catch (e) {
-  Sentry.captureException(e);
+  MyTraceLight.captureException(e);
 }

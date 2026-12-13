@@ -1,10 +1,10 @@
-import { browserTracingIntegration as originalBrowserTracingIntegration } from '@sentry/browser';
-import type { Integration } from '@sentry/core';
-import { defineIntegration } from '@sentry/core';
+import { browserTracingIntegration as originalBrowserTracingIntegration } from '@mytracelight/browser';
+import type { Integration } from '@mytracelight/core';
+import { defineIntegration } from '@mytracelight/core';
 import type { ClientInstrumentation } from 'react-router';
 import {
-  createSentryClientInstrumentation,
-  type CreateSentryClientInstrumentationOptions,
+  createMyTraceLightClientInstrumentation,
+  type CreateMyTraceLightClientInstrumentationOptions,
 } from './createClientInstrumentation';
 import { instrumentHydratedRouter } from './hydratedRouter';
 
@@ -15,7 +15,7 @@ export interface ReactRouterTracingIntegrationOptions {
   /**
    * Options for React Router's instrumentation API.
    */
-  instrumentationOptions?: CreateSentryClientInstrumentationOptions;
+  instrumentationOptions?: CreateMyTraceLightClientInstrumentationOptions;
 
   /** @deprecated `clientInstrumentation` is always built, so this flag is a no-op. Will be removed in a future major. */
   useInstrumentationAPI?: boolean;
@@ -28,9 +28,9 @@ export interface ReactRouterTracingIntegration extends Integration {
   /**
    * Client instrumentation to pass to `HydratedRouter`'s `instrumentations` prop.
    *
-   * @deprecated Use the standalone `createSentryClientInstrumentation()` export instead and pass its
+   * @deprecated Use the standalone `createMyTraceLightClientInstrumentation()` export instead and pass its
    * result to `HydratedRouter`'s `instrumentations` prop. This mirrors the server-side
-   * `createSentryServerInstrumentation()` API. Will be removed in a future major.
+   * `createMyTraceLightServerInstrumentation()` API. Will be removed in a future major.
    */
   readonly clientInstrumentation: ClientInstrumentation;
 }
@@ -45,7 +45,7 @@ function _reactRouterTracingIntegration(
 
   // Built eagerly so it can be passed to HydratedRouter's `instrumentations` prop. This has no
   // side effects - the API is only marked "used" once React Router invokes the `router()` hook.
-  const clientInstrumentationInstance = createSentryClientInstrumentation(options.instrumentationOptions);
+  const clientInstrumentationInstance = createMyTraceLightClientInstrumentation(options.instrumentationOptions);
 
   return {
     ...browserTracingIntegrationInstance,

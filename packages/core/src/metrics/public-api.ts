@@ -48,7 +48,7 @@ function captureMetric(type: MetricType, name: string, value: number, options?: 
  * @example
  *
  * ```
- * Sentry.metrics.count('api.requests', 1, {
+ * MyTraceLight.metrics.count('api.requests', 1, {
  *   attributes: {
  *     endpoint: '/api/users',
  *     method: 'GET',
@@ -60,7 +60,7 @@ function captureMetric(type: MetricType, name: string, value: number, options?: 
  * @example With custom value
  *
  * ```
- * Sentry.metrics.count('items.processed', 5, {
+ * MyTraceLight.metrics.count('items.processed', 5, {
  *   attributes: {
  *     processor: 'batch-processor',
  *     queue: 'high-priority'
@@ -82,7 +82,7 @@ export function count(name: string, value: number = 1, options?: MetricOptions):
  * @example
  *
  * ```
- * Sentry.metrics.gauge('memory.usage', 1024, {
+ * MyTraceLight.metrics.gauge('memory.usage', 1024, {
  *   unit: 'megabyte',
  *   attributes: {
  *     process: 'web-server',
@@ -94,7 +94,7 @@ export function count(name: string, value: number = 1, options?: MetricOptions):
  * @example Without unit
  *
  * ```
- * Sentry.metrics.gauge('active.connections', 42, {
+ * MyTraceLight.metrics.gauge('active.connections', 42, {
  *   attributes: {
  *     server: 'api-1',
  *     protocol: 'websocket'
@@ -116,7 +116,7 @@ export function gauge(name: string, value: number, options?: MetricOptions): voi
  * @example
  *
  * ```
- * Sentry.metrics.distribution('task.duration', 500, {
+ * MyTraceLight.metrics.distribution('task.duration', 500, {
  *   unit: 'millisecond',
  *   attributes: {
  *     task: 'data-processing',
@@ -128,7 +128,7 @@ export function gauge(name: string, value: number, options?: MetricOptions): voi
  * @example Without unit
  *
  * ```
- * Sentry.metrics.distribution('batch.size', 100, {
+ * MyTraceLight.metrics.distribution('batch.size', 100, {
  *   attributes: {
  *     processor: 'batch-1',
  *     type: 'async'

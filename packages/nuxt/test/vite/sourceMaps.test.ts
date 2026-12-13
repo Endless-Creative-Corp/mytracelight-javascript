@@ -1,7 +1,7 @@
 import type { Nuxt } from '@nuxt/schema';
 import * as path from 'path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SentryNuxtModuleOptions } from '../../src/common/types';
+import type { MyTraceLightNuxtModuleOptions } from '../../src/common/types';
 import {
   changeNuxtSourceMapSettings,
   getPluginOptions,
@@ -13,7 +13,7 @@ import {
   validateDifferentSourceMapSettings,
 } from '../../src/vite/sourceMapSettings';
 
-vi.mock('@sentry/core', async importOriginal => {
+vi.mock('@mytracelight/core', async importOriginal => {
   const actual = await importOriginal();
   return {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -32,13 +32,13 @@ describe('getPluginOptions', () => {
 
   it('uses environment variables as fallback when no moduleOptions are provided', () => {
     process.env = {
-      SENTRY_ORG: 'default-org',
-      SENTRY_PROJECT: 'default-project',
-      SENTRY_AUTH_TOKEN: 'default-token',
-      SENTRY_URL: 'https://santry.io',
+      MYTRACELIGHT_ORG: 'default-org',
+      MYTRACELIGHT_PROJECT: 'default-project',
+      MYTRACELIGHT_AUTH_TOKEN: 'default-token',
+      MYTRACELIGHT_URL: 'https://santry.io',
     };
 
-    const options = getPluginOptions({} as SentryNuxtModuleOptions);
+    const options = getPluginOptions({} as MyTraceLightNuxtModuleOptions);
 
     expect(options).toEqual(
       expect.objectContaining({
@@ -61,7 +61,7 @@ describe('getPluginOptions', () => {
   });
 
   it('returns default options when no moduleOptions are provided', () => {
-    const options = getPluginOptions({} as SentryNuxtModuleOptions);
+    const options = getPluginOptions({} as MyTraceLightNuxtModuleOptions);
 
     expect(options.org).toBeUndefined();
     expect(options.project).toBeUndefined();
@@ -83,7 +83,7 @@ describe('getPluginOptions', () => {
   });
 
   it('merges custom moduleOptions with default options', () => {
-    const customOptions: SentryNuxtModuleOptions = {
+    const customOptions: MyTraceLightNuxtModuleOptions = {
       org: 'custom-org',
       project: 'custom-project',
       authToken: 'custom-token',
@@ -126,19 +126,19 @@ describe('getPluginOptions', () => {
       org: 'my-org',
       project: 'my-project',
       authToken: 'my-token',
-      sentryUrl: 'https://my.sentry.io',
+      mytracelightUrl: 'https://my.mytracelight.my.id',
       telemetry: false,
       silent: true,
       errorHandler,
       headers: { 'X-Foo': 'bar' },
       release: { name: '1.2.3' },
-    } as SentryNuxtModuleOptions);
+    } as MyTraceLightNuxtModuleOptions);
 
     expect(result).toMatchObject({
       org: 'my-org',
       project: 'my-project',
       authToken: 'my-token',
-      url: 'https://my.sentry.io', // sentryUrl is resolved to the plugin's `url` option
+      url: 'https://my.mytracelight.my.id', // mytracelightUrl is resolved to the plugin's `url` option
       telemetry: false,
       silent: true,
       errorHandler,
@@ -148,7 +148,7 @@ describe('getPluginOptions', () => {
   });
 
   it('normalizes source paths via rewriteSources', () => {
-    const options = getPluginOptions({} as SentryNuxtModuleOptions, undefined);
+    const options = getPluginOptions({} as MyTraceLightNuxtModuleOptions, undefined);
     const rewrite = options.sourcemaps?.rewriteSources as ((s: string) => string) | undefined;
     expect(rewrite).toBeTypeOf('function');
     expect(rewrite!('../../../foo/bar')).toBe('./foo/bar');
@@ -161,12 +161,12 @@ describe('getPluginOptions', () => {
       sourcemaps: {
         rewriteSources: customRewrite,
       },
-    } as SentryNuxtModuleOptions);
+    } as MyTraceLightNuxtModuleOptions);
     expect(options.sourcemaps?.rewriteSources).toBe(customRewrite);
   });
 
   it('passes applicationKey to plugin options', () => {
-    const options: SentryNuxtModuleOptions = {
+    const options: MyTraceLightNuxtModuleOptions = {
       applicationKey: 'my-app-key',
     };
 
@@ -178,7 +178,7 @@ describe('getPluginOptions', () => {
   });
 
   it('supports bundleSizeOptimizations', () => {
-    const options: SentryNuxtModuleOptions = {
+    const options: MyTraceLightNuxtModuleOptions = {
       bundleSizeOptimizations: {
         excludeDebugStatements: true,
         excludeTracing: true,
@@ -258,7 +258,7 @@ describe('getPluginOptions', () => {
   ])(
     'sets sdkFilesToDeleteAfterUpload correctly when $name',
     ({ clientFallback, serverFallback, customOptions = {}, serverDir = NODE_SERVER_DIR, expected }) => {
-      const options = getPluginOptions(customOptions as SentryNuxtModuleOptions, {
+      const options = getPluginOptions(customOptions as MyTraceLightNuxtModuleOptions, {
         client: clientFallback,
         server: serverFallback,
         serverDir: serverDir ?? undefined,
@@ -367,7 +367,7 @@ describe('validate sourcemap settings', () => {
       validateNitroSourceMapSettings(nuxt, nitroConfig, { debug: true });
 
       expect(consoleWarnSpy).toHaveBeenCalledWith(
-        "[Sentry] Source map generation settings are conflicting. Sentry uses `sourcemap.server: true`. However, a conflicting setting was discovered (`nitro.sourceMap: false`). This setting was probably explicitly set in your configuration. Sentry won't override this setting but it may affect source maps generation and upload. Without source maps, code snippets on the Sentry Issues page will remain minified.",
+        "[MyTraceLight] Source map generation settings are conflicting. MyTraceLight uses `sourcemap.server: true`. However, a conflicting setting was discovered (`nitro.sourceMap: false`). This setting was probably explicitly set in your configuration. MyTraceLight won't override this setting but it may affect source maps generation and upload. Without source maps, code snippets on the MyTraceLight Issues page will remain minified.",
       );
     });
 
@@ -398,7 +398,7 @@ describe('validate sourcemap settings', () => {
 
 describe('change Nuxt source map settings', () => {
   let nuxt: { options: { sourcemap: { client: boolean | 'hidden'; server: boolean | 'hidden' } } };
-  let sentryModuleOptions: SentryNuxtModuleOptions;
+  let mytracelightModuleOptions: MyTraceLightNuxtModuleOptions;
   let consoleLogSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
@@ -406,10 +406,10 @@ describe('change Nuxt source map settings', () => {
 
     // @ts-expect-error - Nuxt types don't accept `undefined` but we want to test this case
     nuxt = { options: { sourcemap: { client: undefined } } };
-    sentryModuleOptions = {};
-    vi.stubEnv('SENTRY_AUTH_TOKEN', 'token');
-    vi.stubEnv('SENTRY_ORG', 'org');
-    vi.stubEnv('SENTRY_PROJECT', 'project');
+    mytracelightModuleOptions = {};
+    vi.stubEnv('MYTRACELIGHT_AUTH_TOKEN', 'token');
+    vi.stubEnv('MYTRACELIGHT_ORG', 'org');
+    vi.stubEnv('MYTRACELIGHT_PROJECT', 'project');
   });
 
   afterEach(() => {
@@ -427,7 +427,7 @@ describe('change Nuxt source map settings', () => {
     ({ clientSourcemap, expectedSourcemap, expectedReturn }) => {
       // @ts-expect-error - Nuxt types don't accept `undefined` but we want to test this case
       nuxt.options.sourcemap.client = clientSourcemap;
-      const previousUserSourcemapSetting = changeNuxtSourceMapSettings(nuxt as Nuxt, sentryModuleOptions);
+      const previousUserSourcemapSetting = changeNuxtSourceMapSettings(nuxt as Nuxt, mytracelightModuleOptions);
       expect(nuxt.options.sourcemap.client).toBe(expectedSourcemap);
       expect(previousUserSourcemapSetting.client).toBe(expectedReturn);
     },
@@ -443,7 +443,7 @@ describe('change Nuxt source map settings', () => {
     ({ serverSourcemap, expectedSourcemap, expectedReturn }) => {
       // @ts-expect-error server available
       nuxt.options.sourcemap.server = serverSourcemap;
-      const previousUserSourcemapSetting = changeNuxtSourceMapSettings(nuxt as Nuxt, sentryModuleOptions);
+      const previousUserSourcemapSetting = changeNuxtSourceMapSettings(nuxt as Nuxt, mytracelightModuleOptions);
       expect(nuxt.options.sourcemap.server).toBe(expectedSourcemap);
       expect(previousUserSourcemapSetting.server).toBe(expectedReturn);
     },
@@ -483,13 +483,13 @@ describe('change Nuxt source map settings', () => {
     });
 
     it.each([
-      [{ SENTRY_AUTH_TOKEN: '' }, {}, undefined],
-      [{ SENTRY_ORG: '' }, {}, undefined],
-      [{ SENTRY_PROJECT: '' }, {}, undefined],
-      [{ SENTRY_AUTH_TOKEN: '' }, { authToken: 'token' }, 'hidden'],
-      [{ SENTRY_ORG: '', SENTRY_AUTH_TOKEN: 'sntrys_token' }, {}, 'hidden'],
-      [{ SENTRY_AUTH_TOKEN: '' }, { sourcemaps: { delete: false } }, 'hidden'],
-      [{ SENTRY_AUTH_TOKEN: '' }, { sourcemaps: { disable: 'disable-upload' } }, 'hidden'],
+      [{ MYTRACELIGHT_AUTH_TOKEN: '' }, {}, undefined],
+      [{ MYTRACELIGHT_ORG: '' }, {}, undefined],
+      [{ MYTRACELIGHT_PROJECT: '' }, {}, undefined],
+      [{ MYTRACELIGHT_AUTH_TOKEN: '' }, { authToken: 'token' }, 'hidden'],
+      [{ MYTRACELIGHT_ORG: '', MYTRACELIGHT_AUTH_TOKEN: 'sntrys_token' }, {}, 'hidden'],
+      [{ MYTRACELIGHT_AUTH_TOKEN: '' }, { sourcemaps: { delete: false } }, 'hidden'],
+      [{ MYTRACELIGHT_AUTH_TOKEN: '' }, { sourcemaps: { disable: 'disable-upload' } }, 'hidden'],
     ] as const)(
       'with the environment %j and the options %j it sets unset source maps to %s',
       (env, moduleOptions, expected) => {
@@ -504,7 +504,7 @@ describe('change Nuxt source map settings', () => {
       },
     );
 
-    it('leaves `nuxt.options.sourcemap` unset when Sentry turns no source maps on', () => {
+    it('leaves `nuxt.options.sourcemap` unset when MyTraceLight turns no source maps on', () => {
       // @ts-expect-error - Nuxt types don't accept `undefined` but we want to test this case
       nuxt.options.sourcemap = undefined;
       changeNuxtSourceMapSettings(nuxt as Nuxt, { sourcemaps: { upload: false } });
@@ -515,7 +515,7 @@ describe('change Nuxt source map settings', () => {
     it("sets client and server to 'hidden' if nuxt.options.sourcemap not set", () => {
       // @ts-expect-error - Nuxt types don't accept `undefined` but we want to test this case
       nuxt.options.sourcemap = undefined;
-      const previousUserSourcemapSetting = changeNuxtSourceMapSettings(nuxt as Nuxt, sentryModuleOptions);
+      const previousUserSourcemapSetting = changeNuxtSourceMapSettings(nuxt as Nuxt, mytracelightModuleOptions);
       expect(nuxt.options.sourcemap.client).toBe('hidden');
       expect(nuxt.options.sourcemap.server).toBe('hidden');
       expect(previousUserSourcemapSetting.client).toBe('unset');
@@ -531,7 +531,7 @@ describe('change Nuxt source map settings', () => {
       changeNuxtSourceMapSettings(nuxt as Nuxt, { debug: true });
 
       expect(consoleLogSpy).toHaveBeenCalledWith(
-        `[Sentry] \`${settingKey}\` is enabled with \`${settingValue}\`. This will correctly un-minify the code snippet on the Sentry Issue Details page.`,
+        `[MyTraceLight] \`${settingKey}\` is enabled with \`${settingValue}\`. This will correctly un-minify the code snippet on the MyTraceLight Issue Details page.`,
       );
     });
 
@@ -544,7 +544,7 @@ describe('change Nuxt source map settings', () => {
       expect(server).toBe('enabled');
 
       expect(consoleLogSpy).toHaveBeenCalledWith(
-        '[Sentry] Enabled source map generation in the build options with `sourcemap.client: hidden`.',
+        '[MyTraceLight] Enabled source map generation in the build options with `sourcemap.client: hidden`.',
       );
     });
 

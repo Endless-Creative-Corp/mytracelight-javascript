@@ -4,8 +4,8 @@ import {
   getSpanOp,
   waitForEnvelopeItem,
   waitForError,
-} from '@sentry-internal/test-utils';
-import type { SerializedLogContainer } from '@sentry/core';
+} from '@mytracelight-internal/test-utils';
+import type { SerializedLogContainer } from '@mytracelight/core';
 import type { IncomingHttpHeaders } from 'node:http';
 import { createServer } from 'node:http';
 

@@ -10,8 +10,8 @@ import {
   startInactiveSpan,
   stringify,
   withActiveSpan,
-} from '@sentry/core';
-import type { Span, SpanAttributeValue } from '@sentry/core';
+} from '@mytracelight/core';
+import type { Span, SpanAttributeValue } from '@mytracelight/core';
 import {
   GEN_AI_CONVERSATION_ID,
   GEN_AI_OPERATION_NAME,
@@ -79,7 +79,7 @@ function hasOutput(token: string, fields: unknown): boolean {
 }
 
 /**
- * Creates a Sentry callback handler for LangChain
+ * Creates a MyTraceLight callback handler for LangChain
  * Returns a plain object that LangChain will call via duck-typing
  *
  * This is a stateful handler that tracks spans across multiple LangChain executions.
@@ -147,7 +147,7 @@ export function createLangChainCallbackHandler(options: LangChainOptions = {}): 
     const span = parentSpan ? withActiveSpan(parentSpan, start) : start();
 
     // `@langchain/core` >= 1.1.40 keeps `configurable` out of run metadata, so often only the chat span knows
-    // the conversation id. The own id is read off the span, since one from `Sentry.setConversationId()` is
+    // the conversation id. The own id is read off the span, since one from `MyTraceLight.setConversationId()` is
     // only set there.
     const ownId = spanToJSON(span).attributes[GEN_AI_CONVERSATION_ID];
     const conversationId = typeof ownId === 'string' ? ownId : ancestors[0]?.conversationId;
@@ -177,14 +177,14 @@ export function createLangChainCallbackHandler(options: LangChainOptions = {}): 
   const handler: LangChainCallbackHandler = {
     // Required LangChain BaseCallbackHandler properties
     lc_serializable: false,
-    lc_namespace: ['langchain_core', 'callbacks', 'sentry'],
+    lc_namespace: ['langchain_core', 'callbacks', 'mytracelight'],
     lc_secrets: undefined,
     lc_attributes: undefined,
     lc_aliases: undefined,
     lc_serializable_keys: undefined,
-    lc_id: ['langchain_core', 'callbacks', 'sentry'],
+    lc_id: ['langchain_core', 'callbacks', 'mytracelight'],
     lc_kwargs: {},
-    name: 'SentryCallbackHandler',
+    name: 'MyTraceLightCallbackHandler',
 
     // BaseCallbackHandlerInput boolean flags
     ignoreLLM: false,

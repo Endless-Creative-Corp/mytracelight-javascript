@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getMainCarrier, setCurrentClient } from '@sentry/core';
+import { getMainCarrier, setCurrentClient } from '@mytracelight/core';
 import {
   resolveAIRecordingOptions,
   resolveGenAiCallRecording,
@@ -9,11 +9,11 @@ import { getDefaultTestClientOptions, TestClient } from '../../../../mocks/clien
 
 describe('resolveAIRecordingOptions', () => {
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   afterEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   function setupWithDataCollection(genAI: { inputs?: boolean; outputs?: boolean }): void {
@@ -63,11 +63,11 @@ describe('resolveAIRecordingOptions', () => {
 
 describe('resolveGenAiCallRecording', () => {
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   afterEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   function setupWithDataCollection(genAI: { inputs?: boolean; outputs?: boolean }): void {

@@ -1,4 +1,4 @@
-import type { Client, Event } from '@sentry/core';
+import type { Client, Event } from '@mytracelight/core';
 import { assertEquals } from 'https://deno.land/std@0.212.0/assert/assert_equals.ts';
 import { contextLinesIntegration } from '../build/esm/index.js';
 

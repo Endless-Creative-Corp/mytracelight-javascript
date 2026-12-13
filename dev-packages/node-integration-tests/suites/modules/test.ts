@@ -1,4 +1,4 @@
-import { SDK_VERSION } from '@sentry/core';
+import { SDK_VERSION } from '@mytracelight/core';
 import { copyFileSync, cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { afterAll, describe, expect, test } from 'vitest';
@@ -26,7 +26,7 @@ describe('modulesIntegration', () => {
         event: {
           modules: {
             express: expect.stringMatching(/^4\.\d+\.\d+$/),
-            '@sentry/node': SDK_VERSION,
+            '@mytracelight/node': SDK_VERSION,
             // Declared in package.json and installed, but never loaded
             yargs: expect.stringMatching(/^18\.\d+\.\d+$/),
             // Not declared, but loaded by express, so it is in require.cache
@@ -86,7 +86,7 @@ describe('modulesIntegration', () => {
         event: {
           modules: {
             express: expect.stringMatching(/^4\.\d+\.\d+$/),
-            '@sentry/node': SDK_VERSION,
+            '@mytracelight/node': SDK_VERSION,
             yargs: expect.stringMatching(/^18\.\d+\.\d+$/),
           },
         },

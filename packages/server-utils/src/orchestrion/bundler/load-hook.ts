@@ -1,7 +1,7 @@
 // The transform for a caller with a file path and its source and no bundler in between. Bundled like
 // the webpack loader: the `@apm-js-collab` packages are devDependencies, not resolvable on user installs.
 import { createCodeTransformer } from '@apm-js-collab/code-transformer-bundler-plugins/core';
-import { SENTRY_INSTRUMENTATIONS } from '../config';
+import { MYTRACELIGHT_INSTRUMENTATIONS } from '../config';
 import type { InstrumentationConfig } from '../apmTypes';
 
 export interface LoadHookTransformOptions {
@@ -23,7 +23,7 @@ export function createLoadHookTransform(
   options: LoadHookTransformOptions,
 ): (filePath: string, code: string) => string | undefined {
   const { transform } = createCodeTransformer({
-    instrumentations: options.instrumentations ?? SENTRY_INSTRUMENTATIONS,
+    instrumentations: options.instrumentations ?? MYTRACELIGHT_INSTRUMENTATIONS,
     dcModule: options.dcModule,
   });
 

@@ -1,4 +1,4 @@
-import { parseModule } from '@sentry/bundler-plugins/rewriter';
+import { parseModule } from '@mytracelight/bundler-plugins/rewriter';
 import { parseSync, type Plugin } from 'vite';
 import { describe, expect, it, vi } from 'vitest';
 import { makeAutoInstrumentationPlugin } from '../../src/vite/autoInstrument';
@@ -27,7 +27,7 @@ interface Node {
 }
 
 /**
- * Asserts that `result` parses, imports `wrapper` from `@sentry/sveltekit`, and exports as `load`
+ * Asserts that `result` parses, imports `wrapper` from `@mytracelight/sveltekit`, and exports as `load`
  * a binding initialised with a call to `wrapper`.
  *
  * @returns the argument passed to `wrapper`
@@ -37,7 +37,7 @@ function expectWrappedLoad(result: TransformResult, id: string, wrapper: string)
   const program = parseModule(result!.code, id) as unknown as { body: Node[] };
 
   const imports = program.body.filter(
-    node => node.type === 'ImportDeclaration' && node.source.value === '@sentry/sveltekit',
+    node => node.type === 'ImportDeclaration' && node.source.value === '@mytracelight/sveltekit',
   );
   expect(imports.flatMap(node => node.specifiers.map((specifier: Node) => specifier.imported.name))).toEqual([wrapper]);
 
@@ -76,7 +76,7 @@ describe('makeAutoInstrumentationPlugin()', () => {
       serverLoad: true,
       getKitConfig: async () => ({}),
     });
-    expect(plugin?.name).toEqual('sentry-auto-instrumentation');
+    expect(plugin?.name).toEqual('mytracelight-auto-instrumentation');
     expect(plugin?.enforce).toEqual('pre');
     expect(plugin?.transform).toEqual({
       filter: { id: [expect.any(RegExp), expect.any(RegExp)] },
@@ -124,7 +124,7 @@ describe('makeAutoInstrumentationPlugin()', () => {
         getKitConfig: async () => ({}),
       });
       const result = await transform(plugin, path);
-      expect(expectWrappedLoad(result, path, 'wrapLoadWithSentry')).toBe('load');
+      expect(expectWrappedLoad(result, path, 'wrapLoadWithMyTraceLight')).toBe('load');
       expect(result!.code).toContain('const load = () => {};');
       expect(result!.map).toBeDefined();
     });
@@ -157,7 +157,7 @@ describe('makeAutoInstrumentationPlugin()', () => {
         serverLoad: true,
         getKitConfig: async () => ({}),
       });
-      expect(expectWrappedLoad(await transform(plugin, path), path, 'wrapServerLoadWithSentry')).toBe('load');
+      expect(expectWrappedLoad(await transform(plugin, path), path, 'wrapServerLoadWithMyTraceLight')).toBe('load');
     });
 
     it("doesn't wrap server load if `serverLoad` option is `false`", async () => {
@@ -197,7 +197,7 @@ describe('makeAutoInstrumentationPlugin()', () => {
 
     const result = await transform(plugin, path, code, { meta: { rolldownVersion: '1.2.11' }, parse });
     expect(parse).toHaveBeenCalledWith(code, { lang: 'ts', preserveParens: false });
-    expectWrappedLoad(result, path, 'wrapLoadWithSentry');
+    expectWrappedLoad(result, path, 'wrapLoadWithMyTraceLight');
   });
 
   it('logs the wrapped file in debug mode', async () => {
@@ -209,7 +209,7 @@ describe('makeAutoInstrumentationPlugin()', () => {
       getKitConfig: async () => ({}),
     });
     await transform(plugin, 'path/to/+page.ts');
-    expect(consoleLogSpy).toHaveBeenCalledWith('Wrapping path/to/+page.ts with Sentry load wrapper');
+    expect(consoleLogSpy).toHaveBeenCalledWith('Wrapping path/to/+page.ts with MyTraceLight load wrapper');
     consoleLogSpy.mockRestore();
   });
 
@@ -256,7 +256,7 @@ describe('makeAutoInstrumentationPlugin()', () => {
           },
         });
 
-        expectWrappedLoad(await transform(plugin, path), path, 'wrapLoadWithSentry');
+        expectWrappedLoad(await transform(plugin, path), path, 'wrapLoadWithMyTraceLight');
       },
     );
 
@@ -326,7 +326,7 @@ describe('makeAutoInstrumentationPlugin()', () => {
         plugin.configResolved({ build: { ssr: true } });
 
         const path = 'path/to/+page.server.ts';
-        expectWrappedLoad(await transform(plugin, path), path, 'wrapServerLoadWithSentry');
+        expectWrappedLoad(await transform(plugin, path), path, 'wrapServerLoadWithMyTraceLight');
       });
     });
   });
@@ -362,7 +362,7 @@ describe('makeAutoInstrumentationPlugin()', () => {
 
       const path = 'path/to/+page.ts';
       const result = await transform(plugin, path, DEFAULT_CONTENT, { environment: { name: 'client' } });
-      expectWrappedLoad(result, path, 'wrapLoadWithSentry');
+      expectWrappedLoad(result, path, 'wrapLoadWithMyTraceLight');
     });
   });
 });
@@ -439,17 +439,17 @@ describe('load export forms', () => {
       'load',
     ],
     [
-      'function declaration, sentry commented out',
+      'function declaration, mytracelight commented out',
       `import {something} from 'somewhere';
-       // import * as Sentry from '@sentry/sveltekit';
+       // import * as MyTraceLight from '@mytracelight/sveltekit';
        async function load(){};
        export { load }`,
       'load',
     ],
     [
-      'function declaration, sentry commented out',
+      'function declaration, mytracelight commented out',
       `import {something} from 'somewhere';
-       /* import * as Sentry from '@sentry/sveltekit'; */
+       /* import * as MyTraceLight from '@mytracelight/sveltekit'; */
        async function load(){};
        export { load }`,
       'load',
@@ -474,18 +474,18 @@ describe('load export forms', () => {
        export const load :  LayoutLoad = async () => { return { props: { msg: "hi" } } }`,
       'load',
     ],
-    ['re-export from another module', "export { load } from './shared';", '__SENTRY_REEXPORT_load__'],
+    ['re-export from another module', "export { load } from './shared';", '__MYTRACELIGHT_REEXPORT_load__'],
     [
       'aliased re-export from another module',
       "export { sharedLoad as load, other } from './shared';",
-      '__SENTRY_REEXPORT_load__',
+      '__MYTRACELIGHT_REEXPORT_load__',
     ],
     ['imported binding exported again', "import { load } from './shared';\nexport { load };", 'load'],
     ['value that may be undefined', 'export const load = browser ? loadPageData : undefined;', 'load'],
     ['destructured binding', 'const { load } = shared;\nexport { load };', 'load'],
     ['exported destructured binding', 'export const { load, other } = shared;', 'load'],
   ])('wraps a load declaration (%s)', async (_, code, target) => {
-    expect(expectWrappedLoad(await transformPage(code), PATH, 'wrapLoadWithSentry')).toBe(target);
+    expect(expectWrappedLoad(await transformPage(code), PATH, 'wrapLoadWithMyTraceLight')).toBe(target);
   });
 
   it('keeps the other exports of the rewritten statements', async () => {
@@ -497,45 +497,45 @@ describe('load export forms', () => {
       'export { somethingElse as other };',
     ].join('\n');
     const result = await transformPage(code);
-    expectWrappedLoad(result, PATH, 'wrapLoadWithSentry');
-    expect(result!.code).toContain('export { __SENTRY_WRAPPED_load__ as load, prerender };');
+    expectWrappedLoad(result, PATH, 'wrapLoadWithMyTraceLight');
+    expect(result!.code).toContain('export { __MYTRACELIGHT_WRAPPED_load__ as load, prerender };');
     expect(result!.code).toContain("export { foo } from './shared';");
     expect(result!.code).toContain('export { somethingElse as other };');
   });
 
   it("inserts the import after a 'use strict' directive", async () => {
     const result = await transformPage("'use strict';\nexport const load = () => {};");
-    expect(result!.code).toMatch(/^'use strict';\nimport \{ wrapLoadWithSentry \} from '@sentry\/sveltekit';/);
+    expect(result!.code).toMatch(/^'use strict';\nimport \{ wrapLoadWithMyTraceLight \} from '@mytracelight\/sveltekit';/);
   });
 
   it('does not add a second import of the wrapper', async () => {
     const result = await transformPage(
-      "import { wrapLoadWithSentry } from '@sentry/sveltekit';\nexport const load = () => {};",
+      "import { wrapLoadWithMyTraceLight } from '@mytracelight/sveltekit';\nexport const load = () => {};",
     );
-    expectWrappedLoad(result, PATH, 'wrapLoadWithSentry');
+    expectWrappedLoad(result, PATH, 'wrapLoadWithMyTraceLight');
   });
 
   it('uses a wrapper the module imports through a re-export', async () => {
     const result = await transformPage(
-      "import { wrapLoadWithSentry } from '$lib/sentry';\nexport const load = () => {};",
+      "import { wrapLoadWithMyTraceLight } from '$lib/mytracelight';\nexport const load = () => {};",
     );
-    expect(result!.code.match(/import \{ wrapLoadWithSentry \}/g)).toHaveLength(1);
-    expect(result!.code).toContain('wrapLoadWithSentry(load)');
+    expect(result!.code.match(/import \{ wrapLoadWithMyTraceLight \}/g)).toHaveLength(1);
+    expect(result!.code).toContain('wrapLoadWithMyTraceLight(load)');
     expect(() => parseModule(result!.code, PATH)).not.toThrow();
   });
 
   it.each([
     [
       'inline',
-      "import { wrapLoadWithSentry } from '@sentry/sveltekit';\nexport const load = wrapLoadWithSentry(() => {});",
+      "import { wrapLoadWithMyTraceLight } from '@mytracelight/sveltekit';\nexport const load = wrapLoadWithMyTraceLight(() => {});",
     ],
     [
       'through a namespace',
-      "import * as Sentry from '@sentry/sveltekit';\nexport const load = Sentry.wrapLoadWithSentry(() => {});",
+      "import * as MyTraceLight from '@mytracelight/sveltekit';\nexport const load = MyTraceLight.wrapLoadWithMyTraceLight(() => {});",
     ],
     [
       'by specifier',
-      "import { wrapServerLoadWithSentry } from '@sentry/sveltekit';\nconst wrapped = wrapServerLoadWithSentry(() => {});\nexport { wrapped as load };",
+      "import { wrapServerLoadWithMyTraceLight } from '@mytracelight/sveltekit';\nconst wrapped = wrapServerLoadWithMyTraceLight(() => {});\nexport { wrapped as load };",
     ],
   ])('leaves a load the user wrapped by hand alone (%s)', async (_, code) => {
     expect(await transformPage(code)).toBeNull();

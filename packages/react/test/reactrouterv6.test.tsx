@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import { createTransport, getCurrentScope, setCurrentClient } from '@sentry/core';
+import { createTransport, getCurrentScope, setCurrentClient } from '@mytracelight/core';
 import { SENTRY_SEGMENT_NAME_SOURCE, URL_TEMPLATE, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { fireEvent, render } from '@testing-library/react';
 import * as React from 'react';
@@ -26,7 +26,7 @@ import { BrowserClient } from '../src';
 import { allRoutes } from '../src/reactrouter-compat-utils/instrumentation';
 import {
   reactRouterV6BrowserTracingIntegration,
-  withSentryReactRouterV6Routing,
+  withMyTraceLightReactRouterV6Routing,
   wrapCreateMemoryRouterV6,
   wrapUseRoutesV6,
 } from '../src/reactrouterv6';
@@ -45,7 +45,7 @@ const mockRootSpan = {
   },
 };
 
-vi.mock('@sentry/browser', async requireActual => {
+vi.mock('@mytracelight/browser', async requireActual => {
   const actual = (await requireActual()) as any;
   return {
     ...actual,
@@ -69,8 +69,8 @@ async function coreMock(requireActual: () => Promise<any>) {
   };
 }
 
-vi.mock('@sentry/core', coreMock);
-vi.mock('@sentry/core/browser', coreMock);
+vi.mock('@mytracelight/core', coreMock);
+vi.mock('@mytracelight/core/browser', coreMock);
 
 describe('reactRouterV6BrowserTracingIntegration', () => {
   function createMockBrowserClient(): BrowserClient {
@@ -99,13 +99,13 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
       reactRouterV6BrowserTracingIntegration({} as Parameters<typeof reactRouterV6BrowserTracingIntegration>[0]),
     );
 
-    const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+    const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
     const { getByText } = render(
       <MemoryRouter initialEntries={['/about']}>
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path="/about" element={<div>About Page</div>} />
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       </MemoryRouter>,
     );
 
@@ -128,16 +128,16 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
       return <input aria-label="field" value={value} onChange={e => setValue(e.target.value)} />;
     }
 
-    const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+    const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
     function App(): React.ReactElement {
       const [, forceRender] = React.useReducer((x: number) => x + 1, 0);
       return (
         <MemoryRouter initialEntries={['/']}>
           <button onClick={() => forceRender()}>rerender</button>
-          <SentryRoutes>
+          <MyTraceLightRoutes>
             <Route path="/" element={<StatefulChild />} />
-          </SentryRoutes>
+          </MyTraceLightRoutes>
         </MemoryRouter>
       );
     }
@@ -147,11 +147,11 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
     // No integration yet: config is absent and the routes render uninstrumented.
     expect(mountCount).toBe(1);
 
-    // The user interacts with the form before Sentry is initialized.
+    // The user interacts with the form before MyTraceLight is initialized.
     fireEvent.change(getByLabelText('field'), { target: { value: 'hello' } });
     expect((getByLabelText('field') as HTMLInputElement).value).toBe('hello');
 
-    // Sentry initializes after the first paint - config now exists.
+    // MyTraceLight initializes after the first paint - config now exists.
     client.addIntegration(
       reactRouterV6BrowserTracingIntegration({
         useEffect: React.useEffect,
@@ -263,7 +263,7 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
     expect(mockRootSpan.updateName).toHaveBeenLastCalledWith('/about');
   });
 
-  describe('withSentryReactRouterV6Routing', () => {
+  describe('withMyTraceLightReactRouterV6Routing', () => {
     it('starts a pageload transaction', () => {
       const client = createMockBrowserClient();
       setCurrentClient(client);
@@ -277,13 +277,13 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
           matchRoutes,
         }),
       );
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       render(
         <MemoryRouter initialEntries={['/']}>
-          <SentryRoutes>
+          <MyTraceLightRoutes>
             <Route path="/" element={<div>Home</div>} />
-          </SentryRoutes>
+          </MyTraceLightRoutes>
         </MemoryRouter>,
       );
 
@@ -311,13 +311,13 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
           matchRoutes,
         }),
       );
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       render(
         <MemoryRouter initialEntries={['/']}>
-          <SentryRoutes>
+          <MyTraceLightRoutes>
             <Route path="/" element={<div>Home</div>} />
-          </SentryRoutes>
+          </MyTraceLightRoutes>
         </MemoryRouter>,
       );
 
@@ -338,13 +338,13 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
           instrumentPageLoad: false,
         }),
       );
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       render(
         <MemoryRouter initialEntries={['/']}>
-          <SentryRoutes>
+          <MyTraceLightRoutes>
             <Route path="/" element={<div>Home</div>} />
-          </SentryRoutes>
+          </MyTraceLightRoutes>
         </MemoryRouter>,
       );
 
@@ -365,14 +365,14 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
           instrumentNavigation: false,
         }),
       );
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       render(
         <MemoryRouter initialEntries={['/']}>
-          <SentryRoutes>
+          <MyTraceLightRoutes>
             <Route path="/about" element={<div>About</div>} />
             <Route path="/" element={<Navigate to="/about" />} />
-          </SentryRoutes>
+          </MyTraceLightRoutes>
         </MemoryRouter>,
       );
 
@@ -393,14 +393,14 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
           matchRoutes,
         }),
       );
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       render(
         <MemoryRouter initialEntries={['/']}>
-          <SentryRoutes>
+          <MyTraceLightRoutes>
             <Route path="/about" element={<div>About</div>} />
             <Route path="/" element={<Navigate to="/about" />} />
-          </SentryRoutes>
+          </MyTraceLightRoutes>
         </MemoryRouter>,
       );
 
@@ -429,7 +429,7 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
           matchRoutes,
         }),
       );
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       let navigationSpanCallsAtChildMount: number | undefined;
       function NavigatedRoute(): React.ReactElement {
@@ -450,10 +450,10 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
 
       const { getByText } = render(
         <MemoryRouter initialEntries={['/']}>
-          <SentryRoutes>
+          <MyTraceLightRoutes>
             <Route path="/" element={<Home />} />
             <Route path="/about" element={<NavigatedRoute />} />
-          </SentryRoutes>
+          </MyTraceLightRoutes>
         </MemoryRouter>,
       );
 
@@ -478,16 +478,16 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
           matchRoutes,
         }),
       );
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       render(
         <MemoryRouter initialEntries={['/']}>
-          <SentryRoutes>
+          <MyTraceLightRoutes>
             <Route path="/about" element={<div>About</div>}>
               <Route path="/about/us" element={<div>us</div>} />
             </Route>
             <Route path="/" element={<Navigate to="/about/us" />} />
-          </SentryRoutes>
+          </MyTraceLightRoutes>
         </MemoryRouter>,
       );
 
@@ -516,16 +516,16 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
           matchRoutes,
         }),
       );
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       render(
         <MemoryRouter initialEntries={['/']}>
-          <SentryRoutes>
+          <MyTraceLightRoutes>
             <Route path="/about" element={<div>About</div>}>
               <Route path="/about/:page" element={<div>page</div>} />
             </Route>
             <Route path="/" element={<Navigate to="/about/us" />} />
-          </SentryRoutes>
+          </MyTraceLightRoutes>
         </MemoryRouter>,
       );
 
@@ -554,18 +554,18 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
           matchRoutes,
         }),
       );
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       render(
         <MemoryRouter initialEntries={['/']}>
-          <SentryRoutes>
+          <MyTraceLightRoutes>
             <Route path="/stores" element={<div>Stores</div>}>
               <Route path="/stores/:storeId" element={<div>Store</div>}>
                 <Route path="/stores/:storeId/products/:productId" element={<div>Product</div>} />
               </Route>
             </Route>
             <Route path="/" element={<Navigate to="/stores/foo/products/234" />} />
-          </SentryRoutes>
+          </MyTraceLightRoutes>
         </MemoryRouter>,
       );
 
@@ -594,11 +594,11 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
           matchRoutes,
         }),
       );
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       render(
         <MemoryRouter initialEntries={['/']}>
-          <SentryRoutes>
+          <MyTraceLightRoutes>
             <Route index element={<Navigate to="/projects/123/views/234" />} />
             <Route path="account" element={<div>Account Page</div>} />
             <Route path="projects">
@@ -613,7 +613,7 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
             </Route>
 
             <Route path="*" element={<div>No Match Page</div>} />
-          </SentryRoutes>
+          </MyTraceLightRoutes>
         </MemoryRouter>,
       );
 
@@ -642,11 +642,11 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
           matchRoutes,
         }),
       );
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       render(
         <MemoryRouter initialEntries={['/']}>
-          <SentryRoutes>
+          <MyTraceLightRoutes>
             <Route path="*" element={<Outlet />}>
               <Route index element={<Navigate to="/projects/123/views/234" />} />
               <Route path="account" element={<div>Account Page</div>} />
@@ -663,7 +663,7 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
               </Route>
               <Route path="*" element={<div>No Match Page</div>} />
             </Route>
-          </SentryRoutes>
+          </MyTraceLightRoutes>
         </MemoryRouter>,
       );
 
@@ -692,11 +692,11 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
           matchRoutes,
         }),
       );
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       render(
         <MemoryRouter initialEntries={['/']}>
-          <SentryRoutes>
+          <MyTraceLightRoutes>
             <Route path="*" element={<Outlet />}>
               <Route index element={<Navigate to="/projects/123/views/234" />} />
               <Route path="account" element={<div>Account Page</div>} />
@@ -715,7 +715,7 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
               </Route>
               <Route path="*" element={<div>No Match Page</div>} />
             </Route>
-          </SentryRoutes>
+          </MyTraceLightRoutes>
         </MemoryRouter>,
       );
 
@@ -744,18 +744,18 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
           matchRoutes,
         }),
       );
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       render(
         <MemoryRouter initialEntries={['/']}>
-          <SentryRoutes>
+          <MyTraceLightRoutes>
             <Route index element={<Navigate to="/issues/123/" />} />
             <Route path="/" element={<div>root</div>}>
               <Route path="/issues/:groupId/" element={<div>issues group</div>}>
                 <Route index element={<div>index</div>} />
               </Route>
             </Route>
-          </SentryRoutes>
+          </MyTraceLightRoutes>
         </MemoryRouter>,
       );
 
@@ -784,18 +784,18 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
           matchRoutes,
         }),
       );
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       render(
         <MemoryRouter initialEntries={['/']}>
-          <SentryRoutes>
+          <MyTraceLightRoutes>
             <Route index element={<Navigate to="/issues/123" />} />
             <Route path="/" element={<div>root</div>}>
               <Route path="/issues/:groupId/" element={<div>issues group</div>}>
                 <Route index element={<div>index</div>} />
               </Route>
             </Route>
-          </SentryRoutes>
+          </MyTraceLightRoutes>
         </MemoryRouter>,
       );
 
@@ -824,16 +824,16 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
           matchRoutes,
         }),
       );
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       render(
         <MemoryRouter initialEntries={['/']}>
-          <SentryRoutes>
+          <MyTraceLightRoutes>
             <Route path="/about" element={<div>About</div>}>
               <Route path="/about/:page" element={<div>page</div>} />
             </Route>
             <Route path="/" element={<Navigate to="/about/us" />} />
-          </SentryRoutes>
+          </MyTraceLightRoutes>
         </MemoryRouter>,
       );
 
@@ -1489,18 +1489,18 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
           matchRoutes,
         }),
       );
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       render(
         <MemoryRouter initialEntries={['/']}>
-          <SentryRoutes>
+          <MyTraceLightRoutes>
             <Route index element={<Navigate to="/issues/123/" />} />
             <Route path="/" element={<div>root</div>}>
               <Route path="/issues/:groupId/" element={<div>issues group</div>}>
                 <Route index element={<div>index</div>} />
               </Route>
             </Route>
-          </SentryRoutes>
+          </MyTraceLightRoutes>
         </MemoryRouter>,
       );
 
@@ -1529,18 +1529,18 @@ describe('reactRouterV6BrowserTracingIntegration', () => {
           matchRoutes,
         }),
       );
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       render(
         <MemoryRouter initialEntries={['/']}>
-          <SentryRoutes>
+          <MyTraceLightRoutes>
             <Route index element={<Navigate to="/issues/123" />} />
             <Route path="/" element={<div>root</div>}>
               <Route path="/issues/:groupId/" element={<div>issues group</div>}>
                 <Route index element={<div>index</div>} />
               </Route>
             </Route>
-          </SentryRoutes>
+          </MyTraceLightRoutes>
         </MemoryRouter>,
       );
 

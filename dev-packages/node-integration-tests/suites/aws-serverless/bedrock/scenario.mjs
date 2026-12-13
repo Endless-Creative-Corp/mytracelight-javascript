@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/aws-serverless';
+import * as MyTraceLight from '@mytracelight/aws-serverless';
 import { BedrockRuntimeClient, ConverseCommand, InvokeModelCommand } from '@aws-sdk/client-bedrock-runtime';
 // Force the HTTP/1 handler so `nock` can intercept the request instead of hitting real AWS.
 import { NodeHttpHandler } from '@smithy/node-http-handler';
@@ -80,7 +80,7 @@ async function invokeModel() {
 }
 
 async function run() {
-  await Sentry.startSpan({ name: 'Test Transaction' }, async () => {
+  await MyTraceLight.startSpan({ name: 'Test Transaction' }, async () => {
     await converse();
     await invokeModel();
   });

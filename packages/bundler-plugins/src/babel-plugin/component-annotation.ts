@@ -1,12 +1,12 @@
 import { DEFAULT_IGNORED_ELEMENTS } from './constants';
 
-export const WEB_COMPONENT_NAME = 'data-sentry-component';
-export const WEB_ELEMENT_NAME = 'data-sentry-element';
-export const WEB_SOURCE_FILE_NAME = 'data-sentry-source-file';
+export const WEB_COMPONENT_NAME = 'data-mytracelight-component';
+export const WEB_ELEMENT_NAME = 'data-mytracelight-element';
+export const WEB_SOURCE_FILE_NAME = 'data-mytracelight-source-file';
 
-export const NATIVE_COMPONENT_NAME = 'dataSentryComponent';
-export const NATIVE_ELEMENT_NAME = 'dataSentryElement';
-export const NATIVE_SOURCE_FILE_NAME = 'dataSentrySourceFile';
+export const NATIVE_COMPONENT_NAME = 'dataMyTraceLightComponent';
+export const NATIVE_ELEMENT_NAME = 'dataMyTraceLightElement';
+export const NATIVE_SOURCE_FILE_NAME = 'dataMyTraceLightSourceFile';
 
 export type ComponentAnnotationAttributeNames = readonly [string, string, string];
 

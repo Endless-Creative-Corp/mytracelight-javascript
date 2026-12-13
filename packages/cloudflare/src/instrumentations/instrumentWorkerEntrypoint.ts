@@ -6,7 +6,7 @@ import { markAsInstrumented } from '../instrument';
 import { getFinalOptions } from '../options';
 import type { DefaultEnv, ResolveEnv, StrictCloudflareOptions } from '../types';
 import { instrumentContext } from '../utils/instrumentContext';
-import { type UncheckedMethod, wrapMethodWithSentry } from '../wrapMethodWithSentry';
+import { type UncheckedMethod, wrapMethodWithMyTraceLight } from '../wrapMethodWithMyTraceLight';
 import { instrumentEnv } from './worker/instrumentEnv';
 import { instrumentWorkerEntrypointFetch } from './worker/instrumentFetch';
 import { instrumentWorkerEntrypointQueue } from './worker/instrumentQueue';
@@ -88,7 +88,7 @@ function instrumentMethod(
     return boundMethod;
   }
 
-  return wrapMethodWithSentry(
+  return wrapMethodWithMyTraceLight(
     {
       options,
       context,
@@ -105,7 +105,7 @@ function instrumentMethod(
 /**
  * Instruments a WorkerEntrypoint class to capture errors and performance data.
  *
- * Instruments the following methods (same as `withSentry` for ExportedHandler):
+ * Instruments the following methods (same as `withMyTraceLight` for ExportedHandler):
  * - fetch (HTTP requests)
  * - scheduled (cron triggers)
  * - queue (queue consumers)
@@ -132,7 +132,7 @@ function instrumentMethod(
  *
  * export default instrumentWorkerEntrypoint(
  *   env => ({
- *     dsn: env.SENTRY_DSN,
+ *     dsn: env.MYTRACELIGHT_DSN,
  *     tracesSampleRate: 1.0,
  *   }),
  *   MyWorkerBase,
@@ -182,14 +182,14 @@ export function instrumentWorkerEntrypoint<
         });
       }
 
-      Object.defineProperty(obj, '__SENTRY_CONTEXT__', {
+      Object.defineProperty(obj, '__MYTRACELIGHT_CONTEXT__', {
         value: context,
         enumerable: false,
         writable: false,
         configurable: false,
       });
 
-      Object.defineProperty(obj, '__SENTRY_OPTIONS__', {
+      Object.defineProperty(obj, '__MYTRACELIGHT_OPTIONS__', {
         value: options,
         enumerable: false,
         writable: false,

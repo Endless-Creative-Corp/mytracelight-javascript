@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import pino from 'pino';
 
 const logger = pino({ name: 'myapp' });
@@ -11,7 +11,7 @@ function secondProblem() {
   logger.error({ requestId: 'ghi-789' }, 'Something else went wrong');
 }
 
-Sentry.withIsolationScope(() => {
+MyTraceLight.withIsolationScope(() => {
   logger.error(
     { err: new Error('failed to fetch user'), requestId: 'abc-123', message: 'upstream said Not Found' },
     'Failed to do X',
@@ -19,7 +19,7 @@ Sentry.withIsolationScope(() => {
 });
 
 setTimeout(() => {
-  Sentry.withIsolationScope(() => {
+  MyTraceLight.withIsolationScope(() => {
     firstProblem();
     secondProblem();
   });

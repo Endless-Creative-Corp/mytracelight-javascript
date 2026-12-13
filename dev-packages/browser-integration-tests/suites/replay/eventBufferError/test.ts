@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { envelopeRequestParser } from '../../../utils/helpers';
 import {
   getDecompressedRecordingEvents,
@@ -11,9 +11,9 @@ import {
   waitForReplayRequest,
 } from '../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest(
+mytracelightTest(
   'should stop recording when running into eventBuffer error',
   async ({ getLocalTestUrl, page, forceFlushReplay }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
@@ -27,7 +27,7 @@ sentryTest(
 
     let called = 0;
 
-    await page.route(/^https:\/\/dsn\.ingest\.sentry\.io\//, route => {
+    await page.route(/^https:\/\/dsn\.ingest\.mytracelight\.io\//, route => {
       const event = envelopeRequestParser(route.request());
 
       // We only want to count replays here

@@ -1,6 +1,6 @@
-const Sentry = require('@sentry/node');
+const MyTraceLight = require('@mytracelight/node');
 
-Sentry.init({
+MyTraceLight.init({
   environment: 'qa', // dynamic sampling bias to keep transactions
   dsn: process.env.E2E_TEST_DSN,
   includeLocalVariables: true,
@@ -56,17 +56,17 @@ router1.get('/test-outgoing-fetch/:id', async ctx => {
 });
 
 router1.get('/test-transaction', ctx => {
-  Sentry.startSpan({ name: 'test-span' }, () => {
-    Sentry.startSpan({ name: 'child-span' }, () => {});
+  MyTraceLight.startSpan({ name: 'test-span' }, () => {
+    MyTraceLight.startSpan({ name: 'child-span' }, () => {});
   });
 
   ctx.body = {};
 });
 
 router1.get('/test-error', async ctx => {
-  const exceptionId = Sentry.captureException(new Error('This is an error'));
+  const exceptionId = MyTraceLight.captureException(new Error('This is an error'));
 
-  await Sentry.flush(2000);
+  await MyTraceLight.flush(2000);
 
   ctx.body = { exceptionId };
 });

@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { resolveSourceMapsFeatures } from '@sentry/core';
-import type { NitroLike, SentryNitroOptions } from './module';
+import { resolveSourceMapsFeatures } from '@mytracelight/core';
+import type { NitroLike, MyTraceLightNitroOptions } from './module';
 
 type SourceMapKind = 'unset' | 'off' | 'visible' | 'hidden' | 'inline';
 
@@ -11,9 +11,9 @@ type SourceMapDecision = {
   log?: { level: 'info' | 'warn'; message: string };
 };
 
-/** The options of `createSentryBuildPluginManager` from `@sentry/bundler-plugins/core` that the Nitro module sets. */
+/** The options of `createMyTraceLightBuildPluginManager` from `@mytracelight/bundler-plugins/core` that the Nitro module sets. */
 type NitroBuildPluginOptions = Pick<
-  SentryNitroOptions,
+  MyTraceLightNitroOptions,
   | 'org'
   | 'project'
   | 'authToken'
@@ -29,7 +29,7 @@ type NitroBuildPluginOptions = Pick<
   _metaOptions: { telemetry: { metaFramework: string } };
 };
 
-/** The parts of `@sentry/bundler-plugins/core`'s `SentryBuildPluginManager` that the Nitro module uses. */
+/** The parts of `@mytracelight/bundler-plugins/core`'s `MyTraceLightBuildPluginManager` that the Nitro module uses. */
 interface NitroBuildPluginManager {
   logger: { debug(message: string): void; error(message: string): void };
   telemetry: { emitBundlerPluginExecutionSignal(): Promise<void> };
@@ -46,7 +46,7 @@ interface NitroBuildPluginManager {
 }
 
 /**
- * `createSentryBuildPluginManager` from `@sentry/bundler-plugins/core`. The runtime SDK passes it in, so this
+ * `createMyTraceLightBuildPluginManager` from `@mytracelight/bundler-plugins/core`. The runtime SDK passes it in, so this
  * package does not depend on the bundler plugins.
  */
 export type CreateNitroBuildPluginManager = (
@@ -55,15 +55,15 @@ export type CreateNitroBuildPluginManager = (
 ) => NitroBuildPluginManager;
 
 /**
- * Makes Nitro emit the server source maps Sentry needs, and uploads them from Nitro's server output on `compiled`.
+ * Makes Nitro emit the server source maps MyTraceLight needs, and uploads them from Nitro's server output on `compiled`.
  *
- * The build plugin manager decides with the rules of the bundler plugins: Sentry turns hidden source maps on only
+ * The build plugin manager decides with the rules of the bundler plugins: MyTraceLight turns hidden source maps on only
  * when Nitro's `sourcemap` is unset and the maps can be uploaded (or `sourcemaps.delete: false` keeps them), and
  * removes the maps it turned on after the upload. A `sourcemap` the user set stays.
  */
 export function setupNitroSourceMaps(
   nitro: NitroLike,
-  options: SentryNitroOptions,
+  options: MyTraceLightNitroOptions,
   createBuildPluginManager: CreateNitroBuildPluginManager,
 ): void {
   // `compiled` fires on every rebuild under `nitro dev`, and the prerenderer builds a second Nitro app.
@@ -78,7 +78,7 @@ export function setupNitroSourceMaps(
 
   const manager = createBuildPluginManager(getBuildPluginOptions(options), {
     buildTool: 'nitro',
-    loggerPrefix: '[sentry-nitro-module]',
+    loggerPrefix: '[mytracelight-nitro-module]',
   });
   const kind = getSourceMapKind(nitro);
   const decision = manager.sourceMaps.decide(kind, { log: false });
@@ -135,12 +135,12 @@ export function setupNitroSourceMaps(
   });
 }
 
-function getBuildPluginOptions(options: SentryNitroOptions): NitroBuildPluginOptions {
+function getBuildPluginOptions(options: MyTraceLightNitroOptions): NitroBuildPluginOptions {
   return {
     org: options.org,
     project: options.project,
     authToken: options.authToken,
-    url: options.sentryUrl,
+    url: options.mytracelightUrl,
     headers: options.headers,
     telemetry: options.telemetry,
     silent: options.silent,

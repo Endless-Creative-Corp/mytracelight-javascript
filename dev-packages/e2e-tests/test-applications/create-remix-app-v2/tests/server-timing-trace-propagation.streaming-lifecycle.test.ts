@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
-import { getSpanOp, waitForStreamedSpans } from '@sentry-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
+import { getSpanOp, waitForStreamedSpans } from '@mytracelight-internal/test-utils';
 
 const APP_NAME = 'create-remix-app-v2';
 
@@ -29,9 +29,9 @@ test('propagates trace context from server-timing header to client pageload', as
   expect(serverTimingHeader).toContain('sentry-trace');
   expect(serverTimingHeader).toContain('baggage');
 
-  const sentryTraceMatch = serverTimingHeader?.match(/sentry-trace;desc="([^"]+)"/);
-  expect(sentryTraceMatch).toBeTruthy();
-  const [headerTraceId, headerSpanId, headerSampled] = sentryTraceMatch?.[1]?.split('-') || [];
+  const mytracelightTraceMatch = serverTimingHeader?.match(/sentry-trace;desc="([^"]+)"/);
+  expect(mytracelightTraceMatch).toBeTruthy();
+  const [headerTraceId, headerSpanId, headerSampled] = mytracelightTraceMatch?.[1]?.split('-') || [];
 
   expect(headerTraceId).toHaveLength(32);
   expect(headerSpanId).toHaveLength(16);
@@ -73,16 +73,16 @@ test('includes server-timing header on redirect responses', async ({ page }) => 
   expect(redirectServerTimingHeader).toContain('sentry-trace');
   expect(redirectServerTimingHeader).toContain('baggage');
 
-  const redirectSentryTraceMatch = redirectServerTimingHeader?.match(/sentry-trace;desc="([^"]+)"/);
-  expect(redirectSentryTraceMatch).toBeTruthy();
-  expect(redirectSentryTraceMatch![1]).toMatch(/[a-f0-9]{32}-[a-f0-9]{16}-1/);
+  const redirectMyTraceLightTraceMatch = redirectServerTimingHeader?.match(/sentry-trace;desc="([^"]+)"/);
+  expect(redirectMyTraceLightTraceMatch).toBeTruthy();
+  expect(redirectMyTraceLightTraceMatch![1]).toMatch(/[a-f0-9]{32}-[a-f0-9]{16}-1/);
 
   const redirectedPageloadResponse = await redirectedPageloadResponsePromise;
 
   const serverTimingHeader = redirectedPageloadResponse.headers()['server-timing'];
-  const sentryTraceMatch = serverTimingHeader?.match(/sentry-trace;desc="([^"]+)"/);
-  expect(sentryTraceMatch).toBeTruthy();
-  const [traceId, spanId] = sentryTraceMatch![1].split('-');
+  const mytracelightTraceMatch = serverTimingHeader?.match(/sentry-trace;desc="([^"]+)"/);
+  expect(mytracelightTraceMatch).toBeTruthy();
+  const [traceId, spanId] = mytracelightTraceMatch![1].split('-');
   expect(traceId).toHaveLength(32);
   expect(spanId).toHaveLength(16);
 

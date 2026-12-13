@@ -1,6 +1,6 @@
-import { getCdnBaseUrl, getTrustedScriptURL } from '@sentry/browser-utils';
-import type { IntegrationFn } from '@sentry/core';
-import { SDK_VERSION } from '@sentry/core';
+import { getCdnBaseUrl, getTrustedScriptURL } from '@mytracelight/browser-utils';
+import type { IntegrationFn } from '@mytracelight/core';
+import { SDK_VERSION } from '@mytracelight/core';
 import { WINDOW } from '../helpers';
 
 // Single source of truth: as const array provides both the runtime list and the type.
@@ -42,7 +42,7 @@ function getBundleName(name: string): string {
 }
 
 const WindowWithMaybeIntegration = WINDOW as {
-  Sentry?: Partial<Record<LazyLoadableIntegrationName, IntegrationFn>>;
+  MyTraceLight?: Partial<Record<LazyLoadableIntegrationName, IntegrationFn>>;
 };
 
 /**
@@ -55,15 +55,15 @@ export async function lazyLoadIntegration(
 ): Promise<IntegrationFn> {
   const bundle = LAZY_LOADABLE_NAMES.includes(name) ? getBundleName(name) : undefined;
 
-  // `window.Sentry` is only set when using a CDN bundle, but this method can also be used via the NPM package
-  const sentryOnWindow = (WindowWithMaybeIntegration.Sentry = WindowWithMaybeIntegration.Sentry || {});
+  // `window.MyTraceLight` is only set when using a CDN bundle, but this method can also be used via the NPM package
+  const mytracelightOnWindow = (WindowWithMaybeIntegration.MyTraceLight = WindowWithMaybeIntegration.MyTraceLight || {});
 
   if (!bundle) {
     throw new Error(`Cannot lazy load integration: ${name}`);
   }
 
   // Bail if the integration already exists
-  const existing = sentryOnWindow[name];
+  const existing = mytracelightOnWindow[name];
   // The `feedbackIntegration` is loaded by default in the CDN bundles,
   // so we need to differentiate between the real integration and the shim.
   // if only the shim exists, we still want to lazy load the real integration.
@@ -101,7 +101,7 @@ export async function lazyLoadIntegration(
     throw new Error(`Error when loading integration: ${name}`);
   }
 
-  const integrationFn = sentryOnWindow[name];
+  const integrationFn = mytracelightOnWindow[name];
 
   if (typeof integrationFn !== 'function') {
     throw new Error(`Could not load integration: ${name}`);

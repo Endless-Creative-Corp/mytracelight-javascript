@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 
 test('Returns 400 from failed assert', async ({ baseURL }) => {
   const errorEventPromise = waitForError('node-koa', event => {

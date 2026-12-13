@@ -1,6 +1,6 @@
 /* eslint-disable typescript-eslint/no-deprecated */
-import { SPAN_STATUS_ERROR, startSpan, stringify } from '@sentry/core';
-import type { Span, SpanAttributes } from '@sentry/core';
+import { SPAN_STATUS_ERROR, startSpan, stringify } from '@mytracelight/core';
+import type { Span, SpanAttributes } from '@mytracelight/core';
 import {
   GEN_AI_AGENT_NAME,
   GEN_AI_OPERATION_NAME,
@@ -75,7 +75,7 @@ export function getBooleanRecordingOptions(options: LangGraphOptions): GenAiOpti
  * Wraps each tool's invoke() method in place. A marker prevents double-wrapping.
  */
 export function wrapToolsWithSpans(tools: unknown[], options: LangGraphOptions, agentName?: string): unknown[] {
-  const SENTRY_WRAPPED = '__sentry_tool_wrapped__';
+  const MYTRACELIGHT_WRAPPED = '__sentry_tool_wrapped__';
 
   for (const tool of tools) {
     if (!tool || typeof tool !== 'object') {
@@ -84,7 +84,7 @@ export function wrapToolsWithSpans(tools: unknown[], options: LangGraphOptions, 
 
     const t = tool as Record<string, unknown>;
     const originalInvoke = t.invoke;
-    if (typeof originalInvoke !== 'function' || Object.prototype.hasOwnProperty.call(t, SENTRY_WRAPPED)) {
+    if (typeof originalInvoke !== 'function' || Object.prototype.hasOwnProperty.call(t, MYTRACELIGHT_WRAPPED)) {
       continue;
     }
 
@@ -170,7 +170,7 @@ export function wrapToolsWithSpans(tools: unknown[], options: LangGraphOptions, 
     });
 
     t.invoke = wrappedInvoke;
-    Object.defineProperty(t, SENTRY_WRAPPED, { value: true, enumerable: false });
+    Object.defineProperty(t, MYTRACELIGHT_WRAPPED, { value: true, enumerable: false });
   }
 
   return tools;

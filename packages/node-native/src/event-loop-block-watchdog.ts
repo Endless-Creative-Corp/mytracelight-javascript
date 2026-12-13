@@ -1,5 +1,5 @@
 import { workerData } from 'node:worker_threads';
-import type { DebugImage, Event, ScopeData, Session, StackFrame, Thread } from '@sentry/core';
+import type { DebugImage, Event, ScopeData, Session, StackFrame, Thread } from '@mytracelight/core';
 import {
   applyScopeDataToEvent,
   createEventEnvelope,
@@ -10,12 +10,12 @@ import {
   mergeScopeData,
   normalizeUrlToBase,
   Scope,
-  stripSentryFramesAndReverse,
+  stripMyTraceLightFramesAndReverse,
   updateSession,
   uuid4,
-} from '@sentry/core';
-import { filenameIsInApp } from '@sentry/core/server';
-import { makeNodeTransport } from '@sentry/node';
+} from '@mytracelight/core';
+import { filenameIsInApp } from '@mytracelight/core/server';
+import { makeNodeTransport } from '@mytracelight/node';
 import { captureStackTrace, getThreadsLastSeen } from '@sentry/node-native-stacktrace';
 import type { ThreadState, WorkerStartData } from './common';
 import { POLL_RATIO } from './common';
@@ -45,7 +45,7 @@ const triggeredThreads = new Set<string>();
 function log(...msg: unknown[]): void {
   if (debug) {
     // oxlint-disable-next-line sdk/no-unsandboxed-console -- runs in a worker thread, where the SDK does not instrument the console
-    console.log('[Sentry Event Loop Blocked Watchdog]', ...msg);
+    console.log('[MyTraceLight Event Loop Blocked Watchdog]', ...msg);
   }
 }
 
@@ -112,8 +112,8 @@ function prepareStackFrames(stackFrames: StackFrame[] | undefined): StackFrame[]
     return undefined;
   }
 
-  // Strip Sentry frames and reverse the stack frames so they are in the correct order
-  const strippedFrames = stripSentryFramesAndReverse(stackFrames);
+  // Strip MyTraceLight frames and reverse the stack frames so they are in the correct order
+  const strippedFrames = stripMyTraceLightFramesAndReverse(stackFrames);
 
   for (const frame of strippedFrames) {
     if (!frame.filename) {

@@ -18,7 +18,7 @@ test(import.meta.url, ({ runBundler, readOutputFiles, runFileInNode }) => {
       add
     } from "./chunk.js";
 
-    // sentry-debug-id-stub:_sentry-debug-id-injection-stub?sentry-module-id=00000000-0000-0000-0000-000000000000
+    // mytracelight-debug-id-stub:_sentry-debug-id-injection-stub?mytracelight-module-id=00000000-0000-0000-0000-000000000000
     !(function() {
       try {
         var e = "undefined" != typeof globalThis ? globalThis : "undefined" != typeof window ? window : "undefined" != typeof global ? global : "undefined" != typeof self ? self : {};
@@ -31,7 +31,7 @@ test(import.meta.url, ({ runBundler, readOutputFiles, runFileInNode }) => {
     // src/entry1.js
     console.log(add(1, 2));
 
-    // src/entry1.js?sentryDebugIdProxy=true
+    // src/entry1.js?mytracelightDebugIdProxy=true
     var entry1_default = void 0;
     export {
       entry1_default as default
@@ -41,7 +41,7 @@ test(import.meta.url, ({ runBundler, readOutputFiles, runFileInNode }) => {
       add
     } from "./chunk.js";
 
-    // sentry-debug-id-stub:_sentry-debug-id-injection-stub?sentry-module-id=00000000-0000-0000-0000-000000000000
+    // mytracelight-debug-id-stub:_sentry-debug-id-injection-stub?mytracelight-module-id=00000000-0000-0000-0000-000000000000
     !(function() {
       try {
         var e = "undefined" != typeof globalThis ? globalThis : "undefined" != typeof window ? window : "undefined" != typeof global ? global : "undefined" != typeof self ? self : {};
@@ -54,7 +54,7 @@ test(import.meta.url, ({ runBundler, readOutputFiles, runFileInNode }) => {
     // src/entry2.js
     console.log(add(2, 4));
 
-    // src/entry2.js?sentryDebugIdProxy=true
+    // src/entry2.js?mytracelightDebugIdProxy=true
     var entry2_default = void 0;
     export {
       entry2_default as default

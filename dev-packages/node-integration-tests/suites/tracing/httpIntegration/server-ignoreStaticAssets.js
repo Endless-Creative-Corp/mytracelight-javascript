@@ -1,14 +1,14 @@
-const { loggingTransport } = require('@sentry-internal/node-integration-tests');
-const Sentry = require('@sentry/node');
+const { loggingTransport } = require('@mytracelight-internal/node-integration-tests');
+const MyTraceLight = require('@mytracelight/node');
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   release: '1.0',
   tracesSampleRate: 1.0,
   transport: loggingTransport,
   // Test default for ignoreStaticAssets: true
   integrations: [
-    Sentry.httpIntegration({
+    MyTraceLight.httpIntegration({
       ignoreIncomingRequests: (_url, request) => request.url === '/flush',
     }),
   ],
@@ -16,14 +16,14 @@ Sentry.init({
 
 const express = require('express');
 const cors = require('cors');
-const { startExpressServerAndSendPortToRunner } = require('@sentry-internal/node-integration-tests');
+const { startExpressServerAndSendPortToRunner } = require('@mytracelight-internal/node-integration-tests');
 
 const app = express();
 
 app.use(cors());
 
 app.get('/flush', async (_req, res) => {
-  await Sentry.flush();
+  await MyTraceLight.flush();
   res.send({ response: 'flushed' });
 });
 

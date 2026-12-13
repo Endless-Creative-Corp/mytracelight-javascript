@@ -9,7 +9,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CDPClient, createBasicSentryServer, getSpanOp } from '@sentry-internal/test-utils';
+import { CDPClient, createBasicMyTraceLightServer, getSpanOp } from '@mytracelight-internal/test-utils';
 
 // Chromium 80.0.3987.0, the minimum Chrome version in our supported browsers docs.
 const CHROMIUM_REVISION = '722234';
@@ -51,9 +51,9 @@ async function ensureChromium() {
   rmSync(zip);
 }
 
-// The page and the DSN are on different ports, so envelopes are sent cross-origin like they are to sentry.io.
-function startPageServer(bundlePath, sentryPort) {
-  const page = PAGE.replace('__DSN__', `http://public@localhost:${sentryPort}/1337`);
+// The page and the DSN are on different ports, so envelopes are sent cross-origin like they are to mytracelight.my.id.
+function startPageServer(bundlePath, mytracelightPort) {
+  const page = PAGE.replace('__DSN__', `http://public@localhost:${mytracelightPort}/1337`);
   const server = createServer((req, res) => {
     if (req.url === '/bundle.js') {
       res.setHeader('content-type', 'text/javascript');
@@ -150,8 +150,8 @@ async function runBundle(bundle) {
   const spans = [];
   const events = [];
   const errors = [];
-  const [sentryPort, closeSentryServer] = await createBasicSentryServer(collectItems(spans, events));
-  const server = await startPageServer(path.join(BUNDLES_DIR, bundle), sentryPort);
+  const [mytracelightPort, closeMyTraceLightServer] = await createBasicMyTraceLightServer(collectItems(spans, events));
+  const server = await startPageServer(path.join(BUNDLES_DIR, bundle), mytracelightPort);
   const userDataDir = mkdtempSync(path.join(tmpdir(), 'chromium-profile-'));
   const { chrome, port, closed } = launchChrome(userDataDir);
   let cdp;
@@ -230,7 +230,7 @@ async function runBundle(bundle) {
     await cdp?.close();
     chrome.kill();
     server.close();
-    closeSentryServer();
+    closeMyTraceLightServer();
     await closed;
     rmSync(userDataDir, { recursive: true, force: true });
   }

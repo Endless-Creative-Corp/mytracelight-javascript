@@ -1,7 +1,7 @@
 import { Mistral } from '@mistralai/mistralai';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
-import { startMockServer } from '@sentry-internal/node-integration-tests';
+import { startMockServer } from '@mytracelight-internal/node-integration-tests';
 
 function startMockApi() {
   const app = express();
@@ -16,7 +16,7 @@ function startMockApi() {
 async function run() {
   const server = await startMockApi();
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     const client = new Mistral({
       apiKey: 'mock-api-key',
       serverURL: server.url,
@@ -42,7 +42,7 @@ async function run() {
     }
   });
 
-  await Sentry.flush(2000);
+  await MyTraceLight.flush(2000);
 
   server.closeAllConnections();
   server.close();

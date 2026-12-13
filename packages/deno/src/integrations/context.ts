@@ -7,8 +7,8 @@ import {
   PROCESS_RUNTIME_ENGINE_NAME,
   PROCESS_RUNTIME_ENGINE_VERSION,
 } from '@sentry/conventions/attributes';
-import type { IntegrationFn } from '@sentry/core';
-import { defineIntegration, safeSetSpanJSONAttributes } from '@sentry/core';
+import type { IntegrationFn } from '@mytracelight/core';
+import { defineIntegration, safeSetSpanJSONAttributes } from '@mytracelight/core';
 
 const INTEGRATION_NAME = 'DenoContext' as const;
 
@@ -89,9 +89,9 @@ const _denoContextIntegration = (() => {
  * Enabled by default in the Deno SDK.
  *
  * ```js
- * Sentry.init({
+ * MyTraceLight.init({
  *   integrations: [
- *     Sentry.denoContextIntegration(),
+ *     MyTraceLight.denoContextIntegration(),
  *   ],
  * })
  * ```

@@ -1,9 +1,9 @@
 // Spawned by test.ts via `deno run`.
 //
-// Importing `@sentry/deno/import` registers the orchestrion module hook. No
+// Importing `@mytracelight/deno/import` registers the orchestrion module hook. No
 // module here is instrumented — the point is that installing the hook at all
 // must not change how `require()` loads JSON.
-import '@sentry/deno/import';
+import '@mytracelight/deno/import';
 
 import { createRequire } from 'node:module';
 

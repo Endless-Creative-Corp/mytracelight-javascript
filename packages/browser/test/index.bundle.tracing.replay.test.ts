@@ -3,7 +3,7 @@ import {
   feedbackIntegrationShim,
   loggerShim,
   metricsShim,
-} from '@sentry-internal/integration-shims';
+} from '@mytracelight-internal/integration-shims';
 import { describe, expect, it } from 'vitest';
 import {
   browserTracingCoreIntegration,

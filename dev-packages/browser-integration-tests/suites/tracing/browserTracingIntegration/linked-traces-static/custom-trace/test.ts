@@ -1,21 +1,21 @@
 import { expect } from '@playwright/test';
 import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
-import { sentryTest } from '../../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../../utils/fixtures';
 import { envelopeRequestParser, shouldSkipTracingTest, waitForTransactionRequest } from '../../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('manually started custom traces are linked correctly in the chain', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('manually started custom traces are linked correctly in the chain', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
-  const pageloadTraceContext = await sentryTest.step('Initial pageload', async () => {
+  const pageloadTraceContext = await mytracelightTest.step('Initial pageload', async () => {
     const pageloadRequestPromise = waitForTransactionRequest(page, evt => evt.contexts?.trace?.op === 'pageload');
     await page.goto(url);
     const pageloadRequest = envelopeRequestParser(await pageloadRequestPromise);
     return pageloadRequest.contexts?.trace;
   });
 
-  const customTrace1Context = await sentryTest.step('Custom trace', async () => {
+  const customTrace1Context = await mytracelightTest.step('Custom trace', async () => {
     const customTrace1RequestPromise = waitForTransactionRequest(page, evt => evt.contexts?.trace?.op === 'custom');
     await page.locator('#btn1').click();
     const customTrace1Event = envelopeRequestParser(await customTrace1RequestPromise);
@@ -37,7 +37,7 @@ sentryTest('manually started custom traces are linked correctly in the chain', a
     return customTraceCtx;
   });
 
-  await sentryTest.step('Navigation', async () => {
+  await mytracelightTest.step('Navigation', async () => {
     const navigation1RequestPromise = waitForTransactionRequest(page, evt => evt.contexts?.trace?.op === 'navigation');
     await page.goto(`${url}#foo`);
     const navigationEvent = envelopeRequestParser(await navigation1RequestPromise);

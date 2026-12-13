@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 // Only meaningful in the `tanstack-router (basepath)` variant, where the router is created with
 // `basepath: '/app'`. The rest of the suite runs in both variants.

@@ -8,8 +8,8 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { DB } from '@sentry/conventions/op';
-import type { IntegrationFn, Span, SpanAttributes } from '@sentry/core';
-import { debug, defineIntegration, startInactiveSpan, waitForTracingChannelBinding } from '@sentry/core';
+import type { IntegrationFn, Span, SpanAttributes } from '@mytracelight/core';
+import { debug, defineIntegration, startInactiveSpan, waitForTracingChannelBinding } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../../debug-build';
 import { getSqlQueryAttributes, getSqlSpanName } from '../../utils/sql';
 import {
@@ -42,10 +42,10 @@ const NOOP = (): void => {};
 const QUERY_FROM_INSTRUMENTED_SQL = Symbol.for('sentry.query.from.instrumented.sql');
 // The query span, stashed on the `Query` so the `execute`/`connect` channels can
 // attach connection attributes to it.
-const QUERY_SPAN = Symbol('sentryPostgresJsSpan');
+const QUERY_SPAN = Symbol('mytracelightPostgresJsSpan');
 // Set on the channel context once the resolve/reject wrappers have ended the
 // span, so `deferSpanEnd` knows the wrappers own the lifecycle.
-const SPAN_ENDED = Symbol('sentryPostgresJsSpanEnded');
+const SPAN_ENDED = Symbol('mytracelightPostgresJsSpanEnded');
 
 export interface PostgresJsIntegrationOptions {
   /**
@@ -264,7 +264,7 @@ function instrumentPostgresJs(options: PostgresJsIntegrationOptions): void {
  * - `postgres` 3.x: subscribes to the `orchestrion:postgres:handle` / `:connection` /
  *   `:execute` / `:connect` channels injected into postgres.js' `Query.prototype.handle`
  *   and `Connection`/`execute`/`connect` (in `src/*` and `cjs/src/*`). Requires the
- *   Sentry runtime hook or bundler plugin.
+ *   MyTraceLight runtime hook or bundler plugin.
  * - `postgres` >= 4.0.0: subscribes to the `postgres:query` tracing channel the library
  *   publishes natively.
  *

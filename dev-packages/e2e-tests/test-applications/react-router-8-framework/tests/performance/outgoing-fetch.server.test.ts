@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
-import { getSpanOp, waitForStreamedSpans } from '@sentry-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
+import { getSpanOp, waitForStreamedSpans } from '@mytracelight-internal/test-utils';
 import { APP_NAME } from '../constants';
 
 test('propagates the trace to an outgoing fetch', async ({ request }) => {

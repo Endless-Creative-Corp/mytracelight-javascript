@@ -1,7 +1,7 @@
-import * as Sentry from '@sentry/elysia';
+import * as MyTraceLight from '@mytracelight/elysia';
 import { Elysia } from 'elysia';
 
-Sentry.init({
+MyTraceLight.init({
   traceLifecycle: process.env.E2E_TEST_TRACE_LIFECYCLE === 'static' ? 'static' : undefined,
   environment: 'qa', // dynamic sampling bias to keep transactions
   dsn: process.env.E2E_TEST_DSN,
@@ -10,7 +10,7 @@ Sentry.init({
   tracePropagationTargets: ['http://localhost:3030', '/external-allowed'],
 });
 
-const app = Sentry.withElysia(new Elysia());
+const app = MyTraceLight.withElysia(new Elysia());
 
 // Simple success route
 app.get('/test-success', () => ({ version: 'v1' }));
@@ -31,8 +31,8 @@ app.get('/test-exception/:id', ({ params }) => {
 
 // Route with a custom span
 app.get('/test-transaction', () => {
-  Sentry.startSpan({ name: 'test-span' }, () => {
-    Sentry.startSpan({ name: 'child-span' }, () => {});
+  MyTraceLight.startSpan({ name: 'test-span' }, () => {
+    MyTraceLight.startSpan({ name: 'child-span' }, () => {});
   });
   return { status: 'ok' };
 });
@@ -102,22 +102,22 @@ app.get('/test-string-error', () => {
 
 // Route for concurrent isolation tests — returns scope data in response
 app.get('/test-isolation/:userId', async ({ params }) => {
-  Sentry.setUser({ id: params.userId });
-  Sentry.setTag('user_id', params.userId);
+  MyTraceLight.setUser({ id: params.userId });
+  MyTraceLight.setTag('user_id', params.userId);
 
   // Simulate async work to increase overlap between concurrent requests
   await new Promise(resolve => setTimeout(resolve, 200));
 
   return {
     userId: params.userId,
-    isolationScopeUserId: Sentry.getIsolationScope().getUser()?.id,
-    isolationScopeTag: Sentry.getIsolationScope().getScopeData().tags?.user_id,
+    isolationScopeUserId: MyTraceLight.getIsolationScope().getUser()?.id,
+    isolationScopeTag: MyTraceLight.getIsolationScope().getScopeData().tags?.user_id,
   };
 });
 
 // Flush route for waiting on events
 app.get('/flush', async () => {
-  await Sentry.flush();
+  await MyTraceLight.flush();
   return { ok: true };
 });
 

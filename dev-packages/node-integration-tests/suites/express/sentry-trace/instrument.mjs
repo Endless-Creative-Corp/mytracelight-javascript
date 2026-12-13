@@ -1,12 +1,12 @@
-import * as Sentry from '@sentry/node';
-import { loggingTransport } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { loggingTransport } from '@mytracelight-internal/node-integration-tests';
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   release: '1.0',
   environment: 'prod',
   // Disable attaching headers to /express endpoints so that only the outgoing
-  // request to `somewhere.not.sentry` gets trace propagation.
+  // request to `somewhere.not.mytracelight` gets trace propagation.
   tracePropagationTargets: [/^(?!.*express).*$/],
   tracesSampleRate: 1.0,
   traceLifecycle: process.env.TRACE_LIFECYCLE === 'static' ? 'static' : 'stream',

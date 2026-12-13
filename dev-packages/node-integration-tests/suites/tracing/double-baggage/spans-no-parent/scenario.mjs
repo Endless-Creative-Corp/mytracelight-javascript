@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import http from 'http';
 
 async function run() {
-  const traceData = Sentry.getTraceData();
+  const traceData = MyTraceLight.getTraceData();
   // fetch with manual getTraceData() headers - the core reproduction case from #19158
   await fetch(`${process.env.SERVER_URL}/api/fetch-custom-headers`, {
     headers: {
@@ -39,7 +39,7 @@ async function run() {
     req.end();
   });
 
-  Sentry.captureException(new Error('done'));
+  MyTraceLight.captureException(new Error('done'));
 }
 
 run();

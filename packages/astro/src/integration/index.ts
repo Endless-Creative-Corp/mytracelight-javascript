@@ -3,29 +3,29 @@ import {
   getDisabledSourcemapsOptions,
   resolveAutoInstrument,
   warnOnIgnoredAutoInstrumentOption,
-} from '@sentry/bundler-plugins/core';
-import { sentryVitePlugin } from '@sentry/bundler-plugins/vite';
-import { resolveSourceMapsFeatures, warnOnConflictingSourceMapOptions, warnOnRemovedBuildOptions } from '@sentry/core';
-import { sentryOrchestrionPlugin } from '@sentry/server-utils/orchestrion/vite';
+} from '@mytracelight/bundler-plugins/core';
+import { mytracelightVitePlugin } from '@mytracelight/bundler-plugins/vite';
+import { resolveSourceMapsFeatures, warnOnConflictingSourceMapOptions, warnOnRemovedBuildOptions } from '@mytracelight/core';
+import { mytracelightOrchestrionPlugin } from '@mytracelight/server-utils/orchestrion/vite';
 import type { AstroConfig, AstroIntegration } from 'astro';
 import * as fs from 'fs';
 import { createRequire } from 'module';
 import * as path from 'path';
 import type { VitePlugin } from './cloudflare';
-import { sentryCloudflareNodeWarningPlugin, sentryCloudflareVitePlugin } from './cloudflare';
+import { mytracelightCloudflareNodeWarningPlugin, mytracelightCloudflareVitePlugin } from './cloudflare';
 import { buildReleaseSnippet, getRuntimeRelease, makeServerReleaseVitePlugin } from './release';
-import { makeServerInitVitePlugin, SENTRY_MIDDLEWARE_MODULE, SERVER_INIT_IMPORT } from './serverInit';
+import { makeServerInitVitePlugin, MYTRACELIGHT_MIDDLEWARE_MODULE, SERVER_INIT_IMPORT } from './serverInit';
 import { buildClientSnippet, buildSdkInitFileImportSnippet, buildServerSnippet } from './snippets';
 import { _getUpdatedSourceMapSettings, hasEnvironmentSourceMapSetting } from './sourceMaps';
 import { getAstroTunnelOptions, makeTunnelOptionsVitePlugin, TUNNEL_OPTIONS_IMPORT } from './tunnel';
-import type { SentryOptions } from './types';
+import type { MyTraceLightOptions } from './types';
 
 export { _getUpdatedSourceMapSettings } from './sourceMaps';
 export type { UserSourceMapSetting } from './sourceMaps';
 
-const PKG_NAME = '@sentry/astro';
+const PKG_NAME = '@mytracelight/astro';
 
-export const sentryAstro = (options: SentryOptions = {}): AstroIntegration => {
+export const mytracelightAstro = (options: MyTraceLightOptions = {}): AstroIntegration => {
   return {
     name: PKG_NAME,
     hooks: {
@@ -58,7 +58,7 @@ export const sentryAstro = (options: SentryOptions = {}): AstroIntegration => {
           org,
           project,
           authToken,
-          sentryUrl,
+          mytracelightUrl,
           headers,
           telemetry,
           silent,
@@ -68,7 +68,7 @@ export const sentryAstro = (options: SentryOptions = {}): AstroIntegration => {
         warnOnRemovedBuildOptions(options, ['unstable_sentryVitePluginOptions', 'sourceMapsUploadOptions'], message =>
           logger.warn(message),
         );
-        // The Sentry plugin is not added with `sourcemaps.disable: true`.
+        // The MyTraceLight plugin is not added with `sourcemaps.disable: true`.
         warnOnConflictingSourceMapOptions(sourcemaps, message => logger.warn(message));
         if (autoInstrument !== undefined && autoInstrumentation?.requestHandler !== undefined) {
           warnOnIgnoredAutoInstrumentOption(
@@ -84,7 +84,7 @@ export const sentryAstro = (options: SentryOptions = {}): AstroIntegration => {
         };
 
         const sourceMapsNeeded = sdkEnabled.client || sdkEnabled.server;
-        // TODO(v12): Add the Sentry plugin with `sourcemaps.disable: true` too, like with the options that replace it.
+        // TODO(v12): Add the MyTraceLight plugin with `sourcemaps.disable: true` too, like with the options that replace it.
         const shouldUploadSourcemaps = sourceMapsNeeded && resolveSourceMapsFeatures(sourcemaps).legacyDisable !== true;
 
         // The plugin would inject the release into the client's startup chunks, which changes their hashes on every
@@ -105,15 +105,15 @@ export const sentryAstro = (options: SentryOptions = {}): AstroIntegration => {
                   sdkEnabledSourceMaps(environment) && !buildState.writesCloudflareWorker ? true : undefined
               : undefined;
 
-          const sentryPlugins = sentryVitePlugin({
+          const mytracelightPlugins = mytracelightVitePlugin({
             applicationKey,
             moduleMetadata,
             // Priority: top-level options > env vars
-            org: org ?? env.SENTRY_ORG,
-            project: project ?? env.SENTRY_PROJECT,
-            authToken: authToken ?? env.SENTRY_AUTH_TOKEN,
+            org: org ?? env.MYTRACELIGHT_ORG,
+            project: project ?? env.MYTRACELIGHT_PROJECT,
+            authToken: authToken ?? env.MYTRACELIGHT_AUTH_TOKEN,
             autoInstrument,
-            url: sentryUrl ?? env.SENTRY_URL,
+            url: mytracelightUrl ?? env.MYTRACELIGHT_URL,
             headers,
             telemetry: telemetry ?? true,
             silent: silent ?? false,
@@ -147,7 +147,7 @@ export const sentryAstro = (options: SentryOptions = {}): AstroIntegration => {
                 : { build: { sourcemap: computedSourceMapSettings.updatedSourceMapSetting } }),
               plugins: [
                 makeViteBuildStatePlugin(buildState),
-                sentryPlugins,
+                mytracelightPlugins,
                 ...(runtimeRelease ? [makeServerReleaseVitePlugin(runtimeRelease)] : []),
               ],
             },
@@ -155,7 +155,7 @@ export const sentryAstro = (options: SentryOptions = {}): AstroIntegration => {
         } else if (sdkEnabled.server && command !== 'dev') {
           // TODO: Revisit which features the plugin should run when source maps are off. For now it only injects
           // module versions, so `modulesIntegration` reports them when `node_modules` is missing at runtime.
-          updateConfig({ vite: { plugins: [sentryVitePlugin(getDisabledSourcemapsOptions({ debug }))] } });
+          updateConfig({ vite: { plugins: [mytracelightVitePlugin(getDisabledSourcemapsOptions({ debug }))] } });
         }
 
         runtimeRelease && injectScript('head-inline', buildReleaseSnippet(runtimeRelease));
@@ -182,19 +182,19 @@ export const sentryAstro = (options: SentryOptions = {}): AstroIntegration => {
         const isCloudflareWorkers = isCloudflare && !isCloudflarePages();
         // That plugin adds its own orchestrion transform and wraps the Worker entry, which inits the
         // SDK from `instrument.server.*` or `env`. With its `autoInstrument: false`, the user's
-        // own `withSentry` does the init. Either way, none of ours are needed.
+        // own `withMyTraceLight` does the init. Either way, none of ours are needed.
         const usesCloudflareVitePlugin = isCloudflareWorkers && hasCloudflareVitePlugin(config);
 
         // Wire up the orchestrion code transform so instrumented server-side dependencies (e.g.
         // `mysql`, `ioredis`) get `diagnostics_channel` publishers injected into the SSR bundle at
         // build time, with no manual plugin setup. The plugin opts out internally when
         // `buildTimeInstrumentation` is `false`. Cloudflare Pages doesn't get the transform yet,
-        // even though its production builds now have the `withSentry` wrap that would read the
+        // even though its production builds now have the `withMyTraceLight` wrap that would read the
         // marker the injected snippets write.
         if (sdkEnabled.server && (!isCloudflare || isCloudflareWorkers) && !usesCloudflareVitePlugin) {
           updateConfig({
             vite: {
-              plugins: [sentryOrchestrionPlugin({ buildTimeInstrumentation }) as VitePlugin],
+              plugins: [mytracelightOrchestrionPlugin({ buildTimeInstrumentation }) as VitePlugin],
             },
           });
         }
@@ -202,11 +202,11 @@ export const sentryAstro = (options: SentryOptions = {}): AstroIntegration => {
         if (isCloudflare) {
           try {
             const _require = createRequire(`${process.cwd()}/`);
-            _require.resolve('@sentry/cloudflare');
+            _require.resolve('@mytracelight/cloudflare');
           } catch {
             logger.error(
-              'You are using the Cloudflare adapter but `@sentry/cloudflare` is not installed. ' +
-                'Please install the `@sentry/cloudflare` package in your project.',
+              'You are using the Cloudflare adapter but `@mytracelight/cloudflare` is not installed. ' +
+                'Please install the `@mytracelight/cloudflare` package in your project.',
             );
             process.exit(1);
           }
@@ -225,7 +225,7 @@ export const sentryAstro = (options: SentryOptions = {}): AstroIntegration => {
           }
 
           // Always inject the server config via `injectScript('page-ssr')`.
-          // This ensures Sentry.init() runs in dev mode (where the Vite plugin doesn't fire)
+          // This ensures MyTraceLight.init() runs in dev mode (where the Vite plugin doesn't fire)
           // and also serves as the fallback for non-Cloudflare adapters in production.
           if (serverInitSnippet) {
             updateConfig({
@@ -236,51 +236,51 @@ export const sentryAstro = (options: SentryOptions = {}): AstroIntegration => {
 
           if (isCloudflareWorkers && command !== 'dev') {
             // For Cloudflare Workers production builds, additionally use a Vite plugin to:
-            // 1. Import the user's server config at the top of the Worker entry, so their Sentry.init()
-            //    runs before the `withSentry` wrap inits a client from the bindings, and also for
+            // 1. Import the user's server config at the top of the Worker entry, so their MyTraceLight.init()
+            //    runs before the `withMyTraceLight` wrap inits a client from the bindings, and also for
             //    actions and API routes, not just SSR pages. Not the default init: it has no DSN, and
             //    running it first would keep the wrap from using the bindings' DSN.
-            // 2. Wrap the default export with `withSentry` from @sentry/cloudflare for
+            // 2. Wrap the default export with `withMyTraceLight` from @mytracelight/cloudflare for
             //    per-request isolation, async context, and trace propagation
             //
             // Note: We do NOT set `ssr.noExternal` here. The `@astrojs/cloudflare` adapter
             // already configures Vite to bundle all dependencies for Workers. Explicitly
-            // adding `@sentry/node` to `noExternal` would cause Vite to emit dozens of
-            // warnings about auto-externalizing Node.js built-in modules that @sentry/node
+            // adding `@mytracelight/node` to `noExternal` would cause Vite to emit dozens of
+            // warnings about auto-externalizing Node.js built-in modules that @mytracelight/node
             // and its transitive dependencies (OpenTelemetry, etc.) import.
-            debug && logger.info('Adding Cloudflare Vite plugin to wrap Worker entry with withSentry.');
+            debug && logger.info('Adding Cloudflare Vite plugin to wrap Worker entry with withMyTraceLight.');
             updateConfig({
               vite: {
                 plugins: usesCloudflareVitePlugin
-                  ? [sentryCloudflareNodeWarningPlugin()]
+                  ? [mytracelightCloudflareNodeWarningPlugin()]
                   : [
-                      sentryCloudflareNodeWarningPlugin(),
-                      sentryCloudflareVitePlugin({ importServerInit: !!pathToServerInit }),
+                      mytracelightCloudflareNodeWarningPlugin(),
+                      mytracelightCloudflareVitePlugin({ importServerInit: !!pathToServerInit }),
                     ],
               },
             });
           } else if (isCloudflare) {
-            // Prevent Sentry from being externalized for SSR.
+            // Prevent MyTraceLight from being externalized for SSR.
             // Cloudflare environments have Node.js APIs available under `node:` prefix.
             // Ref: https://developers.cloudflare.com/workers/runtime-apis/nodejs/
             updateConfig({
               vite: {
-                // A Pages build gets the same `withSentry` wrap as Workers, which answers managed tunnel requests.
+                // A Pages build gets the same `withMyTraceLight` wrap as Workers, which answers managed tunnel requests.
                 // The user's server config has to run before that wrap here too, or the client with their tunnel
                 // and DSN never gets created.
                 plugins:
                   command !== 'dev'
                     ? [
-                        sentryCloudflareNodeWarningPlugin(),
-                        sentryCloudflareVitePlugin({ importServerInit: !!pathToServerInit }),
+                        mytracelightCloudflareNodeWarningPlugin(),
+                        mytracelightCloudflareVitePlugin({ importServerInit: !!pathToServerInit }),
                       ]
-                    : [sentryCloudflareNodeWarningPlugin()],
+                    : [mytracelightCloudflareNodeWarningPlugin()],
                 ssr: {
                   // Only matters in dev: `@astrojs/cloudflare` sets `ssr.noExternal: true` for production builds.
-                  // Its dev server runs SSR in Node without the `workerd` condition, so `@sentry/astro` still
-                  // resolves to the Node SDK there. `@sentry/node` stays listed in case a project has two copies.
+                  // Its dev server runs SSR in Node without the `workerd` condition, so `@mytracelight/astro` still
+                  // resolves to the Node SDK there. `@mytracelight/node` stays listed in case a project has two copies.
                   // Ref: https://github.com/getsentry/sentry-javascript/issues/10121
-                  noExternal: ['@sentry/astro', '@sentry/node'],
+                  noExternal: ['@mytracelight/astro', '@mytracelight/node'],
                 },
               },
             });
@@ -300,7 +300,7 @@ export const sentryAstro = (options: SentryOptions = {}): AstroIntegration => {
           addMiddleware({
             order: 'pre',
             entrypoint:
-              serverInitSnippet && !isCloudflareWorkers ? SENTRY_MIDDLEWARE_MODULE : '@sentry/astro/middleware',
+              serverInitSnippet && !isCloudflareWorkers ? MYTRACELIGHT_MIDDLEWARE_MODULE : '@mytracelight/astro/middleware',
           });
         }
       },
@@ -315,11 +315,11 @@ type ViteBuildState = {
 
 /**
  * Records what the SDK needs to know about each Vite build. Its `config` hook runs before the one
- * of the Sentry plugin, which reads `buildState` there.
+ * of the MyTraceLight plugin, which reads `buildState` there.
  */
 function makeViteBuildStatePlugin(buildState: ViteBuildState): VitePlugin {
   return {
-    name: 'sentry-astro-vite-build-state',
+    name: 'mytracelight-astro-vite-build-state',
     apply: 'build',
     enforce: 'post',
     config(viteConfig) {
@@ -328,13 +328,13 @@ function makeViteBuildStatePlugin(buildState: ViteBuildState): VitePlugin {
   };
 }
 
-// Every sub-plugin of `sentryCloudflareVitePlugin()` but its orchestrion transform has this prefix,
+// Every sub-plugin of `mytracelightCloudflareVitePlugin()` but its orchestrion transform has this prefix,
 // and some are added whatever its options are.
-const CLOUDFLARE_VITE_PLUGIN_NAME_PREFIX = 'sentry-cloudflare-';
+const CLOUDFLARE_VITE_PLUGIN_NAME_PREFIX = 'mytracelight-cloudflare-';
 
 /**
- * Whether the user added `sentryCloudflareVitePlugin()` from `@sentry/cloudflare/vite`. It is
- * detected by name because importing it here would load `@sentry/cloudflare` and `wrangler` for
+ * Whether the user added `mytracelightCloudflareVitePlugin()` from `@mytracelight/cloudflare/vite`. It is
+ * detected by name because importing it here would load `@mytracelight/cloudflare` and `wrangler` for
  * every Astro app.
  */
 function hasCloudflareVitePlugin(config: AstroConfig): boolean {
@@ -359,7 +359,7 @@ const possibleFileExtensions = ['ts', 'js', 'tsx', 'jsx', 'mjs', 'cjs', 'mts'];
 function findDefaultSdkInitFile(type: 'server' | 'client'): string | undefined {
   const cwd = process.cwd();
   return possibleFileExtensions
-    .map(e => path.resolve(path.join(cwd, `sentry.${type}.config.${e}`)))
+    .map(e => path.resolve(path.join(cwd, `mytracelight.${type}.config.${e}`)))
     .find(filename => fs.existsSync(filename));
 }
 

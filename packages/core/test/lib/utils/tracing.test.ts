@@ -3,12 +3,12 @@ import {
   extractTraceparentData,
   generateTraceparentHeader,
   propagationContextFromHeaders,
-  sentryTraceFromTraceparent,
+  mytracelightTraceFromTraceparent,
   shouldContinueTrace,
 } from '../../../src/utils/tracing';
 import { getDefaultTestClientOptions, TestClient } from '../../mocks/client';
 
-const EXAMPLE_SENTRY_TRACE = '12312012123120121231201212312012-1121201211212012-1';
+const EXAMPLE_MYTRACELIGHT_TRACE = '12312012123120121231201212312012-1121201211212012-1';
 const EXAMPLE_BAGGAGE = 'sentry-release=1.2.3,sentry-foo=bar,other=baz,sentry-sample_rand=0.42';
 
 describe('propagationContextFromHeaders()', () => {
@@ -28,8 +28,8 @@ describe('propagationContextFromHeaders()', () => {
     });
   });
 
-  it('returns the correct traceparent data within the propagation context when sentry trace data is given', () => {
-    const result = propagationContextFromHeaders(EXAMPLE_SENTRY_TRACE, undefined);
+  it('returns the correct traceparent data within the propagation context when mytracelight trace data is given', () => {
+    const result = propagationContextFromHeaders(EXAMPLE_MYTRACELIGHT_TRACE, undefined);
     expect(result).toStrictEqual(
       expect.objectContaining({
         traceId: '12312012123120121231201212312012',
@@ -41,17 +41,17 @@ describe('propagationContextFromHeaders()', () => {
   });
 
   it('does not freeze a dynamic sampling context when there is an incoming trace but no baggage header', () => {
-    const result = propagationContextFromHeaders(EXAMPLE_SENTRY_TRACE, undefined);
+    const result = propagationContextFromHeaders(EXAMPLE_MYTRACELIGHT_TRACE, undefined);
     expect(result.dsc).toBeUndefined();
   });
 
-  it('does not freeze a dynamic sampling context when the incoming baggage has no sentry values', () => {
-    const result = propagationContextFromHeaders(EXAMPLE_SENTRY_TRACE, 'foo=bar,other=value');
+  it('does not freeze a dynamic sampling context when the incoming baggage has no mytracelight values', () => {
+    const result = propagationContextFromHeaders(EXAMPLE_MYTRACELIGHT_TRACE, 'foo=bar,other=value');
     expect(result.dsc).toBeUndefined();
   });
 
   it('returns the correct trace parent data when both sentry-trace and baggage are given', () => {
-    const result = propagationContextFromHeaders(EXAMPLE_SENTRY_TRACE, EXAMPLE_BAGGAGE);
+    const result = propagationContextFromHeaders(EXAMPLE_MYTRACELIGHT_TRACE, EXAMPLE_BAGGAGE);
     expect(result).toEqual({
       traceId: '12312012123120121231201212312012',
       parentSpanId: '1121201211212012',
@@ -202,19 +202,19 @@ describe('generateTraceparentHeader', () => {
   });
 });
 
-describe('sentryTraceFromTraceparent', () => {
+describe('mytracelightTraceFromTraceparent', () => {
   test.each([
     ['00-12345678901234567890123456789012-1234567890123456-01', '12345678901234567890123456789012-1234567890123456-1'],
     ['00-12345678901234567890123456789012-1234567890123456-00', '12345678901234567890123456789012-1234567890123456-0'],
     ['00-12345678901234567890123456789012-1234567890123456-03', '12345678901234567890123456789012-1234567890123456-1'],
   ])('converts %s', (traceparent, expected) => {
-    expect(sentryTraceFromTraceparent(traceparent)).toBe(expected);
+    expect(mytracelightTraceFromTraceparent(traceparent)).toBe(expected);
   });
 
   test.each([['01-12345678901234567890123456789012-1234567890123456-01'], ['00-1234-01'], ['']])(
     'returns undefined for %s',
     traceparent => {
-      expect(sentryTraceFromTraceparent(traceparent)).toBeUndefined();
+      expect(mytracelightTraceFromTraceparent(traceparent)).toBeUndefined();
     },
   );
 });

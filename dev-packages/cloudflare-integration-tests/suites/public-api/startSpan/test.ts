@@ -1,4 +1,4 @@
-import { SDK_VERSION, SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE } from '@sentry/core';
+import { SDK_VERSION, SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '@mytracelight/core';
 import {
   CLIENT_ADDRESS,
   SENTRY_SEGMENT_NAME_SOURCE,
@@ -18,7 +18,7 @@ import { expect, it } from 'vitest';
 import { createRunner } from '../../../runner';
 import { getSpansFromEnvelope } from '../../../spanUtils';
 
-const CLOUDFLARE_SDK = 'sentry.javascript.cloudflare';
+const CLOUDFLARE_SDK = 'mytracelight.javascript.cloudflare';
 
 it('sends a streamed span envelope with correct envelope header', async ({ signal }) => {
   const runner = createRunner(__dirname)
@@ -51,7 +51,7 @@ it('sends a streamed span envelope with correct spans for a manually started spa
   signal,
 }) => {
   const runner = createRunner(__dirname).start(signal);
-  // Cloudflare `withSentry` wraps fetch in an http.server span (segment) around the scenario, so
+  // Cloudflare `withMyTraceLight` wraps fetch in an http.server span (segment) around the scenario, so
   // the trace holds five spans. Waiting for all of them rather than for the segment alone: the
   // segment ends last but each envelope is its own request, so it can arrive before its children.
   const spansPromise = runner.collectStreamedSpans(spansOfTrace => spansOfTrace.length === 5);
@@ -200,7 +200,7 @@ it('sends a streamed span envelope with correct spans for a manually started spa
       [SENTRY_SEGMENT_ID]: { type: 'string', value: segmentSpanId },
       [SENTRY_SEGMENT_NAME]: { type: 'string', value: segmentName },
       [SENTRY_OP]: { type: 'string', value: 'http.server' },
-      [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: { type: 'integer', value: 1 },
+      [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: { type: 'integer', value: 1 },
       [SENTRY_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'route' },
       [SENTRY_ENVIRONMENT]: { type: 'string', value: 'production' },
       'server.address': {

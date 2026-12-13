@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import worker, { Counter } from '../src/index';
 
 // Test setups outside workerd often fake a Durable Object namespace whose `get()` returns the
-// Durable Object instance itself. Its `#private` fields must keep working behind `withSentry`.
+// Durable Object instance itself. Its `#private` fields must keep working behind `withMyTraceLight`.
 test('calls a Durable Object with private fields through a fake namespace', async () => {
   const counter = new Counter();
   const env = {

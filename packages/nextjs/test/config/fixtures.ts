@@ -6,9 +6,9 @@ import type {
   WebpackConfigObject,
 } from '../../src/config/types';
 
-export const SERVER_SDK_CONFIG_FILE = 'sentry.server.config.js';
-export const CLIENT_SDK_CONFIG_FILE = 'sentry.client.config.js';
-export const EDGE_SDK_CONFIG_FILE = 'sentry.edge.config.js';
+export const SERVER_SDK_CONFIG_FILE = 'mytracelight.server.config.js';
+export const CLIENT_SDK_CONFIG_FILE = 'mytracelight.client.config.js';
+export const EDGE_SDK_CONFIG_FILE = 'mytracelight.edge.config.js';
 
 /** Mock next config object */
 export const userNextConfig: NextConfigObject = {
@@ -25,13 +25,13 @@ export const userNextConfig: NextConfigObject = {
   }),
 };
 
-/** Mocks of the arguments passed to `withSentryConfig` */
+/** Mocks of the arguments passed to `withMyTraceLightConfig` */
 export const exportedNextConfig = userNextConfig;
-export const userSentryWebpackPluginConfig = { org: 'squirrelChasers', project: 'simulator' };
-process.env.SENTRY_AUTH_TOKEN = 'dogsarebadatkeepingsecrets';
-process.env.SENTRY_RELEASE = 'doGsaREgReaT';
+export const userMyTraceLightWebpackPluginConfig = { org: 'squirrelChasers', project: 'simulator' };
+process.env.MYTRACELIGHT_AUTH_TOKEN = 'dogsarebadatkeepingsecrets';
+process.env.MYTRACELIGHT_RELEASE = 'doGsaREgReaT';
 
-/** Mocks of the arguments passed to the result of `withSentryConfig` (when it's a function). */
+/** Mocks of the arguments passed to the result of `withMyTraceLightConfig` (when it's a function). */
 export const defaultRuntimePhase = 'ball-fetching';
 // `defaultConfig` is the defaults for all nextjs options (we don't use these at all in the tests, so for our purposes
 // here the values don't matter)

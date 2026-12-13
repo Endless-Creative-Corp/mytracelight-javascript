@@ -26,9 +26,9 @@
 
 /**
  * The following code is based on the FullStory Babel plugin, but has been modified to work
- * with Sentry products:
+ * with MyTraceLight products:
  *
- * - Added `sentry` to data properties, i.e `data-sentry-component`
+ * - Added `mytracelight` to data properties, i.e `data-mytracelight-component`
  * - Converted to TypeScript
  * - Code cleanups
  */
@@ -49,12 +49,12 @@ import {
 import { KNOWN_INCOMPATIBLE_PLUGINS } from './constants';
 import type { BabelApi, BabelPlugin } from './types';
 
-const SENTRY_LABEL_ATTRIBUTE = 'sentry-label';
+const MYTRACELIGHT_LABEL_ATTRIBUTE = 'mytracelight-label';
 const MAX_LABEL_LENGTH = 64;
 const DEFAULT_TEXT_COMPONENT_NAMES = ['Text', 'text'];
 const MAX_TEXT_SEARCH_DEPTH = 3;
 
-interface AutoInjectSentryLabelOpts {
+interface AutoInjectMyTraceLightLabelOpts {
   textComponentNames?: string[];
 }
 
@@ -63,7 +63,7 @@ interface AnnotationOpts {
   'annotate-fragments'?: boolean;
   ignoredComponents?: string[];
   /** @hidden */
-  autoInjectSentryLabel?: boolean | AutoInjectSentryLabelOpts;
+  autoInjectMyTraceLightLabel?: boolean | AutoInjectMyTraceLightLabelOpts;
 }
 
 interface FragmentContext {
@@ -73,7 +73,7 @@ interface FragmentContext {
 
 interface AnnotationPluginPass extends PluginPass {
   opts: AnnotationOpts;
-  sentryFragmentContext?: FragmentContext;
+  mytracelightFragmentContext?: FragmentContext;
 }
 
 type AnnotationPlugin = PluginObj<AnnotationPluginPass>;
@@ -94,8 +94,8 @@ interface JSXProcessingContext {
   ignoredComponents: string[];
   /** Fragment context for identifying React fragments */
   fragmentContext?: FragmentContext;
-  /** Whether to auto-inject sentry-label from static text children */
-  autoInjectSentryLabel: boolean;
+  /** Whether to auto-inject mytracelight-label from static text children */
+  autoInjectMyTraceLightLabel: boolean;
   /** Component names whose JSXText children are considered text content */
   textComponentNames: string[];
 }
@@ -114,7 +114,7 @@ function createPlugin({ types: t }: typeof Babel): AnnotationPlugin {
       Program: {
         enter(path, state) {
           const fragmentContext = collectFragmentContext(path);
-          state.sentryFragmentContext = fragmentContext;
+          state.mytracelightFragmentContext = fragmentContext;
         },
       },
       FunctionDeclaration(path, state) {
@@ -187,17 +187,17 @@ function createJSXProcessingContext(
     sourceFileName: sourceFileNameFromState(state),
     attributeNames: attributeNamesFromState(state),
     ignoredComponents: state.opts.ignoredComponents ?? [],
-    fragmentContext: state.sentryFragmentContext,
-    autoInjectSentryLabel: !!state.opts.autoInjectSentryLabel,
+    fragmentContext: state.mytracelightFragmentContext,
+    autoInjectMyTraceLightLabel: !!state.opts.autoInjectMyTraceLightLabel,
     textComponentNames:
-      (state.opts.autoInjectSentryLabel && typeof state.opts.autoInjectSentryLabel === 'object'
-        ? state.opts.autoInjectSentryLabel.textComponentNames
+      (state.opts.autoInjectMyTraceLightLabel && typeof state.opts.autoInjectMyTraceLightLabel === 'object'
+        ? state.opts.autoInjectMyTraceLightLabel.textComponentNames
         : undefined) ?? DEFAULT_TEXT_COMPONENT_NAMES,
   };
 }
 
 /**
- * Processes the body of a function to add Sentry tracking attributes to JSX elements.
+ * Processes the body of a function to add MyTraceLight tracking attributes to JSX elements.
  * Handles various function body structures including direct JSX returns, conditional expressions,
  * and nested JSX elements.
  */
@@ -266,7 +266,7 @@ function functionBodyPushAttributes(context: JSXProcessingContext, path: Babel.N
 }
 
 /**
- * Recursively processes JSX elements to add Sentry tracking attributes.
+ * Recursively processes JSX elements to add MyTraceLight tracking attributes.
  * Handles both JSX elements and fragments, applying appropriate attributes
  * based on configuration and component context.
  */
@@ -319,13 +319,13 @@ function processJSX(context: JSXProcessingContext, jsxNode: Babel.NodePath, comp
     }
   });
 
-  if (isRootElement && context.autoInjectSentryLabel) {
-    maybeInjectSentryLabel(context, jsxNode);
+  if (isRootElement && context.autoInjectMyTraceLightLabel) {
+    maybeInjectMyTraceLightLabel(context, jsxNode);
   }
 }
 
 /**
- * Applies Sentry tracking attributes to a JSX opening element.
+ * Applies MyTraceLight tracking attributes to a JSX opening element.
  * Adds component name, element name, and source file attributes while
  * respecting ignore lists and fragment detection.
  */
@@ -746,14 +746,14 @@ function getElementName(t: typeof Babel.types, openingElement: Babel.types.JSXOp
 }
 
 /**
- * Injects a sentry-label attribute on the root JSX element of a component if
+ * Injects a mytracelight-label attribute on the root JSX element of a component if
  * static text content can be extracted from its children.
  *
  * When the root is a JSX fragment, the first JSXElement child is used as the
  * target for both text extraction and attribute injection (since fragments
  * cannot carry attributes).
  */
-function maybeInjectSentryLabel(context: JSXProcessingContext, jsxNode: Babel.NodePath): void {
+function maybeInjectMyTraceLightLabel(context: JSXProcessingContext, jsxNode: Babel.NodePath): void {
   const { t, textComponentNames, ignoredComponents, componentName } = context;
   const node = jsxNode.node;
 
@@ -779,7 +779,7 @@ function maybeInjectSentryLabel(context: JSXProcessingContext, jsxNode: Babel.No
 
   if (
     targetElement.openingElement.attributes.some(
-      attr => t.isJSXAttribute(attr) && attr.name.name === SENTRY_LABEL_ATTRIBUTE,
+      attr => t.isJSXAttribute(attr) && attr.name.name === MYTRACELIGHT_LABEL_ATTRIBUTE,
     )
   ) {
     return;
@@ -802,7 +802,7 @@ function maybeInjectSentryLabel(context: JSXProcessingContext, jsxNode: Babel.No
   }
 
   targetElement.openingElement.attributes.push(
-    t.jSXAttribute(t.jSXIdentifier(SENTRY_LABEL_ATTRIBUTE), t.stringLiteral(label)),
+    t.jSXAttribute(t.jSXIdentifier(MYTRACELIGHT_LABEL_ATTRIBUTE), t.stringLiteral(label)),
   );
 }
 

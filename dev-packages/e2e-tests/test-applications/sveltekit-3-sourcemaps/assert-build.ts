@@ -9,14 +9,14 @@ import {
   findSourceMappingUrlComments,
   getChunkUploadPosts,
   loadMockServerResults,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 
 const BUILD_OUTPUT = 'build';
 const CLIENT_OUTPUT = path.join(BUILD_OUTPUT, 'client');
 const SERVER_OUTPUT = path.join(BUILD_OUTPUT, 'server');
 
 if (process.env.E2E_VARIANT === 'manual-upload') {
-  // `upload: false` with `delete: false`: nothing reaches Sentry, and the hidden maps Sentry turned on
+  // `upload: false` with `delete: false`: nothing reaches MyTraceLight, and the hidden maps MyTraceLight turned on
   // stay with the debug IDs of their chunks, ready for an upload with the CLI.
   assert.deepEqual(getChunkUploadPosts(loadMockServerResults()), [], 'Expected no source map upload');
   assert.deepEqual(

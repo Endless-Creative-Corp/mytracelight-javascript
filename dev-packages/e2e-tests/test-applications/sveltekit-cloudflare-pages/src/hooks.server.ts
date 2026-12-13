@@ -1,16 +1,16 @@
 import { E2E_TEST_DSN } from '$env/static/private';
-import { handleErrorWithSentry, initCloudflareSentryHandle, sentryHandle, metrics } from '@sentry/sveltekit';
+import { handleErrorWithMyTraceLight, initCloudflareMyTraceLightHandle, mytracelightHandle, metrics } from '@mytracelight/sveltekit';
 import { sequence } from '@sveltejs/kit/hooks';
 
-export const handleError = handleErrorWithSentry();
+export const handleError = handleErrorWithMyTraceLight();
 
 export const handle = sequence(
-  initCloudflareSentryHandle({
+  initCloudflareMyTraceLightHandle({
     dsn: E2E_TEST_DSN,
     tunnel: 'http://localhost:3031/', // proxy server
     tracesSampleRate: 1.0,
   }),
-  sentryHandle(),
+  mytracelightHandle(),
   ({ event, resolve }) => {
     metrics.count('requests');
     return resolve(event);

@@ -1,16 +1,16 @@
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/browser';
-import { sentryTest } from '../../../../utils/fixtures';
-import { getMultipleSentryEnvelopeRequests, shouldSkipTracingTest } from '../../../../utils/helpers';
+import type { Event } from '@mytracelight/browser';
+import { mytracelightTest } from '../../../../utils/fixtures';
+import { getMultipleMyTraceLightEnvelopeRequests, shouldSkipTracingTest } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('errors in TwP mode have same trace ID & span IDs', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('errors in TwP mode have same trace ID & span IDs', async ({ getLocalTestUrl, page }) => {
   const traceId = '12312012123120121231201212312012';
   const spanId = '1121201211212012';
 
   const url = await getLocalTestUrl({ testDir: __dirname });
-  const [event1, event2] = await getMultipleSentryEnvelopeRequests<Event>(page, 2, { url });
+  const [event1, event2] = await getMultipleMyTraceLightEnvelopeRequests<Event>(page, 2, { url });
 
   // Ensure these are the actual errors we care about
   expect(event1.exception?.values?.[0].value).toContain('test error');

@@ -4,7 +4,7 @@ import {
   PAGE_SERVER_RENDERING_TYPE,
   SENTRY_LINK_TYPE,
 } from '@sentry/conventions/attributes';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 import { isViteServer } from './isViteServer';
 
 // The Vite server neither caches nor prerenders routes in `nuxt build`, so these pages render for each request.
@@ -81,8 +81,8 @@ export async function testChangingTracingMetaTagsOnISRPage(
 
   await expect(page.locator('meta[name="baggage"]')).toHaveCount(1);
   const baggageMetaTagContent1 = await page.locator('meta[name="baggage"]').getAttribute('content');
-  const sentryTraceMetaTagContent1 = await page.locator('meta[name="sentry-trace"]').getAttribute('content');
-  const [htmlMetaTraceId1] = sentryTraceMetaTagContent1?.split('-') || [];
+  const mytracelightTraceMetaTagContent1 = await page.locator('meta[name="sentry-trace"]').getAttribute('content');
+  const [htmlMetaTraceId1] = mytracelightTraceMetaTagContent1?.split('-') || [];
 
   // === 2. Request ===
 
@@ -98,8 +98,8 @@ export async function testChangingTracingMetaTagsOnISRPage(
 
   await expect(page.locator('meta[name="baggage"]')).toHaveCount(1);
   const baggageMetaTagContent2 = await page.locator('meta[name="baggage"]').getAttribute('content');
-  const sentryTraceMetaTagContent2 = await page.locator('meta[name="sentry-trace"]').getAttribute('content');
-  const [htmlMetaTraceId2] = sentryTraceMetaTagContent2?.split('-') || [];
+  const mytracelightTraceMetaTagContent2 = await page.locator('meta[name="sentry-trace"]').getAttribute('content');
+  const [htmlMetaTraceId2] = mytracelightTraceMetaTagContent2?.split('-') || [];
 
   const serverSpan1TraceId = serverSpan1.trace_id;
   const serverSpan2TraceId = serverSpan2.trace_id;
@@ -129,15 +129,15 @@ export async function testChangingTracingMetaTagsOnISRPage(
 }
 
 async function getCacheOriginMetaTag(page: Page): Promise<string | null> {
-  await expect(page.locator('meta[name="sentry-cache-origin"]')).toHaveCount(1);
+  await expect(page.locator('meta[name="mytracelight-cache-origin"]')).toHaveCount(1);
   expect(await page.locator('meta[name="sentry-trace"]').count()).toBe(0);
   expect(await page.locator('meta[name="baggage"]').count()).toBe(0);
-  return page.locator('meta[name="sentry-cache-origin"]').getAttribute('content');
+  return page.locator('meta[name="mytracelight-cache-origin"]').getAttribute('content');
 }
 
 async function getRenderStart(page: Page): Promise<number> {
-  await expect(page.locator('meta[name="sentry-render-start"]')).toHaveCount(1);
-  return Number(await page.locator('meta[name="sentry-render-start"]').getAttribute('content'));
+  await expect(page.locator('meta[name="mytracelight-render-start"]')).toHaveCount(1);
+  return Number(await page.locator('meta[name="mytracelight-render-start"]').getAttribute('content'));
 }
 
 function expectedRenderAge(pageloadStart: number, renderStart: number): number {
@@ -146,7 +146,7 @@ function expectedRenderAge(pageloadStart: number, renderStart: number): number {
 
 /**
  * Tests a page that a route rule caches at runtime. The cached HTML holds the `sentry-trace` value of
- * the render in a `sentry-cache-origin` tag. Every pageload starts its own trace, is static, and links
+ * the render in a `mytracelight-cache-origin` tag. Every pageload starts its own trace, is static, and links
  * the render.
  */
 export async function testCacheOriginOnRuntimeCachedPage(
@@ -224,7 +224,7 @@ export async function testCacheOriginOnRuntimeCachedPage(
 
 /**
  * Tests a page that Nitro prerendered during the build. The SDK does not run in the build, so the
- * `sentry-cache-origin` tag is empty: every pageload starts its own trace and is static, without a link.
+ * `mytracelight-cache-origin` tag is empty: every pageload starts its own trace and is static, without a link.
  */
 export async function testEmptyCacheOriginOnPrerenderedPage(
   page: Page,

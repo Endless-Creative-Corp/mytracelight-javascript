@@ -1,6 +1,6 @@
 import * as esbuild from "esbuild";
-import { sentryEsbuildPlugin } from "@sentry/bundler-plugins/esbuild";
-import { sentryConfig } from "../configs/debugid-disabled.config.js";
+import { mytracelightEsbuildPlugin } from "@mytracelight/bundler-plugins/esbuild";
+import { mytracelightConfig } from "../configs/debugid-disabled.config.js";
 
 await esbuild.build({
   entryPoints: ["./src/basic.js"],
@@ -8,5 +8,5 @@ await esbuild.build({
   outfile: "./out/debugid-disabled/debugid-disabled.js",
   minify: false,
   format: "iife",
-  plugins: [sentryEsbuildPlugin(sentryConfig)],
+  plugins: [mytracelightEsbuildPlugin(mytracelightConfig)],
 });

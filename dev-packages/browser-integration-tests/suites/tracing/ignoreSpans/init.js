@@ -1,11 +1,11 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   integrations: [
-    Sentry.browserTracingIntegration({
+    MyTraceLight.browserTracingIntegration({
       idleTimeout: 3000,
       finalTimeout: 3000,
       childSpanTimeout: 3000,
@@ -18,7 +18,7 @@ Sentry.init({
 
 const waitFor = time => new Promise(resolve => setTimeout(resolve, time));
 
-Sentry.startSpanManual(
+MyTraceLight.startSpanManual(
   {
     name: 'take-me',
   },
@@ -28,7 +28,7 @@ Sentry.startSpanManual(
   },
 );
 
-Sentry.startSpanManual(
+MyTraceLight.startSpanManual(
   {
     name: 'ignore-me',
   },
@@ -38,7 +38,7 @@ Sentry.startSpanManual(
   },
 );
 
-Sentry.startSpanManual(
+MyTraceLight.startSpanManual(
   {
     name: 'ignore-me-too',
   },

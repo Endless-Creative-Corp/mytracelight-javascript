@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForMetric } from '@sentry-internal/test-utils';
+import { waitForMetric } from '@mytracelight-internal/test-utils';
 
 test('Should emit counter, distribution, and gauge metrics', async ({ baseURL }) => {
   const countPromise = waitForMetric('deno', metric => {
@@ -30,7 +30,7 @@ test('Should emit counter, distribution, and gauge metrics', async ({ baseURL })
       endpoint: { value: '/test-metrics', type: 'string' },
       'random.attribute': { value: 'Apples', type: 'string' },
       'sentry.environment': { value: 'qa', type: 'string' },
-      'sentry.sdk.name': { value: 'sentry.javascript.deno', type: 'string' },
+      'sentry.sdk.name': { value: 'mytracelight.javascript.deno', type: 'string' },
       'sentry.sdk.version': { value: expect.any(String), type: 'string' },
     },
   });
@@ -45,7 +45,7 @@ test('Should emit counter, distribution, and gauge metrics', async ({ baseURL })
       endpoint: { value: '/test-metrics', type: 'string' },
       'random.attribute': { value: 'Bananas', type: 'string' },
       'sentry.environment': { value: 'qa', type: 'string' },
-      'sentry.sdk.name': { value: 'sentry.javascript.deno', type: 'string' },
+      'sentry.sdk.name': { value: 'mytracelight.javascript.deno', type: 'string' },
       'sentry.sdk.version': { value: expect.any(String), type: 'string' },
     },
   });
@@ -60,7 +60,7 @@ test('Should emit counter, distribution, and gauge metrics', async ({ baseURL })
       endpoint: { value: '/test-metrics', type: 'string' },
       'random.attribute': { value: 'Cherries', type: 'string' },
       'sentry.environment': { value: 'qa', type: 'string' },
-      'sentry.sdk.name': { value: 'sentry.javascript.deno', type: 'string' },
+      'sentry.sdk.name': { value: 'mytracelight.javascript.deno', type: 'string' },
       'sentry.sdk.version': { value: expect.any(String), type: 'string' },
     },
   });

@@ -3,8 +3,8 @@ import { init } from '../src/sdk';
 
 const mockInit = vi.fn();
 
-vi.mock('@sentry/node', async () => {
-  const original = await vi.importActual('@sentry/node');
+vi.mock('@mytracelight/node', async () => {
+  const original = await vi.importActual('@mytracelight/node');
   return {
     ...original,
     init: (options: unknown) => {
@@ -18,7 +18,7 @@ describe('init()', () => {
     vi.clearAllMocks();
   });
 
-  test('calls Sentry.init with correct sdk info metadata', () => {
+  test('calls MyTraceLight.init with correct sdk info metadata', () => {
     init({});
 
     expect(mockInit).toBeCalledWith(
@@ -26,14 +26,14 @@ describe('init()', () => {
         _metadata: {
           optionsSetByUser: [],
           sdk: {
-            name: 'sentry.javascript.google-cloud-serverless',
+            name: 'mytracelight.javascript.google-cloud-serverless',
             packages: [
               {
-                name: 'npm:@sentry/google-cloud-serverless',
+                name: 'npm:@mytracelight/google-cloud-serverless',
                 version: expect.any(String),
               },
               {
-                name: 'npm:@sentry/node',
+                name: 'npm:@mytracelight/node',
                 version: expect.any(String),
               },
             ],

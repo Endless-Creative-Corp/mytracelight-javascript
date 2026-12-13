@@ -1,4 +1,4 @@
-const scope = Sentry.getCurrentScope();
+const scope = MyTraceLight.getCurrentScope();
 scope.setExtra('foo', 'bar');
 scope.setFingerprint('foo');
 scope.setLevel('warning');
@@ -24,36 +24,36 @@ keypressElement.addEventListener('keypress', () => {
 keypressElement.dispatchEvent(keypressEvent);
 
 // Basic breadcrumb
-Sentry.addBreadcrumb({
+MyTraceLight.addBreadcrumb({
   category: 'basic',
   message: 'crumb',
 });
 
 // Capture methods
-Sentry.captureException(new Error('foo'));
-Sentry.captureException(new Error('foo'), {
+MyTraceLight.captureException(new Error('foo'));
+MyTraceLight.captureException(new Error('foo'), {
   tags: {
     foo: 1,
   },
 });
-Sentry.captureException(new Error('foo'), scope => scope);
-Sentry.captureMessage('bar');
-Sentry.captureMessage('bar', {
+MyTraceLight.captureException(new Error('foo'), scope => scope);
+MyTraceLight.captureMessage('bar');
+MyTraceLight.captureMessage('bar', {
   tags: {
     foo: 1,
   },
 });
-Sentry.captureMessage('bar', scope => scope);
+MyTraceLight.captureMessage('bar', scope => scope);
 
 // Scope behavior
-Sentry.withScope(scope => {
+MyTraceLight.withScope(scope => {
   scope.setExtra('baz', 'qux');
   scope.setFingerprint('baz');
   scope.setLevel('error');
   scope.setTag('baz', 'qux');
   scope.setUser('baz', 'qux');
-  Sentry.captureException(new TypeError('bar'));
-  Sentry.captureMessage('baz');
+  MyTraceLight.captureException(new TypeError('bar'));
+  MyTraceLight.captureMessage('baz');
 });
 
 var xhr = new XMLHttpRequest();

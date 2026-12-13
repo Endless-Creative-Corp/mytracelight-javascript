@@ -1,4 +1,4 @@
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { captureContextError } from '../../../src/integrations/hono/middlewareHandlers';
 
@@ -9,7 +9,7 @@ describe('captureContextError', () => {
   let captureExceptionSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
-    captureExceptionSpy = vi.spyOn(SentryCore, 'captureException').mockReturnValue('event-id');
+    captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException').mockReturnValue('event-id');
   });
 
   afterEach(() => {

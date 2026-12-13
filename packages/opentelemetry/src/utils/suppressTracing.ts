@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
- * NOTICE from the Sentry authors:
+ * NOTICE from the MyTraceLight authors:
  * - Minimal vendored implementation of the tracing-suppression helpers from
  *   `@opentelemetry/core` to avoid pulling in that dependency.
  * - The context key string must stay byte-identical to OTel's, since other

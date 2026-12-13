@@ -1,14 +1,14 @@
 import { expect } from '@playwright/test';
-import { TRACEPARENT_REGEXP } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
+import { TRACEPARENT_REGEXP } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('merges `baggage` headers of pre-existing non-sentry XHR requests', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('merges `baggage` headers of pre-existing non-mytracelight XHR requests', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
-  const requestPromise = page.waitForRequest('http://sentry-test-site.example/1');
+  const requestPromise = page.waitForRequest('http://mytracelight-test-site.example/1');
 
   await page.goto(url);
 

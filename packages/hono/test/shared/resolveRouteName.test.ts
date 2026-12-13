@@ -1,13 +1,13 @@
-import * as SentryCore from '@sentry/core';
-import { applyHonoPatches, createHonoRequestMiddleware } from '@sentry/server-utils';
+import * as MyTraceLightCore from '@mytracelight/core';
+import { applyHonoPatches, createHonoRequestMiddleware } from '@mytracelight/server-utils';
 import { Hono, type MiddlewareHandler, type Next } from 'hono';
 import { HonoRequest } from 'hono/request';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockSetTransactionName = vi.fn();
 
-vi.mock('@sentry/core', async () => {
-  const actual = await vi.importActual('@sentry/core');
+vi.mock('@mytracelight/core', async () => {
+  const actual = await vi.importActual('@mytracelight/core');
   return {
     ...actual,
     getActiveSpan: vi.fn(() => undefined),
@@ -18,10 +18,10 @@ vi.mock('@sentry/core', async () => {
   };
 });
 
-const getIsolationScopeMock = SentryCore.getIsolationScope as ReturnType<typeof vi.fn>;
+const getIsolationScopeMock = MyTraceLightCore.getIsolationScope as ReturnType<typeof vi.fn>;
 
 // One isolation scope per request, as in a server. A shared scope keeps the dedup marker of the
-// Sentry middleware, which then skips the next request.
+// MyTraceLight middleware, which then skips the next request.
 function freshIsolationScope(): void {
   getIsolationScopeMock.mockReturnValue({
     setTransactionName: mockSetTransactionName,

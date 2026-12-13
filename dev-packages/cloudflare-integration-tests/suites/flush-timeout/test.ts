@@ -1,4 +1,4 @@
-import type { Envelope, Event } from '@sentry/core';
+import type { Envelope, Event } from '@mytracelight/core';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { expect, it, onTestFinished } from 'vitest';

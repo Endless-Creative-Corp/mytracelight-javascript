@@ -16,8 +16,8 @@ import {
   GEN_AI_TOOL_DEFINITIONS,
   GEN_AI_USAGE_REASONING_OUTPUT_TOKENS,
 } from '@sentry/conventions/attributes';
-import type { Span, SpanAttributeValue } from '@sentry/core';
-import { isObjectLike, SPAN_STATUS_ERROR, stringify } from '@sentry/core';
+import type { Span, SpanAttributeValue } from '@mytracelight/core';
+import { isObjectLike, SPAN_STATUS_ERROR, stringify } from '@mytracelight/core';
 import type { GenAiSpanResult } from '../core/span-hooks';
 import { recordTimeToFirstChunk } from '../core/time-to-first-chunk';
 import type { StreamResponseState } from '../core/utils';

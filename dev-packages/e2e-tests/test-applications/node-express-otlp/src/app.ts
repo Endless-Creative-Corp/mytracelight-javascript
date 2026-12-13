@@ -1,6 +1,6 @@
 import { trace } from '@opentelemetry/api';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
 import { registerTracerProvider } from './tracer-provider';
 
@@ -8,7 +8,7 @@ const dsn = process.env.E2E_TEST_DSN as string;
 const appPort = 3030;
 const otlpReceiverPort = 3033;
 
-const otlpTracesEndpoint = Sentry.getOtlpTracesEndpoint(dsn);
+const otlpTracesEndpoint = MyTraceLight.getOtlpTracesEndpoint(dsn);
 if (!otlpTracesEndpoint) {
   throw new Error(`Could not derive an OTLP traces endpoint from E2E_TEST_DSN: ${dsn}`);
 }
@@ -23,17 +23,17 @@ registerTracerProvider(
   }),
 );
 
-Sentry.init({
+MyTraceLight.init({
   dsn,
   debug: !!process.env.DEBUG,
   tunnel: `http://localhost:3031/`, // proxy server
-  integrations: [Sentry.openTelemetryIntegration()],
+  integrations: [MyTraceLight.openTelemetryIntegration()],
 });
 
 interface ExportedTrace {
   traceId: string;
   spanIds: string[];
-  sentryAuthHeader?: string;
+  mytracelightAuthHeader?: string;
 }
 
 const exportedTraces: ExportedTrace[] = [];
@@ -42,7 +42,7 @@ const otlpReceiver = express();
 otlpReceiver.use(express.json({ limit: '10mb' }));
 
 otlpReceiver.post('/v1/traces', (req, res) => {
-  const sentryAuthHeader = req.header('x-sentry-auth');
+  const mytracelightAuthHeader = req.header('x-sentry-auth');
 
   for (const resourceSpan of req.body?.resourceSpans ?? []) {
     for (const scopeSpan of resourceSpan.scopeSpans ?? []) {
@@ -51,7 +51,7 @@ otlpReceiver.post('/v1/traces', (req, res) => {
         if (existing) {
           existing.spanIds.push(span.spanId);
         } else {
-          exportedTraces.push({ traceId: span.traceId, spanIds: [span.spanId], sentryAuthHeader });
+          exportedTraces.push({ traceId: span.traceId, spanIds: [span.spanId], mytracelightAuthHeader });
         }
       }
     }
@@ -70,9 +70,9 @@ app.get('/test-telemetry/:id', (req, res) => {
     const { traceId, spanId } = span.spanContext();
     const { id } = req.params;
 
-    Sentry.logger.info(`This is a log with id ${id}`);
-    Sentry.metrics.count('otlp.test.count', 1, { attributes: { id } });
-    Sentry.captureException(new Error(`This is an exception with id ${id}`));
+    MyTraceLight.logger.info(`This is a log with id ${id}`);
+    MyTraceLight.metrics.count('otlp.test.count', 1, { attributes: { id } });
+    MyTraceLight.captureException(new Error(`This is an exception with id ${id}`));
 
     span.end();
 

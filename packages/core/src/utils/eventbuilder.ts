@@ -44,7 +44,7 @@ const FETCH_ERROR_URL_HOST_KEY = '__sentry_fetch_url_host__';
 type ErrorWithFetchUrlHost = Error & { [FETCH_ERROR_URL_HOST_KEY]?: unknown };
 
 /**
- * Stores the host of a failed fetch, so that only Sentry adds it to the error message.
+ * Stores the host of a failed fetch, so that only MyTraceLight adds it to the error message.
  */
 export function setFetchErrorUrlHost(error: Error, host: string): void {
   addNonEnumerableProperty(error, FETCH_ERROR_URL_HOST_KEY, host);
@@ -59,14 +59,14 @@ export function getFetchErrorUrlHost(error: unknown): string | undefined {
 }
 
 /**
- * Enhances the error message with the hostname for better Sentry error reporting.
+ * Enhances the error message with the hostname for better MyTraceLight error reporting.
  * This allows third-party packages to still match on the original error message,
- * while Sentry gets the enhanced version with context.
+ * while MyTraceLight gets the enhanced version with context.
  *
  * Only used internally
  * @hidden
  */
-export function _enhanceErrorWithSentryInfo<T extends Error>(error: T): string {
+export function _enhanceErrorWithMyTraceLightInfo<T extends Error>(error: T): string {
   const message = errorMessageToString(error.message);
 
   const host = getFetchErrorUrlHost(error);
@@ -103,12 +103,12 @@ function errorMessageToString(message: unknown): string {
 }
 
 /**
- * Extracts stack frames from the error and builds a Sentry Exception
+ * Extracts stack frames from the error and builds a MyTraceLight Exception
  */
 export function exceptionFromError(stackParser: StackParser, error: Error): Exception {
   const exception: Exception = {
     type: error.name || error.constructor.name,
-    value: _enhanceErrorWithSentryInfo(error),
+    value: _enhanceErrorWithMyTraceLightInfo(error),
   };
 
   const frames = parseStackFrames(stackParser, error);

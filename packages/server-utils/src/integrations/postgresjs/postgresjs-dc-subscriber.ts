@@ -9,8 +9,8 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { DB } from '@sentry/conventions/op';
-import type { Span, SpanAttributes } from '@sentry/core';
-import { debug, getActiveSpan, isObjectLike, startInactiveSpan } from '@sentry/core';
+import type { Span, SpanAttributes } from '@mytracelight/core';
+import { debug, getActiveSpan, isObjectLike, startInactiveSpan } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../../debug-build';
 import { bindTracingChannelToSpan } from '../../tracing-channel';
 import { getSqlQueryAttributes, getSqlSpanName } from '../../utils/sql';
@@ -52,7 +52,7 @@ export interface PostgresJsQueryData {
 export type PostgresJsTracingChannelFactory = <T extends object>(name: string) => TracingChannel<T, T>;
 
 /**
- * Subscribe Sentry span handlers to the `postgres:query` tracing channel published natively by
+ * Subscribe MyTraceLight span handlers to the `postgres:query` tracing channel published natively by
  * `postgres` >= 4.0.0. Older versions never publish it, and the orchestrion transform is gated to
  * `< 4`, so no query gets two spans.
  */

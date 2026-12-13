@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequest } from '../../../../../utils/helpers';
 import {
   collectReplayRequests,
@@ -7,10 +7,10 @@ import {
   shouldSkipReplayTest,
 } from '../../../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest('captures request body size when body is sent', async ({ getLocalTestUrl, page }) => {
-  await page.route('http://sentry-test.io/foo', route => {
+mytracelightTest('captures request body size when body is sent', async ({ getLocalTestUrl, page }) => {
+  await page.route('http://mytracelight-test.io/foo', route => {
     return route.fulfill({
       status: 200,
     });
@@ -26,12 +26,12 @@ sentryTest('captures request body size when body is sent', async ({ getLocalTest
 
   const [, request, { replayRecordingSnapshots }] = await Promise.all([
     page.evaluate(() => {
-      fetch('http://sentry-test.io/foo', {
+      fetch('http://mytracelight-test.io/foo', {
         method: 'POST',
         body: '{"foo":"bar"}',
       }).then(() => {
-        // @ts-expect-error Sentry is a global
-        Sentry.captureException('test error');
+        // @ts-expect-error MyTraceLight is a global
+        MyTraceLight.captureException('test error');
       });
     }),
     requestPromise,
@@ -51,7 +51,7 @@ sentryTest('captures request body size when body is sent', async ({ getLocalTest
       method: 'POST',
       request_body_size: 13,
       status_code: 200,
-      url: 'http://sentry-test.io/foo',
+      url: 'http://mytracelight-test.io/foo',
     },
   });
 
@@ -74,7 +74,7 @@ sentryTest('captures request body size when body is sent', async ({ getLocalTest
           },
         },
       },
-      description: 'http://sentry-test.io/foo',
+      description: 'http://mytracelight-test.io/foo',
       endTimestamp: expect.any(Number),
       op: 'resource.fetch',
       startTimestamp: expect.any(Number),
@@ -82,7 +82,7 @@ sentryTest('captures request body size when body is sent', async ({ getLocalTest
   ]);
 });
 
-sentryTest('captures request size from non-text request body', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('captures request size from non-text request body', async ({ getLocalTestUrl, page }) => {
   await page.route('**/foo', async route => {
     return route.fulfill({
       status: 200,
@@ -101,12 +101,12 @@ sentryTest('captures request size from non-text request body', async ({ getLocal
     page.evaluate(() => {
       const blob = new Blob(['<html>Hello world!!</html>'], { type: 'text/html' });
 
-      fetch('http://sentry-test.io/foo', {
+      fetch('http://mytracelight-test.io/foo', {
         method: 'POST',
         body: blob,
       }).then(() => {
-        // @ts-expect-error Sentry is a global
-        Sentry.captureException('test error');
+        // @ts-expect-error MyTraceLight is a global
+        MyTraceLight.captureException('test error');
       });
     }),
     requestPromise,
@@ -126,7 +126,7 @@ sentryTest('captures request size from non-text request body', async ({ getLocal
       method: 'POST',
       request_body_size: 26,
       status_code: 200,
-      url: 'http://sentry-test.io/foo',
+      url: 'http://mytracelight-test.io/foo',
     },
   });
 
@@ -149,7 +149,7 @@ sentryTest('captures request size from non-text request body', async ({ getLocal
           },
         },
       },
-      description: 'http://sentry-test.io/foo',
+      description: 'http://mytracelight-test.io/foo',
       endTimestamp: expect.any(Number),
       op: 'resource.fetch',
       startTimestamp: expect.any(Number),

@@ -1,5 +1,5 @@
-import type { Span } from '@sentry/core';
-import { _INTERNAL_setSpanForScope, getActiveSpan, getCurrentScope } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
+import { _INTERNAL_setSpanForScope, getActiveSpan, getCurrentScope } from '@mytracelight/core';
 
 /**
  * Sets an inactive span active on the current scope.
@@ -21,12 +21,12 @@ import { _INTERNAL_setSpanForScope, getActiveSpan, getCurrentScope } from '@sent
  * let checkoutSpan;
  *
  * on('checkoutStarted', () => {
- *  checkoutSpan = Sentry.startInactiveSpan({ name: 'checkout-flow' });
- *  Sentry.setActiveSpanInBrowser(checkoutSpan);
+ *  checkoutSpan = MyTraceLight.startInactiveSpan({ name: 'checkout-flow' });
+ *  MyTraceLight.setActiveSpanInBrowser(checkoutSpan);
  * })
  *
  * // during this time, any spans started will be children of `checkoutSpan`:
- * Sentry.startSpan({ name: 'checkout-step-1' }, () => {
+ * MyTraceLight.startSpan({ name: 'checkout-step-1' }, () => {
  *  // ... `
  * })
  *

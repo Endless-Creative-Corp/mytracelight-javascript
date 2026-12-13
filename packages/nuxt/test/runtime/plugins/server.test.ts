@@ -1,8 +1,8 @@
-import { getTraceMetaTags } from '@sentry/core';
+import { getTraceMetaTags } from '@mytracelight/core';
 import { afterEach, describe, expect, it, type Mock, vi } from 'vitest';
-import { addSentryTracingMetaTags } from '../../../src/runtime/utils';
+import { addMyTraceLightTracingMetaTags } from '../../../src/runtime/utils';
 
-vi.mock(import('@sentry/core'), async importOriginal => {
+vi.mock(import('@mytracelight/core'), async importOriginal => {
   const mod = await importOriginal();
   return {
     ...mod,
@@ -10,7 +10,7 @@ vi.mock(import('@sentry/core'), async importOriginal => {
   };
 });
 
-describe('addSentryTracingMetaTags', () => {
+describe('addMyTraceLightTracingMetaTags', () => {
   afterEach(() => {
     vi.resetAllMocks();
   });
@@ -21,11 +21,11 @@ describe('addSentryTracingMetaTags', () => {
       '<meta name="baggage" content="sentry-environment=production"/>',
     ].join('\n');
 
-    // return value is mocked here as return values of `getTraceMetaTags` are tested separately (in @sentry/core)
+    // return value is mocked here as return values of `getTraceMetaTags` are tested separately (in @mytracelight/core)
     (getTraceMetaTags as Mock).mockReturnValue(mockMetaTags);
 
     const head: string[] = [];
-    addSentryTracingMetaTags(head);
+    addMyTraceLightTracingMetaTags(head);
 
     expect(head).toContain(mockMetaTags);
   });
@@ -34,7 +34,7 @@ describe('addSentryTracingMetaTags', () => {
     (getTraceMetaTags as Mock).mockReturnValue('');
 
     const head: string[] = [];
-    addSentryTracingMetaTags(head);
+    addMyTraceLightTracingMetaTags(head);
 
     expect(head).toHaveLength(0);
   });

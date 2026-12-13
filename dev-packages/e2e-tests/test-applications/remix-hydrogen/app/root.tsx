@@ -12,7 +12,7 @@ import {
   useRouteError,
 } from '@remix-run/react';
 import { LoaderFunctionArgs } from '@remix-run/server-runtime';
-import * as Sentry from '@sentry/remix/cloudflare';
+import * as MyTraceLight from '@mytracelight/remix/cloudflare';
 import { useNonce } from '@shopify/hydrogen';
 import type { CustomerAccessToken } from '@shopify/hydrogen/storefront-api-types';
 import type { HydrogenSession } from '@shopify/hydrogen';
@@ -78,9 +78,9 @@ export const meta = ({
   data,
 }: {
   data: {
-    ENV: { SENTRY_DSN: string };
-    sentryTrace: string;
-    sentryBaggage: string;
+    ENV: { MYTRACELIGHT_DSN: string };
+    mytracelightTrace: string;
+    mytracelightBaggage: string;
   };
 }) => {
   return [
@@ -89,11 +89,11 @@ export const meta = ({
     },
     {
       name: 'sentry-trace',
-      content: data.sentryTrace,
+      content: data.mytracelightTrace,
     },
     {
       name: 'baggage',
-      content: data.sentryBaggage,
+      content: data.mytracelightBaggage,
     },
   ];
 };
@@ -119,8 +119,8 @@ function App() {
   );
 }
 
-// Need to supply the hooks to Sentry.withSentry for hydrogen apps
-export default Sentry.withSentry(App, useEffect, useLocation, useMatches);
+// Need to supply the hooks to MyTraceLight.withMyTraceLight for hydrogen apps
+export default MyTraceLight.withMyTraceLight(App, useEffect, useLocation, useMatches);
 
 export function ErrorBoundary() {
   const error = useRouteError();
@@ -129,8 +129,8 @@ export function ErrorBoundary() {
   let errorMessage = 'Unknown error';
   let errorStatus = 500;
 
-  // Send the error to Sentry
-  const eventId = Sentry.captureRemixErrorBoundaryError(error);
+  // Send the error to MyTraceLight
+  const eventId = MyTraceLight.captureRemixErrorBoundaryError(error);
 
   if (isRouteErrorResponse(error)) {
     errorMessage = error?.data?.message ?? error.data;
@@ -158,7 +158,7 @@ export function ErrorBoundary() {
           )}
           {eventId && (
             <h2>
-              Sentry Event ID: <code>{eventId}</code>
+              MyTraceLight Event ID: <code>{eventId}</code>
             </h2>
           )}
         </div>

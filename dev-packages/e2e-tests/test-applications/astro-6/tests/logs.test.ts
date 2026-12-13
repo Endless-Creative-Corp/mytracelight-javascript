@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { waitForEnvelopeItem, waitForStreamedSpan } from '@sentry-internal/test-utils';
-import type { SerializedLogContainer } from '@sentry/core';
+import { waitForEnvelopeItem, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
+import type { SerializedLogContainer } from '@mytracelight/core';
 import { APP_NAME } from './constants';
 
 test('sends a log of a page in the trace of the request', async ({ request }) => {
@@ -28,7 +28,7 @@ test('sends a log of a page in the trace of the request', async ({ request }) =>
   expect(logs[0]!.attributes?.['e2e.attr']).toEqual({ value: 'value', type: 'string' });
   expect(logs[0]!.attributes?.['sentry.environment']).toEqual({ value: 'qa', type: 'string' });
   expect(logs[0]!.attributes?.['sentry.sdk.name']).toEqual({
-    value: 'sentry.javascript.astro',
+    value: 'mytracelight.javascript.astro',
     type: 'string',
   });
 });

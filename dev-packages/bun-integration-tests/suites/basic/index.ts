@@ -1,8 +1,8 @@
-import { sendPortToRunner } from '@sentry-internal/node-integration-tests';
-import * as Sentry from '@sentry/bun';
+import { sendPortToRunner } from '@mytracelight-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/bun';
 
-Sentry.init({
-  dsn: process.env.SENTRY_DSN,
+MyTraceLight.init({
+  dsn: process.env.MYTRACELIGHT_DSN,
   tracesSampleRate: 1.0,
 });
 

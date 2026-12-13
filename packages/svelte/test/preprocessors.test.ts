@@ -5,7 +5,7 @@ import {
   defaultComponentTrackingOptions,
   FIRST_PASS_COMPONENT_TRACKING_PREPROC_ID,
 } from '../src/preprocessors';
-import type { SentryPreprocessorGroup } from '../src/types';
+import type { MyTraceLightPreprocessorGroup } from '../src/types';
 
 function expectComponentCodeToBeModified(
   preprocessedComponents: {
@@ -17,7 +17,7 @@ function expectComponentCodeToBeModified(
   }[],
   options: any,
 ) {
-  const expectedImportStmt = 'import { trackComponent } from "@sentry/svelte";\n';
+  const expectedImportStmt = 'import { trackComponent } from "@mytracelight/svelte";\n';
 
   preprocessedComponents.forEach(cmp => {
     const expectedFunctionCallOptions = {
@@ -39,7 +39,7 @@ describe('componentTrackingPreprocessor', () => {
       expect(preProc.markup).toBeDefined();
       expect(preProc.script).toBeDefined();
       expect(preProc.style).toBeUndefined();
-      expect((preProc as SentryPreprocessorGroup).sentryId).toEqual(FIRST_PASS_COMPONENT_TRACKING_PREPROC_ID);
+      expect((preProc as MyTraceLightPreprocessorGroup).mytracelightId).toEqual(FIRST_PASS_COMPONENT_TRACKING_PREPROC_ID);
     });
 
     it.each([
@@ -126,7 +126,7 @@ describe('componentTrackingPreprocessor', () => {
         },
         {
           originalCode:
-            'import { trackComponent } from "@sentry/svelte";\ntrackComponent({"trackInit":true,"trackUpdates":true,"componentName":"Cmp1"});\nconsole.log(cmp1)',
+            'import { trackComponent } from "@mytracelight/svelte";\ntrackComponent({"trackInit":true,"trackUpdates":true,"componentName":"Cmp1"});\nconsole.log(cmp1)',
           filename: 'components/Cmp1.svelte',
           name: 'Cmp1',
         },
@@ -245,7 +245,7 @@ describe('componentTrackingPreprocessor', () => {
       });
 
       expect(processedCode.code).toEqual(
-        '<script>import { trackComponent } from "@sentry/svelte";\n' +
+        '<script>import { trackComponent } from "@mytracelight/svelte";\n' +
           'trackComponent({"trackInit":true,"trackUpdates":false,"componentName":"Cmp1"});\n\n' +
           '</script>\n' +
           "<p>I'm just a plain component</p>\n" +
@@ -265,7 +265,7 @@ describe('componentTrackingPreprocessor', () => {
       });
 
       expect(processedCode.code).toEqual(
-        '<script>import { trackComponent } from "@sentry/svelte";\n' +
+        '<script>import { trackComponent } from "@mytracelight/svelte";\n' +
           'trackComponent({"trackInit":true,"trackUpdates":false,"componentName":"Cmp2"});\n' +
           "console.log('hi');</script>\n" +
           "<p>I'm a component with a script</p>\n" +
@@ -284,7 +284,7 @@ describe('componentTrackingPreprocessor', () => {
       });
 
       expect(processedCode.code).toEqual(
-        '<script>import { trackComponent } from "@sentry/svelte";\n' +
+        '<script>import { trackComponent } from "@mytracelight/svelte";\n' +
           'trackComponent({"trackInit":true,"trackUpdates":false,"componentName":"unknown"});\n' +
           "console.log('hi');</script>",
       );

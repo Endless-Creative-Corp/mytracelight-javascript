@@ -9,7 +9,7 @@ declare const $effect: {
 
 /**
  * Observes the current page's parameterized route id (`$app/state`'s `page.route.id`). Unlike Kit 2's
- * `page` store, the rune isn't populated synchronously when the SDK sets up during `Sentry.init`, so
+ * `page` store, the rune isn't populated synchronously when the SDK sets up during `MyTraceLight.init`, so
  * we react to it instead of reading it once. Used to upgrade the pageload span from `url` to `route`.
  */
 export function onPageRouteChange(callback: (routeId: string | null) => void): () => void {

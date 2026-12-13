@@ -1,5 +1,5 @@
-import type { Event, IntegrationFn, StackFrame } from '@sentry/core';
-import { addContextToFrame, defineIntegration, GLOBAL_OBJ, stripUrlQueryAndFragment } from '@sentry/core';
+import type { Event, IntegrationFn, StackFrame } from '@mytracelight/core';
+import { addContextToFrame, defineIntegration, GLOBAL_OBJ, stripUrlQueryAndFragment } from '@mytracelight/core';
 
 const WINDOW = GLOBAL_OBJ as typeof GLOBAL_OBJ & Window;
 
@@ -36,7 +36,7 @@ const _contextLinesIntegration = ((options: ContextLinesOptions = {}) => {
  *
  * This integration DOES NOT work for stack frames pointing to JS files that are loaded by the browser.
  * For frames pointing to files, context lines are added during ingestion and symbolication
- * by attempting to download the JS files to the Sentry backend.
+ * by attempting to download the JS files to the MyTraceLight backend.
  *
  * Use this integration if you have inline JS code in HTML pages that can't be accessed
  * by our backend (e.g. due to a login-protected page).

@@ -9,10 +9,10 @@ test(import.meta.url, ({ runBundler, readOutputFiles }) => {
     (function() {
     	try {
     		var e = "undefined" != typeof globalThis ? globalThis : "undefined" != typeof window ? window : "undefined" != typeof global ? global : "undefined" != typeof self ? self : {};
-    		e.SENTRY_RELEASE = { id: "build-information-injection-test" };
-    		e.SENTRY_BUILD_INFO = {
+    		e.MYTRACELIGHT_RELEASE = { id: "build-information-injection-test" };
+    		e.MYTRACELIGHT_BUILD_INFO = {
     			"deps": [
-    				"@sentry/bundler-plugins",
+    				"@mytracelight/bundler-plugins",
     				"@vitejs/plugin-react",
     				"react",
     				"vite",

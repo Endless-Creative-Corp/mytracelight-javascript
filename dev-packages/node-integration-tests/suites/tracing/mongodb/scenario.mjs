@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import mongodb from 'mongodb';
 
 const { MongoClient } = mongodb;
@@ -10,7 +10,7 @@ const client = new MongoClient(process.env.MONGO_URL || '', {
 });
 
 async function run() {
-  await Sentry.startSpan(
+  await MyTraceLight.startSpan(
     {
       name: 'Test Transaction',
       op: 'transaction',

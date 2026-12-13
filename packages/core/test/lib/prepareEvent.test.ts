@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Client, ScopeContext } from '../../src';
-import { createStackParser, getGlobalScope, getIsolationScope, GLOBAL_OBJ, SentrySpan } from '../../src';
+import { createStackParser, getGlobalScope, getIsolationScope, GLOBAL_OBJ, MyTraceLightSpan } from '../../src';
 import { Scope } from '../../src/scope';
 import type { Attachment } from '../../src/types/attachment';
 import type { Breadcrumb } from '../../src/types/breadcrumb';
@@ -815,7 +815,7 @@ describe('prepareEvent', () => {
   describe('active span', () => {
     it('applies the root span name to transaction events', async () => {
       const scope = new Scope();
-      _setSpanForScope(scope, new SentrySpan({ name: 'bar' }));
+      _setSpanForScope(scope, new MyTraceLightSpan({ name: 'bar' }));
 
       const event: Event = { type: 'transaction' };
 
@@ -828,7 +828,7 @@ describe('prepareEvent', () => {
     it("doesn't apply the root span name to non-transaction events", async () => {
       const scope = new Scope();
       scope.setTransactionName('/users/:id');
-      _setSpanForScope(scope, new SentrySpan({ name: 'foo' }));
+      _setSpanForScope(scope, new MyTraceLightSpan({ name: 'foo' }));
 
       const event: Event = { type: undefined };
 

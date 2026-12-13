@@ -1,11 +1,11 @@
 import { PrismaClient } from '@prisma/client';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { randomBytes } from 'crypto';
 
 async function run() {
   const client = new PrismaClient();
 
-  await Sentry.startSpanManual(
+  await MyTraceLight.startSpanManual(
     {
       name: 'Test Transaction',
       op: 'transaction',
@@ -14,7 +14,7 @@ async function run() {
       await client.user.create({
         data: {
           name: 'Tilda',
-          email: `tilda_${randomBytes(4).toString('hex')}@sentry.io`,
+          email: `tilda_${randomBytes(4).toString('hex')}@mytracelight.my.id`,
         },
       });
 
@@ -25,7 +25,7 @@ async function run() {
         await tx.user.create({
           data: {
             name: 'Burt',
-            email: `burt_${randomBytes(4).toString('hex')}@sentry.io`,
+            email: `burt_${randomBytes(4).toString('hex')}@mytracelight.my.id`,
           },
         });
 
@@ -35,7 +35,7 @@ async function run() {
       await client.user.deleteMany({
         where: {
           email: {
-            contains: 'sentry.io',
+            contains: 'mytracelight.my.id',
           },
         },
       });

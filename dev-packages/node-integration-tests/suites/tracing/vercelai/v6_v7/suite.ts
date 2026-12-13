@@ -1,5 +1,5 @@
-import type { SerializedStreamedSpanContainer } from '@sentry/core';
-import type { Event } from '@sentry/node';
+import type { SerializedStreamedSpanContainer } from '@mytracelight/core';
+import type { Event } from '@mytracelight/node';
 import { afterAll, expect } from 'vitest';
 import {
   GEN_AI_CONVERSATION_ID,
@@ -947,7 +947,7 @@ export function registerVercelAiGenerationTests(version: '6' | '7', vercelAiVers
               // `previousResponseId` names a response rather than a thread, and the response's own
               // `responseId` is recorded as `gen_ai.response.id` only.
               expect(conversationIdOf(chainedTurn!)).toBeUndefined();
-              // `Sentry.setConversationId()` beats the provider option.
+              // `MyTraceLight.setConversationId()` beats the provider option.
               expect(conversationIdOf(apiTurn!)).toBe('conv-from-api');
 
               // Model-call and tool spans carry their operation's id, even though their start events

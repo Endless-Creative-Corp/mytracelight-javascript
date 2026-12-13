@@ -3,9 +3,9 @@ import type { DynamicSamplingContext } from '../types/envelope';
 import { debug } from './debug-logger';
 import { isString } from './is';
 
-export const SENTRY_BAGGAGE_KEY_PREFIX = 'sentry-';
+export const MYTRACELIGHT_BAGGAGE_KEY_PREFIX = 'sentry-';
 
-export const SENTRY_BAGGAGE_KEY_PREFIX_REGEX = /^sentry-/;
+export const MYTRACELIGHT_BAGGAGE_KEY_PREFIX_REGEX = /^sentry-/;
 
 /**
  * Max length of a serialized baggage string
@@ -33,15 +33,15 @@ export function baggageHeaderToDynamicSamplingContext(
 
   // Read all "sentry-" prefixed values out of the baggage object and put it onto a dynamic sampling context object.
   const dynamicSamplingContext = Object.entries(baggageObject).reduce<Record<string, string>>((acc, [key, value]) => {
-    if (key.startsWith(SENTRY_BAGGAGE_KEY_PREFIX)) {
-      const nonPrefixedKey = key.slice(SENTRY_BAGGAGE_KEY_PREFIX.length);
+    if (key.startsWith(MYTRACELIGHT_BAGGAGE_KEY_PREFIX)) {
+      const nonPrefixedKey = key.slice(MYTRACELIGHT_BAGGAGE_KEY_PREFIX.length);
       acc[nonPrefixedKey] = value;
     }
     return acc;
   }, {});
 
   // Only return a dynamic sampling context object if there are keys in it.
-  // A keyless object means there were no sentry values on the header, which means that there is no DSC.
+  // A keyless object means there were no mytracelight values on the header, which means that there is no DSC.
   if (Object.keys(dynamicSamplingContext).length > 0) {
     return dynamicSamplingContext;
   } else {
@@ -58,7 +58,7 @@ export function baggageHeaderToDynamicSamplingContext(
  * @returns a baggage header, created from `dynamicSamplingContext`, or `undefined` either if `dynamicSamplingContext`
  * was `undefined`, or if `dynamicSamplingContext` didn't contain any values.
  */
-export function dynamicSamplingContextToSentryBaggageHeader(
+export function dynamicSamplingContextToMyTraceLightBaggageHeader(
   // this also takes undefined for convenience and bundle size in other places
   dynamicSamplingContext?: Partial<DynamicSamplingContext>,
 ): string | undefined {
@@ -67,17 +67,17 @@ export function dynamicSamplingContextToSentryBaggageHeader(
   }
 
   // Prefix all DSC keys with "sentry-" and put them into a new object
-  const sentryPrefixedDSC = Object.entries(dynamicSamplingContext).reduce<Record<string, string>>(
+  const mytracelightPrefixedDSC = Object.entries(dynamicSamplingContext).reduce<Record<string, string>>(
     (acc, [dscKey, dscValue]) => {
       if (dscValue) {
-        acc[`${SENTRY_BAGGAGE_KEY_PREFIX}${dscKey}`] = dscValue;
+        acc[`${MYTRACELIGHT_BAGGAGE_KEY_PREFIX}${dscKey}`] = dscValue;
       }
       return acc;
     },
     {},
   );
 
-  return objectToBaggageHeader(sentryPrefixedDSC);
+  return objectToBaggageHeader(mytracelightPrefixedDSC);
 }
 
 /**
@@ -91,7 +91,7 @@ export function parseBaggageHeader(
   }
 
   if (Array.isArray(baggageHeader)) {
-    // Combine all baggage headers into one object containing the baggage values so we can later read the Sentry-DSC-values from it
+    // Combine all baggage headers into one object containing the baggage values so we can later read the MyTraceLight-DSC-values from it
     return baggageHeader.reduce<Record<string, string>>((acc, curr) => {
       const currBaggageObject = baggageHeaderToObject(curr);
       Object.entries(currBaggageObject).forEach(([key, value]) => {
@@ -169,9 +169,9 @@ export function objectToBaggageHeader(object: Record<string, string>): string | 
 
 /**
  * Merge two baggage headers into one.
- * - Sentry-specific entries (keys starting with "sentry-") from the new
+ * - MyTraceLight-specific entries (keys starting with "sentry-") from the new
  *   baggage take precedence
- * - Non-Sentry entries from existing baggage take precedence
+ * - Non-MyTraceLight entries from existing baggage take precedence
  *
  * The order of the existing baggage will be preserved, and new entries will
  * be added to the end.
@@ -194,23 +194,23 @@ export function mergeBaggageHeaders<Existing extends string | string[] | number 
     return existing;
   }
 
-  // 1. All non-sentry entries from existing are kept
+  // 1. All non-mytracelight entries from existing are kept
   // 2. All sentry- entries from the new baggage are retained
   // 3. If sentry- entries present in new, ignore from old, else keep from old.
-  // 4. Non-sentry entries from new are only kept if not in existing.
+  // 4. Non-mytracelight entries from new are only kept if not in existing.
 
   const merged: Record<string, string> = {};
 
-  // partition incoming entries into sentry and non-sentry prefixed
-  let hasNewSentryEntries = false;
-  const newSentryEntries: Record<string, string> = {};
-  const newNonSentryEntries: Record<string, string> = {};
+  // partition incoming entries into mytracelight and non-mytracelight prefixed
+  let hasNewMyTraceLightEntries = false;
+  const newMyTraceLightEntries: Record<string, string> = {};
+  const newNonMyTraceLightEntries: Record<string, string> = {};
   for (const [key, value] of Object.entries(incomingEntries)) {
-    if (key.startsWith(SENTRY_BAGGAGE_KEY_PREFIX)) {
-      newSentryEntries[key] = value;
-      hasNewSentryEntries = true;
+    if (key.startsWith(MYTRACELIGHT_BAGGAGE_KEY_PREFIX)) {
+      newMyTraceLightEntries[key] = value;
+      hasNewMyTraceLightEntries = true;
     } else {
-      newNonSentryEntries[key] = value;
+      newNonMyTraceLightEntries[key] = value;
     }
   }
 
@@ -220,19 +220,19 @@ export function mergeBaggageHeaders<Existing extends string | string[] | number 
   // context propagation.
   if (existingEntries) {
     for (const [key, value] of Object.entries(existingEntries)) {
-      if (!hasNewSentryEntries || !key.startsWith(SENTRY_BAGGAGE_KEY_PREFIX)) {
+      if (!hasNewMyTraceLightEntries || !key.startsWith(MYTRACELIGHT_BAGGAGE_KEY_PREFIX)) {
         merged[key] = value;
       }
     }
   }
 
-  // Assign new sentry fields.
-  if (hasNewSentryEntries) {
-    Object.assign(merged, newSentryEntries);
+  // Assign new mytracelight fields.
+  if (hasNewMyTraceLightEntries) {
+    Object.assign(merged, newMyTraceLightEntries);
   }
 
-  // assign new non-sentry fields not found on existing object.
-  for (const [key, value] of Object.entries(newNonSentryEntries)) {
+  // assign new non-mytracelight fields not found on existing object.
+  for (const [key, value] of Object.entries(newNonMyTraceLightEntries)) {
     merged[key] ??= value;
   }
 

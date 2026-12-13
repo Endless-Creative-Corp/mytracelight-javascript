@@ -1,7 +1,7 @@
 import { SENTRY_SEGMENT_NAME_SOURCE, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { expect, it } from 'vitest';
-import type { Event } from '@sentry/core';
-import { SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE } from '@sentry/core';
+import type { Event } from '@mytracelight/core';
+import { SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '@mytracelight/core';
 import { createRunner } from '../../../runner';
 import { getSpansFromEnvelope } from '../../../spanUtils';
 
@@ -23,7 +23,7 @@ it('Scheduled handler creates a segment span with correct attributes', async ({ 
             [SENTRY_OP]: { type: 'string', value: 'function' },
             [SENTRY_ORIGIN]: { type: 'string', value: 'auto.faas.cloudflare.scheduled' },
             [SENTRY_SEGMENT_NAME_SOURCE]: { type: 'string', value: 'task' },
-            [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: { type: 'integer', value: 1 },
+            [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: { type: 'integer', value: 1 },
             'code.function.name': { type: 'string', value: 'scheduled' },
             // Relay infers the description from the span name, so the original, cron-bearing name is
             // preserved explicitly to keep it visible in the UI.

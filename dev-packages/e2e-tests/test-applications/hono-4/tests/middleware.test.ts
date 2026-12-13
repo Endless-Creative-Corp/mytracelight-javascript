@@ -5,7 +5,7 @@ import {
   getSpanOp,
   collectStreamedSpans,
   collectStreamedSpansUntilSegment,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 import { APP_NAME } from './constants';
 
 const SCENARIOS = [
@@ -171,7 +171,7 @@ for (const { name, prefix } of SCENARIOS) {
         }),
       );
 
-      // The transaction name on the error event determines the culprit shown in Sentry.
+      // The transaction name on the error event determines the culprit shown in MyTraceLight.
       expect(errorEvent.transaction).toBe(`GET ${prefix}/error`);
     });
 

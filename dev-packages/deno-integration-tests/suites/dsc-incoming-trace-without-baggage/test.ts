@@ -6,10 +6,10 @@ import type {
   Event,
   SerializedStreamedSpanContainer,
   TransactionEvent,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { HTTP_SERVER } from '@sentry/conventions/op';
-import type { DenoOptions } from '@sentry/deno';
-import * as Sentry from '@sentry/deno';
+import type { DenoOptions } from '@mytracelight/deno';
+import * as MyTraceLight from '@mytracelight/deno';
 import { assert } from 'https://deno.land/std@0.212.0/assert/assert.ts';
 import { assertEquals } from 'https://deno.land/std@0.212.0/assert/assert_equals.ts';
 import { assertExists } from 'https://deno.land/std@0.212.0/assert/assert_exists.ts';
@@ -62,15 +62,15 @@ async function runScenario(
   resetGlobals();
   const sink = envelopeSink();
 
-  Sentry.init({
-    dsn: 'https://public@o123.ingest.sentry.io/456',
+  MyTraceLight.init({
+    dsn: 'https://public@o123.ingest.mytracelight.my.id/456',
     environment: 'dsc-test',
     release: '1.0.0',
     tracePropagationTargets: [/\/echo$/],
     // The echo server continues the same trace in-process, so its segment would share the span envelope.
     integrations: integrations => [
       ...integrations.filter(integration => integration.name !== 'DenoServe'),
-      Sentry.denoServeIntegration({ ignoreIncomingRequests: urlPath => urlPath === '/echo' }),
+      MyTraceLight.denoServeIntegration({ ignoreIncomingRequests: urlPath => urlPath === '/echo' }),
     ],
     transport: sink.transport,
     ...(traceLifecycle === 'static' && { traceLifecycle }),
@@ -94,7 +94,7 @@ async function runScenario(
   const server = Deno.serve({ port: 0, signal: abortController.signal, onListen }, async () => {
     const echoResponse = await fetch(`http://localhost:${echoServer.addr.port}/echo`);
     await echoResponse.text();
-    Sentry.captureException(new Error(ERROR_MESSAGE));
+    MyTraceLight.captureException(new Error(ERROR_MESSAGE));
     return new Response('OK');
   });
   await listening;
@@ -105,7 +105,7 @@ async function runScenario(
     const response = await fetch(`http://localhost:${server.addr.port}/handler`, { headers: requestHeaders });
     assertEquals(await response.text(), 'OK');
 
-    await Sentry.flush();
+    await MyTraceLight.flush();
 
     return {
       outgoingHeaders: await withTimeout(outgoingHeaders, 5_000, 'outgoing request to echo server'),
@@ -125,7 +125,7 @@ function baggageToDsc(baggage: string | null): Record<string, string> {
   return Object.fromEntries(
     baggage.split(',').map(entry => {
       const [key, value] = entry.trim().split('=');
-      assert(key?.startsWith('sentry-'), `unexpected non-sentry baggage entry: ${entry}`);
+      assert(key?.startsWith('sentry-'), `unexpected non-mytracelight baggage entry: ${entry}`);
       return [key.slice('sentry-'.length), decodeURIComponent(value ?? '')];
     }),
   );

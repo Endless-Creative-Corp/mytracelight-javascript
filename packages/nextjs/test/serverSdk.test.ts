@@ -1,4 +1,4 @@
-import type { Integration } from '@sentry/core';
+import type { Integration } from '@mytracelight/core';
 import {
   GLOBAL_OBJ,
   getClient,
@@ -6,29 +6,29 @@ import {
   getTunnelPath,
   shouldIgnoreSpan,
   withIsolationScope,
-} from '@sentry/core';
-import * as SentryServerUtils from '@sentry/server-utils';
-import { setAsyncLocalStorageAsyncContextStrategy } from '@sentry/server-utils';
-import { close, getCurrentScope, getGlobalScope } from '@sentry/node';
-import * as SentryNode from '@sentry/node';
+} from '@mytracelight/core';
+import * as MyTraceLightServerUtils from '@mytracelight/server-utils';
+import { setAsyncLocalStorageAsyncContextStrategy } from '@mytracelight/server-utils';
+import { close, getCurrentScope, getGlobalScope } from '@mytracelight/node';
+import * as MyTraceLightNode from '@mytracelight/node';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { resetTunnelDefaults, handleTunnelRequestIfMatched, serveTunnelIntegration } from '@sentry/core/server';
+import { resetTunnelDefaults, handleTunnelRequestIfMatched, serveTunnelIntegration } from '@mytracelight/core/server';
 import { TRANSACTION_ATTR_SHOULD_DROP_TRANSACTION } from '../src/common/span-attributes-with-logic-attached';
 import { init } from '../src/server';
-import type * as NextSentryPropagatorModule from '../src/server/nextSentryPropagator';
-import { registerNextSentryPropagator } from '../src/server/nextSentryPropagator';
+import type * as NextMyTraceLightPropagatorModule from '../src/server/nextMyTraceLightPropagator';
+import { registerNextMyTraceLightPropagator } from '../src/server/nextMyTraceLightPropagator';
 
-vi.mock('../src/server/nextSentryPropagator', async importOriginal => ({
-  ...(await importOriginal<typeof NextSentryPropagatorModule>()),
-  registerNextSentryPropagator: vi.fn(),
+vi.mock('../src/server/nextMyTraceLightPropagator', async importOriginal => ({
+  ...(await importOriginal<typeof NextMyTraceLightPropagatorModule>()),
+  registerNextMyTraceLightPropagator: vi.fn(),
 }));
 
 // normally this is set as part of the build process, so mock it here
 (GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryRewriteFramesDistDir: string })._sentryRewriteFramesDistDir = '.next';
 
-const nodeInit = vi.spyOn(SentryNode, 'init');
+const nodeInit = vi.spyOn(MyTraceLightNode, 'init');
 
-const TEST_DSN = 'https://public@dsn.ingest.sentry.io/1337';
+const TEST_DSN = 'https://public@dsn.ingest.mytracelight.my.id/1337';
 
 function findIntegrationByName(integrations: Integration[] = [], name: string): Integration | undefined {
   return integrations.find(integration => integration.name === name);
@@ -39,7 +39,7 @@ describe('Server init()', () => {
     vi.clearAllMocks();
     vi.unstubAllGlobals();
 
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
 
     delete process.env.VERCEL;
     delete (process as { turbopack?: boolean }).turbopack;
@@ -56,15 +56,15 @@ describe('Server init()', () => {
         _metadata: {
           optionsSetByUser: [],
           sdk: {
-            name: 'sentry.javascript.nextjs',
+            name: 'mytracelight.javascript.nextjs',
             version: expect.any(String),
             packages: [
               {
-                name: 'npm:@sentry/nextjs',
+                name: 'npm:@mytracelight/nextjs',
                 version: expect.any(String),
               },
               {
-                name: 'npm:@sentry/node',
+                name: 'npm:@mytracelight/node',
                 version: expect.any(String),
               },
             ],
@@ -91,11 +91,11 @@ describe('Server init()', () => {
         addEventProcessor: vi.fn(),
         getOptions: () => ({}),
         traceProvider,
-      } as unknown as ReturnType<typeof SentryNode.init>);
+      } as unknown as ReturnType<typeof MyTraceLightNode.init>);
 
       init({});
 
-      expect(registerNextSentryPropagator).toHaveBeenCalledWith(traceProvider);
+      expect(registerNextMyTraceLightPropagator).toHaveBeenCalledWith(traceProvider);
     });
 
     it('leaves a foreign OpenTelemetry setup alone', () => {
@@ -104,11 +104,11 @@ describe('Server init()', () => {
         addEventProcessor: vi.fn(),
         getOptions: () => ({}),
         traceProvider: undefined,
-      } as unknown as ReturnType<typeof SentryNode.init>);
+      } as unknown as ReturnType<typeof MyTraceLightNode.init>);
 
       init({});
 
-      expect(registerNextSentryPropagator).not.toHaveBeenCalled();
+      expect(registerNextMyTraceLightPropagator).not.toHaveBeenCalled();
     });
   });
 
@@ -146,7 +146,7 @@ describe('Server init()', () => {
       globalWithInjectedValues._sentryTunnelRoute = '/monitoring';
       Object.entries(env).forEach(([name, value]) => vi.stubEnv(name, value));
       const instrumentTunnelServers = vi
-        .spyOn(SentryServerUtils, 'instrumentTunnelServers')
+        .spyOn(MyTraceLightServerUtils, 'instrumentTunnelServers')
         .mockImplementation(() => {});
 
       init({ dsn: TEST_DSN });
@@ -248,7 +248,7 @@ describe('Server init()', () => {
     expect(getGlobalScope().getScopeData().tags.turbopack).toBe(true);
   });
 
-  it('skips init on Cloudflare Workers in a request of `withSentry` from `@sentry/cloudflare`', () => {
+  it('skips init on Cloudflare Workers in a request of `withMyTraceLight` from `@mytracelight/cloudflare`', () => {
     vi.stubGlobal('navigator', { userAgent: 'Cloudflare-Workers' });
     setAsyncLocalStorageAsyncContextStrategy();
 
@@ -257,7 +257,7 @@ describe('Server init()', () => {
     expect(nodeInit).not.toHaveBeenCalled();
   });
 
-  it('sets the `turbopack` tag on Cloudflare Workers in a request of `withSentry` from `@sentry/cloudflare`', () => {
+  it('sets the `turbopack` tag on Cloudflare Workers in a request of `withMyTraceLight` from `@mytracelight/cloudflare`', () => {
     vi.stubGlobal('navigator', { userAgent: 'Cloudflare-Workers' });
     setAsyncLocalStorageAsyncContextStrategy();
     (process as { turbopack?: boolean }).turbopack = true;
@@ -267,7 +267,7 @@ describe('Server init()', () => {
     expect(getGlobalScope().getScopeData().tags.turbopack).toBe(true);
   });
 
-  it('adds its event processors to the global scope once on Cloudflare Workers in a request of `withSentry` from `@sentry/cloudflare`', () => {
+  it('adds its event processors to the global scope once on Cloudflare Workers in a request of `withMyTraceLight` from `@mytracelight/cloudflare`', () => {
     vi.stubGlobal('navigator', { userAgent: 'Cloudflare-Workers' });
     setAsyncLocalStorageAsyncContextStrategy();
 
@@ -283,7 +283,7 @@ describe('Server init()', () => {
     ).toHaveLength(1);
   });
 
-  it('inits on Cloudflare Workers outside of a request of `withSentry` from `@sentry/cloudflare`', () => {
+  it('inits on Cloudflare Workers outside of a request of `withMyTraceLight` from `@mytracelight/cloudflare`', () => {
     vi.stubGlobal('navigator', { userAgent: 'Cloudflare-Workers' });
     setAsyncLocalStorageAsyncContextStrategy();
 
@@ -300,13 +300,13 @@ describe('Server init()', () => {
     expect(nodeInit).toHaveBeenCalledTimes(1);
   });
 
-  it('sets the release on the client of `@sentry/cloudflare` when it has none', () => {
+  it('sets the release on the client of `@mytracelight/cloudflare` when it has none', () => {
     vi.stubGlobal('navigator', { userAgent: 'Cloudflare-Workers' });
-    const client = SentryNode.init({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+    const client = MyTraceLightNode.init({
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       enableOpenTelemetrySetup: false,
     });
-    // `init` of `@sentry/node` takes a release from CI env vars like `GITHUB_SHA`.
+    // `init` of `@mytracelight/node` takes a release from CI env vars like `GITHUB_SHA`.
     client!.getOptions().release = undefined;
 
     withIsolationScope(() => init({ release: '1.2.3' }));
@@ -315,10 +315,10 @@ describe('Server init()', () => {
     expect((GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryRelease?: string })._sentryRelease).toBe('1.2.3');
   });
 
-  it('keeps the release of the client of `@sentry/cloudflare`', () => {
+  it('keeps the release of the client of `@mytracelight/cloudflare`', () => {
     vi.stubGlobal('navigator', { userAgent: 'Cloudflare-Workers' });
-    const client = SentryNode.init({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+    const client = MyTraceLightNode.init({
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       enableOpenTelemetrySetup: false,
       release: 'worker@2.0.0',
     });
@@ -328,9 +328,9 @@ describe('Server init()', () => {
     expect(client!.getOptions().release).toBe('worker@2.0.0');
   });
 
-  it('adds its event processors to the global scope when the client of `@sentry/cloudflare` exists', () => {
+  it('adds its event processors to the global scope when the client of `@mytracelight/cloudflare` exists', () => {
     vi.stubGlobal('navigator', { userAgent: 'Cloudflare-Workers' });
-    SentryNode.init({ dsn: 'https://public@dsn.ingest.sentry.io/1337', enableOpenTelemetrySetup: false });
+    MyTraceLightNode.init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', enableOpenTelemetrySetup: false });
 
     withIsolationScope(() => init({}));
 
@@ -358,7 +358,7 @@ describe('Server init()', () => {
   });
 
   describe('integrations', () => {
-    // Options passed by `@sentry/nextjs`'s `init` to `@sentry/node`'s `init` after modifying them
+    // Options passed by `@mytracelight/nextjs`'s `init` to `@mytracelight/node`'s `init` after modifying them
     type ModifiedInitOptions = { integrations: Integration[]; defaultIntegrations: Integration[] };
 
     it('adds default integrations', () => {
@@ -377,7 +377,7 @@ describe('Server init()', () => {
 
     describe('`use cache` integration', () => {
       const CACHE_HANDLERS_INSTRUMENTED = Symbol.for('sentry.nextjs.cacheHandlersInstrumented');
-      const DSN = 'https://public@dsn.ingest.sentry.io/1337';
+      const DSN = 'https://public@dsn.ingest.mytracelight.my.id/1337';
 
       function isUseCacheInstrumented(): boolean {
         return (globalThis as Record<symbol, unknown>)[CACHE_HANDLERS_INSTRUMENTED] === true;
@@ -404,8 +404,8 @@ describe('Server init()', () => {
         expect(isUseCacheInstrumented()).toBe(true);
       });
 
-      it('instruments the cache handlers when tracing is enabled via `SENTRY_TRACES_SAMPLE_RATE`', () => {
-        vi.stubEnv('SENTRY_TRACES_SAMPLE_RATE', '1');
+      it('instruments the cache handlers when tracing is enabled via `MYTRACELIGHT_TRACES_SAMPLE_RATE`', () => {
+        vi.stubEnv('MYTRACELIGHT_TRACES_SAMPLE_RATE', '1');
 
         init({ dsn: DSN });
 
@@ -420,7 +420,7 @@ describe('Server init()', () => {
     });
 
     it('supports passing unrelated integrations through options', () => {
-      init({ integrations: [SentryNode.consoleIntegration()] });
+      init({ integrations: [MyTraceLightNode.consoleIntegration()] });
 
       const nodeInitOptions = nodeInit.mock.calls[0]?.[0] as ModifiedInitOptions;
       const consoleIntegration = findIntegrationByName(nodeInitOptions.integrations, 'Console');
@@ -444,12 +444,12 @@ describe('Server init()', () => {
   });
 
   describe('ignoreSpans', () => {
-    function getIgnoreSpans(): NonNullable<SentryNode.NodeOptions['ignoreSpans']> {
-      const callArgs = nodeInit.mock.calls[0]?.[0] as SentryNode.NodeOptions;
+    function getIgnoreSpans(): NonNullable<MyTraceLightNode.NodeOptions['ignoreSpans']> {
+      const callArgs = nodeInit.mock.calls[0]?.[0] as MyTraceLightNode.NodeOptions;
       return callArgs.ignoreSpans ?? [];
     }
 
-    function regexSources(patterns: NonNullable<SentryNode.NodeOptions['ignoreSpans']>): string[] {
+    function regexSources(patterns: NonNullable<MyTraceLightNode.NodeOptions['ignoreSpans']>): string[] {
       return patterns.filter((p): p is RegExp => p instanceof RegExp).map(p => p.source);
     }
 
@@ -482,7 +482,7 @@ describe('Server init()', () => {
 
     beforeEach(() => {
       // Reset the global scope to allow re-initialization
-      getMainCarrier().__SENTRY__ = undefined;
+      getMainCarrier().__MYTRACELIGHT__ = undefined;
     });
 
     afterEach(() => {
@@ -522,13 +522,13 @@ describe('Server init()', () => {
         expect.objectContaining({
           _metadata: expect.objectContaining({
             sdk: expect.objectContaining({
-              name: 'sentry.javascript.nextjs',
+              name: 'mytracelight.javascript.nextjs',
               packages: expect.arrayContaining([
                 expect.objectContaining({
-                  name: 'npm:@sentry/nextjs',
+                  name: 'npm:@mytracelight/nextjs',
                 }),
                 expect.objectContaining({
-                  name: 'npm:@sentry/cloudflare',
+                  name: 'npm:@mytracelight/cloudflare',
                 }),
               ]),
             }),
@@ -549,19 +549,19 @@ describe('Server init()', () => {
   });
 
   describe('environment option', () => {
-    const originalEnv = process.env.SENTRY_ENVIRONMENT;
+    const originalEnv = process.env.MYTRACELIGHT_ENVIRONMENT;
     const originalNodeEnv = process.env.NODE_ENV;
 
     beforeEach(() => {
       // Reset the global scope to allow re-initialization
-      getMainCarrier().__SENTRY__ = undefined;
+      getMainCarrier().__MYTRACELIGHT__ = undefined;
     });
 
     afterEach(() => {
       if (originalEnv !== undefined) {
-        process.env.SENTRY_ENVIRONMENT = originalEnv;
+        process.env.MYTRACELIGHT_ENVIRONMENT = originalEnv;
       } else {
-        delete process.env.SENTRY_ENVIRONMENT;
+        delete process.env.MYTRACELIGHT_ENVIRONMENT;
       }
       if (originalNodeEnv !== undefined) {
         process.env.NODE_ENV = originalNodeEnv;
@@ -571,11 +571,11 @@ describe('Server init()', () => {
     });
 
     it('uses environment from options when provided', () => {
-      delete process.env.SENTRY_ENVIRONMENT;
+      delete process.env.MYTRACELIGHT_ENVIRONMENT;
       process.env.NODE_ENV = 'development';
 
       init({
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
         environment: 'custom-env',
       });
 
@@ -584,12 +584,12 @@ describe('Server init()', () => {
       expect(callArgs?.environment).toBe('custom-env');
     });
 
-    it('uses SENTRY_ENVIRONMENT env var when options.environment is not provided', () => {
-      process.env.SENTRY_ENVIRONMENT = 'env-from-variable';
+    it('uses MYTRACELIGHT_ENVIRONMENT env var when options.environment is not provided', () => {
+      process.env.MYTRACELIGHT_ENVIRONMENT = 'env-from-variable';
       process.env.NODE_ENV = 'development';
 
       init({
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       });
 
       expect(nodeInit).toHaveBeenCalledTimes(1);
@@ -597,12 +597,12 @@ describe('Server init()', () => {
       expect(callArgs?.environment).toBe('env-from-variable');
     });
 
-    it('uses NODE_ENV as fallback when neither options.environment nor SENTRY_ENVIRONMENT is provided', () => {
-      delete process.env.SENTRY_ENVIRONMENT;
+    it('uses NODE_ENV as fallback when neither options.environment nor MYTRACELIGHT_ENVIRONMENT is provided', () => {
+      delete process.env.MYTRACELIGHT_ENVIRONMENT;
       process.env.NODE_ENV = 'production';
 
       init({
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       });
 
       expect(nodeInit).toHaveBeenCalledTimes(1);
@@ -610,12 +610,12 @@ describe('Server init()', () => {
       expect(callArgs?.environment).toBe('production');
     });
 
-    it('prioritizes options.environment over SENTRY_ENVIRONMENT env var', () => {
-      process.env.SENTRY_ENVIRONMENT = 'env-from-variable';
+    it('prioritizes options.environment over MYTRACELIGHT_ENVIRONMENT env var', () => {
+      process.env.MYTRACELIGHT_ENVIRONMENT = 'env-from-variable';
       process.env.NODE_ENV = 'development';
 
       init({
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
         environment: 'options-env',
       });
 
@@ -624,17 +624,17 @@ describe('Server init()', () => {
       expect(callArgs?.environment).toBe('options-env');
     });
 
-    it('prioritizes SENTRY_ENVIRONMENT over NODE_ENV', () => {
-      process.env.SENTRY_ENVIRONMENT = 'sentry-env';
+    it('prioritizes MYTRACELIGHT_ENVIRONMENT over NODE_ENV', () => {
+      process.env.MYTRACELIGHT_ENVIRONMENT = 'mytracelight-env';
       process.env.NODE_ENV = 'development';
 
       init({
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       });
 
       expect(nodeInit).toHaveBeenCalledTimes(1);
       const callArgs = nodeInit.mock.calls[0]?.[0];
-      expect(callArgs?.environment).toBe('sentry-env');
+      expect(callArgs?.environment).toBe('mytracelight-env');
     });
   });
 });

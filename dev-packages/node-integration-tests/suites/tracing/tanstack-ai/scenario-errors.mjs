@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { chat, toolDefinition } from '@tanstack/ai';
 import { fakeText } from '@tanstack/ai/testing';
 
@@ -20,7 +20,7 @@ adapter.setResponses([
 const stopped = fakeText({ model: 'fake-model' });
 stopped.setResponses([{ text: 'A long answer.' }]);
 
-await Sentry.startSpan({ name: 'main' }, async () => {
+await MyTraceLight.startSpan({ name: 'main' }, async () => {
   await chat({
     adapter,
     threadId: 'thread-tool-error',

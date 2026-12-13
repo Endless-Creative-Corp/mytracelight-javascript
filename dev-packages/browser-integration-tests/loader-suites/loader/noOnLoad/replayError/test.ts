@@ -1,11 +1,11 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequestOnUrl } from '../../../../utils/helpers';
 import { getReplayEvent, shouldSkipReplayTest, waitForReplayRequest } from '../../../../utils/replayHelpers';
 
-sentryTest('should capture a replay & attach an error', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should capture a replay & attach an error', async ({ getLocalTestUrl, page }) => {
   if (shouldSkipReplayTest()) {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
   const req = waitForReplayRequest(page);

@@ -14,9 +14,9 @@ import {
  * Browser variants of the span-start APIs.
  *
  * These exist purely so that the span streaming integration is only reachable from code that can
- * actually start a span. `@sentry/browser`'s `init()` deliberately doesn't reference spanStreamingIntegration,
+ * actually start a span. `@mytracelight/browser`'s `init()` deliberately doesn't reference spanStreamingIntegration,
  * so error-only apps tree-shake the entire span streaming graph away without needing
- * the `__SENTRY_TRACING__` flag.
+ * the `__MYTRACELIGHT_TRACING__` flag.
  */
 
 const clientsWithIntegration = new WeakSet<Client>();
@@ -43,7 +43,7 @@ export function _INTERNAL_ensureBrowserSpanStreaming(client: Client | undefined 
 /**
  * Wraps a function with a span and finishes the span after the function is done.
  *
- * See {@link startSpan} in `@sentry/core` for details.
+ * See {@link startSpan} in `@mytracelight/core` for details.
  */
 export function startSpan<T>(options: StartSpanOptions, callback: (span: Span) => T): T {
   _INTERNAL_ensureBrowserSpanStreaming();
@@ -53,7 +53,7 @@ export function startSpan<T>(options: StartSpanOptions, callback: (span: Span) =
 /**
  * Similar to `startSpan`, but forces the span to be ended manually.
  *
- * See {@link startSpanManual} in `@sentry/core` for details.
+ * See {@link startSpanManual} in `@mytracelight/core` for details.
  */
 export function startSpanManual<T>(options: StartSpanOptions, callback: (span: Span, finish: () => void) => T): T {
   _INTERNAL_ensureBrowserSpanStreaming();
@@ -63,7 +63,7 @@ export function startSpanManual<T>(options: StartSpanOptions, callback: (span: S
 /**
  * Creates a span that is not set as active.
  *
- * See {@link startInactiveSpan} in `@sentry/core` for details.
+ * See {@link startInactiveSpan} in `@mytracelight/core` for details.
  */
 export function startInactiveSpan(options: StartSpanOptions): Span {
   _INTERNAL_ensureBrowserSpanStreaming();

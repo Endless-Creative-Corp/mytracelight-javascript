@@ -23,11 +23,11 @@ function run(cmd: string, options?: childProcess.ExecSyncOptions): string {
 async function buildLambdaLayer(): Promise<void> {
   console.log('Building Lambda layer.');
   buildPackageJson();
-  console.log('Installing local @sentry/aws-serverless into build/aws/dist-serverless/nodejs.');
+  console.log('Installing local @mytracelight/aws-serverless into build/aws/dist-serverless/nodejs.');
   // Use a temporary store directory to avoid stale cache references to local file: packages.
   // The store must be outside the monorepo to avoid recursive nesting when pnpm
   // follows file: links and copies package directories.
-  const storeDir = path.join(os.tmpdir(), `sentry-lambda-build-store-${Date.now()}`);
+  const storeDir = path.join(os.tmpdir(), `mytracelight-lambda-build-store-${Date.now()}`);
   run(`pnpm install --prod --store-dir "${storeDir}"`, { cwd: './build/aws/dist-serverless/nodejs' });
 
   await pruneNodeModules();
@@ -36,38 +36,38 @@ async function buildLambdaLayer(): Promise<void> {
   fs.rmSync('./build/aws/dist-serverless/nodejs/pnpm-lock.yaml', { force: true });
   fs.rmSync(storeDir, { recursive: true, force: true });
 
-  // The layer also includes `awslambda-auto.js`, a helper file which calls `Sentry.init()` and wraps the lambda
+  // The layer also includes `awslambda-auto.js`, a helper file which calls `MyTraceLight.init()` and wraps the lambda
   // handler. It gets run when Node is launched inside the lambda, using the environment variable
   //
-  //   `NODE_OPTIONS="-r @sentry/aws-serverless/dist/awslambda-auto"`.
+  //   `NODE_OPTIONS="-r @mytracelight/aws-serverless/dist/awslambda-auto"`.
   //
   // (The`-r` is what runs the script on startup.) The `dist` directory is no longer where we emit our built code, so
   // for backwards compatibility, we create a symlink.
   console.log('Creating symlink for `awslambda-auto.js` in legacy `dist` directory.');
-  fsForceMkdirSync('build/aws/dist-serverless/nodejs/node_modules/@sentry/aws-serverless/dist');
+  fsForceMkdirSync('build/aws/dist-serverless/nodejs/node_modules/@mytracelight/aws-serverless/dist');
   fs.symlinkSync(
     '../build/npm/cjs/awslambda-auto.js',
-    'build/aws/dist-serverless/nodejs/node_modules/@sentry/aws-serverless/dist/awslambda-auto.js',
+    'build/aws/dist-serverless/nodejs/node_modules/@mytracelight/aws-serverless/dist/awslambda-auto.js',
   );
 
   replaceSDKSource();
 
   // Copy the Lambda extension from the shared build output into the layer structure.
-  // build/lambda-extension/ contains both index.mjs and the sentry-extension wrapper.
+  // build/lambda-extension/ contains both index.mjs and the mytracelight-extension wrapper.
   // Lambda requires the wrapper to be in /opt/extensions/ for auto-discovery,
   // so it gets copied there separately.
-  fs.cpSync('./build/lambda-extension', './build/aws/dist-serverless/sentry-extension', { recursive: true });
-  fs.chmodSync('./build/aws/dist-serverless/sentry-extension/index.mjs', 0o755);
+  fs.cpSync('./build/lambda-extension', './build/aws/dist-serverless/mytracelight-extension', { recursive: true });
+  fs.chmodSync('./build/aws/dist-serverless/mytracelight-extension/index.mjs', 0o755);
   fsForceMkdirSync('./build/aws/dist-serverless/extensions');
   fs.copyFileSync(
-    './build/aws/dist-serverless/sentry-extension/sentry-extension',
-    './build/aws/dist-serverless/extensions/sentry-extension',
+    './build/aws/dist-serverless/mytracelight-extension/mytracelight-extension',
+    './build/aws/dist-serverless/extensions/mytracelight-extension',
   );
-  fs.chmodSync('./build/aws/dist-serverless/extensions/sentry-extension', 0o755);
+  fs.chmodSync('./build/aws/dist-serverless/extensions/mytracelight-extension', 0o755);
 
-  const zipFilename = `sentry-node-serverless-${version}.zip`;
+  const zipFilename = `mytracelight-node-serverless-${version}.zip`;
   // Only include these directories in the zip file
-  const dirsToZip = ['nodejs', 'extensions', 'sentry-extension'];
+  const dirsToZip = ['nodejs', 'extensions', 'mytracelight-extension'];
   console.log(`Creating final layer zip file ${zipFilename}.`);
   // need to preserve the symlink above with -y
   run(`zip -r -y ${zipFilename} ${dirsToZip.join(' ')}`, { cwd: 'build/aws/dist-serverless' });
@@ -93,11 +93,11 @@ function fsForceMkdirSync(path: string): void {
 
 async function pruneNodeModules(): Promise<void> {
   const entrypoints = [
-    './build/aws/dist-serverless/nodejs/node_modules/@sentry/aws-serverless/build/npm/esm/index.js',
-    './build/aws/dist-serverless/nodejs/node_modules/@sentry/aws-serverless/build/npm/cjs/index.js',
-    './build/aws/dist-serverless/nodejs/node_modules/@sentry/aws-serverless/build/npm/cjs/awslambda-auto.js',
-    './build/aws/dist-serverless/nodejs/node_modules/@sentry/aws-serverless/build/npm/esm/awslambda-auto.js',
-    './build/aws/dist-serverless/nodejs/node_modules/@sentry/aws-serverless/build/npm/run-lambda-handler.mjs',
+    './build/aws/dist-serverless/nodejs/node_modules/@mytracelight/aws-serverless/build/npm/esm/index.js',
+    './build/aws/dist-serverless/nodejs/node_modules/@mytracelight/aws-serverless/build/npm/cjs/index.js',
+    './build/aws/dist-serverless/nodejs/node_modules/@mytracelight/aws-serverless/build/npm/cjs/awslambda-auto.js',
+    './build/aws/dist-serverless/nodejs/node_modules/@mytracelight/aws-serverless/build/npm/esm/awslambda-auto.js',
+    './build/aws/dist-serverless/nodejs/node_modules/@mytracelight/aws-serverless/build/npm/run-lambda-handler.mjs',
   ];
 
   const { fileList } = await nodeFileTrace(entrypoints, {
@@ -201,7 +201,7 @@ function buildPackageJson(): void {
 
   const packageJson = {
     dependencies: {
-      '@sentry/aws-serverless': 'file:../../../../../../packages/aws-serverless',
+      '@mytracelight/aws-serverless': 'file:../../../../../../packages/aws-serverless',
     },
   };
 
@@ -224,15 +224,15 @@ function replaceSDKSource(): void {
   console.log('Replacing SDK source.');
 
   const buildDirs = [
-    './build/aws/dist-serverless/nodejs/node_modules/@sentry/core/build/cjs',
-    './build/aws/dist-serverless/nodejs/node_modules/@sentry/core/build/esm-flat',
+    './build/aws/dist-serverless/nodejs/node_modules/@mytracelight/core/build/cjs',
+    './build/aws/dist-serverless/nodejs/node_modules/@mytracelight/core/build/esm-flat',
   ];
 
   // Tolerant of whitespace/quote variations: esbuild emits the marker and `return` on
   // separate lines and uses double quotes, while the source uses a single line and single
   // quotes. The marker itself uses `/*! */` legal-comment syntax so esbuild preserves it.
-  const pattern = /\/\*! __SENTRY_SDK_SOURCE__ \*\/\s*return ["']npm["'];/;
-  const replacement = `/*! __SENTRY_SDK_SOURCE__ */ return 'aws-lambda-layer';`;
+  const pattern = /\/\*! __MYTRACELIGHT_SDK_SOURCE__ \*\/\s*return ["']npm["'];/;
+  const replacement = `/*! __MYTRACELIGHT_SDK_SOURCE__ */ return 'aws-lambda-layer';`;
 
   for (const buildDir of buildDirs) {
     // The builds are flat, so the file that holds `getSDKSource` has no fixed name.
@@ -252,7 +252,7 @@ function replaceSDKSource(): void {
 
     if (matches.length !== 1) {
       throw new Error(
-        `Expected the __SENTRY_SDK_SOURCE__ marker in exactly one file in ${buildDir}, found ${matches.length}. The Lambda layer would silently report its SDK source as 'npm'. Has the marker or the transpile output changed?`,
+        `Expected the __MYTRACELIGHT_SDK_SOURCE__ marker in exactly one file in ${buildDir}, found ${matches.length}. The Lambda layer would silently report its SDK source as 'npm'. Has the marker or the transpile output changed?`,
       );
     }
     const { file: envFile, content } = matches[0] as { file: string; content: string };

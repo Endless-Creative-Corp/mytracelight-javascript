@@ -1,9 +1,9 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { consola } from 'consola';
 
 async function run() {
   // Test custom levels filtering
-  const customReporter = Sentry.createConsolaReporter({
+  const customReporter = MyTraceLight.createConsolaReporter({
     levels: ['error', 'warn'], // Only capture errors and warnings
   });
 
@@ -14,7 +14,7 @@ async function run() {
   consola.warn('This should be captured');
   consola.error('This should also be captured');
 
-  await Sentry.flush();
+  await MyTraceLight.flush();
 }
 
 // eslint-disable-next-line @typescript-eslint/no-floating-promises

@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import { DurableObject } from 'cloudflare:workers';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   COUNTER: DurableObjectNamespace;
 }
 
@@ -16,7 +16,7 @@ class CounterImpl extends DurableObject<Env> {
 
 // The Durable Object is manually instrumented here, in a module *separate* from
 // the worker entry. The entry only imports and re-exports the wrapped class.
-export const Counter = Sentry.instrumentDurableObjectWithSentry(
-  (env: Env) => ({ dsn: env.SENTRY_DSN, tracesSampleRate: 1.0 }),
+export const Counter = MyTraceLight.instrumentDurableObjectWithMyTraceLight(
+  (env: Env) => ({ dsn: env.MYTRACELIGHT_DSN, tracesSampleRate: 1.0 }),
   CounterImpl,
 );

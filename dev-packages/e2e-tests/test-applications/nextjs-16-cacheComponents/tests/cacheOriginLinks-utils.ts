@@ -1,5 +1,5 @@
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
-import { getSpanOp } from '@sentry-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
+import { getSpanOp } from '@mytracelight-internal/test-utils';
 
 export const CACHE_ORIGIN_LINK_ATTRIBUTES = {
   'sentry.link.type': { value: 'cache_origin', type: 'string' },

@@ -1,15 +1,15 @@
-import * as SentryBrowser from '@sentry/browser';
+import * as MyTraceLightBrowser from '@mytracelight/browser';
 import { version } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { init } from '../src/sdk';
 
 describe('init', () => {
   afterEach(() => {
-    SentryBrowser.getCurrentScope().setClient(undefined);
+    MyTraceLightBrowser.getCurrentScope().setClient(undefined);
   });
 
   it('sets the React version (if available) in the global scope', () => {
-    const setContextSpy = vi.spyOn(SentryBrowser, 'setContext');
+    const setContextSpy = vi.spyOn(MyTraceLightBrowser, 'setContext');
 
     init({});
 

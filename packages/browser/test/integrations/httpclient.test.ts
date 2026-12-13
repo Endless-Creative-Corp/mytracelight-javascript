@@ -2,10 +2,10 @@
  * @vitest-environment jsdom
  */
 
-import * as BrowserUtils from '@sentry/browser-utils';
-import { SENTRY_XHR_DATA_KEY } from '@sentry/browser-utils';
-import type { Event } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import * as BrowserUtils from '@mytracelight/browser-utils';
+import { MYTRACELIGHT_XHR_DATA_KEY } from '@mytracelight/browser-utils';
+import type { Event } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import type { MockInstance } from 'vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BrowserClient } from '../../src';
@@ -25,12 +25,12 @@ describe('httpClientIntegration', () => {
   } {
     const client = new BrowserClient(getDefaultBrowserClientOptions(options));
 
-    vi.spyOn(SentryCore, 'getClient').mockReturnValue(client);
+    vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue(client);
     const addFetchSpy = vi
-      .spyOn(SentryCore, 'addFetchInstrumentationHandler')
+      .spyOn(MyTraceLightCore, 'addFetchInstrumentationHandler')
       .mockImplementation(() => () => undefined);
     const addXhrSpy = vi.spyOn(BrowserUtils, 'addXhrInstrumentationHandler').mockImplementation(() => () => undefined);
-    const captureEventSpy = vi.spyOn(SentryCore, 'captureEvent').mockReturnValue('test-event-id');
+    const captureEventSpy = vi.spyOn(MyTraceLightCore, 'captureEvent').mockReturnValue('test-event-id');
 
     httpClientIntegration().setup!(client);
 
@@ -78,7 +78,7 @@ describe('httpClientIntegration', () => {
       responseURL: 'https://api.example.com/users/42',
       getResponseHeader: (name: string) => (name.toLowerCase() === 'set-cookie' ? (setCookie ?? null) : null),
       getAllResponseHeaders: () => allResponseHeaders,
-      [SENTRY_XHR_DATA_KEY]: { method: 'GET', request_headers: requestHeaders },
+      [MYTRACELIGHT_XHR_DATA_KEY]: { method: 'GET', request_headers: requestHeaders },
     };
 
     xhrHandler({ xhr });

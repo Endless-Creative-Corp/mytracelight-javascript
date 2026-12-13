@@ -1,4 +1,4 @@
-import { logger as coreLogger, metrics as coreMetrics } from '@sentry/core';
+import { logger as coreLogger, metrics as coreMetrics } from '@mytracelight/core';
 import {
   browserTracingCoreIntegrationShim,
   browserTracingIntegrationShim,
@@ -9,7 +9,7 @@ import {
   resourcesIntegrationShim,
   spanStreamingIntegrationShim,
   xhrTracingIntegrationShim,
-} from '@sentry-internal/integration-shims';
+} from '@mytracelight-internal/integration-shims';
 import { describe, expect, it } from 'vitest';
 import { replayIntegration } from '../src';
 import * as ReplayLogsMetricsBundle from '../src/index.bundle.replay.logs.metrics';

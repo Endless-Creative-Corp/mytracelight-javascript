@@ -1,3 +1,3 @@
-Sentry.addBreadcrumb();
+MyTraceLight.addBreadcrumb();
 
-Sentry.captureMessage('test_undefined_arg');
+MyTraceLight.captureMessage('test_undefined_arg');

@@ -5,8 +5,8 @@ import {
   convertSpanLinksForEnvelope,
   getCurrentScope,
   Scope,
-  SentryNonRecordingSpan,
-  SentrySpan,
+  MyTraceLightNonRecordingSpan,
+  MyTraceLightSpan,
   setCurrentClient,
   SPAN_STATUS_ERROR,
   SPAN_STATUS_OK,
@@ -85,18 +85,18 @@ function createMockedOtelSpan({
 
 describe('spanToTraceHeader', () => {
   test('simple', () => {
-    const span = new SentrySpan();
+    const span = new MyTraceLightSpan();
     expect(spanToTraceHeader(span)).toMatch(TRACEPARENT_REGEXP);
   });
   test('with sample', () => {
-    const span = new SentrySpan({ sampled: true });
+    const span = new MyTraceLightSpan({ sampled: true });
     expect(spanToTraceHeader(span)).toMatch(TRACEPARENT_REGEXP);
   });
 });
 
 describe('spanToTraceContext', () => {
   it('works with a minimal span', () => {
-    const span = new SentrySpan({ spanId: '1234', traceId: 'ABCD' });
+    const span = new MyTraceLightSpan({ spanId: '1234', traceId: 'ABCD' });
 
     expect(spanToTraceContext(span)).toEqual({
       span_id: '1234',
@@ -105,7 +105,7 @@ describe('spanToTraceContext', () => {
   });
 
   it('works with a span with parentSpanId', () => {
-    const span = new SentrySpan({
+    const span = new MyTraceLightSpan({
       spanId: '1234',
       traceId: 'ABCD',
       parentSpanId: '5678',
@@ -360,9 +360,9 @@ describe('otelTimeInputToSeconds', () => {
 });
 
 describe('spanToStaticSpanJSON', () => {
-  describe('SentrySpan', () => {
+  describe('MyTraceLightSpan', () => {
     it('works with a simple span', () => {
-      const span = new SentrySpan();
+      const span = new MyTraceLightSpan();
       expect(spanToStaticSpanJSON(span)).toEqual({
         span_id: span.spanContext().spanId,
         trace_id: span.spanContext().traceId,
@@ -376,7 +376,7 @@ describe('spanToStaticSpanJSON', () => {
     });
 
     it('works with a full span', () => {
-      const span = new SentrySpan({
+      const span = new MyTraceLightSpan({
         name: 'test name',
         op: 'test op',
         parentSpanId: '1234',
@@ -466,9 +466,9 @@ describe('spanToStaticSpanJSON', () => {
   });
 
   describe('spanToJSON', () => {
-    describe('SentrySpan', () => {
+    describe('MyTraceLightSpan', () => {
       it('converts a minimal span', () => {
-        const span = new SentrySpan();
+        const span = new MyTraceLightSpan();
         expect(spanToJSON(span)).toEqual({
           span_id: expect.stringMatching(/^[0-9a-f]{16}$/),
           trace_id: expect.stringMatching(/^[0-9a-f]{32}$/),
@@ -484,7 +484,7 @@ describe('spanToStaticSpanJSON', () => {
       });
 
       it('converts a full span', () => {
-        const span = new SentrySpan({
+        const span = new MyTraceLightSpan({
           op: 'test op',
           name: 'test name',
           parentSpanId: '1234',
@@ -544,7 +544,7 @@ describe('spanToStaticSpanJSON', () => {
         });
       });
       it('preserves an error status message as the sentry.status.message attribute', () => {
-        const span = new SentrySpan({ name: 'test name' });
+        const span = new MyTraceLightSpan({ name: 'test name' });
         span.setStatus({ code: SPAN_STATUS_ERROR, message: 'Connection Refused' });
 
         const json = spanToJSON(span);
@@ -553,7 +553,7 @@ describe('spanToStaticSpanJSON', () => {
       });
 
       it('does not set a status message for ok spans', () => {
-        const span = new SentrySpan({ name: 'test name' });
+        const span = new MyTraceLightSpan({ name: 'test name' });
         span.setStatus({ code: SPAN_STATUS_OK });
 
         const json = spanToJSON(span);
@@ -562,7 +562,7 @@ describe('spanToStaticSpanJSON', () => {
       });
 
       it('does not set a status message for error spans without a message', () => {
-        const span = new SentrySpan({ name: 'test name' });
+        const span = new MyTraceLightSpan({ name: 'test name' });
         span.setStatus({ code: SPAN_STATUS_ERROR });
 
         const json = spanToJSON(span);
@@ -571,7 +571,7 @@ describe('spanToStaticSpanJSON', () => {
       });
 
       it('treats a cancelled status as ok and does not set a status message', () => {
-        const span = new SentrySpan({ name: 'test name' });
+        const span = new MyTraceLightSpan({ name: 'test name' });
         span.setStatus({ code: SPAN_STATUS_ERROR, message: 'cancelled' });
 
         const json = spanToJSON(span);
@@ -580,7 +580,7 @@ describe('spanToStaticSpanJSON', () => {
       });
 
       it('does not overwrite an explicitly set sentry.status.message attribute', () => {
-        const span = new SentrySpan({
+        const span = new MyTraceLightSpan({
           name: 'test name',
           attributes: { [SENTRY_STATUS_MESSAGE]: 'explicit message' },
         });
@@ -790,12 +790,12 @@ describe('spanToStaticSpanJSON', () => {
 
 describe('spanIsSampled', () => {
   test('sampled', () => {
-    const span = new SentrySpan({ sampled: true });
+    const span = new MyTraceLightSpan({ sampled: true });
     expect(spanIsSampled(span)).toBe(true);
   });
 
   test('not sampled', () => {
-    const span = new SentrySpan({ sampled: false });
+    const span = new MyTraceLightSpan({ sampled: false });
     expect(spanIsSampled(span)).toBe(false);
   });
 });
@@ -803,16 +803,16 @@ describe('spanIsSampled', () => {
 // `end_timestamp` is what call sites use to tell an open span from an ended one, so it must stay
 // unset until the span actually ends — across all span implementations.
 describe('spanToJSON end_timestamp', () => {
-  test('SentrySpan', () => {
-    const span = new SentrySpan({ name: 'test' });
+  test('MyTraceLightSpan', () => {
+    const span = new MyTraceLightSpan({ name: 'test' });
     expect(spanToJSON(span).end_timestamp).toBeUndefined();
 
     span.end();
     expect(spanToJSON(span).end_timestamp).toBeDefined();
   });
 
-  test('unsampled SentrySpan', () => {
-    const span = new SentrySpan({ name: 'test', sampled: false });
+  test('unsampled MyTraceLightSpan', () => {
+    const span = new MyTraceLightSpan({ name: 'test', sampled: false });
     expect(spanToJSON(span).end_timestamp).toBeUndefined();
 
     span.end();
@@ -827,8 +827,8 @@ describe('spanToJSON end_timestamp', () => {
     expect(spanToJSON(endedSpan).end_timestamp).toBe(456);
   });
 
-  test('SentryNonRecordingSpan', () => {
-    expect(spanToJSON(new SentryNonRecordingSpan()).end_timestamp).toBeUndefined();
+  test('MyTraceLightNonRecordingSpan', () => {
+    expect(spanToJSON(new MyTraceLightNonRecordingSpan()).end_timestamp).toBeUndefined();
   });
 });
 
@@ -839,7 +839,7 @@ describe('getRootSpan', () => {
   });
 
   it('returns the root span of a span that is a root span', () => {
-    const root = new SentrySpan({ name: 'test' });
+    const root = new MyTraceLightSpan({ name: 'test' });
 
     expect(getRootSpan(root)).toBe(root);
   });
@@ -876,7 +876,7 @@ describe('getActiveSpan', () => {
   });
 
   it('returns the span for the passed-in scope instead of the current scope', () => {
-    const span = new SentrySpan({ name: 'test' });
+    const span = new MyTraceLightSpan({ name: 'test' });
     const scope = new Scope();
     _setSpanForScope(scope, span);
 
@@ -884,7 +884,7 @@ describe('getActiveSpan', () => {
   });
 
   it('returns the span of the passed-in scope even when a different span is active on the current scope', () => {
-    const scopeSpan = new SentrySpan({ name: 'scope-span' });
+    const scopeSpan = new MyTraceLightSpan({ name: 'scope-span' });
     const scope = new Scope();
     _setSpanForScope(scope, scopeSpan);
 
@@ -903,7 +903,7 @@ describe('getActiveSpan', () => {
   });
 
   it('reads the span from the current scope when no scope is passed in', () => {
-    const span = new SentrySpan({ name: 'test' });
+    const span = new MyTraceLightSpan({ name: 'test' });
 
     withScope(scope => {
       _setSpanForScope(scope, span);
@@ -915,8 +915,8 @@ describe('getActiveSpan', () => {
 
 describe('addChildSpanToSpan', () => {
   it('does not track children on an unsampled span', () => {
-    const parent = new SentrySpan({ name: 'parent', sampled: false });
-    const child = new SentrySpan({ name: 'child', sampled: false });
+    const parent = new MyTraceLightSpan({ name: 'parent', sampled: false });
+    const child = new MyTraceLightSpan({ name: 'child', sampled: false });
 
     addChildSpanToSpan(parent, child);
 
@@ -925,10 +925,10 @@ describe('addChildSpanToSpan', () => {
   });
 
   it('does not track children on a segment span that stopped recording', () => {
-    const parent = new SentrySpan({ name: 'parent', sampled: true });
+    const parent = new MyTraceLightSpan({ name: 'parent', sampled: true });
     parent.end();
 
-    const child = new SentrySpan({ name: 'child', sampled: true });
+    const child = new MyTraceLightSpan({ name: 'child', sampled: true });
     addChildSpanToSpan(parent, child);
 
     // the child that was not tracked can still find its root span
@@ -937,12 +937,12 @@ describe('addChildSpanToSpan', () => {
   });
 
   it('keeps tracking children on an ended span while its segment span is still recording', () => {
-    const segment = new SentrySpan({ name: 'segment', sampled: true });
-    const parent = new SentrySpan({ name: 'parent', sampled: true });
+    const segment = new MyTraceLightSpan({ name: 'segment', sampled: true });
+    const parent = new MyTraceLightSpan({ name: 'parent', sampled: true });
     addChildSpanToSpan(segment, parent);
     parent.end();
 
-    const child = new SentrySpan({ name: 'child', sampled: true });
+    const child = new MyTraceLightSpan({ name: 'child', sampled: true });
     addChildSpanToSpan(parent, child);
 
     // the segment span is still open, so its transaction has not been assembled yet
@@ -950,13 +950,13 @@ describe('addChildSpanToSpan', () => {
   });
 
   it('stops tracking children on an ended span once its segment span has ended', () => {
-    const segment = new SentrySpan({ name: 'segment', sampled: true });
-    const parent = new SentrySpan({ name: 'parent', sampled: true });
+    const segment = new MyTraceLightSpan({ name: 'segment', sampled: true });
+    const parent = new MyTraceLightSpan({ name: 'parent', sampled: true });
     addChildSpanToSpan(segment, parent);
     parent.end();
     segment.end();
 
-    const child = new SentrySpan({ name: 'child', sampled: true });
+    const child = new MyTraceLightSpan({ name: 'child', sampled: true });
     addChildSpanToSpan(parent, child);
 
     // the child that was not tracked can still find its root span
@@ -965,12 +965,12 @@ describe('addChildSpanToSpan', () => {
   });
 
   it('keeps tracking children on a still-recording span after its segment span ended', () => {
-    const segment = new SentrySpan({ name: 'segment', sampled: true });
-    const lateChild = new SentrySpan({ name: 'late child', sampled: true });
+    const segment = new MyTraceLightSpan({ name: 'segment', sampled: true });
+    const lateChild = new MyTraceLightSpan({ name: 'late child', sampled: true });
     addChildSpanToSpan(segment, lateChild);
     segment.end();
 
-    const grandChild = new SentrySpan({ name: 'grandchild', sampled: true });
+    const grandChild = new MyTraceLightSpan({ name: 'grandchild', sampled: true });
     addChildSpanToSpan(lateChild, grandChild);
 
     // a late child that outlives its segment is re-emitted as its own orphan transaction with its
@@ -981,7 +981,7 @@ describe('addChildSpanToSpan', () => {
 
 describe('updateSpanName', () => {
   it('updates the span name and source', () => {
-    const span = new SentrySpan({ name: 'old-name', attributes: { [SENTRY_SEGMENT_NAME_SOURCE]: 'url' } });
+    const span = new MyTraceLightSpan({ name: 'old-name', attributes: { [SENTRY_SEGMENT_NAME_SOURCE]: 'url' } });
     updateSpanName(span, 'new-name');
     const spanJSON = spanToJSON(span);
     expect(spanJSON.name).toBe('new-name');

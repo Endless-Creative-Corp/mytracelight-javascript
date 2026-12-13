@@ -14,7 +14,7 @@ import {
   replayIntegrationShim,
   spanStreamingIntegrationShim,
   fetchStreamPerformanceIntegrationShim,
-} from '@sentry-internal/integration-shims';
+} from '@mytracelight-internal/integration-shims';
 
 export * from './index.bundle.base';
 

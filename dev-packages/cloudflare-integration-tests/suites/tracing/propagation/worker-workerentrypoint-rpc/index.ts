@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import { WorkerEntrypoint } from 'cloudflare:workers';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   SUB_WORKER: Fetcher & {
     get(key: string): Promise<{ argumentCount: number; key: string }>;
     inherited(value: string): Promise<string>;
@@ -26,8 +26,8 @@ class LoopbackEntrypointBase extends WorkerEntrypoint<Env> {
   }
 }
 
-export const LoopbackEntrypoint = Sentry.withSentry(
-  (env: Env) => ({ dsn: env.SENTRY_DSN, tracesSampleRate: 0 }),
+export const LoopbackEntrypoint = MyTraceLight.withMyTraceLight(
+  (env: Env) => ({ dsn: env.MYTRACELIGHT_DSN, tracesSampleRate: 0 }),
   LoopbackEntrypointBase,
 );
 
@@ -37,17 +37,17 @@ class LoopbackFetchEntrypointBase extends WorkerEntrypoint<Env, { greeting: stri
   }
 }
 
-export const LoopbackFetchEntrypoint = Sentry.withSentry(
-  (env: Env) => ({ dsn: env.SENTRY_DSN, tracesSampleRate: 1.0 }),
+export const LoopbackFetchEntrypoint = MyTraceLight.withMyTraceLight(
+  (env: Env) => ({ dsn: env.MYTRACELIGHT_DSN, tracesSampleRate: 1.0 }),
   LoopbackFetchEntrypointBase,
 );
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1.0,
     // Targeted by binding name. Two bindings are deliberately left out:
-    // `SUB_WORKER_UNINSTRUMENTED`, whose receiver has no Sentry to strip a trailing metadata
+    // `SUB_WORKER_UNINSTRUMENTED`, whose receiver has no MyTraceLight to strip a trailing metadata
     // argument, and `SUB_WORKER_NO_PROPAGATION`, which covers the untargeted-binding path.
     rpcTracePropagationBindings: ['SUB_WORKER'],
   }),

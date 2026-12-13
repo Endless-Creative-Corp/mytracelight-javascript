@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
-import type { Event } from '@sentry/node';
+import { waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
+import type { Event } from '@mytracelight/node';
 
 const APP_NAME = 'node-nitro-3';
 

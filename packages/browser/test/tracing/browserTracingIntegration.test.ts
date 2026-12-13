@@ -2,21 +2,21 @@
  * @vitest-environment jsdom
  */
 
-import type { Span, StartSpanOptions } from '@sentry/core';
+import type { Span, StartSpanOptions } from '@mytracelight/core';
 import {
   getActiveSpan,
   getCurrentScope,
   getDynamicSamplingContextFromSpan,
   getMainCarrier,
-  SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE,
   setCurrentClient,
   spanIsSampled,
   spanToJSON,
   TRACING_DEFAULTS,
   browserPerformanceTimeOrigin,
   getSpanDescendants,
-} from '@sentry/core';
-import { startInactiveSpan } from '@sentry/core/browser';
+} from '@mytracelight/core';
+import { startInactiveSpan } from '@mytracelight/core/browser';
 import { JSDOM } from 'jsdom';
 import { TextDecoder, TextEncoder } from 'util';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -69,7 +69,7 @@ describe('browserTracingIntegration', () => {
     vi.useFakeTimers();
     // Ensure start time aligns with cached origin time, which is used as pageload start time
     vi.setSystemTime(browserPerformanceTimeOrigin()!);
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
 
     // Reset document and location to a fresh JSDOM for every test. `getLocationHref()` reads
     // `WINDOW.document.location.href`, so leaving `document` bound to a shared instance leaks URL state
@@ -182,7 +182,7 @@ describe('browserTracingIntegration', () => {
       attributes: {
         [SENTRY_OP]: 'pageload',
         [SENTRY_ORIGIN]: 'auto.pageload.browser',
-        [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: 1,
+        [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
         [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
         [URL_FULL]: 'https://example.com/',
         [URL_PATH]: '/',
@@ -437,7 +437,7 @@ describe('browserTracingIntegration', () => {
       attributes: {
         [SENTRY_OP]: 'pageload',
         [SENTRY_ORIGIN]: 'auto.pageload.browser',
-        [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: 1,
+        [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
         [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
         [URL_FULL]: 'https://example.com/',
         [URL_PATH]: '/',
@@ -472,7 +472,7 @@ describe('browserTracingIntegration', () => {
       attributes: {
         [SENTRY_OP]: 'navigation',
         [SENTRY_ORIGIN]: 'auto.navigation.browser',
-        [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: 1,
+        [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
         [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
         [URL_FULL]: 'https://example.com/test',
         [URL_PATH]: '/test',
@@ -515,7 +515,7 @@ describe('browserTracingIntegration', () => {
       attributes: {
         [SENTRY_OP]: 'navigation',
         [SENTRY_ORIGIN]: 'auto.navigation.browser',
-        [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: 1,
+        [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
         [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
         [URL_FULL]: 'https://example.com/test2',
         [URL_PATH]: '/test2',
@@ -560,7 +560,7 @@ describe('browserTracingIntegration', () => {
       attributes: {
         [SENTRY_OP]: 'pageload',
         [SENTRY_ORIGIN]: 'auto.pageload.browser',
-        [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: 1,
+        [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
         [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
         [URL_FULL]: 'https://example.com/',
         [URL_PATH]: '/',
@@ -656,7 +656,7 @@ describe('browserTracingIntegration', () => {
         attributes: {
           [SENTRY_OP]: 'pageload',
           [SENTRY_ORIGIN]: 'manual',
-          [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: 1,
+          [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
           [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
           [URL_FULL]: 'https://example.com/',
           [URL_PATH]: '/',
@@ -732,7 +732,7 @@ describe('browserTracingIntegration', () => {
         attributes: {
           [SENTRY_OP]: 'pageload',
           [SENTRY_ORIGIN]: 'auto.test',
-          [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: 1,
+          [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
           [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
           [URL_FULL]: 'https://example.com/',
           [URL_PATH]: '/',
@@ -1063,7 +1063,7 @@ describe('browserTracingIntegration', () => {
 
     // The framework integrations all pass `instrumentNavigation: false` to the base integration so they
     // can own history spans, and none of them handle a restore. Gating on it would ship this to plain
-    // `@sentry/browser` only.
+    // `@mytracelight/browser` only.
     it('starts a span even when history instrumentation is off', () => {
       initClient({ instrumentNavigation: false });
 
@@ -1161,7 +1161,7 @@ describe('browserTracingIntegration', () => {
         attributes: {
           [SENTRY_OP]: 'navigation',
           [SENTRY_ORIGIN]: 'manual',
-          [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: 1,
+          [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
           [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
           [PREVIOUS_TRACE_TMP_SPAN_ATTRIBUTE]: expect.stringMatching(/[a-f0-9]{32}-[a-f0-9]{16}-1/),
           [URL_FULL]: 'https://example.com/',
@@ -1218,7 +1218,7 @@ describe('browserTracingIntegration', () => {
         attributes: {
           [SENTRY_OP]: 'navigation',
           [SENTRY_ORIGIN]: 'auto.test',
-          [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: 1,
+          [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
           [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
           [URL_FULL]: 'https://example.com/',
           [URL_PATH]: '/',
@@ -1554,7 +1554,7 @@ describe('browserTracingIntegration', () => {
       expect(spanToJSON(idleSpan).parent_span_id).toEqual('1121201211212012');
       expect(spanIsSampled(idleSpan)).toBe(false);
 
-      // Continuing a trace without an incoming Sentry DSC creates the DSC from the pageload span, with
+      // Continuing a trace without an incoming MyTraceLight DSC creates the DSC from the pageload span, with
       // `sample_rate` reflecting the inherited negative sampling decision.
       expect(dynamicSamplingContext).toStrictEqual({
         environment: 'production',
@@ -1646,7 +1646,7 @@ describe('browserTracingIntegration', () => {
           name: 'test span',
         },
         {
-          sentryTrace: '12312012123120121231201212312011-1121201211212011-1',
+          mytracelightTrace: '12312012123120121231201212312011-1121201211212011-1',
           baggage: 'sentry-release=2.2.14,foo=bar,sentry-sample_rand=0.123',
         },
       );
@@ -1687,10 +1687,10 @@ describe('browserTracingIntegration', () => {
 
       vi.spyOn(WINDOW.performance, 'getEntriesByType').mockReturnValue([mockNavigationEntry as any]);
 
-      const sentryTrace = getServerTiming('sentry-trace');
+      const mytracelightTrace = getServerTiming('sentry-trace');
       const baggage = getServerTiming('baggage');
 
-      expect(sentryTrace).toBe('12312012123120121231201212312012-1121201211212012-1');
+      expect(mytracelightTrace).toBe('12312012123120121231201212312012-1121201211212012-1');
       expect(baggage).toBe('sentry-release=2.1.14,sentry-sample_rand=0.456');
     });
 
@@ -1855,7 +1855,7 @@ describe('browserTracingIntegration', () => {
           name: 'test span',
         },
         {
-          sentryTrace: '99999999999999999999999999999999-8888888888888888-1',
+          mytracelightTrace: '99999999999999999999999999999999-8888888888888888-1',
           baggage: 'sentry-release=4.0.0,sentry-sample_rand=0.777',
         },
       );

@@ -1,6 +1,6 @@
 # End of Replay Beta
 
-Sentry Replay is now out of Beta. This means that the usual stability guarantees apply.
+MyTraceLight Replay is now out of Beta. This means that the usual stability guarantees apply.
 
 Because of experimentation and rapid iteration, during the Beta period some bugs and problems came up which have since
 been fixed/improved. We **strongly** recommend anyone using Replay in a version before 7.39.0 to update to 7.39.0 or
@@ -52,7 +52,7 @@ as playback of recorded canvas means we would have to remove the playback sandbo
 `inlineStylesheet: true` - Inlines styles into the recording itself instead of attempting to fetch it remotely. This
 means that styles in the replay will reflect the styles at the time of recording and not the current styles of the
 remote stylesheet. `collectFonts: true` - Attempts to load custom fonts. `inlineImages: false` - Does not inline images
-to recording and instead loads the asset remotely. During playback, images may not load due to CORS (add sentry.io as an
+to recording and instead loads the asset remotely. During playback, images may not load due to CORS (add mytracelight.my.id as an
 origin).
 
 Additionally, we have streamlined the privacy options. The following table lists the deprecated value, and what it is
@@ -78,7 +78,7 @@ Now, you have to explicitly set the sample rates, otherwise they default to 0.
 
 # Upgrading Replay from 0.6.x to 7.24.0
 
-The Sentry Replay integration was moved to the Sentry JavaScript SDK monorepo. Hence we're jumping from version 0.x to
+The MyTraceLight Replay integration was moved to the MyTraceLight JavaScript SDK monorepo. Hence we're jumping from version 0.x to
 the monorepo's 7.x version which is shared across all JS SDK packages.
 
 ## Replay sample rates are defined on top level (https://github.com/getsentry/sentry-javascript/issues/6351)
@@ -86,7 +86,7 @@ the monorepo's 7.x version which is shared across all JS SDK packages.
 Instead of defining the sample rates on the integration like this:
 
 ```js
-Sentry.init({
+MyTraceLight.init({
   dsn: '__DSN__',
   integrations: [
     new Replay({
@@ -101,7 +101,7 @@ Sentry.init({
 They are now defined on the top level of the SDK:
 
 ```js
-Sentry.init({
+MyTraceLight.init({
   dsn: '__DSN__',
   replaysSessionSampleRate: 0.1,
   replaysOnErrorSampleRate: 1.0,
@@ -129,10 +129,10 @@ The internal structure of the npm package has changed. This is unlikely to affec
 something from e.g.:
 
 ```js
-import something from '@sentry/replay/submodule';
+import something from '@mytracelight/replay/submodule';
 ```
 
-If you only imported from `@sentry/replay`, this will not affect you.
+If you only imported from `@mytracelight/replay`, this will not affect you.
 
 ## Changed type name from `IEventBuffer` to `EventBuffer` (https://github.com/getsentry/sentry-javascript/pull/6416)
 

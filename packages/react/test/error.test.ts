@@ -1,9 +1,9 @@
-import * as SentryBrowser from '@sentry/browser';
+import * as MyTraceLightBrowser from '@mytracelight/browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { reactErrorHandler } from '../src/error';
 
 describe('reactErrorHandler', () => {
-  const captureException = vi.spyOn(SentryBrowser, 'captureException');
+  const captureException = vi.spyOn(MyTraceLightBrowser, 'captureException');
 
   beforeEach(() => {
     captureException.mockClear();

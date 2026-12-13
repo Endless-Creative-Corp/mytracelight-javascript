@@ -1,9 +1,9 @@
 // <reference lib="deno.ns" />
 
 import { tracingChannel } from 'node:diagnostics_channel';
-import type { Span } from '@sentry/core';
-import type { DenoClient } from '@sentry/deno';
-import { flush, init, spanToJSON, startSpan } from '@sentry/deno';
+import type { Span } from '@mytracelight/core';
+import type { DenoClient } from '@mytracelight/deno';
+import { flush, init, spanToJSON, startSpan } from '@mytracelight/deno';
 import { assertExists } from 'https://deno.land/std@0.212.0/assert/assert_exists.ts';
 import { assertEquals } from 'https://deno.land/std@0.212.0/assert/assert_equals.ts';
 import { getSpanOp, resetGlobals, spanSink, withTimeout } from '../../src/index.ts';

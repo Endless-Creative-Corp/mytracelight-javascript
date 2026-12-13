@@ -2,7 +2,7 @@ import { mkdirSync } from 'fs';
 import HtmlWebpackPlugin from 'html-webpack-plugin';
 import webpack from 'webpack';
 import webpackConfig from '../webpack.config';
-import SentryScenarioGenerationPlugin, { useLoader } from './generatePlugin';
+import MyTraceLightScenarioGenerationPlugin, { useLoader } from './generatePlugin';
 
 export async function generatePage(
   initPath: string,
@@ -25,7 +25,7 @@ export async function generatePage(
           filename: '[name].bundle.js',
         },
         plugins: [
-          new SentryScenarioGenerationPlugin(outPath),
+          new MyTraceLightScenarioGenerationPlugin(outPath),
           new HtmlWebpackPlugin({
             filename: outPageName,
             template: templatePath,

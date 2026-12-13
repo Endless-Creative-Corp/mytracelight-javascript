@@ -1,19 +1,19 @@
 import { expect } from '@playwright/test';
-import type { LogEnvelope } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
+import type { LogEnvelope } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import {
-  getFirstSentryEnvelopeRequest,
+  getFirstMyTraceLightEnvelopeRequest,
   properFullEnvelopeRequestParser,
   shouldSkipLogsTest,
 } from '../../../../utils/helpers';
 
 // Only run this for npm package exports and CDN bundles with logs
-sentryTest.skip(shouldSkipLogsTest());
+mytracelightTest.skip(shouldSkipLogsTest());
 
-sentryTest('should capture all logging methods', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should capture all logging methods', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
-  const event = await getFirstSentryEnvelopeRequest<LogEnvelope>(page, url, properFullEnvelopeRequestParser);
+  const event = await getFirstMyTraceLightEnvelopeRequest<LogEnvelope>(page, url, properFullEnvelopeRequestParser);
   const envelopeItems = event[1];
 
   expect(envelopeItems[0]).toEqual([
@@ -33,7 +33,7 @@ sentryTest('should capture all logging methods', async ({ getLocalTestUrl, page 
           severity_number: 1,
           trace_id: expect.any(String),
           attributes: {
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
           },
@@ -45,7 +45,7 @@ sentryTest('should capture all logging methods', async ({ getLocalTestUrl, page 
           severity_number: 5,
           trace_id: expect.any(String),
           attributes: {
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
           },
@@ -57,7 +57,7 @@ sentryTest('should capture all logging methods', async ({ getLocalTestUrl, page 
           severity_number: 9,
           trace_id: expect.any(String),
           attributes: {
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
           },
@@ -69,7 +69,7 @@ sentryTest('should capture all logging methods', async ({ getLocalTestUrl, page 
           severity_number: 13,
           trace_id: expect.any(String),
           attributes: {
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
           },
@@ -81,7 +81,7 @@ sentryTest('should capture all logging methods', async ({ getLocalTestUrl, page 
           severity_number: 17,
           trace_id: expect.any(String),
           attributes: {
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
           },
@@ -93,7 +93,7 @@ sentryTest('should capture all logging methods', async ({ getLocalTestUrl, page 
           severity_number: 21,
           trace_id: expect.any(String),
           attributes: {
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
           },
@@ -105,7 +105,7 @@ sentryTest('should capture all logging methods', async ({ getLocalTestUrl, page 
           severity_number: 1,
           trace_id: expect.any(String),
           attributes: {
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
             'sentry.message.template': { value: 'test %s %s %s %s', type: 'string' },
@@ -122,7 +122,7 @@ sentryTest('should capture all logging methods', async ({ getLocalTestUrl, page 
           severity_number: 5,
           trace_id: expect.any(String),
           attributes: {
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
             'sentry.message.template': { value: 'test %s %s %s %s', type: 'string' },
@@ -139,7 +139,7 @@ sentryTest('should capture all logging methods', async ({ getLocalTestUrl, page 
           severity_number: 9,
           trace_id: expect.any(String),
           attributes: {
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
             'sentry.message.template': { value: 'test %s %s %s %s', type: 'string' },
@@ -156,7 +156,7 @@ sentryTest('should capture all logging methods', async ({ getLocalTestUrl, page 
           severity_number: 13,
           trace_id: expect.any(String),
           attributes: {
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
             'sentry.message.template': { value: 'test %s %s %s %s', type: 'string' },
@@ -173,7 +173,7 @@ sentryTest('should capture all logging methods', async ({ getLocalTestUrl, page 
           severity_number: 17,
           trace_id: expect.any(String),
           attributes: {
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
             'sentry.message.template': { value: 'test %s %s %s %s', type: 'string' },
@@ -190,7 +190,7 @@ sentryTest('should capture all logging methods', async ({ getLocalTestUrl, page 
           severity_number: 21,
           trace_id: expect.any(String),
           attributes: {
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
             'sentry.message.template': { value: 'test %s %s %s %s', type: 'string' },

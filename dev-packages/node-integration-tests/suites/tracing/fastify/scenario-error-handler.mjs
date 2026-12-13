@@ -1,4 +1,4 @@
-import { sendPortToRunner } from '@sentry-internal/node-integration-tests';
+import { sendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 import Fastify from 'fastify';
 
 const app = Fastify();

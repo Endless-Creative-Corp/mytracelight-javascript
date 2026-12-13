@@ -1,5 +1,5 @@
-import { captureException } from '@sentry/browser';
-import { isError } from '@sentry/core';
+import { captureException } from '@mytracelight/browser';
+import { isError } from '@mytracelight/core';
 import type { ErrorInfo } from 'react';
 
 /**
@@ -33,8 +33,8 @@ export function setCause(error: Error & { cause?: Error }, cause: Error): void {
  *
  * @param error The error to capture.
  * @param errorInfo The errorInfo provided by React.
- * @param hint Optional additional data to attach to the Sentry event.
- * @returns the id of the captured Sentry event.
+ * @param hint Optional additional data to attach to the MyTraceLight event.
+ * @returns the id of the captured MyTraceLight event.
  */
 export function captureReactException(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -73,8 +73,8 @@ export function captureReactException(
  *
  * ```JavaScript
  * const root = createRoot(container, {
- *  onCaughtError: Sentry.reactErrorHandler(),
- *  onUncaughtError: Sentry.reactErrorHandler((error, errorInfo) => {
+ *  onCaughtError: MyTraceLight.reactErrorHandler(),
+ *  onUncaughtError: MyTraceLight.reactErrorHandler((error, errorInfo) => {
  *    console.warn('Caught error', error, errorInfo.componentStack);
  *  });
  * });

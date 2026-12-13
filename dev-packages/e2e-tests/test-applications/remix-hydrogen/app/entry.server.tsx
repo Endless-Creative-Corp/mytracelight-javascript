@@ -1,5 +1,5 @@
 import { RemixServer } from '@remix-run/react';
-import { generateSentryServerTimingHeader } from '@sentry/remix/cloudflare';
+import { generateMyTraceLightServerTimingHeader } from '@mytracelight/remix/cloudflare';
 import { createContentSecurityPolicy } from '@shopify/hydrogen';
 import type { EntryContext } from '@shopify/remix-oxygen';
 import isbot from 'isbot';
@@ -41,7 +41,7 @@ export default async function handleRequest(
   responseHeaders.set('Content-Security-Policy', header);
 
   // Add the document policy header to enable JS profiling
-  // This is required for Sentry's profiling integration
+  // This is required for MyTraceLight's profiling integration
   responseHeaders.set('Document-Policy', 'js-profiling');
 
   const response = new Response(body, {
@@ -49,7 +49,7 @@ export default async function handleRequest(
     status: responseStatusCode,
   });
 
-  const serverTimingValue = generateSentryServerTimingHeader();
+  const serverTimingValue = generateMyTraceLightServerTimingHeader();
   if (serverTimingValue) {
     response.headers.append('Server-Timing', serverTimingValue);
   }

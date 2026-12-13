@@ -1,22 +1,22 @@
 import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
 
-import { sentryTest } from '../../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../../utils/helpers';
 import { getSpanOp, waitForStreamedSpan } from '../../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('manually started custom traces are linked correctly in the chain', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('manually started custom traces are linked correctly in the chain', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
-  const pageloadSpan = await sentryTest.step('Initial pageload', async () => {
+  const pageloadSpan = await mytracelightTest.step('Initial pageload', async () => {
     const pageloadSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'pageload');
     await page.goto(url);
     return pageloadSpanPromise;
   });
 
-  const customTraceSpan = await sentryTest.step('Custom trace', async () => {
+  const customTraceSpan = await mytracelightTest.step('Custom trace', async () => {
     const customSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'custom');
     await page.locator('#btn1').click();
     const span = await customSpanPromise;
@@ -39,7 +39,7 @@ sentryTest('manually started custom traces are linked correctly in the chain', a
     return span;
   });
 
-  await sentryTest.step('Navigation', async () => {
+  await mytracelightTest.step('Navigation', async () => {
     const navigationSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'navigation');
     await page.goto(`${url}#foo`);
     const navSpan = await navigationSpanPromise;

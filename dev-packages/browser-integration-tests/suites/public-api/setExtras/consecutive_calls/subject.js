@@ -1,11 +1,11 @@
-Sentry.setExtras({ extra: [] });
-Sentry.setExtras({ null: 0 });
-Sentry.setExtras({
+MyTraceLight.setExtras({ extra: [] });
+MyTraceLight.setExtras({ null: 0 });
+MyTraceLight.setExtras({
   obj: {
     foo: ['bar', 'baz', 1],
   },
 });
-Sentry.setExtras({ [null]: Infinity });
-Sentry.setExtras({ [Infinity]: 2 });
+MyTraceLight.setExtras({ [null]: Infinity });
+MyTraceLight.setExtras({ [Infinity]: 2 });
 
-Sentry.captureMessage('consecutive_calls');
+MyTraceLight.captureMessage('consecutive_calls');

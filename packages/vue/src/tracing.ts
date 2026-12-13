@@ -1,5 +1,5 @@
-import { getActiveSpan, getClient, startInactiveSpan } from '@sentry/browser';
-import type { Span } from '@sentry/core';
+import { getActiveSpan, getClient, startInactiveSpan } from '@mytracelight/browser';
+import type { Span } from '@mytracelight/core';
 import {
   debug,
   hasSpanStreamingEnabled,
@@ -9,7 +9,7 @@ import {
   UI_UNMOUNT_SPAN_NAME_FALLBACK,
   UI_UPDATE_SPAN_NAME_FALLBACK,
   uniq,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { SENTRY_DESCRIPTION, SENTRY_OP, UI_COMPONENT_NAME, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { UI_MOUNT, UI_RENDER, UI_UNMOUNT, UI_UPDATE } from '@sentry/conventions/op';
 import { DEFAULT_HOOKS, DEFAULT_ROOT_SPAN_TIMEOUT } from './constants';
@@ -38,8 +38,8 @@ const VUE_OPERATION_TO_SPAN_NAME_FALLBACK: Record<Operation, string> = {
 
 export type Mixins = Parameters<Vue['mixin']>[0];
 
-export interface VueSentry extends ViewModel {
-  readonly $root: VueSentry;
+export interface VueMyTraceLight extends ViewModel {
+  readonly $root: VueMyTraceLight;
   $_sentryComponentSpans?: {
     [key: string]: Span | undefined;
   };
@@ -66,7 +66,7 @@ const HOOKS: { [key in Operation]: Hook[] } = {
  * All debounce state lives on `$root`, so hooks from every component share one timer. Each component
  * only writes a timestamp (no new timer is created). So mounting any number of components uses a single timer.
  */
-function maybeEndRootComponentSpan(vm: VueSentry, timestamp: number, timeout: number): void {
+function maybeEndRootComponentSpan(vm: VueMyTraceLight, timestamp: number, timeout: number): void {
   const root = vm.$root;
   root.$_sentryRootComponentSpanActivity = timestamp;
 
@@ -79,7 +79,7 @@ function maybeEndRootComponentSpan(vm: VueSentry, timestamp: number, timeout: nu
  * Fires `delayMs` after the activity that scheduled it. Activity recorded in the meantime pushes
  * the deadline out by the recorded gap, so the span always ends at the last activity timestamp.
  */
-function scheduleRootComponentSpanEnd(root: VueSentry, activityWhenScheduled: number, delayMs: number): void {
+function scheduleRootComponentSpanEnd(root: VueMyTraceLight, activityWhenScheduled: number, delayMs: number): void {
   root.$_sentryRootComponentSpanTimer = setTimeout(() => {
     root.$_sentryRootComponentSpanTimer = undefined;
 
@@ -127,7 +127,7 @@ export const createTracingMixins = (options: Partial<TracingOptions> = {}): Mixi
     }
 
     for (const internalHook of internalHooks) {
-      mixins[internalHook] = function (this: VueSentry) {
+      mixins[internalHook] = function (this: VueMyTraceLight) {
         const isRootComponent = this.$root === this;
         const client = getClient();
         const hasSpanStreaming = !!client && hasSpanStreamingEnabled(client);

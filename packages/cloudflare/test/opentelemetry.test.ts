@@ -1,7 +1,7 @@
 import { trace } from '@opentelemetry/api';
-import type { TransactionEvent } from '@sentry/core';
-import { getActiveSpan, spanToJSON, startSpan } from '@sentry/core';
-import { setAsyncLocalStorageAsyncContextStrategy } from '@sentry/server-utils/no-diagnostic-channels';
+import type { TransactionEvent } from '@mytracelight/core';
+import { getActiveSpan, spanToJSON, startSpan } from '@mytracelight/core';
+import { setAsyncLocalStorageAsyncContextStrategy } from '@mytracelight/server-utils/no-diagnostic-channels';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import type { CloudflareOptions } from '../src/client';
 import { wrapRequestHandler } from '../src/request';
@@ -103,7 +103,7 @@ describe('opentelemetry compatibility', () => {
     ]);
   });
 
-  test('opentelemetry spans should interop with Sentry spans', async () => {
+  test('opentelemetry spans should interop with MyTraceLight spans', async () => {
     const transactionEvents: TransactionEvent[] = [];
 
     const client = init({
@@ -119,7 +119,7 @@ describe('opentelemetry compatibility', () => {
 
     const tracer = trace.getTracer('test');
 
-    startSpan({ name: 'sentry span' }, () => {
+    startSpan({ name: 'mytracelight span' }, () => {
       const span = tracer.startSpan('otel span');
       span.end();
     });
@@ -130,7 +130,7 @@ describe('opentelemetry compatibility', () => {
     const [transactionEvent] = transactionEvents;
 
     expect(transactionEvent?.spans?.length).toBe(1);
-    expect(transactionEvent?.transaction).toBe('sentry span');
+    expect(transactionEvent?.transaction).toBe('mytracelight span');
     expect(transactionEvent?.contexts?.trace?.data).toEqual({
       'sentry.origin': 'manual',
       'sentry.sample_rate': 1,
@@ -229,16 +229,16 @@ describe('opentelemetry compatibility', () => {
 
     expect(getActiveSpan()).toBeUndefined();
 
-    startSpan({ name: 'sentry span' }, () => {});
+    startSpan({ name: 'mytracelight span' }, () => {});
 
     await client!.flush();
 
     expect(transactionEvents).toHaveLength(2);
-    const [otelEvent, sentryEvent] = transactionEvents;
+    const [otelEvent, mytracelightEvent] = transactionEvents;
 
     expect(otelEvent?.transaction).toBe('otel span');
-    expect(sentryEvent?.transaction).toBe('sentry span');
-    expect(sentryEvent?.contexts?.trace?.parent_span_id).toBeUndefined();
+    expect(mytracelightEvent?.transaction).toBe('mytracelight span');
+    expect(mytracelightEvent?.contexts?.trace?.parent_span_id).toBeUndefined();
   });
 
   test('startActiveSpan restores the previously active span after the callback returns', async () => {
@@ -257,14 +257,14 @@ describe('opentelemetry compatibility', () => {
 
     const tracer = trace.getTracer('test');
 
-    startSpan({ name: 'sentry span' }, parent => {
+    startSpan({ name: 'mytracelight span' }, parent => {
       tracer.startActiveSpan('otel span', span => {
         span.end();
       });
 
       expect(getActiveSpan()).toBe(parent);
 
-      startSpan({ name: 'sentry child' }, () => {});
+      startSpan({ name: 'mytracelight child' }, () => {});
     });
 
     await client!.flush();
@@ -272,12 +272,12 @@ describe('opentelemetry compatibility', () => {
     expect(transactionEvents).toHaveLength(1);
     const [transactionEvent] = transactionEvents;
 
-    expect(transactionEvent?.transaction).toBe('sentry span');
+    expect(transactionEvent?.transaction).toBe('mytracelight span');
     expect(transactionEvent?.spans).toHaveLength(2);
     const rootSpanId = transactionEvent?.contexts?.trace?.span_id;
     expect(transactionEvent?.spans?.map(span => [span.description, span.parent_span_id])).toEqual([
       ['otel span', rootSpanId],
-      ['sentry child', rootSpanId],
+      ['mytracelight child', rootSpanId],
     ]);
   });
 
@@ -292,7 +292,7 @@ describe('opentelemetry compatibility', () => {
 
     const tracer = trace.getTracer('test');
 
-    startSpan({ name: 'sentry span' }, parent => {
+    startSpan({ name: 'mytracelight span' }, parent => {
       tracer.startActiveSpan('ignored span', span => {
         expect(span.isRecording()).toBe(false);
         expect(getActiveSpan()).toBe(parent);

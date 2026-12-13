@@ -1,5 +1,5 @@
-import type { Client } from '@sentry/core';
-import { debug, getTraceServerTimingHeader, isSharedCacheable } from '@sentry/core';
+import type { Client } from '@mytracelight/core';
+import { debug, getTraceServerTimingHeader, isSharedCacheable } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../debug-build';
 
 const SERVER_TIMING_HEADER = 'server-timing';
@@ -9,7 +9,7 @@ const enabledClients = new WeakSet<Client>();
 /**
  * Sends the trace of the request in a `Server-Timing` header of the document responses that
  * `wrapServerRequestHandler` returns, so the browser SDK continues it in the pageload span. The
- * counterpart of `addServerTimingTraceHeader` of `@sentry/node` for runtimes with web `Request`
+ * counterpart of `addServerTimingTraceHeader` of `@mytracelight/node` for runtimes with web `Request`
  * handlers. Framework SDKs turn it on; it is off by default.
  */
 export function addServerTimingTraceHeader(client: Client): void {
@@ -18,7 +18,7 @@ export function addServerTimingTraceHeader(client: Client): void {
 
 /**
  * Adds the trace of the current context to the `Server-Timing` header of a document response that
- * no shared cache may store, as `@sentry/node` does. A cache would replay the trace, and the sampling
+ * no shared cache may store, as `@mytracelight/node` does. A cache would replay the trace, and the sampling
  * decision, of one visitor to everyone who gets the cached copy. An existing `sentry-trace` entry of
  * the app is left alone.
  *

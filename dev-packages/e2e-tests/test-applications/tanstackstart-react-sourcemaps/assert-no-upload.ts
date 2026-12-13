@@ -1,7 +1,7 @@
 import * as assert from 'assert/strict';
 import * as fs from 'fs';
 import * as path from 'path';
-import { findSourceMapFiles, findSourceMappingUrlComments } from '@sentry-internal/test-utils';
+import { findSourceMapFiles, findSourceMappingUrlComments } from '@mytracelight-internal/test-utils';
 
 // Without an auth token no upload can run, so the SDK turns on no source maps for the client and the
 // Nitro server.

@@ -9,8 +9,8 @@ import {
   GCP_FUNCTION_CONTEXT_TIMESTAMP,
   GCP_FUNCTION_CONTEXT_TYPE,
 } from '@sentry/conventions/attributes';
-import type { IntegrationFn } from '@sentry/core';
-import { defineIntegration, getCurrentScope, safeSetSpanJSONAttributes } from '@sentry/core';
+import type { IntegrationFn } from '@mytracelight/core';
+import { defineIntegration, getCurrentScope, safeSetSpanJSONAttributes } from '@mytracelight/core';
 
 const GCP_CONTEXT_ATTRIBUTE_MAP: Record<string, string> = {
   type: GCP_FUNCTION_CONTEXT_TYPE,

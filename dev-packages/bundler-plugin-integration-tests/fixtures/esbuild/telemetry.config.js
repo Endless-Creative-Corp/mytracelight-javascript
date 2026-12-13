@@ -1,6 +1,6 @@
 import * as esbuild from "esbuild";
-import { sentryEsbuildPlugin } from "@sentry/bundler-plugins/esbuild";
-import { sentryConfig } from "../configs/telemetry.config.js";
+import { mytracelightEsbuildPlugin } from "@mytracelight/bundler-plugins/esbuild";
+import { mytracelightConfig } from "../configs/telemetry.config.js";
 
 await esbuild.build({
   entryPoints: ["./src/basic.js"],
@@ -8,5 +8,5 @@ await esbuild.build({
   outfile: "./out/telemetry/telemetry.js",
   minify: false,
   format: "iife",
-  plugins: [sentryEsbuildPlugin(sentryConfig)],
+  plugins: [mytracelightEsbuildPlugin(mytracelightConfig)],
 });

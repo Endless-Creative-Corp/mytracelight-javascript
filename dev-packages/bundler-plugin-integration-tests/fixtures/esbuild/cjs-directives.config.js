@@ -1,5 +1,5 @@
 import * as esbuild from "esbuild";
-import { sentryEsbuildPlugin } from "@sentry/bundler-plugins/esbuild";
+import { mytracelightEsbuildPlugin } from "@mytracelight/bundler-plugins/esbuild";
 
 await esbuild.build({
   entryPoints: {
@@ -25,7 +25,7 @@ await esbuild.build({
   format: "cjs",
   tsconfigRaw: { compilerOptions: { alwaysStrict: false } },
   plugins: [
-    sentryEsbuildPlugin({
+    mytracelightEsbuildPlugin({
       telemetry: false,
       release: { name: "strict-mode-release", create: false },
       sourcemaps: { disable: true },
@@ -46,7 +46,7 @@ await esbuild.build({
   sourcemap: true,
   tsconfigRaw: { compilerOptions: { alwaysStrict: false } },
   plugins: [
-    sentryEsbuildPlugin({
+    mytracelightEsbuildPlugin({
       telemetry: false,
       release: { inject: false },
       sourcemaps: { disable: "disable-upload" },

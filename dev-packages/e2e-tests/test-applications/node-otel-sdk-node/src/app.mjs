@@ -1,5 +1,5 @@
 import { trace } from '@opentelemetry/api';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
 import http from 'node:http';
 
@@ -11,7 +11,7 @@ app.get('/test-telemetry/:id', function (req, res) {
   tracer.startActiveSpan('telemetry-handler', span => {
     const { traceId, spanId } = span.spanContext();
 
-    Sentry.captureException(new Error(`This is an exception with id ${req.params.id}`));
+    MyTraceLight.captureException(new Error(`This is an exception with id ${req.params.id}`));
 
     span.end();
 
@@ -36,7 +36,7 @@ app.get('/echo-headers', function (req, res) {
 });
 
 // Answers with the OpenTelemetry span the request ran under, so the test can check what the error
-// captured by Sentry was linked to.
+// captured by MyTraceLight was linked to.
 app.use(function onError(_err, _req, res, _next) {
   const spanContext = trace.getActiveSpan()?.spanContext();
   res.status(500).json({ traceId: spanContext?.traceId, spanId: spanContext?.spanId });

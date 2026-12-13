@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/node';
-import { openAiChatCompletion } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { openAiChatCompletion } from '@mytracelight-internal/node-integration-tests';
 
 const REASONING_ITEM = {
   type: 'reasoning',
@@ -267,12 +267,12 @@ class MockOpenAIToolCalls {
 }
 
 async function run() {
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     const mockClient = new MockOpenAIToolCalls({
       apiKey: 'mock-api-key',
     });
 
-    const client = Sentry.instrumentOpenAiClient(mockClient);
+    const client = MyTraceLight.instrumentOpenAiClient(mockClient);
 
     const weatherTool = {
       type: 'function',

@@ -2,10 +2,10 @@ import { expect, it } from 'vitest';
 import { createRunner } from '../../../runner';
 import { getSpanOp } from '../../../spanUtils';
 
-// The Durable Object is wrapped by hand with `instrumentDurableObjectWithSentry`
+// The Durable Object is wrapped by hand with `instrumentDurableObjectWithMyTraceLight`
 // while the Workflow sibling is a plain inline export. The transform must match
 // the manual wrap by its DO-kind method and skip it (no double-wrap) while still
-// auto-wrapping the Workflow with `instrumentWorkflowWithSentry`. We therefore
+// auto-wrapping the Workflow with `instrumentWorkflowWithMyTraceLight`. We therefore
 // expect a storage-bearing DO segment span (manual wrap) and a `step-one`
 // segment span (auto wrap).
 it('leaves a manually wrapped Durable Object untouched and still auto-wraps a Workflow sibling', async ({ signal }) => {

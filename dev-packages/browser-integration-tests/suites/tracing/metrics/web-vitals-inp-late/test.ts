@@ -23,8 +23,8 @@ import {
   SENTRY_ENVIRONMENT,
 } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
-import { SDK_VERSION } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
+import { SDK_VERSION } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { hidePage, shouldSkipTracingTest } from '../../../../utils/helpers';
 import {
   collectStreamedSpans,
@@ -33,15 +33,15 @@ import {
   waitForStreamedSpanEnvelope,
 } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   'captures an INP click as a streamed span after pageload',
   async ({ browserName, getLocalTestUrl, page }) => {
     const supportedBrowsers = ['chromium'];
 
     if (!supportedBrowsers.includes(browserName)) {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const spans = collectStreamedSpans(page);
@@ -62,7 +62,7 @@ sentryTest(
     const spanEnvelope = await spanEnvelopePromise;
     const envelopeHeader = spanEnvelope[0];
     const itemHeader = spanEnvelope[1][0][0];
-    await page.evaluate(() => (window as any).Sentry.flush());
+    await page.evaluate(() => (window as any).MyTraceLight.flush());
     const inpSpans = spans.filter(span => getSpanOp(span) === UI_INTERACTION_CLICK);
     expect(inpSpans).toHaveLength(1);
     const [inpSpan] = inpSpans;
@@ -71,7 +71,7 @@ sentryTest(
     expect(traceId).toMatch(/^[\da-f]{32}$/);
 
     expect(envelopeHeader).toEqual({
-      sdk: { name: 'sentry.javascript.browser', version: SDK_VERSION },
+      sdk: { name: 'mytracelight.javascript.browser', version: SDK_VERSION },
       sent_at: expect.any(String),
       trace: {
         environment: 'production',
@@ -132,7 +132,7 @@ sentryTest(
         [SENTRY_PAGELOAD_SPAN_ID]: { value: pageloadSpanId, type: 'string' },
         [SENTRY_TRACE_LIFECYCLE]: { value: 'stream', type: 'string' },
         [SENTRY_SEGMENT_ID]: { value: pageloadSpanId, type: 'string' },
-        [SENTRY_SDK_NAME]: { value: 'sentry.javascript.browser', type: 'string' },
+        [SENTRY_SDK_NAME]: { value: 'mytracelight.javascript.browser', type: 'string' },
         [SENTRY_SDK_VERSION]: { value: SDK_VERSION, type: 'string' },
         [SENTRY_ENVIRONMENT]: { value: 'production', type: 'string' },
       },

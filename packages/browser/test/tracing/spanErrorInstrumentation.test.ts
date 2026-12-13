@@ -3,7 +3,7 @@
  */
 
 import { SENTRY_STATUS_MESSAGE } from '@sentry/conventions/attributes';
-import { setCurrentClient, spanToJSON, startInactiveSpan, startSpan } from '@sentry/core';
+import { setCurrentClient, spanToJSON, startInactiveSpan, startSpan } from '@mytracelight/core';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { BrowserClient } from '../../src/client';
 import { registerSpanErrorInstrumentation } from '../../src/tracing/spanErrorInstrumentation';

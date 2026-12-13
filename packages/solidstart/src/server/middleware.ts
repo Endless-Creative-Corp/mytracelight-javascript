@@ -1,4 +1,4 @@
-import { addNonEnumerableProperty, getTraceMetaTags } from '@sentry/core';
+import { addNonEnumerableProperty, getTraceMetaTags } from '@mytracelight/core';
 import type { ResponseMiddleware } from '@solidjs/start/middleware';
 import type { FetchEvent } from '@solidjs/start/server';
 
@@ -21,7 +21,7 @@ function addMetaTagToHead(html: string): string {
  * Returns an `onBeforeResponse` solid start middleware handler that adds tracing data as
  * <meta> tags to a page on pageload to enable distributed tracing.
  */
-export function sentryBeforeResponseMiddleware() {
+export function mytracelightBeforeResponseMiddleware() {
   return async function onBeforeResponse(event: FetchEvent, response: ResponseMiddlewareResponse) {
     if (!response.body || response.__sentry_wrapped__) {
       return;

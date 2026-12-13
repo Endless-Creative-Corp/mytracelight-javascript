@@ -3,8 +3,8 @@
  */
 
 import '../../utils/mock-internal-setTimeout';
-import type { ErrorEvent, Event } from '@sentry/core';
-import { getClient } from '@sentry/core';
+import type { ErrorEvent, Event } from '@mytracelight/core';
+import { getClient } from '@mytracelight/core';
 import type { MockInstance } from 'vitest';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { UNABLE_TO_SEND_REPLAY } from '../../../src/constants';
@@ -30,7 +30,7 @@ describe('Integration | coreHandlers | handleAfterSendEvent', () => {
       replayOptions: {
         stickySession: false,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 1.0,
         replaysOnErrorSampleRate: 0.0,
       },
@@ -62,7 +62,7 @@ describe('Integration | coreHandlers | handleAfterSendEvent', () => {
       replayOptions: {
         stickySession: false,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 0.0,
         replaysOnErrorSampleRate: 1.0,
       },
@@ -104,7 +104,7 @@ describe('Integration | coreHandlers | handleAfterSendEvent', () => {
       replayOptions: {
         stickySession: false,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 0.0,
         replaysOnErrorSampleRate: 1.0,
       },
@@ -124,7 +124,7 @@ describe('Integration | coreHandlers | handleAfterSendEvent', () => {
       replayOptions: {
         stickySession: false,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 0.0,
         replaysOnErrorSampleRate: 1.0,
       },
@@ -144,7 +144,7 @@ describe('Integration | coreHandlers | handleAfterSendEvent', () => {
       replayOptions: {
         stickySession: false,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 1.0,
         replaysOnErrorSampleRate: 0.0,
       },
@@ -170,7 +170,7 @@ describe('Integration | coreHandlers | handleAfterSendEvent', () => {
       replayOptions: {
         stickySession: false,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 0.0,
         replaysOnErrorSampleRate: 1.0,
       },
@@ -198,7 +198,7 @@ describe('Integration | coreHandlers | handleAfterSendEvent', () => {
       replayOptions: {
         stickySession: false,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 0.0,
         replaysOnErrorSampleRate: 1.0,
       },
@@ -239,7 +239,7 @@ describe('Integration | coreHandlers | handleAfterSendEvent', () => {
       replayOptions: {
         stickySession: false,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 1.0,
         replaysOnErrorSampleRate: 0.0,
       },
@@ -272,7 +272,7 @@ describe('Integration | coreHandlers | handleAfterSendEvent', () => {
       replayOptions: {
         stickySession: false,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 0.0,
         replaysOnErrorSampleRate: 1.0,
       },
@@ -306,7 +306,7 @@ describe('Integration | coreHandlers | handleAfterSendEvent', () => {
       replayOptions: {
         stickySession: false,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 0.0,
         replaysOnErrorSampleRate: 1.0,
       },
@@ -339,7 +339,7 @@ describe('Integration | coreHandlers | handleAfterSendEvent', () => {
       replayOptions: {
         stickySession: false,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 0.0,
         replaysOnErrorSampleRate: 1.0,
       },
@@ -372,7 +372,7 @@ describe('Integration | coreHandlers | handleAfterSendEvent', () => {
       replayOptions: {
         stickySession: false,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 0.0,
         replaysOnErrorSampleRate: 1.0,
       },
@@ -405,7 +405,7 @@ describe('Integration | coreHandlers | handleAfterSendEvent', () => {
       replayOptions: {
         stickySession: false,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 0.0,
         replaysOnErrorSampleRate: 1.0,
       },
@@ -437,7 +437,7 @@ describe('Integration | coreHandlers | handleAfterSendEvent', () => {
         stickySession: false,
         beforeErrorSampling,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 0.0,
         replaysOnErrorSampleRate: 1.0,
       },

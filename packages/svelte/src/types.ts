@@ -2,8 +2,8 @@ import type { CompileOptions } from 'svelte/compiler';
 
 // Adds an id property to the preprocessor object we can use to check for duplication
 // in the preprocessors array
-export interface SentryPreprocessorGroup extends PreprocessorGroup {
-  sentryId?: string;
+export interface MyTraceLightPreprocessorGroup extends PreprocessorGroup {
+  mytracelightId?: string;
 }
 
 /**
@@ -16,9 +16,9 @@ export type SvelteConfig = {
 };
 
 /**
- * Options users can provide to `withSentryConfig` to customize what Sentry adds too the Svelte config
+ * Options users can provide to `withMyTraceLightConfig` to customize what MyTraceLight adds too the Svelte config
  */
-export type SentrySvelteConfigOptions = {
+export type MyTraceLightSvelteConfigOptions = {
   componentTracking?: ComponentTrackingInitOptions;
 };
 

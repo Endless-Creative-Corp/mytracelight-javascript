@@ -1,14 +1,14 @@
 {
-  "name": "@sentry/nitro",
+  "name": "@mytracelight/nitro",
   "version": "11.27.0",
-  "description": "Official Sentry SDK for Nitro",
-  "repository": "git://github.com/getsentry/sentry-javascript.git",
-  "homepage": "https://github.com/getsentry/sentry-javascript/tree/master/packages/nitro",
-  "author": "Sentry",
+  "description": "Official MyTraceLight SDK for Nitro",
+  "repository": "git://github.com/enrichoalkalas01/mytracelight-javascript.git",
+  "homepage": "https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/nitro",
+  "author": "MyTraceLight",
   "license": "MIT",
   "keywords": [
     "nitro",
-    "sentry",
+    "mytracelight",
     "apm",
     "tracing",
     "error-tracking"
@@ -40,14 +40,14 @@
     "nitro": ">=3.0.0-0 <4.0.0 || 3.0.260311-beta || 3.0.260415-beta || 3.0.260429-beta || 3.0.260522-beta || 3.0.260603-beta || 3.0.260610-beta || 3.0.260903-beta"
   },
   "dependencies": {
-    "@sentry/bundler-plugins": "11.27.0",
-    "@sentry/core": "11.27.0",
-    "@sentry/node": "11.27.0",
-    "@sentry/server-runtime-injection": "11.27.0",
-    "@sentry/server-utils": "11.27.0"
+    "@mytracelight/bundler-plugins": "11.27.0",
+    "@mytracelight/core": "11.27.0",
+    "@mytracelight/node": "11.27.0",
+    "@mytracelight/server-runtime-injection": "11.27.0",
+    "@mytracelight/server-utils": "11.27.0"
   },
   "devDependencies": {
-    "@sentry-internal/rollup-utils": "11.27.0",
+    "@mytracelight-internal/rollup-utils": "11.27.0",
     "h3": "^2.0.1-rc.20",
     "nitro": "^3.0.260903-beta",
     "srvx": "^0.11.22"
@@ -59,7 +59,7 @@
     "build:types": "pnpm run build:types:core",
     "build:types:core": "tsc -p tsconfig.types.json",
     "build:tarball": "pnpm pack",
-    "clean": "node ../../scripts/rm.mjs build coverage sentry-nitro-*.tgz",
+    "clean": "node ../../scripts/rm.mjs build coverage mytracelight-nitro-*.tgz",
     "lint": "oxlint . --type-aware",
     "lint:types": "oxlint src --type-aware --type-check",
     "lint:fix": "oxlint . --fix --type-aware",

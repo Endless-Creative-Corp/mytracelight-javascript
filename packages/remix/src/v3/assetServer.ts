@@ -1,7 +1,7 @@
 import * as diagnosticsChannel from 'node:diagnostics_channel';
-import { consoleSandbox } from '@sentry/core';
-import type { OrchestrionChannelContext } from '@sentry/server-utils';
-import { remixV3Channels } from '@sentry/server-utils/orchestrion/config';
+import { consoleSandbox } from '@mytracelight/core';
+import type { OrchestrionChannelContext } from '@mytracelight/server-utils';
+import { remixV3Channels } from '@mytracelight/server-utils/orchestrion/config';
 import { addDebugIdToSourceMap, findDebugId, getDebugId, injectDebugIdSnippet } from './debugId';
 import { getShimUrl, isOrchestrionLoader, orchestrionLoader, resolveShimPath } from './orchestrionLoader';
 
@@ -29,7 +29,7 @@ interface AssetServerOptions {
   basePath?: string;
   rootDir?: string;
   mounts?: Readonly<Record<string, string>>;
-  // `false` is not in Remix's type, but is how an app tells Sentry it wants no source maps at all,
+  // `false` is not in Remix's type, but is how an app tells MyTraceLight it wants no source maps at all,
   // since leaving the option out now means hidden source maps.
   sourceMaps?: 'inline' | 'external' | false;
   scripts?: { loaders?: readonly ModuleLoader[]; external?: readonly string[]; [key: string]: unknown };
@@ -48,7 +48,7 @@ interface CreateAssetServerContext extends OrchestrionChannelContext {
 const SOURCE_MAPPING_URL_REGEX = /\n\/\/# sourceMappingURL=\S+\s*$/;
 
 const MAX_STAMPED_BODIES = 2000;
-const SDK_PACKAGE = '@sentry/remix';
+const SDK_PACKAGE = '@mytracelight/remix';
 
 let instrumented = false;
 
@@ -59,10 +59,10 @@ let instrumented = false;
  * - `sourceMaps: false` keeps them off, with a warning that stack traces stay minified.
  * - `'inline'` or `'external'` is kept as the app configured it.
  * - Left out, they are generated but hidden: modules do not reference them and `.map` requests are
- *   not served, so the source only reaches Sentry.
+ *   not served, so the source only reaches MyTraceLight.
  *
  * Has to run before the app's first `createAssetServer()` call, which usually happens while its
- * modules are imported. `Sentry.init()` is too late for that, so the `@sentry/remix/v3/node` entry
+ * modules are imported. `MyTraceLight.init()` is too late for that, so the `@mytracelight/remix/v3/node` entry
  * calls this.
  */
 export function instrumentAssetServer(): void {
@@ -72,7 +72,7 @@ export function instrumentAssetServer(): void {
   instrumented = true;
 
   // Node rethrows anything a channel subscriber throws as an uncaught exception, which would kill an
-  // app that runs fine without Sentry. Frozen options or an unexpected server shape reach here, so
+  // app that runs fine without MyTraceLight. Frozen options or an unexpected server shape reach here, so
   // the asset server is left as it was instead.
   diagnosticsChannel.tracingChannel(remixV3Channels.REMIX_V3_CREATE_ASSET_SERVER).subscribe({
     start(data) {
@@ -126,7 +126,7 @@ function withDebugIdOptions(options: AssetServerOptions | undefined): AssetServe
   if (options.sourceMaps === false) {
     consoleSandbox(() => {
       console.warn(
-        '[Sentry] Source maps are disabled in your asset server (`sourceMaps: false`). Sentry will not override this, so client stack traces stay minified.',
+        '[MyTraceLight] Source maps are disabled in your asset server (`sourceMaps: false`). MyTraceLight will not override this, so client stack traces stay minified.',
       );
     });
   }
@@ -145,7 +145,7 @@ function withDebugIdOptions(options: AssetServerOptions | undefined): AssetServe
   if (servesPackages && shimUrl === undefined) {
     consoleSandbox(() => {
       console.warn(
-        "[Sentry] The browser channel shim is outside the asset server's node_modules mount, so browser modules are served without instrumentation. Component render errors need `captureRuntimeErrors(app)`.",
+        "[MyTraceLight] The browser channel shim is outside the asset server's node_modules mount, so browser modules are served without instrumentation. Component render errors need `captureRuntimeErrors(app)`.",
       );
     });
   }
@@ -173,7 +173,7 @@ function withDebugIdOptions(options: AssetServerOptions | undefined): AssetServe
 
 /**
  * The minifier drops comments and the asset server rebuilds source maps after the loaders ran, so
- * the `//# debugId=` comment and the source map's `debugId` field, which is what `sentry-cli` reads,
+ * the `//# debugId=` comment and the source map's `debugId` field, which is what `mytracelight-cli` reads,
  * are added to the served response instead.
  */
 /**

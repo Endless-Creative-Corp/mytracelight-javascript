@@ -1,6 +1,6 @@
-import type { ServerTunnelOptions } from '@sentry/core';
-import { normalizeTunnelBasePath, stringifyForCodeInjection } from '@sentry/core';
-import { forwardTunnelRequest, setTunnelDefaults } from '@sentry/core/server';
+import type { ServerTunnelOptions } from '@mytracelight/core';
+import { normalizeTunnelBasePath, stringifyForCodeInjection } from '@mytracelight/core';
+import { forwardTunnelRequest, setTunnelDefaults } from '@mytracelight/core/server';
 import type { Plugin } from 'vite';
 import { getServerReleaseCode } from './release';
 
@@ -11,14 +11,14 @@ export type TunnelRouteOptions =
       /**
        * A list of DSNs that are allowed to use the managed tunnel route.
        *
-       * If omitted or empty, the tunnel route will derive the allowed DSN from the active server Sentry SDK at runtime.
+       * If omitted or empty, the tunnel route will derive the allowed DSN from the active server MyTraceLight SDK at runtime.
        */
       allowedDsns?: string[];
 
       /**
        * Controls the public route path used by the managed tunnel route.
        *
-       * If omitted, the path is derived from the DSN at runtime, the same way `Sentry.init({ tunnel: true })` does.
+       * If omitted, the path is derived from the DSN at runtime, the same way `MyTraceLight.init({ tunnel: true })` does.
        */
       path?: string;
     };
@@ -26,7 +26,7 @@ export type TunnelRouteOptions =
 function validateStaticPath(path: string): void {
   if (!path.startsWith('/') || path.includes('?') || path.includes('#')) {
     throw new Error(
-      '[@sentry/tanstackstart-react] `tunnelRoute` static paths must start with `/` and must not contain query or hash segments.',
+      '[@mytracelight/tanstackstart-react] `tunnelRoute` static paths must start with `/` and must not contain query or hash segments.',
     );
   }
 }
@@ -71,20 +71,20 @@ export function makeTunnelRoutePlugin(options: TunnelRouteOptions, debug?: boole
   const { path } = normalizeTunnelRouteOptions(options);
 
   if (debug) {
-    console.log(`[@sentry/tanstackstart-react] Tunnel route: ${path ?? 'derived from the DSN'}`);
+    console.log(`[@mytracelight/tanstackstart-react] Tunnel route: ${path ?? 'derived from the DSN'}`);
   }
 
   return {
-    name: 'sentry-tanstackstart-tunnel-route',
+    name: 'mytracelight-tanstackstart-tunnel-route',
     config() {
-      return { define: { __SENTRY_TANSTACKSTART_TUNNEL_ROUTE__: path ? stringifyForCodeInjection(path) : 'true' } };
+      return { define: { __MYTRACELIGHT_TANSTACKSTART_TUNNEL_ROUTE__: path ? stringifyForCodeInjection(path) : 'true' } };
     },
     // The runtime answers POSTs to a fixed path before Start's routing, so an app route on that path
     // would silently lose them.
     transform(source, id) {
       if (path && /[\\/]routeTree\.gen\.ts$/.test(id) && hasRouteConflict(source, path)) {
         throw new Error(
-          `[@sentry/tanstackstart-react] Cannot register managed tunnel route "${path}" because an existing TanStack Start route already uses that path.`,
+          `[@mytracelight/tanstackstart-react] Cannot register managed tunnel route "${path}" because an existing TanStack Start route already uses that path.`,
         );
       }
 
@@ -104,7 +104,7 @@ export function makeTunnelBasePathPlugin(): { plugin: Plugin; getBasePath: () =>
   let basePath = '';
 
   const plugin: Plugin = {
-    name: 'sentry-tanstackstart-tunnel-base-path',
+    name: 'mytracelight-tanstackstart-tunnel-base-path',
     enforce: 'post',
     config(config) {
       const startBasePath = config.define?.[START_BASE_PATH_DEFINE];
@@ -112,7 +112,7 @@ export function makeTunnelBasePathPlugin(): { plugin: Plugin; getBasePath: () =>
         typeof startBasePath === 'string' ? parseDefine(startBasePath) : getRouterBasePathFromViteBase(config.base),
       );
 
-      return { define: { __SENTRY_TANSTACKSTART_TUNNEL_BASE_PATH__: stringifyForCodeInjection(basePath) } };
+      return { define: { __MYTRACELIGHT_TANSTACKSTART_TUNNEL_BASE_PATH__: stringifyForCodeInjection(basePath) } };
     },
   };
 
@@ -134,10 +134,10 @@ function getRouterBasePathFromViteBase(base: string | undefined): string | undef
   return base && !/^[a-z][a-z\d+.-]*:/i.test(base) && !base.startsWith('//') ? base : undefined;
 }
 
-const SDK_PACKAGE = '@sentry/tanstackstart-react';
+const SDK_PACKAGE = '@mytracelight/tanstackstart-react';
 const SERVER_ENTRY_ALIAS = 'virtual:tanstack-start-server-entry';
-const ORIGINAL_SERVER_ENTRY_QUERY = '?sentry-tunnel-original';
-const RELEASE_MODULE_ID = 'virtual:sentry-tanstackstart-release';
+const ORIGINAL_SERVER_ENTRY_QUERY = '?mytracelight-tunnel-original';
+const RELEASE_MODULE_ID = 'virtual:mytracelight-tanstackstart-release';
 const RESOLVED_RELEASE_MODULE_ID = `\0${RELEASE_MODULE_ID}`;
 // The default entry is used directly when the app has no `src/server.ts`, and by Cloudflare's `main`.
 const DEFAULT_SERVER_ENTRY = /\/react-start\/dist\/(?:plugin\/)?default-entry\/(?:esm\/)?server\.[jt]s$/;
@@ -159,7 +159,7 @@ export function makeServerEntryTunnelPlugin(
   let root = '';
 
   return {
-    name: 'sentry-tanstackstart-server-entry-tunnel',
+    name: 'mytracelight-tanstackstart-server-entry-tunnel',
     enforce: 'pre',
     resolveId(id) {
       return release && id === RELEASE_MODULE_ID ? RESOLVED_RELEASE_MODULE_ID : null;

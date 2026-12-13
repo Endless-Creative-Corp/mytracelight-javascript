@@ -1,13 +1,13 @@
 import { expect } from '@playwright/test';
-import { parseBaggageHeader } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
+import { parseBaggageHeader } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import {
   eventAndTraceHeaderRequestParser,
   shouldSkipTracingTest,
   waitForErrorRequest,
 } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
 const SAMPLED_TRACE_ID = '12345678901234567890123456789012';
 const UNSAMPLED_TRACE_ID = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
@@ -61,13 +61,13 @@ const VARIANTS = [
 ];
 
 for (const variant of VARIANTS) {
-  sentryTest(
+  mytracelightTest(
     `continueTrace continues the ${variant.button} incoming trace in TwP mode`,
     async ({ getLocalTestUrl, page }) => {
       const url = await getLocalTestUrl({ testDir: __dirname });
 
-      const outgoingRequestPromise = page.waitForRequest('http://sentry-test-site.example/**');
-      await page.route('http://sentry-test-site.example/**', route => {
+      const outgoingRequestPromise = page.waitForRequest('http://mytracelight-test-site.example/**');
+      await page.route('http://mytracelight-test-site.example/**', route => {
         return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({}) });
       });
 

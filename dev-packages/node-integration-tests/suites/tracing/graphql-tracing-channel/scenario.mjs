@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import {
   graphql,
   GraphQLBoolean,
@@ -52,7 +52,7 @@ async function run() {
   // here it would otherwise race init within the same tick.
   await new Promise(resolve => setTimeout(resolve, 100));
 
-  await Sentry.startSpan(
+  await MyTraceLight.startSpan(
     {
       name: 'Test Transaction',
       op: 'transaction',

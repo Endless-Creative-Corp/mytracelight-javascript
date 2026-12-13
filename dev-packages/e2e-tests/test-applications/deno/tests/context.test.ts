@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 
 test('Sends error event with user, tags, and extras', async ({ baseURL }) => {
   const errorEventPromise = waitForError('deno', event => {
@@ -16,7 +16,7 @@ test('Sends error event with user, tags, and extras', async ({ baseURL }) => {
   expect(errorEvent.user).toEqual(
     expect.objectContaining({
       id: '123',
-      email: 'test@sentry.io',
+      email: 'test@mytracelight.my.id',
     }),
   );
 

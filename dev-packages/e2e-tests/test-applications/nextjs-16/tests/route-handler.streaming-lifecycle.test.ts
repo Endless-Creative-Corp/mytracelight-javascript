@@ -1,5 +1,5 @@
 import test, { expect } from '@playwright/test';
-import { getRuntime, getSpanOp, waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getRuntime, getSpanOp, waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 import { isTurbopackDevMode } from './isDevMode';
 
 test('Should create a span for node route handlers', async ({ request }) => {

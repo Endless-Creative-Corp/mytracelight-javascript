@@ -1,12 +1,12 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
 // Not using this as we want to test the getIntegrationByName() approach
-// window.sentryFeatureFlagsIntegration = Sentry.featureFlagsIntegration();
+// window.mytracelightFeatureFlagsIntegration = MyTraceLight.featureFlagsIntegration();
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   sampleRate: 1.0,
-  integrations: [Sentry.featureFlagsIntegration()],
+  integrations: [MyTraceLight.featureFlagsIntegration()],
 });

@@ -45,10 +45,10 @@ describe('the CJS loader hook', () => {
 describe('when a deployment ships only the CJS build', () => {
   let copyDir: string;
 
-  // The copy has its own `package.json` so the `@sentry/server-runtime-injection/hook` fallback
+  // The copy has its own `package.json` so the `@mytracelight/server-runtime-injection/hook` fallback
   // resolves to the copy and not to the real build.
   beforeAll(() => {
-    copyDir = mkdtempSync(join(tmpdir(), 'sentry-cjs-only-'));
+    copyDir = mkdtempSync(join(tmpdir(), 'mytracelight-cjs-only-'));
     cpSync(join(packageDir, 'package.json'), join(copyDir, 'package.json'));
     cpSync(join(packageDir, 'build', 'cjs'), join(copyDir, 'build', 'cjs'), { recursive: true });
   });
@@ -64,11 +64,11 @@ describe('when a deployment ships only the CJS build', () => {
       require('node:module').registerHooks = undefined;
       const { registerDiagnosticsChannelInjection } = require(${JSON.stringify(join(copyDir, 'build', 'cjs', 'register.js'))});
       registerDiagnosticsChannelInjection();
-      const marker = globalThis.__SENTRY__?.__SENTRY_ORCHESTRION__ ?? globalThis.__SENTRY_ORCHESTRION__;
+      const marker = globalThis.__MYTRACELIGHT__?.__MYTRACELIGHT_ORCHESTRION__ ?? globalThis.__MYTRACELIGHT_ORCHESTRION__;
       process.stdout.write(JSON.stringify(marker));
     `;
 
-    // `NODE_PATH` lets the copy resolve `@sentry/*` from this package's `node_modules`.
+    // `NODE_PATH` lets the copy resolve `@mytracelight/*` from this package's `node_modules`.
     const { stdout, stderr } = spawnSync(process.execPath, ['-e', script], {
       encoding: 'utf8',
       env: { ...process.env, NODE_PATH: join(packageDir, 'node_modules') },

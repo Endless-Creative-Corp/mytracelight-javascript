@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import {
   getCustomRecordingEvents,
   shouldSkipReplayTest,
@@ -7,9 +7,9 @@ import {
   waitForReplayRequests,
 } from '../../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest('captures multi click when not detecting slow click', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('captures multi click when not detecting slow click', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   await Promise.all([waitForReplayRequest(page, 0), page.goto(url)]);
@@ -43,7 +43,7 @@ sentryTest('captures multi click when not detecting slow click', async ({ getLoc
           textContent: '******* ******** ***********',
         },
         nodeId: expect.any(Number),
-        url: 'http://sentry-test.io/index.html',
+        url: 'http://mytracelight-test.io/index.html',
       },
       message: 'body > button#mutationButtonImmediately',
       timestamp: expect.any(Number),
@@ -81,7 +81,7 @@ sentryTest('captures multi click when not detecting slow click', async ({ getLoc
           textContent: '******* ******** ***********',
         },
         nodeId: expect.any(Number),
-        url: 'http://sentry-test.io/index.html',
+        url: 'http://mytracelight-test.io/index.html',
       },
       message: 'body > button#mutationButtonImmediately',
       timestamp: expect.any(Number),
@@ -89,9 +89,9 @@ sentryTest('captures multi click when not detecting slow click', async ({ getLoc
   ]);
 });
 
-sentryTest('captures multiple multi clicks', async ({ getLocalTestUrl, page, forceFlushReplay, browserName }) => {
+mytracelightTest('captures multiple multi clicks', async ({ getLocalTestUrl, page, forceFlushReplay, browserName }) => {
   if (browserName === 'webkit') {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
   const url = await getLocalTestUrl({ testDir: __dirname });
@@ -144,7 +144,7 @@ sentryTest('captures multiple multi clicks', async ({ getLocalTestUrl, page, for
           textContent: '******* ******** ***********',
         },
         nodeId: expect.any(Number),
-        url: 'http://sentry-test.io/index.html',
+        url: 'http://mytracelight-test.io/index.html',
       },
       message: 'body > button#mutationButtonImmediately',
       timestamp: expect.any(Number),
@@ -164,7 +164,7 @@ sentryTest('captures multiple multi clicks', async ({ getLocalTestUrl, page, for
           textContent: '******* ******** ***********',
         },
         nodeId: expect.any(Number),
-        url: 'http://sentry-test.io/index.html',
+        url: 'http://mytracelight-test.io/index.html',
       },
       message: 'body > button#mutationButtonImmediately',
       timestamp: expect.any(Number),

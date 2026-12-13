@@ -1,5 +1,5 @@
 import { vitePlugin as remix } from '@remix-run/dev';
-import { sentryRemixVitePlugin } from '@sentry/remix/vite';
+import { mytracelightRemixVitePlugin } from '@mytracelight/remix/vite';
 import { hydrogen } from '@shopify/hydrogen/vite';
 import { oxygen } from '@shopify/mini-oxygen/vite';
 import { defineConfig } from 'vite';
@@ -17,7 +17,7 @@ export default defineConfig({
         v3_throwAbortReason: true,
       },
     }),
-    sentryRemixVitePlugin(),
+    mytracelightRemixVitePlugin(),
     tsconfigPaths({
       // The dev server config errors are not relevant to this test app
       // https://github.com/aleclarson/vite-tsconfig-paths?tab=readme-ov-file#options
@@ -42,7 +42,7 @@ export default defineConfig({
        * Include 'example-dep' in the array below.
        * @see https://vitejs.dev/config/dep-optimization-options
        */
-      include: ['hoist-non-react-statics', '@sentry/remix'],
+      include: ['hoist-non-react-statics', '@mytracelight/remix'],
     },
   },
 });

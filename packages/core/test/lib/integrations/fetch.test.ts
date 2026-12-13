@@ -25,7 +25,7 @@ const addBreadcrumbSpy = vi.spyOn(breadcrumbsModule, 'addBreadcrumb');
 function makeClient(options: Partial<Parameters<typeof getDefaultTestClientOptions>[0]> = {}): FakeClient {
   return new FakeClient(
     getDefaultTestClientOptions({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       tracesSampleRate: 1,
       tracePropagationTargets: ['http://my-website.com/'],
       ...options,
@@ -126,11 +126,11 @@ describe('createFetchIntegration', () => {
     expect(instrumentFetchRequestSpy).not.toHaveBeenCalled();
   });
 
-  it('does not instrument outgoing requests to Sentry', () => {
+  it('does not instrument outgoing requests to MyTraceLight', () => {
     const handler = setupIntegration(fetchIntegration(), client);
     handler({
-      fetchData: { url: 'https://dsn.ingest.sentry.io/1337?sentry_key=public', method: 'POST' },
-      args: ['https://dsn.ingest.sentry.io/1337?sentry_key=public'],
+      fetchData: { url: 'https://dsn.ingest.mytracelight.my.id/1337?sentry_key=public', method: 'POST' },
+      args: ['https://dsn.ingest.mytracelight.my.id/1337?sentry_key=public'],
       startTimestamp: Date.now(),
     });
 
@@ -143,8 +143,8 @@ describe('createFetchIntegration', () => {
 
     suppressTracing(() =>
       handler({
-        fetchData: { url: 'https://o1.ingest.us.sentry.io/api/2/envelope/', method: 'POST' },
-        args: ['https://o1.ingest.us.sentry.io/api/2/envelope/'],
+        fetchData: { url: 'https://o1.ingest.us.mytracelight.my.id/api/2/envelope/', method: 'POST' },
+        args: ['https://o1.ingest.us.mytracelight.my.id/api/2/envelope/'],
         startTimestamp: Date.now(),
         endTimestamp: Date.now() + 100,
         response: { status: 200 } as Response,

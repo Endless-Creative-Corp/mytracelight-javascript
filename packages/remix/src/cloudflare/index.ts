@@ -4,17 +4,17 @@
 import {
   instrumentBuild as instrumentRemixBuild,
   makeWrappedCreateRequestHandler,
-  sentryHandleError,
+  mytracelightHandleError,
 } from '../server/instrumentServer';
 
-export * from '@sentry/react';
+export * from '@mytracelight/react';
 
 export { captureRemixErrorBoundaryError } from '../client/errors';
-export { withSentry } from '../client/performance';
+export { withMyTraceLight } from '../client/performance';
 export { browserTracingIntegration } from '../client';
-export { ErrorBoundary } from '@sentry/react';
-export { makeWrappedCreateRequestHandler, sentryHandleError };
-export { generateSentryServerTimingHeader } from '../server/serverTimingTracePropagation';
+export { ErrorBoundary } from '@mytracelight/react';
+export { makeWrappedCreateRequestHandler, mytracelightHandleError };
+export { generateMyTraceLightServerTimingHeader } from '../server/serverTimingTracePropagation';
 export { captureRemixServerException } from '../server/errors';
 
 /**
@@ -47,7 +47,7 @@ export type {
   Thread,
   User,
   ExhaustiveDataCollection,
-} from '@sentry/core';
+} from '@mytracelight/core';
 
 export {
   addEventProcessor,
@@ -110,10 +110,10 @@ export {
   instrumentSupabaseClient,
   zodErrorsIntegration,
   // oxlint-disable-next-line typescript/no-deprecated
-  SEMANTIC_ATTRIBUTE_SENTRY_OP,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_OP,
   // oxlint-disable-next-line typescript/no-deprecated
-  SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN,
-  SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE,
   spanToStaticSpanJSON,
   spanToJSON,
   spanToTraceHeader,
@@ -123,5 +123,5 @@ export {
   // oxlint-disable-next-line typescript/no-deprecated
   withStreamedSpan,
   featureFlagsIntegration,
-} from '@sentry/core';
-export { trpcMiddleware } from '@sentry/core/server';
+} from '@mytracelight/core';
+export { trpcMiddleware } from '@mytracelight/core/server';

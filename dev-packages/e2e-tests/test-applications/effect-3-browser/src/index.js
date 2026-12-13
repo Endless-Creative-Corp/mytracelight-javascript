@@ -1,5 +1,5 @@
 // @ts-check
-import * as Sentry from '@sentry/effect';
+import * as MyTraceLight from '@mytracelight/effect';
 import * as Logger from 'effect/Logger';
 import * as Layer from 'effect/Layer';
 import * as ManagedRuntime from 'effect/ManagedRuntime';
@@ -9,27 +9,27 @@ import * as Metric from 'effect/Metric';
 
 const LogLevelLayer = Logger.minimumLogLevel(LogLevel.Debug);
 const AppLayer = Layer.mergeAll(
-  Sentry.layer({
+  MyTraceLight.layer({
     dsn: process.env.E2E_TEST_DSN,
-    integrations: [Sentry.browserTracingIntegration(), Sentry.interactionsIntegration()],
+    integrations: [MyTraceLight.browserTracingIntegration(), MyTraceLight.interactionsIntegration()],
     tracesSampleRate: 1.0,
     release: 'e2e-test',
     environment: 'qa',
     tunnel: 'http://localhost:3031',
   }),
-  Sentry.layerTracer,
-  Sentry.layerLogger,
-  Sentry.layerMetrics,
+  MyTraceLight.layerTracer,
+  MyTraceLight.layerLogger,
+  MyTraceLight.layerMetrics,
   LogLevelLayer,
 );
 
 const ordersPlaced = Metric.counter('orders_placed').pipe(Metric.tagged('shop', 'e2e'));
 const queueDepth = Metric.gauge('queue_depth');
 
-// ManagedRuntime keeps the layer scope open, so the `Sentry.layerMetrics` fiber keeps running
+// ManagedRuntime keeps the layer scope open, so the `MyTraceLight.layerMetrics` fiber keeps running
 const runtime = ManagedRuntime.make(AppLayer);
 
-// Builds the layer at page load, so Sentry is initialized before the first click
+// Builds the layer at page load, so MyTraceLight is initialized before the first click
 Effect.runSync(runtime.runtimeEffect);
 
 const runEffect = fn => runtime.runPromise(fn());

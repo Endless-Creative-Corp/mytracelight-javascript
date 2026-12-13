@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
 // This is the code the bundler plugin would inject to mark the init bundle as a first party module:
 var _sentryModuleMetadataGlobal =
@@ -20,13 +20,13 @@ _sentryModuleMetadataGlobal._sentryModuleMetadata[new Error().stack] = Object.as
   },
 );
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   integrations: [
-    Sentry.thirdPartyErrorFilterIntegration({
+    MyTraceLight.thirdPartyErrorFilterIntegration({
       behaviour: 'apply-tag-if-exclusively-contains-third-party-frames',
       filterKeys: ['my-app'],
-      ignoreSentryInternalFrames: true,
+      ignoreMyTraceLightInternalFrames: true,
     }),
   ],
 });

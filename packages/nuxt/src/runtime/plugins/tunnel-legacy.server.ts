@@ -1,4 +1,4 @@
-import { setTunnelDefaults } from '@sentry/core/server';
+import { setTunnelDefaults } from '@mytracelight/core/server';
 import type { NitroAppPlugin } from 'nitropack';
 import { useRuntimeConfig } from 'nitropack/runtime';
 

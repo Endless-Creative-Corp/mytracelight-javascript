@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
 test('should create AI pipeline spans with Vercel AI SDK', async ({ baseURL }) => {
   const aiTransactionPromise = waitForTransaction('deno', event => {
@@ -40,7 +40,7 @@ test('should create AI pipeline spans with Vercel AI SDK', async ({ baseURL }) =
     if (span.origin === 'auto.vercelai.otel') {
       return true;
     }
-    // Raw Vercel AI OTel span names / attributes before or without full Sentry mapping
+    // Raw Vercel AI OTel span names / attributes before or without full MyTraceLight mapping
     if (typeof span.description === 'string' && span.description.startsWith('ai.')) {
       return true;
     }

@@ -1,21 +1,21 @@
 import { expect } from '@playwright/test';
-import { SDK_VERSION } from '@sentry/browser';
-import { sentryTest } from '../../../../utils/fixtures';
+import { SDK_VERSION } from '@mytracelight/browser';
+import { mytracelightTest } from '../../../../utils/fixtures';
 
-sentryTest('it allows to lazy load an integration', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('it allows to lazy load an integration', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
-  await page.route(`https://browser.sentry-cdn.com/${SDK_VERSION}/httpclient.min.js`, route => {
+  await page.route(`https://cdn.mytracelight.my.id/${SDK_VERSION}/httpclient.min.js`, route => {
     return route.fulfill({
       status: 200,
       contentType: 'application/javascript;',
-      body: "window.Sentry.httpClientIntegration = () => ({ name: 'HttpClient' })",
+      body: "window.MyTraceLight.httpClientIntegration = () => ({ name: 'HttpClient' })",
     });
   });
 
   await page.goto(url);
 
-  const hasIntegration = await page.evaluate('!!window.Sentry.getClient()?.getIntegrationByName("HttpClient")');
+  const hasIntegration = await page.evaluate('!!window.MyTraceLight.getClient()?.getIntegrationByName("HttpClient")');
   expect(hasIntegration).toBe(false);
 
   const scriptTagsBefore = await page.evaluate<number>('document.querySelectorAll("script").length');
@@ -25,7 +25,7 @@ sentryTest('it allows to lazy load an integration', async ({ getLocalTestUrl, pa
 
   const scriptTagsAfter = await page.evaluate<number>('document.querySelectorAll("script").length');
 
-  const hasIntegration2 = await page.evaluate('!!window.Sentry.getClient()?.getIntegrationByName("HttpClient")');
+  const hasIntegration2 = await page.evaluate('!!window.MyTraceLight.getClient()?.getIntegrationByName("HttpClient")');
   expect(hasIntegration2).toBe(true);
 
   expect(scriptTagsAfter).toBe(scriptTagsBefore + 1);

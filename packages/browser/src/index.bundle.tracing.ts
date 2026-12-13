@@ -5,7 +5,7 @@ import {
   loggerShim,
   metricsShim,
   replayIntegrationShim,
-} from '@sentry-internal/integration-shims';
+} from '@mytracelight-internal/integration-shims';
 
 export * from './index.bundle.base';
 
@@ -19,8 +19,8 @@ export {
   getSpanDescendants,
   setMeasurement,
   spanStreamingIntegration,
-} from '@sentry/core';
-export { startSpan, startInactiveSpan, startSpanManual } from '@sentry/core/browser';
+} from '@mytracelight/core';
+export { startSpan, startInactiveSpan, startSpanManual } from '@mytracelight/core/browser';
 
 export {
   browserTracingCoreIntegration,
@@ -28,7 +28,7 @@ export {
   startBrowserTracingNavigationSpan,
   startBrowserTracingPageLoadSpan,
 } from './tracing/browserTracingIntegration';
-export { isBotUserAgent } from '@sentry/browser-utils';
+export { isBotUserAgent } from '@mytracelight/browser-utils';
 export { elementTimingIntegrationShim as elementTimingIntegration };
 export { setActiveSpanInBrowser } from './tracing/setActiveSpan';
 

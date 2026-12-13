@@ -1,9 +1,9 @@
-import * as Sentry from '@sentry/node';
-import { sendPortToRunner } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { sendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 import http from 'http';
 
 const server = http.createServer((request, response) => {
-  if (!Sentry.handleTunnelRequestIfMatched(request, response)) {
+  if (!MyTraceLight.handleTunnelRequestIfMatched(request, response)) {
     response.end('app');
   }
 });

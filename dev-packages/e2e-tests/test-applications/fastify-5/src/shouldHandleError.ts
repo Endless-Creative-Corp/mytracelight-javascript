@@ -1,4 +1,4 @@
-import type { fastifyIntegration } from './sentry';
+import type { fastifyIntegration } from './mytracelight';
 
 type ShouldHandleError = NonNullable<NonNullable<Parameters<typeof fastifyIntegration>[0]>['shouldHandleError']>;
 

@@ -22,7 +22,7 @@ export interface ActorComponent {
 }
 
 /**
- * The sentry-provided button to open the feedback modal
+ * The mytracelight-provided button to open the feedback modal
  */
 export function Actor({ triggerLabel, triggerAriaLabel, shadow, styleNonce }: ActorProps): ActorComponent {
   const el = DOCUMENT.createElement('button');

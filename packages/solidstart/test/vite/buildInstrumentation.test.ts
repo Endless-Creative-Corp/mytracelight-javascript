@@ -39,7 +39,7 @@ describe('makeBuildInstrumentationFilePlugin()', () => {
   it('returns a plugin to set `sourcemaps` to `true`', () => {
     const buildInstrumentationFilePlugin = makeBuildInstrumentationFilePlugin();
 
-    expect(buildInstrumentationFilePlugin.name).toEqual('sentry-solidstart-build-instrumentation-file');
+    expect(buildInstrumentationFilePlugin.name).toEqual('mytracelight-solidstart-build-instrumentation-file');
     expect(buildInstrumentationFilePlugin.apply).toEqual('build');
     expect(buildInstrumentationFilePlugin.enforce).toEqual('post');
     expect(buildInstrumentationFilePlugin.config).toEqual(expect.any(Function));
@@ -172,7 +172,7 @@ describe('makeBuildInstrumentationFilePlugin()', () => {
     const config = await buildInstrumentationFilePlugin.config(viteConfig, { command: 'build' });
     expect(config).toEqual(viteConfig);
     expect(consoleWarnSpy).toHaveBeenCalledWith(
-      '[Sentry SolidStart Plugin] Could not access `./src/instrument.server.ts`, please make sure it exists.',
+      '[MyTraceLight SolidStart Plugin] Could not access `./src/instrument.server.ts`, please make sure it exists.',
       error,
     );
   });

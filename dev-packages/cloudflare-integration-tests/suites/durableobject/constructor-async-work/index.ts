@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import { DurableObject } from 'cloudflare:workers';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   BLOCK_CONCURRENCY_DURABLE_OBJECT: DurableObjectNamespace<BlockConcurrencyDurableObject>;
   ASYNC_METHOD_DURABLE_OBJECT: DurableObjectNamespace<AsyncMethodDurableObject>;
 }
@@ -29,7 +29,7 @@ export class BlockConcurrencyDurableObject extends DurableObject<Env> {
 
   ping(): string {
     const status = this.failure ? 'degraded' : 'ok';
-    Sentry.captureMessage(`block-concurrency-while ping: ${status}`);
+    MyTraceLight.captureMessage(`block-concurrency-while ping: ${status}`);
     return status;
   }
 }
@@ -63,7 +63,7 @@ export class AsyncMethodDurableObject extends DurableObject<Env> {
   async ping(): Promise<string> {
     await this.loaded;
     const status = this.failure ? 'degraded' : 'ok';
-    Sentry.captureMessage(`async-method ping: ${status}`);
+    MyTraceLight.captureMessage(`async-method ping: ${status}`);
     return status;
   }
 }

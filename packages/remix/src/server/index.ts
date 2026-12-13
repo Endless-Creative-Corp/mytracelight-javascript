@@ -1,7 +1,7 @@
 // import/export got a false positive, and affects most of our index barrel files
 // can be removed once following issue is fixed: https://github.com/import-js/eslint-plugin-import/issues/703
 /* eslint-disable import/export */
-// We need to explicitly export @sentry/node as they end up under `default` in ESM builds
+// We need to explicitly export @mytracelight/node as they end up under `default` in ESM builds
 // See: https://github.com/getsentry/sentry-javascript/issues/8474
 export {
   addBreadcrumb,
@@ -48,7 +48,7 @@ export {
   getGlobalScope,
   getIsolationScope,
   getRootSpan,
-  getSentryRelease,
+  getMyTraceLightRelease,
   getSpanDescendants,
   getSpanStatusFromHttpCode,
   graphqlIntegration,
@@ -91,10 +91,10 @@ export {
   Scope,
   SDK_VERSION,
   // oxlint-disable-next-line typescript/no-deprecated
-  SEMANTIC_ATTRIBUTE_SENTRY_OP,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_OP,
   // oxlint-disable-next-line typescript/no-deprecated
-  SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN,
-  SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE,
   setContext,
   setCurrentClient,
   setExtra,
@@ -149,18 +149,18 @@ export {
   logger,
   consoleLoggingIntegration,
   createConsolaReporter,
-  createSentryWinstonTransport,
+  createMyTraceLightWinstonTransport,
   spanStreamingIntegration,
   withStaticSpan,
   // oxlint-disable-next-line typescript/no-deprecated
   withStreamedSpan,
-} from '@sentry/node';
+} from '@mytracelight/node';
 
 // Keeping the `*` exports for backwards compatibility and types
-export * from '@sentry/node';
+export * from '@mytracelight/node';
 
 export { init, getRemixDefaultIntegrations } from './sdk';
 export { captureRemixServerException } from './errors';
-export { sentryHandleError, wrapHandleErrorWithSentry, instrumentBuild } from './instrumentServer';
-export { generateSentryServerTimingHeader } from './serverTimingTracePropagation';
+export { mytracelightHandleError, wrapHandleErrorWithMyTraceLight, instrumentBuild } from './instrumentServer';
+export { generateMyTraceLightServerTimingHeader } from './serverTimingTracePropagation';
 export { remixIntegration } from './integrations/RemixIntegration';

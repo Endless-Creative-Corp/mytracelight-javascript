@@ -3,8 +3,8 @@ import {
   startBrowserTracingNavigationSpan,
   startBrowserTracingPageLoadSpan,
   WINDOW,
-} from '@sentry/browser';
-import type { Client, Integration, Span, TransactionSource } from '@sentry/core';
+} from '@mytracelight/browser';
+import type { Client, Integration, Span, TransactionSource } from '@mytracelight/core';
 import {
   defineIntegration,
   getActiveSpan,
@@ -14,7 +14,7 @@ import {
   NAVIGATION_SPAN_NAME_FALLBACK,
   PAGELOAD_SPAN_NAME_FALLBACK,
   spanToJSON,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import type { ReactElement } from 'react';
 import * as React from 'react';
 import { hoistNonReactStatics } from './hoist-non-react-statics';
@@ -238,7 +238,7 @@ function computeRootMatch(pathname: string): Match {
 }
 
 /**
- * A higher-order component that adds Sentry routing instrumentation to a React Router v4 or v5 `Route` component.
+ * A higher-order component that adds MyTraceLight routing instrumentation to a React Router v4 or v5 `Route` component.
  * When the wrapped `Route` matches, the active pageload/navigation span is renamed to the parameterized route path.
  *
  * The wrapped `Route` must be rendered inside a `Switch`, since the match is read from the `computedMatch` prop
@@ -246,15 +246,15 @@ function computeRootMatch(pathname: string): Match {
  *
  * @example
  * ```jsx
- * const SentryRoute = Sentry.withSentryRouting(Route);
+ * const MyTraceLightRoute = MyTraceLight.withMyTraceLightRouting(Route);
  *
  * <Switch>
- *   <SentryRoute path="/users/:id" component={User} />
+ *   <MyTraceLightRoute path="/users/:id" component={User} />
  * </Switch>
  * ```
  */
 /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-member-access */
-export function withSentryRouting<P extends Record<string, any>, R extends React.ComponentType<P>>(Route: R): R {
+export function withMyTraceLightRouting<P extends Record<string, any>, R extends React.ComponentType<P>>(Route: R): R {
   const componentDisplayName = Route.displayName || Route.name;
 
   const WrappedRoute: React.FC<P> = (props: P) => {
@@ -279,7 +279,7 @@ export function withSentryRouting<P extends Record<string, any>, R extends React
     return <Route {...props} />;
   };
 
-  WrappedRoute.displayName = `sentryRoute(${componentDisplayName})`;
+  WrappedRoute.displayName = `mytracelightRoute(${componentDisplayName})`;
   hoistNonReactStatics(WrappedRoute, Route);
   // @ts-expect-error Setting more specific React Component typing for `R` generic above
   // will break advanced type inference done by react router params:

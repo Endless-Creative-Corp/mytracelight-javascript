@@ -1,10 +1,10 @@
-import { earlyPatchHono } from '@sentry/server-utils';
+import { earlyPatchHono } from '@mytracelight/server-utils';
 import { Hono } from 'hono';
 
 earlyPatchHono(Hono);
 
-export { sentry } from './bun/middleware';
+export { mytracelight } from './bun/middleware';
 
-export * from '@sentry/bun';
+export * from '@mytracelight/bun';
 
 export { init } from './bun/sdk';

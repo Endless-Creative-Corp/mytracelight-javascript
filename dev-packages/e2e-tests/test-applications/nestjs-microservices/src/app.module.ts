@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
 import { ClientsModule, Transport } from '@nestjs/microservices';
-import { SentryGlobalFilter, SentryModule } from '@sentry/nestjs/setup';
+import { MyTraceLightGlobalFilter, MyTraceLightModule } from '@mytracelight/nestjs/setup';
 import { AppController } from './app.controller';
 import { MicroserviceController } from './microservice.controller';
 
 @Module({
   imports: [
-    SentryModule.forRoot(),
+    MyTraceLightModule.forRoot(),
     ClientsModule.register([
       {
         name: 'MATH_SERVICE',
@@ -23,7 +23,7 @@ import { MicroserviceController } from './microservice.controller';
   providers: [
     {
       provide: APP_FILTER,
-      useClass: SentryGlobalFilter,
+      useClass: MyTraceLightGlobalFilter,
     },
   ],
 })

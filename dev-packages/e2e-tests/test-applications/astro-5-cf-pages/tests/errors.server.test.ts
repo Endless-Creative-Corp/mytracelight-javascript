@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 import { HTTP_SERVER } from '@sentry/conventions/op';
 
 // Several requests hit the same isolate, so later ones run with the client the first one cached.
@@ -40,10 +40,10 @@ test('captures an API route error with the Cloudflare-backed server SDK on every
         url: expect.stringContaining(`/api/request-error?request=${i}`),
       },
       sdk: {
-        name: 'sentry.javascript.astro',
+        name: 'mytracelight.javascript.astro',
         packages: [
-          { name: 'npm:@sentry/astro', version: expect.any(String) },
-          { name: 'npm:@sentry/cloudflare', version: expect.any(String) },
+          { name: 'npm:@mytracelight/astro', version: expect.any(String) },
+          { name: 'npm:@mytracelight/cloudflare', version: expect.any(String) },
         ],
       },
     });

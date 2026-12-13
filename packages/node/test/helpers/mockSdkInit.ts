@@ -1,12 +1,12 @@
 import { context, propagation, trace } from '@opentelemetry/api';
-import { createTransport, getMainCarrier, resolvedSyncPromise } from '@sentry/core';
+import { createTransport, getMainCarrier, resolvedSyncPromise } from '@mytracelight/core';
 import { init } from '../../src/sdk';
 import type { NodeClientOptions } from '../../src/types';
 
 const PUBLIC_DSN = 'https://username@domain/123';
 
 export function resetGlobals(): void {
-  getMainCarrier().__SENTRY__ = undefined;
+  getMainCarrier().__MYTRACELIGHT__ = undefined;
 }
 
 export function mockSdkInit(options?: Partial<NodeClientOptions>) {

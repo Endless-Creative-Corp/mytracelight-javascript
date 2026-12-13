@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpansUntilSegment } from '@sentry-internal/test-utils';
+import { collectStreamedSpansUntilSegment } from '@mytracelight-internal/test-utils';
 
 test('Instruments mysql in a page that queries the database while it renders', async ({ baseURL }) => {
   const spansPromise = collectStreamedSpansUntilSegment(

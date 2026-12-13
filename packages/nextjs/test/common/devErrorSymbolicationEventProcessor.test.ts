@@ -1,14 +1,14 @@
-import type * as SentryCore from '@sentry/core';
-import type { Event, EventHint, SpanJSON } from '@sentry/core';
-import type * as SentryCoreServer from '@sentry/core/server';
-import { GLOBAL_OBJ } from '@sentry/core';
+import type * as MyTraceLightCore from '@mytracelight/core';
+import type { Event, EventHint, SpanJSON } from '@mytracelight/core';
+import type * as MyTraceLightCoreServer from '@mytracelight/core/server';
+import { GLOBAL_OBJ } from '@mytracelight/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { devErrorSymbolicationEventProcessor } from '../../src/common/devErrorSymbolicationEventProcessor';
 import { URL_FULL } from '@sentry/conventions/attributes';
 
-vi.mock('@sentry/core', async () => {
-  const actual = await vi.importActual<typeof SentryCore>('@sentry/core');
-  const { nodeStackLineParser } = await vi.importActual<typeof SentryCoreServer>('@sentry/core/server');
+vi.mock('@mytracelight/core', async () => {
+  const actual = await vi.importActual<typeof MyTraceLightCore>('@mytracelight/core');
+  const { nodeStackLineParser } = await vi.importActual<typeof MyTraceLightCoreServer>('@mytracelight/core/server');
   const stackParser = actual.createStackParser(nodeStackLineParser());
   return {
     ...actual,

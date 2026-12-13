@@ -1,19 +1,19 @@
-import { warnOnIgnoredAutoInstrumentOption } from '@sentry/bundler-plugins/core';
+import { warnOnIgnoredAutoInstrumentOption } from '@mytracelight/bundler-plugins/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { sentryCloudflareVitePlugin } from '../../src/vite/index';
+import { mytracelightCloudflareVitePlugin } from '../../src/vite/index';
 
-vi.mock('@sentry/bundler-plugins/core', async importOriginal => ({
+vi.mock('@mytracelight/bundler-plugins/core', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   warnOnIgnoredAutoInstrumentOption: vi.fn(),
 }));
 
-const AUTO_INSTRUMENT_PLUGIN = 'sentry-cloudflare-auto-instrument';
+const AUTO_INSTRUMENT_PLUGIN = 'mytracelight-cloudflare-auto-instrument';
 
-function pluginNames(options?: Parameters<typeof sentryCloudflareVitePlugin>[0]): string[] {
-  return sentryCloudflareVitePlugin(options).map(plugin => plugin.name);
+function pluginNames(options?: Parameters<typeof mytracelightCloudflareVitePlugin>[0]): string[] {
+  return mytracelightCloudflareVitePlugin(options).map(plugin => plugin.name);
 }
 
-describe('sentryCloudflareVitePlugin', () => {
+describe('mytracelightCloudflareVitePlugin', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -48,6 +48,6 @@ describe('sentryCloudflareVitePlugin', () => {
   });
 
   it('returns an inert orchestrion plugin when build-time instrumentation is disabled', () => {
-    expect(pluginNames({ buildTimeInstrumentation: false })).toContain('sentry-orchestrion-disabled');
+    expect(pluginNames({ buildTimeInstrumentation: false })).toContain('mytracelight-orchestrion-disabled');
   });
 });

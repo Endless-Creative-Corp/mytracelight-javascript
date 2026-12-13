@@ -5,7 +5,7 @@ import { LinkTo } from '@ember/routing';
   {{pageTitle "Ember Vite"}}
 
   <div class="app">
-    <h1>Sentry Ember Vite E2E Test</h1>
+    <h1>MyTraceLight Ember Vite E2E Test</h1>
     <nav>
       <LinkTo @route="index">Errors</LinkTo>
       |

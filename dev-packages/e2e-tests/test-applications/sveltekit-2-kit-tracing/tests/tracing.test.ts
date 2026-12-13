@@ -4,7 +4,7 @@ import {
   collectStreamedSpansUntilSegment,
   getSpanOp,
   waitForStreamedSpan,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 import { waitForInitialPageload } from './utils';
 
 test('capture a distributed pageload trace', async ({ page }) => {

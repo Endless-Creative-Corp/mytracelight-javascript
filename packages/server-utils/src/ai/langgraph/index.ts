@@ -1,4 +1,4 @@
-import { SPAN_STATUS_ERROR, startSpan } from '@sentry/core';
+import { SPAN_STATUS_ERROR, startSpan } from '@mytracelight/core';
 import { runGenAiSpanEnd, runGenAiSpanStart } from '../core/span-hooks';
 import { createLangChainCallbackHandler } from '../langchain';
 import type { BaseChatModel } from '../langchain/types';
@@ -17,7 +17,7 @@ import {
 // fire synchronously inside that call, and skip the graph so the options passed explicitly win.
 let _insideManualInstrumentation = false;
 
-const SENTRY_PATCHED = '__sentry_patched__';
+const MYTRACELIGHT_PATCHED = '__sentry_patched__';
 const INSTRUMENTED_GRAPHS = new WeakSet<object>();
 
 /** Whether manual `instrumentStateGraph()`/`instrumentCreateReactAgent()` is creating a graph right now. */
@@ -43,11 +43,11 @@ export function instrumentStateGraphCompile(
   originalCompile: (...args: unknown[]) => CompiledGraph,
   options: LangGraphOptions,
 ): (...args: unknown[]) => CompiledGraph {
-  if (Object.prototype.hasOwnProperty.call(originalCompile, SENTRY_PATCHED)) {
+  if (Object.prototype.hasOwnProperty.call(originalCompile, MYTRACELIGHT_PATCHED)) {
     return originalCompile;
   }
 
-  const sentryHandler = createLangChainCallbackHandler(getBooleanRecordingOptions(options));
+  const mytracelightHandler = createLangChainCallbackHandler(getBooleanRecordingOptions(options));
 
   const wrapped = new Proxy(originalCompile, {
     apply(target, thisArg, args: unknown[]): CompiledGraph {
@@ -58,13 +58,13 @@ export function instrumentStateGraphCompile(
 
       const compiledGraph = runManually(() => Reflect.apply(target, thisArg, args));
       const compileOptions = args.length > 0 ? (args[0] as Record<string, unknown>) : {};
-      instrumentCompiledGraph(compiledGraph, compileOptions, options, undefined, sentryHandler);
+      instrumentCompiledGraph(compiledGraph, compileOptions, options, undefined, mytracelightHandler);
 
       return compiledGraph;
     },
   });
 
-  Object.defineProperty(wrapped, SENTRY_PATCHED, { value: true, enumerable: false });
+  Object.defineProperty(wrapped, MYTRACELIGHT_PATCHED, { value: true, enumerable: false });
   return wrapped;
 }
 
@@ -76,7 +76,7 @@ export function instrumentCompiledGraph(
   compileOptions: Record<string, unknown>,
   options: LangGraphOptions,
   llm: BaseChatModel | null | undefined,
-  sentryCallbackHandler: unknown,
+  mytracelightCallbackHandler: unknown,
 ): void {
   if (!graph || typeof graph !== 'object' || INSTRUMENTED_GRAPHS.has(graph)) {
     return;
@@ -92,7 +92,7 @@ export function instrumentCompiledGraph(
       compileOptions,
       options,
       llm,
-      sentryCallbackHandler,
+      mytracelightCallbackHandler,
     );
   }
   if (typeof stream === 'function') {
@@ -102,7 +102,7 @@ export function instrumentCompiledGraph(
       compileOptions,
       options,
       llm,
-      sentryCallbackHandler,
+      mytracelightCallbackHandler,
     );
   }
 }
@@ -118,7 +118,7 @@ export function instrumentCompiledGraphInvoke(
   compileOptions: Record<string, unknown>,
   options: LangGraphOptions,
   llm?: BaseChatModel | null,
-  sentryCallbackHandler?: unknown,
+  mytracelightCallbackHandler?: unknown,
 ): (...args: unknown[]) => Promise<unknown> {
   return new Proxy(originalInvoke, {
     apply(target, thisArg, args: unknown[]): Promise<unknown> {
@@ -132,7 +132,7 @@ export function instrumentCompiledGraphInvoke(
             compileOptions,
             recording,
             llm,
-            sentryCallbackHandler,
+            mytracelightCallbackHandler,
           );
           runGenAiSpanStart(options, span, call);
           const result = await callInvoke(graphInstance, () => Reflect.apply(target, thisArg, args));
@@ -162,11 +162,11 @@ export function instrumentCreateReactAgent(
   originalCreateReactAgent: (...args: unknown[]) => CompiledGraph,
   options: LangGraphOptions = {},
 ): (...args: unknown[]) => CompiledGraph {
-  if (Object.prototype.hasOwnProperty.call(originalCreateReactAgent, SENTRY_PATCHED)) {
+  if (Object.prototype.hasOwnProperty.call(originalCreateReactAgent, MYTRACELIGHT_PATCHED)) {
     return originalCreateReactAgent;
   }
 
-  const sentryHandler = createLangChainCallbackHandler(getBooleanRecordingOptions(options));
+  const mytracelightHandler = createLangChainCallbackHandler(getBooleanRecordingOptions(options));
 
   const wrapped = new Proxy(originalCreateReactAgent, {
     apply(target, thisArg, args: unknown[]): CompiledGraph {
@@ -182,13 +182,13 @@ export function instrumentCreateReactAgent(
       const compiledGraph = runManually(() => Reflect.apply(target, thisArg, args));
 
       const compileOptions: Record<string, unknown> = agentName ? { name: agentName } : {};
-      instrumentCompiledGraph(compiledGraph, compileOptions, options, llm, sentryHandler);
+      instrumentCompiledGraph(compiledGraph, compileOptions, options, llm, mytracelightHandler);
 
       return compiledGraph;
     },
   });
 
-  Object.defineProperty(wrapped, SENTRY_PATCHED, { value: true, enumerable: false });
+  Object.defineProperty(wrapped, MYTRACELIGHT_PATCHED, { value: true, enumerable: false });
   return wrapped;
 }
 
@@ -203,7 +203,7 @@ export function instrumentCreateReactAgent(
  *
  * @example
  * ```typescript
- * import { instrumentStateGraph } from '@sentry/cloudflare';
+ * import { instrumentStateGraph } from '@mytracelight/cloudflare';
  * import { StateGraph } from '@langchain/langgraph';
  *
  * const graph = new StateGraph(MessagesAnnotation)

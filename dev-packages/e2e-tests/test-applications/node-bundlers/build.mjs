@@ -1,5 +1,5 @@
 // Bundles the entrypoint for every target four ways, each a directly-runnable bundle:
-//   - `plain` / `plugin`:                   graphql inlined. Only `plugin` (with the Sentry plugin)
+//   - `plain` / `plugin`:                   graphql inlined. Only `plugin` (with the MyTraceLight plugin)
 //                                           build-time instruments it. Run without `--import`.
 //   - `plain-external` / `plugin-external`: graphql kept external, so it is resolved from node_modules
 //                                           at runtime and the `--import` hook can transform it as it
@@ -8,11 +8,11 @@
 import { rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { sentryEsbuildPlugin as sentryAwsServerlessEsbuildPlugin } from '@sentry/aws-serverless/esbuild';
-import { sentryEsbuildPlugin } from '@sentry/node/esbuild';
-import { sentryRollupPlugin } from '@sentry/node/rollup';
-import { sentryVitePlugin } from '@sentry/node/vite';
-import { sentryWebpackPlugin } from '@sentry/node/webpack';
+import { mytracelightEsbuildPlugin as mytracelightAwsServerlessEsbuildPlugin } from '@mytracelight/aws-serverless/esbuild';
+import { mytracelightEsbuildPlugin } from '@mytracelight/node/esbuild';
+import { mytracelightRollupPlugin } from '@mytracelight/node/rollup';
+import { mytracelightVitePlugin } from '@mytracelight/node/vite';
+import { mytracelightWebpackPlugin } from '@mytracelight/node/webpack';
 import { bundle as esbuild } from './bundlers/esbuild.mjs';
 import { bundle as rolldown } from './bundlers/rolldown.mjs';
 import { bundle as rollup } from './bundlers/rollup.mjs';
@@ -26,17 +26,17 @@ const BUNDLERS = { esbuild, rollup, rolldown, vite, webpack };
 
 // Rolldown consumes the Rollup plugin.
 const PLUGINS = {
-  '@sentry/node': {
-    esbuild: sentryEsbuildPlugin,
-    rollup: sentryRollupPlugin,
-    rolldown: sentryRollupPlugin,
-    vite: sentryVitePlugin,
-    webpack: sentryWebpackPlugin,
+  '@mytracelight/node': {
+    esbuild: mytracelightEsbuildPlugin,
+    rollup: mytracelightRollupPlugin,
+    rolldown: mytracelightRollupPlugin,
+    vite: mytracelightVitePlugin,
+    webpack: mytracelightWebpackPlugin,
   },
-  '@sentry/aws-serverless': { esbuild: sentryAwsServerlessEsbuildPlugin },
+  '@mytracelight/aws-serverless': { esbuild: mytracelightAwsServerlessEsbuildPlugin },
 };
 
-// Every Sentry plugin instance adds a `beforeExit` listener, and this process creates one per plugin build.
+// Every MyTraceLight plugin instance adds a `beforeExit` listener, and this process creates one per plugin build.
 process.setMaxListeners(2 * TARGETS.length + 1);
 
 rmSync(join(__dirname, 'dist'), { recursive: true, force: true });
@@ -44,8 +44,8 @@ rmSync(join(__dirname, 'dist'), { recursive: true, force: true });
 for (const { name, bundler, sdk, entry } of TARGETS) {
   const bundle = BUNDLERS[bundler];
   // No auth/release/telemetry — we only care about the build-time transforms and defines.
-  // `sentryRollupPlugin` returns an array of plugins, the others a single plugin.
-  const makeSentryPlugins = () =>
+  // `mytracelightRollupPlugin` returns an array of plugins, the others a single plugin.
+  const makeMyTraceLightPlugins = () =>
     [
       PLUGINS[sdk][bundler]({
         telemetry: false,
@@ -64,7 +64,7 @@ for (const { name, bundler, sdk, entry } of TARGETS) {
       entry: join(__dirname, 'src', entry),
       outDir: join(__dirname, 'dist', name, 'dist', variant),
       external,
-      plugins: withPlugin ? makeSentryPlugins() : [],
+      plugins: withPlugin ? makeMyTraceLightPlugins() : [],
     });
   }
 

@@ -1,6 +1,6 @@
 import * as http from 'node:http';
-import type { Client, Envelope, IntegrationFn } from '@sentry/core';
-import { debug, defineIntegration, serializeEnvelope, suppressTracing } from '@sentry/core';
+import type { Client, Envelope, IntegrationFn } from '@mytracelight/core';
+import { debug, defineIntegration, serializeEnvelope, suppressTracing } from '@mytracelight/core';
 
 type SpotlightConnectionOptions = {
   /**
@@ -49,7 +49,7 @@ function connectToSpotlight(client: Client, options: Required<SpotlightConnectio
 
   client.on('beforeEnvelope', (envelope: Envelope) => {
     if (failedRequests > 3) {
-      debug.warn('[Spotlight] Disabled Sentry -> Spotlight integration due to too many failed requests');
+      debug.warn('[Spotlight] Disabled MyTraceLight -> Spotlight integration due to too many failed requests');
       return;
     }
 

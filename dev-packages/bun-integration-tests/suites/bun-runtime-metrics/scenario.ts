@@ -1,13 +1,13 @@
-import * as Sentry from '@sentry/bun';
-import { loggingTransport } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/bun';
+import { loggingTransport } from '@mytracelight-internal/node-integration-tests';
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   release: '1.0.0',
   environment: 'test',
   transport: loggingTransport,
   integrations: [
-    Sentry.bunRuntimeMetricsIntegration({
+    MyTraceLight.bunRuntimeMetricsIntegration({
       collectionIntervalMs: 1000,
     }),
   ],
@@ -15,7 +15,7 @@ Sentry.init({
 
 async function run(): Promise<void> {
   await new Promise<void>(resolve => setTimeout(resolve, 1100));
-  await Sentry.flush();
+  await MyTraceLight.flush();
 }
 
 // eslint-disable-next-line @typescript-eslint/no-floating-promises

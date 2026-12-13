@@ -1,6 +1,6 @@
 const xhr = new XMLHttpRequest();
 
-xhr.open('POST', 'http://sentry-test.io/foo');
+xhr.open('POST', 'http://mytracelight-test.io/foo');
 xhr.setRequestHeader('Accept', 'application/json');
 xhr.setRequestHeader('Content-Type', 'application/json');
 

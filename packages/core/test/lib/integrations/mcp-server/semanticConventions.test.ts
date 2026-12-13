@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as currentScopes from '../../../../src/currentScopes';
-import { wrapMcpServerWithSentry } from '../../../../src/integrations/mcp-server';
+import { wrapMcpServerWithMyTraceLight } from '../../../../src/integrations/mcp-server';
 import * as tracingModule from '../../../../src/tracing/trace';
 import type { Span } from '../../../../src/types/span';
 import { createMockClient, createMockMcpServer, createMockTransport } from './testUtils';
@@ -22,7 +22,7 @@ describe('MCP Server Semantic Conventions', () => {
 
     beforeEach(() => {
       mockMcpServer = createMockMcpServer();
-      wrappedMcpServer = wrapMcpServerWithSentry(mockMcpServer, { recordInputs: true, recordOutputs: true });
+      wrappedMcpServer = wrapMcpServerWithMyTraceLight(mockMcpServer, { recordInputs: true, recordOutputs: true });
       mockTransport = createMockTransport();
       mockTransport.sessionId = 'test-session-123';
     });
@@ -198,7 +198,7 @@ describe('MCP Server Semantic Conventions', () => {
             'mcp.transport': 'StreamableHTTPServerTransport',
             'network.transport': 'tcp',
             'network.protocol.version': '2.0',
-            // Sentry-specific
+            // MyTraceLight-specific
             'sentry.op': 'mcp.server',
             'sentry.origin': 'auto.function.mcp_server',
             'sentry.segment.name.source': 'route',
@@ -545,7 +545,7 @@ describe('MCP Server Semantic Conventions', () => {
     });
 
     it('should capture tool result metadata but not content when recordOutputs is false', async () => {
-      const server = wrapMcpServerWithSentry(createMockMcpServer(), { recordOutputs: false });
+      const server = wrapMcpServerWithMyTraceLight(createMockMcpServer(), { recordOutputs: false });
       const transport = createMockTransport();
       await server.connect(transport);
 
@@ -572,7 +572,7 @@ describe('MCP Server Semantic Conventions', () => {
     });
 
     it('should capture prompt result metadata but not content when recordOutputs is false', async () => {
-      const server = wrapMcpServerWithSentry(createMockMcpServer(), { recordOutputs: false });
+      const server = wrapMcpServerWithMyTraceLight(createMockMcpServer(), { recordOutputs: false });
       const transport = createMockTransport();
       await server.connect(transport);
 
@@ -599,7 +599,7 @@ describe('MCP Server Semantic Conventions', () => {
     });
 
     it('should capture notification metadata but not logging message when recordInputs is false', async () => {
-      const server = wrapMcpServerWithSentry(createMockMcpServer(), { recordInputs: false });
+      const server = wrapMcpServerWithMyTraceLight(createMockMcpServer(), { recordInputs: false });
       const transport = createMockTransport();
       await server.connect(transport);
 
@@ -633,7 +633,7 @@ describe('MCP Server Semantic Conventions', () => {
 
     beforeEach(() => {
       getClientSpy.mockReturnValue(createMockClient(true, undefined, 'stream'));
-      wrappedMcpServer = wrapMcpServerWithSentry(createMockMcpServer(), { recordInputs: true, recordOutputs: true });
+      wrappedMcpServer = wrapMcpServerWithMyTraceLight(createMockMcpServer(), { recordInputs: true, recordOutputs: true });
       mockTransport = createMockTransport();
       mockTransport.sessionId = 'test-session-123';
     });

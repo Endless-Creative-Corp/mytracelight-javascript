@@ -1,4 +1,4 @@
-import { flush } from '@sentry/node';
+import { flush } from '@mytracelight/node';
 import { defineHandler } from 'nitro/h3';
 
 export default defineHandler(async () => {

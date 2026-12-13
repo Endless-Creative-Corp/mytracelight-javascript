@@ -25,19 +25,19 @@ export default defineNuxtConfig({
     '/rendering-modes/pre-rendered-page': { prerender: true },
   },
 
-  modules: ['@pinia/nuxt', '@sentry/nuxt/module'],
+  modules: ['@pinia/nuxt', '@mytracelight/nuxt/module'],
   runtimeConfig: {
     public: {
-      sentry: {
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      mytracelight: {
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       },
       traceLifecycle: process.env.E2E_TEST_TRACE_LIFECYCLE,
     },
   },
   nitro: {
     ...(cloudflare && {
-      // Like `cloudflare_module`, and also exports the `$DurableObject` class from the Worker. The Sentry module sets
-      // up the SDK from `sentry.cloudflare.config.ts`, because the Nitro preset does not use `sentry.server.config.ts`.
+      // Like `cloudflare_module`, and also exports the `$DurableObject` class from the Worker. The MyTraceLight module sets
+      // up the SDK from `mytracelight.cloudflare.config.ts`, because the Nitro preset does not use `mytracelight.server.config.ts`.
       preset: 'cloudflare_durable',
       cloudflare: { nodeCompat: true, deployConfig: false },
       // The bundled `mysql` driver pulls in `readable-stream`, whose base `require('stream')` has no

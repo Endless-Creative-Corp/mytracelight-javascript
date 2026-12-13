@@ -1,6 +1,6 @@
 import express from 'express';
 import OpenAI from 'openai';
-import { openAiChatCompletion, startMockServer } from '@sentry-internal/node-integration-tests';
+import { openAiChatCompletion, startMockServer } from '@mytracelight-internal/node-integration-tests';
 
 function startMockOpenAiServer() {
   const app = express();

@@ -12,13 +12,13 @@ import { installGlobals } from '@remix-run/node';
 import { RemixServer } from '@remix-run/react';
 import isbot from 'isbot';
 import { renderToPipeableStream } from 'react-dom/server';
-import * as Sentry from '@sentry/remix';
+import * as MyTraceLight from '@mytracelight/remix';
 
 installGlobals();
 
 const ABORT_DELAY = 5_000;
 
-Sentry.init({
+MyTraceLight.init({
   environment: 'qa', // dynamic sampling bias to keep transactions
   dsn: process.env.E2E_TEST_DSN,
   tunnel: 'http://localhost:3031/', // proxy server
@@ -26,10 +26,10 @@ Sentry.init({
 });
 
 const handleErrorImpl = () => {
-  Sentry.setTag('remix-test-tag', 'remix-test-value');
+  MyTraceLight.setTag('remix-test-tag', 'remix-test-value');
 };
 
-export const handleError = Sentry.wrapHandleErrorWithSentry(handleErrorImpl);
+export const handleError = MyTraceLight.wrapHandleErrorWithMyTraceLight(handleErrorImpl);
 
 export default function handleRequest(
   request: Request,

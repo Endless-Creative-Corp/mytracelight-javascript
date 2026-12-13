@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { SDK_VERSION } from '@sentry/core';
+import { SDK_VERSION } from '@mytracelight/core';
 import {
   SENTRY_IS_LOCALHOST,
   CULTURE_CALENDAR,
@@ -21,16 +21,16 @@ import {
   SENTRY_OP,
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 import { collectStreamedSpans, getSpanOp, waitForStreamedSpan } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('captures streamed interaction span tree. @firefox', async ({ browserName, getLocalTestUrl, page }) => {
+mytracelightTest('captures streamed interaction span tree. @firefox', async ({ browserName, getLocalTestUrl, page }) => {
   const supportedBrowsers = ['chromium', 'firefox'];
 
-  sentryTest.skip(!supportedBrowsers.includes(browserName));
+  mytracelightTest.skip(!supportedBrowsers.includes(browserName));
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const spans = collectStreamedSpans(page);
@@ -50,7 +50,7 @@ sentryTest('captures streamed interaction span tree. @firefox', async ({ browser
   await page.locator('.clicked[data-test-id=interaction-button]').isVisible();
 
   const interactionSegmentSpan = await interactionPromise;
-  await page.evaluate(() => (window as any).Sentry.flush());
+  await page.evaluate(() => (window as any).MyTraceLight.flush());
   const interactionSpanTree = spans.filter(
     span =>
       span.span_id === interactionSegmentSpan.span_id ||
@@ -102,7 +102,7 @@ sentryTest('captures streamed interaction span tree. @firefox', async ({ browser
       },
       [SENTRY_SDK_NAME]: {
         type: 'string',
-        value: 'sentry.javascript.browser',
+        value: 'mytracelight.javascript.browser',
       },
       [SENTRY_SDK_VERSION]: {
         type: 'string',
@@ -163,7 +163,7 @@ sentryTest('captures streamed interaction span tree. @firefox', async ({ browser
       },
       [SENTRY_SDK_NAME]: {
         type: 'string',
-        value: 'sentry.javascript.browser',
+        value: 'mytracelight.javascript.browser',
       },
       [SENTRY_SDK_VERSION]: {
         type: 'string',

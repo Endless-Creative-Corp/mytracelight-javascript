@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
-// This app wraps its routes (in `src/sentry-routes.tsx`) BEFORE `Sentry.init()` runs. That these
+// This app wraps its routes (in `src/mytracelight-routes.tsx`) BEFORE `MyTraceLight.init()` runs. That these
 // pageload/navigation spans are still emitted with parameterized route names proves the
-// `@sentry/react/react-router` setup is order-independent w.r.t. init - see MIGRATION.md.
+// `@mytracelight/react/react-router` setup is order-independent w.r.t. init - see MIGRATION.md.
 
 test('sends a pageload span with a parameterized route name (no hooks passed to the integration)', async ({ page }) => {
   const spanPromise = waitForStreamedSpan('react-router-router-entry', span => {

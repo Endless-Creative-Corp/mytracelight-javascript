@@ -1,5 +1,5 @@
-import { debug } from '@sentry/core';
-import type { Span } from '@sentry/core';
+import { debug } from '@mytracelight/core';
+import type { Span } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../../debug-build';
 
 /** How a gen_ai call ended, as passed to {@link GenAiSpanHooks.onSpanEnd}. */

@@ -1,13 +1,13 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  modules: ['@sentry/nuxt/module'],
+  modules: ['@mytracelight/nuxt/module'],
   imports: {
     autoImport: false,
   },
   runtimeConfig: {
     public: {
-      sentry: {
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      mytracelight: {
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       },
     },
   },

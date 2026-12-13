@@ -1,6 +1,6 @@
 import type { TracingChannel, TracingChannelSubscribers } from 'node:diagnostics_channel';
 import type { AsyncLocalStorage } from 'node:async_hooks';
-import type { ExclusiveEventHintOrCaptureContext, Span } from '@sentry/core';
+import type { ExclusiveEventHintOrCaptureContext, Span } from '@mytracelight/core';
 import {
   debug,
   captureException,
@@ -9,7 +9,7 @@ import {
   getAsyncContextStrategy,
   getMainCarrier,
   withActiveSpan,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { DEBUG_BUILD } from './debug-build';
 import { ERROR_TYPE } from '@sentry/conventions/attributes';
 
@@ -31,7 +31,7 @@ export type TracingChannelPayloadWithSpan<TData extends object> = TData & {
 /*
  * A type patch so that we don't have to handle all subscription types.
  */
-export interface SentryTracingChannel<TData extends object = object> extends Omit<
+export interface MyTraceLightTracingChannel<TData extends object = object> extends Omit<
   TracingChannel<TData, TracingChannelPayloadWithSpan<TData>>,
   'subscribe' | 'unsubscribe'
 > {
@@ -47,7 +47,7 @@ export interface TracingChannelLifeCycleOptions<TData extends object = object> {
   beforeSpanEnd?: (span: Span, data: TracingChannelPayloadWithSpan<TData>) => void;
 
   /**
-   * Whether a thrown error is captured as a Sentry event. The span is always marked with error status regardless. Defaults to `false`.
+   * Whether a thrown error is captured as a MyTraceLight event. The span is always marked with error status regardless. Defaults to `false`.
    * You can alternatively pass a function that sets the ExclusiveEventHintOrCaptureContext on the captured error.
    * Set `true` for instrumentations that own the error boundary, (e.g: route handlers)
    * For database drivers, it is not recommended to set this at all.
@@ -76,7 +76,7 @@ export interface TracingChannelBindingHandle<TData extends object = object> {
   /**
    * The tracing channel with the span bound into async context.
    */
-  channel: SentryTracingChannel<TData>;
+  channel: MyTraceLightTracingChannel<TData>;
 
   /**
    * Tears down the binding: unsubscribes lifecycle handlers, when present, and unbinds the start store.
@@ -128,7 +128,7 @@ export function bindTracingChannelToSpan<TData extends object>(
     };
   };
 
-  // Apply Sentry error status + attributes (and capture, if configured) to a span. Shared by the
+  // Apply MyTraceLight error status + attributes (and capture, if configured) to a span. Shared by the
   // channel `error` lifecycle and the deferred `end` util so the two can't drift.
   const annotateSpanError = (span: Span, error: unknown): void => {
     if (opts?.captureError) {
@@ -237,7 +237,7 @@ export function bindSpanToChannelStore<TData extends object>(
   // bindStore activates the ALS for the traced call; any getStore() inside it returns the value bound for that context.
   // 1. Produce: Binds the span to the active context via withActiveSpan(span), and returns the store for the active context.
   // 2. Bind: the courier hands that opaque value to channel.start.bindStore(asyncLocalStorage, producer), which runs the traced op inside asyncLocalStorage.run(value, …); it never inspects the value.
-  // 3. Read: inside the op, Sentry's scope machinery calls getScopes() → asyncStorage.getStore() on that same ALS, so getCurrentScope/getIsolationScope/getActiveSpan resolve to the scope carrying our span.
+  // 3. Read: inside the op, MyTraceLight's scope machinery calls getScopes() → asyncStorage.getStore() on that same ALS, so getCurrentScope/getIsolationScope/getActiveSpan resolve to the scope carrying our span.
   // 4. Nest: any child span started in the traced op parents to that active span.
   channel.start.bindStore(asyncLocalStorage, (data: TracingChannelPayloadWithSpan<TData>) => {
     // Stash the caller's store before we swap in the span store, so `asyncStart` can restore it for

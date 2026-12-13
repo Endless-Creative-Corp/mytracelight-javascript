@@ -1,5 +1,5 @@
-import type { IntegrationFn } from '@sentry/core';
-import { consoleSandbox, defineIntegration, getClient } from '@sentry/core';
+import type { IntegrationFn } from '@mytracelight/core';
+import { consoleSandbox, defineIntegration, getClient } from '@mytracelight/core';
 import { addFeedbackTool } from './addFeedbackTool';
 import type { FeedbackToolOptions } from './createFeedbackTool';
 import type { ErrorHintFilter } from './errorHints';
@@ -23,11 +23,11 @@ const _mcpFeedbackIntegration = ((options: McpFeedbackIntegrationOptions = {}) =
   return {
     name: INTEGRATION_NAME,
     setup(client) {
-      // A second copy of `@sentry/core` keeps its scopes apart, so it would see no client and every report would fail.
+      // A second copy of `@mytracelight/core` keeps its scopes apart, so it would see no client and every report would fail.
       if (getClient() !== client) {
         consoleSandbox(() => {
           console.warn(
-            '[Sentry] `mcpFeedbackIntegration` is off: `@sentry/mcp` is on a different version than your Sentry SDK. Keep all `@sentry/*` packages on the same version.',
+            '[MyTraceLight] `mcpFeedbackIntegration` is off: `@mytracelight/mcp` is on a different version than your MyTraceLight SDK. Keep all `@mytracelight/*` packages on the same version.',
           );
         });
         return;
@@ -42,7 +42,7 @@ const _mcpFeedbackIntegration = ((options: McpFeedbackIntegrationOptions = {}) =
 
 /**
  * Adds a tool that lets agents report friction with the server's tools to every MCP SDK `McpServer` that
- * `wrapMcpServerWithSentry` wraps, automatically or by hand. Reports are sent to Sentry as User Feedback, tagged with
+ * `wrapMcpServerWithMyTraceLight` wraps, automatically or by hand. Reports are sent to MyTraceLight as User Feedback, tagged with
  * `feedback.kind`, `feedback.impact` and `feedback.tool`.
  *
  * Errors from the server's other tools also tell the agent about the feedback tool, unless `errorHints` is `false`.
@@ -52,12 +52,12 @@ const _mcpFeedbackIntegration = ((options: McpFeedbackIntegrationOptions = {}) =
  *
  * @example
  * ```ts
- * Sentry.init({
+ * MyTraceLight.init({
  *   dsn,
  *   integrations: [mcpFeedbackIntegration({ serverName: 'Acme' })],
  * });
  *
- * // Wrapped automatically, or with `Sentry.wrapMcpServerWithSentry(server)`.
+ * // Wrapped automatically, or with `MyTraceLight.wrapMcpServerWithMyTraceLight(server)`.
  * const server = new McpServer({ name: 'acme', version: '1.0.0' });
  * ```
  */

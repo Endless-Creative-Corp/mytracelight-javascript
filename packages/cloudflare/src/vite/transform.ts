@@ -21,21 +21,21 @@ import {
   wrapLocalBinding,
   wrapSpecifierExports,
   type WrapExpression,
-} from '@sentry/bundler-plugins/rewriter';
+} from '@mytracelight/bundler-plugins/rewriter';
 import type MagicString from 'magic-string';
 import { DEFAULT_EXPORT, type ExportName, type SameWorkerBinding } from './wranglerConfig';
 import { detectWorkerEntrypointClasses } from './workerEntrypoint';
-import { stringifyForCodeInjection } from '@sentry/core';
+import { stringifyForCodeInjection } from '@mytracelight/core';
 
 export type { BaseNode, ProgramBody };
 
-const MERGED_OPTIONS_IDENTIFIER = '__SENTRY_OPTIONS__';
+const MERGED_OPTIONS_IDENTIFIER = '__MYTRACELIGHT_OPTIONS__';
 
 // Read by `CloudflareClient` for the default `serverName` and the runtime version.
-const WORKER_INFO_GLOBAL = '__SENTRY_CLOUDFLARE_WORKER__';
+const WORKER_INFO_GLOBAL = '__MYTRACELIGHT_CLOUDFLARE_WORKER__';
 
 /**
- * The kind of Sentry wrapper to apply to an exported class.
+ * The kind of MyTraceLight wrapper to apply to an exported class.
  *
  * `durableObject` and `workflow` are keyed by name from the wrangler config
  * (`durable_objects.bindings`, `workflows`), since those class names are
@@ -51,20 +51,20 @@ export type ClassWrapperKind = 'durableObject' | 'agent' | 'workflow' | 'workerE
 const DEFAULT_IMPORT = 'default';
 
 /**
- * The `@sentry/cloudflare` helper each wrapper kind emits. All share the same
+ * The `@mytracelight/cloudflare` helper each wrapper kind emits. All share the same
  * `(optionsCallback, Class)` signature. `WorkerEntrypoint` classes use
- * `withSentry`, which runtime-detects the class type and routes accordingly.
+ * `withMyTraceLight`, which runtime-detects the class type and routes accordingly.
  */
 const WRAPPER_METHODS: Record<ClassWrapperKind, string> = {
-  durableObject: 'instrumentDurableObjectWithSentry',
-  agent: 'instrumentAgentWithSentry',
-  workflow: 'instrumentWorkflowWithSentry',
-  workerEntrypoint: 'withSentry',
+  durableObject: 'instrumentDurableObjectWithMyTraceLight',
+  agent: 'instrumentAgentWithMyTraceLight',
+  workflow: 'instrumentWorkflowWithMyTraceLight',
+  workerEntrypoint: 'withMyTraceLight',
 };
 
 export interface TransformContext {
   /**
-   * Exported class name → the kind of Sentry wrapper to apply. Populated from
+   * Exported class name → the kind of MyTraceLight wrapper to apply. Populated from
    * the wrangler config, so the transform can wrap by name without resolving
    * each class's base type.
    */
@@ -77,8 +77,8 @@ export interface TransformContext {
   optionsFn: string;
   /** Import statement prepended when `optionsFn` references a separate module. */
   optionsImport?: string;
-  /** Module the generated code imports `withSentry` and the class wrappers from. Defaults to `@sentry/cloudflare`. */
-  sentryModule?: string;
+  /** Module the generated code imports `withMyTraceLight` and the class wrappers from. Defaults to `@mytracelight/cloudflare`. */
+  mytracelightModule?: string;
   /** @see {@link import('./wranglerConfig').WorkerConfig.sameWorkerBindings} */
   sameWorkerBindings?: readonly SameWorkerBinding[];
   /**
@@ -88,7 +88,7 @@ export interface TransformContext {
    */
   workerInfo?: { name?: string; compatibilityDate?: string };
   /**
-   * Whether `export default <expression>` is wrapped with `withSentry`. False for the worker-entry
+   * Whether `export default <expression>` is wrapped with `withMyTraceLight`. False for the worker-entry
    * module of `@cloudflare/vite-plugin`, whose default export is the user entry's default export,
    * which the entry transform wraps.
    */
@@ -107,10 +107,10 @@ export interface TransformResult {
 }
 
 /**
- * Rewrite the worker entry source to wrap its default export with `withSentry`
- * and any configured class export with its matching Sentry wrapper (see
+ * Rewrite the worker entry source to wrap its default export with `withMyTraceLight`
+ * and any configured class export with its matching MyTraceLight wrapper (see
  * {@link TransformContext.classWrappers}, e.g. Durable Object classes with
- * `instrumentDurableObjectWithSentry`).
+ * `instrumentDurableObjectWithMyTraceLight`).
  *
  * Handles `export class MyDO {}`, the specifier form (`class MyDO {}` …
  * `export { MyDO }` / `export { Foo as MyDO }`), and classes that live in
@@ -164,12 +164,12 @@ export function applyAutoInstrumentTransforms(
   }
 
   if (rewrite.needsImport) {
-    // `prepend` inserts before earlier prepends, yielding: Sentry import, options import, declaration.
+    // `prepend` inserts before earlier prepends, yielding: MyTraceLight import, options import, declaration.
     if (sameWorkerBindings.length > 0) {
       rewrite.prepend(buildMergedOptionsDeclaration(sameWorkerBindings, ctx.optionsFn, state));
     }
     if (ctx.optionsImport) rewrite.prepend(ctx.optionsImport);
-    rewrite.prepend(`import * as __SENTRY__ from '${ctx.sentryModule ?? '@sentry/cloudflare'}';\n`);
+    rewrite.prepend(`import * as __MYTRACELIGHT__ from '${ctx.mytracelightModule ?? '@mytracelight/cloudflare'}';\n`);
   }
 
   if (ctx.workerInfo?.name || ctx.workerInfo?.compatibilityDate) {
@@ -213,8 +213,8 @@ interface TransformState {
    */
   autoWrapped: Set<ExportName>;
   /**
-   * Top-level bindings already assigned an `instrument*WithSentry(...)` result
-   * (`const MyDO = instrumentDurableObjectWithSentry(...)`). Exporting one by
+   * Top-level bindings already assigned an `instrument*WithMyTraceLight(...)` result
+   * (`const MyDO = instrumentDurableObjectWithMyTraceLight(...)`). Exporting one by
    * specifier must report it as wrapped rather than wrap it a second time.
    */
   manuallyWrappedLocals: Set<string>;
@@ -255,7 +255,7 @@ function buildMergedOptionsDeclaration(
  * Workflows, and provides the self-binding fallback for WorkerEntrypoints whose
  * base class this module can't see. Otherwise a structurally-detected
  * `WorkerEntrypoint` subclass (matched by its *local* name) gets wrapped with
- * `withSentry`.
+ * `withMyTraceLight`.
  *
  * `localName` is the binding **in this module** the export refers to, and must be
  * left undefined for `export { X } from '...'`: there the specifier's name belongs
@@ -285,9 +285,9 @@ function resolveWrapperKind(
   return undefined;
 }
 
-/** The `__SENTRY__.<helper>(options, target)` call for a wrapper kind. */
+/** The `__MYTRACELIGHT__.<helper>(options, target)` call for a wrapper kind. */
 function wrapWith(kind: ClassWrapperKind, state: TransformState): WrapExpression {
-  return target => `__SENTRY__.${WRAPPER_METHODS[kind]}(${state.optionsFn}, ${target})`;
+  return target => `__MYTRACELIGHT__.${WRAPPER_METHODS[kind]}(${state.optionsFn}, ${target})`;
 }
 
 /**
@@ -297,12 +297,12 @@ function wrapWith(kind: ClassWrapperKind, state: TransformState): WrapExpression
  */
 function guardedWrapWith(kind: ClassWrapperKind, state: TransformState): WrapExpression {
   return target =>
-    `__SENTRY__._INTERNAL_wrapUnlessInstrumented(__SENTRY__.${WRAPPER_METHODS[kind]}, ${state.optionsFn}, ${target})`;
+    `__MYTRACELIGHT__._INTERNAL_wrapUnlessInstrumented(__MYTRACELIGHT__.${WRAPPER_METHODS[kind]}, ${state.optionsFn}, ${target})`;
 }
 
 function handleDefaultExport(node: ExportDefaultNode, state: TransformState): void {
   // Already wrapped — leave it alone
-  if (isCallToMethod(node.declaration, 'withSentry')) return;
+  if (isCallToMethod(node.declaration, 'withMyTraceLight')) return;
 
   wrapDefaultExport(state.rewrite, node, wrapWith('workerEntrypoint', state));
   state.autoWrapped.add(DEFAULT_EXPORT);
@@ -312,7 +312,7 @@ function handleNamedExport(node: ExportNamedNode, ctx: TransformContext, state: 
   const decl = node.declaration;
 
   // ---- Manually wrapped class export ----
-  // `export const MyDO = instrumentDurableObjectWithSentry(...)` — count it
+  // `export const MyDO = instrumentDurableObjectWithMyTraceLight(...)` — count it
   // as wrapped so the plugin doesn't warn about it, but leave it alone.
   if (decl?.type === 'VariableDeclaration') {
     collectManuallyWrappedClassExports(decl, ctx, state);
@@ -353,12 +353,12 @@ function collectManuallyWrappedClassExports(
 }
 
 /**
- * The class declaration is never renamed (`class __SENTRY_ORIGINAL_MyAgent__`), because that would
+ * The class declaration is never renamed (`class __MYTRACELIGHT_ORIGINAL_MyAgent__`), because that would
  * also rename what the class reports as `Function.prototype.name`, which libraries read to identify
  * the user's class: `@cloudflare/think` hands `this.constructor.name` to the AI SDK as the telemetry
- * `functionId`, and that surfaced as a `gen_ai.invoke_agent __SENTRY_ORIGINAL_MyAgent__` span.
+ * `functionId`, and that surfaced as a `gen_ai.invoke_agent __MYTRACELIGHT_ORIGINAL_MyAgent__` span.
  * The wrapper gets its own binding instead, the same shape as the documented manual
- * `instrument*WithSentry` pattern.
+ * `instrument*WithMyTraceLight` pattern.
  */
 function wrapInlineClassExport(
   exportNode: ExportNamedNode,

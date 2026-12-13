@@ -8,7 +8,7 @@ import {
   makeEsmVariantsFlat,
   makeNPMConfigVariants,
   plugins,
-} from '@sentry-internal/rollup-utils';
+} from '@mytracelight-internal/rollup-utils';
 
 // The orchestrion runtime dependency chain (`@apm-js-collab/tracing-hooks` →
 // `@apm-js-collab/code-transformer` → meriyah/esquery/astring/…) is bundled into this package's
@@ -26,11 +26,11 @@ import {
 //    (https://github.com/vercel/nft/issues/603, https://github.com/nitrojs/nitro/issues/4456).
 //    Bundled, there is no runtime package resolution left to get wrong.
 //
-// `@sentry/*` deps (including `@sentry/server-utils`, from which `register.ts` imports
-// `SENTRY_INSTRUMENTATIONS`) stay external — the base config keeps them out of the bundle, so they
+// `@mytracelight/*` deps (including `@mytracelight/server-utils`, from which `register.ts` imports
+// `MYTRACELIGHT_INSTRUMENTATIONS`) stay external — the base config keeps them out of the bundle, so they
 // resolve from `node_modules` at runtime.
 //
-// Replace `debug` with `src/debug.ts`, which logs through the Sentry logger. `debug` and the
+// Replace `debug` with `src/debug.ts`, which logs through the MyTraceLight logger. `debug` and the
 // `supports-color` it loads read `process.env` at import time, which throws on Deno without env
 // permission. `order: 'pre'` so it resolves `debug` before the base config's resolution does.
 // The vendored callers `require('debug')`, and rolldown hands a `require()` of an ES module its
@@ -130,7 +130,7 @@ function withVendoredChunks(configs) {
 const orchestrionRuntimeHooks = [
   // The side-effecting `--import` entry SDKs reference via a `--import` flag. We pass it through
   // rolldown only to copy it to `build/import-hook.mjs` at the path the package.json `exports` map
-  // expects; `external: /.*/` keeps every import (`@sentry/server-runtime-injection/register`) a
+  // expects; `external: /.*/` keeps every import (`@mytracelight/server-runtime-injection/register`) a
   // runtime resolution against the installed package.
   defineConfig({
     input: 'src/import-hook.mjs',
@@ -147,9 +147,9 @@ export default [
         makeNPMConfigVariants(
           makeBaseNPMConfig({
             // `register.ts` backs `./register` (the Node SDK `require`s it synchronously from
-            // `Sentry.init()`); `hook.mjs` is the async `Module.register()` target, loaded on Node's
+            // `MyTraceLight.init()`); `hook.mjs` is the async `Module.register()` target, loaded on Node's
             // loader thread. Each build registers its own copy, which shares that build's vendored chunks.
-            // `bun.ts` backs `./bun`, which only `@sentry/bun` loads, so Node bundles leave the Bun hook out.
+            // `bun.ts` backs `./bun`, which only `@mytracelight/bun` loads, so Node bundles leave the Bun hook out.
             entrypoints: ['src/register.ts', 'src/hook.mjs', 'src/bun.ts'],
             packageSpecificConfig: {
               plugins: [

@@ -3,7 +3,7 @@ import { DEBUG_BUILD } from '../debug-build';
 import type { ConsoleLevel } from '../types/instrument';
 import { GLOBAL_OBJ } from './worldwide';
 
-export interface SentryDebugLogger {
+export interface MyTraceLightDebugLogger {
   disable(): void;
   enable(): void;
   isEnabled(): boolean;
@@ -23,7 +23,7 @@ export const CONSOLE_LEVELS: readonly ConsoleLevel[] = [
 ] as const;
 
 /** Prefix for logging strings */
-const PREFIX = 'Sentry Logger ';
+const PREFIX = 'MyTraceLight Logger ';
 
 /** This may be mutated by the console instrumentation. */
 export const originalConsoleMethods: Partial<{
@@ -37,7 +37,7 @@ export const originalConsoleMethods: Partial<{
 }> = {};
 
 /**
- * Temporarily disable sentry console instrumentations.
+ * Temporarily disable mytracelight console instrumentations.
  *
  * @param callback The function to run against the original `console` messages
  * @returns The results of the callback
@@ -129,4 +129,4 @@ export const debug = {
   warn,
   /** Log an error. */
   error,
-} satisfies SentryDebugLogger;
+} satisfies MyTraceLightDebugLogger;

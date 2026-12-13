@@ -1,4 +1,4 @@
-import type { FeedbackInternalOptions, FeedbackModalIntegration } from '@sentry/core';
+import type { FeedbackInternalOptions, FeedbackModalIntegration } from '@mytracelight/core';
 import type { ComponentType, h as hType, MouseEventHandler, VNode } from 'preact';
 import { h } from 'preact'; // eslint-disable-line @typescript-eslint/no-unused-vars
 import type * as Hooks from 'preact/hooks';
@@ -142,11 +142,11 @@ export function ScreenshotEditorFactory({
     const [scaleFactor, setScaleFactor] = hooks.useState<number>(1);
 
     const strokeColor = hooks.useMemo((): string => {
-      const sentryFeedback = DOCUMENT.getElementById(options.id);
-      if (!sentryFeedback) {
+      const mytracelightFeedback = DOCUMENT.getElementById(options.id);
+      if (!mytracelightFeedback) {
         return 'white';
       }
-      const computedStyle = getComputedStyle(sentryFeedback);
+      const computedStyle = getComputedStyle(mytracelightFeedback);
       return (
         computedStyle.getPropertyValue('--button-primary-background') ||
         computedStyle.getPropertyValue('--accent-background')

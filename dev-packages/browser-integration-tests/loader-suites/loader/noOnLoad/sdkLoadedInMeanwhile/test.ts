@@ -1,24 +1,24 @@
 import { expect } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
-import { sentryTest, TEST_HOST } from '../../../../utils/fixtures';
+import { mytracelightTest, TEST_HOST } from '../../../../utils/fixtures';
 import { LOADER_CONFIGS } from '../../../../utils/generatePlugin';
 import { envelopeRequestParser, waitForErrorRequestOnUrl } from '../../../../utils/helpers';
 
 const bundle = process.env.PW_BUNDLE || '';
 const isLazy = LOADER_CONFIGS[bundle]?.lazy;
 
-sentryTest('it does not download the SDK if the SDK was loaded in the meanwhile', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('it does not download the SDK if the SDK was loaded in the meanwhile', async ({ getLocalTestUrl, page }) => {
   // When the loader is eager, this does not work and makes no sense
   if (isLazy !== true) {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
   let cdnLoadedCount = 0;
-  let sentryEventCount = 0;
+  let mytracelightEventCount = 0;
 
-  await page.route(/^https:\/\/dsn\.ingest\.sentry\.io\//, route => {
-    sentryEventCount++;
+  await page.route(/^https:\/\/dsn\.ingest\.mytracelight\.io\//, route => {
+    mytracelightEventCount++;
 
     return route.fulfill({
       status: 200,
@@ -53,12 +53,12 @@ sentryTest('it does not download the SDK if the SDK was loaded in the meanwhile'
   // Still loaded the CDN bundle twice
   await expect.poll(() => cdnLoadedCount, { timeout: 15_000 }).toBe(2);
 
-  // But only sent to Sentry once (`waitForErrorRequest` can resolve before the DSN
+  // But only sent to MyTraceLight once (`waitForErrorRequest` can resolve before the DSN
   // `page.route` handler increments — poll until the intercept has run)
-  await expect.poll(() => sentryEventCount, { timeout: 15_000 }).toBe(1);
+  await expect.poll(() => mytracelightEventCount, { timeout: 15_000 }).toBe(1);
 
   // Ensure loader does not overwrite init/config
-  const options = await page.evaluate(() => (window as any).Sentry.getClient()?.getOptions());
+  const options = await page.evaluate(() => (window as any).MyTraceLight.getClient()?.getOptions());
   expect(options?.replaysSessionSampleRate).toBe(0.42);
 
   expect(eventData.exception?.values?.length).toBe(1);

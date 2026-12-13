@@ -3,13 +3,13 @@ import { mkdtempSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { SentryCliAdapter } from '../../src/core/cli';
+import { MyTraceLightCliAdapter } from '../../src/core/cli';
 import { normalizeUserOptions } from '../../src/core/options-mapping';
 
 const { mockSetCommits } = vi.hoisted(() => ({ mockSetCommits: vi.fn() }));
 
-vi.mock('sentry', () => ({
-  createSentrySDK: () => ({ release: { 'set-commits': mockSetCommits } }),
+vi.mock('../../src/core/mytracelight-cli', () => ({
+  createMyTraceLightSDK: () => ({ release: { 'set-commits': mockSetCommits } }),
 }));
 
 describe('setCommits with release.vcsRemote', () => {
@@ -18,7 +18,7 @@ describe('setCommits with release.vcsRemote', () => {
   let head: string;
 
   beforeAll(() => {
-    workDir = mkdtempSync(join(tmpdir(), 'sentry-vcs-remote-'));
+    workDir = mkdtempSync(join(tmpdir(), 'mytracelight-vcs-remote-'));
     previousCwd = process.cwd();
     process.chdir(workDir);
     const git = (...args: string[]): string => execFileSync('git', args, { cwd: workDir }).toString().trim();
@@ -37,7 +37,7 @@ describe('setCommits with release.vcsRemote', () => {
   it('links HEAD through the repository of the named remote', async () => {
     const options = normalizeUserOptions({ release: { name: '1.0.0', vcsRemote: 'upstream' } });
 
-    await new SentryCliAdapter(options).setCommits('1.0.0', { auto: true });
+    await new MyTraceLightCliAdapter(options).setCommits('1.0.0', { auto: true });
 
     expect(mockSetCommits).toHaveBeenCalledWith({
       orgVersion: '1.0.0',

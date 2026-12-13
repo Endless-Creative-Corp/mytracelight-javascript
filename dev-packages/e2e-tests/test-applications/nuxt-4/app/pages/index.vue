@@ -14,7 +14,7 @@
 </template>
 
 <script setup lang="ts">
-import { useSentryTestTag } from '#imports';
+import { useMyTraceLightTestTag } from '#imports';
 
-useSentryTestTag();
+useMyTraceLightTestTag();
 </script>

@@ -77,7 +77,7 @@ describe('addConsoleInstrumentationHandler', () => {
   });
 
   it('does not recurse infinitely when the same SDK copy re-instruments an already-wrapped console', () => {
-    // Re-running `instrumentConsole()` within the same copy of `@sentry/core` (e.g. instrumentation
+    // Re-running `instrumentConsole()` within the same copy of `@mytracelight/core` (e.g. instrumentation
     // state re-initialized in React Native while the console stays wrapped) must not re-wrap our own
     // wrapper. Otherwise the second pass stores that wrapper into `originalConsoleMethods[level]`,
     // which the wrapper reads on every call, so calling through to the "original" re-enters the

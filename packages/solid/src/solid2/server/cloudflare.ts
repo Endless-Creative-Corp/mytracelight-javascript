@@ -1,7 +1,7 @@
-import type { CloudflareOptions } from '@sentry/cloudflare';
-import { addServerTimingTraceHeader, defineCloudflareOptions as defineCloudflareOptionsBase } from '@sentry/cloudflare';
-import type { Integration } from '@sentry/core';
-import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata, defineIntegration } from '@sentry/core';
+import type { CloudflareOptions } from '@mytracelight/cloudflare';
+import { addServerTimingTraceHeader, defineCloudflareOptions as defineCloudflareOptionsBase } from '@mytracelight/cloudflare';
+import type { Integration } from '@mytracelight/core';
+import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata, defineIntegration } from '@mytracelight/core';
 import { solidServerErrorsIntegration } from './errors';
 import { solidServerObserveIntegration } from './observe';
 import { solidServerTracePropagationIntegration } from './tracePropagation';
@@ -13,16 +13,16 @@ const serverTimingTraceHeaderIntegration = defineIntegration((): Integration => 
 }));
 
 /**
- * Defines the Sentry options for a Solid 2 app on Cloudflare Workers, like `defineCloudflareOptions` of
- * `@sentry/cloudflare`, and adds Solid's server integrations to the default integrations.
+ * Defines the MyTraceLight options for a Solid 2 app on Cloudflare Workers, like `defineCloudflareOptions` of
+ * `@mytracelight/cloudflare`, and adds Solid's server integrations to the default integrations.
  *
  * @example
  * ```ts
  * // instrument.server.ts
- * import { defineCloudflareOptions } from '@sentry/solid/solid2/cloudflare';
+ * import { defineCloudflareOptions } from '@mytracelight/solid/solid2/cloudflare';
  *
  * export default defineCloudflareOptions(env => ({
- *   dsn: env.SENTRY_DSN,
+ *   dsn: env.MYTRACELIGHT_DSN,
  *   tracesSampleRate: 1.0,
  * }));
  * ```
@@ -41,7 +41,7 @@ export const defineCloudflareOptions: typeof defineCloudflareOptionsBase = (
     // Captured before the Solid integrations are added, so they are not reported as the user's.
     const opts: CloudflareOptions = { ..._INTERNAL_captureOptionsSetByUser(options) };
     // Added through `integrations` rather than a prebuilt `defaultIntegrations` list: the Cloudflare SDK builds its
-    // defaults at `init`, after wrappers such as `instrumentWorkflowWithSentry` changed the options they depend on.
+    // defaults at `init`, after wrappers such as `instrumentWorkflowWithMyTraceLight` changed the options they depend on.
     if (opts.defaultIntegrations === undefined) {
       const userIntegrations = opts.integrations;
       opts.integrations = defaults => {

@@ -9,7 +9,7 @@ import {
   linkedErrorsIntegration,
   makeFetchTransport,
   Scope,
-} from '@sentry/browser';
+} from '@mytracelight/browser';
 
 const integrations = [
   breadcrumbsIntegration(),
@@ -21,7 +21,7 @@ const integrations = [
 ];
 
 const client = new BrowserClient({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   release: '0.0.1',
   environment: 'local',
   sampleRate: 1.0,

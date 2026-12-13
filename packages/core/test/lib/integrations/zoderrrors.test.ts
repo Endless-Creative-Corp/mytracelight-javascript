@@ -243,7 +243,7 @@ describe('flattenIssue()', () => {
     const issues = zodError.issues;
     expect(issues.length).toBe(2);
 
-    // Format it for use in Sentry
+    // Format it for use in MyTraceLight
     expect(issues.map(flattenIssue)).toMatchInlineSnapshot(`
       [
         {
@@ -335,7 +335,7 @@ describe('flattenIssue()', () => {
     const issues = zodError.issues;
     expect(issues.length).toBe(1);
 
-    // Format it for use in Sentry
+    // Format it for use in MyTraceLight
     const iss = issues[0];
     if (iss === undefined) {
       throw new Error('iss is undefined');

@@ -1,19 +1,19 @@
 import { expect, test } from '@playwright/test';
-import { waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
-test('Sends transaction with Sentry.startSpan', async ({ baseURL }) => {
+test('Sends transaction with MyTraceLight.startSpan', async ({ baseURL }) => {
   const transactionPromise = waitForTransaction('deno', event => {
-    return event?.spans?.some(span => span.description === 'test-sentry-span') ?? false;
+    return event?.spans?.some(span => span.description === 'test-mytracelight-span') ?? false;
   });
 
-  await fetch(`${baseURL}/test-sentry-span`);
+  await fetch(`${baseURL}/test-mytracelight-span`);
 
   const transaction = await transactionPromise;
 
   expect(transaction.spans).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
-        description: 'test-sentry-span',
+        description: 'test-mytracelight-span',
         origin: 'manual',
       }),
     ]),
@@ -67,9 +67,9 @@ test('Sends transaction with OTel tracer.startActiveSpan', async ({ baseURL }) =
   expect(otelSpan!.op).toBeUndefined();
 });
 
-test('OTel span appears as child of Sentry span (interop)', async ({ baseURL }) => {
+test('OTel span appears as child of MyTraceLight span (interop)', async ({ baseURL }) => {
   const transactionPromise = waitForTransaction('deno', event => {
-    return event?.spans?.some(span => span.description === 'sentry-parent') ?? false;
+    return event?.spans?.some(span => span.description === 'mytracelight-parent') ?? false;
   });
 
   await fetch(`${baseURL}/test-interop`);
@@ -79,7 +79,7 @@ test('OTel span appears as child of Sentry span (interop)', async ({ baseURL }) 
   expect(transaction.spans).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
-        description: 'sentry-parent',
+        description: 'mytracelight-parent',
         origin: 'manual',
       }),
       expect.objectContaining({
@@ -89,9 +89,9 @@ test('OTel span appears as child of Sentry span (interop)', async ({ baseURL }) 
     ]),
   );
 
-  // Verify the OTel span is a child of the Sentry span
-  const sentrySpan = transaction.spans!.find((s: any) => s.description === 'sentry-parent');
+  // Verify the OTel span is a child of the MyTraceLight span
+  const mytracelightSpan = transaction.spans!.find((s: any) => s.description === 'mytracelight-parent');
   const otelSpan = transaction.spans!.find((s: any) => s.description === 'otel-child');
-  expect(otelSpan!.parent_span_id).toBe(sentrySpan!.span_id);
+  expect(otelSpan!.parent_span_id).toBe(mytracelightSpan!.span_id);
   expect(otelSpan!.op).toBeUndefined();
 });

@@ -1,4 +1,4 @@
-import { browserTracingIntegration, init } from '@sentry/browser';
+import { browserTracingIntegration, init } from '@mytracelight/browser';
 
 init({
   dsn: process.env.E2E_TEST_DSN,

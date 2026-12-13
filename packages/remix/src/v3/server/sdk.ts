@@ -1,10 +1,10 @@
-import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata, type Integration } from '@sentry/core';
+import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata, type Integration } from '@mytracelight/core';
 import {
   getDefaultIntegrations as getNodeDefaultIntegrations,
   init as nodeInit,
   type NodeClient,
   type NodeOptions,
-} from '@sentry/node';
+} from '@mytracelight/node';
 
 import { remixV3Integration } from './integration';
 
@@ -14,9 +14,9 @@ export function getDefaultIntegrations(options: NodeOptions): Integration[] {
 }
 
 /**
- * Initialize the Sentry Remix 3 SDK on the server.
+ * Initialize the MyTraceLight Remix 3 SDK on the server.
  *
- * Start the app with `--import @sentry/remix/v3/node` so the module hook is registered before
+ * Start the app with `--import @mytracelight/remix/v3/node` so the module hook is registered before
  * `@remix-run/fetch-router` is imported. Remix 3 has no build step, so no bundler plugin can apply the
  * transform, and imports are hoisted above any `init()` call in the server entry.
  */

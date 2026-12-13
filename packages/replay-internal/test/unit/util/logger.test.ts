@@ -1,10 +1,10 @@
-import * as SentryCore from '@sentry/core';
-import { debug as coreDebugLogger } from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
+import { debug as coreDebugLogger } from '@mytracelight/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { debug } from '../../../src/util/logger';
 
-const mockCaptureException = vi.spyOn(SentryCore, 'captureException');
-const mockAddBreadcrumb = vi.spyOn(SentryCore, 'addBreadcrumb');
+const mockCaptureException = vi.spyOn(MyTraceLightCore, 'captureException');
+const mockAddBreadcrumb = vi.spyOn(MyTraceLightCore, 'addBreadcrumb');
 const mockLogError = vi.spyOn(coreDebugLogger, 'error');
 vi.spyOn(coreDebugLogger, 'log');
 vi.spyOn(coreDebugLogger, 'warn');

@@ -87,7 +87,7 @@ export function createKitConfigResolver(): KitConfigResolver {
   };
 
   const plugin: Plugin = {
-    name: 'sentry-sveltekit-kit-config-resolver',
+    name: 'mytracelight-sveltekit-kit-config-resolver',
     // Vite runs `configResolved` hooks concurrently, so plugin order doesn't gate `get()`.
     // `pre` only matters for the `config` hook below.
     enforce: 'pre',

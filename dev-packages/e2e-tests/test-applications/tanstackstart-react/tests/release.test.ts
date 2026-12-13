@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 
-// `release.name` in `vite.config.ts`. The client `Sentry.init` sets no release, so it takes the one the server wrote
+// `release.name` in `vite.config.ts`. The client `MyTraceLight.init` sets no release, so it takes the one the server wrote
 // into the page, as the build injects the release into no client chunk.
 const RELEASE = 'test-release';
 
 test('Sends client-side errors with the release of the build', async ({ page }) => {
   const errorEventPromise = waitForError('tanstackstart-react', errorEvent => {
-    return errorEvent?.exception?.values?.[0]?.value === 'Sentry Client Test Error';
+    return errorEvent?.exception?.values?.[0]?.value === 'MyTraceLight Client Test Error';
   });
 
   await page.goto('/');
@@ -22,7 +22,7 @@ test('Sends client-side errors with the release of the build', async ({ page }) 
 test('Sends server-side errors with the release of the build', async ({ page }) => {
   const errorEventPromise = waitForError('tanstackstart-react', errorEvent => {
     return (
-      errorEvent?.exception?.values?.[0]?.value === 'Sentry API Route Test Error' &&
+      errorEvent?.exception?.values?.[0]?.value === 'MyTraceLight API Route Test Error' &&
       errorEvent?.exception?.values?.[0]?.mechanism?.type === 'auto.middleware.tanstackstart.request'
     );
   });

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 for (const locale of ['en', 'ar']) {
   test(`should create consistent parameterized span for i18n routes - locale: ${locale}`, async ({ page }) => {

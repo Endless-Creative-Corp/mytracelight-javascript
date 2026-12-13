@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 const APP_NAME = 'astro-7';
 
 // Astro 7 "advanced routing": the app owns the request pipeline via `src/fetch.ts`.
-// These tests verify Sentry behaves correctly both when the app delegates to
+// These tests verify MyTraceLight behaves correctly both when the app delegates to
 // Astro's full pipeline and when it short-circuits a request entirely.
 test.describe('astro 7 advanced routing (src/fetch.ts)', () => {
   test("handles a fully custom route outside Astro's pipeline", async ({ request }) => {
@@ -16,7 +16,7 @@ test.describe('astro 7 advanced routing (src/fetch.ts)', () => {
     expect(response.headers()['x-astro-advanced-routing']).toBe('custom');
   });
 
-  test('Sentry middleware still parametrizes routes when run through the full pipeline', async ({ page }) => {
+  test('MyTraceLight middleware still parametrizes routes when run through the full pipeline', async ({ page }) => {
     // Hit a dynamic route so we exercise the actual URL -> route parametrization
     // (`/user-page/myUsername123` -> `/user-page/[userId]`), not just a static route name.
     const serverPageRequestSpanPromise = waitForStreamedSpan(APP_NAME, span => {
@@ -30,7 +30,7 @@ test.describe('astro 7 advanced routing (src/fetch.ts)', () => {
 
     const serverPageRequestSpan = await serverPageRequestSpanPromise;
 
-    // The parametrized span name proves Sentry's auto-injected middleware ran inside the user-owned
+    // The parametrized span name proves MyTraceLight's auto-injected middleware ran inside the user-owned
     // pipeline AND resolved the dynamic segment to `[userId]` via Astro's route manifest (rather
     // than leaving the raw URL).
     expect(serverPageRequestSpan.attributes).toMatchObject({

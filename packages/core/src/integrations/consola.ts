@@ -33,7 +33,7 @@ interface ExtractAttributesResult {
 }
 
 /**
- * Options for the Sentry Consola reporter.
+ * Options for the MyTraceLight Consola reporter.
  */
 interface ConsolaReporterOptions {
   /**
@@ -41,17 +41,17 @@ interface ConsolaReporterOptions {
    *
    * @example
    * ```ts
-   * const sentryReporter = Sentry.createConsolaReporter({
+   * const mytracelightReporter = MyTraceLight.createConsolaReporter({
    *   // Only capture error and warn logs
    *   levels: ['error', 'warn'],
    * });
-   * consola.addReporter(sentryReporter);
+   * consola.addReporter(mytracelightReporter);
    * ```
    */
   levels?: Array<LogSeverityLevel>;
 
   /**
-   * Optionally provide a specific Sentry client instance to use for capturing logs.
+   * Optionally provide a specific MyTraceLight client instance to use for capturing logs.
    * If not provided, the current client will be retrieved using `getClient()`.
    *
    * This is useful when you want to use specific client options for log normalization
@@ -59,7 +59,7 @@ interface ConsolaReporterOptions {
    *
    * @example
    * ```ts
-   * const sentryReporter = Sentry.createConsolaReporter({
+   * const mytracelightReporter = MyTraceLight.createConsolaReporter({
    *   client: myCustomClient,
    * });
    * ```
@@ -95,7 +95,7 @@ export interface ConsolaLogObject {
    *
    * @example
    * ```ts
-   * const reporter = Sentry.createConsolaReporter();
+   * const reporter = MyTraceLight.createConsolaReporter();
    * reporter.log({
    *   type: 'info',
    *   message: 'User action',
@@ -192,7 +192,7 @@ export interface ConsolaLogObject {
 const DEFAULT_CAPTURED_LEVELS: Array<LogSeverityLevel> = ['trace', 'debug', 'info', 'warn', 'error', 'fatal'];
 
 /**
- * Creates a new Sentry reporter for Consola that forwards logs to Sentry.
+ * Creates a new MyTraceLight reporter for Consola that forwards logs to MyTraceLight.
  *
  * **Note: This integration supports Consola v3.x only.** The reporter interface and log object structure
  * may differ in other versions of Consola.
@@ -202,23 +202,23 @@ const DEFAULT_CAPTURED_LEVELS: Array<LogSeverityLevel> = ['trace', 'debug', 'inf
  *
  * @example
  * ```ts
- * import * as Sentry from '@sentry/node';
+ * import * as MyTraceLight from '@mytracelight/node';
  * import { consola } from 'consola';
  *
- * Sentry.init({
+ * MyTraceLight.init({
  *   dsn: '__DSN__',
  * });
  *
- * const sentryReporter = Sentry.createConsolaReporter({
+ * const mytracelightReporter = MyTraceLight.createConsolaReporter({
  *   // Optional: filter levels to capture
  *   levels: ['error', 'warn', 'info'],
  * });
  *
- * consola.addReporter(sentryReporter);
+ * consola.addReporter(mytracelightReporter);
  *
- * // Now consola logs will be captured by Sentry
- * consola.info('This will be sent to Sentry');
- * consola.error('This error will also be sent to Sentry');
+ * // Now consola logs will be captured by MyTraceLight
+ * consola.info('This will be sent to MyTraceLight');
+ * consola.error('This error will also be sent to MyTraceLight');
  * ```
  */
 export function createConsolaReporter(options: ConsolaReporterOptions = {}): ConsolaReporter {
@@ -292,7 +292,7 @@ export function createConsolaReporter(options: ConsolaReporterOptions = {}): Con
   };
 }
 
-// Mapping from consola log types to Sentry log severity levels
+// Mapping from consola log types to MyTraceLight log severity levels
 const CONSOLA_TYPE_TO_LOG_SEVERITY_LEVEL_MAP: Record<string, LogSeverityLevel> = {
   // Consola built-in types
   silent: 'trace',
@@ -314,7 +314,7 @@ const CONSOLA_TYPE_TO_LOG_SEVERITY_LEVEL_MAP: Record<string, LogSeverityLevel> =
   notice: 'info',
 };
 
-// Mapping from consola log levels (numbers) to Sentry log severity levels
+// Mapping from consola log levels (numbers) to MyTraceLight log severity levels
 const CONSOLA_LEVEL_TO_LOG_SEVERITY_LEVEL_MAP: Record<number, LogSeverityLevel> = {
   0: 'fatal', // Fatal and Error
   1: 'warn', // Warnings
@@ -329,7 +329,7 @@ const CONSOLA_LEVEL_TO_LOG_SEVERITY_LEVEL_MAP: Record<number, LogSeverityLevel> 
  *
  * @param type - The Consola log type (e.g., 'error', 'warn', 'info')
  * @param level - The Consola numeric log level (0-5) or null for some types like 'verbose'
- * @returns The corresponding Sentry log severity level
+ * @returns The corresponding MyTraceLight log severity level
  */
 function getLogSeverityLevel(type?: string, level?: number | null): LogSeverityLevel {
   // Handle special case for verbose logs (level can be null with infinite level in Consola)

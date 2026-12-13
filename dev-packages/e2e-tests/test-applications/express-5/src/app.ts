@@ -5,7 +5,7 @@ import express from 'express';
 import mysql from 'mysql';
 import { z } from 'zod';
 import { mcpRouter } from './mcp';
-import * as Sentry from './sentry';
+import * as MyTraceLight from './mytracelight';
 
 declare global {
   namespace globalThis {
@@ -19,7 +19,7 @@ app.use(mcpRouter);
 
 app.get('/crash-in-with-monitor/:id', async (req, res) => {
   try {
-    await Sentry.withMonitor('express-crash', async () => {
+    await MyTraceLight.withMonitor('express-crash', async () => {
       throw new Error(`This is an exception withMonitor: ${req.params.id}`);
     });
     res.sendStatus(200);
@@ -34,7 +34,7 @@ app.get('/test-success', function (req, res) {
 });
 
 app.get('/test-log', function (req, res) {
-  Sentry.logger.debug('Accessed /test-log route');
+  MyTraceLight.logger.debug('Accessed /test-log route');
   res.send({ message: 'Log sent' });
 });
 
@@ -70,15 +70,15 @@ app.get('/test-mysql', function (req, res) {
 });
 
 app.get('/test-transaction', function (_req, res) {
-  Sentry.startSpan({ name: 'test-span' }, () => undefined);
+  MyTraceLight.startSpan({ name: 'test-span' }, () => undefined);
 
   res.send({ status: 'ok' });
 });
 
 app.get('/test-error', async function (req, res) {
-  const exceptionId = Sentry.captureException(new Error('This is an error'));
+  const exceptionId = MyTraceLight.captureException(new Error('This is an error'));
 
-  await Sentry.flush(2000);
+  await MyTraceLight.flush(2000);
 
   res.send({ exceptionId });
 });
@@ -99,17 +99,17 @@ app.get('/test-local-variables-caught', function (req, res) {
   try {
     throw new Error('Local Variable Error');
   } catch (e) {
-    exceptionId = Sentry.captureException(e);
+    exceptionId = MyTraceLight.captureException(e);
   }
 
   res.send({ exceptionId, randomVariableToRecord });
 });
 
 app.get('/test-isolation/:id', async function (req, res) {
-  Sentry.setTag('isolation-id', req.params.id);
+  MyTraceLight.setTag('isolation-id', req.params.id);
   // Lets the concurrent requests of the isolation test overlap.
   await new Promise(resolve => setTimeout(resolve, 200));
-  Sentry.captureException(new Error(`Isolated error ${req.params.id}`));
+  MyTraceLight.captureException(new Error(`Isolated error ${req.params.id}`));
   res.send({});
 });
 
@@ -121,13 +121,13 @@ app.get('/test-outgoing-fetch', async function (_req, res) {
 
 // @ts-ignore
 app.use(function onError(err, req, res, next) {
-  // The error id is attached to `res.sentry` to be returned
+  // The error id is attached to `res.mytracelight` to be returned
   // and optionally displayed to the user for support.
   res.statusCode = 500;
-  res.end(res.sentry + '\n');
+  res.end(res.mytracelight + '\n');
 });
 
-Sentry.addEventProcessor(event => {
+MyTraceLight.addEventProcessor(event => {
   global.transactionIds = global.transactionIds || [];
 
   if (event.type === 'transaction') {
@@ -143,7 +143,7 @@ Sentry.addEventProcessor(event => {
 
 export const t = initTRPC.context<Context>().create();
 
-const procedure = t.procedure.use(Sentry.trpcMiddleware({ attachRpcInput: true }));
+const procedure = t.procedure.use(MyTraceLight.trpcMiddleware({ attachRpcInput: true }));
 
 export const appRouter = t.router({
   getSomething: procedure.input(z.string()).query(opts => {

@@ -1,5 +1,5 @@
-import type { HandlerDataError, HandlerDataUnhandledRejection } from '@sentry/core';
-import { addHandler, isErrorEvent, maybeInstrument, triggerHandlers } from '@sentry/core';
+import type { HandlerDataError, HandlerDataUnhandledRejection } from '@mytracelight/core';
+import { addHandler, isErrorEvent, maybeInstrument, triggerHandlers } from '@mytracelight/core';
 import { WINDOW } from '../helpers';
 
 /**
@@ -9,7 +9,7 @@ import { WINDOW } from '../helpers';
  */
 export function addGlobalErrorHandler(handler: (data: HandlerDataError) => void): void {
   addHandler('error', handler);
-  // `@sentry/browser` also runs where the global object is no `EventTarget`, such as test environments in Node.js
+  // `@mytracelight/browser` also runs where the global object is no `EventTarget`, such as test environments in Node.js
   maybeInstrument('error', () => (WINDOW as Partial<Window>).addEventListener?.('error', triggerGlobalErrorHandlers));
 }
 

@@ -2,14 +2,14 @@
 // installed the AsyncLocalStorage context strategy.
 //
 // This builds a `DenoClient` DIRECTLY — `new DenoClient(...)` + `client.init()`
-// instead of calling `Sentry.init()`, then drives the mysql orchestrion channel
+// instead of calling `MyTraceLight.init()`, then drives the mysql orchestrion channel
 // The mysql subscriber only binds once the ALS context strategy is installed
 // (it waits for the tracing-channel binding), so a nested db span here proves
 // `DenoClient.init()` installs that strategy on the direct-construction path.
 // Without it, the subscriber never binds and no span is produced.
-import { createStackParser } from '@sentry/core';
-import { nodeStackLineParser } from '@sentry/core/server';
-import { DenoClient, getCurrentScope, getDefaultIntegrations, startSpan } from '@sentry/deno';
+import { createStackParser } from '@mytracelight/core';
+import { nodeStackLineParser } from '@mytracelight/core/server';
+import { DenoClient, getCurrentScope, getDefaultIntegrations, startSpan } from '@mytracelight/deno';
 import { tracingChannel } from 'node:diagnostics_channel';
 
 const spans = [];

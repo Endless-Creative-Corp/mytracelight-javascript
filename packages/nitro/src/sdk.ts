@@ -1,7 +1,7 @@
-import type { Integration } from '@sentry/core';
-import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata } from '@sentry/core';
-import type { NodeClient, NodeOptions } from '@sentry/node';
-import { getDefaultIntegrations as getDefaultNodeIntegrations, httpIntegration, init as nodeInit } from '@sentry/node';
+import type { Integration } from '@mytracelight/core';
+import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata } from '@mytracelight/core';
+import type { NodeClient, NodeOptions } from '@mytracelight/node';
+import { getDefaultIntegrations as getDefaultNodeIntegrations, httpIntegration, init as nodeInit } from '@mytracelight/node';
 import { isNitroDevServer } from './devServer';
 
 /**
@@ -9,9 +9,9 @@ import { isNitroDevServer } from './devServer';
  */
 export interface NitroOptions extends NodeOptions {
   /**
-   * Enables the Sentry error handler for the Nitro error hook.
+   * Enables the MyTraceLight error handler for the Nitro error hook.
    *
-   * When enabled, errors that Nitro handles are sent to Sentry with the request and Nitro error context.
+   * When enabled, errors that Nitro handles are sent to MyTraceLight with the request and Nitro error context.
    * Disable it only if you capture these errors yourself.
    *
    * @default true

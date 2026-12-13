@@ -6,8 +6,8 @@ import {
   DB_QUERY_TEXT,
   DB_SYSTEM_NAME,
 } from '@sentry/conventions/attributes';
-import type { SpanAttributes } from '@sentry/core';
-import { getClient, hasSpanStreamingEnabled } from '@sentry/core';
+import type { SpanAttributes } from '@mytracelight/core';
+import { getClient, hasSpanStreamingEnabled } from '@mytracelight/core';
 
 const MAX_SUMMARY_LENGTH = 255;
 

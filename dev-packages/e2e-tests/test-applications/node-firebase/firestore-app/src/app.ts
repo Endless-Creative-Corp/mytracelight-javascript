@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import './init';
 import express from 'express';
 import type { FirebaseOptions } from '@firebase/app';
@@ -15,8 +15,8 @@ import {
 } from 'firebase/firestore/lite';
 
 const options: FirebaseOptions = {
-  projectId: 'sentry-15d85',
-  apiKey: 'sentry-fake-api-key',
+  projectId: 'mytracelight-15d85',
+  apiKey: 'mytracelight-fake-api-key',
 };
 
 const app = initializeApp(options);
@@ -56,13 +56,13 @@ const expressApp = express();
 const port = 3030;
 
 expressApp.get('/test', async function (req, res) {
-  await Sentry.startSpan({ name: 'Test Transaction' }, async () => {
+  await MyTraceLight.startSpan({ name: 'Test Transaction' }, async () => {
     await addCity();
     await setCity();
     await getCities();
     await deleteCity();
   });
-  await Sentry.flush();
+  await MyTraceLight.flush();
   res.send({ version: 'v1' });
 });
 

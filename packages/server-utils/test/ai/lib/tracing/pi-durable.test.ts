@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Event, Span } from '@sentry/core';
+import type { Event, Span } from '@mytracelight/core';
 import {
   _INTERNAL_clearAiProviderSkips,
   _INTERNAL_shouldSkipAiProviderWrapping,
@@ -12,7 +12,7 @@ import {
   spanToStaticSpanJSON,
   startInactiveSpan,
   withScope,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import {
   GEN_AI_CONVERSATION_ID,
   GEN_AI_TOOL_CALL_ARGUMENTS,
@@ -66,9 +66,9 @@ describe('instrumentPiDurableHarnessOptions', () => {
 
   beforeEach(() => {
     _INTERNAL_clearAiProviderSkips();
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
     client = new TestClient(
-      getDefaultTestClientOptions({ dsn: 'https://public@dsn.ingest.sentry.io/1337', tracesSampleRate: 1 }),
+      getDefaultTestClientOptions({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', tracesSampleRate: 1 }),
     );
     setCurrentClient(client);
     client.init();
@@ -87,7 +87,7 @@ describe('instrumentPiDurableHarnessOptions', () => {
   afterEach(() => {
     TestClient.sendEventCalled = undefined;
     _INTERNAL_clearAiProviderSkips();
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   it('wraps the options once and leaves the caller objects untouched', () => {
@@ -149,7 +149,7 @@ describe('instrumentPiDurableHarnessOptions', () => {
     it('follows the data collection settings of the current client', async () => {
       const strict = new TestClient(
         getDefaultTestClientOptions({
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
           tracesSampleRate: 1,
           dataCollection: { genAI: { inputs: false, outputs: false } },
         }),
@@ -608,7 +608,7 @@ describe('instrumentPiDurableHarnessOptions', () => {
       expect(runs[0]!.attributes[GEN_AI_CONVERSATION_ID]).toMatch(/^[0-9a-f]{32}:1$/);
     });
 
-    // `@sentry/cloudflare` initializes the SDK inside each request, so the client is bound to the
+    // `@mytracelight/cloudflare` initializes the SDK inside each request, so the client is bound to the
     // scope of that request and never to the default scope.
     it('traces a run when only the scope that starts the phase has the client', async () => {
       getCurrentScope().setClient(undefined);

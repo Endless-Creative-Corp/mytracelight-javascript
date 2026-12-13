@@ -1,4 +1,4 @@
-import { logger } from '@sentry/core';
+import { logger } from '@mytracelight/core';
 import { type Hono as HonoType, Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { failingMiddleware, middlewareA, middlewareB, namedMiddleware } from './middleware';
@@ -22,7 +22,7 @@ export function addRoutes(app: HonoType<{ Bindings?: { E2E_TEST_DSN: string } }>
 
   app.get('/test-trace-headers', c => {
     return c.json({
-      sentryTrace: c.req.header('sentry-trace'),
+      mytracelightTrace: c.req.header('sentry-trace'),
       baggage: c.req.header('baggage'),
     });
   });
@@ -33,7 +33,7 @@ export function addRoutes(app: HonoType<{ Bindings?: { E2E_TEST_DSN: string } }>
   });
 
   app.get('/error/:cause', c => {
-    throw new Error('This is a test error for Sentry!', {
+    throw new Error('This is a test error for MyTraceLight!', {
       cause: c.req.param('cause'),
     });
   });

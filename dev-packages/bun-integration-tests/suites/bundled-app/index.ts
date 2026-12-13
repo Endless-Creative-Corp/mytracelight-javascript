@@ -1,6 +1,6 @@
-import * as Sentry from '@sentry/bun';
+import * as MyTraceLight from '@mytracelight/bun';
 
-Sentry.init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+MyTraceLight.init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
 // eslint-disable-next-line no-console
-console.log('Sentry initialized');
+console.log('MyTraceLight initialized');

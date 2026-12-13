@@ -1,5 +1,5 @@
-import { captureSession, debug, defineIntegration, getIsolationScope, startSession } from '@sentry/core';
-import { addHistoryInstrumentationHandler, whenIdleOrHidden } from '@sentry/browser-utils';
+import { captureSession, debug, defineIntegration, getIsolationScope, startSession } from '@mytracelight/core';
+import { addHistoryInstrumentationHandler, whenIdleOrHidden } from '@mytracelight/browser-utils';
 import { DEBUG_BUILD } from '../debug-build';
 import { WINDOW } from '../helpers';
 
@@ -17,10 +17,10 @@ interface BrowserSessionOptions {
 }
 
 /**
- * When added, automatically creates sessions which allow you to track adoption and crashes (crash free rate) in your Releases in Sentry.
- * More information: https://docs.sentry.io/product/releases/health/
+ * When added, automatically creates sessions which allow you to track adoption and crashes (crash free rate) in your Releases in MyTraceLight.
+ * More information: https://docs.mytracelight.my.id/product/releases/health/
  *
- * Note: In order for session tracking to work, you need to set up Releases: https://docs.sentry.io/product/releases/
+ * Note: In order for session tracking to work, you need to set up Releases: https://docs.mytracelight.my.id/product/releases/
  */
 export const browserSessionIntegration = defineIntegration((options: BrowserSessionOptions = {}) => {
   const lifecycle = options.lifecycle ?? 'page';
@@ -56,7 +56,7 @@ export const browserSessionIntegration = defineIntegration((options: BrowserSess
         }
       });
 
-      // User data can be set at any time, for example async after Sentry.init has run and the initial session
+      // User data can be set at any time, for example async after MyTraceLight.init has run and the initial session
       // envelope was already sent, but still on the initial page.
       // Therefore, we have to update the ongoing session with the new user data if it exists, to send the `did`.
       // In theory, sessions, as well as user data is always put onto the isolation scope. So we listen to the

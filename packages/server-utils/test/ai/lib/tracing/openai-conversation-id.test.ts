@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GEN_AI_CONVERSATION_ID, GEN_AI_RESPONSE_ID } from '@sentry/conventions/attributes';
-import { getMainCarrier, setCurrentClient, spanToStaticSpanJSON } from '@sentry/core';
-import type { Span } from '@sentry/core';
+import { getMainCarrier, setCurrentClient, spanToStaticSpanJSON } from '@mytracelight/core';
+import type { Span } from '@mytracelight/core';
 import { instrumentOpenAiClient } from '../../../../src/ai/openai';
 import { getDefaultTestClientOptions, TestClient } from '../../../mocks/client';
 
@@ -9,9 +9,9 @@ describe('instrumentOpenAiClient conversation id', () => {
   let endedSpans: Span[];
 
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
     const client = new TestClient(
-      getDefaultTestClientOptions({ dsn: 'https://public@dsn.ingest.sentry.io/1337', tracesSampleRate: 1 }),
+      getDefaultTestClientOptions({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', tracesSampleRate: 1 }),
     );
     setCurrentClient(client);
     client.init();
@@ -20,7 +20,7 @@ describe('instrumentOpenAiClient conversation id', () => {
   });
 
   afterEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   function responsesClient(): { responses: { create: ReturnType<typeof vi.fn> } } {

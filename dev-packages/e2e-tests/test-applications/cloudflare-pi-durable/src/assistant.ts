@@ -2,13 +2,13 @@ import { Type } from 'typebox';
 import { createModels } from '@earendil-works/pi-ai/models';
 import { openrouterProvider } from '@earendil-works/pi-ai/providers/openrouter';
 import { createRegistry, defineExtension, defineTool, Harness, section } from '@earendil-works/pi-durable';
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import { Agent } from 'agents';
 import { PiHarness } from 'agents/harness/pi';
 
 /**
  * pi-durable hosted by the Agents SDK `PiHarness`: pi keeps its state in this object's SQLite
- * database, and the harness reopens pi when the object restarts. Nothing wires Sentry into
+ * database, and the harness reopens pi when the object restarts. Nothing wires MyTraceLight into
  * pi-durable by hand, the Vite plugin injects the channel into `Harness.open()`.
  */
 export class Assistant extends Agent<Env> {
@@ -46,7 +46,7 @@ export class Assistant extends Agent<Env> {
             parameters: Type.Object({ city: Type.String() }),
             // The manual span should nest under the SDK's `execute_tool` span.
             execute: async args =>
-              Sentry.startSpan({ name: 'resolve-weather', attributes: { 'weather.city': args.city } }, () => ({
+              MyTraceLight.startSpan({ name: 'resolve-weather', attributes: { 'weather.city': args.city } }, () => ({
                 output: [{ type: 'text', text: `It is 21 degrees and sunny in ${args.city}.` }],
               })),
           }),

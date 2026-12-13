@@ -1,11 +1,11 @@
-import * as Sentry from '@sentry/browser';
-import { browserProfilingIntegration } from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
+import { browserProfilingIntegration } from '@mytracelight/browser';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
-const client = Sentry.init({
+const client = MyTraceLight.init({
   traceLifecycle: 'static',
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   integrations: [browserProfilingIntegration()],
   tracesSampleRate: 1,
   profileSessionSampleRate: 1,
@@ -28,16 +28,16 @@ function fibonacci(n) {
 
 let firstSpan;
 
-Sentry.startSpanManual({ name: 'root-largeSum-1', parentSpan: null, forceTransaction: true }, span => {
+MyTraceLight.startSpanManual({ name: 'root-largeSum-1', parentSpan: null, forceTransaction: true }, span => {
   // Enough iterations that largeSum stays on-stack across several profiler ticks (10ms interval); otherwise sampling can miss it entirely.
   largeSum(2_500_000);
   firstSpan = span;
 });
 
-await Sentry.startSpanManual({ name: 'root-fibonacci-2', parentSpan: null, forceTransaction: true }, async span => {
+await MyTraceLight.startSpanManual({ name: 'root-fibonacci-2', parentSpan: null, forceTransaction: true }, async span => {
   fibonacci(40);
 
-  Sentry.startSpan({ name: 'child-fibonacci', parentSpan: span }, childSpan => {
+  MyTraceLight.startSpan({ name: 'child-fibonacci', parentSpan: span }, childSpan => {
     console.log('child span');
   });
 

@@ -8,7 +8,7 @@ test(import.meta.url, ({ runBundler, readOutputFiles }) => {
       "app.js": "!function() {
       try {
         var e = "undefined" != typeof globalThis ? globalThis : "undefined" != typeof window ? window : "undefined" != typeof global ? global : "undefined" != typeof self ? self : {};
-        e.SENTRY_RELEASE = { id: "CURRENT_SHA" };
+        e.MYTRACELIGHT_RELEASE = { id: "CURRENT_SHA" };
         var n = new e.Error().stack;
         n && (e._sentryDebugIds = e._sentryDebugIds || {}, e._sentryDebugIds[n] = "00000000-0000-0000-0000-000000000000", e._sentryDebugIdIdentifier = "sentry-dbid-00000000-0000-0000-0000-000000000000");
       } catch (e2) {
@@ -16,10 +16,10 @@ test(import.meta.url, ({ runBundler, readOutputFiles }) => {
     }();
     import { jsx, jsxs } from "../node_modules/.pnpm/react@19.2.4/node_modules/react/jsx-runtime.js";
     function ComponentA() {
-      return /* @__PURE__ */ jsx("span", { "data-sentry-component": "ComponentA", children: "Component A" });
+      return /* @__PURE__ */ jsx("span", { "data-mytracelight-component": "ComponentA", children: "Component A" });
     }
     function App() {
-      return /* @__PURE__ */ jsxs("span", { "data-sentry-component": "App", children: [
+      return /* @__PURE__ */ jsxs("span", { "data-mytracelight-component": "App", children: [
         /* @__PURE__ */ jsx(ComponentA, {}),
         ";"
       ] });

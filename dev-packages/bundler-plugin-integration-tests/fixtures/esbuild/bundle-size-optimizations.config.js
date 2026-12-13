@@ -1,6 +1,6 @@
 import * as esbuild from "esbuild";
-import { sentryEsbuildPlugin } from "@sentry/bundler-plugins/esbuild";
-import { sentryConfig } from "../configs/bundle-size-optimizations.config.js";
+import { mytracelightEsbuildPlugin } from "@mytracelight/bundler-plugins/esbuild";
+import { mytracelightConfig } from "../configs/bundle-size-optimizations.config.js";
 
 await esbuild.build({
   entryPoints: ["./src/bundle.js"],
@@ -8,5 +8,5 @@ await esbuild.build({
   outfile: "./out/bundle-size-optimizations/bundle-size-optimizations.js",
   minify: false,
   format: "iife",
-  plugins: [sentryEsbuildPlugin(sentryConfig)],
+  plugins: [mytracelightEsbuildPlugin(mytracelightConfig)],
 });

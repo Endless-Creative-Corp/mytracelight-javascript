@@ -8,7 +8,7 @@
     "test:assert": "dist/main"
   },
   "dependencies": {
-    "@sentry/bun": "file:../../packed/sentry-bun-packed.tgz"
+    "@mytracelight/bun": "file:../../packed/mytracelight-bun-packed.tgz"
   },
   "devDependencies": {
     "bun-types": "^1.2.9"

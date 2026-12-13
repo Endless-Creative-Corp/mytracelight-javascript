@@ -1,7 +1,7 @@
 // <reference lib="deno.ns" />
 
-import type { ErrorEvent } from '@sentry/core';
-import { getMainCarrier, getTunnelPath } from '@sentry/core';
+import type { ErrorEvent } from '@mytracelight/core';
+import { getMainCarrier, getTunnelPath } from '@mytracelight/core';
 import { assertEquals, assertObjectMatch } from 'https://deno.land/std@0.212.0/assert/mod.ts';
 import * as http from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -16,7 +16,7 @@ import { init, serveTunnelIntegration } from '../build/esm/index.js';
  * Inits the SDK with a tunnel to every fake ingest, and returns the error events it reports.
  */
 function initSdk(allowedDsns: string[]): ErrorEvent[] {
-  getMainCarrier().__SENTRY__ = undefined;
+  getMainCarrier().__MYTRACELIGHT__ = undefined;
   const events: ErrorEvent[] = [];
   init({
     dsn: 'https://username@domain/123',
@@ -76,7 +76,7 @@ Deno.test('managed tunnel hardening: Deno.serve', async () => {
   await listening;
 
   try {
-    // `Deno.serve` resets a connection it answered before reading a large body, Sentry or not.
+    // `Deno.serve` resets a connection it answered before reading a large body, MyTraceLight or not.
     await expectAppUnharmed(server.addr.port, ingests, events, ['rejected tunnel with a big unread body, then app']);
   } finally {
     abortController.abort();

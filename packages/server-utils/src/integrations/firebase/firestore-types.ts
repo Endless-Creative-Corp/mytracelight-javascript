@@ -1,6 +1,6 @@
 // Minimal structural types inlined from `firebase/app` and `firebase/firestore`, kept just wide enough
 // for the attributes the subscriber reads off a Firestore reference. Inlined (rather than imported) so
-// `@sentry/server-utils` needs no firebase dependency.
+// `@mytracelight/server-utils` needs no firebase dependency.
 
 export interface FirebaseOptions {
   [key: string]: unknown;

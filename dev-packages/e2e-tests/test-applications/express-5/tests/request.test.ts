@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpansUntilSegment, getSpanOp, waitForError } from '@sentry-internal/test-utils';
+import { collectStreamedSpansUntilSegment, getSpanOp, waitForError } from '@mytracelight-internal/test-utils';
 import type { IncomingHttpHeaders } from 'node:http';
 import { createServer } from 'node:http';
 

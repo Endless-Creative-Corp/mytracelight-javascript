@@ -1,5 +1,5 @@
-import { getClient, startInactiveSpan } from '@sentry/browser';
-import type { Span } from '@sentry/core';
+import { getClient, startInactiveSpan } from '@mytracelight/browser';
+import type { Span } from '@mytracelight/core';
 import {
   hasSpanStreamingEnabled,
   spanToJSON,
@@ -8,7 +8,7 @@ import {
   UI_RENDER_SPAN_NAME_FALLBACK,
   UI_UPDATE_SPAN_NAME_FALLBACK,
   withActiveSpan,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { SENTRY_DESCRIPTION, SENTRY_OP, UI_COMPONENT_NAME, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { UI_MOUNT, UI_RENDER, UI_UPDATE } from '@sentry/conventions/op';
 import * as React from 'react';
@@ -33,7 +33,7 @@ export type ProfilerProps = {
 };
 
 /**
- * The Profiler component leverages Sentry's Tracing integration to generate
+ * The Profiler component leverages MyTraceLight's Tracing integration to generate
  * spans based on component lifecycles.
  */
 class Profiler extends React.Component<ProfilerProps> {

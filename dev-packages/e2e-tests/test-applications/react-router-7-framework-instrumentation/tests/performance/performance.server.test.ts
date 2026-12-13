@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
 import {
   collectStreamedSpans,
   getSpanOp,
   waitForStreamedSpan,
   waitForStreamedSpans,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 import { APP_NAME } from '../constants';
 
 function collectUntilSegment(segmentName: string, childFunctionName?: string): Promise<SerializedStreamedSpan[]> {
@@ -41,7 +41,7 @@ test.describe('server - instrumentation API performance', () => {
       'sentry.origin': { value: 'auto.http.react_router.instrumentation_api', type: 'string' },
       'sentry.segment.name.source': { value: 'route', type: 'string' },
       'sentry.environment': { value: 'qa', type: 'string' },
-      'sentry.sdk.name': { value: 'sentry.javascript.react-router', type: 'string' },
+      'sentry.sdk.name': { value: 'mytracelight.javascript.react-router', type: 'string' },
       'sentry.sdk.version': { value: expect.any(String), type: 'string' },
       'sentry.sdk.integrations': { value: expect.arrayContaining([expect.any(String)]), type: 'array' },
       'url.full': { value: expect.stringContaining('/performance'), type: 'string' },

@@ -3,7 +3,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 /**
- * `wrapRequestHandler` — exposed both from the main entry point and from `@sentry/cloudflare/request`
+ * `wrapRequestHandler` — exposed both from the main entry point and from `@mytracelight/cloudflare/request`
  * — has to run on runtimes that cannot enable the `nodejs_compat` compatibility flag, such as Shopify
  * Oxygen. A single `node:` import anywhere in its module graph breaks those workers at startup with
  * `No such module "node:…"`.
@@ -67,12 +67,12 @@ describe('module graph of `wrapRequestHandler`', () => {
   });
 
   it('contains no package that depends on Node.js APIs', () => {
-    // `@sentry/server-utils` subscribes to `node:diagnostics_channel` and `@sentry/node` needs Node.js
+    // `@mytracelight/server-utils` subscribes to `node:diagnostics_channel` and `@mytracelight/node` needs Node.js
     // throughout. Both are only allowed in `sdk.ts`, `index.ts` and `vite/` (see `.oxlintrc.json`).
-    // The `request-handler` entry of `@sentry/server-utils` has no Node.js imports.
+    // The `request-handler` entry of `@mytracelight/server-utils` has no Node.js imports.
     const nodePackages = externals.filter(
       specifier =>
-        /^@sentry\/(node|server-utils)(\/|$)/.test(specifier) && specifier !== '@sentry/server-utils/request-handler',
+        /^@mytracelight\/(node|server-utils)(\/|$)/.test(specifier) && specifier !== '@mytracelight/server-utils/request-handler',
     );
     expect(nodePackages).toEqual([]);
   });

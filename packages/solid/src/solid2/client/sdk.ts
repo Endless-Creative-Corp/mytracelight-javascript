@@ -1,7 +1,7 @@
-import type { BrowserOptions } from '@sentry/browser';
-import { getDefaultIntegrations as getBrowserDefaultIntegrations, init as browserInit } from '@sentry/browser';
-import type { Client, Integration } from '@sentry/core';
-import { applySdkMetadata } from '@sentry/core';
+import type { BrowserOptions } from '@mytracelight/browser';
+import { getDefaultIntegrations as getBrowserDefaultIntegrations, init as browserInit } from '@mytracelight/browser';
+import type { Client, Integration } from '@mytracelight/core';
+import { applySdkMetadata } from '@mytracelight/core';
 import { solidErrorsIntegration } from './errors';
 
 /**

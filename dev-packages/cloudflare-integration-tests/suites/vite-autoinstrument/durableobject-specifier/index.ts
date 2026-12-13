@@ -1,13 +1,13 @@
 import { DurableObject } from 'cloudflare:workers';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   COUNTER: DurableObjectNamespace;
 }
 
 // The Durable Object is declared as a plain class and exported through a
 // specifier list (`export { Counter }`) rather than inline. The
-// `@sentry/cloudflare/vite` plugin's auto-instrumentation renames the class and
+// `@mytracelight/cloudflare/vite` plugin's auto-instrumentation renames the class and
 // rebinds the exported name to the wrapped class at build time.
 class Counter extends DurableObject<Env> {
   async fetch(): Promise<Response> {

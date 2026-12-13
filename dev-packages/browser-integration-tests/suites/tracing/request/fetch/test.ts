@@ -1,13 +1,13 @@
 import { URL_FULL, HTTP_REQUEST_METHOD, URL_DOMAIN, SERVER_ADDRESS } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 import { collectStreamedSpans, getSpanOp, waitForStreamedSpan } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('creates spans for fetch requests', async ({ getLocalTestUrl, page }) => {
-  await page.route('http://sentry-test-site.example/*', route => route.fulfill({ body: 'ok' }));
+mytracelightTest('creates spans for fetch requests', async ({ getLocalTestUrl, page }) => {
+  await page.route('http://mytracelight-test-site.example/*', route => route.fulfill({ body: 'ok' }));
 
   const url = await getLocalTestUrl({ testDir: __dirname });
 
@@ -17,7 +17,7 @@ sentryTest('creates spans for fetch requests', async ({ getLocalTestUrl, page })
   await page.goto(url);
 
   const pageloadSpan = await pageloadPromise;
-  await page.evaluate(() => (window as any).Sentry.flush());
+  await page.evaluate(() => (window as any).MyTraceLight.flush());
   const allSpans = spans;
   const requestSpans = allSpans
     .filter(s => getSpanOp(s) === 'http.client')
@@ -28,7 +28,7 @@ sentryTest('creates spans for fetch requests', async ({ getLocalTestUrl, page })
   requestSpans.forEach((span, index) =>
     expect(span).toMatchObject({
       // Streamed span names drop the high-cardinality URL path.
-      name: 'GET sentry-test-site.example',
+      name: 'GET mytracelight-test-site.example',
       parent_span_id: pageloadSpan?.span_id,
       span_id: expect.stringMatching(/[a-f\d]{16}/),
       start_timestamp: expect.any(Number),
@@ -36,24 +36,24 @@ sentryTest('creates spans for fetch requests', async ({ getLocalTestUrl, page })
       trace_id: pageloadSpan?.trace_id,
       attributes: expect.objectContaining({
         [HTTP_REQUEST_METHOD]: { type: 'string', value: 'GET' },
-        [URL_FULL]: { type: 'string', value: `http://sentry-test-site.example/${index}` },
-        [URL_DOMAIN]: { type: 'string', value: 'sentry-test-site.example' },
-        [SERVER_ADDRESS]: { type: 'string', value: 'sentry-test-site.example' },
+        [URL_FULL]: { type: 'string', value: `http://mytracelight-test-site.example/${index}` },
+        [URL_DOMAIN]: { type: 'string', value: 'mytracelight-test-site.example' },
+        [SERVER_ADDRESS]: { type: 'string', value: 'mytracelight-test-site.example' },
         type: { type: 'string', value: 'fetch' },
       }),
     }),
   );
 });
 
-sentryTest('attaches `sentry-trace` and `baggage` headers to fetch requests', async ({ getLocalTestUrl, page }) => {
-  await page.route('http://sentry-test-site.example/*', route => route.fulfill({ body: 'ok' }));
+mytracelightTest('attaches `sentry-trace` and `baggage` headers to fetch requests', async ({ getLocalTestUrl, page }) => {
+  await page.route('http://mytracelight-test-site.example/*', route => route.fulfill({ body: 'ok' }));
 
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const requests = (
     await Promise.all([
       page.goto(url),
-      Promise.all([0, 1, 2].map(idx => page.waitForRequest(`http://sentry-test-site.example/${idx}`))),
+      Promise.all([0, 1, 2].map(idx => page.waitForRequest(`http://mytracelight-test-site.example/${idx}`))),
     ])
   )[1];
 

@@ -1,5 +1,5 @@
-import type { Integration } from '@sentry/core';
-import { getMainCarrier } from '@sentry/core';
+import type { Integration } from '@mytracelight/core';
+import { getMainCarrier } from '@mytracelight/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { init } from '../../src/index.deno';
 
@@ -9,7 +9,7 @@ const originalVersions = Object.getOwnPropertyDescriptor(process, 'versions')!;
 describe('Deno init()', () => {
   afterEach(() => {
     Object.defineProperty(process, 'versions', originalVersions);
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   it('reports Deno as the runtime', () => {
@@ -23,7 +23,7 @@ describe('Deno init()', () => {
   it('inits the Astro SDK', () => {
     const client = init({});
 
-    expect(client?.getOptions()._metadata?.sdk?.name).toBe('sentry.javascript.astro');
+    expect(client?.getOptions()._metadata?.sdk?.name).toBe('mytracelight.javascript.astro');
   });
 
   it('replaces the undici fetch integration with the fetch integration of Deno', () => {

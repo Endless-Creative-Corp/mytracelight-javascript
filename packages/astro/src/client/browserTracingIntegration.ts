@@ -2,10 +2,10 @@ import {
   browserTracingIntegration as originalBrowserTracingIntegration,
   startBrowserTracingPageLoadSpan,
   WINDOW,
-} from '@sentry/browser';
-import type { Client, Integration, TransactionSource } from '@sentry/core';
-import { defineIntegration, debug, hasSpanStreamingEnabled, PAGELOAD_SPAN_NAME_FALLBACK } from '@sentry/core';
-import { _INTERNAL_withCacheOrigin } from '@sentry/core/browser';
+} from '@mytracelight/browser';
+import type { Client, Integration, TransactionSource } from '@mytracelight/core';
+import { defineIntegration, debug, hasSpanStreamingEnabled, PAGELOAD_SPAN_NAME_FALLBACK } from '@mytracelight/core';
+import { _INTERNAL_withCacheOrigin } from '@mytracelight/core/browser';
 import { DEBUG_BUILD } from '../debug-build';
 import { SENTRY_SEGMENT_NAME_SOURCE, URL_TEMPLATE, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 
@@ -61,11 +61,11 @@ export const browserTracingIntegration: typeof _browserTracingIntegration =
 
 function getPageloadSpanName(client: Client): { name: string; source: TransactionSource } {
   try {
-    const routeNameFromMetaTags = getMetaContent('sentry-route-name');
+    const routeNameFromMetaTags = getMetaContent('mytracelight-route-name');
     if (routeNameFromMetaTags) {
       const decodedRouteName = decodeURIComponent(routeNameFromMetaTags);
 
-      DEBUG_BUILD && debug.log(`[Tracing] Using route name from Sentry HTML meta-tag: ${decodedRouteName}`);
+      DEBUG_BUILD && debug.log(`[Tracing] Using route name from MyTraceLight HTML meta-tag: ${decodedRouteName}`);
 
       return {
         name: decodedRouteName,

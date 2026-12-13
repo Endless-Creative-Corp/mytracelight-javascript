@@ -1,15 +1,15 @@
-import * as Sentry from '@sentry/node';
-import { loggingTransport, FLAG_BUFFER_SIZE } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { loggingTransport, FLAG_BUFFER_SIZE } from '@mytracelight-internal/node-integration-tests';
 
-Sentry.init({
+MyTraceLight.init({
   traceLifecycle: 'static',
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   sampleRate: 1.0,
   transport: loggingTransport,
-  integrations: [Sentry.featureFlagsIntegration()],
+  integrations: [MyTraceLight.featureFlagsIntegration()],
 });
 
-const flagsIntegration = Sentry.getClient()?.getIntegrationByName<Sentry.FeatureFlagsIntegration>('FeatureFlags');
+const flagsIntegration = MyTraceLight.getClient()?.getIntegrationByName<MyTraceLight.FeatureFlagsIntegration>('FeatureFlags');
 for (let i = 1; i <= FLAG_BUFFER_SIZE; i++) {
   flagsIntegration?.addFeatureFlag(`feat${i}`, false);
 }

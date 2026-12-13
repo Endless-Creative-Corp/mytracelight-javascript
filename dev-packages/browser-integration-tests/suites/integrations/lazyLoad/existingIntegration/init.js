@@ -1,13 +1,13 @@
-import * as Sentry from '@sentry/browser';
-import { httpClientIntegration } from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
+import { httpClientIntegration } from '@mytracelight/browser';
 
-window.Sentry = {
-  ...Sentry,
+window.MyTraceLight = {
+  ...MyTraceLight,
   // This would be done by the CDN bundle otherwise
   httpClientIntegration: httpClientIntegration,
 };
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   integrations: [],
 });

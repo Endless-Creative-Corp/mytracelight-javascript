@@ -54,7 +54,7 @@ describe('getTraceMetaTags', () => {
     expect(html).toContain('sentry-sampled=false');
   });
 
-  test("doesn't inject sentry tracing <meta> tags if SDK is disabled", async () => {
+  test("doesn't inject mytracelight tracing <meta> tags if SDK is disabled", async () => {
     const traceId = 'cd7ee7a6fe3ebe7ab9c3271559bc203c';
     const parentSpanId = '100ff0980e7a4ead';
 

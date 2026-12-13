@@ -1,12 +1,12 @@
-import { GLOBAL_OBJ } from '@sentry/core';
+import { GLOBAL_OBJ } from '@mytracelight/core';
 
-// exporting a separate copy of `WINDOW` rather than exporting the one from `@sentry/browser`
+// exporting a separate copy of `WINDOW` rather than exporting the one from `@mytracelight/browser`
 // prevents the browser package from being bundled in the CDN bundle, and avoids a
-// circular dependency between the browser and replay packages should `@sentry/browser` import
-// from `@sentry/replay` in the future
+// circular dependency between the browser and replay packages should `@mytracelight/browser` import
+// from `@mytracelight/replay` in the future
 export const WINDOW = GLOBAL_OBJ as typeof GLOBAL_OBJ & Window;
 
-export const REPLAY_SESSION_KEY = 'sentryReplaySession';
+export const REPLAY_SESSION_KEY = 'mytracelightReplaySession';
 export const REPLAY_EVENT_NAME = 'replay_event';
 export const RECORDING_EVENT_NAME = 'replay_recording';
 export const UNABLE_TO_SEND_REPLAY = 'Unable to send Replay';

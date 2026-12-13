@@ -4,7 +4,7 @@ import {
   waitForStreamedSpan,
   getSpanOp,
   collectStreamedSpansUntilSegment,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 import { APP_NAME } from './constants';
 
 const PREFIX = '/test-routes';

@@ -1,8 +1,8 @@
 import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { describe, expect, it } from '@effect/vitest';
-import * as sentryCore from '@sentry/core';
-import * as sentryCoreBrowser from '@sentry/core/browser';
-import { ServerRuntimeClient } from '@sentry/core/server';
+import * as mytracelightCore from '@mytracelight/core';
+import * as mytracelightCoreBrowser from '@mytracelight/core/browser';
+import { ServerRuntimeClient } from '@mytracelight/core/server';
 import { Effect, Exit } from 'effect';
 import { TestClock } from 'effect/testing';
 import * as Tracer from 'effect/Tracer';
@@ -12,18 +12,18 @@ import { Tracer as serverTracer } from '../src/server/tracer';
 import { layerExternalSpan } from '../src/tracer';
 
 // The two variants differ only in which module they start spans through, so spying on `spanApi` also
-// asserts that wiring: the client tracer must go through `@sentry/core/browser` (which installs
-// `spanStreamingIntegration`) and the server tracer through the plain `@sentry/core`.
+// asserts that wiring: the client tracer must go through `@mytracelight/core/browser` (which installs
+// `spanStreamingIntegration`) and the server tracer through the plain `@mytracelight/core`.
 const VARIANTS = [
-  { variant: 'client', tracer: clientTracer, spanApi: sentryCoreBrowser as SpanApi },
-  { variant: 'server', tracer: serverTracer, spanApi: sentryCore as SpanApi },
+  { variant: 'client', tracer: clientTracer, spanApi: mytracelightCoreBrowser as SpanApi },
+  { variant: 'server', tracer: serverTracer, spanApi: mytracelightCore as SpanApi },
 ];
 
 interface SpanApi {
-  startInactiveSpan: typeof sentryCore.startInactiveSpan;
+  startInactiveSpan: typeof mytracelightCore.startInactiveSpan;
 }
 
-function mockSpan(overrides: Record<string, unknown> = {}): sentryCore.Span {
+function mockSpan(overrides: Record<string, unknown> = {}): mytracelightCore.Span {
   return {
     spanContext: () => ({ spanId: 'test-span-id', traceId: 'test-trace-id' }),
     isRecording: () => true,
@@ -32,17 +32,17 @@ function mockSpan(overrides: Record<string, unknown> = {}): sentryCore.Span {
     addEvent: vi.fn(),
     end: vi.fn(),
     ...overrides,
-  } as unknown as sentryCore.Span;
+  } as unknown as mytracelightCore.Span;
 }
 
 describe.each(VARIANTS)('Tracer ($variant)', ({ variant, tracer, spanApi }) => {
-  const withSentryTracer = <A, E, R>(effect: Effect.Effect<A, E, R>) => Effect.withTracer(effect, tracer);
+  const withMyTraceLightTracer = <A, E, R>(effect: Effect.Effect<A, E, R>) => Effect.withTracer(effect, tracer);
 
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it.effect('traces Effect spans to Sentry', () =>
+  it.effect('traces Effect spans to MyTraceLight', () =>
     Effect.gen(function* () {
       let capturedSpanName: string | undefined;
 
@@ -54,7 +54,7 @@ describe.each(VARIANTS)('Tracer ($variant)', ({ variant, tracer, spanApi }) => {
       );
 
       expect(capturedSpanName).toBe('effect-span-executed');
-    }).pipe(withSentryTracer),
+    }).pipe(withMyTraceLightTracer),
   );
 
   it.effect('creates spans with correct attributes', () =>
@@ -62,7 +62,7 @@ describe.each(VARIANTS)('Tracer ($variant)', ({ variant, tracer, spanApi }) => {
       const result = yield* Effect.withSpan('my-operation')(Effect.succeed('success'));
 
       expect(result).toBe('success');
-    }).pipe(withSentryTracer),
+    }).pipe(withMyTraceLightTracer),
   );
 
   it.effect('handles nested spans', () =>
@@ -75,7 +75,7 @@ describe.each(VARIANTS)('Tracer ($variant)', ({ variant, tracer, spanApi }) => {
       );
 
       expect(result).toBe('outer-inner-result');
-    }).pipe(withSentryTracer),
+    }).pipe(withMyTraceLightTracer),
   );
 
   it.effect('propagates span context through Effect fibers', () =>
@@ -91,7 +91,7 @@ describe.each(VARIANTS)('Tracer ($variant)', ({ variant, tracer, spanApi }) => {
       );
 
       expect(results).toEqual(['parent-start', 'child-1', 'child-2']);
-    }).pipe(withSentryTracer),
+    }).pipe(withMyTraceLightTracer),
   );
 
   it.effect('handles concurrent spans', () =>
@@ -106,7 +106,7 @@ describe.each(VARIANTS)('Tracer ($variant)', ({ variant, tracer, spanApi }) => {
       );
 
       expect(results).toEqual([1, 2, 3]);
-    }).pipe(withSentryTracer),
+    }).pipe(withMyTraceLightTracer),
   );
 
   it.effect('supports span annotations', () =>
@@ -117,7 +117,7 @@ describe.each(VARIANTS)('Tracer ($variant)', ({ variant, tracer, spanApi }) => {
       );
 
       expect(result).toBe('annotated');
-    }).pipe(withSentryTracer),
+    }).pipe(withMyTraceLightTracer),
   );
 
   it.effect('sets span status to ok on success', () =>
@@ -131,7 +131,7 @@ describe.each(VARIANTS)('Tracer ($variant)', ({ variant, tracer, spanApi }) => {
       yield* Effect.withSpan('success-span')(Effect.succeed('ok'));
 
       expect(setStatusCalls).toContainEqual({ code: 1 });
-    }).pipe(withSentryTracer),
+    }).pipe(withMyTraceLightTracer),
   );
 
   it.effect('sets span status to error on failure', () =>
@@ -145,7 +145,7 @@ describe.each(VARIANTS)('Tracer ($variant)', ({ variant, tracer, spanApi }) => {
       yield* Effect.withSpan('error-span')(Effect.fail('test-error')).pipe(Effect.catchCause(() => Effect.void));
 
       expect(setStatusCalls).toContainEqual({ code: 2, message: 'test-error' });
-    }).pipe(withSentryTracer),
+    }).pipe(withMyTraceLightTracer),
   );
 
   it.effect('sets span status to error on defect', () =>
@@ -159,26 +159,26 @@ describe.each(VARIANTS)('Tracer ($variant)', ({ variant, tracer, spanApi }) => {
       yield* Effect.withSpan('defect-span')(Effect.die('fatal-defect')).pipe(Effect.catchDefect(() => Effect.void));
 
       expect(setStatusCalls).toContainEqual({ code: 2, message: 'fatal-defect' });
-    }).pipe(withSentryTracer),
+    }).pipe(withMyTraceLightTracer),
   );
 
-  it.effect('propagates Sentry span context via withActiveSpan', () =>
+  it.effect('propagates MyTraceLight span context via withActiveSpan', () =>
     Effect.gen(function* () {
-      const withActiveSpanCalls: sentryCore.Span[] = [];
+      const withActiveSpanCalls: mytracelightCore.Span[] = [];
 
-      vi.spyOn(sentryCore, 'withActiveSpan').mockImplementation(
-        <T>(span: sentryCore.Span | null, callback: (scope: sentryCore.Scope) => T): T => {
+      vi.spyOn(mytracelightCore, 'withActiveSpan').mockImplementation(
+        <T>(span: mytracelightCore.Span | null, callback: (scope: mytracelightCore.Scope) => T): T => {
           if (span) {
             withActiveSpanCalls.push(span);
           }
-          return callback({} as sentryCore.Scope);
+          return callback({} as mytracelightCore.Scope);
         },
       );
 
       yield* Effect.withSpan('context-span')(Effect.succeed('done'));
 
       expect(withActiveSpanCalls.length).toBeGreaterThan(0);
-    }).pipe(withSentryTracer),
+    }).pipe(withMyTraceLightTracer),
   );
 
   /** Captures the attributes the tracer passes to `startInactiveSpan` for a given Effect span name. */
@@ -194,36 +194,36 @@ describe.each(VARIANTS)('Tracer ($variant)', ({ variant, tracer, spanApi }) => {
       yield* Effect.withSpan(spanName, { kind })(Effect.succeed('ok'));
 
       return capturedAttributes;
-    }).pipe(withSentryTracer);
+    }).pipe(withMyTraceLightTracer);
 
   // A name we cannot map belongs to user code or a third-party library. Leaving op and origin unset
   // keeps the core defaults (no op, `manual` origin) rather than claiming we instrumented the span.
-  it.effect("starts spans on Sentry's clock and keeps Effect's duration for an explicit end time", () =>
+  it.effect("starts spans on MyTraceLight's clock and keeps Effect's duration for an explicit end time", () =>
     Effect.gen(function* () {
       const end = vi.fn();
       const addEvent = vi.fn();
-      let sentryStartTime: number | undefined;
+      let mytracelightStartTime: number | undefined;
       vi.spyOn(spanApi, 'startInactiveSpan').mockImplementation(options => {
-        sentryStartTime = options.startTime as number;
+        mytracelightStartTime = options.startTime as number;
         return mockSpan({ end, addEvent });
       });
 
       // `it.effect` runs on Effect's `TestClock`, which is far from the wall clock.
       yield* TestClock.adjust('1 hour');
-      const before = sentryCore.timestampInSeconds();
+      const before = mytracelightCore.timestampInSeconds();
       const span = yield* Effect.makeSpan('manual-span');
-      const after = sentryCore.timestampInSeconds();
+      const after = mytracelightCore.timestampInSeconds();
       span.event('my-event', span.status.startTime + BigInt(1_000_000_000));
       span.end(span.status.startTime + BigInt(2_500_000_000), Exit.void);
 
-      expect(sentryStartTime).toBeGreaterThanOrEqual(before);
-      expect(sentryStartTime).toBeLessThanOrEqual(after);
-      expect(addEvent).toHaveBeenCalledWith('my-event', undefined, sentryStartTime! + 1);
-      expect(end).toHaveBeenCalledWith(sentryStartTime! + 2.5);
-    }).pipe(withSentryTracer),
+      expect(mytracelightStartTime).toBeGreaterThanOrEqual(before);
+      expect(mytracelightStartTime).toBeLessThanOrEqual(after);
+      expect(addEvent).toHaveBeenCalledWith('my-event', undefined, mytracelightStartTime! + 1);
+      expect(end).toHaveBeenCalledWith(mytracelightStartTime! + 2.5);
+    }).pipe(withMyTraceLightTracer),
   );
 
-  it.effect("uses Sentry's clock for the end time if Effect's tracer timing is disabled", () =>
+  it.effect("uses MyTraceLight's clock for the end time if Effect's tracer timing is disabled", () =>
     Effect.gen(function* () {
       const end = vi.fn();
       vi.spyOn(spanApi, 'startInactiveSpan').mockImplementation(() => mockSpan({ end }));
@@ -232,7 +232,7 @@ describe.each(VARIANTS)('Tracer ($variant)', ({ variant, tracer, spanApi }) => {
       yield* Effect.withSpan('untimed-span')(Effect.succeed('ok')).pipe(Effect.withTracerTiming(false));
 
       expect(end).toHaveBeenCalledWith(undefined);
-    }).pipe(withSentryTracer),
+    }).pipe(withMyTraceLightTracer),
   );
 
   it.effect('leaves origin and op unset for spans it cannot map', () =>
@@ -304,46 +304,46 @@ describe.each(VARIANTS)('Tracer ($variant)', ({ variant, tracer, spanApi }) => {
 
     beforeEach(() => {
       const client = new ServerRuntimeClient({
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
         integrations: [],
-        transport: () => sentryCore.createTransport({ recordDroppedEvent: () => undefined }, () => Promise.resolve({})),
+        transport: () => mytracelightCore.createTransport({ recordDroppedEvent: () => undefined }, () => Promise.resolve({})),
         stackParser: () => [],
         tracesSampleRate: 1,
         traceLifecycle: 'static',
       });
-      sentryCore.getCurrentScope().setClient(client);
+      mytracelightCore.getCurrentScope().setClient(client);
       client.init();
     });
 
     afterEach(() => {
-      sentryCore.getCurrentScope().setClient(undefined);
+      mytracelightCore.getCurrentScope().setClient(undefined);
     });
 
-    const currentSentrySpan = Effect.map(
+    const currentMyTraceLightSpan = Effect.map(
       Effect.currentSpan,
-      span => (span as unknown as { sentrySpan: sentryCore.Span }).sentrySpan,
+      span => (span as unknown as { mytracelightSpan: mytracelightCore.Span }).mytracelightSpan,
     );
 
     const run = <A, E>(effect: Effect.Effect<A, E>): A => Effect.runSync(Effect.withTracer(effect, tracer));
 
     it('treats an external parent as no parent without the external span layer', () => {
       const parent = Tracer.externalSpan({ traceId, spanId, sampled: true });
-      const span = run(Effect.withSpan('reactor', { parent })(currentSentrySpan));
+      const span = run(Effect.withSpan('reactor', { parent })(currentMyTraceLightSpan));
 
-      expect(sentryCore.spanToJSON(span).trace_id).not.toBe(traceId);
-      expect(sentryCore.spanToJSON(span).parent_span_id).toBeUndefined();
+      expect(mytracelightCore.spanToJSON(span).trace_id).not.toBe(traceId);
+      expect(mytracelightCore.spanToJSON(span).parent_span_id).toBeUndefined();
     });
 
     it('nests a span with an ignored external parent under the enclosing Effect span', () => {
       const parent = Tracer.externalSpan({ traceId, spanId, sampled: true });
       const [outer, inner] = run(
         Effect.withSpan('outer')(
-          Effect.all([currentSentrySpan, Effect.withSpan('inner', { parent })(currentSentrySpan)]),
+          Effect.all([currentMyTraceLightSpan, Effect.withSpan('inner', { parent })(currentMyTraceLightSpan)]),
         ),
       );
 
-      expect(sentryCore.spanToJSON(inner)).toMatchObject({
-        trace_id: sentryCore.spanToJSON(outer).trace_id,
+      expect(mytracelightCore.spanToJSON(inner)).toMatchObject({
+        trace_id: mytracelightCore.spanToJSON(outer).trace_id,
         parent_span_id: outer.spanContext().spanId,
       });
     });
@@ -351,12 +351,12 @@ describe.each(VARIANTS)('Tracer ($variant)', ({ variant, tracer, spanApi }) => {
     it('continues the trace of an external parent as a new root span with the external span layer', () => {
       const parent = Tracer.externalSpan({ traceId, spanId, sampled: true });
       const span = run(
-        Effect.withSpan('reactor', { parent })(currentSentrySpan).pipe(Effect.provide(layerExternalSpan)),
+        Effect.withSpan('reactor', { parent })(currentMyTraceLightSpan).pipe(Effect.provide(layerExternalSpan)),
       );
 
-      expect(sentryCore.spanToJSON(span)).toMatchObject({ trace_id: traceId, parent_span_id: spanId });
-      expect(sentryCore.spanIsSampled(span)).toBe(true);
-      expect(sentryCore.getDynamicSamplingContextFromSpan(span)).toMatchObject({
+      expect(mytracelightCore.spanToJSON(span)).toMatchObject({ trace_id: traceId, parent_span_id: spanId });
+      expect(mytracelightCore.spanIsSampled(span)).toBe(true);
+      expect(mytracelightCore.getDynamicSamplingContextFromSpan(span)).toMatchObject({
         trace_id: traceId,
         public_key: 'public',
         sampled: 'true',
@@ -366,88 +366,88 @@ describe.each(VARIANTS)('Tracer ($variant)', ({ variant, tracer, spanApi }) => {
     it('honors the sampling decision of an external parent', () => {
       const parent = Tracer.externalSpan({ traceId, spanId, sampled: false });
       const span = run(
-        Effect.withSpan('reactor', { parent })(currentSentrySpan).pipe(Effect.provide(layerExternalSpan)),
+        Effect.withSpan('reactor', { parent })(currentMyTraceLightSpan).pipe(Effect.provide(layerExternalSpan)),
       );
 
-      expect(sentryCore.spanToJSON(span).trace_id).toBe(traceId);
-      expect(sentryCore.spanIsSampled(span)).toBe(false);
+      expect(mytracelightCore.spanToJSON(span).trace_id).toBe(traceId);
+      expect(mytracelightCore.spanIsSampled(span)).toBe(false);
     });
 
     it('does not nest a root: true span under the enclosing Effect span', () => {
       const [outer, inner] = run(
         Effect.withSpan('outer')(
-          Effect.all([currentSentrySpan, Effect.withSpan('inner', { root: true })(currentSentrySpan)]),
+          Effect.all([currentMyTraceLightSpan, Effect.withSpan('inner', { root: true })(currentMyTraceLightSpan)]),
         ),
       );
 
-      expect(sentryCore.spanToJSON(inner).parent_span_id).toBeUndefined();
+      expect(mytracelightCore.spanToJSON(inner).parent_span_id).toBeUndefined();
       if (variant === 'server') {
-        expect(sentryCore.spanToJSON(inner).trace_id).not.toBe(sentryCore.spanToJSON(outer).trace_id);
+        expect(mytracelightCore.spanToJSON(inner).trace_id).not.toBe(mytracelightCore.spanToJSON(outer).trace_id);
       } else {
-        expect(sentryCore.spanToJSON(inner).trace_id).toBe(sentryCore.spanToJSON(outer).trace_id);
+        expect(mytracelightCore.spanToJSON(inner).trace_id).toBe(mytracelightCore.spanToJSON(outer).trace_id);
       }
     });
 
-    it('nests a parentless Effect span under a foreign active Sentry span', () => {
-      sentryCore.startSpan({ name: 'http.server' }, request => {
-        const span = run(Effect.withSpan('handler')(currentSentrySpan));
+    it('nests a parentless Effect span under a foreign active MyTraceLight span', () => {
+      mytracelightCore.startSpan({ name: 'http.server' }, request => {
+        const span = run(Effect.withSpan('handler')(currentMyTraceLightSpan));
 
-        expect(sentryCore.spanToJSON(span).parent_span_id).toBe(request.spanContext().spanId);
-        expect(sentryCore.spanToJSON(span).trace_id).toBe(request.spanContext().traceId);
+        expect(mytracelightCore.spanToJSON(span).parent_span_id).toBe(request.spanContext().spanId);
+        expect(mytracelightCore.spanToJSON(span).trace_id).toBe(request.spanContext().traceId);
       });
     });
 
     it('does not parent a parentless Effect span on a span leaked from another fiber', () => {
-      const leaked = run(Effect.withSpan('other-fiber')(currentSentrySpan));
+      const leaked = run(Effect.withSpan('other-fiber')(currentMyTraceLightSpan));
 
-      sentryCore.withActiveSpan(leaked, () => {
-        const span = run(Effect.withSpan('root')(currentSentrySpan));
+      mytracelightCore.withActiveSpan(leaked, () => {
+        const span = run(Effect.withSpan('root')(currentMyTraceLightSpan));
 
-        expect(sentryCore.spanToJSON(span).parent_span_id).toBeUndefined();
+        expect(mytracelightCore.spanToJSON(span).parent_span_id).toBeUndefined();
       });
     });
 
     it('does not parent a parentless Effect span on an unsampled span leaked from another fiber', () => {
-      const leaked = sentryCore.withScope(scope => {
+      const leaked = mytracelightCore.withScope(scope => {
         scope.setPropagationContext({ traceId, sampled: false, sampleRand: 0.5 });
-        return run(Effect.withSpan('unsampled-fiber')(currentSentrySpan));
+        return run(Effect.withSpan('unsampled-fiber')(currentMyTraceLightSpan));
       });
-      expect(sentryCore.spanIsSampled(leaked)).toBe(false);
+      expect(mytracelightCore.spanIsSampled(leaked)).toBe(false);
 
-      sentryCore.withActiveSpan(leaked, () => {
-        const span = run(Effect.withSpan('root')(currentSentrySpan));
+      mytracelightCore.withActiveSpan(leaked, () => {
+        const span = run(Effect.withSpan('root')(currentMyTraceLightSpan));
 
-        expect(sentryCore.spanIsSampled(span)).toBe(true);
-        expect(sentryCore.spanToJSON(span).parent_span_id).toBeUndefined();
+        expect(mytracelightCore.spanIsSampled(span)).toBe(true);
+        expect(mytracelightCore.spanToJSON(span).parent_span_id).toBeUndefined();
       });
     });
 
     it('keeps a parentless Effect span in a trace the user continued', () => {
-      sentryCore.continueTrace({ sentryTrace: `${traceId}-${spanId}-1`, baggage: undefined }, () => {
-        const span = run(Effect.withSpan('handler')(currentSentrySpan));
+      mytracelightCore.continueTrace({ mytracelightTrace: `${traceId}-${spanId}-1`, baggage: undefined }, () => {
+        const span = run(Effect.withSpan('handler')(currentMyTraceLightSpan));
 
-        expect(sentryCore.spanToJSON(span)).toMatchObject({ trace_id: traceId, parent_span_id: spanId });
+        expect(mytracelightCore.spanToJSON(span)).toMatchObject({ trace_id: traceId, parent_span_id: spanId });
       });
     });
 
     if (variant === 'server') {
       it('starts a new trace for every parentless Effect span', () => {
-        const processTraceId = sentryCore.getCurrentScope().getPropagationContext().traceId;
-        const first = run(Effect.withSpan('first')(currentSentrySpan));
-        const second = run(Effect.withSpan('second')(currentSentrySpan));
+        const processTraceId = mytracelightCore.getCurrentScope().getPropagationContext().traceId;
+        const first = run(Effect.withSpan('first')(currentMyTraceLightSpan));
+        const second = run(Effect.withSpan('second')(currentMyTraceLightSpan));
 
-        expect(sentryCore.spanToJSON(first).trace_id).not.toBe(processTraceId);
-        expect(sentryCore.spanToJSON(second).trace_id).not.toBe(processTraceId);
-        expect(sentryCore.spanToJSON(first).trace_id).not.toBe(sentryCore.spanToJSON(second).trace_id);
+        expect(mytracelightCore.spanToJSON(first).trace_id).not.toBe(processTraceId);
+        expect(mytracelightCore.spanToJSON(second).trace_id).not.toBe(processTraceId);
+        expect(mytracelightCore.spanToJSON(first).trace_id).not.toBe(mytracelightCore.spanToJSON(second).trace_id);
       });
     } else {
       it('keeps parentless Effect spans in the page trace', () => {
-        const pageTraceId = sentryCore.getCurrentScope().getPropagationContext().traceId;
-        const first = run(Effect.withSpan('first')(currentSentrySpan));
-        const second = run(Effect.withSpan('second')(currentSentrySpan));
+        const pageTraceId = mytracelightCore.getCurrentScope().getPropagationContext().traceId;
+        const first = run(Effect.withSpan('first')(currentMyTraceLightSpan));
+        const second = run(Effect.withSpan('second')(currentMyTraceLightSpan));
 
-        expect(sentryCore.spanToJSON(first).trace_id).toBe(pageTraceId);
-        expect(sentryCore.spanToJSON(second).trace_id).toBe(pageTraceId);
+        expect(mytracelightCore.spanToJSON(first).trace_id).toBe(pageTraceId);
+        expect(mytracelightCore.spanToJSON(second).trace_id).toBe(pageTraceId);
       });
     }
   });

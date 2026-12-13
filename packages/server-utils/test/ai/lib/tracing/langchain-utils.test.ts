@@ -71,18 +71,18 @@ describe('normalizeLangChainMessages', () => {
 });
 
 describe('_INTERNAL_addLangChainCallbackHandler', () => {
-  const sentryHandler = { name: 'SentryCallbackHandler' };
+  const mytracelightHandler = { name: 'MyTraceLightCallbackHandler' };
   const listener = { name: 'Listener' };
 
-  it('appends even when the sentry handler is already present', () => {
-    expect(_INTERNAL_addLangChainCallbackHandler([sentryHandler], listener)).toStrictEqual([sentryHandler, listener]);
-    expect(_INTERNAL_addLangChainCallbackHandler(sentryHandler, listener)).toStrictEqual([sentryHandler, listener]);
+  it('appends even when the mytracelight handler is already present', () => {
+    expect(_INTERNAL_addLangChainCallbackHandler([mytracelightHandler], listener)).toStrictEqual([mytracelightHandler, listener]);
+    expect(_INTERNAL_addLangChainCallbackHandler(mytracelightHandler, listener)).toStrictEqual([mytracelightHandler, listener]);
     expect(_INTERNAL_addLangChainCallbackHandler(undefined, listener)).toStrictEqual([listener]);
   });
 
-  it('adds to a copy of a callback manager that already holds the sentry handler', () => {
+  it('adds to a copy of a callback manager that already holds the mytracelight handler', () => {
     const manager = {
-      handlers: [sentryHandler] as unknown[],
+      handlers: [mytracelightHandler] as unknown[],
       addHandler: vi.fn(function (this: { handlers: unknown[] }, handler: unknown) {
         this.handlers.push(handler);
       }),
@@ -92,14 +92,14 @@ describe('_INTERNAL_addLangChainCallbackHandler', () => {
     const result = _INTERNAL_addLangChainCallbackHandler(manager, listener) as typeof manager;
 
     expect(result).not.toBe(manager);
-    expect(manager.handlers).toEqual([sentryHandler]);
-    expect(result.handlers).toEqual([sentryHandler, listener]);
+    expect(manager.handlers).toEqual([mytracelightHandler]);
+    expect(result.handlers).toEqual([mytracelightHandler, listener]);
     expect(result.addHandler).toHaveBeenCalledWith(listener, true);
   });
 });
 
 describe('_INTERNAL_mergeLangChainCallbackHandler', () => {
-  const sentryHandler = { name: 'SentryCallbackHandler' };
+  const mytracelightHandler = { name: 'MyTraceLightCallbackHandler' };
 
   function makeFakeCallbackManager(existingHandlers: unknown[] = []) {
     const manager = {
@@ -119,67 +119,67 @@ describe('_INTERNAL_mergeLangChainCallbackHandler', () => {
   }
 
   it('returns a fresh array when no existing callbacks are present', () => {
-    expect(_INTERNAL_mergeLangChainCallbackHandler(undefined, sentryHandler)).toStrictEqual([sentryHandler]);
-    expect(_INTERNAL_mergeLangChainCallbackHandler(null, sentryHandler)).toStrictEqual([sentryHandler]);
+    expect(_INTERNAL_mergeLangChainCallbackHandler(undefined, mytracelightHandler)).toStrictEqual([mytracelightHandler]);
+    expect(_INTERNAL_mergeLangChainCallbackHandler(null, mytracelightHandler)).toStrictEqual([mytracelightHandler]);
   });
 
   it('appends to an existing callbacks array', () => {
     const userA = { _user: 'A' };
     const userB = { _user: 'B' };
-    expect(_INTERNAL_mergeLangChainCallbackHandler([userA, userB], sentryHandler)).toStrictEqual([
+    expect(_INTERNAL_mergeLangChainCallbackHandler([userA, userB], mytracelightHandler)).toStrictEqual([
       userA,
       userB,
-      sentryHandler,
+      mytracelightHandler,
     ]);
   });
 
-  it('does not duplicate when the sentry handler is already in the array', () => {
+  it('does not duplicate when the mytracelight handler is already in the array', () => {
     const userA = { _user: 'A' };
-    const existing = [userA, sentryHandler];
-    expect(_INTERNAL_mergeLangChainCallbackHandler(existing, sentryHandler)).toBe(existing);
+    const existing = [userA, mytracelightHandler];
+    expect(_INTERNAL_mergeLangChainCallbackHandler(existing, mytracelightHandler)).toBe(existing);
   });
 
   it('preserves inheritable handlers when callbacks is a CallbackManager', () => {
     // Reproduces the LangGraph `streamMode: ['messages']` setup: a
     // CallbackManager carrying a StreamMessagesHandler is passed via
-    // options.callbacks. Wrapping it as `[manager, sentryHandler]` would
+    // options.callbacks. Wrapping it as `[manager, mytracelightHandler]` would
     // drop the manager's inheritable children — instead we register
-    // Sentry on a copy and keep the existing handler chain intact.
+    // MyTraceLight on a copy and keep the existing handler chain intact.
     const streamMessagesHandler = { name: 'StreamMessagesHandler', lc_prefer_streaming: true };
     const manager = makeFakeCallbackManager([streamMessagesHandler]);
-    const result = _INTERNAL_mergeLangChainCallbackHandler(manager, sentryHandler) as { handlers: unknown[] };
+    const result = _INTERNAL_mergeLangChainCallbackHandler(manager, mytracelightHandler) as { handlers: unknown[] };
     expect(Array.isArray(result)).toBe(false);
-    expect(result.handlers).toEqual([streamMessagesHandler, sentryHandler]);
+    expect(result.handlers).toEqual([streamMessagesHandler, mytracelightHandler]);
   });
 
-  it('copies the manager and registers Sentry as an inheritable handler', () => {
+  it('copies the manager and registers MyTraceLight as an inheritable handler', () => {
     const manager = makeFakeCallbackManager([]);
-    const result = _INTERNAL_mergeLangChainCallbackHandler(manager, sentryHandler) as {
+    const result = _INTERNAL_mergeLangChainCallbackHandler(manager, mytracelightHandler) as {
       addHandler: ReturnType<typeof vi.fn>;
       inheritableHandlers: unknown[];
     };
     expect(manager.copy).toHaveBeenCalledTimes(1);
     expect(manager.handlers).toEqual([]);
-    expect(result.addHandler).toHaveBeenCalledWith(sentryHandler, true);
-    expect(result.inheritableHandlers).toEqual([sentryHandler]);
+    expect(result.addHandler).toHaveBeenCalledWith(mytracelightHandler, true);
+    expect(result.inheritableHandlers).toEqual([mytracelightHandler]);
   });
 
   it('returns the manager unchanged without copying when it already contains the handler', () => {
-    const manager = makeFakeCallbackManager([sentryHandler]);
-    const result = _INTERNAL_mergeLangChainCallbackHandler(manager, sentryHandler);
+    const manager = makeFakeCallbackManager([mytracelightHandler]);
+    const result = _INTERNAL_mergeLangChainCallbackHandler(manager, mytracelightHandler);
     expect(result).toBe(manager);
     expect(manager.copy).not.toHaveBeenCalled();
     expect(manager.addHandler).not.toHaveBeenCalled();
   });
 
-  it('wraps a lone callback object into an array with the sentry handler', () => {
+  it('wraps a lone callback object into an array with the mytracelight handler', () => {
     const opaque = { name: 'NotAManager' };
-    expect(_INTERNAL_mergeLangChainCallbackHandler(opaque, sentryHandler)).toStrictEqual([opaque, sentryHandler]);
+    expect(_INTERNAL_mergeLangChainCallbackHandler(opaque, mytracelightHandler)).toStrictEqual([opaque, mytracelightHandler]);
   });
 
-  it('returns unchanged when the lone callback object is already a sentry handler', () => {
-    const existing = { name: 'SentryCallbackHandler' };
-    expect(_INTERNAL_mergeLangChainCallbackHandler(existing, sentryHandler)).toBe(existing);
+  it('returns unchanged when the lone callback object is already a mytracelight handler', () => {
+    const existing = { name: 'MyTraceLightCallbackHandler' };
+    expect(_INTERNAL_mergeLangChainCallbackHandler(existing, mytracelightHandler)).toBe(existing);
   });
 });
 

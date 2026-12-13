@@ -1,12 +1,12 @@
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
-import { getMultipleSentryEnvelopeRequests } from '../../../../utils/helpers';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
+import { getMultipleMyTraceLightEnvelopeRequests } from '../../../../utils/helpers';
 
-sentryTest('capture user feedback when captureMessage is called', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('capture user feedback when captureMessage is called', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
-  const data = await getMultipleSentryEnvelopeRequests<Event>(page, 2, { url });
+  const data = await getMultipleMyTraceLightEnvelopeRequests<Event>(page, 2, { url });
 
   expect(data).toHaveLength(2);
 

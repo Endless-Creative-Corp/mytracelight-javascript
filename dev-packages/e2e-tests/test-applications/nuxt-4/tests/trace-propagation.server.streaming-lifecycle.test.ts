@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { URL_FULL, URL_PATH } from '@sentry/conventions/attributes';
 import { HTTP_CLIENT, HTTP_SERVER } from '@sentry/conventions/op';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
-import { collectStreamedSpans, getSpanOp, waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
+import { collectStreamedSpans, getSpanOp, waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 import { isViteServer, NITRO_ONLY } from './isViteServer';
 
 test.skip(isViteServer, NITRO_ONLY);

@@ -1,15 +1,15 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 // Import this separately so that generatePlugin can handle it for CDN scenarios
-import { feedbackIntegration } from '@sentry/browser';
+import { feedbackIntegration } from '@mytracelight/browser';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   replaysOnErrorSampleRate: 1.0,
   replaysSessionSampleRate: 1.0,
   integrations: [
-    Sentry.replayIntegration({
+    MyTraceLight.replayIntegration({
       flushMinDelay: 200,
       flushMaxDelay: 200,
       minReplayDuration: 0,

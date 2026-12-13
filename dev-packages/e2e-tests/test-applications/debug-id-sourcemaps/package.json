@@ -10,14 +10,14 @@
     "test:assert": "pnpm test"
   },
   "dependencies": {
-    "@sentry/node": "file:../../packed/sentry-node-packed.tgz"
+    "@mytracelight/node": "file:../../packed/mytracelight-node-packed.tgz"
   },
   "devDependencies": {
     "rollup": "^4.35.0",
     "vitest": "^4.1.11",
-    "@sentry/rollup-plugin": "^5.4.1"
+    "@mytracelight/rollup-plugin": "^5.4.1"
   },
-  "sentryTest": {
+  "mytracelightTest": {
     "optional": true,
     "needsSecrets": true
   }

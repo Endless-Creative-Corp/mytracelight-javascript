@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/react';
+import * as MyTraceLight from '@mytracelight/react';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import {
@@ -15,13 +15,13 @@ import Products from './pages/Products';
 import SSE from './pages/SSE';
 import User from './pages/User';
 
-const replay = Sentry.replayIntegration();
+const replay = MyTraceLight.replayIntegration();
 
-Sentry.init({
+MyTraceLight.init({
   environment: 'qa', // dynamic sampling bias to keep transactions
   dsn: import.meta.env.PUBLIC_E2E_TEST_DSN,
   integrations: [
-    Sentry.reactRouterBrowserTracingIntegration({
+    MyTraceLight.reactRouterBrowserTracingIntegration({
       useEffect: React.useEffect,
       useLocation,
       useNavigationType,
@@ -41,16 +41,16 @@ Sentry.init({
   tunnel: 'http://localhost:3031',
 });
 
-const SentryRoutes = Sentry.wrapReactRouterRouting(Routes);
+const MyTraceLightRoutes = MyTraceLight.wrapReactRouterRouting(Routes);
 
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement);
 root.render(
   <BrowserRouter>
-    <SentryRoutes>
+    <MyTraceLightRoutes>
       <Route path="/" element={<Index />} />
       <Route path="/user/:id" element={<User />} />
       <Route path="/products" element={<Products />} />
       <Route path="/sse" element={<SSE />} />
-    </SentryRoutes>
+    </MyTraceLightRoutes>
   </BrowserRouter>,
 );

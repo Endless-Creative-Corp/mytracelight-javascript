@@ -4,8 +4,8 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import * as http from 'node:http';
 import * as net from 'node:net';
-import type { BaseTransportOptions, Envelope, Transport, TransportMakeRequestResponse } from '@sentry/core';
-import * as Sentry from '@sentry/node';
+import type { BaseTransportOptions, Envelope, Transport, TransportMakeRequestResponse } from '@mytracelight/core';
+import * as MyTraceLight from '@mytracelight/node';
 
 interface RequestStore {
   waitUntil: (task: Promise<unknown>) => void;
@@ -37,13 +37,13 @@ function loggingTransport(_options: BaseTransportOptions): Transport {
 // `slow` (the handler responds late) and `late-root` (the root span ends after the response closes).
 const testCase = process.env.TEST_CASE || 'default';
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   tracesSampleRate: testCase === 'no-tracing' ? undefined : 1,
   enableLogs: true,
   traceLifecycle: process.env.TRACE_LIFECYCLE === 'stream' ? 'stream' : 'static',
   transport: loggingTransport,
-  integrations: testCase === 'late-root' ? [Sentry.httpIntegration({ spans: false })] : [],
+  integrations: testCase === 'late-root' ? [MyTraceLight.httpIntegration({ spans: false })] : [],
 });
 
 const server = http.createServer(async (_req, res) => {
@@ -52,14 +52,14 @@ const server = http.createServer(async (_req, res) => {
   }
 
   const respond = (): void => {
-    Sentry.logger.info('keep alive log');
-    Sentry.metrics.count('keep_alive_metric', 1);
+    MyTraceLight.logger.info('keep alive log');
+    MyTraceLight.metrics.count('keep_alive_metric', 1);
     if (testCase === 'no-tracing') {
-      Sentry.captureException(new Error('keep alive error'));
+      MyTraceLight.captureException(new Error('keep alive error'));
     }
     // Without a server span (HEAD), a manual span would become a root span itself and mask the case.
     if (testCase !== 'head') {
-      Sentry.startSpan({ name: 'keep-alive-child' }, () => undefined);
+      MyTraceLight.startSpan({ name: 'keep-alive-child' }, () => undefined);
     }
     res.writeHead(200);
     res.end('ok');
@@ -67,7 +67,7 @@ const server = http.createServer(async (_req, res) => {
 
   if (testCase === 'late-root') {
     // Some frameworks end the root span a moment after the response has closed.
-    Sentry.startSpanManual({ name: 'GET /', op: 'http.server' }, span => {
+    MyTraceLight.startSpanManual({ name: 'GET /', op: 'http.server' }, span => {
       res.once('close', () => setTimeout(() => span.end(), 20));
       respond();
     });
@@ -94,7 +94,7 @@ server.emit = function (this: http.Server, event: string, ...args: unknown[]): b
       }
     },
   };
-  // Registered before the original emit, so it runs before Sentry's own 'close' listeners.
+  // Registered before the original emit, so it runs before MyTraceLight's own 'close' listeners.
   (args[1] as http.ServerResponse).once('close', () => {
     store.closed = true;
   });

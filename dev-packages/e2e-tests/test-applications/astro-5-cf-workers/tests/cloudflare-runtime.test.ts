@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 
 test.describe('Cloudflare Runtime', () => {
   test('Should report cloudflare as the runtime in SSR error events', async ({ page }) => {
@@ -21,7 +21,7 @@ test.describe('Cloudflare Runtime', () => {
     expect(errorEvent.sdk?.packages).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          name: 'npm:@sentry/cloudflare',
+          name: 'npm:@mytracelight/cloudflare',
         }),
       ]),
     );
@@ -47,7 +47,7 @@ test.describe('Cloudflare Runtime', () => {
     expect(errorEvent.sdk?.packages).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          name: 'npm:@sentry/cloudflare',
+          name: 'npm:@mytracelight/cloudflare',
         }),
       ]),
     );

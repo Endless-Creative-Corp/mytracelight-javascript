@@ -14,19 +14,19 @@ import {
   BROWSER_WEB_VITAL_INP_PRESENTATION_DELAY,
 } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { hidePage, shouldSkipTracingTest } from '../../../../utils/helpers';
 import { collectStreamedSpans, getSpanOp, waitForStreamedSpan } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest.beforeEach(async ({ browserName }) => {
+mytracelightTest.beforeEach(async ({ browserName }) => {
   if (browserName !== 'chromium') {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 });
 
-sentryTest('captures INP click as a streamed span', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('captures INP click as a streamed span', async ({ getLocalTestUrl, page }) => {
   const spans = collectStreamedSpans(page);
   const url = await getLocalTestUrl({ testDir: __dirname });
 
@@ -41,7 +41,7 @@ sentryTest('captures INP click as a streamed span', async ({ getLocalTestUrl, pa
   await hidePage(page);
 
   await inpSpanPromise;
-  await page.evaluate(() => (window as any).Sentry.flush());
+  await page.evaluate(() => (window as any).MyTraceLight.flush());
   const inpSpans = spans.filter(span => getSpanOp(span) === UI_INTERACTION_CLICK);
   expect(inpSpans).toHaveLength(1);
   const [inpSpan] = inpSpans;
@@ -73,7 +73,7 @@ sentryTest('captures INP click as a streamed span', async ({ getLocalTestUrl, pa
   expect(inpSpan.trace_id).toBe(pageloadSpan.trace_id);
 });
 
-sentryTest('captures the slowest interaction as streamed INP span', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('captures the slowest interaction as streamed INP span', async ({ getLocalTestUrl, page }) => {
   const spans = collectStreamedSpans(page);
   const url = await getLocalTestUrl({ testDir: __dirname });
 
@@ -90,7 +90,7 @@ sentryTest('captures the slowest interaction as streamed INP span', async ({ get
   await hidePage(page, '[data-test-id=slow-button]');
 
   await inpSpanPromise;
-  await page.evaluate(() => (window as any).Sentry.flush());
+  await page.evaluate(() => (window as any).MyTraceLight.flush());
   const inpSpans = spans.filter(span => getSpanOp(span) === UI_INTERACTION_CLICK);
   expect(inpSpans).toHaveLength(1);
   const [inpSpan] = inpSpans;

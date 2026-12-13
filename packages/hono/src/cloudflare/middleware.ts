@@ -1,30 +1,30 @@
-import { withSentry, type CloudflareOptions } from '@sentry/cloudflare';
-import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata, debug } from '@sentry/core';
+import { withMyTraceLight, type CloudflareOptions } from '@mytracelight/cloudflare';
+import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata, debug } from '@mytracelight/core';
 import {
   applyHonoPatches,
   createHonoRequestMiddleware,
-  type SentryHonoMiddlewareOptions,
-} from '@sentry/server-utils/no-diagnostic-channels';
+  type MyTraceLightHonoMiddlewareOptions,
+} from '@mytracelight/server-utils/no-diagnostic-channels';
 import type { Env, Hono, MiddlewareHandler } from 'hono';
 import { buildFilteredIntegrations } from '../shared/buildFilteredIntegrations';
 import { LOW_QUALITY_TRANSACTION_PATTERNS } from '../shared/lowQualityTransactionPatterns';
 
-export interface HonoCloudflareOptions extends CloudflareOptions, SentryHonoMiddlewareOptions {}
+export interface HonoCloudflareOptions extends CloudflareOptions, MyTraceLightHonoMiddlewareOptions {}
 
 /**
- * Sentry middleware for Hono on Cloudflare Workers.
+ * MyTraceLight middleware for Hono on Cloudflare Workers.
  */
-export function sentry<E extends Env>(
+export function mytracelight<E extends Env>(
   app: Hono<E>,
   options: HonoCloudflareOptions | ((env: E['Bindings']) => HonoCloudflareOptions),
 ): MiddlewareHandler {
-  withSentry(
+  withMyTraceLight(
     env => {
       const honoOptions = _INTERNAL_captureOptionsSetByUser(typeof options === 'function' ? options(env) : options);
 
       applySdkMetadata(honoOptions, 'hono', ['hono', 'cloudflare']);
 
-      honoOptions.debug && debug.log('Initialized Sentry Hono middleware (Cloudflare)');
+      honoOptions.debug && debug.log('Initialized MyTraceLight Hono middleware (Cloudflare)');
 
       // `shouldHandleError` is a middleware option, not an SDK option — it is read from
       // `options` directly in the response handler below.
@@ -34,7 +34,7 @@ export function sentry<E extends Env>(
         ...sdkOptions,
         ignoreSpans: [...(honoOptions.ignoreSpans || []), ...LOW_QUALITY_TRANSACTION_PATTERNS],
         // Always filter out the Hono integration from defaults and user integrations.
-        // The Hono integration is already set up by withSentry, so adding it again would cause capturing too early (in Cloudflare SDK) and non-parametrized URLs.
+        // The Hono integration is already set up by withMyTraceLight, so adding it again would cause capturing too early (in Cloudflare SDK) and non-parametrized URLs.
         integrations: buildFilteredIntegrations(honoOptions.integrations, true),
       };
     },

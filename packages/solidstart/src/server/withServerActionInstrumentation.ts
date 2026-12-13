@@ -1,6 +1,6 @@
-import { handleCallbackErrors, SPAN_STATUS_ERROR } from '@sentry/core';
-import { flushIfServerless } from '@sentry/core/server';
-import { captureException, getActiveSpan, getRootSpan, spanToJSON, startSpan } from '@sentry/node';
+import { handleCallbackErrors, SPAN_STATUS_ERROR } from '@mytracelight/core';
+import { flushIfServerless } from '@mytracelight/core/server';
+import { captureException, getActiveSpan, getRootSpan, spanToJSON, startSpan } from '@mytracelight/node';
 import { isRedirect } from './utils';
 import {
   SENTRY_SEGMENT_NAME_SOURCE,
@@ -12,11 +12,11 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { FUNCTION } from '@sentry/conventions/op';
-import { setHttpServerSpanRouteAttribute } from '@sentry/server-utils';
+import { setHttpServerSpanRouteAttribute } from '@mytracelight/server-utils';
 
 /**
  * Wraps a server action (functions that use the 'use server' directive)
- * function body with Sentry Error and Performance instrumentation.
+ * function body with MyTraceLight Error and Performance instrumentation.
  */
 export async function withServerActionInstrumentation<A extends (...args: unknown[]) => unknown>(
   serverActionName: string,
@@ -34,7 +34,7 @@ export async function withServerActionInstrumentation<A extends (...args: unknow
     // if the target is `/_server`, otherwise we'd overwrite pageloads on routes that use
     // server actions (which are more meaningful, e.g. a request to `GET /users/5` is more
     // meaningful than overwriting it with `GET doSomeFunctionCall`).
-    // `@sentry/node` HTTP spans only carry `url.path`; the deprecated `http.target` is kept as a
+    // `@mytracelight/node` HTTP spans only carry `url.path`; the deprecated `http.target` is kept as a
     // fallback for instrumentation that still sets only that.
     // oxlint-disable-next-line typescript/no-deprecated
     const requestPath = spanData?.[URL_PATH] ?? spanData?.[HTTP_TARGET];

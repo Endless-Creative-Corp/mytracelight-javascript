@@ -14,5 +14,5 @@ export function createReport(): RewriteReport {
 /** The warning for the skipped sites of a module, or `undefined` when none were skipped. */
 export function formatReport(report: RewriteReport, id: string): string | undefined {
   if (report.skipped.length === 0) return undefined;
-  return `[Sentry] Could not auto-instrument ${report.skipped.join(' and ')} in ${id}.`;
+  return `[MyTraceLight] Could not auto-instrument ${report.skipped.join(' and ')} in ${id}.`;
 }

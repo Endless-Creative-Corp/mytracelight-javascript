@@ -13,7 +13,7 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { GEN_AI_DECIDE, GEN_AI_EXECUTE_TOOL, GEN_AI_INVOKE_AGENT } from '@sentry/conventions/op';
-import { collectStreamedSpans, getSpanOp, waitForError } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp, waitForError } from '@mytracelight-internal/test-utils';
 import { IS_EVE_0X, runAgentTurn } from './utils';
 
 const APP = 'node-eve';
@@ -70,7 +70,7 @@ test('captures Vercel AI agent spans (invoke_agent, generate_content, execute_to
   expect(executeTool?.attributes?.['gen_ai.operation.name']?.value).toBe('execute_tool');
   expect(executeTool?.attributes?.['gen_ai.tool.name']?.value).toBe('get_weather');
 
-  // `get_weather` wraps its work in a manual `Sentry.startSpan`. Because eve runs
+  // `get_weather` wraps its work in a manual `MyTraceLight.startSpan`. Because eve runs
   // the tool while the SDK's `execute_tool` span is active, that user span nests
   // directly under it — this is the manual-instrumentation-inside-a-tool case.
   const manualSpan = traceSpans.find(span => getSpanOp(span) === 'gen_ai.tool.manual');
@@ -80,9 +80,9 @@ test('captures Vercel AI agent spans (invoke_agent, generate_content, execute_to
   expect(manualSpan?.trace_id).toBe(executeTool?.trace_id);
   expect(manualSpan?.parent_span_id).toBe(executeTool?.span_id);
 
-  // `Sentry.eveInstrumentation()` (see `agent/instrumentation/sentry.ts`) sets the eve session id as
+  // `MyTraceLight.eveInstrumentation()` (see `agent/instrumentation/mytracelight.ts`) sets the eve session id as
   // the conversation id on each turn, so every gen_ai span in the turn is tagged with it — that is
-  // what links a multi-turn session (each turn is its own trace) into one Sentry conversation.
+  // what links a multi-turn session (each turn is its own trace) into one MyTraceLight conversation.
   expect(sessionId).toBeTruthy();
   for (const span of [invokeAgent, generateContent, executeTool]) {
     expect(span?.attributes?.['gen_ai.conversation.id']?.value).toBe(sessionId);
@@ -110,10 +110,10 @@ test('captures Vercel AI agent spans (invoke_agent, generate_content, execute_to
   }
 });
 
-// eve >= 1.0.0-rc.10 takes `Sentry.eveInstrumentation()`'s trace policy, so content reaches `ai`'s channel and only
-// Sentry's `dataCollection.genAI` (`SENTRY_GENAI_CONTENT=off`) turns it off. eve 0.x ignores the trace policy and
+// eve >= 1.0.0-rc.10 takes `MyTraceLight.eveInstrumentation()`'s trace policy, so content reaches `ai`'s channel and only
+// MyTraceLight's `dataCollection.genAI` (`MYTRACELIGHT_GENAI_CONTENT=off`) turns it off. eve 0.x ignores the trace policy and
 // withholds content in production.
-const genAIContentOff = process.env.SENTRY_GENAI_CONTENT === 'off';
+const genAIContentOff = process.env.MYTRACELIGHT_GENAI_CONTENT === 'off';
 const expectContent = !genAIContentOff && !IS_EVE_0X;
 const expectNoContent = genAIContentOff || (IS_EVE_0X && process.env.TEST_ENV === 'production');
 

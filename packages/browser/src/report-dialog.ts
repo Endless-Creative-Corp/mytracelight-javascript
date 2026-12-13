@@ -1,6 +1,6 @@
-import { getTrustedScriptURL } from '@sentry/browser-utils';
-import type { ReportDialogOptions } from '@sentry/core';
-import { debug, getClient, getCurrentScope, getReportDialogEndpoint, lastEventId } from '@sentry/core';
+import { getTrustedScriptURL } from '@mytracelight/browser-utils';
+import type { ReportDialogOptions } from '@mytracelight/core';
+import { debug, getClient, getCurrentScope, getReportDialogEndpoint, lastEventId } from '@mytracelight/core';
 import { DEBUG_BUILD } from './debug-build';
 import { WINDOW } from './helpers';
 

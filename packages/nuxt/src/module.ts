@@ -5,7 +5,7 @@ import type {} from '@nuxt/nitro-server';
 import * as path from 'path';
 import { NUXT_BUILD_ASSETS_DIR_GLOBAL, NUXT_CDN_URL_GLOBAL } from './common/buildAssets';
 import { NUXT_BASE_PATH_GLOBAL } from './common/tunnel';
-import type { SentryNuxtModuleOptions } from './common/types';
+import type { MyTraceLightNuxtModuleOptions } from './common/types';
 import { setupCloudflareEntry } from './vite/cloudflare';
 import { addTunnelPlugin, setupNitroServer } from './vite/nitroServer';
 import { setupOrchestrion } from './vite/orchestrion';
@@ -13,15 +13,15 @@ import { NUXT_RELEASE_RUNTIME_CONFIG_KEY, setupSourceMaps } from './vite/sourceM
 import { enableNuxtTracingChannels } from './vite/tracingChannel';
 import { findCloudflareOptionsFile, findDefaultSdkInitFile, resolveServerApi } from './vite/utils';
 import { setupViteServer } from './vite/viteServer';
-import { stringifyForCodeInjection, warnOnConflictingSourceMapOptions } from '@sentry/core';
+import { stringifyForCodeInjection, warnOnConflictingSourceMapOptions } from '@mytracelight/core';
 
-export type ModuleOptions = SentryNuxtModuleOptions;
+export type ModuleOptions = MyTraceLightNuxtModuleOptions;
 type NuxtPageSubset = { file?: string; path: string };
 
 export default defineNuxtModule<ModuleOptions>({
   meta: {
-    name: '@sentry/nuxt/module',
-    configKey: 'sentry',
+    name: '@mytracelight/nuxt/module',
+    configKey: 'mytracelight',
     compatibility: {
       nuxt: '>=3.7.0',
     },
@@ -37,7 +37,7 @@ export default defineNuxtModule<ModuleOptions>({
     const moduleOptions = {
       ...moduleOptionsParam,
       // oxlint-disable-next-line typescript/no-deprecated -- supported until removal
-      autoInjectServerSentry: moduleOptionsParam.autoInjectServerSentry,
+      autoInjectServerMyTraceLight: moduleOptionsParam.autoInjectServerMyTraceLight,
       // oxlint-disable-next-line typescript/no-deprecated -- supported until removal
       experimental_entrypointWrappedFunctions: moduleOptionsParam.experimental_entrypointWrappedFunctions || [
         'default',
@@ -52,27 +52,27 @@ export default defineNuxtModule<ModuleOptions>({
     const clientConfigFile = await findDefaultSdkInitFile('client', nuxt, moduleOptions);
 
     if (clientConfigFile) {
-      // Inject the client-side Sentry config file with a side effect import
+      // Inject the client-side MyTraceLight config file with a side effect import
       addPluginTemplate({
         mode: 'client',
-        filename: 'sentry-client-config.mjs',
+        filename: 'mytracelight-client-config.mjs',
         order: 0,
 
         // Dynamic import of config file to wrap it within a Nuxt context (here: defineNuxtPlugin)
-        // Makes it possible to call useRuntimeConfig() in the user-defined sentry config file
+        // Makes it possible to call useRuntimeConfig() in the user-defined mytracelight config file
         getContents: () => `
           import { defineNuxtPlugin, useRuntimeConfig } from "#imports";
 
           export default defineNuxtPlugin({
-            name: 'sentry-client-config',
+            name: 'mytracelight-client-config',
             async setup() {
               const runtimeConfig = useRuntimeConfig();
               globalThis.${NUXT_BASE_PATH_GLOBAL} = runtimeConfig.app.baseURL;
               globalThis.${NUXT_BUILD_ASSETS_DIR_GLOBAL} = runtimeConfig.app.buildAssetsDir;
               globalThis.${NUXT_CDN_URL_GLOBAL} = runtimeConfig.app.cdnURL;
-              const sentryRelease = runtimeConfig.public.${NUXT_RELEASE_RUNTIME_CONFIG_KEY};
-              if (sentryRelease) {
-                globalThis.SENTRY_RELEASE = { id: sentryRelease };
+              const mytracelightRelease = runtimeConfig.public.${NUXT_RELEASE_RUNTIME_CONFIG_KEY};
+              if (mytracelightRelease) {
+                globalThis.MYTRACELIGHT_RELEASE = { id: mytracelightRelease };
               }
               await import("${buildDirResolver.resolve(`/${clientConfigFile}`)}")
             }
@@ -80,9 +80,9 @@ export default defineNuxtModule<ModuleOptions>({
       });
 
       // Add the plugin which loads client integrations etc. -
-      // this must run after the sentry-client-config plugin has run, and the client is initialized!
+      // this must run after the mytracelight-client-config plugin has run, and the client is initialized!
       addPlugin({
-        src: moduleDirResolver.resolve('./runtime/plugins/sentry.client'),
+        src: moduleDirResolver.resolve('./runtime/plugins/mytracelight.client'),
         mode: 'client',
         order: 1,
       });
@@ -99,7 +99,7 @@ export default defineNuxtModule<ModuleOptions>({
     }
 
     // Orchestrion runs on both the Node path (gated on a server config file) and the Cloudflare path
-    // (which has no server config file, the SDK is set up via `withSentry` or `sentryCloudflareNitroPlugin`). The
+    // (which has no server config file, the SDK is set up via `withMyTraceLight` or `mytracelightCloudflareNitroPlugin`). The
     // Cloudflare detection happens inside, keyed off the resolved Nitro preset.
     setupOrchestrion(nuxt, serverApi, !!serverConfigFile, moduleOptions.buildTimeInstrumentation);
 
@@ -114,12 +114,12 @@ export default defineNuxtModule<ModuleOptions>({
     } else if (serverConfigFile || cloudflareOptionsFile) {
       setupNitroServer(nuxt, serverApi, serverConfigFile, moduleOptions, !!cloudflareOptionsFile);
     } else {
-      // `sentryCloudflareNitroPlugin` initializes the SDK without a config file, so it needs the tunnel too.
+      // `mytracelightCloudflareNitroPlugin` initializes the SDK without a config file, so it needs the tunnel too.
       addTunnelPlugin(serverApi);
     }
 
     // Names the server spans of pages after their route, with the SDK set up from the server config, from
-    // `sentry.cloudflare.config.ts` or from `sentryCloudflareNitroPlugin`.
+    // `mytracelight.cloudflare.config.ts` or from `mytracelightCloudflareNitroPlugin`.
     if (isMinNuxtV4) {
       addPlugin({ src: moduleDirResolver.resolve('./runtime/plugins/route-detector.server'), mode: 'server' });
     } else {
@@ -148,11 +148,11 @@ export default defineNuxtModule<ModuleOptions>({
     });
 
     if (isMinNuxtV4) {
-      const pagesDataVirtualModuleId = '#sentry/nuxt-pages-data.mjs';
+      const pagesDataVirtualModuleId = '#mytracelight/nuxt-pages-data.mjs';
 
       // Vite virtual plugin (for the Vite SSR build, where addPlugin mode:'server' plugins are bundled)
       addVitePlugin({
-        name: 'sentry-nuxt-pages-data-virtual',
+        name: 'mytracelight-nuxt-pages-data-virtual',
         resolveId: (id: string) => (id === pagesDataVirtualModuleId ? `\0${pagesDataVirtualModuleId}` : null),
         load: (id: string) =>
           id === `\0${pagesDataVirtualModuleId}`
@@ -162,12 +162,12 @@ export default defineNuxtModule<ModuleOptions>({
     } else {
       // Nuxt v3: register as a build template (accessible via #build/)
       addTemplate({
-        filename: 'sentry--nuxt-pages-data.mjs',
+        filename: 'mytracelight--nuxt-pages-data.mjs',
         getContents: () => `export default ${stringifyForCodeInjection(pagesData, null, 2)};`,
       });
     }
 
-    // Add the sentry config file to the include array
+    // Add the mytracelight config file to the include array
     nuxt.hook('prepare:types', options => {
       const tsConfig = options.tsConfig as { include?: string[] };
 

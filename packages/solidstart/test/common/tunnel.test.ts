@@ -1,4 +1,4 @@
-import { GLOBAL_OBJ } from '@sentry/core';
+import { GLOBAL_OBJ } from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { applyTunnelBasePath, getBasePath, TUNNEL_BASE_PATH_GLOBAL } from '../../src/common/tunnel';
 
@@ -9,7 +9,7 @@ describe('getBasePath', () => {
   });
 
   it('prefers the defined base path over the global', () => {
-    vi.stubGlobal('__SENTRY_SOLIDSTART_TUNNEL_BASE_PATH__', '/app');
+    vi.stubGlobal('__MYTRACELIGHT_SOLIDSTART_TUNNEL_BASE_PATH__', '/app');
     (GLOBAL_OBJ as { [TUNNEL_BASE_PATH_GLOBAL]?: string })[TUNNEL_BASE_PATH_GLOBAL] = '/other';
 
     expect(getBasePath()).toBe('/app');
@@ -30,7 +30,7 @@ describe('applyTunnelBasePath', () => {
   });
 
   it('serves the managed tunnel under the defined base path', () => {
-    vi.stubGlobal('__SENTRY_SOLIDSTART_TUNNEL_BASE_PATH__', '/app');
+    vi.stubGlobal('__MYTRACELIGHT_SOLIDSTART_TUNNEL_BASE_PATH__', '/app');
     const options: Parameters<typeof applyTunnelBasePath>[0] = { tunnel: true };
 
     applyTunnelBasePath(options);

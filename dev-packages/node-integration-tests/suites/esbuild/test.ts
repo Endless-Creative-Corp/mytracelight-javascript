@@ -6,8 +6,8 @@ import { build } from 'esbuild';
 import { describe, expect, test } from 'vitest';
 
 describe('esbuild bundling', () => {
-  test('@sentry/node loads when bundled to CommonJS with esbuild', async () => {
-    const outDir = mkdtempSync(join(tmpdir(), 'sentry-esbuild-cjs-'));
+  test('@mytracelight/node loads when bundled to CommonJS with esbuild', async () => {
+    const outDir = mkdtempSync(join(tmpdir(), 'mytracelight-esbuild-cjs-'));
     const outfile = join(outDir, 'bundle.cjs');
 
     try {
@@ -27,14 +27,14 @@ describe('esbuild bundling', () => {
       expect(result.stderr).not.toContain('createRequire');
       // The bundle loaded and ran to completion.
       expect(result.status).toBe(0);
-      expect(result.stdout).toContain('SENTRY_NODE_LOADED');
+      expect(result.stdout).toContain('MYTRACELIGHT_NODE_LOADED');
     } finally {
       rmSync(outDir, { recursive: true, force: true });
     }
   });
 
-  test('@sentry/node survives init() when bundled to ESM with tree-shaking', async () => {
-    const outDir = mkdtempSync(join(tmpdir(), 'sentry-esbuild-esm-'));
+  test('@mytracelight/node survives init() when bundled to ESM with tree-shaking', async () => {
+    const outDir = mkdtempSync(join(tmpdir(), 'mytracelight-esbuild-esm-'));
     const outfile = join(outDir, 'bundle.mjs');
 
     try {
@@ -44,7 +44,7 @@ describe('esbuild bundling', () => {
         platform: 'node',
         format: 'esm',
         bundle: true,
-        // `@sentry/server-utils` is `sideEffects: false`, so this is where a bundler is free to
+        // `@mytracelight/server-utils` is `sideEffects: false`, so this is where a bundler is free to
         // drop the vendored orchestrion transformer.
         treeShaking: true,
         logLevel: 'silent',
@@ -57,7 +57,7 @@ describe('esbuild bundling', () => {
       expect(result.stderr).not.toContain('Cannot destructure');
       expect(result.stderr).not.toContain('is not a function');
       expect(result.status).toBe(0);
-      expect(result.stdout).toContain('SENTRY_NODE_INITIALIZED client=true');
+      expect(result.stdout).toContain('MYTRACELIGHT_NODE_INITIALIZED client=true');
     } finally {
       rmSync(outDir, { recursive: true, force: true });
     }

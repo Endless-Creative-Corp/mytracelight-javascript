@@ -15,7 +15,7 @@ describe('Hint', () => {
 
   afterEach(() => {
     vi.clearAllMocks();
-    delete GLOBAL_OBJ.__SENTRY__;
+    delete GLOBAL_OBJ.__MYTRACELIGHT__;
   });
 
   describe('attachments', () => {

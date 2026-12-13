@@ -1,18 +1,18 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-window.Sentry = Sentry;
-window.Replay = Sentry.replayIntegration({
+window.MyTraceLight = MyTraceLight;
+window.Replay = MyTraceLight.replayIntegration({
   flushMinDelay: 200,
   flushMaxDelay: 200,
   minReplayDuration: 0,
 
-  networkDetailAllowUrls: ['http://sentry-test.io/foo'],
+  networkDetailAllowUrls: ['http://mytracelight-test.io/foo'],
   networkCaptureBodies: true,
   attachRawBodyFromRequest: true,
 });
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   sampleRate: 1,
   // We ensure to sample for errors, so by default nothing is sent
   replaysSessionSampleRate: 0.0,

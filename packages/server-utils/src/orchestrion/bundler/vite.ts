@@ -13,8 +13,8 @@ import { resolveOrchestrionRuntimeRequest, SNIPPET_IMPORT_SPECIFIER, SNIPPET_IMP
 type TransformHandler = (this: unknown, code: string, id: string, opts?: { ssr?: boolean }) => unknown;
 type ResolveIdHandler = Extract<NonNullable<Plugin['resolveId']>, (...args: never[]) => unknown>;
 
-// Key of a property on the plugin object. Its value is an object that is unique to each `sentryOrchestrionPlugin()`
-// call. An SDK that wraps the plugin with an object spread (`@sentry/remix`) copies the property, so `configResolved`
+// Key of a property on the plugin object. Its value is an object that is unique to each `mytracelightOrchestrionPlugin()`
+// call. An SDK that wraps the plugin with an object spread (`@mytracelight/remix`) copies the property, so `configResolved`
 // can find the first instance in a build also through a wrapper.
 const INSTANCE_KEY = '__sentryOrchestrionInstance';
 
@@ -43,12 +43,12 @@ function gateTransform(
   return transform;
 }
 
-// Maps the CJS entry of `@sentry/server-utils` to its ESM entry; any other id is returned unchanged.
+// Maps the CJS entry of `@mytracelight/server-utils` to its ESM entry; any other id is returned unchanged.
 function toEsmEntry(id: string): string {
   return id.replace(/([/\\])build[/\\]cjs[/\\]index\.js$/, '$1build$1esm$1index.js');
 }
 
-// The module-injected snippet imports `@sentry/server-utils` from INSIDE
+// The module-injected snippet imports `@mytracelight/server-utils` from INSIDE
 // transformed `node_modules` files. Under isolated installs (pnpm) that bare
 // specifier doesn't resolve from an instrumented package's location, so when
 // normal resolution fails, fall back to this package's own resolution so it
@@ -56,8 +56,8 @@ function toEsmEntry(id: string): string {
 //
 // Always bundle the ESM entry. In a CommonJS module the snippet `require()`s the specifier,
 // which resolves to the CJS build. Vite 5-7 turn that build's `require()`s of external
-// packages into default imports, and `@sentry/core` has no default export, so the server
-// crashes at startup. Vite 8 keeps the `require()`s, which loads a second copy of `@sentry/core`.
+// packages into default imports, and `@mytracelight/core` has no default export, so the server
+// crashes at startup. Vite 8 keeps the `require()`s, which loads a second copy of `@mytracelight/core`.
 async function resolveSnippetImport(
   this: ThisParameterType<ResolveIdHandler>,
   ...[source, importer, resolveOptions]: Parameters<ResolveIdHandler>
@@ -75,7 +75,7 @@ function depOptimizerRolldownPlugin(options: PluginOptions, isDuplicate: () => b
   const upstream = codeTransformer(orchestrionTransformOptions(options));
   return {
     ...upstream,
-    name: 'sentry-orchestrion-dep-optimizer',
+    name: 'mytracelight-orchestrion-dep-optimizer',
     transform: gateTransform(upstream.transform, isDuplicate),
     resolveId(source, importer, resolveOptions) {
       return source === SNIPPET_IMPORT_SPECIFIER
@@ -89,21 +89,21 @@ function depOptimizerRolldownPlugin(options: PluginOptions, isDuplicate: () => b
 function depOptimizerEsbuildPlugin(options: PluginOptions, isDuplicate: () => boolean): EsbuildPlugin {
   const upstream = esbuildCodeTransformer(orchestrionTransformOptions(options));
   return {
-    name: 'sentry-orchestrion-dep-optimizer',
+    name: 'mytracelight-orchestrion-dep-optimizer',
     setup(build) {
       if (isDuplicate()) {
         return;
       }
       // Same resolution as `resolveSnippetImport`. The `pluginData` marker stops the recursion back into this callback.
       build.onResolve({ filter: SNIPPET_IMPORT_SPECIFIER_FILTER }, async args => {
-        if (args.pluginData === 'sentry-orchestrion-resolving') {
+        if (args.pluginData === 'mytracelight-orchestrion-resolving') {
           return null;
         }
         const resolved = await build.resolve(args.path, {
           resolveDir: args.resolveDir,
           importer: args.importer,
           kind: args.kind,
-          pluginData: 'sentry-orchestrion-resolving',
+          pluginData: 'mytracelight-orchestrion-resolving',
         });
         if (resolved.errors.length === 0) {
           return resolved.external ? resolved : { ...resolved, path: toEsmEntry(resolved.path) };
@@ -121,27 +121,27 @@ function depOptimizerEsbuildPlugin(options: PluginOptions, isDuplicate: () => bo
  *
  * Use when bundling a Node app with Vite (e.g. Vite SSR builds, Nuxt's Nitro
  * pipeline, SvelteKit). For unbundled Node processes use the runtime hook
- * instead (`node --import @sentry/node/orchestrion app.js`).
+ * instead (`node --import @mytracelight/node/orchestrion app.js`).
  *
  * @example
  * ```ts
  * // vite.config.ts
- * import { sentryOrchestrionPlugin } from '@sentry/server-utils/orchestrion/vite';
- * export default { plugins: [sentryOrchestrionPlugin()] };
+ * import { mytracelightOrchestrionPlugin } from '@mytracelight/server-utils/orchestrion/vite';
+ * export default { plugins: [mytracelightOrchestrionPlugin()] };
  * ```
  */
-export function sentryOrchestrionPlugin(options: PluginOptions = {}): Plugin {
+export function mytracelightOrchestrionPlugin(options: PluginOptions = {}): Plugin {
   if (options.buildTimeInstrumentation === false) {
     // Return an inert plugin so SDKs that unconditionally push it into their
     // plugin array can still opt out without any code transform, `noExternal`
     // force-bundling, or injected diagnostics landing in the build.
-    return { name: 'sentry-orchestrion-disabled' };
+    return { name: 'mytracelight-orchestrion-disabled' };
   }
 
   const upstream = codeTransformer(orchestrionTransformOptions(options));
   const noExternalModules = (): string[] => [
     ...instrumentedModuleNames(options.instrumentations),
-    '@sentry/server-utils',
+    '@mytracelight/server-utils',
   ];
   const resolveExternalRequire = createExternalRequireResolver(noExternalModules());
 
@@ -177,7 +177,7 @@ export function sentryOrchestrionPlugin(options: PluginOptions = {}): Plugin {
       return environment.config.consumer === 'server';
     },
     // Vite externalizes dependencies in SSR builds, so the transform only sees an instrumented
-    // package when it is bundled. `@sentry/server-utils` is bundled too, because the injected
+    // package when it is bundled. `@mytracelight/server-utils` is bundled too, because the injected
     // snippet `require()`s it, and Vite 5's CJS interop turns that into a default import of our
     // ESM entry, which crashes at startup.
     // Not in `serve`: Vite's dev SSR runner has no CJS interop, so inlined `mysql`/`ioredis` throw
@@ -233,12 +233,12 @@ export function sentryOrchestrionPlugin(options: PluginOptions = {}): Plugin {
       return { resolve: { noExternal: noExternalModules() } };
     },
     configResolved(config: ResolvedConfig): void {
-      // Two Sentry Vite plugins can each add this plugin to one build, for example `sentryCloudflareVitePlugin` and
-      // `sentryReactRouter`. A module transformed twice declares the injected snippet twice and fails the build.
+      // Two MyTraceLight Vite plugins can each add this plugin to one build, for example `mytracelightCloudflareVitePlugin` and
+      // `mytracelightReactRouter`. A module transformed twice declares the injected snippet twice and fails the build.
       const instances = (config.plugins as readonly OrchestrionVitePlugin[]).flatMap(p => p[INSTANCE_KEY] ?? []);
       isDuplicate = instances[0] !== undefined && instances[0] !== instance;
-      // The first instance can be one without `transformOptimizedDeps`, for example the one of `sentryReactRouter`
-      // before `sentryCloudflareVitePlugin`.
+      // The first instance can be one without `transformOptimizedDeps`, for example the one of `mytracelightReactRouter`
+      // before `mytracelightCloudflareVitePlugin`.
       const firstOptimizer = instances.find(i => i.transformOptimizedDeps);
       isDuplicateOptimizer = firstOptimizer !== undefined && firstOptimizer !== instance;
 
@@ -259,7 +259,7 @@ export function sentryOrchestrionPlugin(options: PluginOptions = {}): Plugin {
         external.some(entry => externalEntryMatchesModule(entry, name)),
       );
       if (externalizedModules.length > 0) {
-        config.logger.warn(`[Sentry] ${externalizedModulesWarning(externalizedModules)}`);
+        config.logger.warn(`[MyTraceLight] ${externalizedModulesWarning(externalizedModules)}`);
       }
     },
   };

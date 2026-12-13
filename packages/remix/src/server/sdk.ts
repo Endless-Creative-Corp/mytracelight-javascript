@@ -1,7 +1,7 @@
-import type { Integration } from '@sentry/core';
-import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata, debug, getClient, isClientClosed } from '@sentry/core';
-import type { NodeClient, NodeOptions } from '@sentry/node';
-import { getDefaultIntegrations as getDefaultNodeIntegrations, init as nodeInit } from '@sentry/node';
+import type { Integration } from '@mytracelight/core';
+import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata, debug, getClient, isClientClosed } from '@mytracelight/core';
+import type { NodeClient, NodeOptions } from '@mytracelight/node';
+import { getDefaultIntegrations as getDefaultNodeIntegrations, init as nodeInit } from '@mytracelight/node';
 import { DEBUG_BUILD } from '../utils/debug-build';
 import type { RemixOptions } from '../utils/remixOptions';
 import { instrumentServer } from './instrumentServer';
@@ -21,7 +21,7 @@ export function getRemixDefaultIntegrations(options: RemixOptions): Integration[
   ].filter(int => int);
 }
 
-/** Initializes Sentry Remix SDK on Node. */
+/** Initializes MyTraceLight Remix SDK on Node. */
 export function init(userOptions: RemixOptions): NodeClient | undefined {
   const options = _INTERNAL_captureOptionsSetByUser(userOptions);
 

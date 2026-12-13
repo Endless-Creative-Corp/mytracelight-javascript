@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../utils/fixtures';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../utils/fixtures';
 import {
   envelopeRequestParser,
   runScriptInSandbox,
@@ -10,7 +10,7 @@ import {
   waitForTransactionRequest,
 } from '../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
 // The browser SDK parents every span to the root span, so `outer` and `inner` are siblings under the
 // pageload span rather than a chain. Attribution still has to pick the span the error escaped.
@@ -20,12 +20,12 @@ const waitForPageloadWithSpans = (page: Page) =>
     event => event.contexts?.trace?.op === 'pageload' && !!event.spans?.some(span => span.description === 'inner'),
   );
 
-sentryTest(
+mytracelightTest(
   'attributes an uncaught error to the span it escaped, not the pageload span active when it surfaces',
   async ({ getLocalTestUrl, page, browserName }) => {
     if (browserName === 'webkit') {
-      // Errors thrown from `runScriptInSandbox` are Script Errors on Webkit and skipped by Sentry
-      sentryTest.skip();
+      // Errors thrown from `runScriptInSandbox` are Script Errors on Webkit and skipped by MyTraceLight
+      mytracelightTest.skip();
     }
 
     const url = await getLocalTestUrl({ testDir: __dirname });
@@ -38,8 +38,8 @@ sentryTest(
     await runScriptInSandbox(page, {
       content: `
       setTimeout(() => {
-        Sentry.startSpan({ name: 'outer' }, () => {
-          Sentry.startSpan({ name: 'inner' }, () => {
+        MyTraceLight.startSpan({ name: 'outer' }, () => {
+          MyTraceLight.startSpan({ name: 'inner' }, () => {
             throw new Error('Escaped Error');
           });
         });
@@ -59,7 +59,7 @@ sentryTest(
   },
 );
 
-sentryTest(
+mytracelightTest(
   'attributes a caught error to the span it escaped, not the span it was caught in',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
@@ -71,13 +71,13 @@ sentryTest(
 
     await runScriptInSandbox(page, {
       content: `
-      Sentry.startSpan({ name: 'outer' }, () => {
+      MyTraceLight.startSpan({ name: 'outer' }, () => {
         try {
-          Sentry.startSpan({ name: 'inner' }, () => {
+          MyTraceLight.startSpan({ name: 'inner' }, () => {
             throw new Error('Caught Error');
           });
         } catch (error) {
-          Sentry.captureException(error);
+          MyTraceLight.captureException(error);
         }
       });
       `,

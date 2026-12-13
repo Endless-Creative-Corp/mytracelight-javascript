@@ -1,6 +1,6 @@
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Job } from 'bullmq';
-import * as Sentry from '@sentry/nestjs';
+import * as MyTraceLight from '@mytracelight/nestjs';
 
 @Processor('test-queue')
 export class TestProcessor extends WorkerHost {
@@ -10,7 +10,7 @@ export class TestProcessor extends WorkerHost {
     }
 
     if (job.name === 'breadcrumb-test') {
-      Sentry.addBreadcrumb({
+      MyTraceLight.addBreadcrumb({
         message: 'leaked-breadcrumb-from-bullmq-processor',
         level: 'info',
       });
@@ -32,7 +32,7 @@ export class TestProcessor extends WorkerHost {
   @OnWorkerEvent('completed')
   onCompleted(job: Job) {
     if (job.name === 'lifecycle-breadcrumb-test') {
-      Sentry.addBreadcrumb({
+      MyTraceLight.addBreadcrumb({
         message: 'leaked-breadcrumb-from-lifecycle-event',
         level: 'info',
       });
@@ -42,7 +42,7 @@ export class TestProcessor extends WorkerHost {
   @OnWorkerEvent('active')
   onActive(job: Job) {
     if (job.name === 'lifecycle-active-breadcrumb-test') {
-      Sentry.addBreadcrumb({
+      MyTraceLight.addBreadcrumb({
         message: 'leaked-breadcrumb-from-active-event',
         level: 'info',
       });
@@ -52,7 +52,7 @@ export class TestProcessor extends WorkerHost {
   @OnWorkerEvent('failed')
   onFailed(job: Job) {
     if (job.name === 'lifecycle-failed-breadcrumb-test') {
-      Sentry.addBreadcrumb({
+      MyTraceLight.addBreadcrumb({
         message: 'leaked-breadcrumb-from-failed-event',
         level: 'info',
       });
@@ -62,7 +62,7 @@ export class TestProcessor extends WorkerHost {
   @OnWorkerEvent('progress')
   onProgress(job: Job) {
     if (job.name === 'lifecycle-progress-breadcrumb-test') {
-      Sentry.addBreadcrumb({
+      MyTraceLight.addBreadcrumb({
         message: 'leaked-breadcrumb-from-progress-event',
         level: 'info',
       });

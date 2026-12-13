@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 import { callRpc, sendChatMessage } from './agent-socket';
 
 const AGENT_INSTANCE = 'chat-conv-instance';
@@ -7,7 +7,7 @@ const AGENT_INSTANCE = 'chat-conv-instance';
 // In the Agents model one agent instance is one conversation. The SDK mints the conversation id
 // itself and persists it in the instance's Durable Object storage rather than deriving it from the
 // caller-chosen instance name, so the assertion is on the shape of the id — `uuid4()` from
-// `@sentry/core`, i.e. 32 hex characters without dashes.
+// `@mytracelight/core`, i.e. 32 hex characters without dashes.
 const UUID_PATTERN = /^[0-9a-f]{32}$/;
 
 test('stamps the conversation id on gen_ai spans created inside a chat turn', async ({ baseURL }) => {
@@ -31,7 +31,7 @@ test('stamps the conversation id on gen_ai spans created inside a chat turn', as
   expect(genAiSpan.attributes['gen_ai.conversation.id']?.value).toMatch(UUID_PATTERN);
 });
 
-// The agent calls `Sentry.setConversationId('conv_manual_e2e')` at the start of `onChatMessage`, the
+// The agent calls `MyTraceLight.setConversationId('conv_manual_e2e')` at the start of `onChatMessage`, the
 // recipe the docs recommend for keying a conversation on the app's own id. The manual id must win
 // over the SDK-minted uuid that the instrumentation put on the scope before the handler ran.
 test('a conversation id set manually inside onChatMessage wins over the SDK-minted one', async ({ baseURL }) => {

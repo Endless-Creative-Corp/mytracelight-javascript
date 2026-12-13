@@ -25,7 +25,7 @@ describe('Integration | coreHandlers | handleBeforeSendEvent', () => {
       replayOptions: {
         stickySession: false,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 0.0,
         replaysOnErrorSampleRate: 1.0,
       },
@@ -60,7 +60,7 @@ describe('Integration | coreHandlers | handleBeforeSendEvent', () => {
       replayOptions: {
         stickySession: false,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 0.0,
         replaysOnErrorSampleRate: 1.0,
       },

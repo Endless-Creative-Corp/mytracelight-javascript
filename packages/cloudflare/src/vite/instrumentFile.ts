@@ -7,9 +7,9 @@ import { dirname, relative, resolve } from 'node:path';
 export const ENV_FALLBACK_OPTIONS_FN = '() => undefined';
 
 // Identifier the generated import binds the user's options module to.
-const OPTIONS_IMPORT_IDENTIFIER = '__SENTRY_OPTIONS_CALLBACK__';
+const OPTIONS_IMPORT_IDENTIFIER = '__MYTRACELIGHT_OPTIONS_CALLBACK__';
 
-// Conventional, non-configurable name of the Sentry options module. It is
+// Conventional, non-configurable name of the MyTraceLight options module. It is
 // looked up next to the worker entry file, or next to the wrangler config
 // when `main` is not a file path; its default export is the options
 // callback `(env) => CloudflareOptions`.

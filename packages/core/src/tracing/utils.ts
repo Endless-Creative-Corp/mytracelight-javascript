@@ -6,9 +6,9 @@ import { derefWeakRef, makeWeakRef, type MaybeWeakRef } from '../utils/weakRef';
 const SCOPE_ON_START_SPAN_FIELD = '_sentryScope';
 const ISOLATION_SCOPE_ON_START_SPAN_FIELD = '_sentryIsolationScope';
 
-// Brand marking a span created by the `SentryTracerProvider` (i.e. via the OTel tracer) rather than
+// Brand marking a span created by the `MyTraceLightTracerProvider` (i.e. via the OTel tracer) rather than
 // directly through the core span API. Such a span is handed to OTel instrumentations as an OTel span,
-// so it must become immutable after `end()` like a real OTel SDK span (see `SentrySpan.end()`). Spans
+// so it must become immutable after `end()` like a real OTel SDK span (see `MyTraceLightSpan.end()`). Spans
 // created directly through core (e.g. the browser SDK) are not branded and stay mutable.
 const TRACER_PROVIDER_SPAN_FIELD = Symbol.for('sentry.tracerProviderSpan');
 
@@ -45,15 +45,15 @@ export function getCapturedScopesOnSpan(span: Span): { scope?: Scope; isolationS
 }
 
 /**
- * Mark a span as created by the `SentryTracerProvider` (via the OTel tracer). Set by `SentryTracer`
- * on every span it creates; read by `SentrySpan.end()` to seal the span against further writes once
+ * Mark a span as created by the `MyTraceLightTracerProvider` (via the OTel tracer). Set by `MyTraceLightTracer`
+ * on every span it creates; read by `MyTraceLightSpan.end()` to seal the span against further writes once
  * it has ended, mirroring OTel SDK spans (which are immutable after `end()`).
  */
 export function markSpanAsTracerProviderSpan(span: Span): void {
   addNonEnumerableProperty(span, TRACER_PROVIDER_SPAN_FIELD, true);
 }
 
-/** Whether a span was created by the `SentryTracerProvider` (see {@link markSpanAsTracerProviderSpan}). */
+/** Whether a span was created by the `MyTraceLightTracerProvider` (see {@link markSpanAsTracerProviderSpan}). */
 export function spanIsTracerProviderSpan(span: Span): boolean {
   return (span as SpanWithTracerProviderBrand)[TRACER_PROVIDER_SPAN_FIELD] === true;
 }

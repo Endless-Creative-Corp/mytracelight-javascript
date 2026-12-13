@@ -3,12 +3,12 @@
  */
 
 import { runInNewContext } from 'node:vm';
-import { addNonEnumerableProperty, setFetchErrorStack } from '@sentry/core';
+import { addNonEnumerableProperty, setFetchErrorStack } from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defaultStackParser } from '../src';
 import { eventFromMessage, eventFromUnknownInput, extractMessage, extractType } from '../src/eventbuilder';
 
-vi.mock('@sentry/core', async requireActual => {
+vi.mock('@mytracelight/core', async requireActual => {
   return {
     ...((await requireActual()) as any),
     getClient() {
@@ -423,7 +423,7 @@ describe('__sentry_fetch_url_host__ error enhancement', () => {
     // Original error message should still be accessible
     expect(error.message).toBe('Failed to fetch');
 
-    // But Sentry exception should have enhanced message
+    // But MyTraceLight exception should have enhanced message
     const message = extractMessage(error);
     expect(message).toBe('Failed to fetch (api.example.com)');
   });
@@ -479,7 +479,7 @@ describe('stack stored by the fetch instrumentation', () => {
       error,
       [
         'Error',
-        '    at Object.apply (http://localhost/sentry.js:70:30)',
+        '    at Object.apply (http://localhost/mytracelight.js:70:30)',
         '    at loadUsers (http://localhost/app.js:10:5)',
         '    at main (http://localhost/app.js:20:3)',
       ].join('\n'),

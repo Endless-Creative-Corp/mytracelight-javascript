@@ -1,9 +1,9 @@
-import * as SentrySvelte from '@sentry/svelte';
+import * as MyTraceLightSvelte from '@mytracelight/svelte';
 import type { HandleClientError, NavigationEvent } from '@sveltejs/kit';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { handleErrorWithSentry } from '../../src/client/handleError';
+import { handleErrorWithMyTraceLight } from '../../src/client/handleError';
 
-const mockCaptureException = vi.spyOn(SentrySvelte, 'captureException').mockImplementation(() => 'xx');
+const mockCaptureException = vi.spyOn(MyTraceLightSvelte, 'captureException').mockImplementation(() => 'xx');
 
 function handleError(_input: Parameters<HandleClientError>[0]): ReturnType<HandleClientError> {
   return {
@@ -31,7 +31,7 @@ describe('handleError (client)', () => {
 
   describe('calls captureException', () => {
     it('invokes the default handler if no handleError func is provided', async () => {
-      const wrappedHandleError = handleErrorWithSentry();
+      const wrappedHandleError = handleErrorWithMyTraceLight();
       const mockError = new Error('test');
       // purposefully omitting status and message to cover SvelteKit 1.x compatibility
       const returnVal = await wrappedHandleError({ error: mockError, event: navigationEvent });
@@ -46,7 +46,7 @@ describe('handleError (client)', () => {
     });
 
     it('invokes the user-provided error handler', async () => {
-      const wrappedHandleError = handleErrorWithSentry(handleError);
+      const wrappedHandleError = handleErrorWithMyTraceLight(handleError);
       const mockError = new Error('test');
       // @ts-expect-error - purposefully omitting status and message to cover SvelteKit 1.x compatibility
       const returnVal = (await wrappedHandleError({ error: mockError, event: navigationEvent })) as any;
@@ -63,7 +63,7 @@ describe('handleError (client)', () => {
   });
 
   it.each([400, 401, 402, 403, 404, 429, 499])("doesn't capture %s errors", async statusCode => {
-    const wrappedHandleError = handleErrorWithSentry(handleError);
+    const wrappedHandleError = handleErrorWithMyTraceLight(handleError);
     const returnVal = (await wrappedHandleError({
       error: new Error(`Error with status ${statusCode}`),
       event: navigationEvent,
@@ -80,7 +80,7 @@ describe('handleError (client)', () => {
   it.each([400, 401, 403, 404, 429, 499])(
     "doesn't capture %s errors embedded in __data.json (HTTP 200 wrapper)",
     async statusCode => {
-      const wrappedHandleError = handleErrorWithSentry(handleError);
+      const wrappedHandleError = handleErrorWithMyTraceLight(handleError);
       await wrappedHandleError({
         // SvelteKit resolves get_status() to 500 for plain deserialized error objects
         status: 500,
@@ -104,7 +104,7 @@ describe('handleError (client) [Kit 3.x]', () => {
   });
 
   it('captures unexpected errors', async () => {
-    const wrappedHandleError = handleErrorWithSentry();
+    const wrappedHandleError = handleErrorWithMyTraceLight();
     const mockError = new Error('boom');
 
     await wrappedHandleError({ kind: 'unknown', error: mockError, event: navigationEvent });
@@ -116,7 +116,7 @@ describe('handleError (client) [Kit 3.x]', () => {
 
   it('captures unexpected errors that happen to carry a 4xx `status` property', async () => {
     // The SvelteKit 2 heuristic looked at `error.status` and would have skipped this one
-    const wrappedHandleError = handleErrorWithSentry();
+    const wrappedHandleError = handleErrorWithMyTraceLight();
     const mockError = { message: 'a failed fetch response', status: 404 };
 
     await wrappedHandleError({ kind: 'unknown', error: mockError, event: navigationEvent });
@@ -125,7 +125,7 @@ describe('handleError (client) [Kit 3.x]', () => {
   });
 
   it.each(['app', 'framework'] as const)("doesn't capture 4xx %s errors", async kind => {
-    const wrappedHandleError = handleErrorWithSentry();
+    const wrappedHandleError = handleErrorWithMyTraceLight();
 
     await wrappedHandleError({ kind, error: { status: 404, message: 'Not Found' }, event: navigationEvent });
 
@@ -133,7 +133,7 @@ describe('handleError (client) [Kit 3.x]', () => {
   });
 
   it.each(['app', 'framework'] as const)('captures 5xx %s errors', async kind => {
-    const wrappedHandleError = handleErrorWithSentry();
+    const wrappedHandleError = handleErrorWithMyTraceLight();
     const mockError = { status: 500, message: 'Internal Error' };
 
     await wrappedHandleError({ kind, error: mockError, event: navigationEvent });
@@ -152,7 +152,7 @@ describe('handleError (client) [Kit 3.x]', () => {
       message: { get: messageGetter },
     });
 
-    await handleErrorWithSentry()(input);
+    await handleErrorWithMyTraceLight()(input);
 
     expect(statusGetter).not.toHaveBeenCalled();
     expect(messageGetter).not.toHaveBeenCalled();
@@ -162,13 +162,13 @@ describe('handleError (client) [Kit 3.x]', () => {
     it('logs unexpected errors', async () => {
       const error = new Error('boom');
 
-      await handleErrorWithSentry()({ kind: 'unknown', error, event: navigationEvent });
+      await handleErrorWithMyTraceLight()({ kind: 'unknown', error, event: navigationEvent });
 
       expect(consoleErrorSpy).toHaveBeenCalledWith(error);
     });
 
     it.each(['app', 'framework'] as const)("doesn't log %s errors", async kind => {
-      await handleErrorWithSentry()({
+      await handleErrorWithMyTraceLight()({
         kind,
         error: { status: 500, message: 'Internal Error' },
         event: navigationEvent,
@@ -179,10 +179,10 @@ describe('handleError (client) [Kit 3.x]', () => {
   });
 });
 
-describe('handleErrorWithSentry (client) types', () => {
+describe('handleErrorWithMyTraceLight (client) types', () => {
   it("stays assignable to SvelteKit's `HandleClientError`", () => {
-    const withDefaultHandler: HandleClientError = handleErrorWithSentry();
-    const withCustomHandler: HandleClientError = handleErrorWithSentry(handleError);
+    const withDefaultHandler: HandleClientError = handleErrorWithMyTraceLight();
+    const withCustomHandler: HandleClientError = handleErrorWithMyTraceLight(handleError);
 
     expect(withDefaultHandler).toBeTypeOf('function');
     expect(withCustomHandler).toBeTypeOf('function');

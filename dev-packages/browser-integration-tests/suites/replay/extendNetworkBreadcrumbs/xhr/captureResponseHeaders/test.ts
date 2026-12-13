@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequest } from '../../../../../utils/helpers';
 import {
   collectReplayRequests,
@@ -7,15 +7,15 @@ import {
   shouldSkipReplayTest,
 } from '../../../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest('captures response headers', async ({ getLocalTestUrl, page, browserName }) => {
+mytracelightTest('captures response headers', async ({ getLocalTestUrl, page, browserName }) => {
   // These are a bit flaky on non-chromium browsers
   if (browserName !== 'chromium') {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
-  await page.route('http://sentry-test.io/foo', route => {
+  await page.route('http://mytracelight-test.io/foo', route => {
     return route.fulfill({
       status: 200,
       headers: {
@@ -39,13 +39,13 @@ sentryTest('captures response headers', async ({ getLocalTestUrl, page, browserN
   await page.evaluate(() => {
     const xhr = new XMLHttpRequest();
 
-    xhr.open('GET', 'http://sentry-test.io/foo');
+    xhr.open('GET', 'http://mytracelight-test.io/foo');
     xhr.send();
 
     xhr.addEventListener('readystatechange', function () {
       if (xhr.readyState === 4) {
-        // @ts-expect-error Sentry is a global
-        setTimeout(() => Sentry.captureException('test error', 0));
+        // @ts-expect-error MyTraceLight is a global
+        setTimeout(() => MyTraceLight.captureException('test error', 0));
       }
     });
   });
@@ -63,7 +63,7 @@ sentryTest('captures response headers', async ({ getLocalTestUrl, page, browserN
     data: {
       method: 'GET',
       status_code: 200,
-      url: 'http://sentry-test.io/foo',
+      url: 'http://mytracelight-test.io/foo',
     },
   });
 
@@ -81,7 +81,7 @@ sentryTest('captures response headers', async ({ getLocalTestUrl, page, browserN
           },
         },
       },
-      description: 'http://sentry-test.io/foo',
+      description: 'http://mytracelight-test.io/foo',
       endTimestamp: expect.any(Number),
       op: 'resource.xhr',
       startTimestamp: expect.any(Number),
@@ -89,15 +89,15 @@ sentryTest('captures response headers', async ({ getLocalTestUrl, page, browserN
   ]);
 });
 
-sentryTest(
+mytracelightTest(
   'does not capture response headers if URL does not match',
   async ({ getLocalTestUrl, page, browserName }) => {
     // These are a bit flaky on non-chromium browsers
     if (browserName !== 'chromium') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
-    await page.route('http://sentry-test.io/bar', route => {
+    await page.route('http://mytracelight-test.io/bar', route => {
       return route.fulfill({
         status: 200,
         headers: {
@@ -121,13 +121,13 @@ sentryTest(
     await page.evaluate(() => {
       const xhr = new XMLHttpRequest();
 
-      xhr.open('GET', 'http://sentry-test.io/bar');
+      xhr.open('GET', 'http://mytracelight-test.io/bar');
       xhr.send();
 
       xhr.addEventListener('readystatechange', function () {
         if (xhr.readyState === 4) {
-          // @ts-expect-error Sentry is a global
-          setTimeout(() => Sentry.captureException('test error', 0));
+          // @ts-expect-error MyTraceLight is a global
+          setTimeout(() => MyTraceLight.captureException('test error', 0));
         }
       });
     });
@@ -145,7 +145,7 @@ sentryTest(
       data: {
         method: 'GET',
         status_code: 200,
-        url: 'http://sentry-test.io/bar',
+        url: 'http://mytracelight-test.io/bar',
       },
     });
 
@@ -168,7 +168,7 @@ sentryTest(
             },
           },
         },
-        description: 'http://sentry-test.io/bar',
+        description: 'http://mytracelight-test.io/bar',
         endTimestamp: expect.any(Number),
         op: 'resource.xhr',
         startTimestamp: expect.any(Number),

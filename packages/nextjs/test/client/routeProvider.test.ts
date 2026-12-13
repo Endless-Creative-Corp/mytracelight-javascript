@@ -1,6 +1,6 @@
-import { GLOBAL_OBJ } from '@sentry/core';
+import { GLOBAL_OBJ } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { BrowserClient, setCurrentClient, resolveCurrentRoute, resolveRoute, setRouteProvider } from '@sentry/react';
+import { BrowserClient, setCurrentClient, resolveCurrentRoute, resolveRoute, setRouteProvider } from '@mytracelight/react';
 import { createNextRouteProvider } from '../../src/client/routing/routeProvider';
 
 const globalWithManifest = GLOBAL_OBJ as typeof GLOBAL_OBJ & {
@@ -19,7 +19,7 @@ const MANIFEST = JSON.stringify({
 function makeClient(): BrowserClient {
   // Deliberately no integrations at all, so nothing tracing-related can be supplying the route.
   const client = new BrowserClient({
-    dsn: 'https://public@dsn.ingest.sentry.io/1337',
+    dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
     integrations: [],
     stackParser: () => [],
     transport: () => ({ send: () => Promise.resolve({}), flush: () => Promise.resolve(true) }),

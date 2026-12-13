@@ -1,6 +1,6 @@
 import { tracingChannel } from 'node:diagnostics_channel';
-import type { Span } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import type { Span } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 import {
   makeRequest,
@@ -8,7 +8,7 @@ import {
   setupRemixInstrumentation,
   teardownTestAsyncContextStrategy,
 } from './tracing-channel-test-utils';
-import { remixChannels } from '@sentry/server-utils/orchestrion/config';
+import { remixChannels } from '@mytracelight/server-utils/orchestrion/config';
 
 // Runs in its own file so the channel subscriptions register with NO form-data capture configured -
 // the default for most apps. `captureActionFormDataKeys` gates only the optional attribute
@@ -28,8 +28,8 @@ describe('remixIntegration with orchestrion (no form-data capture configured)', 
 
   beforeEach(() => {
     span = makeSpan();
-    startInactiveSpanSpy = vi.spyOn(SentryCore, 'startInactiveSpan').mockReturnValue(span);
-    getActiveSpanSpy = vi.spyOn(SentryCore, 'getActiveSpan').mockReturnValue({} as Span);
+    startInactiveSpanSpy = vi.spyOn(MyTraceLightCore, 'startInactiveSpan').mockReturnValue(span);
+    getActiveSpanSpy = vi.spyOn(MyTraceLightCore, 'getActiveSpan').mockReturnValue({} as Span);
   });
 
   afterEach(() => {

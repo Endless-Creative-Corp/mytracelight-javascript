@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { NextConfigObject } from '../../src/config/types';
-import { maybeSetTurbopackPluginRuntimeStrategyOption } from '../../src/config/withSentryConfig/getFinalConfigObjectUtils';
+import { maybeSetTurbopackPluginRuntimeStrategyOption } from '../../src/config/withMyTraceLightConfig/getFinalConfigObjectUtils';
 
 const originalVersions = Object.getOwnPropertyDescriptor(process, 'versions')!;
 
@@ -33,7 +33,7 @@ describe('maybeSetTurbopackPluginRuntimeStrategyOption', () => {
     expect(config.experimental).toEqual({ turbopackPluginRuntimeStrategy: 'childProcesses' });
     expect(warnSpy).toHaveBeenCalledTimes(1);
     expect(warnSpy).toHaveBeenCalledWith(
-      '[@sentry/nextjs] `experimental.turbopackPluginRuntimeStrategy` is set to `childProcesses`. Turbopack builds on Bun fail or hang with this strategy. Remove the option, or set it to `workerThreads`.',
+      '[@mytracelight/nextjs] `experimental.turbopackPluginRuntimeStrategy` is set to `childProcesses`. Turbopack builds on Bun fail or hang with this strategy. Remove the option, or set it to `workerThreads`.',
     );
   });
 

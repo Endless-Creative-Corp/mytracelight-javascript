@@ -22,7 +22,7 @@ export function createFlagReplacement(
 function flagReplacementRule(replacementValues: FlagValues): RewriteRule {
   return {
     name: 'bundle-size-flags',
-    include: { code: /__(?:SENTRY|RRWEB)_/ },
+    include: { code: /__(?:MYTRACELIGHT|RRWEB)_/ },
     apply({ code, state }) {
       for (const [flag, value] of Object.entries(replacementValues)) {
         for (let start = code.indexOf(flag); start !== -1; start = code.indexOf(flag, start + flag.length)) {

@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import * as Sentry from '@sentry/nextjs';
+import * as MyTraceLight from '@mytracelight/nextjs';
 
 // These are the default development keys for a local Supabase instance
 const NEXT_PUBLIC_SUPABASE_URL = 'http://localhost:54321';
@@ -9,7 +9,7 @@ const NEXT_PUBLIC_SUPABASE_ANON_KEY =
 export const getSupabaseClient = () => {
   const supabaseClient = createClient(NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY);
 
-  Sentry.instrumentSupabaseClient(supabaseClient);
+  MyTraceLight.instrumentSupabaseClient(supabaseClient);
 
   return supabaseClient;
 };

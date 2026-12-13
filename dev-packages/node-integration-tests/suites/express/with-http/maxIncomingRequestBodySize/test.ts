@@ -7,7 +7,7 @@ import {
   generatePayloadString,
 } from './generatePayload';
 
-// Value of MAX_BODY_BYTE_LENGTH in SentryHttpIntegration
+// Value of MAX_BODY_BYTE_LENGTH in MyTraceLightHttpIntegration
 const MAX_GENERAL = 1024 * 1024; // 1MB
 const MAX_MEDIUM = 10_000;
 const MAX_SMALL = 1000;

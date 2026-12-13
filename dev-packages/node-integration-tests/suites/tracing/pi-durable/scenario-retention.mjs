@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { setFlagsFromString } from 'node:v8';
 import { runInNewContext } from 'node:vm';
 import { BACKGROUND_CONTEXT } from '@earendil-works/chord/context';
@@ -13,8 +13,8 @@ const RUNS = 3;
 // Three runs that each call `spawn`, which creates a conversation it owns and returns without running
 // it. The links to those conversations stay until the Harness closes; the traces must not.
 const toolSpans = [];
-Sentry.getClient().on('spanStart', span => {
-  if (Sentry.spanToJSON(span).name === 'execute_tool spawn') {
+MyTraceLight.getClient().on('spanStart', span => {
+  if (MyTraceLight.spanToJSON(span).name === 'execute_tool spawn') {
     toolSpans.push(new WeakRef(span));
   }
 });
@@ -61,7 +61,7 @@ for (let run = 1; run <= RUNS; run++) {
 await harness.waitForIdle(context);
 
 // Sends the finished traces, which span streaming buffers until then.
-await Sentry.flush();
+await MyTraceLight.flush();
 // A WeakRef is never cleared in the job that created it.
 await new Promise(resolve => setImmediate(resolve));
 setFlagsFromString('--expose-gc');
@@ -70,7 +70,7 @@ setFlagsFromString('--no-expose-gc');
 gc();
 gc();
 
-Sentry.captureMessage('pi-durable retention', {
+MyTraceLight.captureMessage('pi-durable retention', {
   extra: { toolCalls: toolSpans.length, alive: toolSpans.filter(ref => ref.deref()).length },
 });
 await harness.close(context);

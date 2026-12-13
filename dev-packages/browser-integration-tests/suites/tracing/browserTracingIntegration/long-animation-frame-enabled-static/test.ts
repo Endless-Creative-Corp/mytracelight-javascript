@@ -9,7 +9,7 @@ import {
 } from '@sentry/conventions/attributes';
 import type { Route } from '@playwright/test';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import {
   envelopeRequestParser,
   shouldSkipTracingTest,
@@ -17,14 +17,14 @@ import {
   waitForTransactionRequest,
 } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   'should capture long animation frame for top-level script.',
   async ({ browserName, getLocalTestUrl, page }) => {
     // Long animation frames only work on chrome
     if (browserName !== 'chromium') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     await page.route('**/path/to/script.js', (route: Route) =>
@@ -44,7 +44,7 @@ sentryTest(
     expect(uiSpans?.length).toBeGreaterThanOrEqual(1);
 
     const topLevelUISpan = (uiSpans || []).find(
-      span => span.data?.[BROWSER_SCRIPT_INVOKER] === 'https://sentry-test-site.example/path/to/script.js',
+      span => span.data?.[BROWSER_SCRIPT_INVOKER] === 'https://mytracelight-test-site.example/path/to/script.js',
     )!;
     expect(topLevelUISpan).toEqual(
       expect.objectContaining({
@@ -52,9 +52,9 @@ sentryTest(
         description: 'Main UI thread blocked',
         parent_span_id: eventData.contexts?.trace?.span_id,
         data: {
-          [CODE_FILE_PATH]: 'https://sentry-test-site.example/path/to/script.js',
+          [CODE_FILE_PATH]: 'https://mytracelight-test-site.example/path/to/script.js',
           [BROWSER_SCRIPT_SOURCE_CHAR_POSITION]: 0,
-          [BROWSER_SCRIPT_INVOKER]: 'https://sentry-test-site.example/path/to/script.js',
+          [BROWSER_SCRIPT_INVOKER]: 'https://mytracelight-test-site.example/path/to/script.js',
           [BROWSER_SCRIPT_INVOKER_TYPE]: 'classic-script',
           [SENTRY_OP]: UI_LONG_ANIMATION_FRAME,
           [SENTRY_ORIGIN]: 'auto.ui.browser.metrics',
@@ -70,12 +70,12 @@ sentryTest(
   },
 );
 
-sentryTest(
+mytracelightTest(
   'should capture long animation frame for event listener.',
   async ({ browserName, getLocalTestUrl, page }) => {
     // Long animation frames only work on chrome
     if (browserName !== 'chromium') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     await page.route('**/path/to/script.js', (route: Route) =>
@@ -110,7 +110,7 @@ sentryTest(
         data: {
           [BROWSER_SCRIPT_INVOKER]: 'BUTTON#clickme.onclick',
           [BROWSER_SCRIPT_INVOKER_TYPE]: 'event-listener',
-          [CODE_FILE_PATH]: 'https://sentry-test-site.example/path/to/script.js',
+          [CODE_FILE_PATH]: 'https://mytracelight-test-site.example/path/to/script.js',
           [SENTRY_OP]: UI_LONG_ANIMATION_FRAME,
           [SENTRY_ORIGIN]: 'auto.ui.browser.metrics',
         },

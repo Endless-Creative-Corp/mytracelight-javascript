@@ -4,7 +4,7 @@
 version = 0.1
 
 [default.deploy.parameters]
-stack_name = "sentry-e2e-aws-serverless-local"
+stack_name = "mytracelight-e2e-aws-serverless-local"
 region = "us-east-1"
 confirm_changeset = false
 capabilities = "CAPABILITY_IAM"

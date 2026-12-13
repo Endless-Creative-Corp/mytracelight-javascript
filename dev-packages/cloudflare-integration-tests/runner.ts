@@ -1,6 +1,6 @@
-import type { Envelope, EnvelopeItemType, SerializedStreamedSpan } from '@sentry/core';
-import { normalize } from '@sentry/core';
-import { createBasicSentryServer } from '@sentry-internal/test-utils';
+import type { Envelope, EnvelopeItemType, SerializedStreamedSpan } from '@mytracelight/core';
+import { normalize } from '@mytracelight/core';
+import { createBasicMyTraceLightServer } from '@mytracelight-internal/test-utils';
 import { spawn, spawnSync } from 'child_process';
 import { existsSync, readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
@@ -23,7 +23,7 @@ process.on('exit', cleanupChildProcesses);
  * Resolve the wrangler config `wrangler dev` should serve for a worker.
  *
  * Most suites run straight from source (`wrangler dev --config <name>.jsonc`).
- * A suite that opts into the Sentry Vite plugin instead ships a `vite.config.*`
+ * A suite that opts into the MyTraceLight Vite plugin instead ships a `vite.config.*`
  * (and no top-level `main` in its wrangler config): for those we run `vite build`
  * first — so the plugin's build-time auto-instrumentation transform runs — and
  * point wrangler at the generated config under `dist/<worker>/wrangler.json`.
@@ -436,7 +436,7 @@ export function createRunner(...paths: string[]) {
         }
       }
 
-      createBasicSentryServer(newEnvelope)
+      createBasicMyTraceLightServer(newEnvelope)
         .then(async ([mockServerPort, mockServerClose]) => {
           // The test can end before the mock server is up, e.g. when it throws right after `start()`.
           if (disposed) {
@@ -490,7 +490,7 @@ export function createRunner(...paths: string[]) {
                 '--show-interactive-dev-session',
                 'false',
                 '--var',
-                `SENTRY_DSN:http://public@localhost:${mockServerPort}/1337`,
+                `MYTRACELIGHT_DSN:http://public@localhost:${mockServerPort}/1337`,
                 '--ip',
                 '127.0.0.1',
                 '--port',
@@ -526,7 +526,7 @@ export function createRunner(...paths: string[]) {
               '--show-interactive-dev-session',
               'false',
               '--var',
-              `SENTRY_DSN:http://public@localhost:${mockServerPort}/1337`,
+              `MYTRACELIGHT_DSN:http://public@localhost:${mockServerPort}/1337`,
               '--var',
               `SERVER_URL:${serverUrl}`,
               // Requests go to `localhost`, which can resolve to `::1`. The IPv4 listener keeps the

@@ -1,8 +1,8 @@
-import { sentryOrchestrionPlugin } from '@sentry/server-utils/orchestrion/rollup';
+import { mytracelightOrchestrionPlugin } from '@mytracelight/server-utils/orchestrion/rollup';
 import type { NitroModule } from 'nitro/types';
 
-// The names `sentryOrchestrionPlugin` returns, with and without `buildTimeInstrumentation`.
-const ORCHESTRION_PLUGIN_NAMES = ['code-transformer', 'sentry-orchestrion-disabled'];
+// The names `mytracelightOrchestrionPlugin` returns, with and without `buildTimeInstrumentation`.
+const ORCHESTRION_PLUGIN_NAMES = ['code-transformer', 'mytracelight-orchestrion-disabled'];
 
 function hasOrchestrionPlugin(plugins: unknown): boolean {
   if (Array.isArray(plugins)) {
@@ -18,9 +18,9 @@ function hasOrchestrionPlugin(plugins: unknown): boolean {
  */
 export function createOrchestrionModule(): NitroModule {
   return {
-    name: 'sentry-orchestrion',
+    name: 'mytracelight-orchestrion',
     setup: nitro => {
-      // Under Vite, the server build also runs the Vite plugins, where a Sentry Vite plugin may already add the
+      // Under Vite, the server build also runs the Vite plugins, where a MyTraceLight Vite plugin may already add the
       // transform without showing up in the config below. A module transformed twice fails the build.
       if (nitro.options.builder === 'vite') {
         return;
@@ -33,7 +33,7 @@ export function createOrchestrionModule(): NitroModule {
           if (hasOrchestrionPlugin(config.plugins)) {
             return;
           }
-          config.plugins = [config.plugins, sentryOrchestrionPlugin()];
+          config.plugins = [config.plugins, mytracelightOrchestrionPlugin()];
         });
       });
     },

@@ -1,9 +1,9 @@
-import { init, SDK_VERSION } from '@sentry/react';
+import { init, SDK_VERSION } from '@mytracelight/react';
 import type { Mock } from 'vitest';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { init as gatsbyInit } from '../src/sdk';
 
-vi.mock('@sentry/react', async requiredActual => {
+vi.mock('@mytracelight/react', async requiredActual => {
   const actual = (await requiredActual()) as any;
   return {
     ...actual,
@@ -20,10 +20,10 @@ describe('Initialize React SDK', () => {
     gatsbyInit({});
     const calledWith = reactInit.mock.calls[0]?.[0];
     const sdkMetadata = calledWith._metadata.sdk;
-    expect(sdkMetadata.name).toStrictEqual('sentry.javascript.gatsby');
+    expect(sdkMetadata.name).toStrictEqual('mytracelight.javascript.gatsby');
     expect(sdkMetadata.version).toBe(SDK_VERSION);
     expect(sdkMetadata.packages).toHaveLength(1); // Only Gatsby SDK
-    expect(sdkMetadata.packages[0]?.name).toStrictEqual('npm:@sentry/gatsby');
+    expect(sdkMetadata.packages[0]?.name).toStrictEqual('npm:@mytracelight/gatsby');
     // Explicit tests on the version fail when making new releases
     expect(sdkMetadata.packages[0]?.version).toBeDefined();
   });

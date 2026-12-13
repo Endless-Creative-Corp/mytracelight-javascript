@@ -5,7 +5,7 @@ import * as net from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { AwsLambdaExtension, getSentryDSNFromEnv } from '../src/lambda-extension/aws-lambda-extension';
+import { AwsLambdaExtension, getMyTraceLightDSNFromEnv } from '../src/lambda-extension/aws-lambda-extension';
 
 vi.mock('node:http', async () => {
   const original = await vi.importActual('node:http');
@@ -92,7 +92,7 @@ describe('AwsLambdaExtension.next', () => {
   });
 });
 
-describe('AwsLambdaExtension.startSentryTunnel', () => {
+describe('AwsLambdaExtension.startMyTraceLightTunnel', () => {
   const servers: Array<http.Server> = [];
 
   async function listen(server: http.Server): Promise<number> {
@@ -141,9 +141,9 @@ describe('AwsLambdaExtension.startSentryTunnel', () => {
     const proxyPort = await listen(proxy);
 
     const dsn = `http://public@127.0.0.1:${upstreamPort}/1`;
-    vi.stubEnv('SENTRY_DSN', dsn);
+    vi.stubEnv('MYTRACELIGHT_DSN', dsn);
 
-    const tunnel = new AwsLambdaExtension().startSentryTunnel(0);
+    const tunnel = new AwsLambdaExtension().startMyTraceLightTunnel(0);
     servers.push(tunnel);
     await once(tunnel, 'listening');
     const tunnelPort = (tunnel.address() as AddressInfo).port;
@@ -224,9 +224,9 @@ describe('AwsLambdaExtension.startSentryTunnel', () => {
   });
 });
 
-describe('getSentryDSNFromEnv', () => {
+describe('getMyTraceLightDSNFromEnv', () => {
   afterEach(() => {
-    delete process.env.SENTRY_DSN;
+    delete process.env.MYTRACELIGHT_DSN;
     vi.restoreAllMocks();
   });
 
@@ -234,17 +234,17 @@ describe('getSentryDSNFromEnv', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
-  test('returns undefined when SENTRY_DSN is unset', () => {
-    expect(getSentryDSNFromEnv()).toEqual(undefined);
+  test('returns undefined when MYTRACELIGHT_DSN is unset', () => {
+    expect(getMyTraceLightDSNFromEnv()).toEqual(undefined);
   });
 
-  test('returns canonical dsn string when SENTRY_DSN is valid', () => {
-    process.env.SENTRY_DSN = 'https://public@o1.ingest.sentry.io/1';
+  test('returns canonical dsn string when MYTRACELIGHT_DSN is valid', () => {
+    process.env.MYTRACELIGHT_DSN = 'https://public@o1.ingest.mytracelight.my.id/1';
 
-    expect(getSentryDSNFromEnv()).toEqual({
+    expect(getMyTraceLightDSNFromEnv()).toEqual({
       protocol: 'https',
       publicKey: 'public',
-      host: 'o1.ingest.sentry.io',
+      host: 'o1.ingest.mytracelight.my.id',
       projectId: '1',
       pass: '',
       path: '',
@@ -252,9 +252,9 @@ describe('getSentryDSNFromEnv', () => {
     });
   });
 
-  test('returns undefined when SENTRY_DSN is invalid', () => {
-    process.env.SENTRY_DSN = 'not-a-dsn';
+  test('returns undefined when MYTRACELIGHT_DSN is invalid', () => {
+    process.env.MYTRACELIGHT_DSN = 'not-a-dsn';
 
-    expect(getSentryDSNFromEnv()).toEqual(undefined);
+    expect(getMyTraceLightDSNFromEnv()).toEqual(undefined);
   });
 });

@@ -1,6 +1,6 @@
 import { context } from '@opentelemetry/api';
-import type { Scope } from '@sentry/core';
-import { getScopesFromContext } from '@sentry/opentelemetry';
+import type { Scope } from '@mytracelight/core';
+import { getScopesFromContext } from '@mytracelight/opentelemetry';
 
 /**
  * Update the active isolation scope.

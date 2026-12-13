@@ -1,5 +1,5 @@
-import type { Client } from '@sentry/core';
-import { WINDOW } from '@sentry/react';
+import type { Client } from '@mytracelight/core';
+import { WINDOW } from '@mytracelight/react';
 import { JSDOM } from 'jsdom';
 import type { NEXT_DATA } from 'next/dist/shared/lib/utils';
 import Router from 'next/router';
@@ -200,7 +200,7 @@ describe('pagesRouterInstrumentPageLoad', () => {
 
       pagesRouterInstrumentPageLoad(client);
 
-      const sentryTrace = (props as any).pageProps?._sentryTraceData;
+      const mytracelightTrace = (props as any).pageProps?._sentryTraceData;
       const baggage = (props as any).pageProps?._sentryBaggage;
 
       expect(emit).toHaveBeenCalledTimes(1);
@@ -208,7 +208,7 @@ describe('pagesRouterInstrumentPageLoad', () => {
         'startPageLoadSpan',
         expect.objectContaining(expectedStartTransactionArgument),
         {
-          sentryTrace,
+          mytracelightTrace,
           baggage,
         },
       );
@@ -219,21 +219,21 @@ describe('pagesRouterInstrumentPageLoad', () => {
     const SERVER_TRACE_ID = 'c82b8554881b4d28ad977de04a4fb40a';
     const FOREIGN_TRACE_ID = '12345678901234567890123456789012';
     const nextDataTrace = {
-      sentryTrace: `${SERVER_TRACE_ID}-a755953cd3394d5f-1`,
+      mytracelightTrace: `${SERVER_TRACE_ID}-a755953cd3394d5f-1`,
       baggage: `sentry-trace_id=${SERVER_TRACE_ID},sentry-release=2.1.0,sentry-environment=myEnv`,
     };
     // Next.js renders these for the request, with the span that was active while the document rendered.
     const serverMetaTags = `<meta name="sentry-trace" content="${SERVER_TRACE_ID}-b855953cd3394d5f-1"><meta name="baggage" content="sentry-trace_id=${SERVER_TRACE_ID},sentry-release=2.1.0">`;
     const foreignTrace = {
-      sentryTrace: `${FOREIGN_TRACE_ID}-1234567890123456-1`,
+      mytracelightTrace: `${FOREIGN_TRACE_ID}-1234567890123456-1`,
       baggage: `sentry-trace_id=${FOREIGN_TRACE_ID},sentry-release=mobile`,
     };
-    const foreignMetaTags = `<meta name="sentry-trace" content="${foreignTrace.sentryTrace}"><meta name="baggage" content="${foreignTrace.baggage}">`;
+    const foreignMetaTags = `<meta name="sentry-trace" content="${foreignTrace.mytracelightTrace}"><meta name="baggage" content="${foreignTrace.baggage}">`;
 
     function instrumentPageLoad(
       head: string,
       pageProps: Record<string, unknown> = {
-        _sentryTraceData: nextDataTrace.sentryTrace,
+        _sentryTraceData: nextDataTrace.mytracelightTrace,
         _sentryBaggage: nextDataTrace.baggage,
       },
       route = '/some-page',
@@ -266,7 +266,7 @@ describe('pagesRouterInstrumentPageLoad', () => {
       ['an invalid `sentry-trace` meta tag', '<meta name="sentry-trace" content="not-a-trace">'],
       [
         'a `sentry-trace` meta tag of another trace without its baggage',
-        `${serverMetaTags}<meta name="sentry-trace" content="${foreignTrace.sentryTrace}">`,
+        `${serverMetaTags}<meta name="sentry-trace" content="${foreignTrace.mytracelightTrace}">`,
       ],
       ['only a `baggage` meta tag of another trace', `<meta name="baggage" content="${foreignTrace.baggage}">`],
       ['unrelated meta tags', '<meta name="viewport" content="width=device-width">'],
@@ -277,12 +277,12 @@ describe('pagesRouterInstrumentPageLoad', () => {
     });
 
     describe('when `__NEXT_DATA__` has no trace', () => {
-      const noTrace = { sentryTrace: undefined, baggage: undefined };
+      const noTrace = { mytracelightTrace: undefined, baggage: undefined };
 
-      function setServerTimingTrace(sentryTrace: string): void {
+      function setServerTimingTrace(mytracelightTrace: string): void {
         vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
           {
-            serverTiming: [{ name: 'sentry-trace', description: sentryTrace, duration: 0 }],
+            serverTiming: [{ name: 'sentry-trace', description: mytracelightTrace, duration: 0 }],
           } as unknown as PerformanceEntry,
         ]);
       }
@@ -292,14 +292,14 @@ describe('pagesRouterInstrumentPageLoad', () => {
       });
 
       it('continues the trace of meta tags that belong to another trace than the `Server-Timing` header', () => {
-        setServerTimingTrace(nextDataTrace.sentryTrace);
+        setServerTimingTrace(nextDataTrace.mytracelightTrace);
         const emit = instrumentPageLoad(`${serverMetaTags}${foreignMetaTags}`, {});
 
         expect(emit).toHaveBeenCalledWith('startPageLoadSpan', expect.anything(), foreignTrace);
       });
 
       it('leaves the meta tags of the server to the browser SDK', () => {
-        setServerTimingTrace(nextDataTrace.sentryTrace);
+        setServerTimingTrace(nextDataTrace.mytracelightTrace);
         const emit = instrumentPageLoad(serverMetaTags, {});
 
         expect(emit).toHaveBeenCalledWith('startPageLoadSpan', expect.anything(), noTrace);
@@ -315,7 +315,7 @@ describe('pagesRouterInstrumentPageLoad', () => {
     it('still names an `/_error` pageload after the `__NEXT_DATA__` baggage', () => {
       const emit = instrumentPageLoad(
         foreignMetaTags,
-        { _sentryTraceData: nextDataTrace.sentryTrace, _sentryBaggage: 'sentry-transaction=GET /users/[id]' },
+        { _sentryTraceData: nextDataTrace.mytracelightTrace, _sentryBaggage: 'sentry-transaction=GET /users/[id]' },
         '/_error',
       );
 

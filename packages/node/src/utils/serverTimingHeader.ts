@@ -1,5 +1,5 @@
-import type { Client } from '@sentry/core';
-import { debug, getTraceServerTimingHeader, isObjectLike, isSharedCacheable } from '@sentry/core';
+import type { Client } from '@mytracelight/core';
+import { debug, getTraceServerTimingHeader, isObjectLike, isSharedCacheable } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../debug-build';
 
 const SERVER_TIMING_HEADER = 'server-timing';

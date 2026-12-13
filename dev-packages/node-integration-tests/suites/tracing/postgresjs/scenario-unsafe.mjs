@@ -1,13 +1,13 @@
-import * as Sentry from '@sentry/node';
-import { uuid4 } from '@sentry/core';
+import * as MyTraceLight from '@mytracelight/node';
+import { uuid4 } from '@mytracelight/core';
 import postgres from 'postgres';
-import { waitForConnection } from '@sentry-internal/node-integration-tests';
+import { waitForConnection } from '@mytracelight-internal/node-integration-tests';
 
 // Test with plain object options
 const sql = postgres({ port: 5444, user: 'test', password: 'test', database: 'test_db' });
 
 async function run() {
-  await Sentry.startSpan(
+  await MyTraceLight.startSpan(
     {
       name: 'Test Transaction',
       op: 'transaction',

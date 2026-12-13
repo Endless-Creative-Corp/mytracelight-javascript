@@ -1,7 +1,7 @@
 <template>
   <div class="home">
     <h1>Vue + TanStack Router</h1>
-    <p>Welcome to the Sentry E2E Test App!</p>
+    <p>Welcome to the MyTraceLight E2E Test App!</p>
   </div>
 </template>
 

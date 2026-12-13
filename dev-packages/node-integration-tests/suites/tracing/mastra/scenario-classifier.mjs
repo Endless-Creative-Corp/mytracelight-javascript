@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { Mastra } from '@mastra/core';
 import { Classifier } from '@mastra/core/classifier';
 import { Observability } from '@mastra/observability';
-import { SentryMastraExporter } from '@sentry/node';
+import { MyTraceLightMastraExporter } from '@mytracelight/node';
 
 // Inlined `EvaluationModelV4` mock: the ESM/CJS runner copies only this file into its temp dir.
 const evaluationModel = {
@@ -33,13 +33,13 @@ async function run() {
       configs: {
         default: {
           serviceName: 'mastra-test',
-          exporters: [new SentryMastraExporter()],
+          exporters: [new MyTraceLightMastraExporter()],
         },
       },
     }),
   });
 
-  await Sentry.startSpan({ op: 'function', name: 'mastra-test' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'mastra-test' }, async () => {
     await mastra
       .getClassifier('classifier')
       .evaluate({ state: { message: 'I was charged twice.', apiKey: 'sk-test-123' } });

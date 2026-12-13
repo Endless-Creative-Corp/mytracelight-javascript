@@ -1,5 +1,5 @@
 import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import { _INTERNAL_safeDateNow, defineIntegration, metrics } from '@sentry/core';
+import { _INTERNAL_safeDateNow, defineIntegration, metrics } from '@mytracelight/core';
 
 const INTEGRATION_NAME = 'DenoRuntimeMetrics' as const;
 const DEFAULT_INTERVAL_MS = 30_000;
@@ -37,13 +37,13 @@ export interface DenoRuntimeMetricsOptions {
 }
 
 /**
- * Automatically collects Deno runtime metrics and emits them to Sentry.
+ * Automatically collects Deno runtime metrics and emits them to MyTraceLight.
  *
  * @example
  * ```ts
- * Sentry.init({
+ * MyTraceLight.init({
  *   integrations: [
- *     Sentry.denoRuntimeMetricsIntegration(),
+ *     MyTraceLight.denoRuntimeMetricsIntegration(),
  *   ],
  * });
  * ```
@@ -54,13 +54,13 @@ export const denoRuntimeMetricsIntegration = defineIntegration((options: DenoRun
   if (!Number.isFinite(rawInterval)) {
     // oxlint-disable-next-line sdk/no-unsandboxed-console -- runs when the integration is created, usually before `init()` instruments the console
     console.warn(
-      `[Sentry] denoRuntimeMetricsIntegration: collectionIntervalMs (${rawInterval}) is invalid. Using default of ${DEFAULT_INTERVAL_MS}ms.`,
+      `[MyTraceLight] denoRuntimeMetricsIntegration: collectionIntervalMs (${rawInterval}) is invalid. Using default of ${DEFAULT_INTERVAL_MS}ms.`,
     );
     collectionIntervalMs = DEFAULT_INTERVAL_MS;
   } else if (rawInterval < MIN_INTERVAL_MS) {
     // oxlint-disable-next-line sdk/no-unsandboxed-console -- runs when the integration is created, usually before `init()` instruments the console
     console.warn(
-      `[Sentry] denoRuntimeMetricsIntegration: collectionIntervalMs (${rawInterval}) is below the minimum of ${MIN_INTERVAL_MS}ms. Using minimum of ${MIN_INTERVAL_MS}ms.`,
+      `[MyTraceLight] denoRuntimeMetricsIntegration: collectionIntervalMs (${rawInterval}) is below the minimum of ${MIN_INTERVAL_MS}ms. Using minimum of ${MIN_INTERVAL_MS}ms.`,
     );
     collectionIntervalMs = MIN_INTERVAL_MS;
   } else {

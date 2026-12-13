@@ -13,7 +13,7 @@ export const IS_EVE_0X = eveVersion.startsWith('0.');
  * accepted; we drain the event stream to know when the turn is done.
  *
  * Returns the eve session id, which the SDK also records as `gen_ai.conversation.id` on the turn's
- * AI spans (see `agent/hooks/sentry.ts`), so a test can assert the two match.
+ * AI spans (see `agent/hooks/mytracelight.ts`), so a test can assert the two match.
  */
 export async function runAgentTurn(baseURL: string, message: string): Promise<string> {
   const createRes = await fetch(`${baseURL}/eve/v1/session`, {

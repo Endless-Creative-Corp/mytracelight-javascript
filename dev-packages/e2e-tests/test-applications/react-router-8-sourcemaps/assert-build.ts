@@ -1,14 +1,14 @@
 import * as assert from 'assert/strict';
 import * as fs from 'fs';
 import * as path from 'path';
-import { getArtifactBundles, getDebugIdPairs, getSourcemaps, loadMockServerResults } from '@sentry-internal/test-utils';
+import { getArtifactBundles, getDebugIdPairs, getSourcemaps, loadMockServerResults } from '@mytracelight-internal/test-utils';
 import { assertSubresourceIntegrity } from './assert-sri';
 
 const CLIENT_ASSETS_DIR = 'build/client/assets';
 
 // Both injectors write this assignment, so counting it per file counts injections
 // regardless of which one ran. Matching only the bundler plugin's trailing
-// `_sentryDebugIdIdentifier` would miss the `sentry-cli` snippet, which omits it.
+// `_sentryDebugIdIdentifier` would miss the `mytracelight-cli` snippet, which omits it.
 const DEBUG_ID_ASSIGNMENT =
   /_sentryDebugIds\[[^\]]+\]\s*=\s*"([\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})"/gi;
 
@@ -44,7 +44,7 @@ for (const chunk of chunks) {
   assert.ok(
     ids.length <= 1,
     `Expected at most one debug ID in ${chunk}, found ${ids.length}: ${JSON.stringify([...new Set(ids)])}. ` +
-      'More than one means debug IDs were injected twice (Vite plugin *and* sentryOnBuildEnd).',
+      'More than one means debug IDs were injected twice (Vite plugin *and* mytracelightOnBuildEnd).',
   );
 
   if (ids.length === 1) {
@@ -58,11 +58,11 @@ const requests = loadMockServerResults();
 const bundles = getArtifactBundles(requests);
 assert.ok(bundles.length > 0, 'Expected at least one uploaded artifact bundle');
 
-// 2. Source maps with real content reached Sentry.
+// 2. Source maps with real content reached MyTraceLight.
 //
 // The Vite plugin deletes `sourcemaps.filesToDeleteAfterUpload` in a `finally` block that
 // runs even when `sourcemaps.disable` is set. Forwarding that option removed the maps
-// before `sentryOnBuildEnd` could upload them, leaving nothing to un-minify with. Asserting
+// before `mytracelightOnBuildEnd` could upload them, leaving nothing to un-minify with. Asserting
 // on the upload rather than on disk, because deleting the maps *after* a successful upload
 // is the intended behaviour.
 const uploadedSourcemaps = getSourcemaps(bundles);
@@ -94,7 +94,7 @@ for (const chunk of chunks) {
   }
 
   const injectedDebugId = injectedDebugIds.get(chunk);
-  // Its map reached Sentry, so a missing debug ID here means injection skipped a chunk it
+  // Its map reached MyTraceLight, so a missing debug ID here means injection skipped a chunk it
   // should have covered - the frames stay minified just as surely as a double injection.
   assert.ok(
     injectedDebugId,

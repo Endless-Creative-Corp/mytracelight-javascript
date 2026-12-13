@@ -1,6 +1,6 @@
 ## This is an old changelog.
 
-The profiling-node package has since been migrated to sentry-javascript monorepo. Any changes to this package made after
+The profiling-node package has since been migrated to mytracelight-javascript monorepo. Any changes to this package made after
 the migration are now tracked in the root CHANGELOG.md.
 
 ## 1.3.3
@@ -66,7 +66,7 @@ the migration are now tracked in the root CHANGELOG.md.
 
 ### Various fixes & improvements
 
-- deps(sentry): bump sentry deps (#203) by @sanjaytwisk
+- deps(mytracelight): bump mytracelight deps (#203) by @sanjaytwisk
 - build(deps-dev): bump @babel/traverse from 7.22.20 to 7.23.2 (#202) by @dependabot
 - feat(preprocessEvent): emit preprocessEvent for profiles (#198) by @JonasBa
 - Update README.md to include Next.js 13+ bundling (#200) by @Negan1911
@@ -89,7 +89,7 @@ the migration are now tracked in the root CHANGELOG.md.
 
 ### Various fixes & improvements
 
-- deps(sentry): bump sentry deps (#191) by @JonasBa
+- deps(mytracelight): bump mytracelight deps (#191) by @JonasBa
 - ci: test app build and run before publish (#183) by @JonasBa
 - build(deps-dev): bump word-wrap from 1.2.3 to 1.2.4 (#185) by @dependabot
 - fix(types): correct frame type (cc74b6e1) by @JonasBa
@@ -270,7 +270,7 @@ the migration are now tracked in the root CHANGELOG.md.
 - ref(profiling): drop nan for node abi (#127) by @JonasBa
 - feat(build): output esm and cjs modules (#126) by @JonasBa
 - Check if module exists before loading. Compile if missing (#122) by @vidhu
-- Add @sentry/core as dep (#125) by @vidhu
+- Add @mytracelight/core as dep (#125) by @vidhu
 
 ## 0.3.0
 
@@ -280,7 +280,7 @@ the migration are now tracked in the root CHANGELOG.md.
 - feat(profiling): expose timeout experiment and handle timeout in hooks (#118) by @JonasBa
 - ref(profiling): add SDK hooks support (#110) by @JonasBa
 - build(deps-dev): bump sqlite3 from 5.1.2 to 5.1.5 (#111) by @dependabot
-- docs: update install link for sentry profiling (#116) by @emilsivervik
+- docs: update install link for mytracelight profiling (#116) by @emilsivervik
 - feat(profiling): only mark in_app: false for system code (#114) by @JonasBa
 - ref(format): remove format macros (cee68c53) by @JonasBa
 - ref(prebuilds): remove binary (6ff35ecb) by @JonasBa
@@ -292,7 +292,7 @@ the migration are now tracked in the root CHANGELOG.md.
 
 ### Various fixes & improvements
 
-- deps(sentry): bump sentry packages (22610c47) by @JonasBa
+- deps(mytracelight): bump mytracelight packages (22610c47) by @JonasBa
 
 ## 0.2.1
 
@@ -338,7 +338,7 @@ the migration are now tracked in the root CHANGELOG.md.
 ### Various fixes & improvements
 
 - fix(segfault): fix return value order (#89) by @JonasBa
-- fix(uuid): uuid is 32hex in sentry (#91) by @JonasBa
+- fix(uuid): uuid is 32hex in mytracelight (#91) by @JonasBa
 - test(build): add node 19 to build matrix (#87) by @JonasBa
 - build(deps): bump json5 from 2.2.1 to 2.2.3 (#86) by @dependabot
 - feat(profiling): add debug logs (#82) by @JonasBa

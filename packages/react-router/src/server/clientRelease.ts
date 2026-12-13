@@ -1,5 +1,5 @@
-import { consoleSandbox } from '@sentry/core';
-import { _INTERNAL_getReleaseMetaTag as getReleaseMetaTag } from '@sentry/core/server';
+import { consoleSandbox } from '@mytracelight/core';
+import { _INTERNAL_getReleaseMetaTag as getReleaseMetaTag } from '@mytracelight/core/server';
 import { injectIntoHead } from './headTagInjector';
 
 type HandleDocumentRequest = (...args: unknown[]) => unknown;
@@ -20,7 +20,7 @@ export function injectClientRelease(entry: ServerBuildEntry | undefined, release
     // The client build left the release out, so without the tag browser events have no release.
     consoleSandbox(() => {
       console.warn(
-        '[Sentry] Could not find the request handler in the React Router server build, so browser events will not have a release. Pass `release` to `Sentry.init` in `entry.client`.',
+        '[MyTraceLight] Could not find the request handler in the React Router server build, so browser events will not have a release. Pass `release` to `MyTraceLight.init` in `entry.client`.',
       );
     });
     return;
@@ -28,12 +28,12 @@ export function injectClientRelease(entry: ServerBuildEntry | undefined, release
 
   const tag = getReleaseMetaTag(release);
 
-  async function sentryHandleRequestWithRelease(this: unknown, ...args: unknown[]): Promise<unknown> {
+  async function mytracelightHandleRequestWithRelease(this: unknown, ...args: unknown[]): Promise<unknown> {
     const response = await (handleRequest as HandleDocumentRequest).apply(this, args);
     return addTagToDocument(response, tag);
   }
 
-  entry.module = { ...entry.module, default: sentryHandleRequestWithRelease };
+  entry.module = { ...entry.module, default: mytracelightHandleRequestWithRelease };
 }
 
 function addTagToDocument(response: unknown, tag: string): unknown {

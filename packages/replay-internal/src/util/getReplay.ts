@@ -1,4 +1,4 @@
-import { getClient } from '@sentry/core';
+import { getClient } from '@mytracelight/core';
 import type { replayIntegration } from '../integration';
 
 /**

@@ -6,10 +6,10 @@ export type {
   TrackComponentOptions as TrackingOptions,
 } from './types';
 
-export * from '@sentry/browser';
+export * from '@mytracelight/browser';
 
 export { init } from './sdk';
 
 export { trackComponent } from './performance';
 
-export { withSentryConfig } from './config';
+export { withMyTraceLightConfig } from './config';

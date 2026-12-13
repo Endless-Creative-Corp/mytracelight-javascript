@@ -23,7 +23,7 @@ describe('getDebugId', () => {
   });
 
   it('matches the ID the bundler plugins derive from the same input', () => {
-    // `stringToUUID('')` in `@sentry/bundler-plugins/core`.
+    // `stringToUUID('')` in `@mytracelight/bundler-plugins/core`.
     expect(getDebugId('')).toBe('e3b0c442-98fc-4c14-9afb-f4c8996fb924');
   });
 });

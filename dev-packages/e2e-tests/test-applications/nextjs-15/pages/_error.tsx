@@ -1,5 +1,5 @@
 import type { NextPageContext } from 'next';
-import * as Sentry from '@sentry/nextjs';
+import * as MyTraceLight from '@mytracelight/nextjs';
 
 interface ErrorProps {
   statusCode?: number;
@@ -25,10 +25,10 @@ ErrorPage.getInitialProps = async (context: NextPageContext) => {
 
   // Capture the error using captureUnderscoreErrorException
   // This should return the already-captured event ID from the data fetcher
-  const eventId = await Sentry.captureUnderscoreErrorException(context);
+  const eventId = await MyTraceLight.captureUnderscoreErrorException(context);
 
   // Also get the last event ID from lastEventId()
-  const lastEventId = Sentry.lastEventId();
+  const lastEventId = MyTraceLight.lastEventId();
 
   return { statusCode, eventId, lastEventId };
 };

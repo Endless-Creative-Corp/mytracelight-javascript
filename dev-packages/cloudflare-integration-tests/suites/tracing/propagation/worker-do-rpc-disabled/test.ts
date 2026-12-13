@@ -12,7 +12,7 @@ it('does not trace an RPC method call when rpcTracePropagationBindings is empty'
       expect(segmentSpan?.attributes[URL_PATH]).toEqual({ type: 'string', value: '/rpc/hello' });
     })
     // Ordered: a `sayHello` span from the receiver would arrive here and fail this expectation.
-    // Without the trailing Sentry argument the receiver never traces the call.
+    // Without the trailing MyTraceLight argument the receiver never traces the call.
     .expect(envelope => {
       const segmentSpan = getSpansFromEnvelope(envelope).find(span => span.is_segment);
 

@@ -1,11 +1,11 @@
 import { serve } from '@hono/node-server';
-import { captureMessage, sentry } from '@sentry/hono/node';
-import { sendPortToRunner } from '@sentry-internal/node-integration-tests';
+import { captureMessage, mytracelight } from '@mytracelight/hono/node';
+import { sendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 import { Hono } from 'hono';
 
 const app = new Hono();
 
-app.use(sentry(app));
+app.use(mytracelight(app));
 
 app.get('/', c => {
   return c.text('Hello from Hono on Node!');

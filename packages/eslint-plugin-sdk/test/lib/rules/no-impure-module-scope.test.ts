@@ -26,7 +26,7 @@ describe('no-impure-module-scope', () => {
         { filename: FILE, code: 'const f = () => 1; function g() { return h(); } class K extends Base {}' },
         {
           filename: FILE,
-          code: "import { defineIntegration } from '@sentry/core'; const _foo = () => ({ name: 'Foo' }); export const fooIntegration = /* @__PURE__ */ defineIntegration(_foo);",
+          code: "import { defineIntegration } from '@mytracelight/core'; const _foo = () => ({ name: 'Foo' }); export const fooIntegration = /* @__PURE__ */ defineIntegration(_foo);",
         },
         // Reads of imports, module-scope names and known globals, and operators that do not convert.
         {
@@ -53,7 +53,7 @@ describe('no-impure-module-scope', () => {
         // A wrong annotation lets bundlers drop a call that must run, so the rule only suggests it.
         {
           filename: FILE,
-          code: "import { defineIntegration } from '@sentry/core'; import { _foo } from './foo'; export const fooIntegration = defineIntegration(_foo);",
+          code: "import { defineIntegration } from '@mytracelight/core'; import { _foo } from './foo'; export const fooIntegration = defineIntegration(_foo);",
           output: null,
           errors: [
             {
@@ -62,7 +62,7 @@ describe('no-impure-module-scope', () => {
                 {
                   messageId: 'addPure',
                   output:
-                    "import { defineIntegration } from '@sentry/core'; import { _foo } from './foo'; export const fooIntegration = /* @__PURE__ */ defineIntegration(_foo);",
+                    "import { defineIntegration } from '@mytracelight/core'; import { _foo } from './foo'; export const fooIntegration = /* @__PURE__ */ defineIntegration(_foo);",
                 },
               ],
             },

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import type { DynamicSamplingContext, SerializedStreamedSpan, StreamedSpanEnvelope } from '@sentry/core';
+import type { DynamicSamplingContext, SerializedStreamedSpan, StreamedSpanEnvelope } from '@mytracelight/core';
 import { properFullEnvelopeParser } from './helpers';
 
 /**
@@ -81,7 +81,7 @@ export async function waitForStreamedSpan(
 }
 
 /**
- * Observes outgoing requests and looks for sentry envelope requests. If an envelope request is found, it applies
+ * Observes outgoing requests and looks for mytracelight envelope requests. If an envelope request is found, it applies
  * @param callback to check for a matching span.
  *
  * Important: This function only observes requests and does not block the test when it ends. Use this primarily to

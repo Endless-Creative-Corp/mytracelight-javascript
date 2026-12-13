@@ -1,4 +1,4 @@
-import { matchesTracePropagationTargets, type TracePropagationTargets } from '@sentry/core';
+import { matchesTracePropagationTargets, type TracePropagationTargets } from '@mytracelight/core';
 import type { CloudflareOptions } from '../client';
 
 const PROPAGATE_TO_NONE = () => false;

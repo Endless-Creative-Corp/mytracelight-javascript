@@ -3,7 +3,7 @@ import path from 'path';
 import { test } from 'vitest';
 
 const authToken = process.env.E2E_TEST_AUTH_TOKEN;
-const sentryTestOrgSlug = process.env.E2E_TEST_SENTRY_ORG_SLUG;
+const mytracelightTestOrgSlug = process.env.E2E_TEST_MYTRACELIGHT_ORG_SLUG;
 const EVENT_POLLING_TIMEOUT = 90_000;
 
 /**
@@ -28,7 +28,7 @@ function splitFrameContext(frame: SerializedFrame): Record<string, unknown> {
   };
 }
 
-test('Find symbolicated event on sentry', { timeout: EVENT_POLLING_TIMEOUT }, async ({ expect }) => {
+test('Find symbolicated event on mytracelight', { timeout: EVENT_POLLING_TIMEOUT }, async ({ expect }) => {
   const eventId = childProcess.execSync(`node ${path.join(__dirname, '..', 'dist', 'app.js')}`, {
     encoding: 'utf-8',
   });
@@ -42,7 +42,7 @@ test('Find symbolicated event on sentry', { timeout: EVENT_POLLING_TIMEOUT }, as
 
   while (!timedOut) {
     await new Promise(resolve => setTimeout(resolve, 2000)); // poll every two seconds
-    const response = await fetch(`https://sentry.io/api/0/organizations/${sentryTestOrgSlug}/eventids/${eventId}/`, {
+    const response = await fetch(`https://mytracelight.my.id/api/0/organizations/${mytracelightTestOrgSlug}/eventids/${eventId}/`, {
       headers: { Authorization: `Bearer ${authToken}` },
     });
 

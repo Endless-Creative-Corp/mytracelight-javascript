@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { instrumentAgentWithSentry } from '../src';
+import { instrumentAgentWithMyTraceLight } from '../src';
 import { getInstrumented } from '../src/instrument';
 
-describe('instrumentAgentWithSentry', () => {
+describe('instrumentAgentWithMyTraceLight', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -16,7 +16,7 @@ describe('instrumentAgentWithSentry', () => {
       webSocketError() {}
     };
 
-    const instrumented = instrumentAgentWithSentry(vi.fn().mockReturnValue({}), testClass as any);
+    const instrumented = instrumentAgentWithMyTraceLight(vi.fn().mockReturnValue({}), testClass as any);
     const obj = Reflect.construct(instrumented, []);
 
     for (const methodName of ['fetch', 'alarm', 'webSocketMessage', 'webSocketClose', 'webSocketError']) {
@@ -31,7 +31,7 @@ describe('instrumentAgentWithSentry', () => {
     };
     const proto = testClass.prototype as any;
 
-    const instrumented = instrumentAgentWithSentry(vi.fn().mockReturnValue({}), testClass as any);
+    const instrumented = instrumentAgentWithMyTraceLight(vi.fn().mockReturnValue({}), testClass as any);
     const obj = Reflect.construct(instrumented, []) as any;
 
     // `instrumentCloudflareAgent` replaces each handler with a wrapper stored as an own-property,
@@ -52,7 +52,7 @@ describe('instrumentAgentWithSentry', () => {
       }
     };
 
-    const instrumented = instrumentAgentWithSentry(vi.fn().mockReturnValue({}), testClass as any);
+    const instrumented = instrumentAgentWithMyTraceLight(vi.fn().mockReturnValue({}), testClass as any);
     const obj = Reflect.construct(instrumented, []);
 
     // Agent-specific handlers become own properties, so they are excluded from RPC method tracing.

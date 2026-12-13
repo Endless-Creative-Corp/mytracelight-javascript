@@ -1,5 +1,5 @@
-import type { ClientOptions, Event, Options, SeverityLevel } from '@sentry/core';
-import { Client, createTransport, getCurrentScope, resolvedSyncPromise } from '@sentry/core';
+import type { ClientOptions, Event, Options, SeverityLevel } from '@mytracelight/core';
+import { Client, createTransport, getCurrentScope, resolvedSyncPromise } from '@mytracelight/core';
 
 export class TestClient extends Client<ClientOptions> {
   public constructor(options: ClientOptions) {

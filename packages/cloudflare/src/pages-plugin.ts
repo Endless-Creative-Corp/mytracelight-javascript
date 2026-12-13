@@ -1,4 +1,4 @@
-import { setAsyncLocalStorageAsyncContextStrategy } from '@sentry/server-utils/no-diagnostic-channels';
+import { setAsyncLocalStorageAsyncContextStrategy } from '@mytracelight/server-utils/no-diagnostic-channels';
 import type { CloudflareOptions } from './client';
 import type { ExecutionContextCompat } from './executionContext';
 import { wrapRequestHandlerWithInit } from './wrapRequestHandlerWithInit';
@@ -14,10 +14,10 @@ import type { StrictCloudflareOptions } from './types';
  *
  * ```javascript
  * // functions/_middleware.js
- * import * as Sentry from '@sentry/cloudflare';
+ * import * as MyTraceLight from '@mytracelight/cloudflare';
  *
- * export const onRequest = Sentry.sentryPagesPlugin({
- *   dsn: process.env.SENTRY_DSN,
+ * export const onRequest = MyTraceLight.mytracelightPagesPlugin({
+ *   dsn: process.env.MYTRACELIGHT_DSN,
  *   tracesSampleRate: 1.0,
  * });
  * ```
@@ -25,10 +25,10 @@ import type { StrictCloudflareOptions } from './types';
  * @example Usage with handler function to access context for environmental variables
  *
  * ```javascript
- * import * as Sentry from '@sentry/cloudflare';
+ * import * as MyTraceLight from '@mytracelight/cloudflare';
  *
- * const const onRequest = Sentry.sentryPagesPlugin((context) => ({
- *   dsn: context.env.SENTRY_DSN,
+ * const const onRequest = MyTraceLight.mytracelightPagesPlugin((context) => ({
+ *   dsn: context.env.MYTRACELIGHT_DSN,
  *   tracesSampleRate: 1.0,
  * })
  * ```
@@ -40,7 +40,7 @@ import type { StrictCloudflareOptions } from './types';
 // so a union signature falls back to the default and the unknown-key check never runs. The object
 // overload stays on plain `CloudflareOptions` — a direct object literal is still excess property
 // checked, and a callback cannot match it.
-export function sentryPagesPlugin<
+export function mytracelightPagesPlugin<
   // oxlint-disable-next-line typescript/no-explicit-any
   Env = any,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -52,7 +52,7 @@ export function sentryPagesPlugin<
 >(
   handler: (context: EventPluginContext<Env, Params, Data, PluginParams>) => StrictCloudflareOptions<O>,
 ): PagesPluginFunction<Env, Params, Data, PluginParams>;
-export function sentryPagesPlugin<
+export function mytracelightPagesPlugin<
   // oxlint-disable-next-line typescript/no-explicit-any
   Env = any,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -61,7 +61,7 @@ export function sentryPagesPlugin<
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   PluginParams = any,
 >(options: CloudflareOptions): PagesPluginFunction<Env, Params, Data, PluginParams>;
-export function sentryPagesPlugin<
+export function mytracelightPagesPlugin<
   // oxlint-disable-next-line typescript/no-explicit-any
   Env = any,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

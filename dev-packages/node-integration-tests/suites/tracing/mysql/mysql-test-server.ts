@@ -26,7 +26,7 @@ function initialHandshake() {
   const scramble = Buffer.alloc(20, 1); // 20-byte auth-plugin-data (value is irrelevant — we never verify)
   const parts = [
     Buffer.from([0x0a]), // protocol version 10
-    Buffer.from('8.0.0-sentry-test\0', 'latin1'), // server version (NUL-terminated)
+    Buffer.from('8.0.0-mytracelight-test\0', 'latin1'), // server version (NUL-terminated)
     Buffer.from([1, 0, 0, 0]), // connection id
     scramble.subarray(0, 8), // auth-plugin-data-part-1
     Buffer.from([0x00]), // filler

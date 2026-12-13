@@ -1,9 +1,9 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { wrapMcpServerWithSentry } from '@sentry/node';
+import { wrapMcpServerWithMyTraceLight } from '@mytracelight/node';
 
-const server = wrapMcpServerWithSentry(new McpServer({ name: 'Echo', version: '1.0.0' }));
+const server = wrapMcpServerWithMyTraceLight(new McpServer({ name: 'Echo', version: '1.0.0' }));
 
 async function run() {
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();

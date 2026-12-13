@@ -1,10 +1,10 @@
 import { cloudflare } from '@cloudflare/vite-plugin';
-import { sentryCloudflareVitePlugin } from '@sentry/cloudflare/vite';
+import { mytracelightCloudflareVitePlugin } from '@mytracelight/cloudflare/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  // The Sentry plugin runs first so its build-time transform wraps the worker
+  // The MyTraceLight plugin runs first so its build-time transform wraps the worker
   // entry, the self-bound `GreeterEntrypoint`, and the `Counter` Durable Object
   // before the Cloudflare plugin bundles it.
-  plugins: [cloudflare(), sentryCloudflareVitePlugin()],
+  plugins: [cloudflare(), mytracelightCloudflareVitePlugin()],
 });

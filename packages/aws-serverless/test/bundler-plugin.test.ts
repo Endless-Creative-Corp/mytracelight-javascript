@@ -1,9 +1,9 @@
-import { sentryEsbuildPlugin as nodeEsbuildPlugin } from '@sentry/node/esbuild';
+import { mytracelightEsbuildPlugin as nodeEsbuildPlugin } from '@mytracelight/node/esbuild';
 import { describe, expect, it } from 'vitest';
-import { sentryEsbuildPlugin } from '../src/bundler-plugin/esbuild';
+import { mytracelightEsbuildPlugin } from '../src/bundler-plugin/esbuild';
 
-describe('@sentry/aws-serverless bundler plugin', () => {
-  it('re-exports the @sentry/node esbuild plugin', () => {
-    expect(sentryEsbuildPlugin).toBe(nodeEsbuildPlugin);
+describe('@mytracelight/aws-serverless bundler plugin', () => {
+  it('re-exports the @mytracelight/node esbuild plugin', () => {
+    expect(mytracelightEsbuildPlugin).toBe(nodeEsbuildPlugin);
   });
 });

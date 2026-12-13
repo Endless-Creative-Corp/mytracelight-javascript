@@ -10,7 +10,7 @@ import {
   resourcesIntegrationShim,
   spanStreamingIntegrationShim,
   xhrTracingIntegrationShim,
-} from '@sentry-internal/integration-shims';
+} from '@mytracelight-internal/integration-shims';
 import { describe, expect, it } from 'vitest';
 import { feedbackAsyncIntegration, replayIntegration } from '../src';
 import * as ReplayFeedbackBundle from '../src/index.bundle.replay.feedback';

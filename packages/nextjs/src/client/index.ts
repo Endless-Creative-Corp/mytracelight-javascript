@@ -1,7 +1,7 @@
 // import/export got a false positive, and affects most of our index barrel files
 // can be removed once following issue is fixed: https://github.com/import-js/eslint-plugin-import/issues/703
 /* eslint-disable import/export */
-import type { BrowserTunnelOptions, Client, EventProcessor, Integration } from '@sentry/core';
+import type { BrowserTunnelOptions, Client, EventProcessor, Integration } from '@mytracelight/core';
 import {
   applyBrowserTunnelDefaults,
   _INTERNAL_captureOptionsSetByUser,
@@ -9,9 +9,9 @@ import {
   consoleSandbox,
   getGlobalScope,
   GLOBAL_OBJ,
-} from '@sentry/core';
-import type { BrowserOptions } from '@sentry/react';
-import { getDefaultIntegrations as getReactDefaultIntegrations, init as reactInit } from '@sentry/react';
+} from '@mytracelight/core';
+import type { BrowserOptions } from '@mytracelight/react';
+import { getDefaultIntegrations as getReactDefaultIntegrations, init as reactInit } from '@mytracelight/react';
 import { DEBUG_BUILD } from '../common/debug-build';
 import { devErrorSymbolicationEventProcessor } from '../common/devErrorSymbolicationEventProcessor';
 import { getClientVercelEnv } from '../common/getVercelEnv';
@@ -23,7 +23,7 @@ import { getServerTimingRelease } from './release';
 import { createNextRouteProvider } from './routing/routeProvider';
 import { applyTunnelRouteOption } from './tunnelRoute';
 
-export * from '@sentry/react';
+export * from '@mytracelight/react';
 export * from '../common';
 export { captureUnderscoreErrorException } from '../common/pages-router-instrumentation/_error';
 
@@ -39,9 +39,9 @@ const globalWithInjectedValues = GLOBAL_OBJ as typeof GLOBAL_OBJ & {
 };
 
 // Treeshakable guard to remove all code related to tracing
-declare const __SENTRY_TRACING__: boolean;
+declare const __MYTRACELIGHT_TRACING__: boolean;
 
-/** Inits the Sentry NextJS SDK on the browser with the React SDK. */
+/** Inits the MyTraceLight NextJS SDK on the browser with the React SDK. */
 export function init(userOptions: BrowserOptions): Client | undefined {
   const options = _INTERNAL_captureOptionsSetByUser(userOptions);
 
@@ -49,13 +49,13 @@ export function init(userOptions: BrowserOptions): Client | undefined {
     consoleSandbox(() => {
       // TODO(v12): Remove the `webpack.treeshake` mention together with that option
       console.warn(
-        '[@sentry/nextjs] You have enabled `debug: true`, but Sentry debug logging was removed from your bundle (likely via `bundleSizeOptimizations.excludeDebugStatements: true` or `webpack.treeshake.removeDebugLogging: true`). Set that option to `false` to see Sentry debug output.',
+        '[@mytracelight/nextjs] You have enabled `debug: true`, but MyTraceLight debug logging was removed from your bundle (likely via `bundleSizeOptimizations.excludeDebugStatements: true` or `webpack.treeshake.removeDebugLogging: true`). Set that option to `false` to see MyTraceLight debug output.',
       );
     });
   }
 
   const opts = {
-    environment: options.environment || process.env.SENTRY_ENVIRONMENT || getClientVercelEnv() || process.env.NODE_ENV,
+    environment: options.environment || process.env.MYTRACELIGHT_ENVIRONMENT || getClientVercelEnv() || process.env.NODE_ENV,
     defaultIntegrations: getDefaultIntegrations(options),
     release: process.env._sentryRelease || globalWithInjectedValues._sentryRelease || getServerTimingRelease(),
     // Both route manifests are injected at build time, so route parameterization works from `init` on,
@@ -115,11 +115,11 @@ export function init(userOptions: BrowserOptions): Client | undefined {
 
 function getDefaultIntegrations(options: BrowserOptions): Integration[] {
   const customDefaultIntegrations = getReactDefaultIntegrations(options);
-  // This evaluates to true unless __SENTRY_TRACING__ is text-replaced with "false",
+  // This evaluates to true unless __MYTRACELIGHT_TRACING__ is text-replaced with "false",
   // in which case everything inside will get tree-shaken away.
   // Turbopack only folds the `typeof` check while minifying, too late to also drop the integrations
   // `browserTracingIntegration` adds, such as fetch tracing and span streaming. It folds `_sentryTracing` earlier.
-  if (process.env._sentryTracing !== 'false' && (typeof __SENTRY_TRACING__ === 'undefined' || __SENTRY_TRACING__)) {
+  if (process.env._sentryTracing !== 'false' && (typeof __MYTRACELIGHT_TRACING__ === 'undefined' || __MYTRACELIGHT_TRACING__)) {
     customDefaultIntegrations.push(browserTracingIntegration());
   }
 

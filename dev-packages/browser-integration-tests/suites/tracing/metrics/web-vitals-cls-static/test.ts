@@ -1,20 +1,20 @@
 import { PAGELOAD } from '@sentry/conventions/op';
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { envelopeRequestParser, shouldSkipTracingTest, waitForTransactionRequest } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest.beforeEach(async ({ browserName, page }) => {
+mytracelightTest.beforeEach(async ({ browserName, page }) => {
   if (browserName !== 'chromium') {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
   await page.setViewportSize({ width: 800, height: 1200 });
 });
 
-sentryTest('records CLS as a pageload measurement with its source', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('records CLS as a pageload measurement with its source', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
   const pageloadPromise = waitForTransactionRequest(page, event => event.contexts?.trace?.op === PAGELOAD);
   await page.goto(`${url}#0.05`);

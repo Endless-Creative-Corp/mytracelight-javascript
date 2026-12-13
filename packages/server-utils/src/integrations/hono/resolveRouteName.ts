@@ -1,5 +1,5 @@
 import type { Context, HonoRoute } from './honoTypes';
-import { SENTRY_HONO_MIDDLEWARE } from './constants';
+import { MYTRACELIGHT_HONO_MIDDLEWARE } from './constants';
 import { getRecordedRouteHandlerIndex } from './matchResult';
 
 /**
@@ -24,17 +24,17 @@ export function resolveRouteName(
     return firstRouteHandler.path;
   }
 
-  // Only middleware matched, for example `app.use('/static/*', serveStatic())`. The Sentry middleware
+  // Only middleware matched, for example `app.use('/static/*', serveStatic())`. The MyTraceLight middleware
   // and `/*` middleware say nothing about the route.
   for (let i = routes.length - 1; i >= 0; i--) {
     const route = routes[i];
-    if (route && route.path !== '/*' && !isSentryMiddleware(route.handler)) {
+    if (route && route.path !== '/*' && !isMyTraceLightMiddleware(route.handler)) {
       return route.path;
     }
   }
   return undefined;
 }
 
-function isSentryMiddleware(handler: unknown): boolean {
-  return typeof handler === 'function' && Boolean(Reflect.get(handler, SENTRY_HONO_MIDDLEWARE));
+function isMyTraceLightMiddleware(handler: unknown): boolean {
+  return typeof handler === 'function' && Boolean(Reflect.get(handler, MYTRACELIGHT_HONO_MIDDLEWARE));
 }

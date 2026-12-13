@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { tracingChannel } from 'node:diagnostics_channel';
-import { orchestrionModuleInjected } from '@sentry/server-utils';
+import { orchestrionModuleInjected } from '@mytracelight/server-utils';
 
 // Reproduces the force-bundled path (vite SSR, nextjs's bundle-safe packages):
 // the module is transformed at BUILD time and inlined, so it is never loaded
@@ -13,8 +13,8 @@ const channel = tracingChannel('orchestrion:generic-pool:acquire');
 
 // `init()` (in instrument.mjs) registered the lazy listener, but nothing is
 // injected yet, so the channel has no subscriber.
-const marker = globalThis.__SENTRY_ORCHESTRION__;
-assert.ok(marker, 'expected __SENTRY_ORCHESTRION__ marker to exist after init');
+const marker = globalThis.__MYTRACELIGHT_ORCHESTRION__;
+assert.ok(marker, 'expected __MYTRACELIGHT_ORCHESTRION__ marker to exist after init');
 assert.equal(
   channel.start.hasSubscribers,
   false,

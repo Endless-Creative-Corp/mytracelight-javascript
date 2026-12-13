@@ -1,16 +1,16 @@
 import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
 
-import { sentryTest } from '../../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../../utils/helpers';
 import { getSpanOp, waitForStreamedSpan } from '../../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('adds link between hard page reloads when opting into sessionStorage', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('adds link between hard page reloads when opting into sessionStorage', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
-  const pageload1Span = await sentryTest.step('First pageload', async () => {
+  const pageload1Span = await mytracelightTest.step('First pageload', async () => {
     const pageloadSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'pageload');
     await page.goto(url);
     const span = await pageloadSpanPromise;
@@ -19,7 +19,7 @@ sentryTest('adds link between hard page reloads when opting into sessionStorage'
     return span;
   });
 
-  const pageload2Span = await sentryTest.step('Hard page reload', async () => {
+  const pageload2Span = await mytracelightTest.step('Hard page reload', async () => {
     const pageloadSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'pageload');
     await page.reload();
     return pageloadSpanPromise;

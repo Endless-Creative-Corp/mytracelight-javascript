@@ -1,13 +1,13 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 import { createClient } from '@supabase/supabase-js';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
 const supabaseClient = createClient('https://test.supabase.co', 'test-key');
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
-  integrations: [Sentry.browserTracingIntegration(), Sentry.supabaseIntegration({ supabaseClient })],
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
+  integrations: [MyTraceLight.browserTracingIntegration(), MyTraceLight.supabaseIntegration({ supabaseClient })],
   tracesSampleRate: 1.0,
 });
 

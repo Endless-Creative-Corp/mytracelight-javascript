@@ -1,14 +1,14 @@
 import type { MessageBatch, Queue } from '@cloudflare/workers-types';
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   MY_QUEUE: Queue<{ trigger?: 'error'; payload?: string }>;
 }
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1,
     queueTracePropagationBindings: ['MY_QUEUE'],
   }),
@@ -42,7 +42,7 @@ export default Sentry.withSentry(
       return new Response('not found', { status: 404 });
     },
     async queue(batch: MessageBatch<{ trigger?: 'error'; payload?: string }>) {
-      Sentry.getActiveSpan()?.setAttribute(
+      MyTraceLight.getActiveSpan()?.setAttribute(
         'test.queue.message_bodies',
         JSON.stringify(batch.messages.map(message => message.body)),
       );

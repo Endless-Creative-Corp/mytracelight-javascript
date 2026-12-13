@@ -82,17 +82,17 @@ import {
 import { getClientIPAddress } from '../../utils/clientIPAddress';
 
 // Tree-shakable guard to remove all code related to tracing
-declare const __SENTRY_TRACING__: boolean;
+declare const __MYTRACELIGHT_TRACING__: boolean;
 
 const INTEGRATION_NAME = 'Http.Server';
-const SPANS_INTEGRATION_NAME = 'Http.SentryServerSpans';
+const SPANS_INTEGRATION_NAME = 'Http.MyTraceLightServerSpans';
 
 export type HttpServerSubscriptions = Record<ServerSubscriptionName, ChannelListener>;
 
-// Tracks the last Sentry-created emit wrapper for each server so we can detect
+// Tracks the last MyTraceLight-created emit wrapper for each server so we can detect
 // when user code has replaced server.emit (e.g. with a proxy of the original)
-// and re-wrap it to restore Sentry's instrumentation.
-const lastSentryEmitMap = new WeakMap<HttpServer, HttpServer['emit']>();
+// and re-wrap it to restore MyTraceLight's instrumentation.
+const lastMyTraceLightEmitMap = new WeakMap<HttpServer, HttpServer['emit']>();
 
 const kRequestMark = Symbol.for('sentry_http_server_instrumented');
 type MarkedRequest = HttpIncomingMessage & {
@@ -116,11 +116,11 @@ export function instrumentServer(options: HttpInstrumentationOptions, server: Ht
 
   // oxlint-disable-next-line typescript/unbound-method -- `this` is forwarded via Proxy/target.apply below
   const currentEmit = server.emit;
-  const instrumentedEmit = lastSentryEmitMap.get(server);
+  const instrumentedEmit = lastMyTraceLightEmitMap.get(server);
 
   // Skip re-wrapping only if already instrumented AND server.emit still points
   // to our wrapper. If user code replaced server.emit (e.g. with a proxy of the
-  // original pre-Sentry emit), re-wrap so Sentry's instrumentation is restored.
+  // original pre-MyTraceLight emit), re-wrap so MyTraceLight's instrumentation is restored.
   if (currentEmit === instrumentedEmit) {
     return;
   }
@@ -205,12 +205,12 @@ export function instrumentServer(options: HttpInstrumentationOptions, server: Ht
       }
 
       return withIsolationScope(isolationScope, () => {
-        const sentryTrace = normalizedRequest.headers?.['sentry-trace'];
+        const mytracelightTrace = normalizedRequest.headers?.['sentry-trace'];
         const baggage = normalizedRequest.headers?.['baggage'];
-        const sentryTraceValue = Array.isArray(sentryTrace) ? sentryTrace[0] : sentryTrace;
+        const mytracelightTraceValue = Array.isArray(mytracelightTrace) ? mytracelightTrace[0] : mytracelightTrace;
         return continueTrace(
           {
-            sentryTrace: sentryTraceValue,
+            mytracelightTrace: mytracelightTraceValue,
             baggage: Array.isArray(baggage) ? baggage[0] : baggage,
           },
           () => {
@@ -223,7 +223,7 @@ export function instrumentServer(options: HttpInstrumentationOptions, server: Ht
             // when there is no incoming sentry-trace header. We generate one
             // explicitly here so each request gets a unique trace ID even when
             // tracing is disabled.
-            if (!sentryTraceValue) {
+            if (!mytracelightTraceValue) {
               propagationContext.traceId = generateTraceId();
               propagationContext.sampleRand = safeMathRandom();
             }
@@ -250,7 +250,7 @@ export function instrumentServer(options: HttpInstrumentationOptions, server: Ht
     },
   });
 
-  lastSentryEmitMap.set(server, newEmit);
+  lastMyTraceLightEmitMap.set(server, newEmit);
   server.emit = newEmit;
 }
 
@@ -311,7 +311,7 @@ function buildServerSpanWrap(
   } = options;
 
   return (request, response, normalizedRequest, next) => {
-    if (typeof __SENTRY_TRACING__ !== 'undefined' && !__SENTRY_TRACING__) {
+    if (typeof __MYTRACELIGHT_TRACING__ !== 'undefined' && !__MYTRACELIGHT_TRACING__) {
       return next();
     }
 
@@ -366,7 +366,7 @@ function buildServerSpanWrap(
         {
           name,
           attributes: {
-            // Sentry-specific attributes
+            // MyTraceLight-specific attributes
             [SENTRY_OP]: HTTP_SERVER,
             [SENTRY_ORIGIN]: 'auto.http.http_server',
             [SENTRY_SEGMENT_NAME_SOURCE]: 'url',

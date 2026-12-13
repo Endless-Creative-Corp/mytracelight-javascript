@@ -14,7 +14,7 @@ const TARBALL_PACKAGE_DIRS = [
 ];
 
 /**
- * Workspace @sentry and @sentry-internal packages that have a built tarball for the E2E version.
+ * Workspace @mytracelight and @mytracelight-internal packages that have a built tarball for the E2E version.
  * @returns {{ name: string; tarballPath: string }[]} The package names and their tarball paths, sorted by name.
  */
 export function getPackedTarballs() {
@@ -28,7 +28,7 @@ export function getPackedTarballs() {
     }
 
     const name = readJson(packageJsonPath).name;
-    if (!name || (!name.startsWith('@sentry/') && !name.startsWith('@sentry-internal/'))) {
+    if (!name || (!name.startsWith('@mytracelight/') && !name.startsWith('@mytracelight-internal/'))) {
       continue;
     }
 
@@ -61,7 +61,7 @@ function versionedTarballFilename(packageName, version) {
 }
 
 /**
- * npm pack tarball basename (without version and .tgz), e.g. `@sentry/core` -> `sentry-core`.
+ * npm pack tarball basename (without version and .tgz), e.g. `@mytracelight/core` -> `mytracelight-core`.
  * @param {string} packageName
  * @returns {string}
  */

@@ -1,8 +1,8 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { countEnvelopes, waitForSession } from '../../../utils/helpers';
 
-sentryTest(
+mytracelightTest(
   'marks session as unhandled when unhandled error is sampled out by sampleRate',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
@@ -27,7 +27,7 @@ sentryTest(
   },
 );
 
-sentryTest(
+mytracelightTest(
   'marks session as errored when handled exception is sampled out by sampleRate',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });

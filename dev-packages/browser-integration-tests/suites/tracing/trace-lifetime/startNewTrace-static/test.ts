@@ -1,21 +1,21 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import type { EventAndTraceHeader } from '../../../../utils/helpers';
 import {
   eventAndTraceHeaderRequestParser,
-  getFirstSentryEnvelopeRequest,
-  getMultipleSentryEnvelopeRequests,
+  getFirstMyTraceLightEnvelopeRequest,
+  getMultipleMyTraceLightEnvelopeRequests,
   shouldSkipTracingTest,
 } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   'creates a new trace if `startNewTrace` is called and leaves old trace valid outside the callback',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
 
-    await page.route('http://sentry-test-site.example/**', route => {
+    await page.route('http://mytracelight-test-site.example/**', route => {
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -23,7 +23,7 @@ sentryTest(
       });
     });
 
-    const [pageloadEvent, pageloadTraceHeaders] = await getFirstSentryEnvelopeRequest<EventAndTraceHeader>(
+    const [pageloadEvent, pageloadTraceHeaders] = await getFirstMyTraceLightEnvelopeRequest<EventAndTraceHeader>(
       page,
       url,
       eventAndTraceHeaderRequestParser,
@@ -49,7 +49,7 @@ sentryTest(
       sample_rand: expect.any(String),
     });
 
-    const transactionPromises = getMultipleSentryEnvelopeRequests<EventAndTraceHeader>(
+    const transactionPromises = getMultipleMyTraceLightEnvelopeRequests<EventAndTraceHeader>(
       page,
       2,
       { envelopeType: 'transaction' },

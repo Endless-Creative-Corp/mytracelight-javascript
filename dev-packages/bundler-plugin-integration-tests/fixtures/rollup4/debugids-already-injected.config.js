@@ -1,6 +1,6 @@
-import { sentryRollupPlugin } from "@sentry/bundler-plugins/rollup";
+import { mytracelightRollupPlugin } from "@mytracelight/bundler-plugins/rollup";
 import { defineConfig } from "rollup";
-import { sentryConfig } from "../configs/debugids-already-injected.config.js";
+import { mytracelightConfig } from "../configs/debugids-already-injected.config.js";
 
 export default defineConfig({
   input: "src/basic.js",
@@ -9,5 +9,5 @@ export default defineConfig({
     sourcemap: true,
     sourcemapDebugIds: true,
   },
-  plugins: [sentryRollupPlugin(sentryConfig)],
+  plugins: [mytracelightRollupPlugin(mytracelightConfig)],
 });

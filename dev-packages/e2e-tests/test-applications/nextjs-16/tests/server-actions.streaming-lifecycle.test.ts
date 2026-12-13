@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getRuntime, waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getRuntime, waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 import { isDevMode } from './isDevMode';
 import { isVinext } from './isVinext';
 
@@ -27,7 +27,7 @@ test('Should send a wrapped server action as a child of a nextjs span', async ({
   test.skip(isDevMode, 'this magically only works in production');
   test.skip(isVinext, 'vinext emits no request span for the server action POST');
 
-  // On Workers the request span comes from `withSentry`
+  // On Workers the request span comes from `withMyTraceLight`
   const requestSpanOrigin = getRuntime() === 'cloudflare' ? 'auto.http.cloudflare' : 'auto';
 
   // Both spans must come from the same trace. Other specs on this page produce identically shaped

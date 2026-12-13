@@ -1,7 +1,7 @@
 import type { HttpError, Redirect } from '@sveltejs/kit';
-import { isObjectLike } from '@sentry/core';
+import { isObjectLike } from '@mytracelight/core';
 
-export type SentryWrappedFlag = {
+export type MyTraceLightWrappedFlag = {
   /**
    * If this flag is set, we know that the load event was already wrapped once
    * and we shouldn't wrap it again.

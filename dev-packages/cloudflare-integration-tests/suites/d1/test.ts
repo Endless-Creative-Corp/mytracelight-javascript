@@ -1,4 +1,4 @@
-import type { Envelope, SerializedStreamedSpan } from '@sentry/core';
+import type { Envelope, SerializedStreamedSpan } from '@mytracelight/core';
 import { expect, it } from 'vitest';
 import { createRunner } from '../../runner';
 import { getSpansFromEnvelope } from '../../spanUtils';

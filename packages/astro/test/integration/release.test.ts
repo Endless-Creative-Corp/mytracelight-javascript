@@ -11,7 +11,7 @@ function transform(id: string, { ssr = true, isEntry = true } = {}): TransformRe
 
 describe('buildReleaseSnippet', () => {
   it('sets the release global', () => {
-    expect(buildReleaseSnippet('1.0.0')).toBe('globalThis.SENTRY_RELEASE={id:"1.0.0"};');
+    expect(buildReleaseSnippet('1.0.0')).toBe('globalThis.MYTRACELIGHT_RELEASE={id:"1.0.0"};');
   });
 
   it('escapes a release that would end the inline script', () => {
@@ -26,21 +26,21 @@ describe('makeServerReleaseVitePlugin', () => {
 
   it('serves a module that sets the release global', () => {
     const plugin = makeServerReleaseVitePlugin('1.0.0');
-    const resolved = (plugin.resolveId as (id: string) => string | null)('virtual:@sentry/astro/release');
+    const resolved = (plugin.resolveId as (id: string) => string | null)('virtual:@mytracelight/astro/release');
 
     expect((plugin.load as (id: string) => string | null)(resolved!)).toBe(buildReleaseSnippet('1.0.0'));
   });
 
   it('imports the release module first in server entries', () => {
     expect(transform('/src/entry.mjs')).toEqual({
-      code: 'import "virtual:@sentry/astro/release";\nexport {};',
+      code: 'import "virtual:@mytracelight/astro/release";\nexport {};',
       map: null,
     });
   });
 
   it('imports the release module in the Cloudflare Worker entry', () => {
     expect(transform('\0virtual:cloudflare/worker-entry', { isEntry: false })?.code).toMatch(
-      /^import "virtual:@sentry\/astro\/release";/,
+      /^import "virtual:@mytracelight\/astro\/release";/,
     );
   });
 

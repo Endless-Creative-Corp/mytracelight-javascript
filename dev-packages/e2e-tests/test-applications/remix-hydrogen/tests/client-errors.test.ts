@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
-test('Sends a client-side exception to Sentry', async ({ page }) => {
+test('Sends a client-side exception to MyTraceLight', async ({ page }) => {
   // The pageload span only completes once the client SDK and Remix have hydrated.
   // Awaiting it before clicking guarantees the button's onClick handler is attached — a click
   // that lands before hydration would do nothing, and the exception would never be captured.
@@ -25,9 +25,9 @@ test('Sends a client-side exception to Sentry', async ({ page }) => {
   expect(errorEvent).toBeDefined();
 });
 
-test('Sends a client-side ErrorBoundary exception to Sentry', async ({ page }) => {
+test('Sends a client-side ErrorBoundary exception to MyTraceLight', async ({ page }) => {
   const errorPromise = waitForError('remix-hydrogen', errorEvent => {
-    return errorEvent.exception?.values?.[0].value === 'Sentry React Component Error';
+    return errorEvent.exception?.values?.[0].value === 'MyTraceLight React Component Error';
   });
 
   await page.goto('/client-error');

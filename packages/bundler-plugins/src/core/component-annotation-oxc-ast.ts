@@ -1,4 +1,4 @@
-import { isObjectLike } from '@sentry/core';
+import { isObjectLike } from '@mytracelight/core';
 
 import type { ComponentAnnotationAttribute } from '../babel-plugin/component-annotation';
 

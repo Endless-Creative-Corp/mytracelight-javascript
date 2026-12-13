@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, test, vi } from 'vitest';
-import { getSentryCarrier } from '../../../src/carrier';
+import { getMyTraceLightCarrier } from '../../../src/carrier';
 import type { EventEnvelope } from '../../../src/types/envelope';
 import type { Event } from '../../../src/types/event';
 import {
@@ -28,7 +28,7 @@ describe('envelope', () => {
 
   describe('serializeEnvelope and parseEnvelope', () => {
     afterEach(() => {
-      delete (GLOBAL_OBJ as Partial<InternalGlobal>).__SENTRY__;
+      delete (GLOBAL_OBJ as Partial<InternalGlobal>).__MYTRACELIGHT__;
     });
 
     it('serializes an envelope', () => {
@@ -44,14 +44,14 @@ describe('envelope', () => {
       {
         name: 'with TextEncoder/Decoder polyfill',
         before: () => {
-          GLOBAL_OBJ.__SENTRY__ = {};
+          GLOBAL_OBJ.__MYTRACELIGHT__ = {};
 
-          getSentryCarrier(GLOBAL_OBJ).encodePolyfill = vi.fn((input: string) => new TextEncoder().encode(input));
-          getSentryCarrier(GLOBAL_OBJ).decodePolyfill = vi.fn((input: Uint8Array) => new TextDecoder().decode(input));
+          getMyTraceLightCarrier(GLOBAL_OBJ).encodePolyfill = vi.fn((input: string) => new TextEncoder().encode(input));
+          getMyTraceLightCarrier(GLOBAL_OBJ).decodePolyfill = vi.fn((input: Uint8Array) => new TextDecoder().decode(input));
         },
         after: () => {
-          expect(getSentryCarrier(GLOBAL_OBJ).encodePolyfill).toHaveBeenCalled();
-          expect(getSentryCarrier(GLOBAL_OBJ).decodePolyfill).toHaveBeenCalled();
+          expect(getMyTraceLightCarrier(GLOBAL_OBJ).encodePolyfill).toHaveBeenCalled();
+          expect(getMyTraceLightCarrier(GLOBAL_OBJ).decodePolyfill).toHaveBeenCalled();
         },
       },
       {

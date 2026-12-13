@@ -1,10 +1,10 @@
-import { consoleSandbox, debug, getClient, GLOBAL_OBJ, parseSemver } from '@sentry/core';
+import { consoleSandbox, debug, getClient, GLOBAL_OBJ, parseSemver } from '@mytracelight/core';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import * as Module from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { SENTRY_RUNTIME_INSTRUMENTATIONS } from '@sentry/server-utils/orchestrion/config';
+import { MYTRACELIGHT_RUNTIME_INSTRUMENTATIONS } from '@mytracelight/server-utils/orchestrion/config';
 import type { register } from 'node:module';
 import ModulePatch from '@apm-js-collab/tracing-hooks';
 import { initialize, load, resolve, createDiagnosticsPort } from '@apm-js-collab/tracing-hooks/hook-sync.mjs';
@@ -21,7 +21,7 @@ type NodeModule = {
 };
 
 // Surfaced in the always-on warnings below so users can find the fix.
-const BUNDLING_DOCS_URL = 'https://docs.sentry.io/platforms/javascript/guides/node/troubleshooting/';
+const BUNDLING_DOCS_URL = 'https://docs.mytracelight.my.id/platforms/javascript/guides/node/troubleshooting/';
 
 /** `Module.registerHooks` only became stable in Node 24.13 / 25.1. */
 function hasStableSyncModuleHooks(isDeno: boolean): boolean {
@@ -99,7 +99,7 @@ function withDenoFormats(loadHook: Function): Function {
  */
 function warn(message: string): void {
   consoleSandbox(() => {
-    console.warn(`[Sentry] ${message}`);
+    console.warn(`[MyTraceLight] ${message}`);
   });
 }
 
@@ -120,7 +120,7 @@ const warnedModuleFailures = new Set<string>();
  * the full error and stack).
  *
  * - The transform pipeline itself is gone → a bare `TypeError: <name> is not a function`. That is
- *   the fingerprint of a bundler inlining and tree-shaking `@sentry/server-runtime-injection`,
+ *   the fingerprint of a bundler inlining and tree-shaking `@mytracelight/server-runtime-injection`,
  *   which drops its vendored meriyah `parse` / astring `generate` (both module-level imports): it
  *   fails EVERY module the same way and is app-wide, with an actionable build fix. The identifier is
  *   NOT matched, because the same bundle renames it beyond recognition — esbuild deconflicts to
@@ -145,7 +145,7 @@ function warnTransformFailed(moduleName: string, error: unknown): void {
   // unbundled install reads it under its real name — never a stripped-transformer symptom.
   const isolatedOperatorFailure = reason === 'transform is not a function';
   // A non-empty `runtime` list (something was already instrumented) proves the pipeline works.
-  const nothingInstrumentedYet = (GLOBAL_OBJ.__SENTRY_ORCHESTRION__?.runtime?.length ?? 0) === 0;
+  const nothingInstrumentedYet = (GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__?.runtime?.length ?? 0) === 0;
   const pipelineStripped = barePrimitiveMissing && !isolatedOperatorFailure && nothingInstrumentedYet;
 
   if (!pipelineStripped) {
@@ -165,9 +165,9 @@ function warnTransformFailed(moduleName: string, error: unknown): void {
   }
   warnedTransformerUnavailable = true;
   warnRuntimeUnavailable(
-    `\`@sentry/server-runtime-injection\` was bundled into your application, so \`${moduleName}\` and any ` +
+    `\`@mytracelight/server-runtime-injection\` was bundled into your application, so \`${moduleName}\` and any ` +
       `other instrumented dependency load uninstrumented (${reason}). Keep ` +
-      '`@sentry/server-runtime-injection` external in your server bundle, or use the Sentry bundler ' +
+      '`@mytracelight/server-runtime-injection` external in your server bundle, or use the MyTraceLight bundler ' +
       'plugin for build-time instrumentation.',
   );
 }
@@ -187,12 +187,12 @@ export function installDiagnosticsHook(): void {
       }
       debug.warn(`[instrumentation] failed to inject diagnostics-channel into ${moduleName}:`, error);
     } else {
-      GLOBAL_OBJ.__SENTRY_ORCHESTRION__ = GLOBAL_OBJ.__SENTRY_ORCHESTRION__ || {};
-      GLOBAL_OBJ.__SENTRY_ORCHESTRION__.runtime = GLOBAL_OBJ.__SENTRY_ORCHESTRION__.runtime || [];
-      GLOBAL_OBJ.__SENTRY_ORCHESTRION__.runtime.push(moduleName);
+      GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ = GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ || {};
+      GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__.runtime = GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__.runtime || [];
+      GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__.runtime.push(moduleName);
       // Record the module's resolved file so integrations can anchor dependency resolution on the
       // app's actual copy, even under ESM (where the CJS `require.cache` never sees the module).
-      (GLOBAL_OBJ.__SENTRY_ORCHESTRION__.runtimeFiles ??= {})[moduleName] = url;
+      (GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__.runtimeFiles ??= {})[moduleName] = url;
       // Tell channel integrations their module just loaded, so they subscribe
       // now. They hold off at `init()` to avoid claiming channel slots for
       // modules that never load, because Node caps channels in use at 1024.
@@ -205,7 +205,7 @@ export function installDiagnosticsHook(): void {
  * Synchronously register the diagnostics-channel injection module hooks.
  *
  * This is the single source of truth for the registration logic. It is used by:
- * - `Sentry.init()` (the Node SDK calls it directly — that's why this module
+ * - `MyTraceLight.init()` (the Node SDK calls it directly — that's why this module
  *   must be CJS-compatible / dual-built, so it can be `require()`d synchronously
  *   before the app's `import`s resolve), and
  * - `import-hook.mjs`, the side-effecting `--import` entry, which just calls it.
@@ -214,7 +214,7 @@ export function installDiagnosticsHook(): void {
  * the channel-based integrations subscribe to.
  */
 export function registerDiagnosticsChannelInjection(): void {
-  const marker = (GLOBAL_OBJ.__SENTRY_ORCHESTRION__ ??= {});
+  const marker = (GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ ??= {});
 
   // Already hooked, or we already ran and found runtime injection unavailable (and warned once).
   if (marker.runtime || marker.runtimeUnavailable) {
@@ -230,13 +230,13 @@ export function registerDiagnosticsChannelInjection(): void {
 
   installDiagnosticsHook();
 
-  // runs both at `--import` time and (synchronously) inside `Sentry.init()`,
+  // runs both at `--import` time and (synchronously) inside `MyTraceLight.init()`,
   // so an unguarded throw would either abort startup or make `init()` throw.
   // On any failure (e.g. dep resolution, `require(esm)` / Node-compat
   // incompatibility) we warn and continue without channel injection.
   try {
     if (typeof mod.registerHooks === 'function' && stableSyncHooks) {
-      initialize({ instrumentations: SENTRY_RUNTIME_INSTRUMENTATIONS });
+      initialize({ instrumentations: MYTRACELIGHT_RUNTIME_INSTRUMENTATIONS });
       const filesLoadedByHook = new Map<string, string>();
       const loadHook = globalAny.Deno ? withDenoFormats(load) : load;
       mod.registerHooks({
@@ -262,7 +262,7 @@ export function registerDiagnosticsChannelInjection(): void {
       // Custom require hooks bypass load. Avoid transforming files twice when load already handled them.
       const prototype = mod.Module.prototype;
       const originalCompile = prototype._compile;
-      new ModulePatch({ instrumentations: SENTRY_RUNTIME_INSTRUMENTATIONS }).patch();
+      new ModulePatch({ instrumentations: MYTRACELIGHT_RUNTIME_INSTRUMENTATIONS }).patch();
       const patchedCompile = prototype._compile;
       prototype._compile = function (content, filename, ...args) {
         const url = pathToFileURL(filename).href;
@@ -292,7 +292,7 @@ export function registerDiagnosticsChannelInjection(): void {
       // itself is bundled into this package's build and no longer resolvable as a bare specifier at
       // runtime.
       //
-      // Registered by path rather than through the `@sentry/server-runtime-injection/hook`
+      // Registered by path rather than through the `@mytracelight/server-runtime-injection/hook`
       // self-reference, because `Module.register` resolves its specifier at RUNTIME. `@vercel/nft`
       // does evaluate `Module.register()` calls, but only where it can follow the `node:module`
       // binding, and in the CJS build rollup routes that through an interop namespace helper
@@ -327,11 +327,11 @@ export function registerDiagnosticsChannelInjection(): void {
         debug.warn(`No orchestrion loader hook at ${hookPath}; falling back to the package specifier.`);
       }
 
-      const hookSpecifier = hookFound ? pathToFileURL(hookPath).href : '@sentry/server-runtime-injection/hook';
+      const hookSpecifier = hookFound ? pathToFileURL(hookPath).href : '@mytracelight/server-runtime-injection/hook';
 
       mod.register(hookSpecifier, {
         parentURL,
-        data: { instrumentations: SENTRY_RUNTIME_INSTRUMENTATIONS, diagnosticsPort },
+        data: { instrumentations: MYTRACELIGHT_RUNTIME_INSTRUMENTATIONS, diagnosticsPort },
         transferList: [diagnosticsPort],
       });
 
@@ -340,7 +340,7 @@ export function registerDiagnosticsChannelInjection(): void {
       // are resolved through the CJS machinery and never reach the ESM
       // register hook, so without this patch the file we want to instrument
       // loads untransformed.
-      new ModulePatch({ instrumentations: SENTRY_RUNTIME_INSTRUMENTATIONS }).patch();
+      new ModulePatch({ instrumentations: MYTRACELIGHT_RUNTIME_INSTRUMENTATIONS }).patch();
       debug.log('Registered diagnostics-channel injection via Module.register()');
     } else {
       marker.runtimeUnavailable = true;
@@ -356,8 +356,8 @@ export function registerDiagnosticsChannelInjection(): void {
     warnRuntimeUnavailable(
       missingFile
         ? 'Channel-based integrations will not record spans: your deployment is missing a file from ' +
-            `\`@sentry/server-runtime-injection\` (${reason}). Your build's file tracing left it out. Deploy the ` +
-            'whole `@sentry/server-runtime-injection` package directory with your server.'
+            `\`@mytracelight/server-runtime-injection\` (${reason}). Your build's file tracing left it out. Deploy the ` +
+            'whole `@mytracelight/server-runtime-injection` package directory with your server.'
         : `Failed to register diagnostics-channel injection hooks (${reason}), so channel-based integrations will not record spans.`,
     );
     debug.warn('Diagnostics-channel injection registration error:', error);

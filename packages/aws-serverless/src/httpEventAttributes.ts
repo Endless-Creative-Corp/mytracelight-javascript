@@ -14,9 +14,9 @@ import {
   URL_SCHEME,
   USER_AGENT_ORIGINAL,
 } from '@sentry/conventions/attributes';
-import type { Client, SpanAttributes } from '@sentry/core';
-import { filterCollectedUrl, filterCollectedUrlQuery, isPlainObject } from '@sentry/core';
-import { getClientIPAddress } from '@sentry/core/server';
+import type { Client, SpanAttributes } from '@mytracelight/core';
+import { filterCollectedUrl, filterCollectedUrlQuery, isPlainObject } from '@mytracelight/core';
+import { getClientIPAddress } from '@mytracelight/core/server';
 
 type EventHeaders = Record<string, string | undefined>;
 

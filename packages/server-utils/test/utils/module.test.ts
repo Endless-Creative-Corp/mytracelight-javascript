@@ -28,7 +28,7 @@ describe('createGetModuleFromFilename', () => {
   });
 
   it.each([
-    ['/path/to/base/node_modules/@sentry/test/file.js', '@sentry.test:file'],
+    ['/path/to/base/node_modules/@sentry/test/file.js', '@mytracelight.test:file'],
     ['/path/to/base/node_modules/somePkg/file.js', 'somePkg:file'],
   ])('handles node_modules file paths %s', (filename, expected) => {
     const getModule = createGetModuleFromFilename();

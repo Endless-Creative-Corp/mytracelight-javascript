@@ -17,20 +17,20 @@ import {
   NETWORK_PROTOCOL_VERSION,
 } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 import { collectStreamedSpans, getSpanOp, waitForStreamedSpan } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   'adds http timing to http.client spans in span streaming mode',
   async ({ browserName, getLocalTestUrl, page }) => {
     const supportedBrowsers = ['chromium', 'firefox'];
 
-    sentryTest.skip(!supportedBrowsers.includes(browserName));
+    mytracelightTest.skip(!supportedBrowsers.includes(browserName));
 
-    await page.route('http://sentry-test-site.example/*', async route => {
+    await page.route('http://mytracelight-test-site.example/*', async route => {
       const request = route.request();
       const postData = await request.postDataJSON();
 
@@ -48,7 +48,7 @@ sentryTest(
     await page.goto(url);
 
     const pageloadSpan = await pageloadSpanPromise;
-    await page.evaluate(() => (window as any).Sentry.flush());
+    await page.evaluate(() => (window as any).MyTraceLight.flush());
     const requestSpans = spans
       .filter(s => getSpanOp(s) === HTTP_CLIENT)
       .sort((a, b) => String(a.attributes[URL_FULL]?.value).localeCompare(String(b.attributes[URL_FULL]?.value)));
@@ -58,7 +58,7 @@ sentryTest(
 
     requestSpans?.forEach((span, index) =>
       expect(span).toMatchObject({
-        name: 'GET sentry-test-site.example',
+        name: 'GET mytracelight-test-site.example',
         parent_span_id: pageloadSpan?.span_id,
         span_id: expect.stringMatching(/[a-f\d]{16}/),
         start_timestamp: expect.any(Number),
@@ -66,7 +66,7 @@ sentryTest(
         trace_id: pageloadSpan?.trace_id,
         status: 'ok',
         attributes: expect.objectContaining({
-          [URL_FULL]: { type: 'string', value: `http://sentry-test-site.example/${index}` },
+          [URL_FULL]: { type: 'string', value: `http://mytracelight-test-site.example/${index}` },
           [HTTP_REQUEST_REDIRECT_START]: {
             type: expect.stringMatching(/^(integer|double)$/),
             value: expect.any(Number),

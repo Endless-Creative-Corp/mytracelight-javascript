@@ -5,7 +5,7 @@ const router = {
   planet: {
     find: os.handler(() => ({ name: 'Earth' })),
     crash: os.handler(() => {
-      throw new Error('Sentry Test Error');
+      throw new Error('MyTraceLight Test Error');
     }),
     missing: os.handler(() => {
       throw new ORPCError('NOT_FOUND');

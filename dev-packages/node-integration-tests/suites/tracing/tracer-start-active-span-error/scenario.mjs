@@ -1,6 +1,6 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 
-const tracer = Sentry.getClient().tracer;
+const tracer = MyTraceLight.getClient().tracer;
 
 async function run() {
   await tracer.startActiveSpan('test span name', async span => {

@@ -1,9 +1,9 @@
 import { expect } from '@playwright/test';
-import { SDK_VERSION } from '@sentry/browser';
-import { sentryTest } from '../../../../utils/fixtures';
+import { SDK_VERSION } from '@mytracelight/browser';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequestOnUrl } from '../../../../utils/helpers';
 
-sentryTest('captureException works', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('captureException works', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
   const req = await waitForErrorRequestOnUrl(page, url);
 
@@ -12,19 +12,19 @@ sentryTest('captureException works', async ({ getLocalTestUrl, page }) => {
   expect(eventData.message).toBe('Test exception');
 });
 
-sentryTest('should capture correct SDK metadata', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should capture correct SDK metadata', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
   const req = await waitForErrorRequestOnUrl(page, url);
 
   const eventData = envelopeRequestParser(req);
 
   expect(eventData.sdk).toMatchObject({
-    name: 'sentry.javascript.browser',
+    name: 'mytracelight.javascript.browser',
     version: SDK_VERSION,
     integrations: expect.any(Object),
     packages: [
       {
-        name: 'loader:@sentry/browser',
+        name: 'loader:@mytracelight/browser',
         version: SDK_VERSION,
       },
     ],

@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/node';
-import { eventLoopBlockIntegration } from '@sentry/node-native';
+import * as MyTraceLight from '@mytracelight/node';
+import { eventLoopBlockIntegration } from '@mytracelight/node-native';
 import * as assert from 'assert';
 import * as crypto from 'crypto';
 
@@ -7,8 +7,8 @@ setTimeout(() => {
   process.exit();
 }, 10000);
 
-Sentry.init({
-  dsn: process.env.SENTRY_DSN,
+MyTraceLight.init({
+  dsn: process.env.MYTRACELIGHT_DSN,
   release: '1.0',
   integrations: [eventLoopBlockIntegration()],
 });

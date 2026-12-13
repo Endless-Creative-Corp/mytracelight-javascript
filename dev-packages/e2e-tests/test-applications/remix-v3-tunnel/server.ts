@@ -1,20 +1,20 @@
-import * as Sentry from '@sentry/remix/v3';
+import * as MyTraceLight from '@mytracelight/remix/v3';
 import * as http from 'node:http';
 import { Readable } from 'node:stream';
 import { createAssetServer } from 'remix/assets';
 import { createRequestListener } from 'remix/node-fetch-server';
 import { createRouter } from 'remix/router';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: 'http://public@localhost:3031/1337',
-  integrations: [Sentry.serveTunnelIntegration()],
+  integrations: [MyTraceLight.serveTunnelIntegration()],
   tracesSampleRate: 1,
 });
 
 const assets = createAssetServer({
   basePath: '/assets',
   allowFiles: ['app/entry.ts'],
-  allowPackages: ['@sentry/remix'],
+  allowPackages: ['@mytracelight/remix'],
   watch: false,
 });
 const entry = await assets.getScriptEntry('app/entry.ts');

@@ -1,11 +1,11 @@
-import * as SentryCoreServer from '@sentry/core/server';
+import * as MyTraceLightCoreServer from '@mytracelight/core/server';
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import { getTunnelPath, serveTunnelIntegration } from '../src';
 import { init } from '../src/init';
 import { handleStreamingTunnelEvent, handleTunnelEvent } from '../src/tunnel';
 
-vi.mock('@sentry/core/server', async importOriginal => {
-  const actual = await importOriginal<typeof SentryCoreServer>();
+vi.mock('@mytracelight/core/server', async importOriginal => {
+  const actual = await importOriginal<typeof MyTraceLightCoreServer>();
 
   return { ...actual, pickForwardedHeaders: vi.fn(actual.pickForwardedHeaders) };
 });
@@ -24,12 +24,12 @@ function makeTunnelEvent(): Record<string, unknown> {
   };
 }
 
-function mockBrokenSentryAnswer(): void {
+function mockBrokenMyTraceLightAnswer(): void {
   vi.spyOn(globalThis, 'fetch').mockResolvedValue(
     new Response(
       new ReadableStream({
         pull(controller) {
-          controller.error(new Error('connection to Sentry dropped'));
+          controller.error(new Error('connection to MyTraceLight dropped'));
         },
       }),
     ),
@@ -38,7 +38,7 @@ function mockBrokenSentryAnswer(): void {
 
 function mockFailingTunnel(): void {
   vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}'));
-  vi.mocked(SentryCoreServer.pickForwardedHeaders).mockImplementationOnce(() => {
+  vi.mocked(MyTraceLightCoreServer.pickForwardedHeaders).mockImplementationOnce(() => {
     throw new Error('tunnel bug');
   });
 }
@@ -53,8 +53,8 @@ describe('Lambda tunnel status codes', () => {
   });
 
   describe('handleTunnelEvent', () => {
-    test("answers 502 when Sentry's answer breaks off", async () => {
-      mockBrokenSentryAnswer();
+    test("answers 502 when MyTraceLight's answer breaks off", async () => {
+      mockBrokenMyTraceLightAnswer();
 
       expect(await handleTunnelEvent(makeTunnelEvent())).toEqual({ statusCode: 502, body: '', isBase64Encoded: false });
     });
@@ -79,8 +79,8 @@ describe('Lambda tunnel status codes', () => {
       from.mockClear();
     });
 
-    test("answers 502 when Sentry's answer breaks off", async () => {
-      mockBrokenSentryAnswer();
+    test("answers 502 when MyTraceLight's answer breaks off", async () => {
+      mockBrokenMyTraceLightAnswer();
 
       await handleStreamingTunnelEvent(makeTunnelEvent(), {});
 

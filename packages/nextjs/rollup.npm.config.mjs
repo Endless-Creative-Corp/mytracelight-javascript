@@ -1,4 +1,4 @@
-import { makeBaseNPMConfig, makeNPMConfigVariants, makeOrchestrionLoader } from '@sentry-internal/rollup-utils';
+import { makeBaseNPMConfig, makeNPMConfigVariants, makeOrchestrionLoader } from '@mytracelight-internal/rollup-utils';
 
 export default [
   ...makeNPMConfigVariants(
@@ -30,7 +30,7 @@ export default [
         // Next.js and our users are more happy when our client code has the "use client" directive
         plugins: [
           {
-            name: 'sentry-internal-add-use-client-directive-to-client-entry-points-plugin-extravaganza',
+            name: 'mytracelight-internal-add-use-client-directive-to-client-entry-points-plugin-extravaganza',
             banner: chunk => {
               if (
                 chunk.isEntry &&
@@ -52,7 +52,7 @@ export default [
         'src/config/templates/middlewareWrapperTemplate.ts',
         'src/config/templates/pageWrapperTemplate.ts',
         'src/config/templates/requestAsyncStorageShim.ts',
-        'src/config/templates/sentryInitWrapperTemplate.ts',
+        'src/config/templates/mytracelightInitWrapperTemplate.ts',
         'src/config/templates/serverComponentWrapperTemplate.ts',
         'src/config/templates/routeHandlerWrapperTemplate.ts',
       ],
@@ -70,15 +70,15 @@ export default [
           exports: 'named',
         },
         external: [
-          '@sentry/nextjs',
+          '@mytracelight/nextjs',
           'next/dist/client/components/request-async-storage',
-          '__SENTRY_CONFIG_IMPORT_PATH__',
-          '__SENTRY_WRAPPING_TARGET_FILE__',
-          '__SENTRY_NEXTJS_REQUEST_ASYNC_STORAGE_SHIM__',
+          '__MYTRACELIGHT_CONFIG_IMPORT_PATH__',
+          '__MYTRACELIGHT_WRAPPING_TARGET_FILE__',
+          '__MYTRACELIGHT_NEXTJS_REQUEST_ASYNC_STORAGE_SHIM__',
         ],
         plugins: [
           {
-            name: 'sentry-fix-missing-serverComponentModule-import',
+            name: 'mytracelight-fix-missing-serverComponentModule-import',
             renderChunk(code, chunk) {
               // Rolldown has a bug where it removes namespace imports for external modules even when they're still
               // referenced in the code (specifically when there's a `declare const` with the same name in the source).
@@ -95,7 +95,7 @@ export default [
                   const lastImportEnd = code.indexOf(lastImport) + lastImport.length;
                   return {
                     code: `${code.slice(0, lastImportEnd)}
-import * as serverComponentModule from "__SENTRY_WRAPPING_TARGET_FILE__";${code.slice(lastImportEnd)}`,
+import * as serverComponentModule from "__MYTRACELIGHT_WRAPPING_TARGET_FILE__";${code.slice(lastImportEnd)}`,
                   };
                 }
               }

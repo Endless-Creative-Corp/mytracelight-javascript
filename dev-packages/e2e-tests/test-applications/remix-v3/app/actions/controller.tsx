@@ -23,9 +23,9 @@ function Head(handle: Handle<{ title: string }>) {
 function HomePage(handle: Handle<Record<string, never>>) {
   return () => (
     <html lang="en">
-      <Head title="Sentry Remix 3" />
+      <Head title="MyTraceLight Remix 3" />
       <body>
-        <h1 id="home">Sentry Remix 3</h1>
+        <h1 id="home">MyTraceLight Remix 3</h1>
         {/* No `data-rmx-document`, so the runtime intercepts this through the Navigation API. */}
         <a id="to-user" href="/users/12345">
           User

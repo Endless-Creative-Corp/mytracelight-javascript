@@ -5,8 +5,8 @@ import {
   FAAS_INVOCATION_ID,
   FAAS_MAX_MEMORY,
 } from '@sentry/conventions/attributes';
-import type { IntegrationFn, SpanAttributes } from '@sentry/core';
-import { defineIntegration, getIsolationScope, safeSetSpanJSONAttributes } from '@sentry/core';
+import type { IntegrationFn, SpanAttributes } from '@mytracelight/core';
+import { defineIntegration, getIsolationScope, safeSetSpanJSONAttributes } from '@mytracelight/core';
 
 const INTEGRATION_NAME = 'AwsLambdaWeb';
 

@@ -106,7 +106,7 @@ describe('Client', () => {
       );
 
       expect(warnSpy).toHaveBeenCalledWith(
-        'Ignoring `beforeSendSpan`: wrap it with `Sentry.withStaticSpan` to use it with `traceLifecycle: "static"`.',
+        'Ignoring `beforeSendSpan`: wrap it with `MyTraceLight.withStaticSpan` to use it with `traceLifecycle: "static"`.',
       );
       warnSpy.mockRestore();
     });
@@ -123,7 +123,7 @@ describe('Client', () => {
       );
 
       expect(warnSpy).toHaveBeenCalledWith(
-        'Ignoring `beforeSendSpan`: remove `Sentry.withStaticSpan` to use it with `traceLifecycle: "stream"`.',
+        'Ignoring `beforeSendSpan`: remove `MyTraceLight.withStaticSpan` to use it with `traceLifecycle: "stream"`.',
       );
       warnSpy.mockRestore();
     });
@@ -141,7 +141,7 @@ describe('Client', () => {
       );
 
       expect(warnSpy).toHaveBeenCalledWith(
-        'Ignoring `beforeSendSpan`: remove `Sentry.withStaticSpan` to use it with `traceLifecycle: "stream"`.',
+        'Ignoring `beforeSendSpan`: remove `MyTraceLight.withStaticSpan` to use it with `traceLifecycle: "stream"`.',
       );
       warnSpy.mockRestore();
     });
@@ -575,7 +575,7 @@ describe('Client', () => {
     });
 
     test('(known limitation) replaces lastEventId with a sampled-out error ID when a session exists', () => {
-      // After a successfully sent error, a subsequent sampled-out error replaces lastEventId() even though that new ID has no corresponding event in Sentry.
+      // After a successfully sent error, a subsequent sampled-out error replaces lastEventId() even though that new ID has no corresponding event in MyTraceLight.
       // With a session, the `setLastEventId` call in `_prepareEvent` executes before the `sampleRate` check
       const client = new TestClient(getDefaultTestClientOptions({ dsn: PUBLIC_DSN }));
       getCurrentScope().setSession(makeSession());
@@ -3004,7 +3004,7 @@ describe('Client', () => {
 
   describe('integrations', () => {
     beforeEach(() => {
-      global.__SENTRY__ = {};
+      global.__MYTRACELIGHT__ = {};
     });
 
     test('sets up each integration on `init` call', () => {

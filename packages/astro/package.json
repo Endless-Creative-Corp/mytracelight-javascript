@@ -1,17 +1,17 @@
 {
-  "name": "@sentry/astro",
+  "name": "@mytracelight/astro",
   "version": "11.27.0",
-  "description": "Official Sentry SDK for Astro",
-  "repository": "git://github.com/getsentry/sentry-javascript.git",
-  "homepage": "https://github.com/getsentry/sentry-javascript/tree/master/packages/astro",
+  "description": "Official MyTraceLight SDK for Astro",
+  "repository": "git://github.com/enrichoalkalas01/mytracelight-javascript.git",
+  "homepage": "https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/astro",
   "keywords": [
     "withastro",
     "astro-component",
     "astro-integration",
-    "sentry",
+    "mytracelight",
     "apm"
   ],
-  "author": "Sentry",
+  "author": "MyTraceLight",
   "license": "MIT",
   "engines": {
     "node": ">=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0"
@@ -70,32 +70,32 @@
     "access": "public"
   },
   "peerDependencies": {
-    "@sentry/bun": "11.27.0",
-    "@sentry/deno": "11.27.0",
+    "@mytracelight/bun": "11.27.0",
+    "@mytracelight/deno": "11.27.0",
     "astro": ">=4.0.0-beta || >=7.0.0-beta"
   },
   "peerDependenciesMeta": {
-    "@sentry/bun": {
+    "@mytracelight/bun": {
       "optional": true
     },
-    "@sentry/deno": {
+    "@mytracelight/deno": {
       "optional": true
     }
   },
   "dependencies": {
-    "@sentry/browser": "11.27.0",
-    "@sentry/cloudflare": "11.27.0",
-    "@sentry/core": "11.27.0",
+    "@mytracelight/browser": "11.27.0",
+    "@mytracelight/cloudflare": "11.27.0",
+    "@mytracelight/core": "11.27.0",
     "@sentry/conventions": "^0.38.0",
-    "@sentry/node": "11.27.0",
-    "@sentry/server-runtime-injection": "11.27.0",
-    "@sentry/server-utils": "11.27.0",
-    "@sentry/bundler-plugins": "11.27.0"
+    "@mytracelight/node": "11.27.0",
+    "@mytracelight/server-runtime-injection": "11.27.0",
+    "@mytracelight/server-utils": "11.27.0",
+    "@mytracelight/bundler-plugins": "11.27.0"
   },
   "devDependencies": {
-    "@sentry-internal/rollup-utils": "11.27.0",
-    "@sentry/bun": "11.27.0",
-    "@sentry/deno": "11.27.0",
+    "@mytracelight-internal/rollup-utils": "11.27.0",
+    "@mytracelight/bun": "11.27.0",
+    "@mytracelight/deno": "11.27.0",
     "astro": "^4.16.19",
     "vite": "^8.4.1"
   },
@@ -105,7 +105,7 @@
     "build:transpile": "rolldown -c rollup.npm.config.mjs",
     "build:types": "tsc -p tsconfig.types.json",
     "build:tarball": "pnpm pack",
-    "clean": "node ../../scripts/rm.mjs build coverage sentry-astro-*.tgz",
+    "clean": "node ../../scripts/rm.mjs build coverage mytracelight-astro-*.tgz",
     "lint:fix": "oxlint . --fix --type-aware",
     "lint": "oxlint . --type-aware",
     "lint:types": "oxlint src --type-aware --type-check",

@@ -8,7 +8,7 @@ describe('readVercelCronsJson', () => {
   let rootDir: string;
 
   beforeEach(() => {
-    rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-vercel-crons-'));
+    rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-vercel-crons-'));
     vi.stubEnv('VERCEL', '1');
   });
 
@@ -69,7 +69,7 @@ describe('readVercelCronsJson', () => {
     expect(readVercelCronsJson(rootDir)).toBeUndefined();
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn).toHaveBeenCalledWith(
-      '[Sentry] Could not read the cron jobs of vercel.json. Vercel Cron Jobs are not monitored.',
+      '[MyTraceLight] Could not read the cron jobs of vercel.json. Vercel Cron Jobs are not monitored.',
       expect.any(SyntaxError),
     );
   });

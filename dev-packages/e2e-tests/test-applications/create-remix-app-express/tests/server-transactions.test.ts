@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
 import {
   collectStreamedSpansUntilSegment,
   getSpanOp,
   waitForStreamedSpan,
   waitForStreamedSpans,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 
 const APP_NAME = 'create-remix-app-express';
 
@@ -21,7 +21,7 @@ function isDataFunction(name: 'action' | 'loader', routeId?: string): (span: Ser
     (routeId === undefined || span.attributes['match.route.id']?.value === routeId);
 }
 
-test('Sends a parameterized span name to Sentry', async ({ page }) => {
+test('Sends a parameterized span name to MyTraceLight', async ({ page }) => {
   const spanPromise = waitForStreamedSpan(APP_NAME, isSegmentNamed('GET user/:id'));
 
   await page.goto('/user/123');
@@ -57,7 +57,7 @@ test('Sends form data with the action span', async ({ page }) => {
   });
 });
 
-test('Sends a loader span to Sentry', async ({ page }) => {
+test('Sends a loader span to MyTraceLight', async ({ page }) => {
   // The index route has no path of its own, so the segment is named after the method alone; its
   // `url.path` is what tells this request apart.
   const spansPromise = collectStreamedSpansUntilSegment(
@@ -209,7 +209,7 @@ test('Continues a trace from incoming sentry-trace and baggage headers', async (
   expect(span.parent_span_id).toBe('1121201211212012');
 });
 
-test('Sends two linked spans (server & client) to Sentry', async ({ page }) => {
+test('Sends two linked spans (server & client) to MyTraceLight', async ({ page }) => {
   const streamedSpans: SerializedStreamedSpan[] = [];
   void waitForStreamedSpans(APP_NAME, spans => {
     streamedSpans.push(...spans);
@@ -218,8 +218,8 @@ test('Sends two linked spans (server & client) to Sentry', async ({ page }) => {
 
   await page.goto('/');
 
-  const sentryTrace = await page.getAttribute('meta[name="sentry-trace"]', 'content');
-  const [traceId, loaderSpanId] = (sentryTrace ?? '').split('-');
+  const mytracelightTrace = await page.getAttribute('meta[name="sentry-trace"]', 'content');
+  const [traceId, loaderSpanId] = (mytracelightTrace ?? '').split('-');
   expect(traceId).toMatch(/^[a-f0-9]{32}$/);
   expect(loaderSpanId).toMatch(/^[a-f0-9]{16}$/);
 

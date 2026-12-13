@@ -1,4 +1,4 @@
-import { MemoryProfiler } from '@sentry-internal/test-utils';
+import { MemoryProfiler } from '@mytracelight-internal/test-utils';
 import { expect, test } from '@playwright/test';
 import { INSPECTOR_PORT } from '../playwright.config';
 

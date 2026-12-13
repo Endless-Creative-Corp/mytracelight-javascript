@@ -529,8 +529,8 @@ describe('Tracekit - Chrome Tests', () => {
       message: 'aha',
       name: 'ChunkLoadError',
       stack: `ChunkLoadError: Loading chunk app_bootstrap_initializeLocale_tsx failed.
-      (error: https://s1.sentry-cdn.com/_static/dist/sentry/chunks/app_bootstrap_initializeLocale_tsx.abcdefg.js)
-        at (error: (/_static/dist/sentry/chunks/app_bootstrap_initializeLocale_tsx.abcdefg.js))
+      (error: https://s1.mytracelight-cdn.com/_static/dist/mytracelight/chunks/app_bootstrap_initializeLocale_tsx.abcdefg.js)
+        at (error: (/_static/dist/mytracelight/chunks/app_bootstrap_initializeLocale_tsx.abcdefg.js))
         at key(webpack/runtime/jsonp chunk loading:27:18)
         at ? (webpack/runtime/ensure chunk:6:25)
         at Array.reduce(<anonymous>)`,
@@ -559,13 +559,13 @@ describe('Tracekit - Chrome Tests', () => {
             colno: 18,
           },
           {
-            filename: '/_static/dist/sentry/chunks/app_bootstrap_initializeLocale_tsx.abcdefg.js',
+            filename: '/_static/dist/mytracelight/chunks/app_bootstrap_initializeLocale_tsx.abcdefg.js',
             function: '?',
             in_app: true,
           },
           {
             filename:
-              'https://s1.sentry-cdn.com/_static/dist/sentry/chunks/app_bootstrap_initializeLocale_tsx.abcdefg.js',
+              'https://s1.mytracelight-cdn.com/_static/dist/mytracelight/chunks/app_bootstrap_initializeLocale_tsx.abcdefg.js',
             function: '?',
             in_app: true,
           },

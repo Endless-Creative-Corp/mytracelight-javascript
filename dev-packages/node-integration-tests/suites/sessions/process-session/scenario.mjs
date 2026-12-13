@@ -1,3 +1,3 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 
-Sentry.captureException(new Error('Scenario error'));
+MyTraceLight.captureException(new Error('Scenario error'));

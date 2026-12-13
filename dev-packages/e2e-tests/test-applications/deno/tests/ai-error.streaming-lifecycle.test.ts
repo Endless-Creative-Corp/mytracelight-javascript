@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('should link AI errors to the correct trace', async ({ baseURL }) => {
   const aiSpanPromise = waitForStreamedSpan('deno', span => span.name === 'ai-error-test');

@@ -1,10 +1,10 @@
 // @ts-expect-error Because we cannot be sure if the RequestAsyncStorage module exists (it is not part of the Next.js public
 // API) we use a shim if it doesn't exist. The logic for this is in the wrapping loader.
-import * as origModule from '__SENTRY_NEXTJS_REQUEST_ASYNC_STORAGE_SHIM__';
+import * as origModule from '__MYTRACELIGHT_NEXTJS_REQUEST_ASYNC_STORAGE_SHIM__';
 // @ts-expect-error See above
-import * as routeModule from '__SENTRY_WRAPPING_TARGET_FILE__';
-import type { WebFetchHeaders } from '@sentry/core';
-import * as Sentry from '@sentry/nextjs';
+import * as routeModule from '__MYTRACELIGHT_WRAPPING_TARGET_FILE__';
+import type { WebFetchHeaders } from '@mytracelight/core';
+import * as MyTraceLight from '@mytracelight/nextjs';
 import type { RequestAsyncStorage } from './requestAsyncStorageShim';
 
 type NextAsyncStorageModule =
@@ -48,7 +48,7 @@ function wrapHandler<T>(handler: T, method: 'GET' | 'POST' | 'PUT' | 'PATCH' | '
       }
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      return Sentry.wrapRouteHandlerWithSentry(originalFunction as any, {
+      return MyTraceLight.wrapRouteHandlerWithMyTraceLight(originalFunction as any, {
         method,
         parameterizedRoute: '__ROUTE__',
         headers,
@@ -58,7 +58,7 @@ function wrapHandler<T>(handler: T, method: 'GET' | 'POST' | 'PUT' | 'PATCH' | '
 }
 
 // @ts-expect-error See above
-export * from '__SENTRY_WRAPPING_TARGET_FILE__';
+export * from '__MYTRACELIGHT_WRAPPING_TARGET_FILE__';
 
 type RouteHandler = (...args: unknown[]) => unknown;
 

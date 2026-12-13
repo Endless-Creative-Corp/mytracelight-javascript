@@ -1,6 +1,6 @@
-const { sentryVitePlugin } = require("@sentry/bundler-plugins/vite");
+const { mytracelightVitePlugin } = require("@mytracelight/bundler-plugins/vite");
 const { defineConfig } = require("vite");
-const { sentryConfig } = require("../configs/basic.config.js");
+const { mytracelightConfig } = require("../configs/basic.config.js");
 
 module.exports = defineConfig({
   build: {
@@ -13,5 +13,5 @@ module.exports = defineConfig({
       },
     },
   },
-  plugins: [sentryVitePlugin(sentryConfig)],
+  plugins: [mytracelightVitePlugin(mytracelightConfig)],
 });

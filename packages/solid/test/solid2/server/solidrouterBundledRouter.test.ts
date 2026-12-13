@@ -2,7 +2,7 @@ import { createRouter } from '@solidjs/router';
 import { renderToString } from '@solidjs/web';
 import { createComponent } from 'solid-js';
 import { describe, expect, it, vi } from 'vitest';
-import { withSentryRouterRouting } from '../../../src/solid2/solidrouter';
+import { withMyTraceLightRouterRouting } from '../../../src/solid2/solidrouter';
 
 // In a built app, the server bundle can hold a different copy of `@solidjs/router` than the one the SDK imports,
 // and the SDK's copy then finds no router. Hooks that throw stand in for that copy.
@@ -18,9 +18,9 @@ vi.mock('@solidjs/router', async importOriginal => {
   };
 });
 
-describe('withSentryRouterRouting (server, bundled router)', () => {
+describe('withMyTraceLightRouterRouting (server, bundled router)', () => {
   it('renders the matched route without using router hooks', () => {
-    const Router = withSentryRouterRouting(
+    const Router = withMyTraceLightRouterRouting(
       createRouter({ routes: [{ path: '/user/:id', component: () => 'User page' }] }),
     );
 

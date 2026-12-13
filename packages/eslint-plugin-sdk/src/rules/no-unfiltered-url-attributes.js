@@ -67,7 +67,7 @@ function isFiltered(node, safeNames) {
       const name =
         callee.type === 'Identifier'
           ? callee.name
-          : // e.g. `Sentry.filterCollectedUrl(...)`
+          : // e.g. `MyTraceLight.filterCollectedUrl(...)`
             callee.type === 'MemberExpression' && callee.property.type === 'Identifier'
             ? callee.property.name
             : undefined;

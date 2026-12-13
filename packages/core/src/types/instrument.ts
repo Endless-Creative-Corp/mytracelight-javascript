@@ -2,7 +2,7 @@ import type { WebFetchHeaders } from './webfetchapi';
 
 export type ConsoleLevel = 'debug' | 'info' | 'warn' | 'error' | 'log' | 'assert' | 'trace';
 
-interface SentryFetchData {
+interface MyTraceLightFetchData {
   method: string;
   url: string;
   request_body_size?: number;
@@ -14,7 +14,7 @@ interface SentryFetchData {
 export interface HandlerDataFetch {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   args: any[];
-  fetchData: SentryFetchData; // This data is among other things dumped directly onto the fetch breadcrumb data
+  fetchData: MyTraceLightFetchData; // This data is among other things dumped directly onto the fetch breadcrumb data
   startTimestamp: number;
   endTimestamp?: number;
   // This is actually `Response` - Note: this type is not complete. Add to it if necessary.

@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { graphql, GraphQLInt, GraphQLNonNull, GraphQLObjectType, GraphQLSchema, GraphQLString } from 'graphql';
 
 // Built programmatically (not via `buildSchema(sdl)`) so no `graphql:parse` fires at module load.
@@ -25,7 +25,7 @@ const schema = new GraphQLSchema({
 async function run() {
   await new Promise(resolve => setTimeout(resolve, 100));
 
-  await Sentry.startSpan(
+  await MyTraceLight.startSpan(
     {
       name: 'Test Transaction',
       op: 'transaction',

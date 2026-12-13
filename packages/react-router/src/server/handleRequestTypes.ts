@@ -15,7 +15,7 @@ type RenderToReadableStreamFunction = (
   options: RenderToReadableStreamOptions,
 ) => Promise<RenderToReadableStreamResult>;
 
-export interface SentryHandleRequestBaseOptions {
+export interface MyTraceLightHandleRequestBaseOptions {
   /**
    * Timeout in milliseconds after which the rendering stream will be aborted
    * @default 10000
@@ -40,7 +40,7 @@ export interface SentryHandleRequestBaseOptions {
   getNonce?: (args: { request: Request; loadContext: AppLoadContext | RouterContextProvider }) => string | undefined;
 }
 
-export interface SentryWebStreamHandleRequestOptions extends SentryHandleRequestBaseOptions {
+export interface MyTraceLightWebStreamHandleRequestOptions extends MyTraceLightHandleRequestBaseOptions {
   /**
    * React's renderToReadableStream function from 'react-dom/server'
    */

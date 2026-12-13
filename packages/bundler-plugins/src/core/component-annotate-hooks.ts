@@ -2,7 +2,7 @@ import { createCallSiteRewriter, type RewriteOutput, type TransformMeta } from '
 import { componentAnnotationRule } from './component-annotation-oxc';
 import type { Logger } from './logger';
 
-/** The SDKs do not call this. It stays for users of `@sentry/bundler-plugins/core`. */
+/** The SDKs do not call this. It stays for users of `@mytracelight/bundler-plugins/core`. */
 export function createComponentNameAnnotateHooks(
   ignoredComponents: string[],
   injectIntoHtml: boolean,

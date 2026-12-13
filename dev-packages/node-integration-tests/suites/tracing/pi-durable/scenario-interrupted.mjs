@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { BACKGROUND_CONTEXT } from '@earendil-works/chord/context';
 import { Type } from '@earendil-works/pi-ai';
 import { createModels } from '@earendil-works/pi-ai/models';
@@ -110,5 +110,5 @@ await (await secondRoot.submit({ type: 'input', content: 'Fail, then close.' }, 
 await second.close(context);
 
 // Everything captured during the runs is sent before this sentinel.
-await Sentry.flush(2000);
-Sentry.captureMessage('pi-durable interrupted done');
+await MyTraceLight.flush(2000);
+MyTraceLight.captureMessage('pi-durable interrupted done');

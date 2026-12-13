@@ -3,8 +3,8 @@
  */
 
 import '../utils/mock-internal-setTimeout';
-import type { ReplayEndEvent, ReplayStartEvent } from '@sentry/core';
-import { getClient } from '@sentry/core';
+import type { ReplayEndEvent, ReplayStartEvent } from '@mytracelight/core';
+import { getClient } from '@mytracelight/core';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Replay } from '../../src/integration';
 import type { ReplayContainer } from '../../src/replay';
@@ -25,7 +25,7 @@ describe('Integration | lifecycle hooks', () => {
   beforeEach(async () => {
     ({ replay, integration } = await resetSdkMock({
       replayOptions: { stickySession: false },
-      sentryOptions: { replaysSessionSampleRate: 0.0 },
+      mytracelightOptions: { replaysSessionSampleRate: 0.0 },
       autoStart: false,
     }));
 

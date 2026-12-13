@@ -2,13 +2,13 @@ import { HTTP_REQUEST_METHOD, URL_FULL, URL_DOMAIN } from '@sentry/conventions/a
 import http from 'http';
 import type { AddressInfo } from 'net';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 import { getSpanOp, waitForStreamedSpan } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   'creates an http.client.stream sibling span when fetchStreamPerformanceIntegration is used',
   async ({ getLocalTestUrl, page }) => {
     // Real server that responds with SSE headers and no content-length.
@@ -30,7 +30,7 @@ sentryTest(
     const port = (server.address() as AddressInfo).port;
 
     try {
-      await page.route('http://sentry-test-site.example/*', async route => {
+      await page.route('http://mytracelight-test-site.example/*', async route => {
         const response = await route.fetch({ url: `http://localhost:${port}/sse` });
         await route.fulfill({ response });
       });
@@ -46,17 +46,17 @@ sentryTest(
       const [requestSpan, streamSpan] = await Promise.all([httpSpanPromise, streamSpanPromise]);
 
       expect(requestSpan).toMatchObject({
-        name: 'GET sentry-test-site.example',
+        name: 'GET mytracelight-test-site.example',
         status: 'ok',
       });
 
       // `http.client.stream` follows the same name rules as `http.client`.
       expect(streamSpan).toMatchObject({
-        name: 'GET sentry-test-site.example',
+        name: 'GET mytracelight-test-site.example',
         attributes: expect.objectContaining({
           [HTTP_REQUEST_METHOD]: { type: 'string', value: 'GET' },
-          [URL_FULL]: { type: 'string', value: 'http://sentry-test-site.example/delayed' },
-          [URL_DOMAIN]: { type: 'string', value: 'sentry-test-site.example' },
+          [URL_FULL]: { type: 'string', value: 'http://mytracelight-test-site.example/delayed' },
+          [URL_DOMAIN]: { type: 'string', value: 'mytracelight-test-site.example' },
           type: { type: 'string', value: 'fetch' },
         }),
       });

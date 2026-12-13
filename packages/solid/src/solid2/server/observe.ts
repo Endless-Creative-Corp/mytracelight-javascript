@@ -17,11 +17,11 @@ import {
   getRootSpan,
   SPAN_STATUS_ERROR,
   spanToJSON,
-  // The rule counts all of `@sentry/solid` as browser code, but this module only runs on the server.
+  // The rule counts all of `@mytracelight/solid` as browser code, but this module only runs on the server.
   // oxlint-disable-next-line sdk/no-unguarded-span-apis
   startInactiveSpan,
   updateSpanName,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import type { InvocationEvent, RenderEvent } from '@solidjs/web';
 import { OBSERVE } from 'solid-js';
 
@@ -54,7 +54,7 @@ function recordInvocationSpan({ id, at, durationMs, outcome }: InvocationEvent):
 
 /**
  * Names the `http.server` span after the route the router declared for the render, e.g. `GET /user/:id`, unless it
- * is named after a route already (by `withSentryRouterRouting`).
+ * is named after a route already (by `withMyTraceLightRouterRouting`).
  */
 function nameRequestAfterRenderRoute({ route }: RenderEvent): void {
   const activeSpan = getActiveSpan();
@@ -94,7 +94,7 @@ function nameRequestAfterRenderRoute({ route }: RenderEvent): void {
 }
 
 /**
- * Turns the records of Solid's observe and dev builds into Sentry data: a span for every server function execution,
+ * Turns the records of Solid's observe and dev builds into MyTraceLight data: a span for every server function execution,
  * and the route of a render as the name of its request span, with any router. Production builds have no records, so
  * this does nothing there.
  */

@@ -13,7 +13,7 @@ import { consoleSandbox } from '../utils/debug-logger';
  * which suits every SDK whose build step has no logger of its own. Pass this only to route the
  * warning through a framework logger (e.g. Astro's).
  *
- * @internal Only meant for Sentry-internal SDK usage.
+ * @internal Only meant for MyTraceLight-internal SDK usage.
  * @hidden
  */
 // TODO(v12): Remove this helper along with the warnings it powers.
@@ -38,7 +38,7 @@ export function warnOnRemovedBuildOptions(
   }
 
   logWarning(
-    `[Sentry] Removed in v11 and ignored: ${presentKeys.join(', ')}. ` +
-      'Set bundler plugin options directly on the Sentry build options.',
+    `[MyTraceLight] Removed in v11 and ignored: ${presentKeys.join(', ')}. ` +
+      'Set bundler plugin options directly on the MyTraceLight build options.',
   );
 }

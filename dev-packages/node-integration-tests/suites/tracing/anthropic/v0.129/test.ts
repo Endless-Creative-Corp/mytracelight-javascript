@@ -1,4 +1,4 @@
-import type { Event, SerializedStreamedSpanContainer } from '@sentry/core';
+import type { Event, SerializedStreamedSpanContainer } from '@mytracelight/core';
 import {
   GEN_AI_CONVERSATION_ID,
   GEN_AI_RESPONSE_ID,

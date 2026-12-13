@@ -1,25 +1,25 @@
-import { createSentryBuildPluginManager } from '@sentry/bundler-plugins/core';
-import { createSentryNitroModule } from '@sentry/server-utils/nitro';
-import type { SentryNitroModule, SentryNitroOptions } from '@sentry/server-utils/nitro';
+import { createMyTraceLightBuildPluginManager } from '@mytracelight/bundler-plugins/core';
+import { createMyTraceLightNitroModule } from '@mytracelight/server-utils/nitro';
+import type { MyTraceLightNitroModule, MyTraceLightNitroOptions } from '@mytracelight/server-utils/nitro';
 
-export type { SentryNitroModule, SentryNitroOptions };
+export type { MyTraceLightNitroModule, MyTraceLightNitroOptions };
 
 /**
- * Nitro module that sets up Sentry for a Nitro app on Node.js. It imports `sentry.server.config.ts` before the
+ * Nitro module that sets up MyTraceLight for a Nitro app on Node.js. It imports `mytracelight.server.config.ts` before the
  * app's other plugins, captures the errors of the app and its tasks, turns on Nitro's tracing channels, adds
  * the build-time instrumentation of server-side dependencies, and uploads the server source maps.
  *
  * @example
  * ```ts
  * // nitro.config.ts
- * import { sentryNitro } from '@sentry/node/nitro';
- * export default defineNitroConfig({ modules: [sentryNitro({ org: '__ORG__', project: '__PROJECT__' })] });
+ * import { mytracelightNitro } from '@mytracelight/node/nitro';
+ * export default defineNitroConfig({ modules: [mytracelightNitro({ org: '__ORG__', project: '__PROJECT__' })] });
  *
- * // sentry.server.config.ts
- * import * as Sentry from '@sentry/node';
- * Sentry.init({ dsn: '__DSN__', tracesSampleRate: 1 });
+ * // mytracelight.server.config.ts
+ * import * as MyTraceLight from '@mytracelight/node';
+ * MyTraceLight.init({ dsn: '__DSN__', tracesSampleRate: 1 });
  * ```
  */
-export function sentryNitro(options: SentryNitroOptions = {}): SentryNitroModule {
-  return createSentryNitroModule(options, { createBuildPluginManager: createSentryBuildPluginManager });
+export function mytracelightNitro(options: MyTraceLightNitroOptions = {}): MyTraceLightNitroModule {
+  return createMyTraceLightNitroModule(options, { createBuildPluginManager: createMyTraceLightBuildPluginManager });
 }

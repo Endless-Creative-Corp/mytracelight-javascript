@@ -7,13 +7,13 @@ import {
   setAsyncContextStrategy,
   withIsolationScope,
   withScope,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { setAsyncLocalStorageAsyncContextStrategy } from '../src/async-context';
 
 describe('withScope()', () => {
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
 
     setAsyncLocalStorageAsyncContextStrategy();
   });
@@ -102,7 +102,7 @@ describe('withScope()', () => {
 
 describe('withIsolationScope()', () => {
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
 
     setAsyncLocalStorageAsyncContextStrategy();
   });
@@ -304,7 +304,7 @@ describe('AsyncLocalStorage re-use', () => {
       // A consumer captures the store from the initial setup...
       const capturedStorage = getAsyncContextStrategy(getMainCarrier()).getTracingChannelBinding?.()?.asyncLocalStorage;
 
-      // ...and then a second setup happens (e.g. a second `Sentry.init()`).
+      // ...and then a second setup happens (e.g. a second `MyTraceLight.init()`).
       setAsyncLocalStorageAsyncContextStrategy();
 
       withIsolationScope(isolationScope => {

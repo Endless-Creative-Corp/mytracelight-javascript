@@ -1,5 +1,5 @@
-import type { IntegrationFn, MonitorConfig } from '@sentry/core';
-import { defineIntegration } from '@sentry/core';
+import type { IntegrationFn, MonitorConfig } from '@mytracelight/core';
+import { defineIntegration } from '@mytracelight/core';
 import { CHANNELS } from '../orchestrion/channels';
 import { cronModuleNames } from '../orchestrion/config/cron';
 import { invokeOrchestrionInstrumentation } from '../orchestrion/instrumentation';

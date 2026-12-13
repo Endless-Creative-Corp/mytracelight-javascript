@@ -1,13 +1,13 @@
 import { serve } from '@hono/node-server';
-import * as Sentry from '@sentry/node';
-import { sendPortToRunner } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { sendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 import { Hono } from 'hono';
 
 // The auto-instrumentation and the manual `honoMiddleware(app)` are both active.
 const app = new Hono();
-app.use(Sentry.honoMiddleware(app));
+app.use(MyTraceLight.honoMiddleware(app));
 
-// Counts the Sentry wrappers around the handler that runs. Both setups wrap, and the router reuses the
+// Counts the MyTraceLight wrappers around the handler that runs. Both setups wrap, and the router reuses the
 // handler list for each request.
 function wrapperCount(c) {
   const [matchResultKey] = Object.getOwnPropertySymbols(Object.getPrototypeOf(c.req));

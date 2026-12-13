@@ -3,15 +3,15 @@
  */
 
 /* eslint-disable @typescript-eslint/unbound-method */
-import type { Integration } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
-import { createTransport, resolvedSyncPromise } from '@sentry/core';
+import type { Integration } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
+import { createTransport, resolvedSyncPromise } from '@mytracelight/core';
 import type { Mock } from 'vitest';
 import { afterEach, describe, expect, it, test, vi } from 'vitest';
 import type { BrowserOptions } from '../src';
 import { WINDOW } from '../src';
 import { init } from '../src/sdk';
-import * as browserUtils from '@sentry/browser-utils';
+import * as browserUtils from '@mytracelight/browser-utils';
 
 const PUBLIC_DSN = 'https://username@domain/123';
 
@@ -34,7 +34,7 @@ export class MockIntegration implements Integration {
 
 describe('init', () => {
   afterEach(() => {
-    SentryCore.getCurrentScope().setClient(undefined);
+    MyTraceLightCore.getCurrentScope().setClient(undefined);
     vi.restoreAllMocks();
   });
 
@@ -53,7 +53,7 @@ describe('init', () => {
 
   it('installs default integrations if `defaultIntegrations: undefined`', () => {
     // @ts-expect-error this is fine for testing
-    const initAndBindSpy = vi.spyOn(SentryCore, 'initAndBind').mockImplementationOnce(() => {});
+    const initAndBindSpy = vi.spyOn(MyTraceLightCore, 'initAndBind').mockImplementationOnce(() => {});
     const options = getDefaultBrowserOptions({ dsn: PUBLIC_DSN, defaultIntegrations: undefined });
     init(options);
 
@@ -147,7 +147,7 @@ describe('init', () => {
 
       expect(consoleErrorSpy).toBeCalledTimes(1);
       expect(consoleErrorSpy).toHaveBeenCalledWith(
-        '[Sentry] You cannot use Sentry.init() in a browser extension, see: https://docs.sentry.io/platforms/javascript/best-practices/browser-extensions/',
+        '[MyTraceLight] You cannot use MyTraceLight.init() in a browser extension, see: https://docs.mytracelight.my.id/platforms/javascript/best-practices/browser-extensions/',
       );
     });
 
@@ -160,7 +160,7 @@ describe('init', () => {
 
       expect(consoleErrorSpy).toBeCalledTimes(1);
       expect(consoleErrorSpy).toHaveBeenCalledWith(
-        '[Sentry] You cannot use Sentry.init() in a browser extension, see: https://docs.sentry.io/platforms/javascript/best-practices/browser-extensions/',
+        '[MyTraceLight] You cannot use MyTraceLight.init() in a browser extension, see: https://docs.mytracelight.my.id/platforms/javascript/best-practices/browser-extensions/',
       );
     });
 
@@ -229,7 +229,7 @@ describe('init', () => {
       const client = init(options);
 
       expect(client).toBeDefined();
-      expect(SentryCore.isEnabled()).toBe(false);
+      expect(MyTraceLightCore.isEnabled()).toBe(false);
       expect(client!['_isEnabled']()).toBe(false);
 
       consoleErrorSpy.mockRestore();

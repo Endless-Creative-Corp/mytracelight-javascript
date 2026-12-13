@@ -1,30 +1,30 @@
-import { SDK_VERSION } from '@sentry/solid';
-import * as SentrySolid from '@sentry/solid';
+import { SDK_VERSION } from '@mytracelight/solid';
+import * as MyTraceLightSolid from '@mytracelight/solid';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { init as solidStartInit } from '../../src/client';
 import { solidRouterBrowserTracingIntegration } from '../../src/client/solidrouter';
 
-const browserInit = vi.spyOn(SentrySolid, 'init');
+const browserInit = vi.spyOn(MyTraceLightSolid, 'init');
 
 describe('Initialize Solid Start SDK', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    SentrySolid.getCurrentScope().setClient(undefined);
+    MyTraceLightSolid.getCurrentScope().setClient(undefined);
   });
 
   it('has the correct metadata', () => {
     const client = solidStartInit({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
     });
 
     const expectedMetadata = {
       _metadata: {
         optionsSetByUser: ['dsn'],
         sdk: {
-          name: 'sentry.javascript.solidstart',
+          name: 'mytracelight.javascript.solidstart',
           packages: [
-            { name: 'npm:@sentry/solidstart', version: SDK_VERSION },
-            { name: 'npm:@sentry/solid', version: SDK_VERSION },
+            { name: 'npm:@mytracelight/solidstart', version: SDK_VERSION },
+            { name: 'npm:@mytracelight/solid', version: SDK_VERSION },
           ],
           version: SDK_VERSION,
           settings: {
@@ -42,15 +42,15 @@ describe('Initialize Solid Start SDK', () => {
 
 describe('release', () => {
   beforeEach(() => {
-    SentrySolid.getCurrentScope().setClient(undefined);
+    MyTraceLightSolid.getCurrentScope().setClient(undefined);
     document.head.innerHTML = '';
-    delete SentrySolid.WINDOW.SENTRY_RELEASE;
+    delete MyTraceLightSolid.WINDOW.MYTRACELIGHT_RELEASE;
   });
 
   it('reads the release from the `<meta>` tag the server adds to the page', () => {
     document.head.innerHTML = '<meta name="sentry-release" content="page-release">';
 
-    const client = solidStartInit({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+    const client = solidStartInit({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
     expect(client?.getOptions().release).toBe('page-release');
   });
@@ -58,15 +58,15 @@ describe('release', () => {
   it('prefers the release passed to `init` over the page', () => {
     document.head.innerHTML = '<meta name="sentry-release" content="page-release">';
 
-    const client = solidStartInit({ dsn: 'https://public@dsn.ingest.sentry.io/1337', release: 'init-release' });
+    const client = solidStartInit({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', release: 'init-release' });
 
     expect(client?.getOptions().release).toBe('init-release');
   });
 
   it('keeps the release injected into the bundle when the page has none', () => {
-    SentrySolid.WINDOW.SENTRY_RELEASE = { id: 'injected-release' };
+    MyTraceLightSolid.WINDOW.MYTRACELIGHT_RELEASE = { id: 'injected-release' };
 
-    const client = solidStartInit({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+    const client = solidStartInit({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
     expect(client?.getOptions().release).toBe('injected-release');
   });
@@ -74,12 +74,12 @@ describe('release', () => {
 
 describe('browserTracingIntegration', () => {
   beforeEach(() => {
-    SentrySolid.getCurrentScope().setClient(undefined);
+    MyTraceLightSolid.getCurrentScope().setClient(undefined);
   });
 
-  it('adds the `browserTracingIntegration` when `__SENTRY_TRACING__` is not set', () => {
+  it('adds the `browserTracingIntegration` when `__MYTRACELIGHT_TRACING__` is not set', () => {
     const client = solidStartInit({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
     });
 
     const browserTracingIntegration = client
@@ -90,12 +90,12 @@ describe('browserTracingIntegration', () => {
     expect(browserTracingIntegration!.isDefaultInstance).toEqual(true);
   });
 
-  it("doesn't add the `browserTracingIntegration` if `__SENTRY_TRACING__` is false", () => {
+  it("doesn't add the `browserTracingIntegration` if `__MYTRACELIGHT_TRACING__` is false", () => {
     // @ts-expect-error Test setup for build-time flag
-    globalThis.__SENTRY_TRACING__ = false;
+    globalThis.__MYTRACELIGHT_TRACING__ = false;
 
     const client = solidStartInit({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
     });
 
     const browserTracingIntegration = client
@@ -104,13 +104,13 @@ describe('browserTracingIntegration', () => {
     expect(browserTracingIntegration).toBeUndefined();
 
     // @ts-expect-error Test setup for build-time flag
-    delete globalThis.__SENTRY_TRACING__;
+    delete globalThis.__MYTRACELIGHT_TRACING__;
   });
 
   it("doesn't add the default `browserTracingIntegration` if `solidBrowserTracingIntegration` was already passed in", () => {
     const client = solidStartInit({
       integrations: [solidRouterBrowserTracingIntegration()],
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
     });
 
     const browserTracingIntegration = client

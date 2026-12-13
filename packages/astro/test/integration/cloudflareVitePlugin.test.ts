@@ -1,14 +1,14 @@
-import { SDK_VERSION, stringifyForCodeInjection } from '@sentry/core';
+import { SDK_VERSION, stringifyForCodeInjection } from '@mytracelight/core';
 import { describe, expect, it } from 'vitest';
-import { sentryCloudflareVitePlugin } from '../../src/integration/cloudflare';
+import { mytracelightCloudflareVitePlugin } from '../../src/integration/cloudflare';
 
 const OPTIONS = stringifyForCodeInjection({
   _metadata: {
     sdk: {
-      name: 'sentry.javascript.astro',
+      name: 'mytracelight.javascript.astro',
       packages: [
-        { name: 'npm:@sentry/astro', version: SDK_VERSION },
-        { name: 'npm:@sentry/cloudflare', version: SDK_VERSION },
+        { name: 'npm:@mytracelight/astro', version: SDK_VERSION },
+        { name: 'npm:@mytracelight/cloudflare', version: SDK_VERSION },
       ],
       version: SDK_VERSION,
     },
@@ -16,19 +16,19 @@ const OPTIONS = stringifyForCodeInjection({
 });
 
 function transform(code: string, id: string, options?: { importServerInit?: boolean }) {
-  const plugin = sentryCloudflareVitePlugin(options) as { transform: (code: string, id: string) => unknown };
+  const plugin = mytracelightCloudflareVitePlugin(options) as { transform: (code: string, id: string) => unknown };
   return plugin.transform(code, id);
 }
 
-describe('sentryCloudflareVitePlugin', () => {
+describe('mytracelightCloudflareVitePlugin', () => {
   it('wraps the default export of the @astrojs/cloudflare v12 virtual entry', () => {
     const code = ['const _exports = createExports(manifest);', 'export default _exports.default;'].join('\n');
 
     expect(transform(code, '\0@astrojs-ssr-virtual-entry')).toEqual({
       code: [
-        "import { withSentry } from '@sentry/cloudflare';",
+        "import { withMyTraceLight } from '@mytracelight/cloudflare';",
         'const _exports = createExports(manifest);',
-        `export default withSentry(() => (${OPTIONS}), _exports.default);`,
+        `export default withMyTraceLight(() => (${OPTIONS}), _exports.default);`,
       ].join('\n'),
       map: null,
     });
@@ -45,11 +45,11 @@ describe('sentryCloudflareVitePlugin', () => {
 
     expect(transform(code, '\0virtual:cloudflare/worker-entry')).toEqual({
       code: [
-        "import { withSentry } from '@sentry/cloudflare';",
+        "import { withMyTraceLight } from '@mytracelight/cloudflare';",
         'import { getExportTypes } from "virtual:cloudflare/export-types";',
         'import * as mod from "virtual:cloudflare/user-entry";',
         'export * from "virtual:cloudflare/user-entry";',
-        `export default withSentry(() => (${OPTIONS}), mod.default ?? {});`,
+        `export default withMyTraceLight(() => (${OPTIONS}), mod.default ?? {});`,
         'if (import.meta.hot) { import.meta.hot.accept(); }',
       ].join('\n'),
       map: null,
@@ -61,10 +61,10 @@ describe('sentryCloudflareVitePlugin', () => {
 
     expect(transform(code, '\0@astrojs-ssr-virtual-entry', { importServerInit: true })).toEqual({
       code: [
-        'import "virtual:@sentry/astro/server-init";',
-        "import { withSentry } from '@sentry/cloudflare';",
+        'import "virtual:@mytracelight/astro/server-init";',
+        "import { withMyTraceLight } from '@mytracelight/cloudflare';",
         'const _exports = createExports(manifest);',
-        `export default withSentry(() => (${OPTIONS}), _exports.default);`,
+        `export default withMyTraceLight(() => (${OPTIONS}), _exports.default);`,
       ].join('\n'),
       map: null,
     });

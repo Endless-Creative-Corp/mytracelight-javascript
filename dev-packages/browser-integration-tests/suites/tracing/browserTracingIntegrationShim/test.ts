@@ -1,18 +1,18 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../utils/helpers';
 
 // Skip in tracing tests
-sentryTest.skip(!shouldSkipTracingTest());
+mytracelightTest.skip(!shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   'exports a shim browserTracingIntegration() integration for non-tracing bundles',
   async ({ getLocalTestUrl, page }) => {
     const consoleMessages: string[] = [];
     page.on('console', msg => consoleMessages.push(msg.text()));
 
     let requestCount = 0;
-    await page.route(/^https:\/\/dsn\.ingest\.sentry\.io\//, route => {
+    await page.route(/^https:\/\/dsn\.ingest\.mytracelight\.io\//, route => {
       requestCount++;
       return route.fulfill({
         status: 200,

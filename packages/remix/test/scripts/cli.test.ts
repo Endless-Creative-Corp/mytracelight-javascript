@@ -11,7 +11,7 @@ describe('cli', () => {
   let binDir: string;
 
   beforeAll(() => {
-    binDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-remix-cli-'));
+    binDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-remix-cli-'));
     for (const name of Object.keys(bin)) {
       fs.symlinkSync(CLI, path.join(binDir, name));
     }
@@ -26,24 +26,24 @@ describe('cli', () => {
     return stdout + stderr;
   }
 
-  it('has a single bin target so that `npx @sentry/remix` can resolve it', () => {
+  it('has a single bin target so that `npx @mytracelight/remix` can resolve it', () => {
     expect(new Set(Object.values(bin))).toEqual(new Set(['scripts/cli.mjs']));
   });
 
   it('runs the classic script by default', () => {
-    expect(run(path.join(binDir, 'sentry-upload-sourcemaps'), '--upload-sourcemaps', '--help')).toContain(
-      'Usage: npx @sentry/remix --upload-sourcemaps',
+    expect(run(path.join(binDir, 'mytracelight-upload-sourcemaps'), '--upload-sourcemaps', '--help')).toContain(
+      'Usage: npx @mytracelight/remix --upload-sourcemaps',
     );
   });
 
   it('runs the Remix 3 script through its bin name', () => {
-    expect(run(path.join(binDir, 'sentry-remix-v3-upload-sourcemaps'))).toContain('at least one --entry is required');
+    expect(run(path.join(binDir, 'mytracelight-remix-v3-upload-sourcemaps'))).toContain('at least one --entry is required');
   });
 
   it.each([['--entry', 'app/entry.ts'], ['--entry=app/entry.ts']])(
     'runs the Remix 3 script for `%s` when the bin name is lost',
     (...args) => {
-      expect(run(CLI, ...args, '--unknown')).toContain("[sentry] Unknown option '--unknown'");
+      expect(run(CLI, ...args, '--unknown')).toContain("[mytracelight] Unknown option '--unknown'");
     },
   );
 });

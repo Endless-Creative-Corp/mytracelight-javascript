@@ -1,10 +1,10 @@
 {
-  "name": "@sentry/node-native",
+  "name": "@mytracelight/node-native",
   "version": "11.27.0",
-  "description": "Native Tools for the Official Sentry Node.js SDK",
-  "repository": "git://github.com/getsentry/sentry-javascript.git",
-  "homepage": "https://github.com/getsentry/sentry-javascript/tree/master/packages/node-native",
-  "author": "Sentry",
+  "description": "Native Tools for the Official MyTraceLight Node.js SDK",
+  "repository": "git://github.com/enrichoalkalas01/mytracelight-javascript.git",
+  "homepage": "https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/node-native",
+  "author": "MyTraceLight",
   "license": "MIT",
   "main": "build/cjs/index.js",
   "module": "build/esm/index.js",
@@ -54,11 +54,11 @@
   },
   "dependencies": {
     "@sentry/node-native-stacktrace": "^0.5.1",
-    "@sentry/core": "11.27.0",
-    "@sentry/node": "11.27.0"
+    "@mytracelight/core": "11.27.0",
+    "@mytracelight/node": "11.27.0"
   },
   "devDependencies": {
-    "@sentry-internal/rollup-utils": "11.27.0",
+    "@mytracelight-internal/rollup-utils": "11.27.0",
     "@types/node": "^20.19.0"
   },
   "sideEffects": false,

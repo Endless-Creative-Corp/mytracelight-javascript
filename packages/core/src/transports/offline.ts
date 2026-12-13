@@ -46,7 +46,7 @@ export interface OfflineTransportOptions extends InternalBaseTransportOptions {
   shouldStore?: (envelope: Envelope, error: Error, retryDelay: number) => boolean | Promise<boolean>;
 
   /**
-   * Should an attempt be made to send the envelope to Sentry.
+   * Should an attempt be made to send the envelope to MyTraceLight.
    *
    * If this function is supplied and returns false, `shouldStore` will be called to determine if the envelope should be stored.
    *

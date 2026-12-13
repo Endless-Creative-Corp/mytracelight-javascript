@@ -1,16 +1,16 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 window._testBaseTimestamp = performance.timeOrigin / 1000;
 
-Sentry.init({
+MyTraceLight.init({
   traceLifecycle: 'static',
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
-  integrations: [Sentry.browserTracingIntegration({ enableReportPageLoaded: true })],
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
+  integrations: [MyTraceLight.browserTracingIntegration({ enableReportPageLoaded: true })],
   tracesSampleRate: 1,
   debug: true,
 });
 
 setTimeout(() => {
-  Sentry.reportPageLoaded();
+  MyTraceLight.reportPageLoaded();
 }, 2500);

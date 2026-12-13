@@ -8,8 +8,8 @@ import {
   SENTRY_SEGMENT_NAME_SOURCE,
 } from '@sentry/conventions/attributes';
 import { MIDDLEWARE } from '@sentry/conventions/op';
-import type { Client } from '@sentry/core';
-import { addChildSpanToSpan, GLOBAL_OBJ, SentrySpan, spanToStaticSpanJSON } from '@sentry/core';
+import type { Client } from '@mytracelight/core';
+import { addChildSpanToSpan, GLOBAL_OBJ, MyTraceLightSpan, spanToStaticSpanJSON } from '@mytracelight/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ATTR_NEXT_SPAN_NAME, ATTR_NEXT_SPAN_TYPE } from '../../src/common/nextSpanAttributes';
 import { handleOnSpanStart } from '../../src/server/serverSpanHooks';
@@ -20,7 +20,7 @@ const globalWithInjectedValues = GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryRout
 
 describe('handleOnSpanStart', () => {
   it('names the root span after the middleware when Next.js started the root span', () => {
-    const middlewareSpan = new SentrySpan({
+    const middlewareSpan = new MyTraceLightSpan({
       sampled: true,
       name: 'middleware GET',
       attributes: { 'next.span_type': 'Middleware.execute', 'next.span_name': 'middleware GET' },
@@ -49,7 +49,7 @@ describe('handleOnSpanStart', () => {
         staticRoutes: [],
         dynamicRoutes: [{ path: '/users/:id', regex: '^/users/([^/]+)$', paramNames: ['id'] }],
       });
-      const middlewareSpan = new SentrySpan({
+      const middlewareSpan = new MyTraceLightSpan({
         sampled: true,
         name: 'middleware GET',
         attributes: {
@@ -72,8 +72,8 @@ describe('handleOnSpanStart', () => {
         staticRoutes: [],
         dynamicRoutes: [{ path: '/users/:id', regex: '^/users/([^/]+)$', paramNames: ['id'] }],
       });
-      const rootSpan = new SentrySpan({ sampled: true, name: 'GET', attributes: { [HTTP_REQUEST_METHOD]: 'GET' } });
-      const middlewareSpan = new SentrySpan({
+      const rootSpan = new MyTraceLightSpan({ sampled: true, name: 'GET', attributes: { [HTTP_REQUEST_METHOD]: 'GET' } });
+      const middlewareSpan = new MyTraceLightSpan({
         sampled: true,
         name: 'middleware GET',
         attributes: {
@@ -94,7 +94,7 @@ describe('handleOnSpanStart', () => {
         staticRoutes: [],
         dynamicRoutes: [{ path: '/users/:id', regex: '^/users/([^/]+)$', paramNames: ['id'] }],
       });
-      const rootSpan = new SentrySpan({
+      const rootSpan = new MyTraceLightSpan({
         sampled: true,
         name: 'GET',
         attributes: {
@@ -117,7 +117,7 @@ describe('handleOnSpanStart', () => {
         staticRoutes: [{ path: '/pricing' }],
         dynamicRoutes: [],
       });
-      const rootSpan = new SentrySpan({
+      const rootSpan = new MyTraceLightSpan({
         sampled: true,
         name: 'GET',
         attributes: {
@@ -127,7 +127,7 @@ describe('handleOnSpanStart', () => {
           [HTTP_TARGET]: '/pricing',
         },
       });
-      const middlewareSpan = new SentrySpan({
+      const middlewareSpan = new MyTraceLightSpan({
         sampled: true,
         name: 'middleware GET',
         attributes: {
@@ -150,17 +150,17 @@ describe('handleOnSpanStart', () => {
   });
 
   it('does not rename the root span of a proxy run after a route span inside it', () => {
-    const rootSpan = new SentrySpan({
+    const rootSpan = new MyTraceLightSpan({
       sampled: true,
       name: 'GET',
       attributes: { 'next.span_type': 'Next.request', [HTTP_REQUEST_METHOD]: 'GET' },
     });
-    const middlewareSpan = new SentrySpan({
+    const middlewareSpan = new MyTraceLightSpan({
       sampled: true,
       name: 'middleware GET',
       attributes: { 'next.span_type': 'Middleware.execute', 'next.span_name': 'middleware GET' },
     });
-    const routeSpan = new SentrySpan({ sampled: true, name: 'route', attributes: { 'next.route': '/api/endpoint' } });
+    const routeSpan = new MyTraceLightSpan({ sampled: true, name: 'route', attributes: { 'next.route': '/api/endpoint' } });
     addChildSpanToSpan(rootSpan, middlewareSpan);
     addChildSpanToSpan(middlewareSpan, routeSpan);
 
@@ -171,8 +171,8 @@ describe('handleOnSpanStart', () => {
   });
 
   it('names a root span that another SDK started after the middleware', () => {
-    const rootSpan = new SentrySpan({ sampled: true, name: 'GET', attributes: { [HTTP_REQUEST_METHOD]: 'GET' } });
-    const middlewareSpan = new SentrySpan({
+    const rootSpan = new MyTraceLightSpan({ sampled: true, name: 'GET', attributes: { [HTTP_REQUEST_METHOD]: 'GET' } });
+    const middlewareSpan = new MyTraceLightSpan({
       sampled: true,
       name: 'middleware GET',
       attributes: { 'next.span_type': 'Middleware.execute', 'next.span_name': 'middleware GET' },
@@ -191,8 +191,8 @@ describe('handleOnSpanStart', () => {
   });
 
   it('sets the middleware op on the middleware span when another SDK started the root span', () => {
-    const rootSpan = new SentrySpan({ sampled: true, name: 'GET', attributes: { [HTTP_REQUEST_METHOD]: 'GET' } });
-    const middlewareSpan = new SentrySpan({
+    const rootSpan = new MyTraceLightSpan({ sampled: true, name: 'GET', attributes: { [HTTP_REQUEST_METHOD]: 'GET' } });
+    const middlewareSpan = new MyTraceLightSpan({
       sampled: true,
       name: 'middleware GET',
       attributes: { 'next.span_type': 'Middleware.execute', 'next.span_name': 'middleware GET' },
@@ -205,13 +205,13 @@ describe('handleOnSpanStart', () => {
   });
 
   it('names a root span that another SDK started after the route once a route span starts behind the middleware', () => {
-    const rootSpan = new SentrySpan({ sampled: true, name: 'GET', attributes: { [HTTP_REQUEST_METHOD]: 'GET' } });
-    const middlewareSpan = new SentrySpan({
+    const rootSpan = new MyTraceLightSpan({ sampled: true, name: 'GET', attributes: { [HTTP_REQUEST_METHOD]: 'GET' } });
+    const middlewareSpan = new MyTraceLightSpan({
       sampled: true,
       name: 'middleware GET',
       attributes: { 'next.span_type': 'Middleware.execute', 'next.span_name': 'middleware GET' },
     });
-    const routeSpan = new SentrySpan({
+    const routeSpan = new MyTraceLightSpan({
       sampled: true,
       name: 'executing api route (app) /api/endpoint/route',
       attributes: { 'next.span_type': 'AppRouteRouteHandlers.runHandler', 'next.route': '/api/endpoint/route' },
@@ -229,13 +229,13 @@ describe('handleOnSpanStart', () => {
   });
 
   it('keeps the middleware name of a root span that another SDK started when Next.js renders an error page', () => {
-    const rootSpan = new SentrySpan({ sampled: true, name: 'GET', attributes: { [HTTP_REQUEST_METHOD]: 'GET' } });
-    const middlewareSpan = new SentrySpan({
+    const rootSpan = new MyTraceLightSpan({ sampled: true, name: 'GET', attributes: { [HTTP_REQUEST_METHOD]: 'GET' } });
+    const middlewareSpan = new MyTraceLightSpan({
       sampled: true,
       name: 'middleware GET',
       attributes: { 'next.span_type': 'Middleware.execute', 'next.span_name': 'middleware GET' },
     });
-    const errorPageSpan = new SentrySpan({
+    const errorPageSpan = new MyTraceLightSpan({
       sampled: true,
       name: 'resolve page components',
       attributes: { 'next.span_type': 'NextNodeServer.findPageComponents', 'next.route': '/500' },
@@ -252,8 +252,8 @@ describe('handleOnSpanStart', () => {
   });
 
   it('names a root span that another SDK started after an error page when no middleware ran', () => {
-    const rootSpan = new SentrySpan({ sampled: true, name: 'GET', attributes: { [HTTP_REQUEST_METHOD]: 'GET' } });
-    const errorPageSpan = new SentrySpan({
+    const rootSpan = new MyTraceLightSpan({ sampled: true, name: 'GET', attributes: { [HTTP_REQUEST_METHOD]: 'GET' } });
+    const errorPageSpan = new MyTraceLightSpan({
       sampled: true,
       name: 'resolve page components',
       attributes: { 'next.span_type': 'NextNodeServer.findPageComponents', 'next.route': '/500' },
@@ -266,13 +266,13 @@ describe('handleOnSpanStart', () => {
   });
 
   it('names a root span that another SDK started after the 404 page behind the middleware', () => {
-    const rootSpan = new SentrySpan({ sampled: true, name: 'GET', attributes: { [HTTP_REQUEST_METHOD]: 'GET' } });
-    const middlewareSpan = new SentrySpan({
+    const rootSpan = new MyTraceLightSpan({ sampled: true, name: 'GET', attributes: { [HTTP_REQUEST_METHOD]: 'GET' } });
+    const middlewareSpan = new MyTraceLightSpan({
       sampled: true,
       name: 'middleware GET',
       attributes: { 'next.span_type': 'Middleware.execute', 'next.span_name': 'middleware GET' },
     });
-    const notFoundPageSpan = new SentrySpan({
+    const notFoundPageSpan = new MyTraceLightSpan({
       sampled: true,
       name: 'resolve page components',
       attributes: { 'next.span_type': 'NextNodeServer.findPageComponents', 'next.route': '/_not-found' },
@@ -289,12 +289,12 @@ describe('handleOnSpanStart', () => {
   });
 
   it('keeps the route of a root span that another SDK started when the middleware starts', () => {
-    const rootSpan = new SentrySpan({
+    const rootSpan = new MyTraceLightSpan({
       sampled: true,
       name: 'GET /api/endpoint',
       attributes: { [HTTP_REQUEST_METHOD]: 'GET', [HTTP_ROUTE]: '/api/endpoint' },
     });
-    const middlewareSpan = new SentrySpan({
+    const middlewareSpan = new MyTraceLightSpan({
       sampled: true,
       name: 'middleware GET',
       attributes: { 'next.span_type': 'Middleware.execute', 'next.span_name': 'middleware GET' },

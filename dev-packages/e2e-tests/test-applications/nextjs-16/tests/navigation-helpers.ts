@@ -1,4 +1,4 @@
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 export function waitForNavigationSpan(name: string, navigationType: string) {
   return waitForStreamedSpan('nextjs-16', span => {

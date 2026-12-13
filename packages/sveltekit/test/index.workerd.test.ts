@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getCloudflareExecutionContext, setCloudflareExecutionContextFallback } from '../src/server-common/utils';
-// Loaded for its side effect: `index.workerd` re-exports this, and its `@sentry/cloudflare` graph
+// Loaded for its side effect: `index.workerd` re-exports this, and its `@mytracelight/cloudflare` graph
 // is the bulk of the import each test makes. Transforming it charged the first test, which timed
 // out on slower CI runners. Importing the re-exported module rather than `index.workerd` itself
 // leaves the registry state the tests depend on alone: they need their own `cloudflare:workers`
@@ -18,8 +18,8 @@ describe('workerd entry point', () => {
     const waitUntil = vi.fn();
     vi.doMock('cloudflare:workers', () => ({ waitUntil }));
 
-    const { initCloudflareSentryHandle } = await import('../src/index.workerd');
-    initCloudflareSentryHandle({});
+    const { initCloudflareMyTraceLightHandle } = await import('../src/index.workerd');
+    initCloudflareMyTraceLightHandle({});
 
     const context = getCloudflareExecutionContext(undefined);
     const task = Promise.resolve();
@@ -30,8 +30,8 @@ describe('workerd entry point', () => {
 
   it('still prefers the execution context on `platform`', async () => {
     vi.doMock('cloudflare:workers', () => ({ waitUntil: vi.fn() }));
-    const { initCloudflareSentryHandle } = await import('../src/index.workerd');
-    initCloudflareSentryHandle({});
+    const { initCloudflareMyTraceLightHandle } = await import('../src/index.workerd');
+    initCloudflareMyTraceLightHandle({});
 
     const ctx = { waitUntil: vi.fn() };
 
@@ -40,8 +40,8 @@ describe('workerd entry point', () => {
 
   it('resolves no execution context on runtimes where `waitUntil` is not importable', async () => {
     vi.doMock('cloudflare:workers', () => ({}));
-    const { initCloudflareSentryHandle } = await import('../src/index.workerd');
-    initCloudflareSentryHandle({});
+    const { initCloudflareMyTraceLightHandle } = await import('../src/index.workerd');
+    initCloudflareMyTraceLightHandle({});
 
     expect(getCloudflareExecutionContext(undefined)).toBeUndefined();
   });

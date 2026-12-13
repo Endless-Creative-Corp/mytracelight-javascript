@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/node';
-import { loggingTransport, startExpressServerAndSendPortToRunner } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { loggingTransport, startExpressServerAndSendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   release: '1.0',
   transport: loggingTransport,
   // Each request captures the same error, which Dedupe would drop after the first request.
@@ -14,8 +14,8 @@ import express from 'express';
 const app = express();
 
 app.get('/test', (_req, res) => {
-  Sentry.captureException(new Error('test error'));
-  const traceId = Sentry.getCurrentScope().getPropagationContext().traceId;
+  MyTraceLight.captureException(new Error('test error'));
+  const traceId = MyTraceLight.getCurrentScope().getPropagationContext().traceId;
   res.json({ traceId });
 });
 

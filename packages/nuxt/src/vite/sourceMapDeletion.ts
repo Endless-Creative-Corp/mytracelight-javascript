@@ -1,21 +1,21 @@
 import {
-  createSentryBuildPluginManager,
+  createMyTraceLightBuildPluginManager,
   globFiles,
   type InternalOptions,
   type Options,
-} from '@sentry/bundler-plugins/core';
+} from '@mytracelight/bundler-plugins/core';
 import type { NitroConfig } from 'nitropack';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 /**
- * The sides whose source maps only exist because Sentry enabled them, and where Nitro writes them once it is set
+ * The sides whose source maps only exist because MyTraceLight enabled them, and where Nitro writes them once it is set
  * up. `publicDir` is only set for a builder other than Vite, where no Vite plugin removes the client maps.
  */
 export type DeletionFallback = { client: boolean; server: boolean; serverDir?: string; publicDir?: string };
 
 /**
- * Globs for the source maps in Nitro's output directories of the sides whose source maps only exist because Sentry
+ * Globs for the source maps in Nitro's output directories of the sides whose source maps only exist because MyTraceLight
  * enabled them. Empty until Nitro is set up. With the Vite builder, the Vite plugin removes the client maps itself.
  *
  * `sourcemaps.delete` replaces that rule: `true` covers both sides, `false` none.
@@ -69,19 +69,19 @@ export function isViteBuilder(nuxt: { options: { builder?: unknown } }): boolean
   return builder === undefined || builder === 'vite' || builder === '@nuxt/vite-builder';
 }
 
-export function logSentryEnabledSourceMaps(fallback: DeletionFallback, deleteOption?: boolean): void {
+export function logMyTraceLightEnabledSourceMaps(fallback: DeletionFallback, deleteOption?: boolean): void {
   for (const side of ['client', 'server'] as const) {
     if (fallback[side] && deleteOption !== undefined) {
       console.log(
-        `[Sentry] We enabled \`'hidden'\` source maps for your ${side}-side build. ${
+        `[MyTraceLight] We enabled \`'hidden'\` source maps for your ${side}-side build. ${
           deleteOption
-            ? 'Sentry deletes them from the build output.'
+            ? 'MyTraceLight deletes them from the build output.'
             : 'They stay in the build output, because `sourcemaps.delete` is `false`.'
         }`,
       );
     } else if (fallback[side]) {
       console.log(
-        `[Sentry] We enabled \`'hidden'\` source maps for your ${side}-side build. Sentry deletes them after the upload. Set \`sourcemaps.delete: false\` to keep them.`,
+        `[MyTraceLight] We enabled \`'hidden'\` source maps for your ${side}-side build. MyTraceLight deletes them after the upload. Set \`sourcemaps.delete: false\` to keep them.`,
       );
     }
   }
@@ -93,7 +93,7 @@ function toGlobPath(directory: string): string {
 }
 
 /**
- * Options for the Vite plugin of the client build. It removes the client maps Sentry enabled, unless the
+ * Options for the Vite plugin of the client build. It removes the client maps MyTraceLight enabled, unless the
  * user set `filesToDeleteAfterUpload`. The user's glob runs in the Nitro build instead, because a broad
  * glob would also match the SSR maps Nitro still needs. The SDK never read the user's
  * `deleteSourcemapsAfterUpload`, and `delete` replaces it.
@@ -185,12 +185,12 @@ export async function deleteSourceMapsAfterBuild(options: InternalOptions): Prom
     },
   };
 
-  const sentryBuildPluginManager = createSentryBuildPluginManager(deletionOptions, {
+  const mytracelightBuildPluginManager = createMyTraceLightBuildPluginManager(deletionOptions, {
     buildTool: 'nuxt',
-    loggerPrefix: '[Sentry Nuxt]',
+    loggerPrefix: '[MyTraceLight Nuxt]',
   });
 
-  await sentryBuildPluginManager.deleteArtifacts();
+  await mytracelightBuildPluginManager.deleteArtifacts();
 }
 
 /**
@@ -218,7 +218,7 @@ export async function deletePublicSourceMaps(options: InternalOptions, publicDir
 
 function logDebug(options: Options, ...messages: unknown[]): void {
   if (options.debug) {
-    console.log('[Sentry]', ...messages);
+    console.log('[MyTraceLight]', ...messages);
   }
 }
 

@@ -17,8 +17,8 @@ import {
   isObjectLike,
   _INTERNAL_safeDateNow as safeDateNow,
   startInactiveSpan,
-} from '@sentry/core';
-import { flushIfServerless } from '@sentry/core/server';
+} from '@mytracelight/core';
+import { flushIfServerless } from '@mytracelight/core/server';
 import { bindTracingChannelToSpan } from '../../tracing-channel';
 import * as diagnosticsChannel from '../../utils/diagnosticsChannel';
 import type { UnstorageTraceContext } from './nitroTypes';
@@ -26,7 +26,7 @@ import type { UnstorageTraceContext } from './nitroTypes';
 const ORIGIN = 'auto.cache.nitro';
 
 type GlobalWithStorageChannels = typeof GLOBAL_OBJ & {
-  __SENTRY_NITRO_STORAGE_CHANNELS_INSTRUMENTED__?: boolean;
+  __MYTRACELIGHT_NITRO_STORAGE_CHANNELS_INSTRUMENTED__?: boolean;
 };
 
 const TRACED_OPERATIONS = [
@@ -67,11 +67,11 @@ const OPERATION_SPAN_OPS = {
 const CACHED_FN_HANDLERS_RE = /^nitro:(functions|handlers):/i;
 
 /**
- * Subscribes to unstorage tracing channels and creates Sentry spans for storage operations.
+ * Subscribes to unstorage tracing channels and creates MyTraceLight spans for storage operations.
  */
 export function captureStorageEvents(): void {
   const globalWithStorageChannels = GLOBAL_OBJ as GlobalWithStorageChannels;
-  if (globalWithStorageChannels.__SENTRY_NITRO_STORAGE_CHANNELS_INSTRUMENTED__) {
+  if (globalWithStorageChannels.__MYTRACELIGHT_NITRO_STORAGE_CHANNELS_INSTRUMENTED__) {
     return;
   }
 
@@ -79,7 +79,7 @@ export function captureStorageEvents(): void {
     setupStorageTracingChannel(operation);
   }
 
-  globalWithStorageChannels.__SENTRY_NITRO_STORAGE_CHANNELS_INSTRUMENTED__ = true;
+  globalWithStorageChannels.__MYTRACELIGHT_NITRO_STORAGE_CHANNELS_INSTRUMENTED__ = true;
 }
 
 function setupStorageTracingChannel(operation: TracedOperation): void {

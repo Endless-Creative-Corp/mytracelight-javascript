@@ -2,12 +2,12 @@
 // Although this is not ideal, this is the best we can do until we have a better way to test cloudflare workers.
 
 import type { ExecutionContext } from '@cloudflare/workers-types';
-import type { Event } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
-import { flushIfServerless } from '@sentry/core/server';
+import type { Event } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
+import { flushIfServerless } from '@mytracelight/core/server';
 import { SENTRY_KIND } from '@sentry/conventions/attributes';
 import { beforeAll, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
-import { setAsyncLocalStorageAsyncContextStrategy } from '@sentry/server-utils/no-diagnostic-channels';
+import { setAsyncLocalStorageAsyncContextStrategy } from '@mytracelight/server-utils/no-diagnostic-channels';
 import type { CloudflareOptions } from '../src/client';
 import { CloudflareClient } from '../src/client';
 import { httpServerIntegration } from '../src/integrations/httpServer';
@@ -15,7 +15,7 @@ import { wrapRequestHandler } from '../src/request';
 import { _clearGlobalClientCache, init } from '../src/sdk';
 
 const MOCK_OPTIONS: CloudflareOptions = {
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   traceLifecycle: 'static',
   cacheClient: false,
 };
@@ -26,7 +26,7 @@ function addDelayedWaitUntil(context: ExecutionContext) {
   context.waitUntil(new Promise<void>(resolve => setTimeout(() => resolve())));
 }
 
-describe('withSentry', () => {
+describe('withMyTraceLight', () => {
   beforeAll(() => {
     setAsyncLocalStorageAsyncContextStrategy();
   });
@@ -47,8 +47,8 @@ describe('withSentry', () => {
         },
         () => {
           // Read the name while the request is in flight: the gate applies at span start.
-          const activeSpan = SentryCore.getActiveSpan();
-          spanName = activeSpan ? SentryCore.spanToJSON(SentryCore.getRootSpan(activeSpan)).name : undefined;
+          const activeSpan = MyTraceLightCore.getActiveSpan();
+          spanName = activeSpan ? MyTraceLightCore.spanToJSON(MyTraceLightCore.getRootSpan(activeSpan)).name : undefined;
           return new Response('test');
         },
       );
@@ -117,7 +117,7 @@ describe('withSentry', () => {
   });
 
   test('creates a cloudflare client and sets it on the handler', async () => {
-    const initAndBindSpy = vi.spyOn(SentryCore, 'initAndBind');
+    const initAndBindSpy = vi.spyOn(MyTraceLightCore, 'initAndBind');
     await wrapRequestHandler(
       { options: MOCK_OPTIONS, request: new Request('https://example.com'), context: createMockExecutionContext() },
       () => new Response('test'),
@@ -129,7 +129,7 @@ describe('withSentry', () => {
 
   test('flush must be called when all waitUntil are done', async () => {
     // Spy on Client.prototype.flush and mock it to resolve immediately to avoid timeout issues with fake timers
-    const flushSpy = vi.spyOn(SentryCore.Client.prototype, 'flush').mockResolvedValue(true);
+    const flushSpy = vi.spyOn(MyTraceLightCore.Client.prototype, 'flush').mockResolvedValue(true);
     vi.useFakeTimers();
     onTestFinished(() => {
       vi.useRealTimers();
@@ -178,13 +178,13 @@ describe('withSentry', () => {
 
   describe('scope instrumentation', () => {
     test('adds cloud resource context', async () => {
-      let sentryEvent: Event = {};
+      let mytracelightEvent: Event = {};
       await wrapRequestHandler(
         {
           options: {
             ...MOCK_OPTIONS,
             beforeSend(event) {
-              sentryEvent = event;
+              mytracelightEvent = event;
               return null;
             },
           },
@@ -192,22 +192,22 @@ describe('withSentry', () => {
           context: createMockExecutionContext(),
         },
         () => {
-          SentryCore.captureMessage('cloud resource');
+          MyTraceLightCore.captureMessage('cloud resource');
           return new Response('test');
         },
       );
 
-      expect(sentryEvent.contexts?.cloud_resource).toEqual({ 'cloud.provider': 'cloudflare' });
+      expect(mytracelightEvent.contexts?.cloud_resource).toEqual({ 'cloud.provider': 'cloudflare' });
     });
 
     test('adds request information', async () => {
-      let sentryEvent: Event = {};
+      let mytracelightEvent: Event = {};
       await wrapRequestHandler(
         {
           options: {
             ...MOCK_OPTIONS,
             beforeSend(event) {
-              sentryEvent = event;
+              mytracelightEvent = event;
               return null;
             },
           },
@@ -215,12 +215,12 @@ describe('withSentry', () => {
           context: createMockExecutionContext(),
         },
         () => {
-          SentryCore.captureMessage('request');
+          MyTraceLightCore.captureMessage('request');
           return new Response('test');
         },
       );
 
-      expect(sentryEvent.sdkProcessingMetadata?.normalizedRequest).toEqual({
+      expect(mytracelightEvent.sdkProcessingMetadata?.normalizedRequest).toEqual({
         headers: {},
         url: 'https://example.com/',
         method: 'GET',
@@ -233,13 +233,13 @@ describe('withSentry', () => {
         timezone: 'UTC',
       };
 
-      let sentryEvent: Event = {};
+      let mytracelightEvent: Event = {};
       await wrapRequestHandler(
         {
           options: {
             ...MOCK_OPTIONS,
             beforeSend(event) {
-              sentryEvent = event;
+              mytracelightEvent = event;
               return null;
             },
           },
@@ -247,16 +247,16 @@ describe('withSentry', () => {
           context: createMockExecutionContext(),
         },
         () => {
-          SentryCore.captureMessage('culture');
+          MyTraceLightCore.captureMessage('culture');
           return new Response('test');
         },
       );
 
-      expect(sentryEvent.contexts?.culture).toEqual({ timezone: 'UTC' });
+      expect(mytracelightEvent.contexts?.culture).toEqual({ timezone: 'UTC' });
     });
 
     test('captures request body by default (all body types included by default)', async () => {
-      let sentryEvent: Event = {};
+      let mytracelightEvent: Event = {};
       const context = createMockExecutionContext();
 
       await wrapRequestHandler(
@@ -264,7 +264,7 @@ describe('withSentry', () => {
           options: {
             ...MOCK_OPTIONS,
             beforeSend(event) {
-              sentryEvent = event;
+              mytracelightEvent = event;
               return null;
             },
           },
@@ -276,18 +276,18 @@ describe('withSentry', () => {
           context,
         },
         () => {
-          SentryCore.captureMessage('request body');
+          MyTraceLightCore.captureMessage('request body');
           return new Response('test');
         },
       );
 
-      expect(sentryEvent.sdkProcessingMetadata?.normalizedRequest?.data).toEqual(
+      expect(mytracelightEvent.sdkProcessingMetadata?.normalizedRequest?.data).toEqual(
         JSON.stringify({ username: 'test', data: 'value' }),
       );
     });
 
     test('does not capture request body when dataCollection.httpBodies excludes incomingRequest', async () => {
-      let sentryEvent: Event = {};
+      let mytracelightEvent: Event = {};
       const context = createMockExecutionContext();
 
       await wrapRequestHandler(
@@ -296,7 +296,7 @@ describe('withSentry', () => {
             ...MOCK_OPTIONS,
             dataCollection: { httpBodies: [] },
             beforeSend(event) {
-              sentryEvent = event;
+              mytracelightEvent = event;
               return null;
             },
           },
@@ -308,16 +308,16 @@ describe('withSentry', () => {
           context,
         },
         () => {
-          SentryCore.captureMessage('request body');
+          MyTraceLightCore.captureMessage('request body');
           return new Response('test');
         },
       );
 
-      expect(sentryEvent.sdkProcessingMetadata?.normalizedRequest?.data).toBeUndefined();
+      expect(mytracelightEvent.sdkProcessingMetadata?.normalizedRequest?.data).toBeUndefined();
     });
 
     test('captures cookies with denylist filtering by default', async () => {
-      let sentryEvent: Event = {};
+      let mytracelightEvent: Event = {};
 
       await wrapRequestHandler(
         {
@@ -325,7 +325,7 @@ describe('withSentry', () => {
             ...MOCK_OPTIONS,
             dataCollection: { httpBodies: [] },
             beforeSend(event) {
-              sentryEvent = event;
+              mytracelightEvent = event;
               return null;
             },
           },
@@ -333,16 +333,16 @@ describe('withSentry', () => {
           context: createMockExecutionContext(),
         },
         () => {
-          SentryCore.captureMessage('request body');
+          MyTraceLightCore.captureMessage('request body');
           return new Response('test');
         },
       );
 
-      expect(sentryEvent.request?.cookies).toEqual({ foo: 'bar', session: '[Filtered]' });
+      expect(mytracelightEvent.request?.cookies).toEqual({ foo: 'bar', session: '[Filtered]' });
     });
 
     test('explicit maxRequestBodySize overrides dataCollection.httpBodies', async () => {
-      let sentryEvent: Event = {};
+      let mytracelightEvent: Event = {};
       const context = createMockExecutionContext();
 
       await wrapRequestHandler(
@@ -352,7 +352,7 @@ describe('withSentry', () => {
             dataCollection: { httpBodies: [] },
             integrations: [httpServerIntegration({ maxRequestBodySize: 'medium' })],
             beforeSend(event) {
-              sentryEvent = event;
+              mytracelightEvent = event;
               return null;
             },
           },
@@ -364,12 +364,12 @@ describe('withSentry', () => {
           context,
         },
         () => {
-          SentryCore.captureMessage('request body');
+          MyTraceLightCore.captureMessage('request body');
           return new Response('test');
         },
       );
 
-      expect(sentryEvent.sdkProcessingMetadata?.normalizedRequest?.data).toEqual(JSON.stringify({ key: 'value' }));
+      expect(mytracelightEvent.sdkProcessingMetadata?.normalizedRequest?.data).toEqual(JSON.stringify({ key: 'value' }));
     });
 
     test.each([
@@ -381,7 +381,7 @@ describe('withSentry', () => {
         },
       ],
     ])('does not capture the body when ignoreRequestBody %s', async (_label, ignoreRequestBody) => {
-      let sentryEvent: Event = {};
+      let mytracelightEvent: Event = {};
 
       const response = await wrapRequestHandler(
         {
@@ -389,7 +389,7 @@ describe('withSentry', () => {
             ...MOCK_OPTIONS,
             integrations: [httpServerIntegration({ ignoreRequestBody })],
             beforeSend(event) {
-              sentryEvent = event;
+              mytracelightEvent = event;
               return null;
             },
           },
@@ -401,18 +401,18 @@ describe('withSentry', () => {
           context: createMockExecutionContext(),
         },
         () => {
-          SentryCore.captureMessage('request body');
+          MyTraceLightCore.captureMessage('request body');
           return new Response('test');
         },
       );
 
       expect(await response.text()).toBe('test');
-      expect(sentryEvent.message).toBe('request body');
-      expect(sentryEvent.sdkProcessingMetadata?.normalizedRequest?.data).toBeUndefined();
+      expect(mytracelightEvent.message).toBe('request body');
+      expect(mytracelightEvent.sdkProcessingMetadata?.normalizedRequest?.data).toBeUndefined();
     });
 
     test('does not capture cookies when dataCollection.cookies is disabled', async () => {
-      let sentryEvent: Event = {};
+      let mytracelightEvent: Event = {};
 
       await wrapRequestHandler(
         {
@@ -420,7 +420,7 @@ describe('withSentry', () => {
             ...MOCK_OPTIONS,
             dataCollection: { cookies: false },
             beforeSend(event) {
-              sentryEvent = event;
+              mytracelightEvent = event;
               return null;
             },
           },
@@ -428,16 +428,16 @@ describe('withSentry', () => {
           context: createMockExecutionContext(),
         },
         () => {
-          SentryCore.captureMessage('cookies');
+          MyTraceLightCore.captureMessage('cookies');
           return new Response('test');
         },
       );
 
-      expect(sentryEvent.request?.cookies).toBeUndefined();
+      expect(mytracelightEvent.request?.cookies).toBeUndefined();
     });
 
     test('does not capture request body for GET requests', async () => {
-      let sentryEvent: Event = {};
+      let mytracelightEvent: Event = {};
       const context = createMockExecutionContext();
 
       await wrapRequestHandler(
@@ -445,7 +445,7 @@ describe('withSentry', () => {
           options: {
             ...MOCK_OPTIONS,
             beforeSend(event) {
-              sentryEvent = event;
+              mytracelightEvent = event;
               return null;
             },
           },
@@ -453,16 +453,16 @@ describe('withSentry', () => {
           context,
         },
         () => {
-          SentryCore.captureMessage('get request');
+          MyTraceLightCore.captureMessage('get request');
           return new Response('test');
         },
       );
 
-      expect(sentryEvent.sdkProcessingMetadata?.normalizedRequest?.data).toBeUndefined();
+      expect(mytracelightEvent.sdkProcessingMetadata?.normalizedRequest?.data).toBeUndefined();
     });
 
     test('does not capture request body for HEAD requests', async () => {
-      let sentryEvent: Event = {};
+      let mytracelightEvent: Event = {};
       const context = createMockExecutionContext();
 
       await wrapRequestHandler(
@@ -470,7 +470,7 @@ describe('withSentry', () => {
           options: {
             ...MOCK_OPTIONS,
             beforeSend(event) {
-              sentryEvent = event;
+              mytracelightEvent = event;
               return null;
             },
           },
@@ -478,16 +478,16 @@ describe('withSentry', () => {
           context,
         },
         () => {
-          SentryCore.captureMessage('head request');
+          MyTraceLightCore.captureMessage('head request');
           return new Response('test');
         },
       );
 
-      expect(sentryEvent.sdkProcessingMetadata?.normalizedRequest?.data).toBeUndefined();
+      expect(mytracelightEvent.sdkProcessingMetadata?.normalizedRequest?.data).toBeUndefined();
     });
 
     test('does not capture request body for OPTIONS requests', async () => {
-      let sentryEvent: Event = {};
+      let mytracelightEvent: Event = {};
       const context = createMockExecutionContext();
 
       await wrapRequestHandler(
@@ -495,7 +495,7 @@ describe('withSentry', () => {
           options: {
             ...MOCK_OPTIONS,
             beforeSend(event) {
-              sentryEvent = event;
+              mytracelightEvent = event;
               return null;
             },
           },
@@ -503,16 +503,16 @@ describe('withSentry', () => {
           context,
         },
         () => {
-          SentryCore.captureMessage('options request');
+          MyTraceLightCore.captureMessage('options request');
           return new Response('test');
         },
       );
 
-      expect(sentryEvent.sdkProcessingMetadata?.normalizedRequest?.data).toBeUndefined();
+      expect(mytracelightEvent.sdkProcessingMetadata?.normalizedRequest?.data).toBeUndefined();
     });
 
     test('does not capture request body for binary content types', async () => {
-      let sentryEvent: Event = {};
+      let mytracelightEvent: Event = {};
       const context = createMockExecutionContext();
 
       await wrapRequestHandler(
@@ -520,7 +520,7 @@ describe('withSentry', () => {
           options: {
             ...MOCK_OPTIONS,
             beforeSend(event) {
-              sentryEvent = event;
+              mytracelightEvent = event;
               return null;
             },
           },
@@ -532,18 +532,18 @@ describe('withSentry', () => {
           context,
         },
         () => {
-          SentryCore.captureMessage('binary');
+          MyTraceLightCore.captureMessage('binary');
           return new Response('test');
         },
       );
 
-      expect(sentryEvent.sdkProcessingMetadata?.normalizedRequest?.data).toBeUndefined();
+      expect(mytracelightEvent.sdkProcessingMetadata?.normalizedRequest?.data).toBeUndefined();
     });
   });
 
   describe('error instrumentation', () => {
     test('captures errors thrown by the handler', async () => {
-      const captureExceptionSpy = vi.spyOn(SentryCore, 'captureException');
+      const captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException');
       const error = new Error('test');
 
       expect(captureExceptionSpy).not.toHaveBeenCalled();
@@ -583,7 +583,7 @@ describe('withSentry', () => {
     });
 
     test("doesn't capture errors if `captureErrors` is false", async () => {
-      const captureExceptionSpy = vi.spyOn(SentryCore, 'captureException');
+      const captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException');
       const error = new Error('test');
 
       expect(captureExceptionSpy).not.toHaveBeenCalled();
@@ -611,7 +611,7 @@ describe('withSentry', () => {
   });
 
   describe('tracing instrumentation', () => {
-    test('continues trace with sentry trace and baggage', async () => {
+    test('continues trace with mytracelight trace and baggage', async () => {
       const mockRequest = new Request('https://example.com') as any;
       mockRequest.headers.set('sentry-trace', '12312012123120121231201212312012-1121201211212012-1');
       mockRequest.headers.set(
@@ -619,14 +619,14 @@ describe('withSentry', () => {
         'sentry-release=2.1.12,sentry-public_key=public,sentry-trace_id=12312012123120121231201212312012,sentry-sample_rate=0.3232',
       );
 
-      let sentryEvent: Event = {};
+      let mytracelightEvent: Event = {};
       await wrapRequestHandler(
         {
           options: {
             ...MOCK_OPTIONS,
             tracesSampleRate: 0,
             beforeSend(event) {
-              sentryEvent = event;
+              mytracelightEvent = event;
               return null;
             },
           },
@@ -634,11 +634,11 @@ describe('withSentry', () => {
           context: createMockExecutionContext(),
         },
         () => {
-          SentryCore.captureMessage('sentry-trace');
+          MyTraceLightCore.captureMessage('sentry-trace');
           return new Response('test');
         },
       );
-      expect(sentryEvent.contexts?.trace).toEqual({
+      expect(mytracelightEvent.contexts?.trace).toEqual({
         parent_span_id: '1121201211212012',
         span_id: expect.stringMatching(/[a-f0-9]{16}/),
         trace_id: '12312012123120121231201212312012',
@@ -652,14 +652,14 @@ describe('withSentry', () => {
       };
       mockRequest.headers.set('content-length', '10');
 
-      let sentryEvent: Event = {};
+      let mytracelightEvent: Event = {};
       await wrapRequestHandler(
         {
           options: {
             ...MOCK_OPTIONS,
             tracesSampleRate: 1,
             beforeSendTransaction(event) {
-              sentryEvent = event;
+              mytracelightEvent = event;
               return null;
             },
           },
@@ -667,7 +667,7 @@ describe('withSentry', () => {
           context: createMockExecutionContext(),
         },
         () => {
-          SentryCore.captureMessage('sentry-trace');
+          MyTraceLightCore.captureMessage('sentry-trace');
           return new Response('test');
         },
       ).then(response => response.text());
@@ -675,9 +675,9 @@ describe('withSentry', () => {
       // Wait for async span end and transaction capture
       await new Promise(resolve => setTimeout(resolve, 50));
 
-      expect(sentryEvent.transaction).toEqual('GET /');
-      expect(sentryEvent.spans).toHaveLength(0);
-      expect(sentryEvent.contexts?.trace).toEqual({
+      expect(mytracelightEvent.transaction).toEqual('GET /');
+      expect(mytracelightEvent.spans).toHaveLength(0);
+      expect(mytracelightEvent.contexts?.trace).toEqual({
         data: {
           'sentry.origin': 'auto.http.cloudflare',
           'sentry.op': 'http.server',
@@ -717,14 +717,14 @@ describe('withSentry', () => {
       };
 
       test('attaches errors to the Cloudflare trace when tracing is not set up', async () => {
-        let sentryEvent: Event = {};
+        let mytracelightEvent: Event = {};
         await wrapRequestHandler(
           {
             options: {
               dsn: MOCK_OPTIONS.dsn,
               cacheClient: false,
               beforeSend(event) {
-                sentryEvent = event;
+                mytracelightEvent = event;
                 return null;
               },
             },
@@ -732,17 +732,17 @@ describe('withSentry', () => {
             context: { ...createMockExecutionContext(), tracing: CLOUDFLARE_TRACING } as unknown as ExecutionContext,
           },
           () => {
-            SentryCore.captureException(new Error('test'));
+            MyTraceLightCore.captureException(new Error('test'));
             return new Response('test');
           },
         );
 
-        expect(sentryEvent.contexts?.trace?.trace_id).toBe(CLOUDFLARE_TRACE_ID);
-        expect(sentryEvent.contexts?.trace?.parent_span_id).toBe(CLOUDFLARE_SPAN_ID);
+        expect(mytracelightEvent.contexts?.trace?.trace_id).toBe(CLOUDFLARE_TRACE_ID);
+        expect(mytracelightEvent.contexts?.trace?.parent_span_id).toBe(CLOUDFLARE_SPAN_ID);
       });
 
       test.each([0, 1])('starts its own trace with tracesSampleRate %s', async rate => {
-        let sentryEvent: Event = {};
+        let mytracelightEvent: Event = {};
         await wrapRequestHandler(
           {
             options: {
@@ -750,7 +750,7 @@ describe('withSentry', () => {
               cacheClient: false,
               tracesSampleRate: rate,
               beforeSend(event) {
-                sentryEvent = event;
+                mytracelightEvent = event;
                 return null;
               },
             },
@@ -758,18 +758,18 @@ describe('withSentry', () => {
             context: { ...createMockExecutionContext(), tracing: CLOUDFLARE_TRACING } as unknown as ExecutionContext,
           },
           () => {
-            SentryCore.captureException(new Error('test'));
+            MyTraceLightCore.captureException(new Error('test'));
             return new Response('test');
           },
         );
 
-        expect(sentryEvent.contexts?.trace?.trace_id).toMatch(/^[a-f0-9]{32}$/);
-        expect(sentryEvent.contexts?.trace?.trace_id).not.toBe(CLOUDFLARE_TRACE_ID);
-        expect(sentryEvent.contexts?.trace?.parent_span_id).toBeUndefined();
+        expect(mytracelightEvent.contexts?.trace?.trace_id).toMatch(/^[a-f0-9]{32}$/);
+        expect(mytracelightEvent.contexts?.trace?.trace_id).not.toBe(CLOUDFLARE_TRACE_ID);
+        expect(mytracelightEvent.contexts?.trace?.parent_span_id).toBeUndefined();
       });
 
       test('does not make the request span a child of the Cloudflare span', async () => {
-        let rootSpan: ReturnType<typeof SentryCore.spanToJSON> | undefined;
+        let rootSpan: ReturnType<typeof MyTraceLightCore.spanToJSON> | undefined;
         await wrapRequestHandler(
           {
             options: { dsn: MOCK_OPTIONS.dsn, cacheClient: false, tracesSampleRate: 1 },
@@ -777,7 +777,7 @@ describe('withSentry', () => {
             context: { ...createMockExecutionContext(), tracing: CLOUDFLARE_TRACING } as unknown as ExecutionContext,
           },
           () => {
-            rootSpan = SentryCore.spanToJSON(SentryCore.getRootSpan(SentryCore.getActiveSpan()!));
+            rootSpan = MyTraceLightCore.spanToJSON(MyTraceLightCore.getRootSpan(MyTraceLightCore.getActiveSpan()!));
             return new Response('test');
           },
         );
@@ -790,14 +790,14 @@ describe('withSentry', () => {
         const request = new Request('https://example.com');
         request.headers.set('sentry-trace', '12312012123120121231201212312012-1121201211212012');
 
-        let sentryEvent: Event = {};
+        let mytracelightEvent: Event = {};
         await wrapRequestHandler(
           {
             options: {
               dsn: MOCK_OPTIONS.dsn,
               cacheClient: false,
               beforeSend(event) {
-                sentryEvent = event;
+                mytracelightEvent = event;
                 return null;
               },
             },
@@ -805,12 +805,12 @@ describe('withSentry', () => {
             context: { ...createMockExecutionContext(), tracing: CLOUDFLARE_TRACING } as unknown as ExecutionContext,
           },
           () => {
-            SentryCore.captureException(new Error('test'));
+            MyTraceLightCore.captureException(new Error('test'));
             return new Response('test');
           },
         );
 
-        expect(sentryEvent.contexts?.trace?.trace_id).toBe('12312012123120121231201212312012');
+        expect(mytracelightEvent.contexts?.trace?.trace_id).toBe('12312012123120121231201212312012');
       });
 
       test.each([
@@ -833,15 +833,15 @@ describe('withSentry', () => {
           options: {},
         },
       ])('uses the Cloudflare trace when $reason', async ({ headers, options }) => {
-        let sentryEvent: Event = {};
+        let mytracelightEvent: Event = {};
         await wrapRequestHandler(
           {
             options: {
-              dsn: 'https://public@o1.ingest.sentry.io/1337',
+              dsn: 'https://public@o1.ingest.mytracelight.my.id/1337',
               cacheClient: false,
               ...options,
               beforeSend(event) {
-                sentryEvent = event;
+                mytracelightEvent = event;
                 return null;
               },
             },
@@ -849,13 +849,13 @@ describe('withSentry', () => {
             context: { ...createMockExecutionContext(), tracing: CLOUDFLARE_TRACING } as unknown as ExecutionContext,
           },
           () => {
-            SentryCore.captureException(new Error('test'));
+            MyTraceLightCore.captureException(new Error('test'));
             return new Response('test');
           },
         );
 
-        expect(sentryEvent.contexts?.trace?.trace_id).toBe(CLOUDFLARE_TRACE_ID);
-        expect(sentryEvent.contexts?.trace?.parent_span_id).toBe(CLOUDFLARE_SPAN_ID);
+        expect(mytracelightEvent.contexts?.trace?.trace_id).toBe(CLOUDFLARE_TRACE_ID);
+        expect(mytracelightEvent.contexts?.trace?.parent_span_id).toBe(CLOUDFLARE_SPAN_ID);
       });
     });
   });
@@ -875,7 +875,7 @@ describe('withSentry', () => {
           context: createMockExecutionContext(),
         },
         () => {
-          active = !!SentryCore.getActiveSpan();
+          active = !!MyTraceLightCore.getActiveSpan();
           return new Response('ok');
         },
       );
@@ -956,7 +956,7 @@ describe('withSentry', () => {
             context: createMockExecutionContext(),
           },
           () => {
-            expect(SentryCore.getActiveSpan()).toBeUndefined();
+            expect(MyTraceLightCore.getActiveSpan()).toBeUndefined();
             throw error;
           },
         ),
@@ -1090,7 +1090,7 @@ describe('flushAndDispose', () => {
     (context as any).waitUntil = waitUntil;
 
     const disposeSpy = vi.spyOn(CloudflareClient.prototype, 'dispose');
-    const flushSpy = vi.spyOn(SentryCore.Client.prototype, 'flush').mockResolvedValue(true);
+    const flushSpy = vi.spyOn(MyTraceLightCore.Client.prototype, 'flush').mockResolvedValue(true);
 
     await wrapRequestHandler({ options: MOCK_OPTIONS, request: new Request('https://example.com'), context }, () => {
       return new Response('test');
@@ -1113,7 +1113,7 @@ describe('flushAndDispose', () => {
     (context as any).waitUntil = waitUntil;
 
     const disposeSpy = vi.spyOn(CloudflareClient.prototype, 'dispose');
-    const flushSpy = vi.spyOn(SentryCore.Client.prototype, 'flush').mockResolvedValue(true);
+    const flushSpy = vi.spyOn(MyTraceLightCore.Client.prototype, 'flush').mockResolvedValue(true);
 
     try {
       await wrapRequestHandler({ options: MOCK_OPTIONS, request: new Request('https://example.com'), context }, () => {
@@ -1139,7 +1139,7 @@ describe('flushAndDispose', () => {
     (context as any).waitUntil = waitUntil;
 
     const disposeSpy = vi.spyOn(CloudflareClient.prototype, 'dispose');
-    const flushSpy = vi.spyOn(SentryCore.Client.prototype, 'flush').mockResolvedValue(true);
+    const flushSpy = vi.spyOn(MyTraceLightCore.Client.prototype, 'flush').mockResolvedValue(true);
 
     await wrapRequestHandler(
       {
@@ -1166,7 +1166,7 @@ describe('flushAndDispose', () => {
     (context as any).waitUntil = waitUntil;
 
     const disposeSpy = vi.spyOn(CloudflareClient.prototype, 'dispose');
-    const flushSpy = vi.spyOn(SentryCore.Client.prototype, 'flush').mockResolvedValue(true);
+    const flushSpy = vi.spyOn(MyTraceLightCore.Client.prototype, 'flush').mockResolvedValue(true);
 
     await wrapRequestHandler(
       {
@@ -1193,7 +1193,7 @@ describe('flushAndDispose', () => {
     (context as any).waitUntil = waitUntil;
 
     const disposeSpy = vi.spyOn(CloudflareClient.prototype, 'dispose');
-    const flushSpy = vi.spyOn(SentryCore.Client.prototype, 'flush').mockResolvedValue(true);
+    const flushSpy = vi.spyOn(MyTraceLightCore.Client.prototype, 'flush').mockResolvedValue(true);
 
     const stream = new ReadableStream({
       start(controller) {
@@ -1241,7 +1241,7 @@ describe('flushAndDispose', () => {
       const waitUntil = vi.fn((promise: Promise<unknown>) => waits.push(promise));
       const context = { waitUntil } as unknown as ExecutionContext;
 
-      const flushSpy = vi.spyOn(SentryCore.Client.prototype, 'flush').mockResolvedValue(true);
+      const flushSpy = vi.spyOn(MyTraceLightCore.Client.prototype, 'flush').mockResolvedValue(true);
       const disposeSpy = vi.spyOn(CloudflareClient.prototype, 'dispose');
 
       // Stream emits chunk1, then waits indefinitely until we open the gate
@@ -1307,7 +1307,7 @@ describe('flushAndDispose', () => {
         const waitUntil = vi.fn((promise: Promise<unknown>) => waits.push(promise));
         const context = { waitUntil } as unknown as ExecutionContext;
 
-        const flushSpy = vi.spyOn(SentryCore.Client.prototype, 'flush').mockResolvedValue(true);
+        const flushSpy = vi.spyOn(MyTraceLightCore.Client.prototype, 'flush').mockResolvedValue(true);
         const disposeSpy = vi.spyOn(CloudflareClient.prototype, 'dispose');
 
         // Stream emits one chunk and then never closes — models an upstream
@@ -1358,7 +1358,7 @@ describe('flushAndDispose', () => {
       const waitUntil = vi.fn((promise: Promise<unknown>) => waits.push(promise));
       const context = { waitUntil } as unknown as ExecutionContext;
 
-      const flushSpy = vi.spyOn(SentryCore.Client.prototype, 'flush').mockResolvedValue(true);
+      const flushSpy = vi.spyOn(MyTraceLightCore.Client.prototype, 'flush').mockResolvedValue(true);
       const disposeSpy = vi.spyOn(CloudflareClient.prototype, 'dispose');
 
       const stream = new ReadableStream({
@@ -1393,7 +1393,7 @@ describe('flushAndDispose', () => {
       const waitUntil = vi.fn((promise: Promise<unknown>) => waits.push(promise));
       const context = { waitUntil } as unknown as ExecutionContext;
 
-      const flushSpy = vi.spyOn(SentryCore.Client.prototype, 'flush').mockResolvedValue(true);
+      const flushSpy = vi.spyOn(MyTraceLightCore.Client.prototype, 'flush').mockResolvedValue(true);
 
       let releaseLastChunk!: () => void;
       const lastChunkGate = new Promise<void>(resolve => {
@@ -1429,7 +1429,7 @@ describe('flushAndDispose', () => {
       const waitUntil = vi.fn();
       const context = { waitUntil } as unknown as ExecutionContext;
 
-      const flushSpy = vi.spyOn(SentryCore.Client.prototype, 'flush').mockResolvedValue(true);
+      const flushSpy = vi.spyOn(MyTraceLightCore.Client.prototype, 'flush').mockResolvedValue(true);
 
       const response = new Response('<div>page</div>', { headers: { 'content-type': 'text/html;charset=utf-8' } });
 
@@ -1450,7 +1450,7 @@ describe('flushAndDispose', () => {
         const waitUntil = vi.fn();
         const context = { waitUntil } as unknown as ExecutionContext;
 
-        const flushSpy = vi.spyOn(SentryCore.Client.prototype, 'flush').mockResolvedValue(true);
+        const flushSpy = vi.spyOn(MyTraceLightCore.Client.prototype, 'flush').mockResolvedValue(true);
 
         const response = new Response('<div>prerendered</div>', {
           headers: { 'content-type': contentType, 'content-length': '22' },
@@ -1488,7 +1488,7 @@ describe('flushAndDispose', () => {
       const waitUntil = vi.fn();
       const context = { waitUntil } as unknown as ExecutionContext;
 
-      const flushSpy = vi.spyOn(SentryCore.Client.prototype, 'flush').mockResolvedValue(true);
+      const flushSpy = vi.spyOn(MyTraceLightCore.Client.prototype, 'flush').mockResolvedValue(true);
 
       const result = await wrapRequestHandler(
         { options, request: new Request('https://example.com'), context },
@@ -1507,7 +1507,7 @@ describe('flushAndDispose', () => {
       const waitUntil = vi.fn();
       const context = { waitUntil } as unknown as ExecutionContext;
 
-      const flushSpy = vi.spyOn(SentryCore.Client.prototype, 'flush').mockResolvedValue(true);
+      const flushSpy = vi.spyOn(MyTraceLightCore.Client.prototype, 'flush').mockResolvedValue(true);
 
       const response = new Response('<div>buffered</div>', {
         headers: { 'content-type': 'text/x-component;charset=utf-8' },
@@ -1533,7 +1533,7 @@ describe('flushAndDispose', () => {
       const waitUntil = vi.fn((promise: Promise<unknown>) => waits.push(promise));
       const context = { waitUntil } as unknown as ExecutionContext;
 
-      const flushSpy = vi.spyOn(SentryCore.Client.prototype, 'flush').mockResolvedValue(true);
+      const flushSpy = vi.spyOn(MyTraceLightCore.Client.prototype, 'flush').mockResolvedValue(true);
 
       let releaseLastChunk!: () => void;
       const lastChunkGate = new Promise<void>(resolve => {
@@ -1576,7 +1576,7 @@ describe('flushAndDispose', () => {
       const waitUntil = vi.fn();
       const context = { waitUntil } as unknown as ExecutionContext;
 
-      const flushSpy = vi.spyOn(SentryCore.Client.prototype, 'flush').mockResolvedValue(true);
+      const flushSpy = vi.spyOn(MyTraceLightCore.Client.prototype, 'flush').mockResolvedValue(true);
 
       const response = new Response('<div>shell</div>', {
         headers: { 'content-type': 'text/x-component;charset=utf-8' },
@@ -1607,7 +1607,7 @@ describe('flushAndDispose', () => {
       const waitUntil = vi.fn();
       const context = { waitUntil } as unknown as ExecutionContext;
 
-      const flushSpy = vi.spyOn(SentryCore.Client.prototype, 'flush').mockResolvedValue(true);
+      const flushSpy = vi.spyOn(MyTraceLightCore.Client.prototype, 'flush').mockResolvedValue(true);
 
       const response = new Response('<div>page</div>', { headers: { 'content-type': 'text/html;charset=utf-8' } });
 
@@ -1708,7 +1708,7 @@ describe('Durable Object (DO) context', () => {
   test('DO handler error path registers teardown via waitUntil', async () => {
     const context = createMockDOContext();
     const waitUntilSpy = vi.spyOn(context, 'waitUntil');
-    const flushSpy = vi.spyOn(SentryCore.Client.prototype, 'flush').mockResolvedValue(true);
+    const flushSpy = vi.spyOn(MyTraceLightCore.Client.prototype, 'flush').mockResolvedValue(true);
 
     try {
       await wrapRequestHandler({ options: MOCK_OPTIONS, request: new Request('https://example.com'), context }, () => {
@@ -1730,7 +1730,7 @@ describe('Durable Object (DO) context', () => {
   test('DO handler for OPTIONS registers teardown via waitUntil', async () => {
     const context = createMockDOContext();
     const waitUntilSpy = vi.spyOn(context, 'waitUntil');
-    const flushSpy = vi.spyOn(SentryCore.Client.prototype, 'flush').mockResolvedValue(true);
+    const flushSpy = vi.spyOn(MyTraceLightCore.Client.prototype, 'flush').mockResolvedValue(true);
 
     await wrapRequestHandler(
       {
@@ -1751,7 +1751,7 @@ describe('Durable Object (DO) context', () => {
   test('DO handler for HEAD registers teardown via waitUntil', async () => {
     const context = createMockDOContext();
     const waitUntilSpy = vi.spyOn(context, 'waitUntil');
-    const flushSpy = vi.spyOn(SentryCore.Client.prototype, 'flush').mockResolvedValue(true);
+    const flushSpy = vi.spyOn(MyTraceLightCore.Client.prototype, 'flush').mockResolvedValue(true);
 
     await wrapRequestHandler(
       {
@@ -1772,7 +1772,7 @@ describe('Durable Object (DO) context', () => {
   test('DO handler for streaming response registers teardown via waitUntil', async () => {
     const context = createMockDOContext();
     const waitUntilSpy = vi.spyOn(context, 'waitUntil');
-    const flushSpy = vi.spyOn(SentryCore.Client.prototype, 'flush').mockResolvedValue(true);
+    const flushSpy = vi.spyOn(MyTraceLightCore.Client.prototype, 'flush').mockResolvedValue(true);
 
     const stream = new ReadableStream({
       start(controller) {
@@ -1843,7 +1843,7 @@ describe('cached client (cacheClient)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     _clearGlobalClientCache();
-    SentryCore.getCurrentScope().setClient(undefined);
+    MyTraceLightCore.getCurrentScope().setClient(undefined);
   });
 
   // `init()` resolves defaults into the options object it is given, so each call
@@ -1857,7 +1857,7 @@ describe('cached client (cacheClient)', () => {
   });
 
   test('wrapRequestHandler reuses a client when cacheClient is enabled', async () => {
-    const initAndBindSpy = vi.spyOn(SentryCore, 'initAndBind');
+    const initAndBindSpy = vi.spyOn(MyTraceLightCore, 'initAndBind');
     const options = { ...MOCK_OPTIONS, cacheClient: true };
 
     await wrapRequestHandler(
@@ -1884,14 +1884,14 @@ describe('cached client (cacheClient)', () => {
 
   test('returns the isolate client even when a later init uses a different DSN', async () => {
     const client1 = init(makeOptions());
-    const client2 = init(makeOptions('https://other@dsn.ingest.sentry.io/9999'));
+    const client2 = init(makeOptions('https://other@dsn.ingest.mytracelight.my.id/9999'));
     expect(client2).toBe(client1);
   });
 
   test('clears cache with _clearGlobalClientCache', async () => {
     const client1 = init(makeOptions());
     _clearGlobalClientCache();
-    SentryCore.getCurrentScope().setClient(undefined);
+    MyTraceLightCore.getCurrentScope().setClient(undefined);
     const client2 = init(makeOptions());
     expect(client2).not.toBe(client1);
   });

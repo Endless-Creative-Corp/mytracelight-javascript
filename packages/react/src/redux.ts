@@ -1,12 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { Scope } from '@sentry/core';
+import type { Scope } from '@mytracelight/core';
 import {
   addBreadcrumb,
   getClient,
   getCurrentScope,
   getGlobalScope,
   setNormalizationDepthOverrideHint,
-} from '@sentry/core';
+} from '@mytracelight/core';
 
 interface Action<T = any> {
   type: T;
@@ -54,7 +54,7 @@ type StoreEnhancerStoreCreator<Ext = Record<string, unknown>, StateExt = never> 
   preloadedState?: PreloadedState<S>,
 ) => Store<ExtendState<S, StateExt>, A, StateExt, Ext> & Ext;
 
-export interface SentryEnhancerOptions<S = any> {
+export interface MyTraceLightEnhancerOptions<S = any> {
   /**
    * Redux state in attachments or not.
    * @default true
@@ -63,18 +63,18 @@ export interface SentryEnhancerOptions<S = any> {
 
   /**
    * Transforms the state before attaching it to an event.
-   * Use this to remove any private data before sending it to Sentry.
+   * Use this to remove any private data before sending it to MyTraceLight.
    * Return null to not attach the state.
    */
   stateTransformer(state: S | undefined): (S & any) | null;
   /**
    * Transforms the action before sending it as a breadcrumb.
-   * Use this to remove any private data before sending it to Sentry.
+   * Use this to remove any private data before sending it to MyTraceLight.
    * Return null to not send the breadcrumb.
    */
   actionTransformer(action: AnyAction): AnyAction | null;
   /**
-   * Called on every state update, configure the Sentry Scope with the redux state.
+   * Called on every state update, configure the MyTraceLight Scope with the redux state.
    */
   configureScopeWithState?(scope: Scope, state: S): void;
 }
@@ -82,18 +82,18 @@ export interface SentryEnhancerOptions<S = any> {
 const ACTION_BREADCRUMB_CATEGORY = 'redux.action';
 const ACTION_BREADCRUMB_TYPE = 'info';
 
-const defaultOptions: SentryEnhancerOptions = {
+const defaultOptions: MyTraceLightEnhancerOptions = {
   attachReduxState: true,
   actionTransformer: action => action,
   stateTransformer: state => state || null,
 };
 
 /**
- * Creates an enhancer that would be passed to Redux's createStore to log actions and the latest state to Sentry.
+ * Creates an enhancer that would be passed to Redux's createStore to log actions and the latest state to MyTraceLight.
  *
  * @param enhancerOptions Options to pass to the enhancer
  */
-function createReduxEnhancer(enhancerOptions?: Partial<SentryEnhancerOptions>): any {
+function createReduxEnhancer(enhancerOptions?: Partial<MyTraceLightEnhancerOptions>): any {
   // Note: We return an any type as to not have type conflicts.
   const options = {
     ...defaultOptions,
@@ -119,7 +119,7 @@ function createReduxEnhancer(enhancerOptions?: Partial<SentryEnhancerOptions>): 
           return event;
         });
 
-      function sentryWrapReducer(reducer: Reducer<S, A>): Reducer<S, A> {
+      function mytracelightWrapReducer(reducer: Reducer<S, A>): Reducer<S, A> {
         return (state, action): S => {
           const newState = reducer(state, action);
 
@@ -165,12 +165,12 @@ function createReduxEnhancer(enhancerOptions?: Partial<SentryEnhancerOptions>): 
         };
       }
 
-      const store = next(sentryWrapReducer(reducer), initialState);
+      const store = next(mytracelightWrapReducer(reducer), initialState);
 
       // eslint-disable-next-line @typescript-eslint/unbound-method
       store.replaceReducer = new Proxy(store.replaceReducer, {
         apply: function (target, thisArg, args) {
-          target.apply(thisArg, [sentryWrapReducer(args[0])]);
+          target.apply(thisArg, [mytracelightWrapReducer(args[0])]);
         },
       });
 

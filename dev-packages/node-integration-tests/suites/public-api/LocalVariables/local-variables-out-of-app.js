@@ -1,17 +1,17 @@
-const Sentry = require('@sentry/node');
-const { loggingTransport } = require('@sentry-internal/node-integration-tests');
+const MyTraceLight = require('@mytracelight/node');
+const { loggingTransport } = require('@mytracelight-internal/node-integration-tests');
 const { waitForLocalVariables } = require('./wait-for-local-variables');
 
 const externalFunctionFile = require.resolve('./node_modules/out-of-app-function.js');
 
 const { out_of_app_function } = require(externalFunctionFile);
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   transport: loggingTransport,
   includeLocalVariables: true,
   integrations: [
-    Sentry.localVariablesIntegration({
+    MyTraceLight.localVariablesIntegration({
       includeOutOfAppFrames: true,
     }),
   ],
@@ -28,7 +28,7 @@ void (async () => {
   try {
     in_app_function();
   } catch (e) {
-    Sentry.captureException(e);
-    await Sentry.flush();
+    MyTraceLight.captureException(e);
+    await MyTraceLight.flush();
   }
 })();

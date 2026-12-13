@@ -1,4 +1,4 @@
-import { GLOBAL_OBJ } from '@sentry/core';
+import { GLOBAL_OBJ } from '@mytracelight/core';
 
 type SimpleNode = {
   parentNode: SimpleNode;
@@ -6,7 +6,7 @@ type SimpleNode = {
 
 /**
  * Given a DOM element, traverses up the tree until it finds the first ancestor node
- * that has the `data-sentry-component` or `data-sentry-element` attribute with `data-sentry-component` taking
+ * that has the `data-mytracelight-component` or `data-mytracelight-element` attribute with `data-mytracelight-component` taking
  * precedence. This attribute is added at build-time by projects that have the component name annotation plugin installed.
  *
  * @returns a string representation of the component for the provided DOM element, or `null` if not found
@@ -24,11 +24,11 @@ export function getComponentName(elem: unknown, maxTraverseHeight: number = 5): 
     }
 
     if (currentElem instanceof HTMLElement) {
-      if (currentElem.dataset['sentryComponent']) {
-        return currentElem.dataset['sentryComponent'];
+      if (currentElem.dataset['mytracelightComponent']) {
+        return currentElem.dataset['mytracelightComponent'];
       }
-      if (currentElem.dataset['sentryElement']) {
-        return currentElem.dataset['sentryElement'];
+      if (currentElem.dataset['mytracelightElement']) {
+        return currentElem.dataset['mytracelightElement'];
       }
     }
 

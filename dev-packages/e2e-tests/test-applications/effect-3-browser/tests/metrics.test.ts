@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { waitForEnvelopeItem } from '@sentry-internal/test-utils';
-import type { SerializedMetricContainer } from '@sentry/core';
+import { waitForEnvelopeItem } from '@mytracelight-internal/test-utils';
+import type { SerializedMetricContainer } from '@mytracelight/core';
 
 test('sends Effect metrics', async ({ page }) => {
   const metricContainerPromise = waitForEnvelopeItem('effect-3-browser', envelopeItem => {

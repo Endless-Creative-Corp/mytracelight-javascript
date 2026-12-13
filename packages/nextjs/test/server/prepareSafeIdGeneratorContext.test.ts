@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { prepareSafeIdGeneratorContext } from '../../src/server/prepareSafeIdGeneratorContext';
 
-const RUNNER_KEY = Symbol.for('__SENTRY_SAFE_RANDOM_ID_WRAPPER__');
+const RUNNER_KEY = Symbol.for('__MYTRACELIGHT_SAFE_RANDOM_ID_WRAPPER__');
 const NEXT_WORK_UNIT_STORAGE_KEY = Symbol.for('@next/work-unit-async-storage@16.4.0');
 
 type Runner = <T>(callback: () => T) => T;

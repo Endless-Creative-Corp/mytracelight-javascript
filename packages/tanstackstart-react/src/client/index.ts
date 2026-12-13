@@ -2,13 +2,13 @@
 // can be removed once following issue is fixed: https://github.com/import-js/eslint-plugin-import/issues/703
 /* eslint-disable import/export */
 import type {
-  SentryGlobalFunctionMiddleware,
-  SentryGlobalRequestMiddleware,
+  MyTraceLightGlobalFunctionMiddleware,
+  MyTraceLightGlobalRequestMiddleware,
   TanStackMiddlewareBase,
 } from '../common/types';
-import type { CreateSentryTunnelRouteOptions } from '../server/tunnelRoute';
+import type { CreateMyTraceLightTunnelRouteOptions } from '../server/tunnelRoute';
 
-export * from '@sentry/react';
+export * from '@mytracelight/react';
 
 export { init } from './sdk';
 
@@ -16,7 +16,7 @@ export { init } from './sdk';
  * No-op stub for client-side builds.
  * The actual implementation is server-only, but this stub is needed to prevent build errors.
  */
-export function wrapMiddlewaresWithSentry<T extends TanStackMiddlewareBase>(middlewares: Record<string, T>): T[] {
+export function wrapMiddlewaresWithMyTraceLight<T extends TanStackMiddlewareBase>(middlewares: Record<string, T>): T[] {
   return Object.values(middlewares);
 }
 
@@ -24,9 +24,9 @@ export function wrapMiddlewaresWithSentry<T extends TanStackMiddlewareBase>(midd
  * No-op stub for client-side builds.
  * The actual implementation is server-only, but this stub is needed to prevent rendering errors.
  */
-export const sentryGlobalRequestMiddleware: SentryGlobalRequestMiddleware = {
-  '~types': undefined as unknown as SentryGlobalRequestMiddleware['~types'],
-  _types: undefined as unknown as SentryGlobalRequestMiddleware['_types'],
+export const mytracelightGlobalRequestMiddleware: MyTraceLightGlobalRequestMiddleware = {
+  '~types': undefined as unknown as MyTraceLightGlobalRequestMiddleware['~types'],
+  _types: undefined as unknown as MyTraceLightGlobalRequestMiddleware['_types'],
   options: {},
 };
 
@@ -34,9 +34,9 @@ export const sentryGlobalRequestMiddleware: SentryGlobalRequestMiddleware = {
  * No-op stub for client-side builds.
  * The actual implementation is server-only, but this stub is needed to prevent rendering errors.
  */
-export const sentryGlobalFunctionMiddleware: SentryGlobalFunctionMiddleware = {
-  '~types': undefined as unknown as SentryGlobalFunctionMiddleware['~types'],
-  _types: undefined as unknown as SentryGlobalFunctionMiddleware['_types'],
+export const mytracelightGlobalFunctionMiddleware: MyTraceLightGlobalFunctionMiddleware = {
+  '~types': undefined as unknown as MyTraceLightGlobalFunctionMiddleware['~types'],
+  _types: undefined as unknown as MyTraceLightGlobalFunctionMiddleware['_types'],
   options: {},
 };
 
@@ -44,7 +44,7 @@ export const sentryGlobalFunctionMiddleware: SentryGlobalFunctionMiddleware = {
  * No-op stub for client-side builds.
  * The actual implementation is server-only, but this stub is needed to prevent rendering errors.
  */
-export function createSentryTunnelRoute(_options: CreateSentryTunnelRouteOptions): {
+export function createMyTraceLightTunnelRoute(_options: CreateMyTraceLightTunnelRouteOptions): {
   handlers: {
     POST: () => Promise<Response>;
   };
@@ -61,7 +61,7 @@ export function createSentryTunnelRoute(_options: CreateSentryTunnelRouteOptions
  * The actual implementation is server-only, but this stub is needed so the managed tunnel route module
  * can statically import it (the call is server-guarded and tree-shaken from the client bundle).
  */
-export function registerSentryServerTunnelRoute(_path: string): void {}
+export function registerMyTraceLightServerTunnelRoute(_path: string): void {}
 
 /**
  * No-op stub for client-side builds. The server entry that calls it only runs on the server.

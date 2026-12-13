@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getSpanOp } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp } from '@mytracelight-internal/test-utils';
 
 test('Sends the Next.js spans of a page in the request span of the Worker', async ({ request }) => {
   const spansPromise = collectStreamedSpans(

@@ -1,14 +1,14 @@
 import * as fs from 'fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createSentryBuildPluginManager } from '../../src/core/build-plugin-manager';
+import { createMyTraceLightBuildPluginManager } from '../../src/core/build-plugin-manager';
 import { getInstalledModules } from '../../src/core/installed-modules';
 import { getServerModulesReplacement, replaceInCode } from '../../src/core/utils';
 import type { Options } from '../../src/core';
 import { createModuleVersionsProject, INJECTED_MODULES } from '../utils/module-versions-project';
 
 describe('getServerModulesReplacement', () => {
-  it('replaces the `__SENTRY_SERVER_MODULES__` placeholder with the versions in parentheses', () => {
-    const code = 'const modules = __SENTRY_SERVER_MODULES__;';
+  it('replaces the `__MYTRACELIGHT_SERVER_MODULES__` placeholder with the versions in parentheses', () => {
+    const code = 'const modules = __MYTRACELIGHT_SERVER_MODULES__;';
 
     expect(replaceInCode(code, getServerModulesReplacement({ installed: '1.2.3' }))?.code).toBe(
       'const modules = ({"installed":"1.2.3"});',
@@ -28,7 +28,7 @@ describe('module versions', () => {
   });
 
   function getModuleVersions(options: Options, isServerBuild: boolean): Record<string, string> | undefined {
-    return createSentryBuildPluginManager(
+    return createMyTraceLightBuildPluginManager(
       { telemetry: false, silent: true, ...options },
       { buildTool: 'test', loggerPrefix: '[test]' },
     ).getModuleVersions({ root, isServerBuild });
@@ -61,7 +61,7 @@ describe('module versions', () => {
   it('reads the app from `_metaOptions.projectRoot` instead of the bundler root', () => {
     const bundlerRoot = fs.mkdtempSync(`${root}-bundler-root-`);
     try {
-      const versions = createSentryBuildPluginManager(
+      const versions = createMyTraceLightBuildPluginManager(
         { telemetry: false, silent: true, _metaOptions: { projectRoot: root } },
         { buildTool: 'test', loggerPrefix: '[test]' },
       ).getModuleVersions({ root: bundlerRoot, isServerBuild: true });

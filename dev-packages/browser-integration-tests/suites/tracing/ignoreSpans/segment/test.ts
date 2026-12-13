@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import {
   envelopeRequestParser,
   hidePage,
@@ -7,11 +7,11 @@ import {
   waitForClientReportRequest,
 } from '../../../../utils/helpers';
 import { observeStreamedSpan, waitForStreamedSpans } from '../../../../utils/spanUtils';
-import type { ClientReport } from '@sentry/core';
+import type { ClientReport } from '@mytracelight/core';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('ignored segment span drops entire trace', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('ignored segment span drops entire trace', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   observeStreamedSpan(page, span => {

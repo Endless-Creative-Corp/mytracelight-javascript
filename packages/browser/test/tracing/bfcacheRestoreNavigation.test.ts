@@ -9,7 +9,7 @@ import {
   getMainCarrier,
   setCurrentClient,
   spanToJSON,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { JSDOM } from 'jsdom';
 import { TextDecoder, TextEncoder } from 'util';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -38,7 +38,7 @@ describe('bfcache restore, then the first history navigation of the document', (
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(browserPerformanceTimeOrigin()!);
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
     vi.spyOn(console, 'warn').mockImplementation(() => {});
   });
 

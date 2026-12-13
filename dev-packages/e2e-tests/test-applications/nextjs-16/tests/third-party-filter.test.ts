@@ -1,12 +1,12 @@
 import test, { expect } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 import { isDevMode } from './isDevMode';
 import { isVinext } from './isVinext';
 
 const isWebpackDev = process.env.TEST_ENV === 'development-webpack';
 
 test('First-party error with React frames should not be tagged as third-party code', async ({ page }) => {
-  test.skip(isVinext, 'vinext runs no Sentry build plugin, so the filter has no module metadata of first-party frames');
+  test.skip(isVinext, 'vinext runs no MyTraceLight build plugin, so the filter has no module metadata of first-party frames');
   test.skip(isWebpackDev, 'Only relevant for Turbopack builds');
 
   const errorPromise = waitForError('nextjs-16', errorEvent => {
@@ -14,7 +14,7 @@ test('First-party error with React frames should not be tagged as third-party co
   });
 
   await page.goto('/third-party-filter');
-  await page.waitForFunction(() => '__SENTRY__' in window);
+  await page.waitForFunction(() => '__MYTRACELIGHT__' in window);
   await page.locator('#first-party-error-btn').click();
 
   const errorEvent = await errorPromise;
@@ -41,7 +41,7 @@ test('retains application errors with dependency frames when dependency metadata
   });
 
   await page.goto('/third-party-filter');
-  await page.waitForFunction(() => '__SENTRY__' in window);
+  await page.waitForFunction(() => '__MYTRACELIGHT__' in window);
   await page.locator('#dependency-error-btn').click();
 
   const event = await errorPromise;
@@ -61,7 +61,7 @@ test('classifies dependency-only errors according to dependency metadata inclusi
   });
 
   await page.goto('/third-party-filter');
-  await page.waitForFunction(() => '__SENTRY__' in window);
+  await page.waitForFunction(() => '__MYTRACELIGHT__' in window);
   await page.locator('#dependency-only-error-btn').click();
 
   const event = await errorPromise;

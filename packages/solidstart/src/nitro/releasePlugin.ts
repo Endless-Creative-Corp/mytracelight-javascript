@@ -1,11 +1,11 @@
-import { GLOBAL_OBJ } from '@sentry/core';
+import { GLOBAL_OBJ } from '@mytracelight/core';
 import type { NitroAppPlugin } from 'nitropack';
 import { RELEASE_GLOBAL } from '../common/release';
 import { addReleaseMetaTag } from './releaseMetaTag';
 
 /**
  * Hands the release to the browser SDK through a `<meta>` tag in each page on SolidStart v1 (Nitro v2), so it stays
- * out of the content-hashed client chunks. `withSentry` registers it.
+ * out of the content-hashed client chunks. `withMyTraceLight` registers it.
  */
 export default (nitroApp => {
   nitroApp.hooks.hook('beforeResponse', (event, response) => {

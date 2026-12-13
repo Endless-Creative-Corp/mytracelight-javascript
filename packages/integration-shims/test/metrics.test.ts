@@ -30,7 +30,7 @@ describe('metrics shims', () => {
     it.each(['count', 'gauge', 'distribution'] as const)('metricsShim.%s should warn', method => {
       metricsShim[method]('test', 1);
       expect(consoleWarnSpy).toHaveBeenCalledWith(
-        'You are using Sentry.metrics.* even though this bundle does not include metrics.',
+        'You are using MyTraceLight.metrics.* even though this bundle does not include metrics.',
       );
     });
   });

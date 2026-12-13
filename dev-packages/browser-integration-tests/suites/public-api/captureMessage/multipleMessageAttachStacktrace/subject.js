@@ -1,11 +1,11 @@
 function captureMessage(message) {
   // eslint-disable-next-line no-param-reassign
   message = message || 'message';
-  Sentry.captureMessage(message);
+  MyTraceLight.captureMessage(message);
 }
 
 function captureRandomMessage() {
-  Sentry.captureMessage('Message no ' + (Date.now() + Math.random()));
+  MyTraceLight.captureMessage('Message no ' + (Date.now() + Math.random()));
 }
 
 function captureSameConsecutiveMessages(message) {

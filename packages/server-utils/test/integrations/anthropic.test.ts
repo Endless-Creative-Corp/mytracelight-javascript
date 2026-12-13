@@ -1,5 +1,5 @@
-import type { AsyncContextStrategy } from '@sentry/core';
-import { GLOBAL_OBJ, setAsyncContextStrategy } from '@sentry/core';
+import type { AsyncContextStrategy } from '@mytracelight/core';
+import { GLOBAL_OBJ, setAsyncContextStrategy } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getDefaultTestClientOptions, TestClient } from '../mocks/client';
 
@@ -22,11 +22,11 @@ describe('anthropicAIIntegration', () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     setAsyncContextStrategy(undefined);
-    delete GLOBAL_OBJ.__SENTRY_ORCHESTRION__;
+    delete GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__;
   });
 
   it("turns off the SDK's own OpenTelemetry spans once the SDK is instrumented", async () => {
-    GLOBAL_OBJ.__SENTRY_ORCHESTRION__ = { runtime: ['@anthropic-ai/sdk'] };
+    GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ = { runtime: ['@anthropic-ai/sdk'] };
 
     await setUpIntegration();
 
@@ -40,7 +40,7 @@ describe('anthropicAIIntegration', () => {
   });
 
   it('keeps a value the user set', async () => {
-    GLOBAL_OBJ.__SENTRY_ORCHESTRION__ = { runtime: ['@anthropic-ai/sdk'] };
+    GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ = { runtime: ['@anthropic-ai/sdk'] };
     vi.stubEnv('ANTHROPIC_OPEN_TELEMETRY', 'true');
 
     await setUpIntegration();

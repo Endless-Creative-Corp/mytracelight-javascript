@@ -1,23 +1,23 @@
-import * as Sentry from '@sentry/browser';
-import { applySdkMetadata } from '@sentry/core';
+import * as MyTraceLight from '@mytracelight/browser';
+import { applySdkMetadata } from '@mytracelight/core';
 
-import type { BrowserOptions } from '@sentry/browser';
-import type { Client } from '@sentry/core';
+import type { BrowserOptions } from '@mytracelight/browser';
+import type { Client } from '@mytracelight/core';
 
 /**
- * Initialize the Sentry SDK for Ember.
+ * Initialize the MyTraceLight SDK for Ember.
  *
  * This should be called early in your application's startup, typically in app/app.ts
  * before your Application class is defined.
  *
- * @param config - Sentry browser options
- * @returns The Sentry client instance
+ * @param config - MyTraceLight browser options
+ * @returns The MyTraceLight client instance
  *
  * @example
  * ```typescript
- * import * as Sentry from '@sentry/ember';
+ * import * as MyTraceLight from '@mytracelight/ember';
  *
- * Sentry.init({
+ * MyTraceLight.init({
  *   dsn: 'YOUR_DSN_HERE',
  *   tracesSampleRate: 1.0,
  * });
@@ -28,5 +28,5 @@ export function init(config?: BrowserOptions): Client | undefined {
 
   applySdkMetadata(initConfig, 'ember');
 
-  return Sentry.init(initConfig);
+  return MyTraceLight.init(initConfig);
 }

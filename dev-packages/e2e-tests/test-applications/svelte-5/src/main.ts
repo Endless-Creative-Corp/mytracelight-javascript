@@ -2,14 +2,14 @@ import { mount } from 'svelte';
 import App from './App.svelte';
 import './app.css';
 
-import * as Sentry from '@sentry/svelte';
+import * as MyTraceLight from '@mytracelight/svelte';
 
-Sentry.init({
+MyTraceLight.init({
   traceLifecycle: import.meta.env.PUBLIC_E2E_TEST_TRACE_LIFECYCLE === 'static' ? 'static' : undefined,
   environment: 'qa', // dynamic sampling bias to keep transactions
   dsn: import.meta.env.PUBLIC_E2E_TEST_DSN,
   tracesSampleRate: 1.0,
-  integrations: [Sentry.browserTracingIntegration(), Sentry.replayIntegration()],
+  integrations: [MyTraceLight.browserTracingIntegration(), MyTraceLight.replayIntegration()],
   tunnel: 'http://localhost:3031/', // proxy server
   debug: !!process.env.DEBUG,
 });

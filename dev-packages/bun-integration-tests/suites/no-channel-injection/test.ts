@@ -14,7 +14,7 @@ describe('no channel injection (Bun)', () => {
     const output = runScenario('scenario.ts');
 
     expect(output).toContain('No diagnostics-channel injection detected');
-    expect(output).toContain('@sentry/bun/plugin');
+    expect(output).toContain('@mytracelight/bun/plugin');
   });
 
   it.runIf(supports({ bunMin: '1.4.6' }))('does not warn when `init()` injects the channels in `bun run`', () => {

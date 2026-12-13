@@ -1,14 +1,14 @@
-import * as Sentry from '@sentry/node';
-import { startExpressServerAndSendPortToRunner } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { startExpressServerAndSendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 import express from 'express';
 
 const app = express();
 
-Sentry.setAttribute('global', 'attribute');
+MyTraceLight.setAttribute('global', 'attribute');
 
 app.get('/test/isolationScope', (_req, res) => {
-  Sentry.setAttribute('isolation-scope', 'attribute');
-  Sentry.setUser({ id: 'user-1' });
+  MyTraceLight.setAttribute('isolation-scope', 'attribute');
+  MyTraceLight.setUser({ id: 'user-1' });
 
   res.send({});
 });

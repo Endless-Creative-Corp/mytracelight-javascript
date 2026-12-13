@@ -7,7 +7,7 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { GRAPHQL } from '@sentry/conventions/op';
-import { getClient, hasSpanStreamingEnabled, SPAN_STATUS_ERROR, startInactiveSpan } from '@sentry/core';
+import { getClient, hasSpanStreamingEnabled, SPAN_STATUS_ERROR, startInactiveSpan } from '@mytracelight/core';
 import { bindTracingChannelToSpan } from '../../tracing-channel';
 import {
   GRAPHQL_FIELD_NAME,
@@ -122,7 +122,7 @@ export interface GraphQLOptions {
 export type GraphqlTracingChannelFactory = <T extends object>(name: string) => TracingChannel<T, T>;
 
 /**
- * Subscribe Sentry span handlers to graphql's diagnostics-channel events
+ * Subscribe MyTraceLight span handlers to graphql's diagnostics-channel events
  * (`graphql:parse`, `:validate`, `:execute`, `:subscribe`), published by graphql >= 17.0.0.
  *
  * On older graphql versions the channels are never published to, so the subscribers are inert —

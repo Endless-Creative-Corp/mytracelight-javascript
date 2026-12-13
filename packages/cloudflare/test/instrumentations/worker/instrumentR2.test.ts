@@ -1,5 +1,5 @@
 import type { R2Bucket, R2MultipartUpload } from '@cloudflare/workers-types';
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { instrumentR2Bucket } from '../../../src/instrumentations/worker/instrumentR2';
 
@@ -61,7 +61,7 @@ describe('instrumentR2Bucket', () => {
     vi.clearAllMocks();
   });
 
-  const startSpanSpy = vi.spyOn(SentryCore, 'startSpan');
+  const startSpanSpy = vi.spyOn(MyTraceLightCore, 'startSpan');
 
   describe('get', () => {
     test('forwards the call and returns the result', async () => {

@@ -7,7 +7,7 @@ import {
   URL_PATH_PARAMETER_KEY_BASE,
 } from '@sentry/conventions/attributes';
 import { HTTP_SERVER } from '@sentry/conventions/op';
-import type { Span } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
 import {
   createTransport,
   getCurrentScope,
@@ -16,13 +16,13 @@ import {
   spanToJSON,
   startSpan,
   withIsolationScope,
-} from '@sentry/core';
-import { NodeClient } from '@sentry/node';
+} from '@mytracelight/core';
+import { NodeClient } from '@mytracelight/node';
 import { createRouter } from '@solidjs/router';
 import { renderToString } from '@solidjs/web';
 import { createComponent } from 'solid-js';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { withSentryRouterRouting } from '../../../src/solid2/solidrouter';
+import { withMyTraceLightRouterRouting } from '../../../src/solid2/solidrouter';
 
 const routes = [
   { path: '/', component: () => 'Home' },
@@ -30,7 +30,7 @@ const routes = [
 ];
 
 function renderAt(url: string, op: string): { span: Span; transactionName: string | undefined; html: string } {
-  const Router = withSentryRouterRouting(createRouter({ routes }));
+  const Router = withMyTraceLightRouterRouting(createRouter({ routes }));
 
   // Like the HTTP integration, each request runs in an isolation scope of its own.
   return withIsolationScope(() =>
@@ -41,11 +41,11 @@ function renderAt(url: string, op: string): { span: Span; transactionName: strin
   );
 }
 
-describe('withSentryRouterRouting (server)', () => {
+describe('withMyTraceLightRouterRouting (server)', () => {
   beforeEach(() => {
     getCurrentScope().setClient(undefined);
     const client = new NodeClient({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       tracesSampleRate: 1,
       integrations: [],
       transport: () => createTransport({ recordDroppedEvent: () => undefined }, _ => Promise.resolve({})),
@@ -74,7 +74,7 @@ describe('withSentryRouterRouting (server)', () => {
   });
 
   it('names the http.server span as soon as it starts, before the page renders', () => {
-    withSentryRouterRouting(createRouter({ routes }));
+    withMyTraceLightRouterRouting(createRouter({ routes }));
 
     const atStart = withIsolationScope(() =>
       startSpan(
@@ -110,7 +110,7 @@ describe('withSentryRouterRouting (server)', () => {
   it('sets the route as the transaction name without tracing', () => {
     getCurrentScope().setClient(undefined);
     const client = new NodeClient({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       integrations: [],
       transport: () => createTransport({ recordDroppedEvent: () => undefined }, _ => Promise.resolve({})),
       stackParser: () => [],
@@ -118,7 +118,7 @@ describe('withSentryRouterRouting (server)', () => {
     setCurrentClient(client);
     client.init();
 
-    const Router = withSentryRouterRouting(createRouter({ routes }));
+    const Router = withMyTraceLightRouterRouting(createRouter({ routes }));
     const transactionName = withIsolationScope(isolationScope => {
       // Like the HTTP integration, which names the request after its raw path.
       isolationScope.setTransactionName('GET /user/5');

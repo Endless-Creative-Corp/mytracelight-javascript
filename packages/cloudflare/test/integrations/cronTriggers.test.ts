@@ -1,4 +1,4 @@
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { beforeEach, describe, expect, type MockInstance, test, vi } from 'vitest';
 import type { CronTriggersIntegration, CronTriggersOptions } from '../../src/integrations/cronTriggers';
 import { cronTriggersIntegration } from '../../src/integrations/cronTriggers';
@@ -11,11 +11,11 @@ function startCheckIn(
 }
 
 describe('cronTriggersIntegration', () => {
-  let captureCheckInSpy: MockInstance<typeof SentryCore.captureCheckIn>;
+  let captureCheckInSpy: MockInstance<typeof MyTraceLightCore.captureCheckIn>;
 
   beforeEach(() => {
     vi.restoreAllMocks();
-    captureCheckInSpy = vi.spyOn(SentryCore, 'captureCheckIn').mockReturnValue('check-in-id');
+    captureCheckInSpy = vi.spyOn(MyTraceLightCore, 'captureCheckIn').mockReturnValue('check-in-id');
   });
 
   test('captures in_progress and then the final status with a duration', () => {
@@ -65,7 +65,7 @@ describe('cronTriggersIntegration', () => {
   });
 
   test('sends no check-ins and warns when the monitorSlug function throws', () => {
-    const warnSpy = vi.spyOn(SentryCore.debug, 'warn').mockImplementation(() => undefined);
+    const warnSpy = vi.spyOn(MyTraceLightCore.debug, 'warn').mockImplementation(() => undefined);
     const monitorSlug = (): string => {
       throw new Error('slug error');
     };
@@ -104,7 +104,7 @@ describe('cronTriggersIntegration', () => {
   test.each([['0'], ['8'], ['6-2'], ['L'], ['6L'], ['6#2'], ['?'], ['1-*'], ['2/0']])(
     'sends check-ins without a schedule for the weekday field %s',
     weekdays => {
-      const warnSpy = vi.spyOn(SentryCore.debug, 'warn').mockImplementation(() => undefined);
+      const warnSpy = vi.spyOn(MyTraceLightCore.debug, 'warn').mockImplementation(() => undefined);
 
       startCheckIn(`0 9 * * ${weekdays}`);
 

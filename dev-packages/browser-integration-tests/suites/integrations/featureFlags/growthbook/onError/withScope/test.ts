@@ -1,16 +1,16 @@
 import { expect } from '@playwright/test';
-import type { Scope } from '@sentry/browser';
-import { sentryTest } from '../../../../../../utils/fixtures';
+import type { Scope } from '@mytracelight/browser';
+import { mytracelightTest } from '../../../../../../utils/fixtures';
 import {
   envelopeRequestParser,
   shouldSkipFeatureFlagsTest,
   waitForErrorRequest,
 } from '../../../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipFeatureFlagsTest());
+mytracelightTest.skip(shouldSkipFeatureFlagsTest());
 
-sentryTest('GrowthBook onError: forked scopes are isolated', async ({ getLocalTestUrl, page }) => {
-  await page.route(/^https:\/\/dsn\.ingest\.sentry\.io\//, route => {
+mytracelightTest('GrowthBook onError: forked scopes are isolated', async ({ getLocalTestUrl, page }) => {
+  await page.route(/^https:\/\/dsn\.ingest\.mytracelight\.io\//, route => {
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'test-id' }) });
   });
 
@@ -21,7 +21,7 @@ sentryTest('GrowthBook onError: forked scopes are isolated', async ({ getLocalTe
   const mainReqPromise = waitForErrorRequest(page, event => !!event.tags?.isForked === false);
 
   await page.evaluate(() => {
-    const Sentry = (window as any).Sentry;
+    const MyTraceLight = (window as any).MyTraceLight;
     const errorButton = document.querySelector('#error') as HTMLButtonElement;
     const gb = new (window as any).GrowthBook();
 
@@ -30,7 +30,7 @@ sentryTest('GrowthBook onError: forked scopes are isolated', async ({ getLocalTe
 
     gb.isOn('shared');
 
-    Sentry.withScope((scope: Scope) => {
+    MyTraceLight.withScope((scope: Scope) => {
       gb.__setOn('forked', true);
       gb.__setOn('shared', false);
       gb.isOn('forked');
@@ -40,7 +40,7 @@ sentryTest('GrowthBook onError: forked scopes are isolated', async ({ getLocalTe
     });
 
     gb.isOn('main');
-    Sentry.getCurrentScope().setTag('isForked', false);
+    MyTraceLight.getCurrentScope().setTag('isForked', false);
     errorButton.click();
     return true;
   });

@@ -1,4 +1,4 @@
-import { sentryGlobalFunctionMiddleware, sentryGlobalRequestMiddleware } from '@sentry/tanstackstart-react';
+import { mytracelightGlobalFunctionMiddleware, mytracelightGlobalRequestMiddleware } from '@mytracelight/tanstackstart-react';
 import { createCsrfMiddleware, createStart } from '@tanstack/react-start';
 // NOTE: These are NOT wrapped - auto-instrumentation via the Vite plugin will wrap them
 import { globalFunctionMiddleware, globalRequestMiddleware } from './middleware';
@@ -8,7 +8,7 @@ const csrfMiddleware = createCsrfMiddleware({ filter: ctx => ctx.handlerType ===
 
 export const startInstance = createStart(() => {
   return {
-    requestMiddleware: [sentryGlobalRequestMiddleware, csrfMiddleware, globalRequestMiddleware],
-    functionMiddleware: [sentryGlobalFunctionMiddleware, globalFunctionMiddleware],
+    requestMiddleware: [mytracelightGlobalRequestMiddleware, csrfMiddleware, globalRequestMiddleware],
+    functionMiddleware: [mytracelightGlobalFunctionMiddleware, globalFunctionMiddleware],
   };
 });

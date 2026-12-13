@@ -66,14 +66,14 @@ describe('experimentalReportSdkConfigIntegration', () => {
         ...userOptions,
         _metadata: {
           ...userOptions._metadata,
-          sdk: { name: 'sentry.javascript.node', version: '11.14.0' },
+          sdk: { name: 'mytracelight.javascript.node', version: '11.14.0' },
         },
       }),
     );
 
     expect(payload).toEqual({
       version: 5,
-      sdk: { name: 'sentry.javascript.node', version: '11.14.0' },
+      sdk: { name: 'mytracelight.javascript.node', version: '11.14.0' },
       runtime: { name: 'node', version: 'v24.22.1' },
       options: {
         runtime: { name: 'node', version: 'v24.22.1' },
@@ -142,9 +142,9 @@ describe('experimentalReportSdkConfigIntegration', () => {
 
   it('hashes framework versions independently of their insertion order', () => {
     const sdk = {
-      name: 'sentry.javascript.nextjs',
+      name: 'mytracelight.javascript.nextjs',
       version: '11.22.0',
-      packages: [{ name: 'npm:@sentry/nextjs', version: '11.22.0' }],
+      packages: [{ name: 'npm:@mytracelight/nextjs', version: '11.22.0' }],
     };
     const options = getDefaultTestClientOptions({
       dsn: 'https://username@domain/123',
@@ -173,7 +173,7 @@ describe('experimentalReportSdkConfigIntegration', () => {
     });
     expect(reordered).toEqual(first);
     expect(upgraded['sentry.sdk_config.hash']).not.toBe(first['sentry.sdk_config.hash']);
-    expect(sdk.packages).toEqual([{ name: 'npm:@sentry/nextjs', version: '11.22.0' }]);
+    expect(sdk.packages).toEqual([{ name: 'npm:@mytracelight/nextjs', version: '11.22.0' }]);
   });
 
   it('reports no runtime outside the browser when the client sets none', () => {

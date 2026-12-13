@@ -1,13 +1,13 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { envelopeRequestParser, getEnvelopeType, testingCdnBundle } from '../../../utils/helpers';
 
-sentryTest.beforeEach(() => {
+mytracelightTest.beforeEach(() => {
   // CDN bundles lazy load the feedback modal through a `script.src` sink, which needs a Trusted Types policy.
-  sentryTest.skip(testingCdnBundle());
+  mytracelightTest.skip(testingCdnBundle());
 });
 
-sentryTest('renders the feedback form without Trusted Types violations', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('renders the feedback form without Trusted Types violations', async ({ getLocalTestUrl, page }) => {
   const feedbackRequestPromise = page.waitForRequest(req => {
     try {
       return getEnvelopeType(req) === 'feedback';
@@ -22,17 +22,17 @@ sentryTest('renders the feedback form without Trusted Types violations', async (
   await expect(page.locator('.brand-link svg')).toBeVisible();
 
   await page.locator('[name="message"]').fill('my example feedback');
-  await page.locator('[data-sentry-feedback] .btn--primary').click();
+  await page.locator('[data-mytracelight-feedback] .btn--primary').click();
 
   expect(envelopeRequestParser(await feedbackRequestPromise).contexts?.feedback?.message).toBe('my example feedback');
   await expect(page.locator('.success__icon svg')).toBeVisible();
   expect(await page.evaluate(() => (window as any).__TRUSTED_TYPES_VIOLATIONS__)).toEqual([]);
 });
 
-sentryTest(
+mytracelightTest(
   'renders the screenshot editor without Trusted Types violations',
   async ({ getLocalTestUrl, page, browserName }) => {
-    sentryTest.skip(browserName !== 'chromium', 'The canvas screen-capture fixture requires Chromium.');
+    mytracelightTest.skip(browserName !== 'chromium', 'The canvas screen-capture fixture requires Chromium.');
 
     await page.addInitScript(() => {
       // The fixture runs over HTTP, but screenshot capture is stubbed below.

@@ -1,8 +1,8 @@
 import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import type { Context, Link, Span, SpanOptions, Tracer, TracerProvider } from '@opentelemetry/api';
 import { trace } from '@opentelemetry/api';
-import { isObjectLike, startInactiveSpan, startSpanManual } from '@sentry/core';
-import type { SpanLink } from '@sentry/core';
+import { isObjectLike, startInactiveSpan, startSpanManual } from '@mytracelight/core';
+import type { SpanLink } from '@mytracelight/core';
 
 /**
  * Set up a mock OTEL tracer to allow inter-op with OpenTelemetry emitted spans.
@@ -10,18 +10,18 @@ import type { SpanLink } from '@sentry/core';
  */
 export function setupOpenTelemetryTracer(): void {
   // Clear any pre-existing OTel global registration (e.g. from Supabase Edge Runtime
-  // or Deno's built-in OTel) so Sentry's TracerProvider gets registered successfully.
+  // or Deno's built-in OTel) so MyTraceLight's TracerProvider gets registered successfully.
   trace.disable();
-  trace.setGlobalTracerProvider(new SentryDenoTraceProvider());
+  trace.setGlobalTracerProvider(new MyTraceLightDenoTraceProvider());
 }
 
-class SentryDenoTraceProvider implements TracerProvider {
+class MyTraceLightDenoTraceProvider implements TracerProvider {
   private readonly _tracers: Map<string, Tracer> = new Map();
 
   public getTracer(name: string, version?: string, options?: { schemaUrl?: string }): Tracer {
     const key = `${name}@${version || ''}:${options?.schemaUrl || ''}`;
     if (!this._tracers.has(key)) {
-      this._tracers.set(key, new SentryDenoTracer());
+      this._tracers.set(key, new MyTraceLightDenoTracer());
     }
 
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -29,7 +29,7 @@ class SentryDenoTraceProvider implements TracerProvider {
   }
 }
 
-class SentryDenoTracer implements Tracer {
+class MyTraceLightDenoTracer implements Tracer {
   public startSpan(name: string, options?: SpanOptions): Span {
     return startInactiveSpan({
       ...options,
@@ -89,10 +89,10 @@ class SentryDenoTracer implements Tracer {
 }
 
 /**
- * Converts OpenTelemetry span links to Sentry span links.
+ * Converts OpenTelemetry span links to MyTraceLight span links.
  *
  * Since `@opentelemetry/api` 1.10.0, link attribute values are typed as `unknown`.
- * Sentry's `SpanLink` only accepts strings, numbers, booleans and arrays of these as attribute values,
+ * MyTraceLight's `SpanLink` only accepts strings, numbers, booleans and arrays of these as attribute values,
  * so OTel links do not match its type.
  */
 function convertSpanLinkType(links: Link[] | undefined): SpanLink[] | undefined {

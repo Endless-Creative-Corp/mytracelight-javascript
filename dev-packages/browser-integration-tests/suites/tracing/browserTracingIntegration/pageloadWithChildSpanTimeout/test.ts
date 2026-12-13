@@ -1,12 +1,12 @@
 import { SENTRY_IDLE_SPAN_FINISH_REASON } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 import { collectStreamedSpans, getSpanOp, waitForStreamedSpanAndTraceHeaderOnUrl } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('should send a pageload span terminated via child span timeout', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should send a pageload span terminated via child span timeout', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
   const spans = collectStreamedSpans(page);
   const [pageloadSpan] = await waitForStreamedSpanAndTraceHeaderOnUrl(
@@ -14,7 +14,7 @@ sentryTest('should send a pageload span terminated via child span timeout', asyn
     url,
     span => getSpanOp(span) === 'pageload',
   );
-  await page.evaluate(() => (window as any).Sentry.flush());
+  await page.evaluate(() => (window as any).MyTraceLight.flush());
 
   expect(getSpanOp(pageloadSpan)).toBe('pageload');
   expect(pageloadSpan.attributes['sentry.idle_span_discarded_spans']).toBeUndefined();

@@ -1,8 +1,8 @@
-import type { BrowserOptions } from '@sentry/react';
+import type { BrowserOptions } from '@mytracelight/react';
 import { getInjectedTunnelRoute } from '../common/utils/tunnelPathnameMatch';
 
 /**
- * Sends events through the managed tunnel when `withSentryConfig` has a `tunnelRoute`, unless `Sentry.init` sets its
+ * Sends events through the managed tunnel when `withMyTraceLightConfig` has a `tunnelRoute`, unless `MyTraceLight.init` sets its
  * own `tunnel`. A fixed path goes in as `path`, so the browser sends the envelope content type the Vercel rewrite
  * matches, and gets the framework's trailing slash default like any other managed tunnel.
  */

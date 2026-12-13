@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpansUntilSegment, waitForError } from '@sentry-internal/test-utils';
+import { collectStreamedSpansUntilSegment, waitForError } from '@mytracelight-internal/test-utils';
 
 const APP_NAME = 'nestjs-basic-with-graphql';
 
-test('Sends exception to Sentry', async ({ baseURL }) => {
+test('Sends exception to MyTraceLight', async ({ baseURL }) => {
   const errorEventPromise = waitForError(APP_NAME, event => {
     return !event.type && event.exception?.values?.[0]?.value === 'This is an exception with id 123';
   });
@@ -37,7 +37,7 @@ test('Sends exception to Sentry', async ({ baseURL }) => {
   });
 });
 
-test('Does not send HttpExceptions to Sentry', async ({ baseURL }) => {
+test('Does not send HttpExceptions to MyTraceLight', async ({ baseURL }) => {
   let errorEventOccurred = false;
 
   waitForError(APP_NAME, event => {
@@ -76,7 +76,7 @@ test('Does not send HttpExceptions to Sentry', async ({ baseURL }) => {
   expect(errorEventOccurred).toBe(false);
 });
 
-test('Sends graphql exception to Sentry', async ({ baseURL }) => {
+test('Sends graphql exception to MyTraceLight', async ({ baseURL }) => {
   const errorEventPromise = waitForError(APP_NAME, event => {
     return !event.type && event.exception?.values?.[0]?.value === 'This is an exception!';
   });

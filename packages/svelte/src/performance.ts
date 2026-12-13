@@ -1,12 +1,12 @@
-import type { Span } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
 import {
   debug,
   getClient,
   hasSpanStreamingEnabled,
   UI_MOUNT_SPAN_NAME_FALLBACK,
   UI_UPDATE_SPAN_NAME_FALLBACK,
-} from '@sentry/core';
-import { startInactiveSpan } from '@sentry/core/browser';
+} from '@mytracelight/core';
+import { startInactiveSpan } from '@mytracelight/core/browser';
 import { SENTRY_DESCRIPTION, SENTRY_OP, UI_COMPONENT_NAME, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { UI_MOUNT, UI_UPDATE } from '@sentry/conventions/op';
 import { afterUpdate, beforeUpdate, onMount } from 'svelte';
@@ -27,7 +27,7 @@ const defaultTrackComponentOptions: {
  * updates and records them as spans.
  *
  * This function is injected automatically into your Svelte components' code
- * if you are using the withSentryConfig wrapper.
+ * if you are using the withMyTraceLightConfig wrapper.
  *
  * Alternatively, you can call it yourself if you don't want to use the preprocessor.
  */
@@ -49,7 +49,7 @@ export function trackComponent(options?: TrackComponentOptions): void {
     } catch {
       DEBUG_BUILD &&
         debug.warn(
-          "Cannot track component updates. This is likely because you're using Svelte 5 in Runes mode. Set `trackUpdates: false` in `withSentryConfig` or `trackComponent` to disable this warning.",
+          "Cannot track component updates. This is likely because you're using Svelte 5 in Runes mode. Set `trackUpdates: false` in `withMyTraceLightConfig` or `trackComponent` to disable this warning.",
         );
     }
   }

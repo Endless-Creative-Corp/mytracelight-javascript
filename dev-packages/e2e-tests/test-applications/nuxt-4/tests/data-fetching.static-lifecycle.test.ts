@@ -1,7 +1,7 @@
 import { SENTRY_DESCRIPTION, URL_PATH } from '@sentry/conventions/attributes';
 import { FUNCTION } from '@sentry/conventions/op';
 import { expect, test } from '@playwright/test';
-import { waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
 test('sends a span for each data composable as a child of the render span', async ({ request }) => {
   const transactionPromise = waitForTransaction('nuxt-4', transactionEvent => {

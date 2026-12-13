@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('sends a pageload span', async ({ page }) => {
   const spanPromise = waitForStreamedSpan('solidstart-spa', span => {
@@ -42,7 +42,7 @@ test('sends a navigation span with parametrized route', async ({ page }) => {
 
 test('updates the span when using the back button', async ({ page }) => {
   // Solid Router sends a `-1` navigation when using the back button.
-  // The sentry solidRouterBrowserTracingIntegration tries to update such
+  // The mytracelight solidRouterBrowserTracingIntegration tries to update such
   // spans with the proper name once the `useLocation` hook triggers.
   const navigationSpanPromise = waitForStreamedSpan('solidstart-spa', span => {
     return span.name === '/users/:id' && getSpanOp(span) === 'navigation' && span.is_segment;

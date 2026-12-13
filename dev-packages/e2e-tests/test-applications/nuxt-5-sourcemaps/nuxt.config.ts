@@ -3,10 +3,10 @@
 // own warning tells users to set, which makes it the setup worth regression-testing.
 const keepClientSourceMaps = process.env.E2E_KEEP_CLIENT_SOURCEMAPS === 'true';
 
-// Without an auth token nothing is uploaded, but Sentry still removes the client maps it enabled.
+// Without an auth token nothing is uploaded, but MyTraceLight still removes the client maps it enabled.
 const noUpload = process.env.E2E_NO_UPLOAD === 'true';
 
-// With `sourcemap.client` unset, Sentry enables the client maps, uploads them and removes them itself.
+// With `sourcemap.client` unset, MyTraceLight enables the client maps, uploads them and removes them itself.
 const sdkClientSourceMaps = process.env.E2E_SDK_CLIENT_SOURCEMAPS === 'true';
 
 export default defineNuxtConfig({
@@ -15,23 +15,23 @@ export default defineNuxtConfig({
 
   sourcemap: { client: noUpload || sdkClientSourceMaps ? undefined : 'hidden' },
 
-  modules: ['@sentry/nuxt/module'],
+  modules: ['@mytracelight/nuxt/module'],
 
   runtimeConfig: {
     public: {
-      sentry: {
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      mytracelight: {
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       },
     },
   },
 
-  sentry: {
-    sentryUrl: 'http://localhost:3032',
+  mytracelight: {
+    mytracelightUrl: 'http://localhost:3032',
     authToken: noUpload ? undefined : 'fake-auth-token',
     org: 'test-org',
     project: 'test-project',
     release: { name: 'test-release' },
-    // Dropping `filesToDeleteAfterUpload` is the whole point of the "kept" variant: Sentry should
+    // Dropping `filesToDeleteAfterUpload` is the whole point of the "kept" variant: MyTraceLight should
     // upload the maps and leave the emitted files alone.
     sourcemaps:
       keepClientSourceMaps || noUpload || sdkClientSourceMaps

@@ -1,4 +1,4 @@
-import type { Client, Event, IntegrationFn, Primitive, StackParser } from '@sentry/core';
+import type { Client, Event, IntegrationFn, Primitive, StackParser } from '@mytracelight/core';
 import {
   captureEvent,
   debug,
@@ -8,10 +8,10 @@ import {
   isString,
   stripDataUrlContent,
   UNKNOWN_FUNCTION,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import type { BrowserClient } from '../client';
 import { DEBUG_BUILD } from '../debug-build';
-import { getLocationHref } from '@sentry/browser-utils';
+import { getLocationHref } from '@mytracelight/browser-utils';
 import { eventFromUnknownInput } from '../eventbuilder';
 import { addGlobalErrorHandler, addGlobalUnhandledRejectionHandler } from '../instrument/globalHandlers';
 import { shouldIgnoreOnError } from '../helpers';

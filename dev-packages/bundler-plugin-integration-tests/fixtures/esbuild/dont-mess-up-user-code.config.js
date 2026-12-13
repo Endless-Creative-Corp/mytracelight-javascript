@@ -1,6 +1,6 @@
 import * as esbuild from "esbuild";
-import { sentryEsbuildPlugin } from "@sentry/bundler-plugins/esbuild";
-import { sentryConfig } from "../configs/dont-mess-up-user-code.config.js";
+import { mytracelightEsbuildPlugin } from "@mytracelight/bundler-plugins/esbuild";
+import { mytracelightConfig } from "../configs/dont-mess-up-user-code.config.js";
 
 await esbuild.build({
   entryPoints: ["./src/index.js"],
@@ -9,5 +9,5 @@ await esbuild.build({
   minify: false,
   format: "iife",
   sourcemap: true,
-  plugins: [sentryEsbuildPlugin(sentryConfig)],
+  plugins: [mytracelightEsbuildPlugin(mytracelightConfig)],
 });

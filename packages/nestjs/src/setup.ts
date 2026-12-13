@@ -20,7 +20,7 @@ import {
   startNewTrace,
   startSpanManual,
   withIsolationScope,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import type { ReflectWithMetadata } from './helpers';
 import { isExpectedError, isWsOrRpcException } from './helpers';
 import type { Observable as InstrumentedObservable } from './observable';
@@ -65,18 +65,18 @@ interface ExpressRequest {
  */
 
 /**
- * Interceptor to add Sentry tracing capabilities to Nest.js applications.
+ * Interceptor to add MyTraceLight tracing capabilities to Nest.js applications.
  */
-class SentryTracingInterceptor implements NestInterceptor {
+class MyTraceLightTracingInterceptor implements NestInterceptor {
   // used to exclude this class from being auto-instrumented
-  public readonly __SENTRY_INTERNAL__: boolean;
+  public readonly __MYTRACELIGHT_INTERNAL__: boolean;
 
   public constructor() {
-    this.__SENTRY_INTERNAL__ = true;
+    this.__MYTRACELIGHT_INTERNAL__ = true;
   }
 
   /**
-   * Intercepts HTTP requests to set the transaction name for Sentry tracing.
+   * Intercepts HTTP requests to set the transaction name for MyTraceLight tracing.
    */
   public intercept(context: ExecutionContext, next: CallHandler): ReturnType<CallHandler['handle']> {
     // Nest only applies global interceptors to WebSocket gateways from v12 on.
@@ -162,23 +162,23 @@ class SentryTracingInterceptor implements NestInterceptor {
     return next.handle();
   }
 }
-Injectable()(SentryTracingInterceptor);
+Injectable()(MyTraceLightTracingInterceptor);
 
 /**
- * Global filter to handle exceptions and report them to Sentry.
+ * Global filter to handle exceptions and report them to MyTraceLight.
  */
-class SentryGlobalFilter extends BaseExceptionFilter {
-  public readonly __SENTRY_INTERNAL__: boolean;
+class MyTraceLightGlobalFilter extends BaseExceptionFilter {
+  public readonly __MYTRACELIGHT_INTERNAL__: boolean;
   private readonly _logger: Logger;
 
   public constructor(applicationRef?: HttpServer) {
     super(applicationRef);
-    this.__SENTRY_INTERNAL__ = true;
+    this.__MYTRACELIGHT_INTERNAL__ = true;
     this._logger = new Logger('ExceptionsHandler');
   }
 
   /**
-   * Catches exceptions and reports them to Sentry unless they are expected errors.
+   * Catches exceptions and reports them to MyTraceLight unless they are expected errors.
    */
   public catch(exception: unknown, host: ArgumentsHost): void {
     const contextType = host.getType<string>();
@@ -240,7 +240,7 @@ class SentryGlobalFilter extends BaseExceptionFilter {
       }
 
       this._logger.warn(
-        'IMPORTANT: RpcException should be handled with a dedicated Rpc exception filter, not the generic SentryGlobalFilter',
+        'IMPORTANT: RpcException should be handled with a dedicated Rpc exception filter, not the generic MyTraceLightGlobalFilter',
       );
 
       // Log the error and return, otherwise we may crash the user's app by handling rpc errors in a http context
@@ -288,29 +288,29 @@ class SentryGlobalFilter extends BaseExceptionFilter {
     return super.catch(exception, host);
   }
 }
-Catch()(SentryGlobalFilter);
-export { SentryGlobalFilter };
+Catch()(MyTraceLightGlobalFilter);
+export { MyTraceLightGlobalFilter };
 
 /**
  * Set up a root module that can be injected in nest applications.
  */
-class SentryModule {
+class MyTraceLightModule {
   /**
    * Configures the module as the root module in a Nest.js application.
    */
   public static forRoot(): DynamicModule {
     return {
-      module: SentryModule,
+      module: MyTraceLightModule,
     };
   }
 }
-Global()(SentryModule);
+Global()(MyTraceLightModule);
 Module({
   providers: [
     {
       provide: APP_INTERCEPTOR,
-      useClass: SentryTracingInterceptor,
+      useClass: MyTraceLightTracingInterceptor,
     },
   ],
-})(SentryModule);
-export { SentryModule };
+})(MyTraceLightModule);
+export { MyTraceLightModule };

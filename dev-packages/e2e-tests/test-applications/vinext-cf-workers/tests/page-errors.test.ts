@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, waitForError } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, waitForError } from '@mytracelight-internal/test-utils';
 
 test('Captures an error thrown while a page renders', async ({ request }) => {
   const errorPromise = waitForError('vinext-cf-workers', event => {
@@ -19,7 +19,7 @@ test('Captures an error thrown while a page renders', async ({ request }) => {
   // vinext also sends its instrumentation lifecycle spans as segments on the first request of the Worker.
   const requestSpans = (await requestSpansPromise).filter(span => span.is_segment && span.name === 'GET /page-error');
 
-  expect(errorEvent.sdk?.name).toBe('sentry.javascript.nextjs');
+  expect(errorEvent.sdk?.name).toBe('mytracelight.javascript.nextjs');
   expect(errorEvent.environment).toBe('qa');
   expect(errorEvent.transaction).toBe('GET /page-error');
   expect(errorEvent.exception?.values?.[0]?.mechanism).toEqual({

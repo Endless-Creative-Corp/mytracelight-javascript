@@ -1,15 +1,15 @@
 import MyWorker from './worker.ts?worker';
 import MyWorker2 from './worker2.ts?worker';
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: import.meta.env.PUBLIC_E2E_TEST_DSN,
   environment: import.meta.env.MODE || 'development',
   tracesSampleRate: 1.0,
   debug: true,
   integrations: [
-    Sentry.browserTracingIntegration(),
-    Sentry.thirdPartyErrorFilterIntegration({
+    MyTraceLight.browserTracingIntegration(),
+    MyTraceLight.thirdPartyErrorFilterIntegration({
       behaviour: 'apply-tag-if-contains-third-party-frames',
       filterKeys: ['browser-webworker-vite'],
     }),
@@ -20,8 +20,8 @@ Sentry.init({
 const worker = new MyWorker();
 const worker2 = new MyWorker2();
 
-const webWorkerIntegration = Sentry.webWorkerIntegration({ worker: [worker, worker2] });
-Sentry.addIntegration(webWorkerIntegration);
+const webWorkerIntegration = MyTraceLight.webWorkerIntegration({ worker: [worker, worker2] });
+MyTraceLight.addIntegration(webWorkerIntegration);
 
 worker.addEventListener('error', event => {
   // this is part of the test, do not delete

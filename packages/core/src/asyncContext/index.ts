@@ -1,5 +1,5 @@
 import type { Carrier } from './../carrier';
-import { getMainCarrier, getSentryCarrier } from './../carrier';
+import { getMainCarrier, getMyTraceLightCarrier } from './../carrier';
 import { getStackAsyncContextStrategy } from './stackStrategy';
 import type { AsyncContextStrategy } from './types';
 
@@ -11,8 +11,8 @@ import type { AsyncContextStrategy } from './types';
 export function setAsyncContextStrategy(strategy: AsyncContextStrategy | undefined): void {
   // Get main carrier (global for every environment)
   const registry = getMainCarrier();
-  const sentry = getSentryCarrier(registry);
-  sentry.acs = strategy;
+  const mytracelight = getMyTraceLightCarrier(registry);
+  mytracelight.acs = strategy;
 }
 
 /**
@@ -20,10 +20,10 @@ export function setAsyncContextStrategy(strategy: AsyncContextStrategy | undefin
  * If none has been setup, the default will be used.
  */
 export function getAsyncContextStrategy(carrier: Carrier): AsyncContextStrategy {
-  const sentry = getSentryCarrier(carrier);
+  const mytracelight = getMyTraceLightCarrier(carrier);
 
-  if (sentry.acs) {
-    return sentry.acs;
+  if (mytracelight.acs) {
+    return mytracelight.acs;
   }
 
   // Otherwise, use the default one (stack)

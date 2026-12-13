@@ -18,7 +18,7 @@ export interface ClientTunnelState {
 }
 
 /**
- * The tunnel state, shared by every copy of `@sentry/core`: a framework's server bundle can carry its own
+ * The tunnel state, shared by every copy of `@mytracelight/core`: a framework's server bundle can carry its own
  * copy, which sets the tunnel up for the runtime's copy that answers it.
  */
 export interface TunnelStore {

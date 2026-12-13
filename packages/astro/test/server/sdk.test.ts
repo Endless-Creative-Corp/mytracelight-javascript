@@ -1,18 +1,18 @@
-import { getMainCarrier } from '@sentry/core';
-import * as SentryNode from '@sentry/node';
-import { SDK_VERSION } from '@sentry/node';
+import { getMainCarrier } from '@mytracelight/core';
+import * as MyTraceLightNode from '@mytracelight/node';
+import { SDK_VERSION } from '@mytracelight/node';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { init } from '../../src/server/sdk';
 
-const nodeInit = vi.spyOn(SentryNode, 'init');
+const nodeInit = vi.spyOn(MyTraceLightNode, 'init');
 
-describe('Sentry server SDK', () => {
+describe('MyTraceLight server SDK', () => {
   describe('init', () => {
     afterEach(() => {
       vi.clearAllMocks();
       vi.unstubAllGlobals();
 
-      getMainCarrier().__SENTRY__ = undefined;
+      getMainCarrier().__MYTRACELIGHT__ = undefined;
     });
 
     it("doesn't initialize the SDK in the Vercel Edge runtime", () => {
@@ -57,11 +57,11 @@ describe('Sentry server SDK', () => {
           _metadata: {
             optionsSetByUser: [],
             sdk: {
-              name: 'sentry.javascript.astro',
+              name: 'mytracelight.javascript.astro',
               version: SDK_VERSION,
               packages: [
-                { name: 'npm:@sentry/astro', version: SDK_VERSION },
-                { name: 'npm:@sentry/node', version: SDK_VERSION },
+                { name: 'npm:@mytracelight/astro', version: SDK_VERSION },
+                { name: 'npm:@mytracelight/node', version: SDK_VERSION },
               ],
             },
           },

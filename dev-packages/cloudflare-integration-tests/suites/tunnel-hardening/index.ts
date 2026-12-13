@@ -1,15 +1,15 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   ALLOWED_DSNS: string;
   TUNNEL_PATH: string;
 }
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
-    integrations: [Sentry.serveTunnelIntegration({ allowedDsns: env.ALLOWED_DSNS.split(',') })],
+    dsn: env.MYTRACELIGHT_DSN,
+    integrations: [MyTraceLight.serveTunnelIntegration({ allowedDsns: env.ALLOWED_DSNS.split(',') })],
   }),
   {
     async fetch(request, env) {
@@ -18,7 +18,7 @@ export default Sentry.withSentry(
         return new Response('ok');
       }
       if (pathname === '/done') {
-        Sentry.captureMessage('done');
+        MyTraceLight.captureMessage('done');
         return new Response('done');
       }
       // The app's own handler on the tunnel path, which the runtime answers before it.

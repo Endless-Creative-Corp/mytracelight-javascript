@@ -4,7 +4,7 @@
 
 // @ts-ignore -- subpath export resolved by Bun at runtime; the package
 // tsconfig's node module resolution can't see `exports` subpaths.
-import { sentryBunPlugin } from '@sentry/bun/plugin';
+import { mytracelightBunPlugin } from '@mytracelight/bun/plugin';
 import { join } from 'path';
 
 void (async () => {
@@ -12,13 +12,13 @@ void (async () => {
     entrypoints: [join(__dirname, 'src/app.ts')],
     target: 'bun',
     outdir: join(__dirname, 'dist'),
-    // `@sentry/bun` (and its deps) stay external, so we don't bundle the
+    // `@mytracelight/bun` (and its deps) stay external, so we don't bundle the
     // whole SDK/OTel stack. `mysql` is also listed, but the plugin strips
     // instrumented packages back out of `external` so they get bundled and
     // transformed (channel injection only happens on code that passes through
     // the bundler).
-    external: ['@sentry/bun', 'mysql'],
-    plugins: [sentryBunPlugin()],
+    external: ['@mytracelight/bun', 'mysql'],
+    plugins: [mytracelightBunPlugin()],
   });
 
   if (!result.success) {

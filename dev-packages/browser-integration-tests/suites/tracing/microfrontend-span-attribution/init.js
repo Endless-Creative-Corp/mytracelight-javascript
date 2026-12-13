@@ -1,11 +1,11 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
-  integrations: [Sentry.browserTracingIntegration()],
-  tracePropagationTargets: ['http://sentry-test-site.example'],
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
+  integrations: [MyTraceLight.browserTracingIntegration()],
+  tracePropagationTargets: ['http://mytracelight-test-site.example'],
   tracesSampleRate: 1,
   autoSessionTracking: false,
 });
@@ -13,9 +13,9 @@ Sentry.init({
 // Propagate MFE identity from current scope to span attributes.
 // withScope() forks the current scope, so tags set on the fork are
 // visible when fetch/XHR instrumentation creates spans synchronously.
-const client = Sentry.getClient();
+const client = MyTraceLight.getClient();
 client.on('spanStart', span => {
-  const mfeName = Sentry.getCurrentScope().getScopeData().tags['mfe.name'];
+  const mfeName = MyTraceLight.getCurrentScope().getScopeData().tags['mfe.name'];
   if (mfeName) {
     span.setAttribute('mfe.name', mfeName);
   }

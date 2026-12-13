@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 import { APP_NAME } from './constants';
 
 test('keeps the scope data of concurrent requests apart', async ({ request }) => {

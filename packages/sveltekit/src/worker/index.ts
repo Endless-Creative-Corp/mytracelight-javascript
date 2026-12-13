@@ -1,18 +1,18 @@
 // For use in cloudflare workers and other edge environments
 //
-// These are essentially the same as the node server exports, but using imports from @sentry/core
-// instead of @sentry/node.
+// These are essentially the same as the node server exports, but using imports from @mytracelight/core
+// instead of @mytracelight/node.
 //
-// This is expected to be used together with something like the @sentry/cloudflare package, to initialize Sentry
+// This is expected to be used together with something like the @mytracelight/cloudflare package, to initialize MyTraceLight
 // in the worker.
 //
 // -------------------------
 // SvelteKit SDK exports:
-export { handleErrorWithSentry } from '../server-common/handleError';
-export { wrapLoadWithSentry, wrapServerLoadWithSentry } from '../server-common/load';
-export { sentryHandle } from '../server-common/handle';
-export { initCloudflareSentryHandle } from './cloudflare';
-export { wrapServerRouteWithSentry } from '../server-common/serverRoute';
+export { handleErrorWithMyTraceLight } from '../server-common/handleError';
+export { wrapLoadWithMyTraceLight, wrapServerLoadWithMyTraceLight } from '../server-common/load';
+export { mytracelightHandle } from '../server-common/handle';
+export { initCloudflareMyTraceLightHandle } from './cloudflare';
+export { wrapServerRouteWithMyTraceLight } from '../server-common/serverRoute';
 
 // Re-export some functions from Cloudflare SDK
 export {
@@ -55,10 +55,10 @@ export {
   Scope,
   SDK_VERSION,
   // oxlint-disable-next-line typescript/no-deprecated
-  SEMANTIC_ATTRIBUTE_SENTRY_OP,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_OP,
   // oxlint-disable-next-line typescript/no-deprecated
-  SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN,
-  SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE,
   setContext,
   setCurrentClient,
   setExtra,
@@ -99,7 +99,7 @@ export {
   featureFlagsIntegration,
   vercelAIIntegration,
   type FeatureFlagsIntegration,
-} from '@sentry/cloudflare';
+} from '@mytracelight/cloudflare';
 
 /**
  * Tracks the Svelte component's initialization and mounting operation as well as

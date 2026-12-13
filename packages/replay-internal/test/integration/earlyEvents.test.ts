@@ -22,7 +22,7 @@ describe('Integration | early events', () => {
       replayOptions: {
         stickySession: true,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 0,
         replaysOnErrorSampleRate: 1.0,
       },
@@ -74,7 +74,7 @@ describe('Integration | early events', () => {
       replayOptions: {
         stickySession: true,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 0.0,
         replaysOnErrorSampleRate: 0.0,
       },

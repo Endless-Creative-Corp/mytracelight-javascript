@@ -1,4 +1,4 @@
-import { sendPortToRunner } from '@sentry-internal/node-integration-tests';
+import { sendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 import http from 'http';
 
 const server = http.createServer(function (request, response) {

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
-test('Sends a pageload span to Sentry', async ({ page }) => {
+test('Sends a pageload span to MyTraceLight', async ({ page }) => {
   const spanPromise = waitForStreamedSpan('create-remix-app-express', span => {
     return getSpanOp(span) === 'pageload' && span.is_segment && span.name === '/';
   });
@@ -19,7 +19,7 @@ test('Sends a pageload span to Sentry', async ({ page }) => {
   });
 });
 
-test('Sends a navigation span to Sentry', async ({ page }) => {
+test('Sends a navigation span to MyTraceLight', async ({ page }) => {
   const spanPromise = waitForStreamedSpan('create-remix-app-express', span => {
     return getSpanOp(span) === 'navigation' && span.is_segment && span.name === '/user/:id';
   });
@@ -42,43 +42,43 @@ test('Sends a navigation span to Sentry', async ({ page }) => {
 test('Renders `sentry-trace` and `baggage` meta tags for the root route', async ({ page }) => {
   await page.goto('/');
 
-  const sentryTraceMetaTag = await page.waitForSelector('meta[name="sentry-trace"]', {
+  const mytracelightTraceMetaTag = await page.waitForSelector('meta[name="sentry-trace"]', {
     state: 'attached',
   });
   const baggageMetaTag = await page.waitForSelector('meta[name="baggage"]', {
     state: 'attached',
   });
 
-  expect(sentryTraceMetaTag).toBeTruthy();
+  expect(mytracelightTraceMetaTag).toBeTruthy();
   expect(baggageMetaTag).toBeTruthy();
 });
 
 test('Renders `sentry-trace` and `baggage` meta tags for a sub-route', async ({ page }) => {
   await page.goto('/user/123');
 
-  const sentryTraceMetaTag = await page.waitForSelector('meta[name="sentry-trace"]', {
+  const mytracelightTraceMetaTag = await page.waitForSelector('meta[name="sentry-trace"]', {
     state: 'attached',
   });
   const baggageMetaTag = await page.waitForSelector('meta[name="baggage"]', {
     state: 'attached',
   });
 
-  expect(sentryTraceMetaTag).toBeTruthy();
+  expect(mytracelightTraceMetaTag).toBeTruthy();
   expect(baggageMetaTag).toBeTruthy();
 });
 
 async function extractTraceAndBaggageFromMeta(page: import('@playwright/test').Page) {
-  const sentryTrace = await page.$('meta[name="sentry-trace"]').then(t => t?.getAttribute('content'));
+  const mytracelightTrace = await page.$('meta[name="sentry-trace"]').then(t => t?.getAttribute('content'));
   const baggage = await page.$('meta[name="baggage"]').then(t => t?.getAttribute('content'));
-  return { sentryTrace, baggage };
+  return { mytracelightTrace, baggage };
 }
 
 for (const type of ['empty', 'plain', 'json', 'defer', 'null', 'undefined'] as const) {
   test(`Injects sentry-trace and baggage meta tags with ${type} root loader`, async ({ page }) => {
     await page.goto(`/?type=${type}`);
-    const { sentryTrace, baggage } = await extractTraceAndBaggageFromMeta(page);
+    const { mytracelightTrace, baggage } = await extractTraceAndBaggageFromMeta(page);
 
-    expect(sentryTrace).toMatch(/.+/);
+    expect(mytracelightTrace).toMatch(/.+/);
     expect(baggage).toMatch(/.+/);
   });
 }
@@ -88,9 +88,9 @@ test('Injects sentry-trace and baggage meta tags after a thrown internal redirec
 
   expect(page.url()).toEqual(expect.stringContaining('/?type=plain'));
 
-  const { sentryTrace, baggage } = await extractTraceAndBaggageFromMeta(page);
+  const { mytracelightTrace, baggage } = await extractTraceAndBaggageFromMeta(page);
 
-  expect(sentryTrace).toMatch(/.+/);
+  expect(mytracelightTrace).toMatch(/.+/);
   expect(baggage).toMatch(/.+/);
 });
 
@@ -99,31 +99,31 @@ test('Injects sentry-trace and baggage meta tags after a returned internal redir
 
   expect(page.url()).toEqual(expect.stringContaining('/?type=plain'));
 
-  const { sentryTrace, baggage } = await extractTraceAndBaggageFromMeta(page);
+  const { mytracelightTrace, baggage } = await extractTraceAndBaggageFromMeta(page);
 
-  expect(sentryTrace).toMatch(/.+/);
+  expect(mytracelightTrace).toMatch(/.+/);
   expect(baggage).toMatch(/.+/);
 });
 
 test('Does not inject sentry-trace and baggage when returning an external redirect', async ({ page, baseURL }) => {
   await page.goto(`${baseURL}/?type=returnRedirectToExternal`);
 
-  expect(page.url()).toEqual(expect.stringContaining('docs.sentry.io'));
+  expect(page.url()).toEqual(expect.stringContaining('docs.mytracelight.my.id'));
 
-  const { sentryTrace, baggage } = await extractTraceAndBaggageFromMeta(page);
+  const { mytracelightTrace, baggage } = await extractTraceAndBaggageFromMeta(page);
 
-  expect(sentryTrace).toBeFalsy();
+  expect(mytracelightTrace).toBeFalsy();
   expect(baggage).toBeFalsy();
 });
 
 test('Does not inject sentry-trace and baggage when throwing an external redirect', async ({ page, baseURL }) => {
   await page.goto(`${baseURL}/?type=throwRedirectToExternal`);
 
-  expect(page.url()).toEqual(expect.stringContaining('docs.sentry.io'));
+  expect(page.url()).toEqual(expect.stringContaining('docs.mytracelight.my.id'));
 
-  const { sentryTrace, baggage } = await extractTraceAndBaggageFromMeta(page);
+  const { mytracelightTrace, baggage } = await extractTraceAndBaggageFromMeta(page);
 
-  expect(sentryTrace).toBeFalsy();
+  expect(mytracelightTrace).toBeFalsy();
   expect(baggage).toBeFalsy();
 });
 
@@ -184,7 +184,7 @@ test('Reports a manually created span', async ({ page }) => {
 
   const span = await spanPromise;
 
-  expect(span.attributes['sentry.sdk.name']?.value).toBe('sentry.javascript.remix');
+  expect(span.attributes['sentry.sdk.name']?.value).toBe('mytracelight.javascript.remix');
   expect(span.start_timestamp).toBeDefined();
   expect(span.end_timestamp).toBeDefined();
 });

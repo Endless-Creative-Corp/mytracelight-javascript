@@ -1,5 +1,5 @@
-import * as SentryCore from '@sentry/core';
-import type { Client } from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
+import type { Client } from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   makeUnhandledPromiseHandler,
@@ -17,7 +17,7 @@ describe('unhandled promises', () => {
 
   it('installs a global listener', () => {
     const client = { getOptions: () => ({}) } as unknown as Client;
-    SentryCore.setCurrentClient(client);
+    MyTraceLightCore.setCurrentClient(client);
 
     const beforeListeners = process.listeners('unhandledRejection').length;
 
@@ -29,14 +29,14 @@ describe('unhandled promises', () => {
 
   it('passes the rejection reason (not the promise) as originalException', () => {
     const client = { getOptions: () => ({}) } as unknown as Client;
-    SentryCore.setCurrentClient(client);
+    MyTraceLightCore.setCurrentClient(client);
 
     const reason = new Error('boom');
     const promise = Promise.reject(reason);
     // swallow the rejection so it does not leak into the test runner
     promise.catch(() => {});
 
-    const captureException = vi.spyOn(SentryCore, 'captureException').mockImplementation(() => 'test');
+    const captureException = vi.spyOn(MyTraceLightCore, 'captureException').mockImplementation(() => 'test');
 
     const handler = makeUnhandledPromiseHandler(client, { mode: 'warn', ignore: [] });
     handler(reason, promise);

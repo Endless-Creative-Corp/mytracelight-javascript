@@ -1,3 +1,3 @@
-Sentry.onLoad(function () {
-  Sentry.init({ traceLifecycle: 'static' });
+MyTraceLight.onLoad(function () {
+  MyTraceLight.init({ traceLifecycle: 'static' });
 });

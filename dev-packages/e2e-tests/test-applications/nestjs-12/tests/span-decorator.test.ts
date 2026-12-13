@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
-import { collectStreamedSpansUntilSegment } from '@sentry-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
+import { collectStreamedSpansUntilSegment } from '@mytracelight-internal/test-utils';
 import { SDK_NAME } from './constants';
 
 const APP_NAME = 'nestjs-12';
 
 const SPAN_ID = /^[a-f0-9]{16}$/;
 
-/** The full shape of a `@SentryTraced` span, so `toEqual` catches anything unexpected. */
+/** The full shape of a `@MyTraceLightTraced` span, so `toEqual` catches anything unexpected. */
 function tracedSpan(segmentSpan: SerializedStreamedSpan, name: string, op: string): Record<string, unknown> {
   return {
     name,

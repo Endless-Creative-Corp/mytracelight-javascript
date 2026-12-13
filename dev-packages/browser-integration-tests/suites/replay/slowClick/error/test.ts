@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import {
   getCustomRecordingEvents,
   getReplayEventFromRequest,
@@ -7,9 +7,9 @@ import {
   waitForReplayRequest,
 } from '../../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest('slow click that triggers error is captured', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('slow click that triggers error is captured', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   await page.goto(url);
@@ -44,7 +44,7 @@ sentryTest('slow click that triggers error is captured', async ({ getLocalTestUr
         },
         nodeId: expect.any(Number),
         timeAfterClickMs: 3500,
-        url: 'http://sentry-test.io/index.html',
+        url: 'http://mytracelight-test.io/index.html',
       },
       message: 'body > button#buttonError',
       timestamp: expect.any(Number),
@@ -52,7 +52,7 @@ sentryTest('slow click that triggers error is captured', async ({ getLocalTestUr
   ]);
 });
 
-sentryTest(
+mytracelightTest(
   'click that triggers error & mutation is not captured',
   async ({ getLocalTestUrl, page, forceFlushReplay }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });

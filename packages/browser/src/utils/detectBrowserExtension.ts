@@ -1,5 +1,5 @@
-import { getLocationHref } from '@sentry/browser-utils';
-import { consoleSandbox } from '@sentry/core';
+import { getLocationHref } from '@mytracelight/browser-utils';
+import { consoleSandbox } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../debug-build';
 import { WINDOW } from '../helpers';
 
@@ -23,7 +23,7 @@ export function checkAndWarnIfIsEmbeddedBrowserExtension(): boolean {
     if (DEBUG_BUILD) {
       consoleSandbox(() => {
         console.error(
-          '[Sentry] You cannot use Sentry.init() in a browser extension, see: https://docs.sentry.io/platforms/javascript/best-practices/browser-extensions/',
+          '[MyTraceLight] You cannot use MyTraceLight.init() in a browser extension, see: https://docs.mytracelight.my.id/platforms/javascript/best-practices/browser-extensions/',
         );
       });
     }
@@ -56,7 +56,7 @@ function _isEmbeddedBrowserExtension(): boolean {
 
   const href = getLocationHref();
 
-  // Running the SDK in a dedicated extension page and calling Sentry.init is fine; no risk of data leakage
+  // Running the SDK in a dedicated extension page and calling MyTraceLight.init is fine; no risk of data leakage
   const isDedicatedExtensionPage =
     WINDOW === WINDOW.top &&
     /^(?:chrome-extension|moz-extension|ms-browser-extension|safari-web-extension):\/\//.test(href);

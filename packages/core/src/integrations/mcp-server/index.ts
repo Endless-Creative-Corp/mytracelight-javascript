@@ -9,7 +9,7 @@ import { notifyMcpServerWrapped } from './wrappedServers';
 /**
  * Maps each wrapped MCP server instance to the mutable instrumentation options that the transport
  * instrumentation reads (per message). Prevents double-wrapping while still letting a later
- * `wrapMcpServerWithSentry` fill in options left unset by an earlier wrap — e.g. an auto-wrap at
+ * `wrapMcpServerWithMyTraceLight` fill in options left unset by an earlier wrap — e.g. an auto-wrap at
  * construction installs no explicit options, so a manual override still applies.
  * @internal
  */
@@ -115,14 +115,14 @@ function interceptTransportStart(transport: MCPTransport, beforeStart: () => voi
 }
 
 /**
- * Wraps an MCP Server instance with Sentry instrumentation.
+ * Wraps an MCP Server instance with MyTraceLight instrumentation.
  *
  * Compatible with versions `^1.9.0` of the `@modelcontextprotocol/sdk` package (legacy `tool`/`resource`/`prompt` API)
  * and `@modelcontextprotocol/server` version 2.x (`registerTool`/`registerResource`/`registerPrompt` API).
  * Automatically instruments transport methods and handler functions for comprehensive monitoring.
  *
  * Both call orderings are supported: wrapping before or after registering tools, resources,
- * and prompts. Sentry patches the registration methods for future handlers and retroactively
+ * and prompts. MyTraceLight patches the registration methods for future handlers and retroactively
  * wraps any already-registered ones. Wrapping at construction time is recommended by
  * convention (consistent with other SDK integrations), but is not required.
  *
@@ -130,23 +130,23 @@ function interceptTransportStart(transport: MCPTransport, beforeStart: () => voi
  * snapshot from the first *explicit* wrap: the first value set for each option wins,
  * but a field left unset can still be filled by a later call. So when the SDK auto-wraps
  * the server at construction (via the `mcpServer` integration) with no explicit options, a later
- * manual `wrapMcpServerWithSentry(server, { recordInputs, recordOutputs })` still applies.
+ * manual `wrapMcpServerWithMyTraceLight(server, { recordInputs, recordOutputs })` still applies.
  *
  * @example
  * ```typescript
- * import * as Sentry from '@sentry/core';
+ * import * as MyTraceLight from '@mytracelight/core';
  * import { McpServer } from '@modelcontextprotocol/server';
  * import { NodeStreamableHTTPServerTransport } from '@modelcontextprotocol/node';
  *
  * // Wrap first, then register tools — this is the correct order
- * const server = Sentry.wrapMcpServerWithSentry(
+ * const server = MyTraceLight.wrapMcpServerWithMyTraceLight(
  *   new McpServer({ name: "my-server", version: "1.0.0" })
  * );
  *
  * server.registerTool('my-tool', schema, handler);
  *
  * // Explicitly control input/output capture
- * const server = Sentry.wrapMcpServerWithSentry(
+ * const server = MyTraceLight.wrapMcpServerWithMyTraceLight(
  *   new McpServer({ name: "my-server", version: "1.0.0" }),
  *   { recordInputs: true, recordOutputs: false }
  * );
@@ -158,7 +158,7 @@ function interceptTransportStart(transport: MCPTransport, beforeStart: () => voi
  * @example
  * ```typescript
  * // Read application-defined metadata supplied by the authentication middleware.
- * const server = Sentry.wrapMcpServerWithSentry(mcpServer, {
+ * const server = MyTraceLight.wrapMcpServerWithMyTraceLight(mcpServer, {
  *   getOAuthClientName: authInfo => {
  *     const name = authInfo?.extra?.clientName;
  *     return typeof name === 'string' ? name : undefined;
@@ -170,7 +170,7 @@ function interceptTransportStart(transport: MCPTransport, beforeStart: () => voi
  * @param options - Optional configuration for recording inputs/outputs and OAuth client attribution
  * @returns Instrumented server instance (same reference)
  */
-export function wrapMcpServerWithSentry<S extends object>(mcpServerInstance: S, options?: McpServerWrapperOptions): S {
+export function wrapMcpServerWithMyTraceLight<S extends object>(mcpServerInstance: S, options?: McpServerWrapperOptions): S {
   const existingOptions = wrappedMcpServerOptions.get(mcpServerInstance);
   if (existingOptions) {
     applyMissingMcpOptions(existingOptions, options);

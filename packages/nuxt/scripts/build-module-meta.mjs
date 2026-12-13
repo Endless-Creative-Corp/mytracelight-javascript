@@ -14,8 +14,8 @@ writeFileSync(
   join(outDir, 'module.json'),
   `${JSON.stringify(
     {
-      name: '@sentry/nuxt/module',
-      configKey: 'sentry',
+      name: '@mytracelight/nuxt/module',
+      configKey: 'mytracelight',
       compatibility: { nuxt: '>=3.7.0' },
       version,
     },

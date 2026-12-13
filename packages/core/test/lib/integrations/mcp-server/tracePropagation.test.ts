@@ -151,7 +151,7 @@ describe('MCP server trace propagation via params._meta', () => {
 
 describe('MCP server trace injection into outgoing params._meta', () => {
   beforeEach(() => {
-    initClient({ dsn: 'https://public@dsn.ingest.sentry.io/1337', propagateTraceparent: true });
+    initClient({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', propagateTraceparent: true });
   });
 
   afterEach(() => {
@@ -223,7 +223,7 @@ describe('MCP server trace injection into outgoing params._meta', () => {
   });
 
   it('only injects traceparent when propagateTraceparent is enabled', async () => {
-    initClient({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+    initClient({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
     const { send, originalSend } = wrappedSend();
 
     await startSpan({ name: 'tools/call get-weather' }, () => send({ jsonrpc: '2.0', method: 'ping', id: 1 }));
@@ -258,7 +258,7 @@ describe('MCP server trace injection into outgoing params._meta', () => {
     });
   });
 
-  it('merges existing third-party baggage entries with the Sentry entries', async () => {
+  it('merges existing third-party baggage entries with the MyTraceLight entries', async () => {
     const { send, originalSend } = wrappedSend();
 
     await startSpan({ name: 'tools/call get-weather' }, () =>
@@ -276,7 +276,7 @@ describe('MCP server trace injection into outgoing params._meta', () => {
       id: 1,
       params: {
         _meta: expect.objectContaining({
-          // The stale Sentry entry is replaced, third-party entries are kept.
+          // The stale MyTraceLight entry is replaced, third-party entries are kept.
           baggage: expect.stringMatching(/^vendor=abc,(?!.*stale).*sentry-trace_id=/),
         }),
       },

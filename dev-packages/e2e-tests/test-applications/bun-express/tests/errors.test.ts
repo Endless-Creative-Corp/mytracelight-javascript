@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpansUntilSegment, waitForError } from '@sentry-internal/test-utils';
+import { collectStreamedSpansUntilSegment, waitForError } from '@mytracelight-internal/test-utils';
 
 test('captures an error thrown in an Express route', async ({ baseURL }) => {
   const errorEventPromise = waitForError('bun-express', event => {

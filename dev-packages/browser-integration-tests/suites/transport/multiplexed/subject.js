@@ -1,10 +1,10 @@
 setTimeout(() => {
-  Sentry.withScope(scope => {
+  MyTraceLight.withScope(scope => {
     scope.setTag('to', 'a');
-    Sentry.captureException(new Error('Error a'));
+    MyTraceLight.captureException(new Error('Error a'));
   });
-  Sentry.withScope(scope => {
+  MyTraceLight.withScope(scope => {
     scope.setTag('to', 'b');
-    Sentry.captureException(new Error('Error b'));
+    MyTraceLight.captureException(new Error('Error b'));
   });
 }, 0);

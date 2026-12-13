@@ -52,7 +52,7 @@ describe('Integration | getReplayId', () => {
         replayOptions: {
           stickySession: true,
         },
-        sentryOptions: {
+        mytracelightOptions: {
           replaysSessionSampleRate: 0.0,
           replaysOnErrorSampleRate: 1.0,
         },
@@ -73,7 +73,7 @@ describe('Integration | getReplayId', () => {
         replayOptions: {
           stickySession: true,
         },
-        sentryOptions: {
+        mytracelightOptions: {
           replaysSessionSampleRate: 1.0, // Start enabled to create session
           replaysOnErrorSampleRate: 0.0,
         },
@@ -99,7 +99,7 @@ describe('Integration | getReplayId', () => {
         replayOptions: {
           stickySession: true,
         },
-        sentryOptions: {
+        mytracelightOptions: {
           replaysSessionSampleRate: 1.0, // Start with a session to ensure initialization
           replaysOnErrorSampleRate: 0.0,
         },

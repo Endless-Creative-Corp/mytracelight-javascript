@@ -1,9 +1,9 @@
 import type * as FsModule from 'fs';
 import type { AstroConfig, AstroIntegrationLogger } from 'astro';
-import { warnOnIgnoredAutoInstrumentOption } from '@sentry/bundler-plugins/core';
+import { warnOnIgnoredAutoInstrumentOption } from '@mytracelight/bundler-plugins/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { _getUpdatedSourceMapSettings, sentryAstro } from '../../src/integration';
-import type { SentryOptions } from '../../src/integration/types';
+import { _getUpdatedSourceMapSettings, mytracelightAstro } from '../../src/integration';
+import type { MyTraceLightOptions } from '../../src/integration/types';
 
 type CapturedSourcemapsOptions = {
   deleteSourcemapsAfterUpload?: boolean;
@@ -12,18 +12,18 @@ type CapturedSourcemapsOptions = {
 
 let capturedSourcemapsOptions: CapturedSourcemapsOptions | undefined;
 
-const sentryVitePluginSpy = vi.fn((options: { sourcemaps?: CapturedSourcemapsOptions }) => {
+const mytracelightVitePluginSpy = vi.fn((options: { sourcemaps?: CapturedSourcemapsOptions }) => {
   capturedSourcemapsOptions = options.sourcemaps;
-  return 'sentryVitePlugin';
+  return 'mytracelightVitePlugin';
 });
 
-vi.mock('@sentry/bundler-plugins/vite', () => ({
-  sentryVitePlugin: vi.fn((args: { sourcemaps?: CapturedSourcemapsOptions }) => sentryVitePluginSpy(args)),
+vi.mock('@mytracelight/bundler-plugins/vite', () => ({
+  mytracelightVitePlugin: vi.fn((args: { sourcemaps?: CapturedSourcemapsOptions }) => mytracelightVitePluginSpy(args)),
 }));
 
 // Without a configured name, the real resolver falls back to the git revision of this checkout.
 const resolveReleaseName = vi.fn((name?: string) => name);
-vi.mock('@sentry/bundler-plugins/core', async importOriginal => ({
+vi.mock('@mytracelight/bundler-plugins/core', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   resolveReleaseName: (name?: string) => resolveReleaseName(name),
   warnOnIgnoredAutoInstrumentOption: vi.fn(),
@@ -32,20 +32,20 @@ vi.mock('@sentry/bundler-plugins/core', async importOriginal => ({
 // Stub the orchestrion plugin so these stay pure wiring tests (no apm code transformer pulled in).
 // Mirror the real plugin's contract: `buildTimeInstrumentation: false` yields the inert variant.
 const orchestrionVite = vi.fn((options?: { buildTimeInstrumentation?: boolean }) => ({
-  name: options?.buildTimeInstrumentation === false ? 'sentry-orchestrion-disabled' : 'sentry-orchestrion-vite',
+  name: options?.buildTimeInstrumentation === false ? 'mytracelight-orchestrion-disabled' : 'mytracelight-orchestrion-vite',
 }));
-vi.mock('@sentry/server-utils/orchestrion/vite', () => ({
-  sentryOrchestrionPlugin: (options?: { buildTimeInstrumentation?: boolean }) => orchestrionVite(options),
+vi.mock('@mytracelight/server-utils/orchestrion/vite', () => ({
+  mytracelightOrchestrionPlugin: (options?: { buildTimeInstrumentation?: boolean }) => orchestrionVite(options),
 }));
 
-// The cloudflare adapter path resolves `@sentry/cloudflare` via `createRequire` and calls
+// The cloudflare adapter path resolves `@mytracelight/cloudflare` via `createRequire` and calls
 // `process.exit(1)` when it's missing. Stub the resolver so it always "finds" the package,
 // keeping these tests hermetic regardless of what's installed in `node_modules`.
 vi.mock('module', async requireActual => {
   const actual = await requireActual<any>();
   return {
     ...actual,
-    createRequire: () => ({ resolve: () => '@sentry/cloudflare' }),
+    createRequire: () => ({ resolve: () => '@mytracelight/cloudflare' }),
   };
 });
 
@@ -67,7 +67,7 @@ vi.mock('fs', async requireActual => {
 
 process.env = {
   ...process.env,
-  SENTRY_AUTH_TOKEN: 'my-token',
+  MYTRACELIGHT_AUTH_TOKEN: 'my-token',
 };
 
 const updateConfig = vi.fn();
@@ -81,9 +81,9 @@ const config = {
 function getServerInit(updateConfigMock: typeof updateConfig): string | undefined {
   const plugin = updateConfigMock.mock.calls
     .flatMap(([viteConfig]) => viteConfig.vite?.plugins ?? [])
-    .find(plugin => plugin?.name === 'sentry-astro-server-init');
+    .find(plugin => plugin?.name === 'mytracelight-astro-server-init');
 
-  return plugin?.load(plugin.resolveId('virtual:@sentry/astro/server-init'));
+  return plugin?.load(plugin.resolveId('virtual:@mytracelight/astro/server-init'));
 }
 
 const baseConfigHookObject = {
@@ -91,18 +91,18 @@ const baseConfigHookObject = {
   addMiddleware: vi.fn(),
 };
 
-describe('sentryAstro integration', () => {
+describe('mytracelightAstro integration', () => {
   afterEach(() => {
     vi.clearAllMocks();
   });
 
   it('has a name', () => {
-    const integration = sentryAstro({});
-    expect(integration.name).toBe('@sentry/astro');
+    const integration = mytracelightAstro({});
+    expect(integration.name).toBe('@mytracelight/astro');
   });
 
-  it('enables "hidden" source maps, asks for their deletion and adds the sentry vite plugin if an auth token is detected', async () => {
-    const integration = sentryAstro({
+  it('enables "hidden" source maps, asks for their deletion and adds the mytracelight vite plugin if an auth token is detected', async () => {
+    const integration = mytracelightAstro({
       org: 'my-org',
       project: 'my-project',
       telemetry: false,
@@ -119,17 +119,17 @@ describe('sentryAstro integration', () => {
         build: {
           sourcemap: 'hidden',
         },
-        plugins: [expect.objectContaining({ name: 'sentry-astro-vite-build-state' }), 'sentryVitePlugin'],
+        plugins: [expect.objectContaining({ name: 'mytracelight-astro-vite-build-state' }), 'mytracelightVitePlugin'],
       },
     });
     expect(updateConfig).toHaveBeenCalledWith({
       vite: {
-        plugins: [{ name: 'sentry-orchestrion-vite' }],
+        plugins: [{ name: 'mytracelight-orchestrion-vite' }],
       },
     });
 
-    expect(sentryVitePluginSpy).toHaveBeenCalledTimes(1);
-    expect(sentryVitePluginSpy).toHaveBeenCalledWith(
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledTimes(1);
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         authToken: 'my-token',
         org: 'my-org',
@@ -150,16 +150,16 @@ describe('sentryAstro integration', () => {
     );
   });
 
-  it('passes the raw `autoInstrument` option to the Sentry Vite plugin', async () => {
-    const integration = sentryAstro({ autoInstrument: false });
+  it('passes the raw `autoInstrument` option to the MyTraceLight Vite plugin', async () => {
+    const integration = mytracelightAstro({ autoInstrument: false });
     // @ts-expect-error - the hook exists and we only need to pass what we actually use
     await integration.hooks['astro:config:setup']({ ...baseConfigHookObject, updateConfig, injectScript, config: {} });
 
-    expect(sentryVitePluginSpy).toHaveBeenCalledWith(expect.objectContaining({ autoInstrument: false }));
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledWith(expect.objectContaining({ autoInstrument: false }));
   });
 
   it('falls back to default output dir, if out and root dir are not available', async () => {
-    const integration = sentryAstro({
+    const integration = mytracelightAstro({
       org: 'my-org',
       project: 'my-project',
       telemetry: false,
@@ -167,8 +167,8 @@ describe('sentryAstro integration', () => {
     // @ts-expect-error - the hook exists and we only need to pass what we actually use
     await integration.hooks['astro:config:setup']({ ...baseConfigHookObject, updateConfig, injectScript, config: {} });
 
-    expect(sentryVitePluginSpy).toHaveBeenCalledTimes(1);
-    expect(sentryVitePluginSpy).toHaveBeenCalledWith(
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledTimes(1);
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         authToken: 'my-token',
         org: 'my-org',
@@ -190,7 +190,7 @@ describe('sentryAstro integration', () => {
   });
 
   it('sets the correct assets glob for vercel if the Vercel adapter is used', async () => {
-    const integration = sentryAstro({
+    const integration = mytracelightAstro({
       org: 'my-org',
       project: 'my-project',
       telemetry: false,
@@ -206,8 +206,8 @@ describe('sentryAstro integration', () => {
       },
     });
 
-    expect(sentryVitePluginSpy).toHaveBeenCalledTimes(1);
-    expect(sentryVitePluginSpy).toHaveBeenCalledWith(
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledTimes(1);
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         authToken: 'my-token',
         org: 'my-org',
@@ -229,7 +229,7 @@ describe('sentryAstro integration', () => {
   });
 
   it('prefers user-specified assets-globs over the default values', async () => {
-    const integration = sentryAstro({
+    const integration = mytracelightAstro({
       org: 'my-org',
       project: 'my-project',
       sourcemaps: { assets: ['dist/server/**/*, dist/client/**/*'] },
@@ -245,8 +245,8 @@ describe('sentryAstro integration', () => {
       },
     });
 
-    expect(sentryVitePluginSpy).toHaveBeenCalledTimes(1);
-    expect(sentryVitePluginSpy).toHaveBeenCalledWith(
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledTimes(1);
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         authToken: 'my-token',
         org: 'my-org',
@@ -268,7 +268,7 @@ describe('sentryAstro integration', () => {
   });
 
   it('lets user-specified filesToDeleteAfterUpload replace the SDK deletion', async () => {
-    const integration = sentryAstro({
+    const integration = mytracelightAstro({
       org: 'my-org',
       project: 'my-project',
       sourcemaps: { filesToDeleteAfterUpload: ['./custom/path/**/*'] },
@@ -284,8 +284,8 @@ describe('sentryAstro integration', () => {
       },
     });
 
-    expect(sentryVitePluginSpy).toHaveBeenCalledTimes(1);
-    expect(sentryVitePluginSpy).toHaveBeenCalledWith(
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledTimes(1);
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         sourcemaps: expect.objectContaining({
           filesToDeleteAfterUpload: ['./custom/path/**/*'],
@@ -296,8 +296,8 @@ describe('sentryAstro integration', () => {
   });
 
   describe('deleteSourcemapsAfterUpload', () => {
-    async function runSetup(options: SentryOptions, astroConfig: Partial<AstroConfig> = {}): Promise<void> {
-      const integration = sentryAstro({ org: 'my-org', project: 'my-project', ...options });
+    async function runSetup(options: MyTraceLightOptions, astroConfig: Partial<AstroConfig> = {}): Promise<void> {
+      const integration = mytracelightAstro({ org: 'my-org', project: 'my-project', ...options });
       // @ts-expect-error - the hook exists, and we only need to pass what we actually use
       await integration.hooks['astro:config:setup']({
         ...baseConfigHookObject,
@@ -308,8 +308,8 @@ describe('sentryAstro integration', () => {
     }
 
     function expectSourcemapsOptions({ sdkDeleteSourceMaps, ...sourcemaps }: Record<string, unknown>): void {
-      expect(sentryVitePluginSpy).toHaveBeenCalledTimes(1);
-      expect(sentryVitePluginSpy).toHaveBeenCalledWith(
+      expect(mytracelightVitePluginSpy).toHaveBeenCalledTimes(1);
+      expect(mytracelightVitePluginSpy).toHaveBeenCalledWith(
         expect.objectContaining({ sourcemaps: expect.objectContaining(sourcemaps) }),
       );
       expect(capturedSourcemapsOptions?.sdkDeleteSourceMaps?.()).toBe(sdkDeleteSourceMaps);
@@ -320,13 +320,13 @@ describe('sentryAstro integration', () => {
     function runBuildStatePlugin(viteConfig: { build?: { outDir?: string } }): void {
       const plugin = updateConfig.mock.calls
         .flatMap(([astroConfigUpdate]) => astroConfigUpdate.vite?.plugins ?? [])
-        .find(plugin => plugin?.name === 'sentry-astro-vite-build-state');
+        .find(plugin => plugin?.name === 'mytracelight-astro-vite-build-state');
       plugin.config(viteConfig);
     }
 
     // Like the bundler plugin, the user's `deleteSourcemapsAfterUpload` wins over the SDK's value.
     function expectDeleteOption(value: boolean | undefined): void {
-      expect(sentryVitePluginSpy).toHaveBeenCalledTimes(1);
+      expect(mytracelightVitePluginSpy).toHaveBeenCalledTimes(1);
       const { deleteSourcemapsAfterUpload, sdkDeleteSourceMaps } = capturedSourcemapsOptions ?? {};
       expect(deleteSourcemapsAfterUpload ?? sdkDeleteSourceMaps?.()).toBe(value);
     }
@@ -441,7 +441,7 @@ describe('sentryAstro integration', () => {
       const viteConfigUpdate = updateConfig.mock.calls
         .map(([astroConfigUpdate]) => astroConfigUpdate.vite)
         .find(vite =>
-          vite?.plugins?.some((plugin: { name?: string }) => plugin?.name === 'sentry-astro-vite-build-state'),
+          vite?.plugins?.some((plugin: { name?: string }) => plugin?.name === 'mytracelight-astro-vite-build-state'),
         );
       expect(viteConfigUpdate?.build?.sourcemap).toBe(sourcemap);
     }
@@ -479,7 +479,7 @@ describe('sentryAstro integration', () => {
   });
 
   it('ignores the removed `sourceMapsUploadOptions` when computing the vite plugin options', async () => {
-    const integration = sentryAstro({
+    const integration = mytracelightAstro({
       org: 'my-org',
       // @ts-expect-error - removed in v11
       sourceMapsUploadOptions: { org: 'my-other-org', enabled: false },
@@ -487,16 +487,16 @@ describe('sentryAstro integration', () => {
     // @ts-expect-error - the hook exists, and we only need to pass what we actually use
     await integration.hooks['astro:config:setup']({ ...baseConfigHookObject, updateConfig, injectScript, config });
 
-    expect(sentryVitePluginSpy).toHaveBeenCalledTimes(1);
-    expect(sentryVitePluginSpy).toHaveBeenCalledWith(expect.objectContaining({ org: 'my-org' }));
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledTimes(1);
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledWith(expect.objectContaining({ org: 'my-org' }));
   });
 
   it('forwards moduleMetadata to the vite plugin', async () => {
-    const integration = sentryAstro({ moduleMetadata: { team: 'sdk' } });
+    const integration = mytracelightAstro({ moduleMetadata: { team: 'sdk' } });
     // @ts-expect-error - the hook exists, and we only need to pass what we actually use
     await integration.hooks['astro:config:setup']({ ...baseConfigHookObject, updateConfig, injectScript, config });
 
-    expect(sentryVitePluginSpy).toHaveBeenCalledWith(expect.objectContaining({ moduleMetadata: { team: 'sdk' } }));
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledWith(expect.objectContaining({ moduleMetadata: { team: 'sdk' } }));
   });
 
   // TypeScript rejects the key (see `buildOptions.test-d.ts`); this covers JS configs, which get no
@@ -504,7 +504,7 @@ describe('sentryAstro integration', () => {
   it.each(['unstable_sentryVitePluginOptions', 'sourceMapsUploadOptions'])(
     'warns via the Astro logger when the removed `%s` is still set',
     async removedOption => {
-      const integration = sentryAstro({ [removedOption]: { org: 'my-other-org' } });
+      const integration = mytracelightAstro({ [removedOption]: { org: 'my-other-org' } });
       // @ts-expect-error - the hook exists, and we only need to pass what we actually use
       await integration.hooks['astro:config:setup']({ ...baseConfigHookObject, updateConfig, injectScript, config });
 
@@ -513,7 +513,7 @@ describe('sentryAstro integration', () => {
   );
 
   it('passes top-level applicationKey to the vite plugin', async () => {
-    const integration = sentryAstro({
+    const integration = mytracelightAstro({
       applicationKey: 'my-app-key',
       org: 'my-org',
       project: 'my-project',
@@ -521,7 +521,7 @@ describe('sentryAstro integration', () => {
     // @ts-expect-error - the hook exists and we only need to pass what we actually use
     await integration.hooks['astro:config:setup']({ ...baseConfigHookObject, updateConfig, injectScript, config });
 
-    expect(sentryVitePluginSpy).toHaveBeenCalledWith(
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         applicationKey: 'my-app-key',
       }),
@@ -529,7 +529,7 @@ describe('sentryAstro integration', () => {
   });
 
   it("doesn't enable source maps if `sourcemaps.disable` is `true`", async () => {
-    const integration = sentryAstro({
+    const integration = mytracelightAstro({
       sourcemaps: { disable: true },
       debug: true,
     });
@@ -542,13 +542,13 @@ describe('sentryAstro integration', () => {
     expect(updateConfig).toHaveBeenCalledTimes(3);
     expect(updateConfig).toHaveBeenCalledWith({
       vite: {
-        plugins: [{ name: 'sentry-orchestrion-vite' }],
+        plugins: [{ name: 'mytracelight-orchestrion-vite' }],
       },
     });
     expect(updateConfig).not.toHaveBeenCalledWith({ vite: expect.objectContaining({ build: expect.anything() }) });
     // the bundler plugin only injects module versions
-    expect(sentryVitePluginSpy).toHaveBeenCalledTimes(1);
-    expect(sentryVitePluginSpy).toHaveBeenCalledWith({
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledTimes(1);
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledWith({
       debug: true,
       telemetry: false,
       sourcemaps: { upload: false, injectDebugIds: false },
@@ -557,7 +557,7 @@ describe('sentryAstro integration', () => {
   });
 
   it("doesn't add the module versions plugin if `sourcemaps.disable` is `true` and the server SDK is disabled", async () => {
-    const integration = sentryAstro({
+    const integration = mytracelightAstro({
       sourcemaps: { disable: true },
       enabled: { client: true, server: false },
     });
@@ -565,11 +565,11 @@ describe('sentryAstro integration', () => {
     // @ts-expect-error - the hook exists and we only need to pass what we actually use
     await integration.hooks['astro:config:setup']({ ...baseConfigHookObject, updateConfig, injectScript, config });
 
-    expect(sentryVitePluginSpy).toHaveBeenCalledTimes(0);
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledTimes(0);
   });
 
   it("doesn't add the module versions plugin in dev mode", async () => {
-    const integration = sentryAstro({ sourcemaps: { disable: true } });
+    const integration = mytracelightAstro({ sourcemaps: { disable: true } });
 
     // @ts-expect-error - the hook exists and we only need to pass what we actually use
     await integration.hooks['astro:config:setup']({
@@ -580,11 +580,11 @@ describe('sentryAstro integration', () => {
       command: 'dev',
     });
 
-    expect(sentryVitePluginSpy).toHaveBeenCalledTimes(0);
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledTimes(0);
   });
 
   it('enables source maps if `sourcemaps.disable` is not defined', async () => {
-    const integration = sentryAstro({});
+    const integration = mytracelightAstro({});
 
     expect(integration.hooks['astro:config:setup']).toBeDefined();
     // @ts-expect-error - the hook exists and we only need to pass what we actually use
@@ -592,11 +592,11 @@ describe('sentryAstro integration', () => {
 
     // one call each for the sourcemaps vite plugin, the orchestrion plugin and the server init
     expect(updateConfig).toHaveBeenCalledTimes(3);
-    expect(sentryVitePluginSpy).toHaveBeenCalledTimes(1);
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledTimes(1);
   });
 
   it("doesn't add the sourcemaps Vite plugin in dev mode", async () => {
-    const integration = sentryAstro({});
+    const integration = mytracelightAstro({});
 
     expect(integration.hooks['astro:config:setup']).toBeDefined();
     // @ts-expect-error - the hook exists and we only need to pass what we actually use
@@ -612,14 +612,14 @@ describe('sentryAstro integration', () => {
     expect(updateConfig).toHaveBeenCalledTimes(2);
     expect(updateConfig).toHaveBeenCalledWith({
       vite: {
-        plugins: [{ name: 'sentry-orchestrion-vite' }],
+        plugins: [{ name: 'mytracelight-orchestrion-vite' }],
       },
     });
-    expect(sentryVitePluginSpy).toHaveBeenCalledTimes(0);
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledTimes(0);
   });
 
   it("doesn't add the plugin or enable source maps if the SDK is disabled", async () => {
-    const integration = sentryAstro({
+    const integration = mytracelightAstro({
       enabled: false,
     });
 
@@ -630,11 +630,11 @@ describe('sentryAstro integration', () => {
     // neither the sourcemaps nor the orchestrion plugin should be wired
     expect(updateConfig).toHaveBeenCalledTimes(0);
     expect(orchestrionVite).not.toHaveBeenCalled();
-    expect(sentryVitePluginSpy).toHaveBeenCalledTimes(0);
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledTimes(0);
   });
 
   it('adds the orchestrion plugin by default', async () => {
-    const integration = sentryAstro({});
+    const integration = mytracelightAstro({});
 
     expect(integration.hooks['astro:config:setup']).toBeDefined();
     // @ts-expect-error - the hook exists and we only need to pass what we actually use
@@ -643,13 +643,13 @@ describe('sentryAstro integration', () => {
     expect(orchestrionVite).toHaveBeenCalledWith({ buildTimeInstrumentation: undefined });
     expect(updateConfig).toHaveBeenCalledWith({
       vite: {
-        plugins: [{ name: 'sentry-orchestrion-vite' }],
+        plugins: [{ name: 'mytracelight-orchestrion-vite' }],
       },
     });
   });
 
   it('adds an inert orchestrion plugin when `buildTimeInstrumentation` is `false`', async () => {
-    const integration = sentryAstro({ buildTimeInstrumentation: false });
+    const integration = mytracelightAstro({ buildTimeInstrumentation: false });
 
     expect(integration.hooks['astro:config:setup']).toBeDefined();
     // @ts-expect-error - the hook exists and we only need to pass what we actually use
@@ -658,13 +658,13 @@ describe('sentryAstro integration', () => {
     expect(orchestrionVite).toHaveBeenCalledWith({ buildTimeInstrumentation: false });
     expect(updateConfig).toHaveBeenCalledWith({
       vite: {
-        plugins: [{ name: 'sentry-orchestrion-disabled' }],
+        plugins: [{ name: 'mytracelight-orchestrion-disabled' }],
       },
     });
   });
 
   it('adds the orchestrion plugin for the cloudflare workers adapter', async () => {
-    const integration = sentryAstro({});
+    const integration = mytracelightAstro({});
 
     const cloudflareConfig = { ...config, adapter: { name: '@astrojs/cloudflare' } } as AstroConfig;
 
@@ -681,7 +681,7 @@ describe('sentryAstro integration', () => {
     expect(orchestrionVite).toHaveBeenCalledWith({ buildTimeInstrumentation: undefined });
     expect(updateConfig).toHaveBeenCalledWith({
       vite: {
-        plugins: [{ name: 'sentry-orchestrion-vite' }],
+        plugins: [{ name: 'mytracelight-orchestrion-vite' }],
       },
     });
   });
@@ -689,23 +689,23 @@ describe('sentryAstro integration', () => {
   // The plugin returns an array, so it arrives nested.
   describe.each([
     {
-      setup: 'sentryCloudflareVitePlugin()',
+      setup: 'mytracelightCloudflareVitePlugin()',
       plugins: [
         { name: 'code-transformer' },
-        { name: 'sentry-cloudflare-mastra-observability-provider' },
-        { name: 'sentry-cloudflare-flue-runtime-provider' },
-        { name: 'sentry-cloudflare-auto-instrument' },
+        { name: 'mytracelight-cloudflare-mastra-observability-provider' },
+        { name: 'mytracelight-cloudflare-flue-runtime-provider' },
+        { name: 'mytracelight-cloudflare-auto-instrument' },
       ],
     },
     {
-      setup: 'sentryCloudflareVitePlugin({ autoInstrument: false })',
+      setup: 'mytracelightCloudflareVitePlugin({ autoInstrument: false })',
       plugins: [
         { name: 'code-transformer' },
-        { name: 'sentry-cloudflare-mastra-observability-provider' },
-        { name: 'sentry-cloudflare-flue-runtime-provider' },
+        { name: 'mytracelight-cloudflare-mastra-observability-provider' },
+        { name: 'mytracelight-cloudflare-flue-runtime-provider' },
       ],
     },
-  ])('with `$setup` from `@sentry/cloudflare/vite` in the vite config', ({ plugins }) => {
+  ])('with `$setup` from `@mytracelight/cloudflare/vite` in the vite config', ({ plugins }) => {
     const cloudflareConfig = {
       ...config,
       adapter: { name: '@astrojs/cloudflare' },
@@ -713,7 +713,7 @@ describe('sentryAstro integration', () => {
     } as AstroConfig;
 
     it('leaves the orchestrion transform and the Worker wrap to that plugin', async () => {
-      const integration = sentryAstro({});
+      const integration = mytracelightAstro({});
 
       // @ts-expect-error - the hook exists and we only need to pass what we actually use
       await integration.hooks['astro:config:setup']({
@@ -725,15 +725,15 @@ describe('sentryAstro integration', () => {
 
       expect(orchestrionVite).not.toHaveBeenCalled();
       expect(updateConfig).toHaveBeenCalledWith({
-        vite: { plugins: [expect.objectContaining({ name: 'sentry-astro-cloudflare-suppress-node-warnings' })] },
+        vite: { plugins: [expect.objectContaining({ name: 'mytracelight-astro-cloudflare-suppress-node-warnings' })] },
       });
       expect(updateConfig).not.toHaveBeenCalledWith({
-        vite: { plugins: expect.arrayContaining([expect.objectContaining({ name: 'sentry-astro-cloudflare' })]) },
+        vite: { plugins: expect.arrayContaining([expect.objectContaining({ name: 'mytracelight-astro-cloudflare' })]) },
       });
     });
 
     it('does not inject the default server init', async () => {
-      const integration = sentryAstro({});
+      const integration = mytracelightAstro({});
 
       // @ts-expect-error - the hook exists and we only need to pass what we actually use
       await integration.hooks['astro:config:setup']({
@@ -747,7 +747,7 @@ describe('sentryAstro integration', () => {
     });
 
     it('still injects a server init file', async () => {
-      const integration = sentryAstro({ serverInitPath: 'my-server-init-path.js' });
+      const integration = mytracelightAstro({ serverInitPath: 'my-server-init-path.js' });
 
       // @ts-expect-error - the hook exists and we only need to pass what we actually use
       await integration.hooks['astro:config:setup']({
@@ -766,7 +766,7 @@ describe('sentryAstro integration', () => {
     wranglerPagesConfig = '{ "pages_build_output_dir": "./dist" }';
 
     try {
-      const integration = sentryAstro({});
+      const integration = mytracelightAstro({});
       const cloudflareConfig = { ...config, adapter: { name: '@astrojs/cloudflare' } } as AstroConfig;
 
       expect(integration.hooks['astro:config:setup']).toBeDefined();
@@ -778,11 +778,11 @@ describe('sentryAstro integration', () => {
         config: cloudflareConfig,
       });
 
-      // Pages has no `withSentry` wrap to read the marker, so orchestrion stays off there.
+      // Pages has no `withMyTraceLight` wrap to read the marker, so orchestrion stays off there.
       expect(orchestrionVite).not.toHaveBeenCalled();
       expect(updateConfig).not.toHaveBeenCalledWith({
         vite: {
-          plugins: [{ name: 'sentry-orchestrion-vite' }],
+          plugins: [{ name: 'mytracelight-orchestrion-vite' }],
         },
       });
     } finally {
@@ -791,7 +791,7 @@ describe('sentryAstro integration', () => {
   });
 
   it("doesn't warn about deprecated options when `buildTimeInstrumentation` is set", async () => {
-    const integration = sentryAstro({ buildTimeInstrumentation: false });
+    const integration = mytracelightAstro({ buildTimeInstrumentation: false });
 
     const logger = { warn: vi.fn(), info: vi.fn() };
 
@@ -803,19 +803,19 @@ describe('sentryAstro integration', () => {
   });
 
   it.each([{}, { enabled: true }])('injects client and server init scripts', async options => {
-    const integration = sentryAstro(options);
+    const integration = mytracelightAstro(options);
 
     expect(integration.hooks['astro:config:setup']).toBeDefined();
     // @ts-expect-error - the hook exists and we only need to pass what we actually use
     await integration.hooks['astro:config:setup']({ updateConfig, injectScript, config });
 
     expect(injectScript).toHaveBeenCalledTimes(2);
-    expect(injectScript).toHaveBeenCalledWith('page', expect.stringContaining('Sentry.init'));
-    expect(getServerInit(updateConfig)).toContain('Sentry.init');
+    expect(injectScript).toHaveBeenCalledWith('page', expect.stringContaining('MyTraceLight.init'));
+    expect(getServerInit(updateConfig)).toContain('MyTraceLight.init');
   });
 
-  it('passes build-time release options to the Sentry vite plugin and init snippets', async () => {
-    const integration = sentryAstro({
+  it('passes build-time release options to the MyTraceLight vite plugin and init snippets', async () => {
+    const integration = mytracelightAstro({
       project: 'my-project',
       release: { name: '1.0.0', inject: false },
       debug: true,
@@ -825,7 +825,7 @@ describe('sentryAstro integration', () => {
     // @ts-expect-error - the hook exists and we only need to pass what we actually use
     await integration.hooks['astro:config:setup']({ ...baseConfigHookObject, updateConfig, injectScript, config });
 
-    expect(sentryVitePluginSpy).toHaveBeenCalledWith(
+    expect(mytracelightVitePluginSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         release: { name: '1.0.0', inject: false },
         debug: true,
@@ -833,12 +833,12 @@ describe('sentryAstro integration', () => {
     );
 
     expect(injectScript).toHaveBeenCalledTimes(2);
-    expect(injectScript).toHaveBeenCalledWith('page', expect.stringContaining('Sentry.init'));
+    expect(injectScript).toHaveBeenCalledWith('page', expect.stringContaining('MyTraceLight.init'));
     expect(injectScript).toHaveBeenCalledWith('page', expect.stringContaining('release: "1.0.0"'));
     expect(injectScript).toHaveBeenCalledWith('page', expect.stringContaining('debug: true'));
     expect(injectScript).toHaveBeenCalledWith(
       'page',
-      expect.stringContaining('dsn: import.meta.env.PUBLIC_SENTRY_DSN'),
+      expect.stringContaining('dsn: import.meta.env.PUBLIC_MYTRACELIGHT_DSN'),
     );
     expect(getServerInit(updateConfig)).toContain('release: "1.0.0"');
   });
@@ -849,26 +849,26 @@ describe('sentryAstro integration', () => {
 
     it('sets the release in the page HTML and turns off the plugin release injection', async () => {
       resolveReleaseName.mockReturnValueOnce('abc123');
-      const integration = sentryAstro({ release: { setCommits: { auto: true } } });
+      const integration = mytracelightAstro({ release: { setCommits: { auto: true } } });
 
       // @ts-expect-error - the hook exists and we only need to pass what we actually use
       await integration.hooks['astro:config:setup']({ ...baseConfigHookObject, updateConfig, injectScript, config });
 
       expect(resolveReleaseName).toHaveBeenCalledWith(undefined);
-      expect(sentryVitePluginSpy).toHaveBeenCalledWith(
+      expect(mytracelightVitePluginSpy).toHaveBeenCalledWith(
         expect.objectContaining({ release: { setCommits: { auto: true }, name: 'abc123', inject: false } }),
       );
-      expect(injectScript).toHaveBeenCalledWith('head-inline', 'globalThis.SENTRY_RELEASE={id:"abc123"};');
-      expect(getVitePluginNames()).toContain('sentry-astro-server-release');
+      expect(injectScript).toHaveBeenCalledWith('head-inline', 'globalThis.MYTRACELIGHT_RELEASE={id:"abc123"};');
+      expect(getVitePluginNames()).toContain('mytracelight-astro-server-release');
     });
 
     it('keeps the release out of the default client init', async () => {
-      const integration = sentryAstro({ release: { name: '1.0.0' } });
+      const integration = mytracelightAstro({ release: { name: '1.0.0' } });
 
       // @ts-expect-error - the hook exists and we only need to pass what we actually use
       await integration.hooks['astro:config:setup']({ ...baseConfigHookObject, updateConfig, injectScript, config });
 
-      expect(injectScript).toHaveBeenCalledWith('head-inline', 'globalThis.SENTRY_RELEASE={id:"1.0.0"};');
+      expect(injectScript).toHaveBeenCalledWith('head-inline', 'globalThis.MYTRACELIGHT_RELEASE={id:"1.0.0"};');
       expect(injectScript).toHaveBeenCalledWith('page', expect.not.stringContaining('release:'));
       expect(getServerInit(updateConfig)).toContain('release: "1.0.0"');
     });
@@ -878,7 +878,7 @@ describe('sentryAstro integration', () => {
       ['source maps are disabled', { release: { name: '1.0.0' }, sourcemaps: { disable: true } }, 'build'],
       ['running the dev server', { release: { name: '1.0.0' } }, 'dev'],
     ] as const)("doesn't deliver the release when %s", async (_, options, command) => {
-      const integration = sentryAstro(options);
+      const integration = mytracelightAstro(options);
 
       // @ts-expect-error - the hook exists and we only need to pass what we actually use
       await integration.hooks['astro:config:setup']({
@@ -890,16 +890,16 @@ describe('sentryAstro integration', () => {
       });
 
       expect(injectScript).not.toHaveBeenCalledWith('head-inline', expect.anything());
-      expect(getVitePluginNames()).not.toContain('sentry-astro-server-release');
+      expect(getVitePluginNames()).not.toContain('mytracelight-astro-server-release');
     });
 
     it("doesn't deliver a release when none can be resolved", async () => {
-      const integration = sentryAstro({});
+      const integration = mytracelightAstro({});
 
       // @ts-expect-error - the hook exists and we only need to pass what we actually use
       await integration.hooks['astro:config:setup']({ ...baseConfigHookObject, updateConfig, injectScript, config });
 
-      expect(sentryVitePluginSpy).toHaveBeenCalledWith(expect.objectContaining({ release: undefined }));
+      expect(mytracelightVitePluginSpy).toHaveBeenCalledWith(expect.objectContaining({ release: undefined }));
       expect(injectScript).not.toHaveBeenCalledWith('head-inline', expect.anything());
       expect(injectScript).toHaveBeenCalledWith(
         'page',
@@ -909,31 +909,31 @@ describe('sentryAstro integration', () => {
   });
 
   it("doesn't inject client init script if `enabled.client` is `false`", async () => {
-    const integration = sentryAstro({ enabled: { client: false } });
+    const integration = mytracelightAstro({ enabled: { client: false } });
 
     expect(integration.hooks['astro:config:setup']).toBeDefined();
     // @ts-expect-error - the hook exists and we only need to pass what we actually use
     await integration.hooks['astro:config:setup']({ updateConfig, injectScript, config });
 
     expect(injectScript).toHaveBeenCalledTimes(1);
-    expect(getServerInit(updateConfig)).toContain('Sentry.init');
+    expect(getServerInit(updateConfig)).toContain('MyTraceLight.init');
   });
 
   it("doesn't inject server init script if `enabled.server` is `false`", async () => {
-    const integration = sentryAstro({ enabled: { server: false } });
+    const integration = mytracelightAstro({ enabled: { server: false } });
 
     expect(integration.hooks['astro:config:setup']).toBeDefined();
     // @ts-expect-error - the hook exists and we only need to pass what we actually use
     await integration.hooks['astro:config:setup']({ updateConfig, injectScript, config });
 
     expect(injectScript).toHaveBeenCalledTimes(1);
-    expect(injectScript).toHaveBeenCalledWith('page', expect.stringContaining('Sentry.init'));
+    expect(injectScript).toHaveBeenCalledWith('page', expect.stringContaining('MyTraceLight.init'));
   });
 
   it.each([false, { client: false, server: false }])(
     "doesn't inject any init script if `enabled` is generally false (`%s`)",
     async enabled => {
-      const integration = sentryAstro({ enabled });
+      const integration = mytracelightAstro({ enabled });
 
       expect(integration.hooks['astro:config:setup']).toBeDefined();
       // @ts-expect-error - the hook exists and we only need to pass what we actually use
@@ -944,7 +944,7 @@ describe('sentryAstro integration', () => {
   );
 
   it('injects client and server init scripts from custom paths', async () => {
-    const integration = sentryAstro({
+    const integration = mytracelightAstro({
       clientInitPath: 'my-client-init-path.js',
       serverInitPath: 'my-server-init-path.js',
     });
@@ -959,7 +959,7 @@ describe('sentryAstro integration', () => {
   });
 
   it.each(['server', 'hybrid'])('adds middleware by default if in %s mode', async mode => {
-    const integration = sentryAstro({});
+    const integration = mytracelightAstro({});
     const addMiddleware = vi.fn();
     const updateConfig = vi.fn();
     const injectScript = vi.fn();
@@ -977,13 +977,13 @@ describe('sentryAstro integration', () => {
     expect(addMiddleware).toHaveBeenCalledTimes(1);
     expect(addMiddleware).toHaveBeenCalledWith({
       order: 'pre',
-      entrypoint: 'virtual:@sentry/astro/middleware',
+      entrypoint: 'virtual:@mytracelight/astro/middleware',
     });
   });
 
   it('keeps the default middleware entrypoint for the Cloudflare Workers adapter', async () => {
     const addMiddleware = vi.fn();
-    const setup = sentryAstro({ serverInitPath: 'my-server-init-path.js' }).hooks['astro:config:setup'] as (
+    const setup = mytracelightAstro({ serverInitPath: 'my-server-init-path.js' }).hooks['astro:config:setup'] as (
       params: unknown,
     ) => Promise<void>;
 
@@ -995,12 +995,12 @@ describe('sentryAstro integration', () => {
       injectScript,
     });
 
-    expect(addMiddleware).toHaveBeenCalledWith({ order: 'pre', entrypoint: '@sentry/astro/middleware' });
+    expect(addMiddleware).toHaveBeenCalledWith({ order: 'pre', entrypoint: '@mytracelight/astro/middleware' });
     expect(getServerInit(updateConfig)).toContain('my-server-init-path.js');
   });
 
   it('runs the server init once, from SSR pages and the middleware alike, so requests that render no page find a client', async () => {
-    const integration = sentryAstro({});
+    const integration = mytracelightAstro({});
     const updateConfig = vi.fn();
     const injectScript = vi.fn();
 
@@ -1015,20 +1015,20 @@ describe('sentryAstro integration', () => {
 
     const plugin = updateConfig.mock.calls
       .flatMap(([viteConfig]) => viteConfig.vite?.plugins ?? [])
-      .find(plugin => plugin?.name === 'sentry-astro-server-init');
-    const serverInitImport = 'import "virtual:@sentry/astro/server-init";\n';
+      .find(plugin => plugin?.name === 'mytracelight-astro-server-init');
+    const serverInitImport = 'import "virtual:@mytracelight/astro/server-init";\n';
 
     expect(injectScript).toHaveBeenCalledWith('page-ssr', serverInitImport);
-    expect(plugin.load(plugin.resolveId('virtual:@sentry/astro/middleware'))).toBe(
-      `${serverInitImport}export { onRequest } from "@sentry/astro/middleware";\n`,
+    expect(plugin.load(plugin.resolveId('virtual:@mytracelight/astro/middleware'))).toBe(
+      `${serverInitImport}export { onRequest } from "@mytracelight/astro/middleware";\n`,
     );
-    expect(getServerInit(updateConfig)).toContain('Sentry.init');
+    expect(getServerInit(updateConfig)).toContain('MyTraceLight.init');
   });
 
   it.each([{ output: 'static' }, { output: undefined }])(
     "doesn't add middleware if in static mode (config %s)",
     async (config: any) => {
-      const integration = sentryAstro({});
+      const integration = mytracelightAstro({});
       const addMiddleware = vi.fn();
       const updateConfig = vi.fn();
       const injectScript = vi.fn();
@@ -1047,9 +1047,9 @@ describe('sentryAstro integration', () => {
   );
 
   describe('auto-instrumentation of the request handler', () => {
-    async function runSetup(options: SentryOptions): Promise<ReturnType<typeof vi.fn>> {
+    async function runSetup(options: MyTraceLightOptions): Promise<ReturnType<typeof vi.fn>> {
       const addMiddleware = vi.fn();
-      const setup = sentryAstro(options).hooks['astro:config:setup'] as (params: unknown) => Promise<void>;
+      const setup = mytracelightAstro(options).hooks['astro:config:setup'] as (params: unknown) => Promise<void>;
       await setup({
         ...baseConfigHookObject,
         config: { output: 'server' },
@@ -1060,7 +1060,7 @@ describe('sentryAstro integration', () => {
       return addMiddleware;
     }
 
-    it.each<[string, SentryOptions, boolean]>([
+    it.each<[string, MyTraceLightOptions, boolean]>([
       ['`autoInstrument: true`', { autoInstrument: true }, true],
       ['`autoInstrument: { requestHandler: true }`', { autoInstrument: { requestHandler: true } }, true],
       ['`autoInstrument: false`', { autoInstrument: false }, false],
@@ -1102,7 +1102,7 @@ describe('sentryAstro integration', () => {
       );
     });
 
-    it.each<[SentryOptions]>([[{ autoInstrumentation: { requestHandler: false } }], [{ autoInstrument: false }]])(
+    it.each<[MyTraceLightOptions]>([[{ autoInstrumentation: { requestHandler: false } }], [{ autoInstrument: false }]])(
       'does not warn with only one of the options: %j',
       async options => {
         await runSetup(options);
@@ -1113,7 +1113,7 @@ describe('sentryAstro integration', () => {
   });
 
   it("doesn't add middleware if the SDK is disabled", () => {
-    const integration = sentryAstro({ enabled: false });
+    const integration = mytracelightAstro({ enabled: false });
     const addMiddleware = vi.fn();
     const updateConfig = vi.fn();
     const injectScript = vi.fn();
@@ -1134,12 +1134,12 @@ describe('sentryAstro integration', () => {
 
 describe('_getUpdatedSourceMapSettings', () => {
   let astroConfig: Omit<AstroConfig, 'vite'> & { vite: { build: { sourcemap?: any } } };
-  let sentryOptions: SentryOptions;
+  let mytracelightOptions: MyTraceLightOptions;
   let logger: AstroIntegrationLogger;
 
   beforeEach(() => {
     astroConfig = { vite: { build: {} } } as Omit<AstroConfig, 'vite'> & { vite: { build: { sourcemap?: any } } };
-    sentryOptions = { org: 'my-org', project: 'my-project' };
+    mytracelightOptions = { org: 'my-org', project: 'my-project' };
     logger = {
       info: vi.fn(),
       warn: vi.fn(),
@@ -1148,7 +1148,7 @@ describe('_getUpdatedSourceMapSettings', () => {
 
   it('should keep explicitly disabled source maps disabled', () => {
     astroConfig.vite.build.sourcemap = false;
-    const result = _getUpdatedSourceMapSettings(astroConfig, sentryOptions, logger);
+    const result = _getUpdatedSourceMapSettings(astroConfig, mytracelightOptions, logger);
     expect(result.previousUserSourceMapSetting).toBe('disabled');
     expect(result.updatedSourceMapSetting).toBe(false);
   });
@@ -1162,7 +1162,7 @@ describe('_getUpdatedSourceMapSettings', () => {
 
     cases.forEach(({ sourcemap, expected }) => {
       astroConfig.vite.build.sourcemap = sourcemap;
-      const result = _getUpdatedSourceMapSettings(astroConfig, sentryOptions, logger);
+      const result = _getUpdatedSourceMapSettings(astroConfig, mytracelightOptions, logger);
       expect(result.previousUserSourceMapSetting).toBe('enabled');
       expect(result.updatedSourceMapSetting).toBe(expected);
     });
@@ -1174,14 +1174,14 @@ describe('_getUpdatedSourceMapSettings', () => {
     [{ rollupOptions: { output: { sourcemap: false } } }, 'disabled'],
   ] as const)('keeps the output options %j as a user setting', (build, expected) => {
     astroConfig = { vite: { build } } as unknown as typeof astroConfig;
-    const result = _getUpdatedSourceMapSettings(astroConfig, sentryOptions, logger);
+    const result = _getUpdatedSourceMapSettings(astroConfig, mytracelightOptions, logger);
     expect(result.previousUserSourceMapSetting).toBe(expected);
     expect(result.updatedSourceMapSetting).toBeUndefined();
   });
 
   it('should enable "hidden" source maps when unset', () => {
     astroConfig.vite.build.sourcemap = undefined;
-    const result = _getUpdatedSourceMapSettings(astroConfig, sentryOptions, logger);
+    const result = _getUpdatedSourceMapSettings(astroConfig, mytracelightOptions, logger);
     expect(result.previousUserSourceMapSetting).toBe('unset');
     expect(result.updatedSourceMapSetting).toBe('hidden');
   });
@@ -1197,12 +1197,12 @@ describe('_getUpdatedSourceMapSettings', () => {
     [{ upload: true }, 'hidden'],
     [{ disable: 'disable-upload' }, 'hidden'],
   ] as const)('with unset source maps and %j it returns %s', (sourcemaps, expected) => {
-    const result = _getUpdatedSourceMapSettings(astroConfig, { ...sentryOptions, sourcemaps }, logger);
+    const result = _getUpdatedSourceMapSettings(astroConfig, { ...mytracelightOptions, sourcemaps }, logger);
     expect(result.previousUserSourceMapSetting).toBe('unset');
     expect(result.updatedSourceMapSetting).toBe(expected);
   });
 
-  it.each<[SentryOptions, 'hidden' | undefined]>([
+  it.each<[MyTraceLightOptions, 'hidden' | undefined]>([
     [{ project: 'my-project' }, undefined],
     [{ org: 'my-org' }, undefined],
     [{ project: 'my-project', authToken: 'sntrys_token' }, 'hidden'],
@@ -1215,17 +1215,17 @@ describe('_getUpdatedSourceMapSettings', () => {
   });
 
   it('returns undefined for unset source maps without an auth token', () => {
-    vi.stubEnv('SENTRY_AUTH_TOKEN', '');
-    const result = _getUpdatedSourceMapSettings(astroConfig, sentryOptions, logger);
+    vi.stubEnv('MYTRACELIGHT_AUTH_TOKEN', '');
+    const result = _getUpdatedSourceMapSettings(astroConfig, mytracelightOptions, logger);
     vi.unstubAllEnvs();
     expect(result.updatedSourceMapSetting).toBeUndefined();
   });
 
   it('should log warnings and messages when debug is enabled', () => {
-    sentryOptions = { debug: true };
+    mytracelightOptions = { debug: true };
 
     astroConfig.vite.build.sourcemap = false;
-    _getUpdatedSourceMapSettings(astroConfig, sentryOptions, logger);
+    _getUpdatedSourceMapSettings(astroConfig, mytracelightOptions, logger);
 
     // eslint-disable-next-line @typescript-eslint/unbound-method
     expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('Source map generation is currently disabled'));
@@ -1235,21 +1235,21 @@ describe('_getUpdatedSourceMapSettings', () => {
     );
 
     astroConfig.vite.build.sourcemap = 'hidden';
-    _getUpdatedSourceMapSettings(astroConfig, sentryOptions, logger);
+    _getUpdatedSourceMapSettings(astroConfig, mytracelightOptions, logger);
     // eslint-disable-next-line @typescript-eslint/unbound-method
-    expect(logger.info).toHaveBeenCalledWith(expect.stringContaining('Sentry will keep this source map setting'));
+    expect(logger.info).toHaveBeenCalledWith(expect.stringContaining('MyTraceLight will keep this source map setting'));
   });
 
   it('should show short warnings debug is disabled', () => {
-    sentryOptions = { debug: false };
+    mytracelightOptions = { debug: false };
 
     astroConfig.vite.build.sourcemap = false;
-    _getUpdatedSourceMapSettings(astroConfig, sentryOptions, logger);
+    _getUpdatedSourceMapSettings(astroConfig, mytracelightOptions, logger);
     // eslint-disable-next-line @typescript-eslint/unbound-method
     expect(logger.warn).toHaveBeenCalledWith('Source map generation is disabled in your Astro configuration.');
 
     astroConfig.vite.build.sourcemap = 'hidden';
-    _getUpdatedSourceMapSettings(astroConfig, sentryOptions, logger);
+    _getUpdatedSourceMapSettings(astroConfig, mytracelightOptions, logger);
     // eslint-disable-next-line @typescript-eslint/unbound-method
     expect(logger.info).not.toHaveBeenCalled();
   });

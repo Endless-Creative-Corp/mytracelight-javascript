@@ -1,6 +1,6 @@
 {
   "name": "node-bundlers",
-  "description": "ensure the Sentry esbuild, rollup, vite and webpack plugins (and the esbuild plugin of @sentry/aws-serverless) build-time instrument a bundled graphql at runtime",
+  "description": "ensure the MyTraceLight esbuild, rollup, vite and webpack plugins (and the esbuild plugin of @mytracelight/aws-serverless) build-time instrument a bundled graphql at runtime",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -10,12 +10,12 @@
     "test:assert": "node ./assert.mjs"
   },
   "dependencies": {
-    "@sentry/aws-serverless": "file:../../packed/sentry-aws-serverless-packed.tgz",
-    "@sentry/node": "file:../../packed/sentry-node-packed.tgz",
-    "@sentry/server-utils": "file:../../packed/sentry-server-utils-packed.tgz"
+    "@mytracelight/aws-serverless": "file:../../packed/mytracelight-aws-serverless-packed.tgz",
+    "@mytracelight/node": "file:../../packed/mytracelight-node-packed.tgz",
+    "@mytracelight/server-utils": "file:../../packed/mytracelight-server-utils-packed.tgz"
   },
   "devDependencies": {
-    "@sentry-internal/test-utils": "file:../../packed/sentry-internal-test-utils-packed.tgz",
+    "@mytracelight-internal/test-utils": "file:../../packed/mytracelight-internal-test-utils-packed.tgz",
     "@rollup/plugin-commonjs": "^28.0.0",
     "@rollup/plugin-node-resolve": "^16.0.0",
     "esbuild": "0.28.2",

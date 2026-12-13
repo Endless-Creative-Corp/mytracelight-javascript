@@ -4,7 +4,7 @@
 
 // We export everything from both the client part of the SDK and from the server part. Some of the exports collide,
 // which is not allowed, unless we redefine the colliding exports in this file - which we do below.
-import type { Client, Integration, Options, StackParser } from '@sentry/core';
+import type { Client, Integration, Options, StackParser } from '@mytracelight/core';
 import type * as clientSdk from './client';
 import type * as serverSdk from './server';
 
@@ -12,7 +12,7 @@ export * from './client';
 export * from './server';
 export * from './common';
 
-/** Initializes Sentry TanStack Start SDK */
+/** Initializes MyTraceLight TanStack Start SDK */
 export declare function init(options: Options | clientSdk.BrowserOptions | serverSdk.NodeOptions): Client | undefined;
 
 export declare const linkedErrorsIntegration: typeof clientSdk.linkedErrorsIntegration;
@@ -41,12 +41,12 @@ export declare const OpenFeatureIntegrationHook: typeof clientSdk.OpenFeatureInt
 export declare const statsigIntegration: typeof clientSdk.statsigIntegration;
 export declare const unleashIntegration: typeof clientSdk.unleashIntegration;
 
-export declare const wrapMiddlewaresWithSentry: typeof serverSdk.wrapMiddlewaresWithSentry;
+export declare const wrapMiddlewaresWithMyTraceLight: typeof serverSdk.wrapMiddlewaresWithMyTraceLight;
 
 export declare const replayIntegration: typeof clientSdk.replayIntegration;
 export declare const tanstackRouterBrowserTracingIntegration: typeof clientSdk.tanstackRouterBrowserTracingIntegration;
-export declare const sentryGlobalRequestMiddleware: typeof serverSdk.sentryGlobalRequestMiddleware;
-export declare const sentryGlobalFunctionMiddleware: typeof serverSdk.sentryGlobalFunctionMiddleware;
-export declare const createSentryTunnelRoute: typeof serverSdk.createSentryTunnelRoute;
-export declare const registerSentryServerTunnelRoute: typeof serverSdk.registerSentryServerTunnelRoute;
+export declare const mytracelightGlobalRequestMiddleware: typeof serverSdk.mytracelightGlobalRequestMiddleware;
+export declare const mytracelightGlobalFunctionMiddleware: typeof serverSdk.mytracelightGlobalFunctionMiddleware;
+export declare const createMyTraceLightTunnelRoute: typeof serverSdk.createMyTraceLightTunnelRoute;
+export declare const registerMyTraceLightServerTunnelRoute: typeof serverSdk.registerMyTraceLightServerTunnelRoute;
 export declare const setTunnelRoute: typeof serverSdk.setTunnelRoute;

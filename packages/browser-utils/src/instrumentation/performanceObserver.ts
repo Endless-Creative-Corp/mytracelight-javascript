@@ -1,4 +1,4 @@
-import { debug, getFunctionName } from '@sentry/core';
+import { debug, getFunctionName } from '@mytracelight/core';
 import { onCLS, onFCP, onINP, onLCP, onTTFB } from 'web-vitals';
 import { DEBUG_BUILD } from '../debug-build';
 
@@ -36,7 +36,7 @@ export interface PerformanceEventTiming extends PerformanceEntry {
 /**
  * A `soft-navigation` entry, minted by the browser once a history change is followed by a
  * confirming paint. `interactionId` is the id of the `PerformanceEventTiming` entry for the
- * interaction that drove the navigation, which is how we join it back to a Sentry navigation span.
+ * interaction that drove the navigation, which is how we join it back to a MyTraceLight navigation span.
  */
 export interface PerformanceSoftNavigation extends PerformanceEntry {
   readonly interactionId: number;

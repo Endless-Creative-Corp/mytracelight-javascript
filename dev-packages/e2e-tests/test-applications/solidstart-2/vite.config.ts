@@ -1,4 +1,4 @@
-import { sentrySolidStart } from '@sentry/solidstart/vite';
+import { mytracelightSolidStart } from '@mytracelight/solidstart/vite';
 import { solidStart } from '@solidjs/start/config';
 import { nitro } from 'nitro/vite';
 import { defineConfig } from 'vite';
@@ -27,8 +27,8 @@ function recordChunksWithoutSourceMap() {
   };
 }
 
-// `manual-upload`: Sentry uploads nothing and keeps the maps it turned on, for an upload with the CLI.
-// `delete-all`: the app turns source maps on itself, and Sentry removes them.
+// `manual-upload`: MyTraceLight uploads nothing and keeps the maps it turned on, for an upload with the CLI.
+// `delete-all`: the app turns source maps on itself, and MyTraceLight removes them.
 const variant = process.env.E2E_VARIANT;
 
 export default defineConfig({
@@ -38,8 +38,8 @@ export default defineConfig({
       appRoot: './src',
       middleware: './src/middleware.ts',
     }),
-    sentrySolidStart({
-      sentryUrl: 'http://localhost:3032',
+    mytracelightSolidStart({
+      mytracelightUrl: 'http://localhost:3032',
       authToken: process.env.E2E_NO_UPLOAD ? undefined : 'fake-auth-token',
       org: 'test-org',
       project: 'test-project',

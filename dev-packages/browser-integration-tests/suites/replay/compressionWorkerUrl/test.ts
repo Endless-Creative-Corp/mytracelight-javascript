@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
-import { sentryTest, TEST_HOST } from '../../../utils/fixtures';
+import { mytracelightTest, TEST_HOST } from '../../../utils/fixtures';
 import { getExpectedReplayEvent } from '../../../utils/replayEventTemplates';
 import {
   getFullRecordingSnapshots,
@@ -11,9 +11,9 @@ import {
   waitForReplayRequest,
 } from '../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest(
+mytracelightTest(
   'replay recording should be compressed if using custom workerUrl',
   async ({ getLocalTestUrl, page, forceFlushReplay }) => {
     const reqPromise0 = waitForReplayRequest(page, 0);

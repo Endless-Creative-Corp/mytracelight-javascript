@@ -43,12 +43,12 @@ function createSpanName(method: string, target?: string): string {
 }
 
 /**
- * Build Sentry-specific attributes based on span type
+ * Build MyTraceLight-specific attributes based on span type
  * @internal
  * @param type - Span type configuration
- * @returns Sentry-specific attributes
+ * @returns MyTraceLight-specific attributes
  */
-function buildSentryAttributes(type: McpSpanType): Record<string, string> {
+function buildMyTraceLightAttributes(type: McpSpanType): Record<string, string> {
   let op: string;
   let origin: string;
 
@@ -98,7 +98,7 @@ export function buildMcpNotificationSpanConfig(
     ...buildTransportAttributes(transport, extra, message),
     [MCP_METHOD_NAME]: method,
     ...buildTypeSpecificAttributes(type, message, params, options.recordInputs),
-    ...buildSentryAttributes(type),
+    ...buildMyTraceLightAttributes(type),
   };
 
   const userInfo = Boolean(client?.getDataCollectionOptions().userInfo);
@@ -176,7 +176,7 @@ export function buildMcpServerSpanConfig(
     ...buildTransportAttributes(transport, extra, jsonRpcMessage),
     [MCP_METHOD_NAME]: method,
     ...buildTypeSpecificAttributes('request', jsonRpcMessage, params, options?.recordInputs),
-    ...buildSentryAttributes('request'),
+    ...buildMyTraceLightAttributes('request'),
   };
 
   const userInfo = Boolean(client?.getDataCollectionOptions().userInfo);

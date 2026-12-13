@@ -1,12 +1,12 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../../utils/fixtures';
 
-sentryTest(
+mytracelightTest(
   'should not call XMLHttpRequest onreadystatechange more than once per state',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
 
-    await page.route('http://sentry-test-site.example/', route => {
+    await page.route('http://mytracelight-test-site.example/', route => {
       return route.fulfill({
         status: 200,
         contentType: 'application/json',

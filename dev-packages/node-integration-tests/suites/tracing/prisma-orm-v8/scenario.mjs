@@ -1,7 +1,7 @@
 // ESM-only package: the CJS variant gets the namespace from `require(esm)`, so the factory is read off `default`.
 import * as prismaPostgres from '@prisma/orm-postgres/runtime';
 import { contractFromJson } from '@prisma/orm-postgres/static';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { randomBytes } from 'crypto';
 import contractJson from './prisma/contract.json' with { type: 'json' };
 
@@ -10,7 +10,7 @@ const url = 'postgresql://prisma:prisma@localhost:5436/tests';
 async function run() {
   const db = prismaPostgres.default({ contract: contractFromJson(contractJson), url });
 
-  await Sentry.startSpan(
+  await MyTraceLight.startSpan(
     {
       name: 'Test Transaction',
       op: 'transaction',
@@ -22,14 +22,14 @@ async function run() {
 
       await db.orm.public.User.create({
         name: 'Tilda',
-        email: `tilda_${randomBytes(4).toString('hex')}@sentry.io`,
+        email: `tilda_${randomBytes(4).toString('hex')}@mytracelight.my.id`,
       });
 
       await db.orm.public.User.all();
 
-      await db.orm.public.User.where(user => user.email.like('%sentry.io')).firstOrThrow();
+      await db.orm.public.User.where(user => user.email.like('%mytracelight.my.id')).firstOrThrow();
 
-      await db.orm.public.User.where(user => user.email.like('%sentry.io')).delete();
+      await db.orm.public.User.where(user => user.email.like('%mytracelight.my.id')).delete();
     },
   );
 

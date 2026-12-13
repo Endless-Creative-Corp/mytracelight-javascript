@@ -1,9 +1,9 @@
 // Node SDK exports
-// Unfortunately, we cannot `export * from '@sentry/node'` because in prod builds,
-// Vite puts these exports into a `default` property (Sentry.default) rather than
+// Unfortunately, we cannot `export * from '@mytracelight/node'` because in prod builds,
+// Vite puts these exports into a `default` property (MyTraceLight.default) rather than
 // on the top - level namespace.
 
-import { sentryAstro as _sentryAstro } from './integration';
+import { mytracelightAstro as _sentryAstro } from './integration';
 import { handleRequest } from './server/middleware';
 
 // Hence, we export everything from the Node SDK explicitly:
@@ -60,7 +60,7 @@ export {
   getGlobalScope,
   getIsolationScope,
   getRootSpan,
-  getSentryRelease,
+  getMyTraceLightRelease,
   getSpanDescendants,
   getSpanStatusFromHttpCode,
   getTraceData,
@@ -116,7 +116,7 @@ export {
   piAiIntegration,
   piDurableIntegration,
   mcpServerIntegration,
-  SentryMastraExporter,
+  MyTraceLightMastraExporter,
   parameterize,
   pinoIntegration,
   postgresIntegration,
@@ -129,17 +129,17 @@ export {
   processSessionIntegration,
   childProcessIntegration,
   workerThreadsIntegration,
-  createSentryWinstonTransport,
+  createMyTraceLightWinstonTransport,
   redisIntegration,
   requestDataIntegration,
   rewriteFramesIntegration,
   Scope,
   SDK_VERSION,
   // oxlint-disable-next-line typescript/no-deprecated
-  SEMANTIC_ATTRIBUTE_SENTRY_OP,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_OP,
   // oxlint-disable-next-line typescript/no-deprecated
-  SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN,
-  SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE,
   setContext,
   setConversationId,
   setCurrentClient,
@@ -201,7 +201,7 @@ export {
   logger,
   consoleLoggingIntegration,
   createConsolaReporter,
-  wrapMcpServerWithSentry,
+  wrapMcpServerWithMyTraceLight,
   NODE_VERSION,
   featureFlagsIntegration,
   type FeatureFlagsIntegration,
@@ -221,18 +221,18 @@ export {
   eveInstrumentation,
   eveIntegration,
   getInstrumentedModuleNames,
-} from '@sentry/node';
+} from '@mytracelight/node';
 
 export { init } from './server/sdk';
 
 /**
- * @deprecated Import the integration from `@sentry/astro/integration` instead.
+ * @deprecated Import the integration from `@mytracelight/astro/integration` instead.
  * This export will be removed in the next major version.
  */
-const sentryAstro = _sentryAstro;
+const mytracelightAstro = _sentryAstro;
 
 // oxlint-disable-next-line typescript/no-deprecated
-export default sentryAstro;
+export default mytracelightAstro;
 
 // This exports the `handleRequest` middleware for manual usage
 export { handleRequest };

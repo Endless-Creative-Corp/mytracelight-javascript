@@ -1,4 +1,4 @@
-import { parseSemver } from '@sentry/core';
+import { parseSemver } from '@mytracelight/core';
 
 export const NODE_VERSION = /* @__PURE__ */ (() =>
   parseSemver(process.versions.node) as { major: number; minor: number; patch: number })();

@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
 class MockStatsigClient {
   constructor() {
@@ -25,11 +25,11 @@ class MockStatsigClient {
 
 window.statsigClient = new MockStatsigClient();
 
-window.Sentry = Sentry;
-window.sentryStatsigIntegration = Sentry.statsigIntegration({ featureFlagClient: window.statsigClient });
+window.MyTraceLight = MyTraceLight;
+window.mytracelightStatsigIntegration = MyTraceLight.statsigIntegration({ featureFlagClient: window.statsigClient });
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   sampleRate: 1.0,
-  integrations: [window.sentryStatsigIntegration],
+  integrations: [window.mytracelightStatsigIntegration],
 });

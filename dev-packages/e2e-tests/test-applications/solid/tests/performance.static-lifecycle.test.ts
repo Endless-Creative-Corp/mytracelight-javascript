@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
 test('sends a pageload transaction', async ({ page }) => {
   const transactionPromise = waitForTransaction('solid', async transactionEvent => {

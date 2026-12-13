@@ -5,12 +5,12 @@ import {
   waitForEnvelopeItem,
   waitForError,
   waitForStreamedSpan,
-} from '@sentry-internal/test-utils';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
 import { isViteServer, NITRO_ONLY } from './isViteServer';
 
 type EnvelopeItem = Parameters<Parameters<typeof waitForEnvelopeItem>[1]>[0];
-type SentryErrorEvent = Awaited<ReturnType<typeof waitForError>>;
+type MyTraceLightErrorEvent = Awaited<ReturnType<typeof waitForError>>;
 
 const SSR_ERROR_PATH = '/ssr-error';
 const SSR_ERROR_MESSAGE = 'Nuxt 4 SSR error';
@@ -18,15 +18,15 @@ const SSR_ERROR_MESSAGE = 'Nuxt 4 SSR error';
 // after every event of the failing request.
 const BARRIER_PATH = '/test-param/ssr-error-barrier';
 
-function getErrorEvents([header, payload]: EnvelopeItem): SentryErrorEvent[] {
-  return header.type === 'event' ? [payload as SentryErrorEvent] : [];
+function getErrorEvents([header, payload]: EnvelopeItem): MyTraceLightErrorEvent[] {
+  return header.type === 'event' ? [payload as MyTraceLightErrorEvent] : [];
 }
 
 function getStreamedSpans([header, payload]: EnvelopeItem): SerializedStreamedSpan[] {
   return header.type === 'span' ? (payload as { items: SerializedStreamedSpan[] }).items : [];
 }
 
-function hasErrorMessage(errorEvent: SentryErrorEvent, message: string): boolean {
+function hasErrorMessage(errorEvent: MyTraceLightErrorEvent, message: string): boolean {
   return !!errorEvent.exception?.values?.some(value => value.value?.startsWith(message));
 }
 
@@ -43,7 +43,7 @@ test.describe('page that fails during SSR', () => {
 
     const requestId = `${Date.now()}`;
     // One listener for events and spans, so it has every event that the proxy received before the barrier span.
-    const receivedErrors: SentryErrorEvent[] = [];
+    const receivedErrors: MyTraceLightErrorEvent[] = [];
     const barrierPromise = waitForEnvelopeItem('nuxt-4', envelopeItem => {
       receivedErrors.push(...getErrorEvents(envelopeItem));
       return getStreamedSpans(envelopeItem).some(

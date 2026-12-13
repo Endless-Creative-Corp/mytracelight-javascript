@@ -1,21 +1,21 @@
 // import/export got a false positive, and affects most of our index barrel files
 // can be removed once following issue is fixed: https://github.com/import-js/eslint-plugin-import/issues/703
 /* eslint-disable import/export */
-export * from '@sentry/node';
+export * from '@mytracelight/node';
 
 export { init } from './sdk';
-export { wrapSentryHandleRequest } from './wrapSentryHandleRequest';
-export { createSentryHandleRequest, type SentryHandleRequestOptions } from './createSentryHandleRequest';
-export type { SentryWebStreamHandleRequestOptions } from './handleRequestTypes';
-export { createSentryHandleError, type SentryHandleErrorOptions } from './createSentryHandleError';
+export { wrapMyTraceLightHandleRequest } from './wrapMyTraceLightHandleRequest';
+export { createMyTraceLightHandleRequest, type MyTraceLightHandleRequestOptions } from './createMyTraceLightHandleRequest';
+export type { MyTraceLightWebStreamHandleRequestOptions } from './handleRequestTypes';
+export { createMyTraceLightHandleError, type MyTraceLightHandleErrorOptions } from './createMyTraceLightHandleError';
 export { getMetaTagTransformer } from './getMetaTagTransformer';
 export { setTunnelBasePath } from './tunnelRoute';
-// Prefixed because only the code `sentryReactRouter()` injects imports it.
+// Prefixed because only the code `mytracelightReactRouter()` injects imports it.
 export { injectClientRelease as _INTERNAL_injectClientRelease } from './clientRelease';
 
 // React Router instrumentation API support
 export {
-  createSentryServerInstrumentation,
+  createMyTraceLightServerInstrumentation,
   isInstrumentationApiUsed,
-  type CreateSentryServerInstrumentationOptions,
+  type CreateMyTraceLightServerInstrumentationOptions,
 } from './createServerInstrumentation';

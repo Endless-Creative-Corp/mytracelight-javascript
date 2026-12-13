@@ -1,20 +1,20 @@
-import * as SentryCloudflare from '@sentry/cloudflare';
-import { _INTERNAL_wrapRequestHandler as wrapRequestHandler } from '@sentry/cloudflare';
-import type { Carrier, GLOBAL_OBJ } from '@sentry/core';
-import { SDK_VERSION } from '@sentry/core';
+import * as MyTraceLightCloudflare from '@mytracelight/cloudflare';
+import { _INTERNAL_wrapRequestHandler as wrapRequestHandler } from '@mytracelight/cloudflare';
+import type { Carrier, GLOBAL_OBJ } from '@mytracelight/core';
+import { SDK_VERSION } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setCloudflareExecutionContextFallback } from '../../src/server-common/utils';
-import { initCloudflareSentryHandle } from '../../src/worker';
+import { initCloudflareMyTraceLightHandle } from '../../src/worker';
 
-vi.mock('@sentry/cloudflare', async importOriginal => {
-  const actual = await importOriginal<typeof SentryCloudflare>();
+vi.mock('@mytracelight/cloudflare', async importOriginal => {
+  const actual = await importOriginal<typeof MyTraceLightCloudflare>();
   return { ...actual, _INTERNAL_wrapRequestHandler: vi.fn(actual._INTERNAL_wrapRequestHandler) };
 });
 
-const globalWithSentry = globalThis as typeof GLOBAL_OBJ & Carrier;
+const globalWithMyTraceLight = globalThis as typeof GLOBAL_OBJ & Carrier;
 
 function getHandlerInput(platformKey: 'context' | 'ctx' = 'context') {
-  const options = { dsn: 'https://public@dsn.ingest.sentry.io/1337' };
+  const options = { dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' };
   const request = { foo: 'bar' };
   const context = { bar: 'baz' };
 
@@ -23,9 +23,9 @@ function getHandlerInput(platformKey: 'context' | 'ctx' = 'context') {
   return { options, event, resolve, request, context };
 }
 
-describe('initCloudflareSentryHandle', () => {
+describe('initCloudflareMyTraceLightHandle', () => {
   beforeEach(() => {
-    delete globalWithSentry.__SENTRY__;
+    delete globalWithMyTraceLight.__MYTRACELIGHT__;
     vi.mocked(wrapRequestHandler).mockClear();
   });
 
@@ -34,13 +34,13 @@ describe('initCloudflareSentryHandle', () => {
   });
 
   it('sets the async context strategy when called', () => {
-    vi.spyOn(SentryCloudflare, 'setAsyncLocalStorageAsyncContextStrategy');
+    vi.spyOn(MyTraceLightCloudflare, 'setAsyncLocalStorageAsyncContextStrategy');
 
-    initCloudflareSentryHandle({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+    initCloudflareMyTraceLightHandle({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
-    expect(SentryCloudflare.setAsyncLocalStorageAsyncContextStrategy).toHaveBeenCalledTimes(1);
+    expect(MyTraceLightCloudflare.setAsyncLocalStorageAsyncContextStrategy).toHaveBeenCalledTimes(1);
     expect(
-      globalWithSentry.__SENTRY__ && globalWithSentry.__SENTRY__[globalWithSentry.__SENTRY__?.version || '']?.acs,
+      globalWithMyTraceLight.__MYTRACELIGHT__ && globalWithMyTraceLight.__MYTRACELIGHT__[globalWithMyTraceLight.__MYTRACELIGHT__?.version || '']?.acs,
     ).toBeDefined();
   });
 
@@ -54,7 +54,7 @@ describe('initCloudflareSentryHandle', () => {
     // @ts-expect-error - resolving an empty object is enough for this test
     vi.mocked(wrapRequestHandler).mockImplementationOnce((_, cb) => cb());
 
-    const handle = initCloudflareSentryHandle(options);
+    const handle = initCloudflareMyTraceLightHandle(options);
 
     // @ts-expect-error - only passing a partial event object
     await handle({ event, resolve });
@@ -85,7 +85,7 @@ describe('initCloudflareSentryHandle', () => {
     // @ts-expect-error - resolving an empty object is enough for this test
     vi.mocked(wrapRequestHandler).mockImplementationOnce((_, cb) => cb());
 
-    const handle = initCloudflareSentryHandle({ ...options, defaultIntegrations: [] });
+    const handle = initCloudflareMyTraceLightHandle({ ...options, defaultIntegrations: [] });
 
     // @ts-expect-error - only passing a partial event object
     await handle({ event, resolve });
@@ -104,7 +104,7 @@ describe('initCloudflareSentryHandle', () => {
     // @ts-expect-error - resolving an empty object is enough for this test
     vi.mocked(wrapRequestHandler).mockImplementationOnce((_, cb) => cb());
 
-    const handle = initCloudflareSentryHandle(options);
+    const handle = initCloudflareMyTraceLightHandle(options);
 
     // @ts-expect-error - only passing a partial event object
     await handle({ event, resolve });
@@ -114,10 +114,10 @@ describe('initCloudflareSentryHandle', () => {
         options: expect.objectContaining({
           _metadata: {
             sdk: {
-              name: 'sentry.javascript.sveltekit',
+              name: 'mytracelight.javascript.sveltekit',
               packages: [
-                { name: 'npm:@sentry/sveltekit', version: SDK_VERSION },
-                { name: 'npm:@sentry/cloudflare', version: SDK_VERSION },
+                { name: 'npm:@mytracelight/sveltekit', version: SDK_VERSION },
+                { name: 'npm:@mytracelight/cloudflare', version: SDK_VERSION },
               ],
               version: SDK_VERSION,
             },
@@ -128,14 +128,14 @@ describe('initCloudflareSentryHandle', () => {
     );
   });
 
-  it('adds flag to skip request isolation in subsequent sentry handler', async () => {
+  it('adds flag to skip request isolation in subsequent mytracelight handler', async () => {
     const { options, event, resolve } = getHandlerInput();
     const locals = {};
 
     // @ts-expect-error - resolving an empty object is enough for this test
     vi.mocked(wrapRequestHandler).mockImplementationOnce((_, cb) => cb());
 
-    const handle = initCloudflareSentryHandle(options);
+    const handle = initCloudflareMyTraceLightHandle(options);
 
     // @ts-expect-error - only passing a partial event object
     await handle({ event: { ...event, locals }, resolve });
@@ -156,7 +156,7 @@ describe('initCloudflareSentryHandle', () => {
     // @ts-expect-error - resolving an empty object is enough for this test
     vi.mocked(wrapRequestHandler).mockImplementationOnce((_, cb) => cb());
 
-    const handle = initCloudflareSentryHandle(options);
+    const handle = initCloudflareMyTraceLightHandle(options);
 
     // @ts-expect-error - only passing a partial event object
     await handle({ event, resolve });
@@ -177,7 +177,7 @@ describe('initCloudflareSentryHandle', () => {
     // @ts-expect-error - resolving an empty object is enough for this test
     vi.mocked(wrapRequestHandler).mockImplementationOnce((_, cb) => cb());
 
-    const handle = initCloudflareSentryHandle(options);
+    const handle = initCloudflareMyTraceLightHandle(options);
 
     // @ts-expect-error - only passing a partial event object
     await handle({ event, resolve });

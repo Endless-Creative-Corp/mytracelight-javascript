@@ -1,4 +1,4 @@
-import type { Integration } from '@sentry/core';
+import type { Integration } from '@mytracelight/core';
 import {
   getClient,
   getGlobalScope,
@@ -7,20 +7,20 @@ import {
   GLOBAL_OBJ,
   shouldIgnoreSpan,
   withIsolationScope,
-} from '@sentry/core';
-import { setAsyncLocalStorageAsyncContextStrategy } from '@sentry/server-utils';
-import * as SentryVercelEdge from '@sentry/vercel-edge';
+} from '@mytracelight/core';
+import { setAsyncLocalStorageAsyncContextStrategy } from '@mytracelight/server-utils';
+import * as MyTraceLightVercelEdge from '@mytracelight/vercel-edge';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { resetTunnelDefaults, handleTunnelRequestIfMatched, serveTunnelIntegration } from '@sentry/core/server';
+import { resetTunnelDefaults, handleTunnelRequestIfMatched, serveTunnelIntegration } from '@mytracelight/core/server';
 import { TRANSACTION_ATTR_SHOULD_DROP_TRANSACTION } from '../src/common/span-attributes-with-logic-attached';
 import { init } from '../src/edge';
 
 // normally this is set as part of the build process, so mock it here
 (GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryRewriteFramesDistDir: string })._sentryRewriteFramesDistDir = '.next';
 
-const vercelEdgeInit = vi.spyOn(SentryVercelEdge, 'init');
+const vercelEdgeInit = vi.spyOn(MyTraceLightVercelEdge, 'init');
 
-const TEST_DSN = 'https://public@dsn.ingest.sentry.io/1337';
+const TEST_DSN = 'https://public@dsn.ingest.mytracelight.my.id/1337';
 
 function findIntegrationByName(integrations: Integration[] = [], name: string): Integration | undefined {
   return integrations.find(integration => integration.name === name);
@@ -32,11 +32,11 @@ describe('Edge init()', () => {
   });
 
   afterEach(() => {
-    SentryVercelEdge.getCurrentScope().setClient(undefined);
+    MyTraceLightVercelEdge.getCurrentScope().setClient(undefined);
     vi.clearAllMocks();
     vi.unstubAllGlobals();
 
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
 
     delete (process as { turbopack?: boolean }).turbopack;
 
@@ -52,15 +52,15 @@ describe('Edge init()', () => {
         _metadata: {
           optionsSetByUser: [],
           sdk: {
-            name: 'sentry.javascript.nextjs',
+            name: 'mytracelight.javascript.nextjs',
             version: expect.any(String),
             packages: [
               {
-                name: 'npm:@sentry/nextjs',
+                name: 'npm:@mytracelight/nextjs',
                 version: expect.any(String),
               },
               {
-                name: 'npm:@sentry/vercel-edge',
+                name: 'npm:@mytracelight/vercel-edge',
                 version: expect.any(String),
               },
             ],
@@ -73,7 +73,7 @@ describe('Edge init()', () => {
     );
   });
 
-  it('skips init on Cloudflare Workers in a request of `withSentry` from `@sentry/cloudflare`', () => {
+  it('skips init on Cloudflare Workers in a request of `withMyTraceLight` from `@mytracelight/cloudflare`', () => {
     vi.stubGlobal('navigator', { userAgent: 'Cloudflare-Workers' });
     setAsyncLocalStorageAsyncContextStrategy();
 
@@ -82,7 +82,7 @@ describe('Edge init()', () => {
     expect(vercelEdgeInit).not.toHaveBeenCalled();
   });
 
-  it('stores the release on Cloudflare Workers in a request of `withSentry` from `@sentry/cloudflare`', () => {
+  it('stores the release on Cloudflare Workers in a request of `withMyTraceLight` from `@mytracelight/cloudflare`', () => {
     vi.stubGlobal('navigator', { userAgent: 'Cloudflare-Workers' });
     setAsyncLocalStorageAsyncContextStrategy();
 
@@ -91,7 +91,7 @@ describe('Edge init()', () => {
     expect((GLOBAL_OBJ as typeof GLOBAL_OBJ & { _sentryRelease?: string })._sentryRelease).toBe('1.2.3');
   });
 
-  it('sets the `turbopack` tag on Cloudflare Workers in a request of `withSentry` from `@sentry/cloudflare`', () => {
+  it('sets the `turbopack` tag on Cloudflare Workers in a request of `withMyTraceLight` from `@mytracelight/cloudflare`', () => {
     vi.stubGlobal('navigator', { userAgent: 'Cloudflare-Workers' });
     setAsyncLocalStorageAsyncContextStrategy();
     (process as { turbopack?: boolean }).turbopack = true;
@@ -180,7 +180,7 @@ describe('Edge init()', () => {
   });
 
   describe('integrations', () => {
-    // Options passed by `@sentry/nextjs`'s `init` to `@sentry/vercel-edge`'s `init` after modifying them
+    // Options passed by `@mytracelight/nextjs`'s `init` to `@mytracelight/vercel-edge`'s `init` after modifying them
     type ModifiedInitOptions = { integrations?: Integration[]; defaultIntegrations: Integration[] };
 
     it('adds default integrations', () => {
@@ -193,7 +193,7 @@ describe('Edge init()', () => {
     });
 
     it('supports passing unrelated integrations through options', () => {
-      init({ integrations: [SentryVercelEdge.dedupeIntegration()] });
+      init({ integrations: [MyTraceLightVercelEdge.dedupeIntegration()] });
 
       const vercelEdgeInitOptions = vercelEdgeInit.mock.calls[0]?.[0] as ModifiedInitOptions;
       const dedupeIntegration = findIntegrationByName(vercelEdgeInitOptions.integrations, 'Dedupe');
@@ -203,8 +203,8 @@ describe('Edge init()', () => {
   });
 
   describe('ignoreSpans', () => {
-    function getIgnoreSpans(): NonNullable<SentryVercelEdge.VercelEdgeOptions['ignoreSpans']> {
-      const callArgs = vercelEdgeInit.mock.calls[0]?.[0] as SentryVercelEdge.VercelEdgeOptions;
+    function getIgnoreSpans(): NonNullable<MyTraceLightVercelEdge.VercelEdgeOptions['ignoreSpans']> {
+      const callArgs = vercelEdgeInit.mock.calls[0]?.[0] as MyTraceLightVercelEdge.VercelEdgeOptions;
       return callArgs.ignoreSpans ?? [];
     }
 
@@ -227,21 +227,21 @@ describe('Edge init()', () => {
   });
 
   describe('environment option', () => {
-    const originalEnv = process.env.SENTRY_ENVIRONMENT;
+    const originalEnv = process.env.MYTRACELIGHT_ENVIRONMENT;
 
     afterEach(() => {
       if (originalEnv !== undefined) {
-        process.env.SENTRY_ENVIRONMENT = originalEnv;
+        process.env.MYTRACELIGHT_ENVIRONMENT = originalEnv;
       } else {
-        delete process.env.SENTRY_ENVIRONMENT;
+        delete process.env.MYTRACELIGHT_ENVIRONMENT;
       }
     });
 
     it('uses environment from options when provided', () => {
-      delete process.env.SENTRY_ENVIRONMENT;
+      delete process.env.MYTRACELIGHT_ENVIRONMENT;
 
       init({
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
         environment: 'custom-env',
       });
 
@@ -250,11 +250,11 @@ describe('Edge init()', () => {
       expect(callArgs?.environment).toBe('custom-env');
     });
 
-    it('uses SENTRY_ENVIRONMENT env var when options.environment is not provided', () => {
-      process.env.SENTRY_ENVIRONMENT = 'env-from-variable';
+    it('uses MYTRACELIGHT_ENVIRONMENT env var when options.environment is not provided', () => {
+      process.env.MYTRACELIGHT_ENVIRONMENT = 'env-from-variable';
 
       init({
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       });
 
       expect(vercelEdgeInit).toHaveBeenCalledTimes(1);
@@ -262,25 +262,25 @@ describe('Edge init()', () => {
       expect(callArgs?.environment).toBe('env-from-variable');
     });
 
-    it('uses fallback environment when neither options.environment nor SENTRY_ENVIRONMENT is provided', () => {
-      delete process.env.SENTRY_ENVIRONMENT;
+    it('uses fallback environment when neither options.environment nor MYTRACELIGHT_ENVIRONMENT is provided', () => {
+      delete process.env.MYTRACELIGHT_ENVIRONMENT;
 
       init({
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       });
 
       expect(vercelEdgeInit).toHaveBeenCalledTimes(1);
       const callArgs = vercelEdgeInit.mock.calls[0]?.[0];
-      // In test environment, it should be undefined since we only set it explicitly when SENTRY_ENVIRONMENT is present
+      // In test environment, it should be undefined since we only set it explicitly when MYTRACELIGHT_ENVIRONMENT is present
       // Note: The underlying vercel-edge SDK may set its own default
       expect(callArgs?.environment).toBeDefined();
     });
 
-    it('prioritizes options.environment over SENTRY_ENVIRONMENT env var', () => {
-      process.env.SENTRY_ENVIRONMENT = 'env-from-variable';
+    it('prioritizes options.environment over MYTRACELIGHT_ENVIRONMENT env var', () => {
+      process.env.MYTRACELIGHT_ENVIRONMENT = 'env-from-variable';
 
       init({
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
         environment: 'options-env',
       });
 

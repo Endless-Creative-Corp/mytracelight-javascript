@@ -1,26 +1,26 @@
 import type { VitePlugin } from '../orchestrion/bundler/vite';
-import { createSentryNitroModule } from './module';
-import type { SentryNitroModule, SentryNitroOptions } from './module';
+import { createMyTraceLightNitroModule } from './module';
+import type { MyTraceLightNitroModule, MyTraceLightNitroOptions } from './module';
 
-export type SentryNitroVitePluginOptions = Pick<SentryNitroOptions, 'serverConfigFile'>;
+export type MyTraceLightNitroVitePluginOptions = Pick<MyTraceLightNitroOptions, 'serverConfigFile'>;
 
 /**
- * The Vite plugins that set up Sentry in a Nitro app (`nitro/vite`). They have no Vite hooks, only the `nitro` module
+ * The Vite plugins that set up MyTraceLight in a Nitro app (`nitro/vite`). They have no Vite hooks, only the `nitro` module
  * that `nitro/vite` installs, so every other Vite build ignores them.
  */
-export function sentryNitroVitePlugins(options?: SentryNitroVitePluginOptions): VitePlugin[] {
-  return [sentryNitroVitePlugin(options), sentryNitroSourceMapsVitePlugin()];
+export function mytracelightNitroVitePlugins(options?: MyTraceLightNitroVitePluginOptions): VitePlugin[] {
+  return [mytracelightNitroVitePlugin(options), mytracelightNitroSourceMapsVitePlugin()];
 }
 
 /**
- * `nitro/vite` installs the `nitro` module of every Vite plugin. The other Sentry Vite plugins transform the code and
+ * `nitro/vite` installs the `nitro` module of every Vite plugin. The other MyTraceLight Vite plugins transform the code and
  * upload the source maps of every environment, including Nitro's, so the module only turns on the tracing channels
  * and registers the runtime plugin.
  */
-function sentryNitroVitePlugin(options: SentryNitroVitePluginOptions = {}): VitePlugin & { nitro: SentryNitroModule } {
+function mytracelightNitroVitePlugin(options: MyTraceLightNitroVitePluginOptions = {}): VitePlugin & { nitro: MyTraceLightNitroModule } {
   return {
-    name: 'sentry-nitro',
-    nitro: createSentryNitroModule({ serverConfigFile: options.serverConfigFile }, { installedBy: 'vite' }),
+    name: 'mytracelight-nitro',
+    nitro: createMyTraceLightNitroModule({ serverConfigFile: options.serverConfigFile }, { installedBy: 'vite' }),
   };
 }
 
@@ -51,19 +51,19 @@ type NitroWithSourceMapOptions = {
  * When a Nitro config source does set it, Nitro removes `sourcesContent` from the source maps, and `mappings` from
  * maps with only `node_modules` sources, unless `experimental.sourcemapMinify` is `false`.
  */
-function sentryNitroSourceMapsVitePlugin(): VitePlugin & {
+function mytracelightNitroSourceMapsVitePlugin(): VitePlugin & {
   nitro: { name: string; setup: (nitro: NitroWithSourceMapOptions) => void };
 } {
   return {
-    name: 'sentry-nitro-source-maps',
+    name: 'mytracelight-nitro-source-maps',
     apply: 'build',
     nitro: {
-      name: 'sentry-source-maps',
+      name: 'mytracelight-source-maps',
       setup(nitro) {
         nitro.options.experimental.sourcemapMinify = false;
 
         const layers = nitro.options._c12?.layers;
-        // Without the config sources, Sentry cannot tell whether the user set Nitro's `sourcemap`.
+        // Without the config sources, MyTraceLight cannot tell whether the user set Nitro's `sourcemap`.
         if (layers && !layers.some(layer => hasNitroSourceMapSetting(layer.config))) {
           nitro.options.sourcemap = undefined;
         }

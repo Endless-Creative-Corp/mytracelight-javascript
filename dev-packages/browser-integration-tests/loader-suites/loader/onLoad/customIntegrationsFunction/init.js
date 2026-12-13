@@ -6,8 +6,8 @@ class CustomIntegration {
   setupOnce() {}
 }
 
-Sentry.onLoad(function () {
-  Sentry.init({
+MyTraceLight.onLoad(function () {
+  MyTraceLight.init({
     traceLifecycle: 'static',
     integrations: integrations => [new CustomIntegration()].concat(integrations),
   });

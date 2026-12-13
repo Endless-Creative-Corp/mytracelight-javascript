@@ -17,7 +17,7 @@ describe('createProfileChunkPayload', () => {
 
   it('assigns samples without a stack to one empty stack and preserves recorded stacks', () => {
     const input: JSSelfProfile = {
-      frames: [{ name: 'sentryWrapped' }, { name: 'startRequest' }],
+      frames: [{ name: 'mytracelightWrapped' }, { name: 'startRequest' }],
       stacks: [{ frameId: 0 }, { frameId: 1, parentId: 0 }],
       samples: [{ timestamp: 0 }, { timestamp: 10, stackId: 0 }, { timestamp: 20, stackId: 1 }, { timestamp: 30 }],
       resources: [],

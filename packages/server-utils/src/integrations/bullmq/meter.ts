@@ -1,7 +1,7 @@
 import { MESSAGING_OPERATION_NAME, MESSAGING_SYSTEM } from '@sentry/conventions/attributes';
 import { MESSAGING_PROCESS_DURATION } from '@sentry/conventions/metrics';
-import { metrics } from '@sentry/core';
-import { toMessagingKey, toSentryAttributes } from './span';
+import { metrics } from '@mytracelight/core';
+import { toMessagingKey, toMyTraceLightAttributes } from './span';
 import type { AttributeValue, Counter, Gauge, Histogram, Meter, MetricOptions } from './types';
 
 function toMetricAttributes(
@@ -11,7 +11,7 @@ function toMetricAttributes(
     return undefined;
   }
   const result: Record<string, string | number | boolean> = {};
-  for (const [key, value] of Object.entries(toSentryAttributes(attributes))) {
+  for (const [key, value] of Object.entries(toMyTraceLightAttributes(attributes))) {
     if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
       result[key] = value;
     }
@@ -20,9 +20,9 @@ function toMetricAttributes(
 }
 
 /**
- * Converts the OpenTelemetry (UCUM) unit that BullMQ passes to the matching Sentry unit.
+ * Converts the OpenTelemetry (UCUM) unit that BullMQ passes to the matching MyTraceLight unit.
  */
-function toSentryUnit(unit?: string): string | undefined {
+function toMyTraceLightUnit(unit?: string): string | undefined {
   if (unit === 'ms') {
     return 'millisecond';
   }
@@ -35,7 +35,7 @@ function toSentryUnit(unit?: string): string | undefined {
   return unit;
 }
 
-class SentryBullMQCounter implements Counter {
+class MyTraceLightBullMQCounter implements Counter {
   private _name: string;
   private _unit?: string;
 
@@ -52,7 +52,7 @@ class SentryBullMQCounter implements Counter {
   }
 }
 
-class SentryBullMQHistogram implements Histogram {
+class MyTraceLightBullMQHistogram implements Histogram {
   private _name: string;
   private _unit?: string;
 
@@ -69,7 +69,7 @@ class SentryBullMQHistogram implements Histogram {
   }
 }
 
-class SentryBullMQGauge implements Gauge {
+class MyTraceLightBullMQGauge implements Gauge {
   private _name: string;
   private _unit?: string;
 
@@ -90,7 +90,7 @@ class SentryBullMQGauge implements Gauge {
  * Records BullMQ's `bullmq.job.duration` histogram, which is in milliseconds, as the OTel
  * `messaging.process.duration` metric in seconds.
  */
-class SentryBullMQProcessDuration implements Histogram {
+class MyTraceLightBullMQProcessDuration implements Histogram {
   public record(value: number, attributes?: Record<string, AttributeValue>): void {
     metrics.distribution(MESSAGING_PROCESS_DURATION, value / 1000, {
       unit: 'second',
@@ -103,20 +103,20 @@ class SentryBullMQProcessDuration implements Histogram {
   }
 }
 
-export class SentryBullMQMeter implements Meter {
+export class MyTraceLightBullMQMeter implements Meter {
   public createCounter(name: string, options?: MetricOptions): Counter {
-    return new SentryBullMQCounter(toMessagingKey(name), toSentryUnit(options?.unit));
+    return new MyTraceLightBullMQCounter(toMessagingKey(name), toMyTraceLightUnit(options?.unit));
   }
 
   public createHistogram(name: string, options?: MetricOptions): Histogram {
     if (name === 'bullmq.job.duration') {
-      return new SentryBullMQProcessDuration();
+      return new MyTraceLightBullMQProcessDuration();
     }
 
-    return new SentryBullMQHistogram(toMessagingKey(name), toSentryUnit(options?.unit));
+    return new MyTraceLightBullMQHistogram(toMessagingKey(name), toMyTraceLightUnit(options?.unit));
   }
 
   public createGauge(name: string, options?: MetricOptions): Gauge {
-    return new SentryBullMQGauge(toMessagingKey(name), toSentryUnit(options?.unit));
+    return new MyTraceLightBullMQGauge(toMessagingKey(name), toMyTraceLightUnit(options?.unit));
   }
 }

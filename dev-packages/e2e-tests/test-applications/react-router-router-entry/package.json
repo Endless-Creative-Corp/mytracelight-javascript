@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
-    "@sentry/react": "file:../../packed/sentry-react-packed.tgz",
+    "@mytracelight/react": "file:../../packed/mytracelight-react-packed.tgz",
     "@types/react": "19.2.17",
     "@types/react-dom": "19.2.3",
     "react": "19.2.7",
@@ -12,7 +12,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",
-    "@sentry-internal/test-utils": "file:../../packed/sentry-internal-test-utils-packed.tgz",
+    "@mytracelight-internal/test-utils": "file:../../packed/mytracelight-internal-test-utils-packed.tgz",
     "vite": "^7.3.2",
     "@vitejs/plugin-react": "^5.2.0",
     "typescript": "^5.6.3"
@@ -47,7 +47,7 @@
       "last 1 safari version"
     ]
   },
-  "sentryTest": {
+  "mytracelightTest": {
     "baseVariant": {
       "label": "react-router-router-entry (react-router@8)"
     },

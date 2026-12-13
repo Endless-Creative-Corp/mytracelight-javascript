@@ -1,4 +1,4 @@
-import { startSpan } from '@sentry/nitro';
+import { startSpan } from '@mytracelight/nitro';
 import { defineHandler } from 'nitro/h3';
 
 export default defineHandler(() => {

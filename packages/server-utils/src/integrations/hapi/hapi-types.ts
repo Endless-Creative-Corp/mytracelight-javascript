@@ -104,7 +104,7 @@ export interface HapiRequest {
 
 /**
  * Callback deciding whether an error surfaced by hapi should be captured and
- * sent to Sentry. Receives the error and the hapi request (whose `response`
+ * sent to MyTraceLight. Receives the error and the hapi request (whose `response`
  * carries the resolved HTTP status).
  */
 export type HapiShouldHandleError = (error: unknown, request: HapiRequest) => boolean;

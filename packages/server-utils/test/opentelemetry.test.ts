@@ -1,12 +1,12 @@
 import type { Context, ContextManager } from '@opentelemetry/api';
 import { context, INVALID_SPAN_CONTEXT, ROOT_CONTEXT, trace, TraceFlags } from '@opentelemetry/api';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { Envelope } from '@sentry/core';
-import { getCurrentScope, getMainCarrier, registerExternalPropagationContext, setCurrentClient } from '@sentry/core';
+import type { Envelope } from '@mytracelight/core';
+import { getCurrentScope, getMainCarrier, registerExternalPropagationContext, setCurrentClient } from '@mytracelight/core';
 import { getOtlpTracesEndpoint, openTelemetryIntegration } from '../src/opentelemetry';
 import { getDefaultTestClientOptions, TestClient } from './mocks/client';
 
-const DSN = 'https://public@dsn.ingest.sentry.io/1337';
+const DSN = 'https://public@dsn.ingest.mytracelight.my.id/1337';
 
 const OTEL_TRACE_ID = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 const OTEL_SPAN_ID = 'bbbbbbbbbbbbbbbb';
@@ -89,7 +89,7 @@ function setupClientCapturingEnvelopes(): { client: TestClient; envelopes: Envel
 
 describe('openTelemetryIntegration', () => {
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
     context.setGlobalContextManager(new SyncContextManager());
   });
 
@@ -153,7 +153,7 @@ describe('openTelemetryIntegration', () => {
     expect(client.event?.contexts?.trace?.trace_id).toBe('cccccccccccccccccccccccccccccccc');
   });
 
-  it('falls back to the Sentry propagation context when no OpenTelemetry span is active', async () => {
+  it('falls back to the MyTraceLight propagation context when no OpenTelemetry span is active', async () => {
     const client = setupClientWithOpenTelemetryIntegration();
     getCurrentScope().setPropagationContext({ traceId: 'cccccccccccccccccccccccccccccccc', sampleRand: 0.5 });
 
@@ -167,14 +167,14 @@ describe('openTelemetryIntegration', () => {
 describe('getOtlpTracesEndpoint', () => {
   it('builds the traces URL and auth header from a DSN', () => {
     expect(getOtlpTracesEndpoint(DSN)).toEqual({
-      url: 'https://dsn.ingest.sentry.io/api/1337/integration/otlp/v1/traces/',
+      url: 'https://dsn.ingest.mytracelight.my.id/api/1337/integration/otlp/v1/traces/',
       headers: { 'X-Sentry-Auth': 'Sentry sentry_version=7, sentry_key=public' },
     });
   });
 
   it('preserves port and path from a self-hosted DSN', () => {
-    expect(getOtlpTracesEndpoint('http://public@localhost:9000/sentry/42')?.url).toBe(
-      'http://localhost:9000/sentry/api/42/integration/otlp/v1/traces/',
+    expect(getOtlpTracesEndpoint('http://public@localhost:9000/mytracelight/42')?.url).toBe(
+      'http://localhost:9000/mytracelight/api/42/integration/otlp/v1/traces/',
     );
   });
 

@@ -1,15 +1,15 @@
-import type { IntegrationFn } from '@sentry/core';
-import { consoleSandbox, defineIntegration } from '@sentry/core';
-import { createSentryPiniaPlugin } from '@sentry/vue';
+import type { IntegrationFn } from '@mytracelight/core';
+import { consoleSandbox, defineIntegration } from '@mytracelight/core';
+import { createMyTraceLightPiniaPlugin } from '@mytracelight/vue';
 
 const INTEGRATION_NAME = 'Pinia';
 
-type Pinia = { use: (plugin: ReturnType<typeof createSentryPiniaPlugin>) => void };
+type Pinia = { use: (plugin: ReturnType<typeof createMyTraceLightPiniaPlugin>) => void };
 
 const _piniaIntegration = ((
   // `unknown` here as well because usePinia declares this type: `export declare const usePinia: () => unknown;`
   pinia: unknown | Pinia,
-  options: Parameters<typeof createSentryPiniaPlugin>[0] = {},
+  options: Parameters<typeof createMyTraceLightPiniaPlugin>[0] = {},
 ) => {
   return {
     name: INTEGRATION_NAME,
@@ -17,12 +17,12 @@ const _piniaIntegration = ((
       if (!pinia || (typeof pinia === 'object' && !('use' in pinia))) {
         consoleSandbox(() => {
           console.warn(
-            '[Sentry] The Pinia integration was added, but the passed parameter `pinia` has the wrong value. Make sure to enable Pinia by adding `"@pinia/nuxt"` to the Nuxt modules array and pass pinia to Sentry with `piniaIntegration(usePinia())`. Current value of `pinia`:',
+            '[MyTraceLight] The Pinia integration was added, but the passed parameter `pinia` has the wrong value. Make sure to enable Pinia by adding `"@pinia/nuxt"` to the Nuxt modules array and pass pinia to MyTraceLight with `piniaIntegration(usePinia())`. Current value of `pinia`:',
             pinia,
           );
         });
       } else {
-        (pinia as Pinia).use(createSentryPiniaPlugin(options));
+        (pinia as Pinia).use(createMyTraceLightPiniaPlugin(options));
       }
     },
   };

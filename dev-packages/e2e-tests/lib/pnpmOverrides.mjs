@@ -5,8 +5,8 @@ import { fixFileLinkDependencies } from './copyToTemp.mjs';
 import { getPackedTarballs, packedSymlinkFilename } from './packedTarballUtils.mjs';
 
 /**
- * For a given temp test application directory, add pnpm overrides to pin internal Sentry dependencies to their packed tarballs.
- * This is used to ensure that the test application uses the correct version of the internal Sentry packages.
+ * For a given temp test application directory, add pnpm overrides to pin internal MyTraceLight dependencies to their packed tarballs.
+ * This is used to ensure that the test application uses the correct version of the internal MyTraceLight packages.
  *
  * pnpm reads overrides only from pnpm-workspace.yaml. A fixture's existing overrides take precedence.
  * https://pnpm.io/settings/dependency-resolution#overrides
@@ -48,7 +48,7 @@ export async function addPnpmOverrides(tmpDirPath, packedDirPath) {
   await writeFile(pnpmWorkspacePath, `${workspaceWithoutOverrides.trimEnd()}\noverrides:\n${workspaceOverrides}\n`);
 
   // oxlint-disable-next-line no-console
-  console.log(`Added ${packageNames.length} internal Sentry package overrides`);
+  console.log(`Added ${packageNames.length} internal MyTraceLight package overrides`);
 }
 
 /**

@@ -1,4 +1,4 @@
-import { _INTERNAL_captureOptionsSetByUser, GLOBAL_OBJ, isObjectLike, envToBool } from '@sentry/core';
+import { _INTERNAL_captureOptionsSetByUser, GLOBAL_OBJ, isObjectLike, envToBool } from '@mytracelight/core';
 import type { CloudflareOptions } from './client';
 
 /**
@@ -30,8 +30,8 @@ function getEnvVar<T extends Record<string, unknown>>(env: unknown, varName: key
  *
  * Release is determined with the following priority (highest to lowest):
  * 1. User-provided release option
- * 2. SENTRY_RELEASE environment variable
- * 3. The release that a Sentry bundler plugin injected into the build (`globalThis.SENTRY_RELEASE.id`)
+ * 2. MYTRACELIGHT_RELEASE environment variable
+ * 3. The release that a MyTraceLight bundler plugin injected into the build (`globalThis.MYTRACELIGHT_RELEASE.id`)
  * 4. CF_VERSION_METADATA.id binding (if configured in the wrangler config)
  *
  * @param options - The options passed in from the user.
@@ -46,36 +46,36 @@ export function getFinalOptions(options: CloudflareOptions = {}, env: unknown): 
     return userOptions;
   }
 
-  // Priority: userOptions.release > SENTRY_RELEASE > injected release > CF_VERSION_METADATA.id
+  // Priority: userOptions.release > MYTRACELIGHT_RELEASE > injected release > CF_VERSION_METADATA.id
   const release =
-    'SENTRY_RELEASE' in env && typeof env.SENTRY_RELEASE === 'string'
-      ? env.SENTRY_RELEASE
-      : GLOBAL_OBJ.SENTRY_RELEASE?.id ||
+    'MYTRACELIGHT_RELEASE' in env && typeof env.MYTRACELIGHT_RELEASE === 'string'
+      ? env.MYTRACELIGHT_RELEASE
+      : GLOBAL_OBJ.MYTRACELIGHT_RELEASE?.id ||
         ('CF_VERSION_METADATA' in env && isVersionMetadata(env.CF_VERSION_METADATA)
           ? env.CF_VERSION_METADATA.id
           : undefined);
 
   const tracesSampleRate =
-    userOptions.tracesSampleRate ?? parseFloat(getEnvVar(env, 'SENTRY_TRACES_SAMPLE_RATE') ?? '');
+    userOptions.tracesSampleRate ?? parseFloat(getEnvVar(env, 'MYTRACELIGHT_TRACES_SAMPLE_RATE') ?? '');
 
   // Spotlight precedence (mirrors node-core's getSpotlightConfig):
   // - false or explicit string from options: use as-is
   // - true: enable, but prefer a custom URL from the env var if set
   // - undefined: defer entirely to the env var (bool or URL)
   /*! rollup-include-development-only */
-  const spotlight = getSpotlightFromEnv(userOptions.spotlight, getEnvVar(env, 'SENTRY_SPOTLIGHT'));
+  const spotlight = getSpotlightFromEnv(userOptions.spotlight, getEnvVar(env, 'MYTRACELIGHT_SPOTLIGHT'));
   /*! rollup-include-development-only-end */
 
   return {
     release,
     ...userOptions,
-    dsn: userOptions.dsn ?? getEnvVar(env, 'SENTRY_DSN'),
-    environment: userOptions.environment ?? getEnvVar(env, 'SENTRY_ENVIRONMENT'),
-    serverName: userOptions.serverName ?? getEnvVar(env, 'SENTRY_NAME'),
+    dsn: userOptions.dsn ?? getEnvVar(env, 'MYTRACELIGHT_DSN'),
+    environment: userOptions.environment ?? getEnvVar(env, 'MYTRACELIGHT_ENVIRONMENT'),
+    serverName: userOptions.serverName ?? getEnvVar(env, 'MYTRACELIGHT_NAME'),
     tracesSampleRate: isFinite(tracesSampleRate) ? tracesSampleRate : undefined,
-    debug: userOptions.debug ?? envToBool(getEnvVar(env, 'SENTRY_DEBUG')),
-    tunnel: userOptions.tunnel ?? getEnvVar(env, 'SENTRY_TUNNEL'),
-    traceLifecycle: userOptions.traceLifecycle ?? getTraceLifecycleFromEnv(getEnvVar(env, 'SENTRY_TRACE_LIFECYCLE')),
+    debug: userOptions.debug ?? envToBool(getEnvVar(env, 'MYTRACELIGHT_DEBUG')),
+    tunnel: userOptions.tunnel ?? getEnvVar(env, 'MYTRACELIGHT_TUNNEL'),
+    traceLifecycle: userOptions.traceLifecycle ?? getTraceLifecycleFromEnv(getEnvVar(env, 'MYTRACELIGHT_TRACE_LIFECYCLE')),
     /*! rollup-include-development-only */
     spotlight,
     /*! rollup-include-development-only-end */

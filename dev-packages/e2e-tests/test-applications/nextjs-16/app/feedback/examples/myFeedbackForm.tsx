@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sentry from '@sentry/nextjs';
+import * as MyTraceLight from '@mytracelight/nextjs';
 
 export default function MyFeedbackForm() {
   return (
@@ -24,9 +24,9 @@ export default function MyFeedbackForm() {
           return attachmentData;
         };
 
-        Sentry.getCurrentScope().setTags({ component: 'MyFeedbackForm' });
+        MyTraceLight.getCurrentScope().setTags({ component: 'MyFeedbackForm' });
         const attachmentData = await attachment();
-        Sentry.captureFeedback(
+        MyTraceLight.captureFeedback(
           {
             name: String(formData.get('name')),
             email: String(formData.get('email')),

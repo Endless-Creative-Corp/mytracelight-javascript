@@ -1,7 +1,7 @@
-import { sentryRollupPlugin } from "@sentry/bundler-plugins/rollup";
+import { mytracelightRollupPlugin } from "@mytracelight/bundler-plugins/rollup";
 import { defineConfig } from "rollup";
 import { sriHtmlPlugin } from "../configs/sri-rollup-plugin.js";
-import { sentryConfig } from "../configs/sri-upload.config.js";
+import { mytracelightConfig } from "../configs/sri-upload.config.js";
 
 export default defineConfig({
   input: "src/dynamic-import.js",
@@ -10,5 +10,5 @@ export default defineConfig({
     format: "es",
     sourcemap: true,
   },
-  plugins: [sriHtmlPlugin(), sentryRollupPlugin(sentryConfig)],
+  plugins: [sriHtmlPlugin(), mytracelightRollupPlugin(mytracelightConfig)],
 });

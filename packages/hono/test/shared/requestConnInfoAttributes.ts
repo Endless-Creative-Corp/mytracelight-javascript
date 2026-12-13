@@ -1,4 +1,4 @@
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { Hono, type MiddlewareHandler } from 'hono';
 import { vi } from 'vitest';
 
@@ -12,14 +12,14 @@ export async function requestConnInfoAttributes(
   app.get('/', c => c.text('ok'));
 
   const fakeClient = { getDataCollectionOptions: () => ({ userInfo: true }) };
-  const getClientSpy = vi.spyOn(SentryCore, 'getClient').mockReturnValue(fakeClient as unknown as SentryCore.Client);
-  const rootSpan = new SentryCore.SentrySpan({ name: 'GET /' });
+  const getClientSpy = vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue(fakeClient as unknown as MyTraceLightCore.Client);
+  const rootSpan = new MyTraceLightCore.MyTraceLightSpan({ name: 'GET /' });
 
   try {
-    await SentryCore.withActiveSpan(rootSpan, () => app.request('/', { headers }, env));
+    await MyTraceLightCore.withActiveSpan(rootSpan, () => app.request('/', { headers }, env));
   } finally {
     getClientSpy.mockRestore();
   }
 
-  return SentryCore.spanToJSON(rootSpan).attributes ?? {};
+  return MyTraceLightCore.spanToJSON(rootSpan).attributes ?? {};
 }

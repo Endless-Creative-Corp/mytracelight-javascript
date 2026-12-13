@@ -1,7 +1,7 @@
 import { UI_INTERACTION_CLICK } from '@sentry/conventions/op';
 import { BROWSER_WEB_VITAL_INP_VALUE } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { hidePage, shouldSkipTracingTest } from '../../../../utils/helpers';
 import {
   collectStreamedSpans,
@@ -10,13 +10,13 @@ import {
   waitForStreamedSpanEnvelope,
 } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('runs `beforeSendSpan` for the streamed INP span', async ({ browserName, getLocalTestUrl, page }) => {
+mytracelightTest('runs `beforeSendSpan` for the streamed INP span', async ({ browserName, getLocalTestUrl, page }) => {
   const supportedBrowsers = ['chromium'];
 
   if (!supportedBrowsers.includes(browserName)) {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
   const spans = collectStreamedSpans(page);
@@ -35,7 +35,7 @@ sentryTest('runs `beforeSendSpan` for the streamed INP span', async ({ browserNa
   await hidePage(page);
 
   await spanEnvelopePromise;
-  await page.evaluate(() => (window as any).Sentry.flush());
+  await page.evaluate(() => (window as any).MyTraceLight.flush());
   const inpSpans = spans.filter(span => getSpanOp(span) === UI_INTERACTION_CLICK);
   expect(inpSpans).toHaveLength(1);
   const [inpSpan] = inpSpans;

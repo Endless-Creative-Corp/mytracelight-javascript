@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { Client } from '@modelcontextprotocol/client';
 import { InMemoryTransport, McpServer } from '@modelcontextprotocol/server';
 
@@ -20,8 +20,8 @@ async function run() {
   // The client is not instrumented, so it continues the trace by hand to show what the server put on the wire.
   const continueFromMeta = (params, name) => {
     const meta = params._meta ?? {};
-    Sentry.continueTrace({ sentryTrace: meta['sentry-trace'], baggage: meta.baggage }, () => {
-      Sentry.startSpan({ name, op: 'test.client' }, () => undefined);
+    MyTraceLight.continueTrace({ mytracelightTrace: meta['sentry-trace'], baggage: meta.baggage }, () => {
+      MyTraceLight.startSpan({ name, op: 'test.client' }, () => undefined);
     });
   };
 

@@ -1,9 +1,9 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { streamText } from 'ai';
 import { MockLanguageModelV3 } from 'ai/test';
 
 async function run() {
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     const controller = new AbortController();
 
     // Abort the moment the model is asked for a stream, so the operation fails before its first

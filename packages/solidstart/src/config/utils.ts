@@ -1,19 +1,19 @@
-import { stringifyForCodeInjection } from '@sentry/core';
+import { stringifyForCodeInjection } from '@mytracelight/core';
 
-export const SENTRY_WRAPPED_ENTRY = '?sentry-query-wrapped-entry';
-export const SENTRY_WRAPPED_FUNCTIONS = '?sentry-query-wrapped-functions=';
-export const SENTRY_REEXPORTED_FUNCTIONS = '?sentry-query-reexported-functions=';
-export const QUERY_END_INDICATOR = 'SENTRY-QUERY-END';
+export const MYTRACELIGHT_WRAPPED_ENTRY = '?mytracelight-query-wrapped-entry';
+export const MYTRACELIGHT_WRAPPED_FUNCTIONS = '?mytracelight-query-wrapped-functions=';
+export const MYTRACELIGHT_REEXPORTED_FUNCTIONS = '?mytracelight-query-reexported-functions=';
+export const QUERY_END_INDICATOR = 'MYTRACELIGHT-QUERY-END';
 
 /**
- * Strips the Sentry query part from a path.
- * Example: example/path?sentry-query-wrapped-entry?sentry-query-functions-reexport=foo,SENTRY-QUERY-END -> /example/path
+ * Strips the MyTraceLight query part from a path.
+ * Example: example/path?mytracelight-query-wrapped-entry?mytracelight-query-functions-reexport=foo,MYTRACELIGHT-QUERY-END -> /example/path
  *
  * Only exported for testing.
  */
-export function removeSentryQueryFromPath(url: string): string {
+export function removeMyTraceLightQueryFromPath(url: string): string {
   // oxlint-disable-next-line sdk/no-regexp-constructor
-  const regex = new RegExp(`\\${SENTRY_WRAPPED_ENTRY}.*?\\${QUERY_END_INDICATOR}`);
+  const regex = new RegExp(`\\${MYTRACELIGHT_WRAPPED_ENTRY}.*?\\${QUERY_END_INDICATOR}`);
   return url.replace(regex, '');
 }
 
@@ -27,10 +27,10 @@ export function extractFunctionReexportQueryParameters(query: string): { wrap: s
   // Regex matches the comma-separated params between the functions query
   // oxlint-disable-next-line sdk/no-regexp-constructor
   const wrapRegex = new RegExp(
-    `\\${SENTRY_WRAPPED_FUNCTIONS}(.*?)(\\${QUERY_END_INDICATOR}|\\${SENTRY_REEXPORTED_FUNCTIONS})`,
+    `\\${MYTRACELIGHT_WRAPPED_FUNCTIONS}(.*?)(\\${QUERY_END_INDICATOR}|\\${MYTRACELIGHT_REEXPORTED_FUNCTIONS})`,
   );
   // oxlint-disable-next-line sdk/no-regexp-constructor
-  const reexportRegex = new RegExp(`\\${SENTRY_REEXPORTED_FUNCTIONS}(.*?)(\\${QUERY_END_INDICATOR})`);
+  const reexportRegex = new RegExp(`\\${MYTRACELIGHT_REEXPORTED_FUNCTIONS}(.*?)(\\${QUERY_END_INDICATOR})`);
 
   const wrapMatch = query.match(wrapRegex);
   const reexportMatch = query.match(reexportRegex);

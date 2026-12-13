@@ -1,4 +1,4 @@
-// Import the Sentry init first so `honoIntegration` is set up (and subscribed to Hono's per-request
+// Import the MyTraceLight init first so `honoIntegration` is set up (and subscribed to Hono's per-request
 // Context channel) before any request is handled.
 import './instrument.bun';
 import { Hono } from 'hono';

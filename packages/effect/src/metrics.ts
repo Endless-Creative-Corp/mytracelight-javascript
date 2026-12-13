@@ -1,4 +1,4 @@
-import { metrics as sentryMetrics } from '@sentry/core';
+import { metrics as mytracelightMetrics } from '@mytracelight/core';
 import * as Context from 'effect/Context';
 import * as Effect from 'effect/Effect';
 import * as Layer from 'effect/Layer';
@@ -60,7 +60,7 @@ function getMetricIdV4(snapshot: Metric.Metric.Snapshot): string {
   return `${snapshot.id}:${attrs}`;
 }
 
-function sendV3MetricToSentry(pair: V3MetricPair, previousCounterValues: Map<string, number>): void {
+function sendV3MetricToMyTraceLight(pair: V3MetricPair, previousCounterValues: Map<string, number>): void {
   const { metricKey, metricState } = pair;
   const name = metricKey.name;
   const attributes = labelsToAttributes(metricKey.tags);
@@ -74,28 +74,28 @@ function sendV3MetricToSentry(pair: V3MetricPair, previousCounterValues: Map<str
     const delta = currentValue - previousValue;
 
     if (delta > 0) {
-      sentryMetrics.count(name, delta, { attributes });
+      mytracelightMetrics.count(name, delta, { attributes });
     }
 
     previousCounterValues.set(metricId, currentValue);
   } else if (state[V3_GAUGE_STATE_TYPE_ID] !== undefined) {
     const value = Number(metricState.value);
-    sentryMetrics.gauge(name, value, { attributes });
+    mytracelightMetrics.gauge(name, value, { attributes });
   } else if (state[V3_HISTOGRAM_STATE_TYPE_ID] !== undefined || state[V3_SUMMARY_STATE_TYPE_ID] !== undefined) {
-    sentryMetrics.gauge(`${name}.sum`, metricState.sum ?? 0, { attributes });
-    sentryMetrics.gauge(`${name}.count`, Number(metricState.count ?? 0), { attributes });
-    sentryMetrics.gauge(`${name}.min`, metricState.min ?? 0, { attributes });
-    sentryMetrics.gauge(`${name}.max`, metricState.max ?? 0, { attributes });
+    mytracelightMetrics.gauge(`${name}.sum`, metricState.sum ?? 0, { attributes });
+    mytracelightMetrics.gauge(`${name}.count`, Number(metricState.count ?? 0), { attributes });
+    mytracelightMetrics.gauge(`${name}.min`, metricState.min ?? 0, { attributes });
+    mytracelightMetrics.gauge(`${name}.max`, metricState.max ?? 0, { attributes });
   } else if (state[V3_FREQUENCY_STATE_TYPE_ID] !== undefined && metricState.occurrences) {
     for (const [word, count] of metricState.occurrences) {
-      sentryMetrics.count(name, count, {
+      mytracelightMetrics.count(name, count, {
         attributes: { ...attributes, word },
       });
     }
   }
 }
 
-function sendV4MetricToSentry(snapshot: Metric.Metric.Snapshot, previousCounterValues: Map<string, number>): void {
+function sendV4MetricToMyTraceLight(snapshot: Metric.Metric.Snapshot, previousCounterValues: Map<string, number>): void {
   const name = snapshot.id;
   const attributes: MetricAttributes = snapshot.attributes ? { ...snapshot.attributes } : {};
   const metricId = getMetricIdV4(snapshot);
@@ -107,7 +107,7 @@ function sendV4MetricToSentry(snapshot: Metric.Metric.Snapshot, previousCounterV
       const delta = currentValue - previousValue;
 
       if (delta > 0) {
-        sentryMetrics.count(name, delta, { attributes });
+        mytracelightMetrics.count(name, delta, { attributes });
       }
 
       previousCounterValues.set(metricId, currentValue);
@@ -115,20 +115,20 @@ function sendV4MetricToSentry(snapshot: Metric.Metric.Snapshot, previousCounterV
     }
     case 'Gauge': {
       const value = Number(snapshot.state.value);
-      sentryMetrics.gauge(name, value, { attributes });
+      mytracelightMetrics.gauge(name, value, { attributes });
       break;
     }
     case 'Histogram':
     case 'Summary': {
-      sentryMetrics.gauge(`${name}.sum`, snapshot.state.sum ?? 0, { attributes });
-      sentryMetrics.gauge(`${name}.count`, snapshot.state.count ?? 0, { attributes });
-      sentryMetrics.gauge(`${name}.min`, snapshot.state.min ?? 0, { attributes });
-      sentryMetrics.gauge(`${name}.max`, snapshot.state.max ?? 0, { attributes });
+      mytracelightMetrics.gauge(`${name}.sum`, snapshot.state.sum ?? 0, { attributes });
+      mytracelightMetrics.gauge(`${name}.count`, snapshot.state.count ?? 0, { attributes });
+      mytracelightMetrics.gauge(`${name}.min`, snapshot.state.min ?? 0, { attributes });
+      mytracelightMetrics.gauge(`${name}.max`, snapshot.state.max ?? 0, { attributes });
       break;
     }
     case 'Frequency': {
       for (const [word, count] of snapshot.state.occurrences) {
-        sentryMetrics.count(name, count, {
+        mytracelightMetrics.count(name, count, {
           attributes: { ...attributes, word },
         });
       }
@@ -150,18 +150,18 @@ const snapshotUnsafe = MetricModule['snapshotUnsafe'] as typeof Metric.snapshotU
 // @ts-expect-error - unsafeSnapshot is not exported from effect@3.x
 const unsafeSnapshot = MetricModule['unsafeSnapshot'] as V3UnsafeSnapshotFn | undefined;
 
-function flushMetricsToSentry(previousCounterValues: Map<string, number>): void {
+function flushMetricsToMyTraceLight(previousCounterValues: Map<string, number>): void {
   if (snapshotUnsafe) {
     // Effect v4
     const snapshots = snapshotUnsafe(Context.empty());
     for (const snapshot of snapshots) {
-      sendV4MetricToSentry(snapshot, previousCounterValues);
+      sendV4MetricToMyTraceLight(snapshot, previousCounterValues);
     }
   } else if (unsafeSnapshot) {
     // Effect v3
     const snapshots = unsafeSnapshot();
     for (const pair of snapshots) {
-      sendV3MetricToSentry(pair, previousCounterValues);
+      sendV3MetricToMyTraceLight(pair, previousCounterValues);
     }
   }
 }
@@ -170,13 +170,13 @@ function createMetricsReporterEffect(previousCounterValues: Map<string, number>)
   const schedule = Schedule.spaced('10 seconds');
 
   return Effect.repeat(
-    Effect.sync(() => flushMetricsToSentry(previousCounterValues)),
+    Effect.sync(() => flushMetricsToMyTraceLight(previousCounterValues)),
     schedule,
   ).pipe(Effect.asVoid, Effect.interruptible);
 }
 
 /**
- * Effect Layer that periodically flushes metrics to Sentry.
+ * Effect Layer that periodically flushes metrics to MyTraceLight.
  * The layer manages its own state for delta counter calculations,
  * which is automatically cleaned up when the layer is finalized.
  */

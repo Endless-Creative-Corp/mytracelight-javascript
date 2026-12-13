@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/solidstart';
+import * as MyTraceLight from '@mytracelight/solidstart';
 import type { ParentProps } from 'solid-js';
 import { ErrorBoundary, createSignal, onMount } from 'solid-js';
 
-const SentryErrorBoundary = Sentry.withSentryErrorBoundary(ErrorBoundary);
+const MyTraceLightErrorBoundary = MyTraceLight.withMyTraceLightErrorBoundary(ErrorBoundary);
 
 const [count, setCount] = createSignal(1);
 const [caughtError, setCaughtError] = createSignal(false);
@@ -11,7 +11,7 @@ export default function ErrorBoundaryTestPage() {
   return (
     <SampleErrorBoundary>
       {caughtError() && (
-        <Throw error={`Error ${count()} thrown from Sentry ErrorBoundary in Solid Start E2E test app`} />
+        <Throw error={`Error ${count()} thrown from MyTraceLight ErrorBoundary in Solid Start E2E test app`} />
       )}
       <section class="bg-gray-100 text-gray-700 p-8">
         <div class="flex flex-col items-start space-x-2">
@@ -37,7 +37,7 @@ function Throw(props: { error: string }) {
 
 function SampleErrorBoundary(props: ParentProps) {
   return (
-    <SentryErrorBoundary
+    <MyTraceLightErrorBoundary
       fallback={(error, reset) => (
         <section class="bg-gray-100 text-gray-700 p-8">
           <h1 class="text-2xl font-bold">Error Boundary Fallback</h1>
@@ -59,6 +59,6 @@ function SampleErrorBoundary(props: ParentProps) {
       )}
     >
       {props.children}
-    </SentryErrorBoundary>
+    </MyTraceLightErrorBoundary>
   );
 }

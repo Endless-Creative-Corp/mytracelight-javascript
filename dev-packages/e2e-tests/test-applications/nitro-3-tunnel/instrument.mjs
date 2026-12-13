@@ -1,7 +1,7 @@
-import * as Sentry from '@sentry/nitro';
+import * as MyTraceLight from '@mytracelight/nitro';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: 'http://public@localhost:3031/1337',
-  integrations: [Sentry.serveTunnelIntegration()],
+  integrations: [MyTraceLight.serveTunnelIntegration()],
   tracesSampleRate: 1,
 });

@@ -2,11 +2,11 @@
  * Copyright (c) 2024-present The Fastify team <https://github.com/fastify/fastify#team>
  * SPDX-License-Identifier: MIT
  *
- * NOTICE from the Sentry authors:
+ * NOTICE from the MyTraceLight authors:
  * - Based on: https://github.com/fastify/otel/tree/bae80d6caef4287e7f01ff3c8dc753243706ea86 (@fastify/otel@0.18.1)
- * - Streamlined to the Sentry SDK's needs: dropped the `InstrumentationBase` wrapper, the unused
+ * - Streamlined to the MyTraceLight SDK's needs: dropped the `InstrumentationBase` wrapper, the unused
  *   request/lifecycle hooks, `ignorePaths`/`minimatch` support and the OpenTelemetry tracer/context
- *   APIs in favor of the Sentry span API.
+ *   APIs in favor of the MyTraceLight span API.
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -24,7 +24,7 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { HANDLER, MIDDLEWARE } from '@sentry/conventions/op';
-import type { Span } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
 import {
   isObjectLike,
   getActiveSpan,
@@ -36,7 +36,7 @@ import {
   spanIsSampled,
   startSpan,
   startSpanManual,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import type { FastifyInstance, FastifyInstrumentationOptions } from './types';
 import { setHttpServerSpanRouteAttribute } from '../../utils/setHttpServerSpanRouteAttribute';
 import { handleFastifyError } from './errors';
@@ -62,10 +62,10 @@ const HOOK_TYPE_INSTANCE = 'hook' as const;
 const HOOK_TYPE_HANDLER = 'request-handler' as const;
 const ANONYMOUS_FUNCTION_NAME = 'anonymous';
 
-const kRequestSpan = Symbol('sentry fastify request span');
-const kAddHookOriginal = Symbol('sentry fastify addHook original');
-const kSetNotFoundOriginal = Symbol('sentry fastify setNotFoundHandler original');
-const kInstrumentHooks = Symbol('sentry fastify instrumentHooks');
+const kRequestSpan = Symbol('mytracelight fastify request span');
+const kAddHookOriginal = Symbol('mytracelight fastify addHook original');
+const kSetNotFoundOriginal = Symbol('mytracelight fastify setNotFoundHandler original');
+const kInstrumentHooks = Symbol('mytracelight fastify instrumentHooks');
 
 type AnyFn = (...args: any[]) => any;
 

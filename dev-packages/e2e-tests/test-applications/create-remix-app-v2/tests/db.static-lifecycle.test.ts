@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
 // Orchestrion force-bundles + transforms mysql/ioredis at build time, and the databases
 // are booted via docker-compose in the Playwright global setup.

@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
-import type { ClientReport } from '@sentry/core';
-import { sentryTest } from '../../../utils/fixtures';
+import type { ClientReport } from '@mytracelight/core';
+import { mytracelightTest } from '../../../utils/fixtures';
 import {
   envelopeRequestParser,
   hidePage,
@@ -9,14 +9,14 @@ import {
   waitForClientReportRequest,
 } from '../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   'records no_parent_span client report for fetch requests without an active span',
   async ({ getLocalTestUrl, page }) => {
-    sentryTest.skip(testingCdnBundle());
+    mytracelightTest.skip(testingCdnBundle());
 
-    await page.route('http://sentry-test-site.example/api/test', route => {
+    await page.route('http://mytracelight-test-site.example/api/test', route => {
       route.fulfill({
         status: 200,
         body: 'ok',

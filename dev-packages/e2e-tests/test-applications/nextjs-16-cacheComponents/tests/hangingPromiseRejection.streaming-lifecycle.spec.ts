@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 const HANGING_PROMISE_DIGEST_MESSAGE = 'rejects when the prerender is complete';
 
 // Under Cache Components, Next.js aborts prerenders by rejecting the promises it handed out for
 // uncached `fetch()` calls. React discards those rejections - they never affect the response - so the
-// Sentry wrappers must not report them. See https://github.com/getsentry/sentry-javascript/issues/23592
+// MyTraceLight wrappers must not report them. See https://github.com/getsentry/sentry-javascript/issues/23592
 //
 // Note this only exercises the regression under the webpack variant: server components are wrapped by
 // `wrappingLoader`, which Turbopack builds do not run, so there is no wrapper to observe the rejection

@@ -1,13 +1,13 @@
-import type { Envelope, EventEnvelope } from '@sentry/core';
-import { createEnvelope, debug } from '@sentry/core';
+import type { Envelope, EventEnvelope } from '@mytracelight/core';
+import { createEnvelope, debug } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CloudflareClient } from '../../src/client';
 import { INTEGRATION_NAME, spotlightIntegration } from '../../src/integrations/spotlight';
-import { createStackParser } from '@sentry/core';
+import { createStackParser } from '@mytracelight/core';
 
 function createTestClient(): CloudflareClient {
   return new CloudflareClient({
-    dsn: 'https://public@dsn.ingest.sentry.io/1337',
+    dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
     tracesSampleRate: 1,
     integrations: [],
     transport: () => ({

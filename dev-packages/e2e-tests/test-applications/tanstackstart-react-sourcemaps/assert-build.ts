@@ -15,7 +15,7 @@ import {
   loadMockServerResults,
   startNodeServer,
   type SourcemapEntry,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 
 const CLIENT_OUTPUT = path.join('.output', 'public');
 const SERVER_OUTPUT = path.join('.output', 'server');
@@ -47,7 +47,7 @@ function sourceMapsIn(dir: string): string[] {
 
 const requests = loadMockServerResults();
 
-// --- The upload reached Sentry ---
+// --- The upload reached MyTraceLight ---
 
 assert.ok(
   getChunkUploadPosts(requests).some(request => request.bodySize > 0),
@@ -127,7 +127,7 @@ assert.deepEqual(
   'Expected every uploaded debug ID to resolve to exactly one source map',
 );
 
-// --- Sentry deletes the source maps it enabled after the upload ---
+// --- MyTraceLight deletes the source maps it enabled after the upload ---
 
 for (const outputDir of [CLIENT_OUTPUT, SERVER_OUTPUT]) {
   assert.deepEqual(sourceMapsIn(outputDir), [], `Expected no source maps in ${outputDir}`);

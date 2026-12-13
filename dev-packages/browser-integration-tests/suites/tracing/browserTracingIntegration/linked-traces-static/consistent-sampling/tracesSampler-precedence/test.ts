@@ -1,9 +1,9 @@
 import { PAGELOAD, NAVIGATION } from '@sentry/conventions/op';
 import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
-import { SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE } from '@sentry/browser';
-import type { ClientReport } from '@sentry/core';
-import { sentryTest } from '../../../../../../utils/fixtures';
+import { SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '@mytracelight/browser';
+import type { ClientReport } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../../../utils/fixtures';
 import {
   envelopeRequestParser,
   eventAndTraceHeaderRequestParser,
@@ -13,18 +13,18 @@ import {
   waitForTransactionRequest,
 } from '../../../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
 /**
  * This test demonstrates that:
  * - explicit sampling decisions in `tracesSampler` has precedence over consistent sampling
  * - despite consistentTraceSampling being activated, there are still a lot of cases where the trace chain can break
  */
-sentryTest.describe('When `consistentTraceSampling` is `true`', () => {
-  sentryTest('explicit sampling decisions in `tracesSampler` have precedence', async ({ getLocalTestUrl, page }) => {
+mytracelightTest.describe('When `consistentTraceSampling` is `true`', () => {
+  mytracelightTest('explicit sampling decisions in `tracesSampler` have precedence', async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
 
-    const { pageloadTraceContext } = await sentryTest.step('Initial pageload', async () => {
+    const { pageloadTraceContext } = await mytracelightTest.step('Initial pageload', async () => {
       const pageloadRequestPromise = waitForTransactionRequest(page, evt => {
         return evt.contexts?.trace?.op === PAGELOAD;
       });
@@ -34,13 +34,13 @@ sentryTest.describe('When `consistentTraceSampling` is `true`', () => {
       const pageloadSampleRand = Number(res[1]?.sample_rand);
       const pageloadTraceContext = res[0].contexts?.trace;
 
-      expect(pageloadTraceContext?.data?.[SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]).toBe(1);
+      expect(pageloadTraceContext?.data?.[SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]).toBe(1);
       expect(pageloadSampleRand).toBeGreaterThanOrEqual(0);
 
       return { pageloadTraceContext: res[0].contexts?.trace, pageloadSampleRand };
     });
 
-    await sentryTest.step('Custom trace is sampled negatively (explicitly in tracesSampler)', async () => {
+    await mytracelightTest.step('Custom trace is sampled negatively (explicitly in tracesSampler)', async () => {
       const clientReportPromise = waitForClientReportRequest(page);
 
       await page.locator('#btn1').click();
@@ -66,7 +66,7 @@ sentryTest.describe('When `consistentTraceSampling` is `true`', () => {
       });
     });
 
-    await sentryTest.step('Subsequent navigation trace is also sampled negatively', async () => {
+    await mytracelightTest.step('Subsequent navigation trace is also sampled negatively', async () => {
       const clientReportPromise = waitForClientReportRequest(page);
 
       await page.goto(`${url}#foo`);
@@ -92,7 +92,7 @@ sentryTest.describe('When `consistentTraceSampling` is `true`', () => {
       });
     });
 
-    const { customTrace2Context } = await sentryTest.step(
+    const { customTrace2Context } = await mytracelightTest.step(
       'Custom trace 2 is sampled positively (explicitly in tracesSampler)',
       async () => {
         const customTrace2RequestPromise = waitForTransactionRequest(page, evt => evt.contexts?.trace?.op === 'custom');
@@ -103,7 +103,7 @@ sentryTest.describe('When `consistentTraceSampling` is `true`', () => {
 
         const customTrace2Context = customTrace2Event.contexts?.trace;
 
-        expect(customTrace2Context?.data?.[SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]).toBe(1);
+        expect(customTrace2Context?.data?.[SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]).toBe(1);
         expect(customTrace2Context?.trace_id).not.toEqual(pageloadTraceContext?.trace_id);
         expect(customTrace2Context?.parent_span_id).toBeUndefined();
 
@@ -120,7 +120,7 @@ sentryTest.describe('When `consistentTraceSampling` is `true`', () => {
       },
     );
 
-    await sentryTest.step('Navigation trace is sampled positively (inherited from previous trace)', async () => {
+    await mytracelightTest.step('Navigation trace is sampled positively (inherited from previous trace)', async () => {
       const navigationRequestPromise = waitForTransactionRequest(page, evt => evt.contexts?.trace?.op === NAVIGATION);
 
       await page.goto(`${url}#bar`);
@@ -129,7 +129,7 @@ sentryTest.describe('When `consistentTraceSampling` is `true`', () => {
 
       const navigationTraceContext = navigationEvent.contexts?.trace;
 
-      expect(navigationTraceContext?.data?.[SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]).toBe(1);
+      expect(navigationTraceContext?.data?.[SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]).toBe(1);
       expect(navigationTraceContext?.trace_id).not.toEqual(customTrace2Context?.trace_id);
       expect(navigationTraceContext?.parent_span_id).toBeUndefined();
 

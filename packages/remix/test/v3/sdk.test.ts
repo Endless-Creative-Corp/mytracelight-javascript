@@ -1,20 +1,20 @@
-import type * as SentryBrowser from '@sentry/browser';
-import type { BrowserOptions } from '@sentry/browser';
+import type * as MyTraceLightBrowser from '@mytracelight/browser';
+import type { BrowserOptions } from '@mytracelight/browser';
 import { describe, expect, it, vi } from 'vitest';
 
 const browserInit = vi.fn();
 
 // Only `init` is replaced. Everything else stays real, so the integration assertion below is checked
-// against the actual `@sentry/browser` defaults.
-vi.mock('@sentry/browser', async importOriginal => ({
-  ...(await importOriginal<typeof SentryBrowser>()),
+// against the actual `@mytracelight/browser` defaults.
+vi.mock('@mytracelight/browser', async importOriginal => ({
+  ...(await importOriginal<typeof MyTraceLightBrowser>()),
   init: (options: BrowserOptions) => browserInit(options),
 }));
 
 const { getDefaultIntegrations, init } = await import('../../src/v3/client/sdk');
 
 describe('getDefaultIntegrations', () => {
-  // `@sentry/browser`'s own defaults do not include browser tracing today, so this list adds it. If
+  // `@mytracelight/browser`'s own defaults do not include browser tracing today, so this list adds it. If
   // that ever changes upstream, a Remix 3 app would quietly end up with two browser tracing
   // integrations, one of which reports no navigations at all.
   it('adds exactly one browser tracing integration', () => {
@@ -25,7 +25,7 @@ describe('getDefaultIntegrations', () => {
 });
 
 describe('init', () => {
-  // The Remix 3 code ships inside `@sentry/remix`, so that is the package events have to name. Any
+  // The Remix 3 code ships inside `@mytracelight/remix`, so that is the package events have to name. Any
   // other name is not installable from npm.
   it('reports installable package names', () => {
     init({});
@@ -35,11 +35,11 @@ describe('init', () => {
         _metadata: {
           optionsSetByUser: [],
           sdk: {
-            name: 'sentry.javascript.remix',
+            name: 'mytracelight.javascript.remix',
             version: expect.any(String),
             packages: [
-              { name: 'npm:@sentry/remix', version: expect.any(String) },
-              { name: 'npm:@sentry/browser', version: expect.any(String) },
+              { name: 'npm:@mytracelight/remix', version: expect.any(String) },
+              { name: 'npm:@mytracelight/browser', version: expect.any(String) },
             ],
           },
         },
@@ -50,7 +50,7 @@ describe('init', () => {
 
 describe('the client entry', () => {
   // For the span start APIs the two packages export different implementations, and only
-  // `@sentry/browser`'s installs span streaming on first use. Taking one from `@sentry/core` is
+  // `@mytracelight/browser`'s installs span streaming on first use. Taking one from `@mytracelight/core` is
   // invisible until an app replaces the default integrations, because browser tracing installs span
   // streaming anyway.
   it('registers a route provider that takes the routes the server reports', () => {
@@ -68,10 +68,10 @@ describe('the client entry', () => {
     expect(browserInit).toHaveBeenLastCalledWith(expect.objectContaining({ routeProvider: own }));
   });
 
-  it('re-exports @sentry/browser, never a @sentry/core lookalike', async () => {
+  it('re-exports @mytracelight/browser, never a @mytracelight/core lookalike', async () => {
     const [entry, browser] = await Promise.all([
       import('../../src/v3/index.client'),
-      vi.importActual<typeof SentryBrowser>('@sentry/browser'),
+      vi.importActual<typeof MyTraceLightBrowser>('@mytracelight/browser'),
     ]);
 
     // The three the Remix 3 SDK deliberately replaces.

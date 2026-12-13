@@ -1,5 +1,5 @@
-import { startSpan, startSpanManual, stringify } from '@sentry/core';
-import type { Span, SpanAttributeValue } from '@sentry/core';
+import { startSpan, startSpanManual, stringify } from '@mytracelight/core';
+import type { Span, SpanAttributeValue } from '@mytracelight/core';
 import {
   GEN_AI_AGENT_NAME,
   GEN_AI_EMBEDDINGS_INPUT,
@@ -101,7 +101,7 @@ export function addRequestAttributes(span: Span, params: Record<string, unknown>
 
 /**
  * Instrument a single Mistral SDK method with a gen_ai span.
- * @see https://docs.sentry.io/platforms/javascript/guides/node/tracing/instrumentation/ai-agents-module/#manual-instrumentation
+ * @see https://docs.mytracelight.my.id/platforms/javascript/guides/node/tracing/instrumentation/ai-agents-module/#manual-instrumentation
  */
 function instrumentMethod<T extends unknown[], R>(
   originalMethod: (...args: T) => Promise<R>,
@@ -217,7 +217,7 @@ function createDeepProxy<T extends object>(target: T, currentPath = '', options:
 }
 
 /**
- * Instrument a Mistral client with Sentry tracing.
+ * Instrument a Mistral client with MyTraceLight tracing.
  * Can be used across Node.js, Cloudflare Workers, and Vercel Edge.
  */
 export function instrumentMistralAiClient<T extends object>(client: T, options?: MistralOptions): T {

@@ -1,12 +1,12 @@
-import { getTraceMetaTags } from '@sentry/core';
+import { getTraceMetaTags } from '@mytracelight/core';
 import { injectIntoHead } from './headTagInjector';
 import { isPrerenderRequest } from './serverBuild';
 
 /**
- * Injects Sentry trace meta tags into the HTML response by transforming the ReadableStream.
+ * Injects MyTraceLight trace meta tags into the HTML response by transforming the ReadableStream.
  * This enables distributed tracing by adding trace context to the HTML document head.
  * @param body - ReadableStream containing the HTML response body to modify
- * @returns A new ReadableStream with Sentry trace meta tags injected into the head section
+ * @returns A new ReadableStream with MyTraceLight trace meta tags injected into the head section
  */
 export function injectTraceMetaTags(body: ReadableStream): ReadableStream {
   if (isPrerenderRequest()) {

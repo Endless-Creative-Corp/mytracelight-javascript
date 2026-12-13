@@ -1,4 +1,4 @@
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import type { Subprocess } from 'bun';
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import * as path from 'node:path';
@@ -10,7 +10,7 @@ import {
 } from '../../../dev-packages/test-utils/src/tunnel-hardening';
 
 // Bun answers nothing on a connection whose first request awaits anything while a second one is queued behind it,
-// Sentry or not.
+// MyTraceLight or not.
 const PIPELINED_CASES = [
   'pipelined tunnel then app',
   'rejected tunnel with a big unread body, then app',
@@ -40,7 +40,7 @@ describe('managed tunnel hardening', () => {
           ...process.env,
           SERVER: server,
           ALLOWED_DSNS: ingests.allDsns().join(','),
-          TUNNEL_PATH: SentryCore.getTunnelPath(ingests.dsn('ok')),
+          TUNNEL_PATH: MyTraceLightCore.getTunnelPath(ingests.dsn('ok')),
         },
         stdout: 'pipe',
         stderr: 'inherit',
@@ -53,7 +53,7 @@ describe('managed tunnel hardening', () => {
         const results = await runTunnelHardeningCases({
           port,
           ingests,
-          getTunnelPath: SentryCore.getTunnelPath,
+          getTunnelPath: MyTraceLightCore.getTunnelPath,
           skip: PIPELINED_CASES,
         });
 

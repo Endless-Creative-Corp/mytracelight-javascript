@@ -1,4 +1,4 @@
-const activeSpan = Sentry.getActiveSpan();
-const rootSpan = activeSpan && Sentry.getRootSpan(activeSpan);
+const activeSpan = MyTraceLight.getActiveSpan();
+const rootSpan = activeSpan && MyTraceLight.getRootSpan(activeSpan);
 
-Sentry.updateSpanName(rootSpan, 'new name');
+MyTraceLight.updateSpanName(rootSpan, 'new name');

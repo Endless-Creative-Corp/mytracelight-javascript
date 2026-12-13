@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getSpanOp, waitForError } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp, waitForError } from '@mytracelight-internal/test-utils';
 import { attr, isTurnOf, newAgentId, runAgentTurn, type StreamedSpan } from './utils';
 
 const APP = 'cloudflare-think';
 
 /**
  * A tool throw is not an agent failure: the AI SDK catches it, hands the error back to the model as
- * a tool result, and the turn carries on and usually answers. So the error has to reach Sentry from
+ * a tool result, and the turn carries on and usually answers. So the error has to reach MyTraceLight from
  * the tool span itself, and the spans above it stay `ok` — the model calls did succeed.
  */
 test('captures an error thrown inside a Think tool and marks its span errored', async ({ baseURL }) => {

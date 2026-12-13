@@ -1,14 +1,14 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../../utils/fixtures';
 import { shouldSkipFeatureFlagsTest } from '../../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipFeatureFlagsTest());
+mytracelightTest.skip(shouldSkipFeatureFlagsTest());
 
-sentryTest('Logs and returns if isEnabled does not match expected signature', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('Logs and returns if isEnabled does not match expected signature', async ({ getLocalTestUrl, page }) => {
   const bundleKey = process.env.PW_BUNDLE || '';
   const hasDebug = !bundleKey.includes('_min');
 
-  await page.route(/^https:\/\/dsn\.ingest\.sentry\.io\//, route => {
+  await page.route(/^https:\/\/dsn\.ingest\.mytracelight\.io\//, route => {
     return route.fulfill({
       status: 200,
       contentType: 'application/json',

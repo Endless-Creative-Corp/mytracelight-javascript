@@ -6,9 +6,9 @@ import { getModuleNames } from './module-names';
 // The subscribers live in `honoIntegration`.
 const honoInstrumentationConfig: InstrumentationConfig[] = [
   {
-    // `new Context()` runs once per request: where the Sentry middleware is injected and matched
+    // `new Context()` runs once per request: where the MyTraceLight middleware is injected and matched
     // middleware handlers are wrapped for spans.
-    // TODO(v12): Raise the minimum Hono version to 4.4.9, here and in the `@sentry/hono` peer range.
+    // TODO(v12): Raise the minimum Hono version to 4.4.9, here and in the `@mytracelight/hono` peer range.
     // Before 4.4.9, Hono passes `matchResult` to `new HonoRequest()`, so this hook does nothing.
     channelName: 'context',
     module: { name: 'hono', versionRange: '>=4.0.0 <6', filePath: /^dist\/(?:cjs\/)?context\.js$/ },

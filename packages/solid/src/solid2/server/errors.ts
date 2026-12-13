@@ -1,4 +1,4 @@
-import { captureException, defineIntegration } from '@sentry/core';
+import { captureException, defineIntegration } from '@mytracelight/core';
 import { configureServerErrors } from '@solidjs/web';
 
 const INTEGRATION_NAME = 'SolidServerErrors';

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as currentScopes from '../../../../src/currentScopes';
-import { wrapMcpServerWithSentry } from '../../../../src/integrations/mcp-server';
+import { wrapMcpServerWithMyTraceLight } from '../../../../src/integrations/mcp-server';
 import {
   buildTransportAttributes,
   extractSessionDataFromInitializeRequest,
@@ -80,7 +80,7 @@ describe('MCP Server Transport Instrumentation', () => {
     beforeEach(() => {
       mockMcpServer = createMockMcpServer();
       originalConnect = mockMcpServer.connect;
-      wrappedMcpServer = wrapMcpServerWithSentry(mockMcpServer);
+      wrappedMcpServer = wrapMcpServerWithMyTraceLight(mockMcpServer);
       mockTransport = createMockTransport();
     });
 
@@ -89,7 +89,7 @@ describe('MCP Server Transport Instrumentation', () => {
       const freshMockMcpServer = createMockMcpServer();
       const originalConnect = freshMockMcpServer.connect;
 
-      const freshWrappedMcpServer = wrapMcpServerWithSentry(freshMockMcpServer);
+      const freshWrappedMcpServer = wrapMcpServerWithMyTraceLight(freshMockMcpServer);
 
       expect(freshWrappedMcpServer.connect).not.toBe(originalConnect);
     });
@@ -100,7 +100,7 @@ describe('MCP Server Transport Instrumentation', () => {
       const server = createMockMcpServer();
       (server.server as { transport?: unknown }).transport = transport;
 
-      wrapMcpServerWithSentry(server);
+      wrapMcpServerWithMyTraceLight(server);
       transport.onmessage({ jsonrpc: '2.0', method: 'tools/call', id: 'req-1', params: { name: 'get-weather' } }, {});
 
       expect(startSpanManualSpy).toHaveBeenCalledWith(
@@ -154,7 +154,7 @@ describe('MCP Server Transport Instrumentation', () => {
         return Promise.resolve();
       });
 
-      await wrapMcpServerWithSentry(createStartingMcpServer()).connect(transport);
+      await wrapMcpServerWithMyTraceLight(createStartingMcpServer()).connect(transport);
 
       expect(startSpanManualSpy).toHaveBeenCalledOnce();
       expect(startSpanManualSpy).toHaveBeenCalledWith(
@@ -205,7 +205,7 @@ describe('MCP Server Transport Instrumentation', () => {
         await startResult;
       });
 
-      await wrapMcpServerWithSentry(server).connect(transport);
+      await wrapMcpServerWithMyTraceLight(server).connect(transport);
 
       expect(startResult).toBe(startPromise);
       expect(receivedExpectedThis).toBe(true);
@@ -222,7 +222,7 @@ describe('MCP Server Transport Instrumentation', () => {
         connect: vi.fn().mockRejectedValue(connectionError),
       };
 
-      const connection = wrapMcpServerWithSentry(server).connect(transport);
+      const connection = wrapMcpServerWithMyTraceLight(server).connect(transport);
 
       await expect(connection).rejects.toBe(connectionError);
       expect(Object.prototype.hasOwnProperty.call(transport, 'start')).toBe(false);
@@ -247,7 +247,7 @@ describe('MCP Server Transport Instrumentation', () => {
         await callStart(connectedTransport);
       });
 
-      const connection = wrapMcpServerWithSentry(server).connect(transport);
+      const connection = wrapMcpServerWithMyTraceLight(server).connect(transport);
 
       await expect(connection).rejects.toBe(startError);
       expect(callStart).toHaveBeenCalledOnce();
@@ -266,7 +266,7 @@ describe('MCP Server Transport Instrumentation', () => {
         writable: false,
       });
 
-      await wrapMcpServerWithSentry(createStartingMcpServer()).connect(transport);
+      await wrapMcpServerWithMyTraceLight(createStartingMcpServer()).connect(transport);
 
       transport.onmessage?.({
         jsonrpc: '2.0',
@@ -448,7 +448,7 @@ describe('MCP Server Transport Instrumentation', () => {
 
     beforeEach(() => {
       mockMcpServer = createMockMcpServer();
-      wrappedMcpServer = wrapMcpServerWithSentry(mockMcpServer, { recordInputs: true });
+      wrappedMcpServer = wrapMcpServerWithMyTraceLight(mockMcpServer, { recordInputs: true });
       mockStdioTransport = createMockStdioTransport();
       mockStdioTransport.sessionId = 'stdio-session-456';
     });
@@ -525,7 +525,7 @@ describe('MCP Server Transport Instrumentation', () => {
 
     beforeEach(() => {
       mockMcpServer = createMockMcpServer();
-      wrappedMcpServer = wrapMcpServerWithSentry(mockMcpServer);
+      wrappedMcpServer = wrapMcpServerWithMyTraceLight(mockMcpServer);
       mockSseTransport = createMockSseTransport();
       mockSseTransport.sessionId = 'sse-session-789';
     });
@@ -909,7 +909,7 @@ describe('MCP Server Transport Instrumentation', () => {
   describe('Protocol Metadata Span Attributes', () => {
     it('should add client info to initialize span on request', async () => {
       const mockMcpServer = createMockMcpServer();
-      const wrappedMcpServer = wrapMcpServerWithSentry(mockMcpServer);
+      const wrappedMcpServer = wrapMcpServerWithMyTraceLight(mockMcpServer);
       const transport = createMockTransport();
       transport.sessionId = '';
 
@@ -943,7 +943,7 @@ describe('MCP Server Transport Instrumentation', () => {
 
     it('should add server info to initialize span on response', async () => {
       const mockMcpServer = createMockMcpServer();
-      const wrappedMcpServer = wrapMcpServerWithSentry(mockMcpServer);
+      const wrappedMcpServer = wrapMcpServerWithMyTraceLight(mockMcpServer);
       const transport = createMockTransport();
 
       await wrappedMcpServer.connect(transport);
@@ -982,7 +982,7 @@ describe('MCP Server Transport Instrumentation', () => {
 
     it('adds modern protocol and client info to request spans', async () => {
       const mockMcpServer = createMockMcpServer();
-      const wrappedMcpServer = wrapMcpServerWithSentry(mockMcpServer);
+      const wrappedMcpServer = wrapMcpServerWithMyTraceLight(mockMcpServer);
       const transport = createMockTransport();
       transport.sessionId = '';
 
@@ -1018,7 +1018,7 @@ describe('MCP Server Transport Instrumentation', () => {
 
     it('ignores legacy session fields outside initialize messages', async () => {
       const mockMcpServer = createMockMcpServer();
-      const wrappedMcpServer = wrapMcpServerWithSentry(mockMcpServer);
+      const wrappedMcpServer = wrapMcpServerWithMyTraceLight(mockMcpServer);
       const transport = createMockTransport();
       transport.sessionId = '';
       const mockSpan = { setAttribute: vi.fn(), setAttributes: vi.fn(), end: vi.fn() };
@@ -1057,7 +1057,7 @@ describe('MCP Server Transport Instrumentation', () => {
 
     it('adds modern protocol and client info to notification spans', async () => {
       const mockMcpServer = createMockMcpServer();
-      const wrappedMcpServer = wrapMcpServerWithSentry(mockMcpServer);
+      const wrappedMcpServer = wrapMcpServerWithMyTraceLight(mockMcpServer);
       const transport = createMockTransport();
       transport.sessionId = '';
 
@@ -1100,7 +1100,7 @@ describe('MCP Server Transport Instrumentation', () => {
 
     it('adds modern server info to completed request spans', async () => {
       const mockMcpServer = createMockMcpServer();
-      const wrappedMcpServer = wrapMcpServerWithSentry(mockMcpServer);
+      const wrappedMcpServer = wrapMcpServerWithMyTraceLight(mockMcpServer);
       const transport = createMockTransport();
       transport.sessionId = '';
       const mockSpan = { setAttribute: vi.fn(), setAttributes: vi.fn(), end: vi.fn() };
@@ -1148,7 +1148,7 @@ describe('MCP Server Transport Instrumentation', () => {
       getClientSpy.mockReturnValue(createMockClient(false));
 
       const mockMcpServer = createMockMcpServer();
-      const wrappedMcpServer = wrapMcpServerWithSentry(mockMcpServer);
+      const wrappedMcpServer = wrapMcpServerWithMyTraceLight(mockMcpServer);
       const transport = createMockTransport();
 
       await wrappedMcpServer.connect(transport);
@@ -1177,7 +1177,7 @@ describe('MCP Server Transport Instrumentation', () => {
       getClientSpy.mockReturnValue(createMockClient(true));
 
       const mockMcpServer = createMockMcpServer();
-      const wrappedMcpServer = wrapMcpServerWithSentry(mockMcpServer);
+      const wrappedMcpServer = wrapMcpServerWithMyTraceLight(mockMcpServer);
       const transport = createMockTransport();
 
       await wrappedMcpServer.connect(transport);
@@ -1206,7 +1206,7 @@ describe('MCP Server Transport Instrumentation', () => {
       getClientSpy.mockReturnValue(createMockClient(true));
 
       const mockMcpServer = createMockMcpServer();
-      const wrappedMcpServer = wrapMcpServerWithSentry(mockMcpServer, { recordInputs: false });
+      const wrappedMcpServer = wrapMcpServerWithMyTraceLight(mockMcpServer, { recordInputs: false });
       const transport = createMockTransport();
 
       await wrappedMcpServer.connect(transport);
@@ -1237,7 +1237,7 @@ describe('MCP Server Transport Instrumentation', () => {
      * Tests for the wrapper transport pattern used by NodeStreamableHTTPServerTransport.
      *
      * NodeStreamableHTTPServerTransport wraps WebStandardStreamableHTTPServerTransport
-     * and proxies onmessage/onclose via getters/setters. This causes Sentry's instrumentation
+     * and proxies onmessage/onclose via getters/setters. This causes MyTraceLight's instrumentation
      * to see different `this` values in onmessage (inner transport) vs send (outer transport).
      *
      * The fix uses sessionId as the correlation key instead of transport object reference,
@@ -1249,7 +1249,7 @@ describe('MCP Server Transport Instrumentation', () => {
     it('should correlate spans correctly when using wrapper transport pattern', async () => {
       const { wrapper } = createMockWrapperTransport('wrapper-test-session');
       const mockMcpServer = createMockMcpServer();
-      const wrappedMcpServer = wrapMcpServerWithSentry(mockMcpServer);
+      const wrappedMcpServer = wrapMcpServerWithMyTraceLight(mockMcpServer);
 
       // Connect using the wrapper transport (what users do)
       await wrappedMcpServer.connect(wrapper);
@@ -1293,7 +1293,7 @@ describe('MCP Server Transport Instrumentation', () => {
       inner.sessionId = undefined;
 
       const mockMcpServer = createMockMcpServer();
-      const wrappedMcpServer = wrapMcpServerWithSentry(mockMcpServer);
+      const wrappedMcpServer = wrapMcpServerWithMyTraceLight(mockMcpServer);
 
       await wrappedMcpServer.connect(wrapper);
 
@@ -1325,7 +1325,7 @@ describe('MCP Server Transport Instrumentation', () => {
       inner.sessionId = undefined;
 
       const mockMcpServer = createMockMcpServer();
-      const wrappedMcpServer = wrapMcpServerWithSentry(mockMcpServer);
+      const wrappedMcpServer = wrapMcpServerWithMyTraceLight(mockMcpServer);
 
       await wrappedMcpServer.connect(wrapper);
 
@@ -1381,7 +1381,7 @@ describe('MCP Server Transport Instrumentation', () => {
     it('should handle initialize request/response with wrapper transport', async () => {
       const { wrapper } = createMockWrapperTransport('init-wrapper-session');
       const mockMcpServer = createMockMcpServer();
-      const wrappedMcpServer = wrapMcpServerWithSentry(mockMcpServer);
+      const wrappedMcpServer = wrapMcpServerWithMyTraceLight(mockMcpServer);
 
       await wrappedMcpServer.connect(wrapper);
 
@@ -1435,7 +1435,7 @@ describe('MCP Server Transport Instrumentation', () => {
     it('should cleanup spans on close with wrapper transport', async () => {
       const { wrapper } = createMockWrapperTransport('cleanup-wrapper-session');
       const mockMcpServer = createMockMcpServer();
-      const wrappedMcpServer = wrapMcpServerWithSentry(mockMcpServer);
+      const wrappedMcpServer = wrapMcpServerWithMyTraceLight(mockMcpServer);
 
       await wrappedMcpServer.connect(wrapper);
 

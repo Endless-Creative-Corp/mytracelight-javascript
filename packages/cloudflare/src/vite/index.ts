@@ -1,26 +1,26 @@
-// Published ESM-only via the `@sentry/cloudflare/vite` subpath export:
-// `@sentry/server-utils/orchestrion/vite` exposes no `require` condition, so a
+// Published ESM-only via the `@mytracelight/cloudflare/vite` subpath export:
+// `@mytracelight/server-utils/orchestrion/vite` exposes no `require` condition, so a
 // CJS entry here would fail at resolution time (ERR_PACKAGE_PATH_NOT_EXPORTED).
 // The CJS rollup variant still emits this file, but `package.json` doesn't
-// expose it — same setup as `@sentry/server-utils/orchestrion/vite` itself.
+// expose it — same setup as `@mytracelight/server-utils/orchestrion/vite` itself.
 import {
   type AutoInstrumentOption,
   resolveAutoInstrument,
   warnOnIgnoredAutoInstrumentOption,
-} from '@sentry/bundler-plugins/core';
-import { sentryOrchestrionPlugin } from '@sentry/server-utils/orchestrion/vite';
-import { sentryCloudflareAutoInstrumentPlugin } from './autoInstrument';
-import { sentryMastraObservabilityProviderPlugin } from './mastraObservability';
+} from '@mytracelight/bundler-plugins/core';
+import { mytracelightOrchestrionPlugin } from '@mytracelight/server-utils/orchestrion/vite';
+import { mytracelightCloudflareAutoInstrumentPlugin } from './autoInstrument';
+import { mytracelightMastraObservabilityProviderPlugin } from './mastraObservability';
 
 /**
- * Options for {@link sentryCloudflareVitePlugin}.
+ * Options for {@link mytracelightCloudflareVitePlugin}.
  */
-export interface SentryCloudflareVitePluginOptions {
+export interface MyTraceLightCloudflareVitePluginOptions {
   /**
    * Path to the wrangler config, relative to the Vite root (or absolute).
    * Set this when your config doesn't use a default name — e.g. when you
    * pass `configPath: './wrangler.agent.jsonc'` to `@cloudflare/vite-plugin`,
-   * which the Sentry plugin cannot see. When set, only this file is read
+   * which the MyTraceLight plugin cannot see. When set, only this file is read
    * (no default-name probing), and a warning is emitted if it is missing or
    * unparseable.
    *
@@ -30,13 +30,13 @@ export interface SentryCloudflareVitePluginOptions {
   wranglerConfigPath?: string;
   /**
    * Build-time automatic instrumentation of supported dependencies (e.g.
-   * database clients like `mysql`) so the Sentry Cloudflare SDK can trace them
+   * database clients like `mysql`) so the MyTraceLight Cloudflare SDK can trace them
    * without monkey-patching, which wouldn't work in workerd anyway.
    *
    * When enabled, the plugin injects `diagnostics_channel.tracingChannel` calls
    * into the bundled packages and, next to each, a snippet that registers the
-   * matching Sentry channel-subscriber factory on the global marker, which the
-   * SDK picks up in `Sentry.withSentry()`. Both `vite build` and `vite dev` are
+   * matching MyTraceLight channel-subscriber factory on the global marker, which the
+   * SDK picks up in `MyTraceLight.withMyTraceLight()`. Both `vite build` and `vite dev` are
    * instrumented. Set to `false` to opt out.
    *
    * @default true
@@ -47,10 +47,10 @@ export interface SentryCloudflareVitePluginOptions {
    *
    * - `worker`: wraps your Worker at build time so you don't have to edit
    *   your entry: the plugin reads your `cloudflare.config.ts` or wrangler
-   *   config, wraps the default export with `Sentry.withSentry()` (sourcing
+   *   config, wraps the default export with `MyTraceLight.withMyTraceLight()` (sourcing
    *   options from a co-located `instrument.*` file, falling back to env),
    *   and wraps any configured Durable Object class with
-   *   `instrumentDurableObjectWithSentry`. Both `vite build` and `vite dev`
+   *   `instrumentDurableObjectWithMyTraceLight`. Both `vite build` and `vite dev`
    *   are instrumented. Already-wrapped entries are left alone, so this is
    *   safe alongside manual instrumentation.
    *
@@ -59,7 +59,7 @@ export interface SentryCloudflareVitePluginOptions {
    *
    * The `worker` target also adds the bindings that resolve to the wrapped classes (this worker's
    * own Durable Objects and self service bindings) to `rpcTracePropagationBindings`. Bindings to
-   * other workers stay opt-in, their receivers may not run Sentry.
+   * other workers stay opt-in, their receivers may not run MyTraceLight.
    *
    * The `worker` target also sets the `name` of your config as the default `serverName` and the
    * compatibility date as the runtime version, also for handlers you wrap yourself.
@@ -78,9 +78,9 @@ export interface SentryCloudflareVitePluginOptions {
 }
 
 /**
- * Sentry Vite plugin for Cloudflare Workers.
+ * MyTraceLight Vite plugin for Cloudflare Workers.
  *
- * Add this plugin to your Vite configuration to enable additional Sentry
+ * Add this plugin to your Vite configuration to enable additional MyTraceLight
  * instrumentation for Cloudflare Workers built with Vite.
  *
  * By default, the plugin
@@ -88,9 +88,9 @@ export interface SentryCloudflareVitePluginOptions {
  *   they are traced without changing your application code — opt out with
  *   `buildTimeInstrumentation: false`, and
  * - wraps your Worker entry (and any Durable Object, Workflow or
- *   WorkerEntrypoint class in your `cloudflare.config.ts` or wrangler config) with the matching Sentry
+ *   WorkerEntrypoint class in your `cloudflare.config.ts` or wrangler config) with the matching MyTraceLight
  *   helper — opt out with `autoInstrument: false` and call
- *   `Sentry.withSentry()` yourself. WorkerEntrypoint classes that another Vite
+ *   `MyTraceLight.withMyTraceLight()` yourself. WorkerEntrypoint classes that another Vite
  *   plugin adds to the Worker's exports, such as the Workers Cache entrypoints
  *   of vinext, are wrapped as well.
  *
@@ -98,15 +98,15 @@ export interface SentryCloudflareVitePluginOptions {
  * ```ts
  * // vite.config.ts
  * import { cloudflare } from '@cloudflare/vite-plugin';
- * import { sentryCloudflareVitePlugin } from '@sentry/cloudflare/vite';
+ * import { mytracelightCloudflareVitePlugin } from '@mytracelight/cloudflare/vite';
  * import { defineConfig } from 'vite';
  *
  * export default defineConfig({
- *   plugins: [cloudflare(), sentryCloudflareVitePlugin()],
+ *   plugins: [cloudflare(), mytracelightCloudflareVitePlugin()],
  * });
  * ```
  */
-export function sentryCloudflareVitePlugin(options: SentryCloudflareVitePluginOptions = {}): Array<{ name: string }> {
+export function mytracelightCloudflareVitePlugin(options: MyTraceLightCloudflareVitePluginOptions = {}): Array<{ name: string }> {
   // TODO(v12): remove the deprecated option
   // oxlint-disable-next-line typescript/no-deprecated
   if (options.autoInstrument !== undefined && options.autoInstrumentation !== undefined) {
@@ -119,18 +119,18 @@ export function sentryCloudflareVitePlugin(options: SentryCloudflareVitePluginOp
       : resolveAutoInstrument(options.autoInstrument, { worker: true });
 
   return [
-    sentryOrchestrionPlugin({
+    mytracelightOrchestrionPlugin({
       buildTimeInstrumentation: options.buildTimeInstrumentation,
       // Route the injected `tracingChannel` imports through the workerd-safe façade so a
       // dependency wrapped at module scope (`const app = new Hono()`) doesn't throw on workerd.
-      dcModule: '@sentry/cloudflare/orchestrion-diagnostics-channel',
+      dcModule: '@mytracelight/cloudflare/orchestrion-diagnostics-channel',
       transformOptimizedDeps: true,
       // `flueIntegration` needs Flue's own `instrument()`, which a bundled worker can't resolve.
       selfProvidedModules: ['@flue/runtime'],
     }),
-    sentryMastraObservabilityProviderPlugin(),
+    mytracelightMastraObservabilityProviderPlugin(),
     ...(autoInstrument.worker
-      ? [sentryCloudflareAutoInstrumentPlugin({ wranglerConfigPath: options.wranglerConfigPath })]
+      ? [mytracelightCloudflareAutoInstrumentPlugin({ wranglerConfigPath: options.wranglerConfigPath })]
       : []),
   ];
 }

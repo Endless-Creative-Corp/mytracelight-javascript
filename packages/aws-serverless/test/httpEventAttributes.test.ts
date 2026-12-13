@@ -14,7 +14,7 @@ import {
   URL_SCHEME,
   USER_AGENT_ORIGINAL,
 } from '@sentry/conventions/attributes';
-import type { Client } from '@sentry/core';
+import type { Client } from '@mytracelight/core';
 import { describe, expect, test } from 'vitest';
 import { getHttpRequestAttributes, getHttpResponseAttributes } from '../src/httpEventAttributes';
 

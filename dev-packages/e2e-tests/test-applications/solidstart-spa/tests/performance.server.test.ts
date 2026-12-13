@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans } from '@sentry-internal/test-utils';
+import { collectStreamedSpans } from '@mytracelight-internal/test-utils';
 
 test('sends a server action span on pageload', async ({ page }) => {
   const spansPromise = collectStreamedSpans(

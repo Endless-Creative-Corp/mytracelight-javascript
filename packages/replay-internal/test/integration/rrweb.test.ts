@@ -18,20 +18,20 @@ describe('Integration | rrweb', () => {
   it('calls rrweb.record with custom options', async () => {
     const { mockRecord } = await resetSdkMock({
       replayOptions: {
-        ignore: ['.sentry-test-ignore'],
+        ignore: ['.mytracelight-test-ignore'],
         stickySession: false,
       },
     });
     expect(mockRecord.mock.calls[0]?.[0]).toMatchInlineSnapshot(`
       {
-        "blockSelector": ".sentry-block,[data-sentry-block],base,iframe[srcdoc]:not([src]),img,image,svg,video,object,picture,embed,map,audio,link[rel="icon"],link[rel="apple-touch-icon"]",
+        "blockSelector": ".mytracelight-block,[data-mytracelight-block],base,iframe[srcdoc]:not([src]),img,image,svg,video,object,picture,embed,map,audio,link[rel="icon"],link[rel="apple-touch-icon"]",
         "collectFonts": true,
         "emit": [Function],
         "errorHandler": [Function],
         "ignoreCSSAttributes": Set {
           "background-image",
         },
-        "ignoreSelector": ".sentry-test-ignore,.sentry-ignore,[data-sentry-ignore],input[type="file"]",
+        "ignoreSelector": ".mytracelight-test-ignore,.mytracelight-ignore,[data-mytracelight-ignore],input[type="file"]",
         "inlineImages": false,
         "inlineStylesheet": true,
         "maskAllInputs": true,
@@ -42,7 +42,7 @@ describe('Integration | rrweb', () => {
           "password": true,
         },
         "maskTextFn": undefined,
-        "maskTextSelector": ".sentry-mask,[data-sentry-mask]",
+        "maskTextSelector": ".mytracelight-mask,[data-mytracelight-mask]",
         "onMutation": [Function],
         "recordCrossOriginIframes": false,
         "slimDOMOptions": "all",
@@ -59,7 +59,7 @@ describe('Integration | rrweb', () => {
           continuousCheckout: 1,
         },
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysOnErrorSampleRate: 0.0,
         replaysSessionSampleRate: 1.0,
       },
@@ -67,7 +67,7 @@ describe('Integration | rrweb', () => {
 
     expect(mockRecord.mock.calls[0]?.[0]).toMatchInlineSnapshot(`
       {
-        "blockSelector": ".sentry-block,[data-sentry-block],base,iframe[srcdoc]:not([src]),img,image,svg,video,object,picture,embed,map,audio,link[rel="icon"],link[rel="apple-touch-icon"]",
+        "blockSelector": ".mytracelight-block,[data-mytracelight-block],base,iframe[srcdoc]:not([src]),img,image,svg,video,object,picture,embed,map,audio,link[rel="icon"],link[rel="apple-touch-icon"]",
         "checkoutEveryNms": 360000,
         "collectFonts": true,
         "emit": [Function],
@@ -75,7 +75,7 @@ describe('Integration | rrweb', () => {
         "ignoreCSSAttributes": Set {
           "background-image",
         },
-        "ignoreSelector": ".sentry-ignore,[data-sentry-ignore],input[type="file"]",
+        "ignoreSelector": ".mytracelight-ignore,[data-mytracelight-ignore],input[type="file"]",
         "inlineImages": false,
         "inlineStylesheet": true,
         "maskAllInputs": true,
@@ -86,7 +86,7 @@ describe('Integration | rrweb', () => {
           "password": true,
         },
         "maskTextFn": undefined,
-        "maskTextSelector": ".sentry-mask,[data-sentry-mask]",
+        "maskTextSelector": ".mytracelight-mask,[data-mytracelight-mask]",
         "onMutation": [Function],
         "recordCrossOriginIframes": false,
         "slimDOMOptions": "all",
@@ -109,7 +109,7 @@ describe('Integration | rrweb', () => {
 
     const { mockRecord } = await resetSdkMock({
       replayOptions: {},
-      sentryOptions: {
+      mytracelightOptions: {
         replaysOnErrorSampleRate: 1.0,
         replaysSessionSampleRate: 1.0,
       },
@@ -123,14 +123,14 @@ describe('Integration | rrweb', () => {
 
     expect(mockRecord.mock.calls[0]?.[0]).toMatchInlineSnapshot(`
       {
-        "blockSelector": ".sentry-block,[data-sentry-block],base,iframe[srcdoc]:not([src]),img,image,svg,video,object,picture,embed,map,audio,link[rel="icon"],link[rel="apple-touch-icon"]",
+        "blockSelector": ".mytracelight-block,[data-mytracelight-block],base,iframe[srcdoc]:not([src]),img,image,svg,video,object,picture,embed,map,audio,link[rel="icon"],link[rel="apple-touch-icon"]",
         "collectFonts": true,
         "emit": [Function],
         "errorHandler": [Function],
         "ignoreCSSAttributes": Set {
           "background-image",
         },
-        "ignoreSelector": ".sentry-ignore,[data-sentry-ignore],input[type="file"]",
+        "ignoreSelector": ".mytracelight-ignore,[data-mytracelight-ignore],input[type="file"]",
         "inlineImages": false,
         "inlineStylesheet": true,
         "maskAllInputs": true,
@@ -141,7 +141,7 @@ describe('Integration | rrweb', () => {
           "password": true,
         },
         "maskTextFn": undefined,
-        "maskTextSelector": ".sentry-mask,[data-sentry-mask]",
+        "maskTextSelector": ".mytracelight-mask,[data-mytracelight-mask]",
         "onMutation": [Function],
         "recordCrossOriginIframes": false,
         "sampling": {

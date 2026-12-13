@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getRuntime } from '@sentry-internal/test-utils';
+import { getRuntime } from '@mytracelight-internal/test-utils';
 import * as fs from 'fs';
 import { createRequire } from 'module';
 import * as path from 'path';
@@ -10,7 +10,7 @@ test.skip(getRuntime() !== 'cloudflare', 'Checks the worker bundle of OpenNext')
 /**
  * The orchestrion bundler plugins are build-time-only, and their module-scope side effects break
  * on Workers (an unawaited `WebAssembly.compile()` crashed every cold start, issue #22794). The
- * worker bundle OpenNext produces must therefore never contain them: importing `@sentry/nextjs`
+ * worker bundle OpenNext produces must therefore never contain them: importing `@mytracelight/nextjs`
  * on the server has to keep the plugin graph out of the deployed artifact.
  */
 test('worker bundle does not contain the orchestrion bundler plugins', () => {
@@ -33,7 +33,7 @@ test('worker bundle does not contain the orchestrion bundler plugins', () => {
   for (const marker of markers) {
     expect(
       pluginGraphSources.some(source => source.includes(marker)),
-      `marker "${marker}" is gone from the @sentry/server-utils plugin build — update the markers`,
+      `marker "${marker}" is gone from the @mytracelight/server-utils plugin build — update the markers`,
     ).toBe(true);
   }
 
@@ -46,13 +46,13 @@ test('worker bundle does not contain the orchestrion bundler plugins', () => {
 });
 
 /**
- * Reads the source of the installed `@sentry/server-utils` webpack plugin entry plus the files it
+ * Reads the source of the installed `@mytracelight/server-utils` webpack plugin entry plus the files it
  * requires relatively — the graph a leak would drag into the worker bundle. `createRequire` takes
  * the `require` export condition, so this resolves the CJS build, whose `require('./…')` calls the
  * regex below picks up.
  */
 function readOrchestrionPluginGraphSources(): string[] {
-  const pluginEntry = createRequire(__filename).resolve('@sentry/server-utils/orchestrion/webpack');
+  const pluginEntry = createRequire(__filename).resolve('@mytracelight/server-utils/orchestrion/webpack');
   const entrySource = fs.readFileSync(pluginEntry, 'utf8');
   return [
     entrySource,

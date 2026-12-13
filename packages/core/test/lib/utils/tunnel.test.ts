@@ -39,8 +39,8 @@ import type { IgnoreSpanFilter, ServerTunnelOptions } from '../../../src/types/o
 import { getDefaultTestClientOptions } from '../../mocks/client';
 import { ServerRuntimeClient } from '../../../src/server-runtime-client';
 
-const TEST_DSN = 'https://public@dsn.ingest.sentry.io/1337';
-const SERVER_DSN = 'https://server@o7.ingest.sentry.io/7';
+const TEST_DSN = 'https://public@dsn.ingest.mytracelight.my.id/1337';
+const SERVER_DSN = 'https://server@o7.ingest.mytracelight.my.id/7';
 
 /** The `url.path` filter, the first of the tunnel span filters. */
 function getTunnelIgnoreSpanFilter(
@@ -99,12 +99,12 @@ describe('handleTunnelRequest call forms', () => {
   });
 
   it('forwards the DSNs `serveTunnelIntegration` allows when no `allowedDsns` are passed', async () => {
-    const browserDsn = 'https://browser@o1.ingest.sentry.io/42';
+    const browserDsn = 'https://browser@o1.ingest.mytracelight.my.id/42';
     setTestClient(TEST_DSN, { allowedDsns: [browserDsn] });
 
     const fromIntegration = await handleTunnelRequest(makeEnvelopeRequest({ dsn: browserDsn }));
     const explicit = await handleTunnelRequest(makeEnvelopeRequest({ dsn: browserDsn }), {
-      allowedDsns: ['https://other@o2.ingest.sentry.io/7'],
+      allowedDsns: ['https://other@o2.ingest.mytracelight.my.id/7'],
     });
     getCurrentScope().setClient(undefined);
 
@@ -204,12 +204,12 @@ describe('handleTunnelRequest call forms', () => {
     }
   });
 
-  it("answers a Node request with a 502 when Sentry's answer breaks off", async () => {
+  it("answers a Node request with a 502 when MyTraceLight's answer breaks off", async () => {
     fetchMock.mockResolvedValue(
       new Response(
         new ReadableStream({
           pull(controller) {
-            controller.error(new Error('connection to Sentry dropped'));
+            controller.error(new Error('connection to MyTraceLight dropped'));
           },
         }),
       ),
@@ -317,7 +317,7 @@ describe('handleTunnelRequest', () => {
     vi.stubGlobal('fetch', fetchMock);
   });
 
-  it('leaves the size limit to Sentry and passes its 413 back', async () => {
+  it('leaves the size limit to MyTraceLight and passes its 413 back', async () => {
     fetchMock.mockResolvedValueOnce(new Response('Envelope too large', { status: 413 }));
 
     const result = await handleTunnelRequest(makeEnvelopeRequest({ dsn: TEST_DSN }, undefined, 1024 * 1024 * 1024), {
@@ -346,7 +346,7 @@ describe('handleTunnelRequest', () => {
     getCurrentScope().setClient(undefined);
   });
 
-  it('forwards the envelope to Sentry and returns the upstream response', async () => {
+  it('forwards the envelope to MyTraceLight and returns the upstream response', async () => {
     const upstreamResponse = new Response('ok', { status: 200 });
     fetchMock.mockResolvedValueOnce(upstreamResponse);
 
@@ -399,7 +399,7 @@ describe('handleTunnelRequest', () => {
     );
   });
 
-  it('passes the client IP headers through unchanged, since Sentry SaaS replaces X-Sentry-Forwarded-For', async () => {
+  it('passes the client IP headers through unchanged, since MyTraceLight SaaS replaces X-Sentry-Forwarded-For', async () => {
     fetchMock.mockResolvedValueOnce(new Response('ok'));
     const clientIpHeaders = {
       'cf-connecting-ip': '1.1.1.1',
@@ -474,7 +474,7 @@ describe('handleTunnelRequest', () => {
     expect(onCancel).toHaveBeenCalledOnce();
   });
 
-  it('streams an allowed envelope to Sentry without reading the rest of the body', async () => {
+  it('streams an allowed envelope to MyTraceLight without reading the rest of the body', async () => {
     const upstreamResponse = new Response('ok');
     fetchMock.mockResolvedValueOnce(upstreamResponse);
 
@@ -581,7 +581,7 @@ describe('handleTunnelRequest', () => {
 
     expect(result).toBeInstanceOf(Response);
     expect(result.status).toBe(502);
-    expect(await result.text()).toBe('Failed to forward envelope to Sentry');
+    expect(await result.text()).toBe('Failed to forward envelope to MyTraceLight');
   });
 
   it('forwards with tracing suppressed so the forward does not create a span', async () => {
@@ -602,11 +602,11 @@ describe('handleTunnelRequest', () => {
     fetchMock.mockResolvedValue(new Response('ok'));
 
     const ownDsnResult = await handleTunnelRequest(makeEnvelopeRequest({ dsn: TEST_DSN }), {
-      allowedDsns: ['https://browser@o2.ingest.sentry.io/42'],
+      allowedDsns: ['https://browser@o2.ingest.mytracelight.my.id/42'],
     });
     const unlistedDsnResult = await handleTunnelRequest(
-      makeEnvelopeRequest({ dsn: 'https://other@o3.ingest.sentry.io/7' }),
-      { allowedDsns: ['https://browser@o2.ingest.sentry.io/42'] },
+      makeEnvelopeRequest({ dsn: 'https://other@o3.ingest.mytracelight.my.id/7' }),
+      { allowedDsns: ['https://browser@o2.ingest.mytracelight.my.id/42'] },
     );
 
     expect(ownDsnResult.status).toBe(200);
@@ -647,27 +647,27 @@ describe('getTunnelPath', () => {
     const path = getTunnelPath(TEST_DSN);
 
     expect(path).toMatch(/^\/[0-9a-z]{1,7}$/);
-    expect(path).not.toContain('sentry');
+    expect(path).not.toContain('mytracelight');
   });
 
   // Browser and server SDKs of any version or platform must derive the same path, so the hash must never change.
   it.each([
-    ['https://public@dsn.ingest.sentry.io/1337', '/fdv680'],
-    ['https://public:secret@dsn.ingest.sentry.io/1337', '/fdv680'],
-    ['https://public@dsn.ingest.sentry.io:443/1337', '/1fbdot5'],
+    ['https://public@dsn.ingest.mytracelight.my.id/1337', '/vozem3'],
+    ['https://public:secret@dsn.ingest.mytracelight.my.id/1337', '/vozem3'],
+    ['https://public@dsn.ingest.mytracelight.my.id:443/1337', '/1rd6mda'],
     ['http://key@localhost:9000/sub/path/42', '/11v3nru'],
-    ['https://public@dsn.ingest.sentry.io/pfäd/1337', '/1fj150w'],
+    ['https://public@dsn.ingest.mytracelight.my.id/pfäd/1337', '/5fv3tv'],
   ])('derives the managed tunnel spec path for %s', (dsn, path) => {
     expect(getTunnelPath(dsn)).toBe(path);
   });
 
   it('is stable for the same DSN and differs between DSNs', () => {
     expect(getTunnelPath(TEST_DSN)).toBe(getTunnelPath(TEST_DSN));
-    expect(getTunnelPath(TEST_DSN)).not.toBe(getTunnelPath('https://public@dsn.ingest.sentry.io/1338'));
+    expect(getTunnelPath(TEST_DSN)).not.toBe(getTunnelPath('https://public@dsn.ingest.mytracelight.my.id/1338'));
   });
 
   it('ignores DSN formatting differences so browser and server derive the same path', () => {
-    expect(getTunnelPath('https://public:secret@dsn.ingest.sentry.io/1337')).toBe(getTunnelPath(TEST_DSN));
+    expect(getTunnelPath('https://public:secret@dsn.ingest.mytracelight.my.id/1337')).toBe(getTunnelPath(TEST_DSN));
     expect(getTunnelPath(makeDsn(TEST_DSN)!)).toBe(getTunnelPath(TEST_DSN));
   });
 
@@ -710,7 +710,7 @@ describe('isTunnelRequest', () => {
   });
 
   it('matches the tunnel the options describe, with no client at all', () => {
-    const browserDsn = 'https://browser@o1.ingest.sentry.io/42';
+    const browserDsn = 'https://browser@o1.ingest.mytracelight.my.id/42';
 
     expect(
       isTunnelRequest(
@@ -784,7 +784,7 @@ describe('getTunnelPaths', () => {
   });
 
   it('returns one path per allowed DSN and skips invalid ones', () => {
-    const otherDsn = 'https://other@o2.ingest.sentry.io/42';
+    const otherDsn = 'https://other@o2.ingest.mytracelight.my.id/42';
 
     expect(resolveTunnelPaths({}, [TEST_DSN, otherDsn, 'not-a-dsn'])).toEqual([
       getTunnelPath(TEST_DSN),
@@ -819,7 +819,7 @@ describe('getTunnelPaths', () => {
   });
 
   it('serves the path of the active client DSN on top of allowedDsns, once', () => {
-    const browserDsn = 'https://browser@o2.ingest.sentry.io/42';
+    const browserDsn = 'https://browser@o2.ingest.mytracelight.my.id/42';
     setTestClient(TEST_DSN, { allowedDsns: [browserDsn, TEST_DSN] });
 
     expect(getTunnelPaths()).toEqual([getTunnelPath(browserDsn), getTunnelPath(TEST_DSN)]);
@@ -872,7 +872,7 @@ describe('handleTunnelRequestIfMatched', () => {
   });
 
   it('forwards using the allowedDsns of the active client managed tunnel config', async () => {
-    const browserDsn = 'https://browser@o1.ingest.sentry.io/42';
+    const browserDsn = 'https://browser@o1.ingest.mytracelight.my.id/42';
     setTestClient(TEST_DSN, { allowedDsns: [browserDsn] });
     fetchMock.mockResolvedValueOnce(new Response('ok'));
     const request = makeEnvelopeRequest({ dsn: browserDsn }, `http://localhost${getTunnelPath(browserDsn)}`);
@@ -913,7 +913,7 @@ describe('handleTunnelRequestIfMatched', () => {
 
   it('forwards the tunnel the options describe', async () => {
     fetchMock.mockResolvedValue(new Response('ok'));
-    const browserDsn = 'https://browser@o1.ingest.sentry.io/42';
+    const browserDsn = 'https://browser@o1.ingest.mytracelight.my.id/42';
     setTestClient(TEST_DSN);
 
     const response = await handleTunnelRequestIfMatched(
@@ -969,7 +969,7 @@ describe('getTunnelIgnoreSpanFilter', () => {
   });
 
   it('follows allowedDsns, a fixed path and the base path', () => {
-    const otherDsn = 'https://other@o2.ingest.sentry.io/42';
+    const otherDsn = 'https://other@o2.ingest.mytracelight.my.id/42';
 
     expect(
       urlPathMatcher(getTunnelIgnoreSpanFilter({ allowedDsns: [otherDsn] }, makeDsn(TEST_DSN))).test(

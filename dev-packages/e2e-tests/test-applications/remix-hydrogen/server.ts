@@ -1,5 +1,5 @@
-import { wrapRequestHandler } from '@sentry/cloudflare/request';
-import { instrumentBuild } from '@sentry/remix/cloudflare';
+import { wrapRequestHandler } from '@mytracelight/cloudflare/request';
+import { instrumentBuild } from '@mytracelight/remix/cloudflare';
 import {
   cartGetIdDefault,
   cartSetIdDefault,
@@ -37,7 +37,7 @@ export default {
       {
         options: {
           environment: 'qa', // dynamic sampling bias to keep transactions
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
           tracesSampleRate: 1.0,
           tunnel: `http://localhost:3031/`, // proxy server
         },

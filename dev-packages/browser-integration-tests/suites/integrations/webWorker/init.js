@@ -1,13 +1,13 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-// Initialize Sentry with webWorker integration
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+// Initialize MyTraceLight with webWorker integration
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
 });
 
 const worker = new Worker('/worker.js');
 
-Sentry.addIntegration(Sentry.webWorkerIntegration({ worker }));
+MyTraceLight.addIntegration(MyTraceLight.webWorkerIntegration({ worker }));
 
 const btnError = document.getElementById('errWorker');
 const btnRejection = document.getElementById('rejectionWorker');

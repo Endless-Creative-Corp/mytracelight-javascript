@@ -1,11 +1,11 @@
-import * as SentryBrowser from '@sentry/browser';
-import { SDK_VERSION } from '@sentry/browser';
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLightBrowser from '@mytracelight/browser';
+import { SDK_VERSION } from '@mytracelight/browser';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { init as reactRouterInit } from '../../src/client';
 
-const browserInit = vi.spyOn(SentryBrowser, 'init');
-const setTag = vi.spyOn(SentryCore, 'setTag');
+const browserInit = vi.spyOn(MyTraceLightBrowser, 'init');
+const setTag = vi.spyOn(MyTraceLightCore, 'setTag');
 const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
 describe('React Router client SDK', () => {
@@ -13,7 +13,7 @@ describe('React Router client SDK', () => {
     afterEach(() => {
       vi.clearAllMocks();
 
-      SentryCore.getMainCarrier().__SENTRY__ = undefined;
+      MyTraceLightCore.getMainCarrier().__MYTRACELIGHT__ = undefined;
     });
 
     it('adds React Router metadata to the SDK options', () => {
@@ -25,11 +25,11 @@ describe('React Router client SDK', () => {
         _metadata: {
           optionsSetByUser: [],
           sdk: {
-            name: 'sentry.javascript.react-router',
+            name: 'mytracelight.javascript.react-router',
             version: SDK_VERSION,
             packages: [
-              { name: 'npm:@sentry/react-router', version: SDK_VERSION },
-              { name: 'npm:@sentry/browser', version: SDK_VERSION },
+              { name: 'npm:@mytracelight/react-router', version: SDK_VERSION },
+              { name: 'npm:@mytracelight/browser', version: SDK_VERSION },
             ],
             settings: {
               infer_ip: 'auto',
@@ -69,7 +69,7 @@ describe('React Router client SDK', () => {
       });
 
       expect(consoleWarn).toHaveBeenCalledWith(
-        'browserTracingIntegration is not fully compatible with @sentry/react-router. Please use reactRouterTracingIntegration instead.',
+        'browserTracingIntegration is not fully compatible with @mytracelight/react-router. Please use reactRouterTracingIntegration instead.',
       );
     });
 
@@ -96,7 +96,7 @@ describe('React Router client SDK', () => {
       });
 
       it('falls back to the build-time release when the page has none', () => {
-        vi.stubGlobal('SENTRY_RELEASE', { id: 'build-release' });
+        vi.stubGlobal('MYTRACELIGHT_RELEASE', { id: 'build-release' });
 
         const client = reactRouterInit({});
 

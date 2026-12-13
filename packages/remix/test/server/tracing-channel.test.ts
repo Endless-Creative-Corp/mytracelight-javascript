@@ -1,6 +1,6 @@
 import { tracingChannel } from 'node:diagnostics_channel';
-import type { Span } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import type { Span } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 import {
   makeRequest,
@@ -8,7 +8,7 @@ import {
   setupRemixInstrumentation,
   teardownTestAsyncContextStrategy,
 } from './tracing-channel-test-utils';
-import { remixChannels } from '@sentry/server-utils/orchestrion/config';
+import { remixChannels } from '@mytracelight/server-utils/orchestrion/config';
 
 describe('remixIntegration (Orchestrion-based)', () => {
   let startInactiveSpanSpy: MockInstance;
@@ -26,8 +26,8 @@ describe('remixIntegration (Orchestrion-based)', () => {
 
   beforeEach(() => {
     span = makeSpan();
-    startInactiveSpanSpy = vi.spyOn(SentryCore, 'startInactiveSpan').mockReturnValue(span);
-    getActiveSpanSpy = vi.spyOn(SentryCore, 'getActiveSpan').mockReturnValue({} as Span);
+    startInactiveSpanSpy = vi.spyOn(MyTraceLightCore, 'startInactiveSpan').mockReturnValue(span);
+    getActiveSpanSpy = vi.spyOn(MyTraceLightCore, 'getActiveSpan').mockReturnValue({} as Span);
   });
 
   afterEach(() => {
@@ -168,17 +168,17 @@ describe('remixIntegration (Orchestrion-based)', () => {
   });
 
   describe('with span streaming', () => {
-    // The shared harness mocks `@sentry/node`'s `getClient`, but the instrumentation reads
-    // `@sentry/core`'s, so the lifecycle has to be stubbed here to reach the streamed branch.
+    // The shared harness mocks `@mytracelight/node`'s `getClient`, but the instrumentation reads
+    // `@mytracelight/core`'s, so the lifecycle has to be stubbed here to reach the streamed branch.
     let clientSpy: MockInstance;
     let streamingSpy: MockInstance;
 
     beforeEach(() => {
-      clientSpy = vi.spyOn(SentryCore, 'getClient').mockReturnValue({
+      clientSpy = vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue({
         getOptions: () => ({}),
         getDataCollectionOptions: () => ({ httpBodies: [] }),
       } as never);
-      streamingSpy = vi.spyOn(SentryCore, 'hasSpanStreamingEnabled').mockReturnValue(true);
+      streamingSpy = vi.spyOn(MyTraceLightCore, 'hasSpanStreamingEnabled').mockReturnValue(true);
     });
 
     afterEach(() => {

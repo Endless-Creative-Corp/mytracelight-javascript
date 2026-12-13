@@ -1,7 +1,7 @@
 import type { Tracer } from '@opentelemetry/api';
 import { trace } from '@opentelemetry/api';
-import type { Scope } from '@sentry/core';
-import { getClient, getIsolationScope } from '@sentry/core';
+import type { Scope } from '@mytracelight/core';
+import { getClient, getIsolationScope } from '@mytracelight/core';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { ATTR_NEXT_SPAN_TYPE } from '../../src/common/nextSpanAttributes';
 import { init } from '../../src/edge';
@@ -13,7 +13,7 @@ describe('isolateRequestsOnTracerProvider with tracing enabled', () => {
 
   beforeAll(() => {
     init({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       tracesSampleRate: 1,
       ignoreSpans: ['ignored request'],
     });

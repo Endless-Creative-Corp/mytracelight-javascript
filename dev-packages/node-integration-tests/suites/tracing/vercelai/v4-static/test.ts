@@ -1,4 +1,4 @@
-import type { Event } from '@sentry/node';
+import type { Event } from '@mytracelight/node';
 import { afterAll, describe, expect } from 'vitest';
 import {
   GEN_AI_CONVERSATION_ID,
@@ -645,7 +645,7 @@ describe('Vercel AI integration (v4)', () => {
   });
 
   createEsmAndCjsTests(__dirname, 'scenario-conversation-id.mjs', 'instrument.mjs', (createRunner, test) => {
-    test('keeps the conversation id set via Sentry.setConversationId and ignores the provider responseId', async () => {
+    test('keeps the conversation id set via MyTraceLight.setConversationId and ignores the provider responseId', async () => {
       await createRunner()
         .expect({ transaction: { transaction: 'main' } })
         .expect({

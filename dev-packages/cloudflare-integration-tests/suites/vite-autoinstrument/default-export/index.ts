@@ -1,10 +1,10 @@
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
-// A plain, unwrapped worker — no manual `Sentry.withSentry`. The
-// `@sentry/cloudflare/vite` plugin's auto-instrumentation wraps the default
-// export with `withSentry` at build time, sourcing options from
+// A plain, unwrapped worker — no manual `MyTraceLight.withMyTraceLight`. The
+// `@mytracelight/cloudflare/vite` plugin's auto-instrumentation wraps the default
+// export with `withMyTraceLight` at build time, sourcing options from
 // `instrument.server.ts`.
 export default {
   async fetch(request: Request): Promise<Response> {

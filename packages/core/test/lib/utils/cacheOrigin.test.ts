@@ -15,7 +15,7 @@ import type { StartSpanOptions } from '../../../src/types/startSpanOptions';
 import {
   _INTERNAL_getCacheOriginMetaTags,
   _INTERNAL_getRenderStart,
-  _INTERNAL_getRootSpanSentryTrace,
+  _INTERNAL_getRootSpanMyTraceLightTrace,
   _INTERNAL_withCacheOrigin,
 } from '../../../src/utils/cacheOrigin';
 import { browserPerformanceTimeOrigin } from '../../../src/utils/time';
@@ -43,12 +43,12 @@ function addMetaTag(name: string, content: string): void {
 }
 
 function addCacheOriginTag(content: string): void {
-  addMetaTag('sentry-cache-origin', content);
+  addMetaTag('mytracelight-cache-origin', content);
 }
 
 function initTestClient(tracesSampleRate: number): void {
   resetGlobals();
-  const client = new TestClient(getDefaultTestClientOptions({ dsn: 'https://123@sentry.io/42', tracesSampleRate }));
+  const client = new TestClient(getDefaultTestClientOptions({ dsn: 'https://123@mytracelight.my.id/42', tracesSampleRate }));
   setCurrentClient(client);
   client.init();
 }
@@ -62,8 +62,8 @@ describe('_INTERNAL_getCacheOriginMetaTags', () => {
     startSpan({ name: 'GET /pricing', startTime: RENDER_START + 0.9 }, () =>
       startSpan({ name: 'sveltekit.resolve', startTime: RENDER_START + 5 }, () => {
         expect(_INTERNAL_getCacheOriginMetaTags(`${TRACE_ID}-${SPAN_ID}-1`, REQUEST_START)).toBe(
-          `<meta name="sentry-cache-origin" content="${TRACE_ID}-${SPAN_ID}-1"/>\n` +
-            `<meta name="sentry-render-start" content="${RENDER_START}"/>`,
+          `<meta name="mytracelight-cache-origin" content="${TRACE_ID}-${SPAN_ID}-1"/>\n` +
+            `<meta name="mytracelight-render-start" content="${RENDER_START}"/>`,
         );
       }),
     );
@@ -71,7 +71,7 @@ describe('_INTERNAL_getCacheOriginMetaTags', () => {
 
   it('has an empty cache origin tag and the request start without a span (prerendered during the build)', () => {
     expect(_INTERNAL_getCacheOriginMetaTags(undefined, REQUEST_START + 0.9)).toBe(
-      `<meta name="sentry-cache-origin" content=""/>\n<meta name="sentry-render-start" content="${REQUEST_START}"/>`,
+      `<meta name="mytracelight-cache-origin" content=""/>\n<meta name="mytracelight-render-start" content="${REQUEST_START}"/>`,
     );
   });
 
@@ -79,13 +79,13 @@ describe('_INTERNAL_getCacheOriginMetaTags', () => {
     'has only an empty cache origin tag for the unsampled render trace %s',
     renderTrace => {
       expect(_INTERNAL_getCacheOriginMetaTags(renderTrace, REQUEST_START)).toBe(
-        '<meta name="sentry-cache-origin" content=""/>',
+        '<meta name="mytracelight-cache-origin" content=""/>',
       );
     },
   );
 });
 
-describe('_INTERNAL_getRootSpanSentryTrace', () => {
+describe('_INTERNAL_getRootSpanMyTraceLightTrace', () => {
   beforeEach(() => {
     initTestClient(1);
   });
@@ -94,7 +94,7 @@ describe('_INTERNAL_getRootSpanSentryTrace', () => {
     startSpan({ name: 'GET /pricing' }, rootSpan =>
       startSpan({ name: 'sveltekit.resolve' }, () => {
         const { traceId, spanId } = rootSpan.spanContext();
-        expect(_INTERNAL_getRootSpanSentryTrace()).toBe(`${traceId}-${spanId}-1`);
+        expect(_INTERNAL_getRootSpanMyTraceLightTrace()).toBe(`${traceId}-${spanId}-1`);
       }),
     );
   });
@@ -134,7 +134,7 @@ describe('_INTERNAL_withCacheOrigin', () => {
   // HTML requires `content` on a named meta tag, so the SDK cannot have written this one.
   it('returns the span options unchanged for a cache origin tag without `content`', () => {
     const tag = document.createElement('meta');
-    tag.name = 'sentry-cache-origin';
+    tag.name = 'mytracelight-cache-origin';
     document.head.appendChild(tag);
 
     expect(_INTERNAL_withCacheOrigin(spanOptions, 'static')).toBe(spanOptions);
@@ -184,7 +184,7 @@ describe('_INTERNAL_withCacheOrigin', () => {
   });
 });
 
-describe('_INTERNAL_withCacheOrigin with a sentry-render-start tag', () => {
+describe('_INTERNAL_withCacheOrigin with a mytracelight-render-start tag', () => {
   const pageloadStart = Math.floor(browserPerformanceTimeOrigin()! / 1000);
   const ONE_YEAR = 365 * 24 * 60 * 60;
 
@@ -194,7 +194,7 @@ describe('_INTERNAL_withCacheOrigin with a sentry-render-start tag', () => {
 
   it('sets the age of the render at the time origin in whole seconds', () => {
     addCacheOriginTag(`${TRACE_ID}-${SPAN_ID}-1`);
-    addMetaTag('sentry-render-start', String(pageloadStart - 3_600));
+    addMetaTag('mytracelight-render-start', String(pageloadStart - 3_600));
 
     expect(_INTERNAL_withCacheOrigin(spanOptions, 'static').attributes).toEqual({
       [SENTRY_OP]: PAGELOAD,
@@ -206,20 +206,20 @@ describe('_INTERNAL_withCacheOrigin with a sentry-render-start tag', () => {
   // The server clock can be ahead of the browser clock.
   it('sets the age to 0 for a render that seems to start after the pageload', () => {
     addCacheOriginTag(`${TRACE_ID}-${SPAN_ID}-1`);
-    addMetaTag('sentry-render-start', String(pageloadStart + 5_000));
+    addMetaTag('mytracelight-render-start', String(pageloadStart + 5_000));
 
     expect(_INTERNAL_withCacheOrigin(spanOptions, 'static').attributes?.[PAGE_SERVER_RENDERING_AGE]).toBe(0);
   });
 
   it('sets an age of one year', () => {
     addCacheOriginTag(`${TRACE_ID}-${SPAN_ID}-1`);
-    addMetaTag('sentry-render-start', String(pageloadStart - ONE_YEAR));
+    addMetaTag('mytracelight-render-start', String(pageloadStart - ONE_YEAR));
 
     expect(_INTERNAL_withCacheOrigin(spanOptions, 'static').attributes?.[PAGE_SERVER_RENDERING_AGE]).toBe(ONE_YEAR);
   });
 
   it('sets no age without a cache origin tag', () => {
-    addMetaTag('sentry-render-start', String(pageloadStart));
+    addMetaTag('mytracelight-render-start', String(pageloadStart));
 
     expect(_INTERNAL_withCacheOrigin(spanOptions, 'static')).toBe(spanOptions);
   });
@@ -234,7 +234,7 @@ describe('_INTERNAL_withCacheOrigin with a sentry-render-start tag', () => {
     { kind: 'a server clock at 1970', content: '0' },
   ])('sets no age for $kind', ({ content }) => {
     addCacheOriginTag(`${TRACE_ID}-${SPAN_ID}-1`);
-    addMetaTag('sentry-render-start', content);
+    addMetaTag('mytracelight-render-start', content);
 
     expect(_INTERNAL_withCacheOrigin(spanOptions, 'static').attributes).toEqual({
       [SENTRY_OP]: PAGELOAD,

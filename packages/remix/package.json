@@ -1,14 +1,14 @@
 {
-  "name": "@sentry/remix",
+  "name": "@mytracelight/remix",
   "version": "11.27.0",
-  "description": "Official Sentry SDK for Remix",
-  "repository": "git://github.com/getsentry/sentry-javascript.git",
-  "homepage": "https://github.com/getsentry/sentry-javascript/tree/master/packages/remix",
-  "author": "Sentry",
+  "description": "Official MyTraceLight SDK for Remix",
+  "repository": "git://github.com/enrichoalkalas01/mytracelight-javascript.git",
+  "homepage": "https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/remix",
+  "author": "MyTraceLight",
   "license": "MIT",
   "bin": {
-    "sentry-upload-sourcemaps": "scripts/cli.mjs",
-    "sentry-remix-v3-upload-sourcemaps": "scripts/cli.mjs"
+    "mytracelight-upload-sourcemaps": "scripts/cli.mjs",
+    "mytracelight-remix-v3-upload-sourcemaps": "scripts/cli.mjs"
   },
   "engines": {
     "node": ">=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0"
@@ -81,22 +81,21 @@
   },
   "dependencies": {
     "@remix-run/router": "^1.23.4",
-    "@sentry/browser": "11.27.0",
-    "@sentry/bundler-plugins": "11.27.0",
+    "@mytracelight/browser": "11.27.0",
+    "@mytracelight/bundler-plugins": "11.27.0",
     "@sentry/conventions": "^0.38.0",
-    "@sentry/core": "11.27.0",
-    "@sentry/node": "11.27.0",
-    "@sentry/react": "11.27.0",
-    "@sentry/server-runtime-injection": "11.27.0",
-    "@sentry/server-utils": "11.27.0",
-    "sentry": "^0.50.0"
+    "@mytracelight/core": "11.27.0",
+    "@mytracelight/node": "11.27.0",
+    "@mytracelight/react": "11.27.0",
+    "@mytracelight/server-runtime-injection": "11.27.0",
+    "@mytracelight/server-utils": "11.27.0"
   },
   "devDependencies": {
     "@remix-run/node": "^2.17.5",
     "@remix-run/react": "^2.17.5",
     "@remix-run/route-pattern": "^1.0.0",
     "@remix-run/server-runtime": "^2.17.4",
-    "@sentry-internal/rollup-utils": "11.27.0",
+    "@mytracelight-internal/rollup-utils": "11.27.0",
     "@types/react": "17.0.3",
     "@types/semver": "^7.5.3",
     "react": "^18.3.1",
@@ -120,7 +119,7 @@
     "build:transpile": "rolldown -c rollup.npm.config.mjs",
     "build:types": "tsc -p tsconfig.types.json",
     "build:tarball": "pnpm pack",
-    "clean": "node ../../scripts/rm.mjs build coverage sentry-remix-*.tgz",
+    "clean": "node ../../scripts/rm.mjs build coverage mytracelight-remix-*.tgz",
     "lint:fix": "oxlint . --fix --type-aware",
     "lint": "oxlint . --type-aware",
     "lint:types": "oxlint src --type-aware --type-check",

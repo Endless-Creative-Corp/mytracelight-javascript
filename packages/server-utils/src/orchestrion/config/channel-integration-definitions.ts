@@ -1,17 +1,17 @@
 /**
  * Build-time metadata mapping each channel-subscriber integration — by the
- * `exportName` it is published under from `@sentry/server-utils` — to the
+ * `exportName` it is published under from `@mytracelight/server-utils` — to the
  * instrumented packages (orchestrion `module.name`) whose channels it
  * consumes.
  *
  * Kept in a separate, factory-free module on purpose: the module-injected
  * transform (reachable from every orchestrion bundler plugin) reads this to
  * generate the tiny snippet it injects into each instrumented file, and must
- * not drag any subscriber code — or its `@sentry/core` span machinery — into
+ * not drag any subscriber code — or its `@mytracelight/core` span machinery — into
  * the plugin's own build to do so.
  *
- * `exportName` must be a named export of `@sentry/server-utils`.
- * `modules` must match `module.name` values in `SENTRY_INSTRUMENTATIONS` — e.g.
+ * `exportName` must be a named export of `@mytracelight/server-utils`.
+ * `modules` must match `module.name` values in `MYTRACELIGHT_INSTRUMENTATIONS` — e.g.
  * `postgresIntegration` covers both `pg` and `pg-pool`, and `redisIntegration`
  * covers `redis`, `@redis/client` and `ioredis`.
  */

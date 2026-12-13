@@ -1,5 +1,5 @@
-import type { IntegrationFn } from '@sentry/core';
-import { defineIntegration, hasSpanStreamingEnabled, spanToJSON } from '@sentry/core';
+import type { IntegrationFn } from '@mytracelight/core';
+import { defineIntegration, hasSpanStreamingEnabled, spanToJSON } from '@mytracelight/core';
 import { SENTRY_OP } from '@sentry/conventions/attributes';
 import { NAVIGATION, PAGELOAD } from '@sentry/conventions/op';
 import { isBotUserAgent } from '../isBotUserAgent';

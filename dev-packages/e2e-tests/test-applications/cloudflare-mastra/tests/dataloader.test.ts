@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getSpanOp, SerializedStreamedSpan } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp, SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
 import { runAgentTurn } from './utils';
 
 const APP = 'cloudflare-mastra';
 
 const attrValue = (span: SerializedStreamedSpan, key: string): unknown => span.attributes?.[key]?.value;
 
-// `dataloader` is instrumented by Sentry through orchestrion — here via the build-time
-// transform applied by `@sentry/cloudflare/vite` (the same mechanism that instruments
+// `dataloader` is instrumented by MyTraceLight through orchestrion — here via the build-time
+// transform applied by `@mytracelight/cloudflare/vite` (the same mechanism that instruments
 // `@mastra/core`), not the Node runtime hook. This exercises a non-Mastra orchestrion
 // package to confirm the build-time injection works broadly, not just for the agent.
 //
@@ -19,7 +19,7 @@ const isDataloaderLoadSpan = (span: SerializedStreamedSpan): boolean =>
   attrValue(span, 'db.operation.name') === 'load';
 
 // The `count_items` tool (unique to this test) uses `dataloader` internally. No explicit
-// `Sentry.startSpan` in the tool: the Mastra integration makes the exporter's `execute_tool` span
+// `MyTraceLight.startSpan` in the tool: the Mastra integration makes the exporter's `execute_tool` span
 // active while the tool runs (via Mastra's `executeWithContext`), so `dataloader.load`'s `cache.get`
 // span nests under the tool span.
 const callsCountItems = (span: SerializedStreamedSpan): boolean =>

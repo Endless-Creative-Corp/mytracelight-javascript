@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 // @ts-ignore -- `mysql` ships no type declarations; only needed at runtime.
 import mysql from 'mysql';
 
-// The `@sentry/cloudflare/vite` plugin's orchestrion transform injects the
+// The `@mytracelight/cloudflare/vite` plugin's orchestrion transform injects the
 // `orchestrion:mysql:query` diagnostics channel into the bundled `mysql`
 // package at build time. The SDK detects the injection and subscribes to the
 // channel, so the queries below produce `db` spans with no OTel require-hook —
@@ -18,7 +18,7 @@ interface MysqlModule {
   createConnection(opts: { host: string; port: number; user: string; password: string }): Connection;
 }
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
     dsn: env.E2E_TEST_DSN,
     environment: 'qa',

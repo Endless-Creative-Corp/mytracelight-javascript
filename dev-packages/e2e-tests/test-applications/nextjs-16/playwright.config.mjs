@@ -1,4 +1,4 @@
-import { getPlaywrightConfig, getRuntime } from '@sentry-internal/test-utils';
+import { getPlaywrightConfig, getRuntime } from '@mytracelight-internal/test-utils';
 
 // The static trace lifecycle variant sets this to `static`.
 process.env.E2E_TEST_TRACE_LIFECYCLE ??= 'stream';

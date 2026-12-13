@@ -1,12 +1,12 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { generateText } from 'ai';
 import { MockLanguageModelV1 } from 'ai/test';
 import { z } from 'zod';
 
 async function run() {
-  Sentry.setTag('test-tag', 'test-value');
+  MyTraceLight.setTag('test-tag', 'test-value');
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     await generateText({
       model: new MockLanguageModelV1({
         doGenerate: async () => ({
@@ -36,7 +36,7 @@ async function run() {
     });
   });
 
-  await Sentry.flush(2000);
+  await MyTraceLight.flush(2000);
 }
 
 run();

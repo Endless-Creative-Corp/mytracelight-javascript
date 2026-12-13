@@ -1,4 +1,4 @@
-import * as sentryCore from '@sentry/core';
+import * as mytracelightCore from '@mytracelight/core';
 import { UI_ELEMENT_LOAD_TIME, UI_ELEMENT_RENDER_TIME } from '@sentry/conventions/metrics';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { elementTimingIntegration, startTrackingElementTiming } from '../../src/performance/elementTiming';
@@ -6,7 +6,7 @@ import * as browserMetricsInstrumentation from '../../src/instrumentation/perfor
 import * as browserMetricsUtils from '../../src/performance/utils';
 
 describe('elementTimingIntegration', () => {
-  const distributionSpy = vi.spyOn(sentryCore.metrics, 'distribution');
+  const distributionSpy = vi.spyOn(mytracelightCore.metrics, 'distribution');
 
   let elementHandler: (data: { entries: PerformanceEntry[] }) => void;
 
@@ -29,7 +29,7 @@ describe('elementTimingIntegration', () => {
 
   function setupIntegration(): void {
     const integration = elementTimingIntegration();
-    integration?.setup?.({} as sentryCore.Client);
+    integration?.setup?.({} as mytracelightCore.Client);
   }
 
   it('skips entries without an identifier', () => {

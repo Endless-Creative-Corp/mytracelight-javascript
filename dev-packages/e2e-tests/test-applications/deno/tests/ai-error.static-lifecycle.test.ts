@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForTransaction, waitForError } from '@sentry-internal/test-utils';
+import { waitForTransaction, waitForError } from '@mytracelight-internal/test-utils';
 
 test('should link AI errors to the correct trace', async ({ baseURL }) => {
   const aiTransactionPromise = waitForTransaction('deno', event => {

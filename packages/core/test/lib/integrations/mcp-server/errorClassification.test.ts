@@ -2,9 +2,9 @@ import { ERROR_TYPE, RPC_RESPONSE_STATUS_CODE } from '@sentry/conventions/attrib
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as currentScopes from '../../../../src/currentScopes';
 import * as exports from '../../../../src/exports';
-import { wrapMcpServerWithSentry } from '../../../../src/integrations/mcp-server';
+import { wrapMcpServerWithMyTraceLight } from '../../../../src/integrations/mcp-server';
 import type { JsonRpcResponse } from '../../../../src/integrations/mcp-server/types';
-import { SentrySpan } from '../../../../src/tracing/sentrySpan';
+import { MyTraceLightSpan } from '../../../../src/tracing/mytracelightSpan';
 import { SPAN_STATUS_ERROR } from '../../../../src/tracing/spanstatus';
 import * as tracing from '../../../../src/tracing/trace';
 import { getActiveSpan, spanToJSON } from '../../../../src/utils/spanUtils';
@@ -21,9 +21,9 @@ describe('MCP server response error classification', () => {
   });
 
   async function createRequest(method: string) {
-    const span = new SentrySpan({ name: method });
+    const span = new MyTraceLightSpan({ name: method });
     vi.spyOn(tracing, 'startSpanManual').mockImplementation((_options, callback) => callback(span, () => {}));
-    const server = wrapMcpServerWithSentry(createMockMcpServer(), { recordOutputs: false });
+    const server = wrapMcpServerWithMyTraceLight(createMockMcpServer(), { recordOutputs: false });
     const transport = createMockTransport();
     const send = transport.send;
 
@@ -159,7 +159,7 @@ describe('MCP server response error classification', () => {
   it('does not leak error classification into a subsequent successful response', async () => {
     const { transport } = await createRequest('resources/list');
     await transport.send({ jsonrpc: '2.0', id: 'request-1', error: { code: -32601, message: 'Method not found' } });
-    const span = new SentrySpan({ name: 'tools/call' });
+    const span = new MyTraceLightSpan({ name: 'tools/call' });
     vi.mocked(tracing.startSpanManual).mockImplementation((_options, callback) => callback(span, () => {}));
     transport.onmessage({ jsonrpc: '2.0', id: 'request-2', method: 'tools/call' }, {});
 

@@ -1,14 +1,14 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../utils/helpers';
 import { collectStreamedSpans, getSpanOp, waitForStreamedSpan } from '../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   'composes browserTracingCoreIntegration() with only the standalone integrations passed to it',
   async ({ getLocalTestUrl, page }) => {
-    await page.route('http://sentry-test-site.example/*', route => route.fulfill({ body: 'ok' }));
+    await page.route('http://mytracelight-test-site.example/*', route => route.fulfill({ body: 'ok' }));
 
     const url = await getLocalTestUrl({ testDir: __dirname });
 
@@ -18,7 +18,7 @@ sentryTest(
     await page.goto(url);
 
     const pageloadSpan = await pageloadPromise;
-    await page.evaluate(() => (window as any).Sentry.flush());
+    await page.evaluate(() => (window as any).MyTraceLight.flush());
 
     const requestSpans = spans.filter(span => getSpanOp(span) === 'http.client');
     expect(requestSpans).toHaveLength(1);

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { consoleSandbox } from '@sentry/core';
+import { consoleSandbox } from '@mytracelight/core';
 import { AwsLambdaExtension } from './aws-lambda-extension';
 
 export const POLL_RETRY_DELAYS = [100, 200, 400] as const;
@@ -9,7 +9,7 @@ async function main(): Promise<void> {
 
   await extension.register();
 
-  extension.startSentryTunnel();
+  extension.startMyTraceLightTunnel();
 
   let failures = 0;
 

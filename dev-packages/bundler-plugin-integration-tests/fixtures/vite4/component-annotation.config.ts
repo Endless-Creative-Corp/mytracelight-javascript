@@ -1,6 +1,6 @@
-import { sentryVitePlugin } from "@sentry/bundler-plugins/vite";
+import { mytracelightVitePlugin } from "@mytracelight/bundler-plugins/vite";
 import { defineConfig } from "vite";
-import { sentryConfig } from "../configs/component-annotation.config.js";
+import { mytracelightConfig } from "../configs/component-annotation.config.js";
 import react from "@vitejs/plugin-react";
 
 export default defineConfig({
@@ -17,5 +17,5 @@ export default defineConfig({
       },
     },
   },
-  plugins: [react(), sentryVitePlugin(sentryConfig)],
+  plugins: [react(), mytracelightVitePlugin(mytracelightConfig)],
 });

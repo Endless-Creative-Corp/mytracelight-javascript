@@ -1,9 +1,9 @@
 import {
   browserTracingIntegration as originalBrowserTracingIntegration,
   startBrowserTracingNavigationSpan,
-} from '@sentry/browser';
-import type { Integration, StartSpanOptions } from '@sentry/core';
-import { defineIntegration } from '@sentry/core';
+} from '@mytracelight/browser';
+import type { Integration, StartSpanOptions } from '@mytracelight/core';
+import { defineIntegration } from '@mytracelight/core';
 import { instrumentVueRouter } from './router';
 
 // The following type is an intersection of the Route type from VueRouter v2, v3, and v4.

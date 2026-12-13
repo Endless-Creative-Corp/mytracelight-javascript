@@ -1,11 +1,11 @@
 import { expect } from '@playwright/test';
-import { SDK_VERSION } from '@sentry/browser';
-import { sentryTest, TEST_HOST } from '../../../utils/fixtures';
+import { SDK_VERSION } from '@mytracelight/browser';
+import { mytracelightTest, TEST_HOST } from '../../../utils/fixtures';
 import { getReplayEvent, shouldSkipReplayTest, waitForReplayRequest } from '../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest('should capture replays (@sentry/browser export)', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should capture replays (@mytracelight/browser export)', async ({ getLocalTestUrl, page }) => {
   const reqPromise0 = waitForReplayRequest(page, 0);
   const reqPromise1 = waitForReplayRequest(page, 1);
 
@@ -52,7 +52,7 @@ sentryTest('should capture replays (@sentry/browser export)', async ({ getLocalT
         'Replay',
       ]),
       version: SDK_VERSION,
-      name: 'sentry.javascript.browser',
+      name: 'mytracelight.javascript.browser',
       settings: {
         infer_ip: 'auto',
       },
@@ -101,7 +101,7 @@ sentryTest('should capture replays (@sentry/browser export)', async ({ getLocalT
         'Replay',
       ]),
       version: SDK_VERSION,
-      name: 'sentry.javascript.browser',
+      name: 'mytracelight.javascript.browser',
       settings: {
         infer_ip: 'auto',
       },

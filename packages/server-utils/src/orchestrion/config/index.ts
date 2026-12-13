@@ -1,6 +1,6 @@
 import type { InstrumentationConfig } from '../apmTypes';
 
-import { uniq } from '@sentry/core';
+import { uniq } from '@mytracelight/core';
 
 import { awsSdkConfig } from './aws-sdk';
 import { amqplibConfig } from './amqplib';
@@ -58,16 +58,16 @@ import { vercelAiConfig } from './vercel-ai';
  * The orchestrion code-transform configs. Every instrumentable library is here
  * so the transform is all-or-nothing: whenever orchestrion is enabled, all of
  * these are injected. The channel LISTENERS may live elsewhere (e.g. the NestJS
- * one lives in `@sentry/nestjs`), but the config that decides what gets
+ * one lives in `@mytracelight/nestjs`), but the config that decides what gets
  * transformed is centralized here.
  *
  * This module MUST stay pure, stateless data. It is loaded in more than one realm
  * at once — the build-time bundler plugin inlines it into the server chunk, while
- * `@sentry/server-runtime-injection`'s external `register` loads its own copy from
+ * `@mytracelight/server-runtime-injection`'s external `register` loads its own copy from
  * `node_modules` at runtime. Two identical, side-effect-free arrays are harmless;
  * any module-level mutable state here would silently diverge between those copies.
  */
-export const SENTRY_INSTRUMENTATIONS = /* @__PURE__ */ ((): InstrumentationConfig[] => [
+export const MYTRACELIGHT_INSTRUMENTATIONS = /* @__PURE__ */ ((): InstrumentationConfig[] => [
   ...amqplibConfig,
   ...anthropicAiConfig,
   ...awsSdkConfig,
@@ -120,9 +120,9 @@ export const SENTRY_INSTRUMENTATIONS = /* @__PURE__ */ ((): InstrumentationConfi
 ])();
 
 /**
- * The subset of {@link SENTRY_INSTRUMENTATIONS} the RUNTIME loader
- * (`@sentry/server-runtime-injection`'s `register`, reached via `--import` or
- * `Sentry.init()`) can actually apply.
+ * The subset of {@link MYTRACELIGHT_INSTRUMENTATIONS} the RUNTIME loader
+ * (`@mytracelight/server-runtime-injection`'s `register`, reached via `--import` or
+ * `MyTraceLight.init()`) can actually apply.
  *
  * Registration-only configs (native-channel libraries such as `ai` v7,
  * `ioredis`, `@redis/client`, `mysql2`, `mongoose`) carry the custom
@@ -131,7 +131,7 @@ export const SENTRY_INSTRUMENTATIONS = /* @__PURE__ */ ((): InstrumentationConfi
  * applied via `bundler/options.ts`'s `customTransforms`); the runtime loader's
  * `initialize()` receives no custom transforms. Attempting one of these at
  * runtime therefore throws `TypeError: transform is not a function`, which the
- * loader misreports as the always-on "`@sentry/server-runtime-injection` was
+ * loader misreports as the always-on "`@mytracelight/server-runtime-injection` was
  * bundled ... loads uninstrumented" warning even though nothing is wrong.
  *
  * Excluding them at runtime is correct, not just a way to silence the warning:
@@ -143,15 +143,15 @@ export const SENTRY_INSTRUMENTATIONS = /* @__PURE__ */ ((): InstrumentationConfi
  * path subscribes to the injected `orchestrion:*` channels the library never
  * publishes — a no-op. So running these at runtime would add no spans. The
  * snippet earns its keep only on the BUNDLER path — notably bundler-only SDKs
- * (e.g. `@sentry/cloudflare`) that discover a loaded module via that event to
- * instantiate its integration factory. `@sentry/node` registers its
+ * (e.g. `@mytracelight/cloudflare`) that discover a loaded module via that event to
+ * instantiate its integration factory. `@mytracelight/node` registers its
  * integrations statically, so it does not need it.
  */
-export const SENTRY_RUNTIME_INSTRUMENTATIONS = /* @__PURE__ */ ((): InstrumentationConfig[] =>
-  SENTRY_INSTRUMENTATIONS.filter(config => !config.transform))();
+export const MYTRACELIGHT_RUNTIME_INSTRUMENTATIONS = /* @__PURE__ */ ((): InstrumentationConfig[] =>
+  MYTRACELIGHT_INSTRUMENTATIONS.filter(config => !config.transform))();
 
 /**
- * The unique set of package names instrumented by `SENTRY_INSTRUMENTATIONS`
+ * The unique set of package names instrumented by `MYTRACELIGHT_INSTRUMENTATIONS`
  * merged with any caller-provided `instrumentations` (e.g. `['mysql']`).
  *
  * Bundler plugins MUST ensure these are actually bundled rather than
@@ -163,21 +163,21 @@ export const SENTRY_RUNTIME_INSTRUMENTATIONS = /* @__PURE__ */ ((): Instrumentat
  */
 export function instrumentedModuleNames(instrumentations: InstrumentationConfig[] = []): string[] {
   return [
-    ...uniq([...SENTRY_INSTRUMENTATIONS, ...instrumentations].map(i => i.module.name)),
+    ...uniq([...MYTRACELIGHT_INSTRUMENTATIONS, ...instrumentations].map(i => i.module.name)),
     // Additional things that need to be bundled but are not covered by the above
     // Remix needs to bundle this so @remix-run/server-runtime is _also_ bundled
     '@remix-run/node',
   ];
 }
 
-/** The instrumented module names from the default Sentry config, with no custom additions. */
+/** The instrumented module names from the default MyTraceLight config, with no custom additions. */
 export const INSTRUMENTED_MODULE_NAMES: string[] = /* @__PURE__ */ instrumentedModuleNames();
 
 /**
  * The package names the SDK instruments through the orchestrion module transform (its
  * diagnostics-channel injection). Pass these to a server bundler's "keep external" option so the
  * packages load through Node's module loader — the only path the transform can hook — instead of
- * being inlined into the server bundle. A framework that has no Sentry bundler plugin (e.g. eve, via
+ * being inlined into the server bundle. A framework that has no MyTraceLight bundler plugin (e.g. eve, via
  * `build.externalDependencies`) is the main caller; a listed package the app doesn't use is simply
  * ignored by the bundler.
  *
@@ -185,7 +185,7 @@ export const INSTRUMENTED_MODULE_NAMES: string[] = /* @__PURE__ */ instrumentedM
  * additions — those force a helper package to be *bundled*, the opposite of keeping it external.
  */
 export function getInstrumentedModuleNames(): string[] {
-  return uniq(SENTRY_INSTRUMENTATIONS.map(instrumentation => instrumentation.module.name));
+  return uniq(MYTRACELIGHT_INSTRUMENTATIONS.map(instrumentation => instrumentation.module.name));
 }
 
 /**
@@ -196,7 +196,7 @@ export function getInstrumentedModuleNames(): string[] {
  * is returned unchanged.
  *
  * Pass `moduleNames` from `instrumentedModuleNames(options.instrumentations)` so
- * custom instrumentations are stripped too; it defaults to the Sentry config
+ * custom instrumentations are stripped too; it defaults to the MyTraceLight config
  * list. (Vite uses an `ssr.noExternal` allowlist instead, so it consumes
  * `instrumentedModuleNames` directly rather than this helper.)
  */

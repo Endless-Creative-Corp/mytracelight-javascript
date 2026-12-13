@@ -7,7 +7,7 @@
 // The integration tags the thrown error once it has captured its scope, so throwing a probe and
 // looking for that tag is the signal. It is an internal key, so if it ever changes this stops
 // resolving early and falls back to the bounded wait below, which is the behavior it replaces.
-const LOCAL_VARIABLES_KEY = '__SENTRY_ERROR_LOCAL_VARIABLES__';
+const LOCAL_VARIABLES_KEY = '__MYTRACELIGHT_ERROR_LOCAL_VARIABLES__';
 
 // Slow enough to stay well under the integration's 50 exceptions/second rate limit, which would
 // otherwise switch it back to capturing uncaught exceptions only.

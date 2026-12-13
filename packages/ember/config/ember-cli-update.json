@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "projectName": "sentry-ember",
+  "projectName": "mytracelight-ember",
   "packages": [
     {
       "name": "@ember/addon-blueprint",

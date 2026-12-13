@@ -128,7 +128,7 @@ describe('createTransformLoaderRule', () => {
 
     expect(ctx.callback).toHaveBeenCalledWith(
       null,
-      expect.stringContaining('<div data-sentry-component="App" data-sentry-source-file="App.tsx">'),
+      expect.stringContaining('<div data-mytracelight-component="App" data-mytracelight-source-file="App.tsx">'),
       expect.objectContaining({ sources: ['/src/App.tsx'], names: expect.arrayContaining(['App']) }),
     );
   });

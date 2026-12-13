@@ -1,11 +1,11 @@
 import type { Tracer, TracerOptions, TracerProvider } from '@opentelemetry/api';
-import { SentryTracer } from './tracer';
+import { MyTraceLightTracer } from './tracer';
 
 /**
- * A minimal OpenTelemetry TracerProvider which creates native Sentry spans.
+ * A minimal OpenTelemetry TracerProvider which creates native MyTraceLight spans.
  */
-export class SentryTracerProvider implements TracerProvider {
-  private readonly _tracers = new Map<string, SentryTracer>();
+export class MyTraceLightTracerProvider implements TracerProvider {
+  private readonly _tracers = new Map<string, MyTraceLightTracer>();
 
   /** @inheritdoc */
   public getTracer(name: string, version?: string, options?: TracerOptions): Tracer {
@@ -15,7 +15,7 @@ export class SentryTracerProvider implements TracerProvider {
       return cachedTracer;
     }
 
-    const tracer = new SentryTracer();
+    const tracer = new MyTraceLightTracer();
     this._tracers.set(key, tracer);
     return tracer;
   }

@@ -1,4 +1,4 @@
-import { addNonEnumerableProperty, withMonitor } from '@sentry/core';
+import { addNonEnumerableProperty, withMonitor } from '@mytracelight/core';
 import { getCronMonitorConfig } from './common';
 
 export interface NodeSchedule {
@@ -10,13 +10,13 @@ export interface NodeSchedule {
 }
 
 /**
- * Instruments the `node-schedule` library to send a check-in event to Sentry for each job execution.
+ * Instruments the `node-schedule` library to send a check-in event to MyTraceLight for each job execution.
  *
  * ```ts
- * import * as Sentry from '@sentry/node';
+ * import * as MyTraceLight from '@mytracelight/node';
  * import * as schedule from 'node-schedule';
  *
- * const scheduleWithCheckIn = Sentry.cron.instrumentNodeSchedule(schedule);
+ * const scheduleWithCheckIn = MyTraceLight.cron.instrumentNodeSchedule(schedule);
  *
  * const job = scheduleWithCheckIn.scheduleJob('my-cron-job', '* * * * *', () => {
  *  console.log('You will see this message every minute');

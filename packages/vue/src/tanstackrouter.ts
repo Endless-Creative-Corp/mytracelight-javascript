@@ -4,7 +4,7 @@ import {
   startBrowserTracingNavigationSpan,
   startBrowserTracingPageLoadSpan,
   WINDOW,
-} from '@sentry/browser';
+} from '@mytracelight/browser';
 import {
   PARAMS_KEY_BASE,
   SENTRY_OP,
@@ -16,13 +16,13 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { NAVIGATION, PAGELOAD } from '@sentry/conventions/op';
-import type { Integration } from '@sentry/core';
+import type { Integration } from '@mytracelight/core';
 import {
   hasSpanStreamingEnabled,
   NAVIGATION_SPAN_NAME_FALLBACK,
   PAGELOAD_SPAN_NAME_FALLBACK,
   filterCollectedUrl,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import type { AnyRouter } from '@tanstack/vue-router';
 
 type RouteMatch = ReturnType<AnyRouter['matchRoutes']>[number];
@@ -44,7 +44,7 @@ interface TanstackRouterSubscribeArgs {
  * The minimum compatible version of `@tanstack/vue-router` is `1.64.0`.
  *
  * @param router A TanStack Router `Router` instance that should be used for routing instrumentation.
- * @param options Sentry browser tracing configuration.
+ * @param options MyTraceLight browser tracing configuration.
  */
 export function tanstackRouterBrowserTracingIntegration<R extends AnyRouter>(
   router: R,

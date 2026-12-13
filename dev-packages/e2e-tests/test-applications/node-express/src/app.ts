@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 // Keep the dedicated MCP server evaluation ahead of initialization without loading Express before its instrumentation.
 import './mcpCapturePolicyServer';
 
@@ -11,7 +11,7 @@ declare global {
 const isStaticTraceLifecycle = process.env.E2E_TEST_TRACE_LIFECYCLE === 'static';
 const mcpContentCollection = { inputs: false, outputs: false };
 
-Sentry.init({
+MyTraceLight.init({
   traceLifecycle: isStaticTraceLifecycle ? 'static' : undefined,
   environment: 'qa', // dynamic sampling bias to keep transactions
   dsn: process.env.E2E_TEST_DSN,
@@ -22,11 +22,11 @@ Sentry.init({
   // The static trace lifecycle variant also covers the `genAI` fallback for MCP content.
   // TODO(v12): Drop the `genAI` branch once the fallback is removed.
   dataCollection: isStaticTraceLifecycle ? { genAI: mcpContentCollection } : { mcp: mcpContentCollection },
-  // Opt into the Sentry OpenTelemetry tracer provider in the "(tracer provider)" e2e variant.
+  // Opt into the MyTraceLight OpenTelemetry tracer provider in the "(tracer provider)" e2e variant.
   // Leaving it `undefined` otherwise keeps the SDK's default (no provider).
   enableOpenTelemetrySetup: process.env.E2E_TEST_OTEL_SETUP === 'true' ? true : undefined,
   integrations: [
-    Sentry.nativeNodeFetchIntegration({
+    MyTraceLight.nativeNodeFetchIntegration({
       headersToSpanAttributes: {
         responseHeaders: ['content-length'],
       },
@@ -50,7 +50,7 @@ app.use(mcpRouter);
 
 app.get('/crash-in-with-monitor/:id', async (req, res) => {
   try {
-    await Sentry.withMonitor('express-crash', async () => {
+    await MyTraceLight.withMonitor('express-crash', async () => {
       throw new Error(`This is an exception withMonitor: ${req.params.id}`);
     });
     res.sendStatus(200);
@@ -65,7 +65,7 @@ app.get('/test-success', function (req, res) {
 });
 
 app.get('/test-log', function (req, res) {
-  Sentry.logger.debug('Accessed /test-log route');
+  MyTraceLight.logger.debug('Accessed /test-log route');
   res.send({ message: 'Log sent' });
 });
 
@@ -74,7 +74,7 @@ app.get('/test-param/:param', function (req, res) {
 });
 
 app.get('/test-transaction', function (_req, res) {
-  Sentry.startSpan({ name: 'test-span' }, () => undefined);
+  MyTraceLight.startSpan({ name: 'test-span' }, () => undefined);
 
   res.send({ status: 'ok' });
 });
@@ -95,9 +95,9 @@ app.get('/test-outgoing-fetch', async function (_req, res) {
   res.send(data);
 });
 app.get('/test-error', async function (req, res) {
-  const exceptionId = Sentry.captureException(new Error('This is an error'));
+  const exceptionId = MyTraceLight.captureException(new Error('This is an error'));
 
-  await Sentry.flush(2000);
+  await MyTraceLight.flush(2000);
 
   res.send({ exceptionId });
 });
@@ -118,7 +118,7 @@ app.get('/test-local-variables-caught', function (req, res) {
   try {
     throw new Error('Local Variable Error');
   } catch (e) {
-    exceptionId = Sentry.captureException(e);
+    exceptionId = MyTraceLight.captureException(e);
   }
 
   res.send({ exceptionId, randomVariableToRecord });
@@ -126,17 +126,17 @@ app.get('/test-local-variables-caught', function (req, res) {
 
 // @ts-ignore
 app.use(function onError(err, req, res, next) {
-  // The error id is attached to `res.sentry` to be returned
+  // The error id is attached to `res.mytracelight` to be returned
   // and optionally displayed to the user for support.
   res.statusCode = 500;
-  res.end(res.sentry + '\n');
+  res.end(res.mytracelight + '\n');
 });
 
 app.listen(port, () => {
   console.log(`Example app listening on port ${port}`);
 });
 
-Sentry.addEventProcessor(event => {
+MyTraceLight.addEventProcessor(event => {
   global.transactionIds = global.transactionIds || [];
 
   if (event.type === 'transaction') {
@@ -152,7 +152,7 @@ Sentry.addEventProcessor(event => {
 
 export const t = initTRPC.context<Context>().create();
 
-const procedure = t.procedure.use(Sentry.trpcMiddleware({ attachRpcInput: true }));
+const procedure = t.procedure.use(MyTraceLight.trpcMiddleware({ attachRpcInput: true }));
 
 export const appRouter = t.router({
   getSomething: procedure.input(z.string()).query(opts => {

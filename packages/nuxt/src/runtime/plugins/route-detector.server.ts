@@ -1,8 +1,8 @@
-import { debug } from '@sentry/core';
+import { debug } from '@mytracelight/core';
 import { defineNuxtPlugin } from 'nuxt/app';
 import type { NuxtPageSubset } from '../utils/route-extraction';
 import { extractParametrizedRouteFromContext } from '../utils/route-extraction';
-import { setHttpServerSpanRouteAttribute } from '@sentry/server-utils';
+import { setHttpServerSpanRouteAttribute } from '@mytracelight/server-utils';
 
 export default defineNuxtPlugin(nuxtApp => {
   nuxtApp.hooks.hook('app:rendered', async renderContext => {
@@ -10,7 +10,7 @@ export default defineNuxtPlugin(nuxtApp => {
     try {
       // Virtual module registered via addServerTemplate in module.ts (Nuxt v4+)
       // @ts-expect-error - This is a virtual module
-      const { default: importedPagesData } = await import('#sentry/nuxt-pages-data.mjs');
+      const { default: importedPagesData } = await import('#mytracelight/nuxt-pages-data.mjs');
       buildTimePagesData = importedPagesData || [];
       debug.log('Imported build-time pages data:', buildTimePagesData);
     } catch (error) {

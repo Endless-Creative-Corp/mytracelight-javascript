@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import { DurableObject } from 'cloudflare:workers';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   MY_DURABLE_OBJECT: DurableObjectNamespace<MyDurableObjectBase>;
   SVC_ALPHA: DurableObjectNamespace<MyDurableObjectBase>;
   SVC_BETA: DurableObjectNamespace<MyDurableObjectBase>;
@@ -22,17 +22,17 @@ class MyDurableObjectBase extends DurableObject<Env> {
   }
 }
 
-export const MyDurableObject = Sentry.instrumentDurableObjectWithSentry(
+export const MyDurableObject = MyTraceLight.instrumentDurableObjectWithMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1.0,
   }),
   MyDurableObjectBase,
 );
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1.0,
     // Both targets are written in a casing the bindings do not use, and the regex carries the `g`
     // flag, which makes `test()` stateful unless the SDK normalizes it away.

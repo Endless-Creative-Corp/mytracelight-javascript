@@ -1,23 +1,23 @@
-const { loggingTransport, startExpressServerAndSendPortToRunner } = require('@sentry-internal/node-integration-tests');
-const Sentry = require('@sentry/node');
+const { loggingTransport, startExpressServerAndSendPortToRunner } = require('@mytracelight-internal/node-integration-tests');
+const MyTraceLight = require('@mytracelight/node');
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   transport: loggingTransport,
 });
 
-// express must be required after Sentry is initialized
+// express must be required after MyTraceLight is initialized
 const express = require('express');
 
 const app = express();
 
 app.get('/test', (_req, res) => {
-  Sentry.withScope(scope => {
+  MyTraceLight.withScope(scope => {
     scope.setContext('traceData', {
-      ...Sentry.getTraceData(),
-      metaTags: Sentry.getTraceMetaTags(),
+      ...MyTraceLight.getTraceData(),
+      metaTags: MyTraceLight.getTraceMetaTags(),
     });
-    Sentry.captureException(new Error('test error 2'));
+    MyTraceLight.captureException(new Error('test error 2'));
   });
   res.status(200).send();
 });

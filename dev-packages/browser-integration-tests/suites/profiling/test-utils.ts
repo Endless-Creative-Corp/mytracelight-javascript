@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import type { ContinuousThreadCpuProfile, ProfileChunk } from '@sentry/core';
+import type { ContinuousThreadCpuProfile, ProfileChunk } from '@mytracelight/core';
 
 interface ValidateProfileOptions {
   expectedFunctionNames?: string[];
@@ -34,7 +34,7 @@ export function validateProfilePayloadMetadata(profileChunk: ProfileChunk): void
 }
 
 /**
- * Validates the basic structure and content of a Sentry profile.
+ * Validates the basic structure and content of a MyTraceLight profile.
  */
 export function validateProfile(profile: ContinuousThreadCpuProfile, options: ValidateProfileOptions = {}): void {
   const { expectedFunctionNames, minSampleDurationMs } = options;

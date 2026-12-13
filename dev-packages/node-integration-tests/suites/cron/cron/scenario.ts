@@ -1,12 +1,12 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { CronJob } from 'cron';
 
-Sentry.init({
-  dsn: process.env.SENTRY_DSN,
+MyTraceLight.init({
+  dsn: process.env.MYTRACELIGHT_DSN,
   release: '1.0',
 });
 
-const CronJobWithCheckIn = Sentry.cron.instrumentCron(CronJob, 'my-cron-job');
+const CronJobWithCheckIn = MyTraceLight.cron.instrumentCron(CronJob, 'my-cron-job');
 
 let closeNext = false;
 

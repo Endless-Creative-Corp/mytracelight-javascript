@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/nextjs';
+import * as MyTraceLight from '@mytracelight/nextjs';
 
 export function register() {
   if (process.env.NEXT_RUNTIME === 'nodejs' || process.env.NEXT_RUNTIME === 'edge') {
-    Sentry.init({
+    MyTraceLight.init({
       environment: 'qa', // dynamic sampling bias to keep transactions
       dsn: process.env.NEXT_PUBLIC_E2E_TEST_DSN,
       tunnel: `http://localhost:3031/`, // proxy server
@@ -19,4 +19,4 @@ export function register() {
   }
 }
 
-export const onRequestError = Sentry.captureRequestError;
+export const onRequestError = MyTraceLight.captureRequestError;

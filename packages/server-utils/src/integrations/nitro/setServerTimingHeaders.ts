@@ -1,9 +1,9 @@
-import { getTraceData, GLOBAL_OBJ } from '@sentry/core';
+import { getTraceData, GLOBAL_OBJ } from '@mytracelight/core';
 import * as diagnosticsChannel from '../../utils/diagnosticsChannel';
 import type { H3TracingRequestEvent, NitroH3Event } from './nitroTypes';
 
 type GlobalWithServerTiming = typeof GLOBAL_OBJ & {
-  __SENTRY_NITRO_SERVER_TIMING_INSTRUMENTED__?: boolean;
+  __MYTRACELIGHT_NITRO_SERVER_TIMING_INSTRUMENTED__?: boolean;
 };
 
 /**
@@ -16,7 +16,7 @@ type GlobalWithServerTiming = typeof GLOBAL_OBJ & {
  */
 export function captureServerTimingHeaders(): void {
   const globalWithServerTiming = GLOBAL_OBJ as GlobalWithServerTiming;
-  if (globalWithServerTiming.__SENTRY_NITRO_SERVER_TIMING_INSTRUMENTED__) {
+  if (globalWithServerTiming.__MYTRACELIGHT_NITRO_SERVER_TIMING_INSTRUMENTED__) {
     return;
   }
 
@@ -29,7 +29,7 @@ export function captureServerTimingHeaders(): void {
     setServerTimingHeaders((message as H3TracingRequestEvent).event);
   });
 
-  globalWithServerTiming.__SENTRY_NITRO_SERVER_TIMING_INSTRUMENTED__ = true;
+  globalWithServerTiming.__MYTRACELIGHT_NITRO_SERVER_TIMING_INSTRUMENTED__ = true;
 }
 
 /**

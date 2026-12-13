@@ -1,9 +1,9 @@
 import { expect } from '@playwright/test';
 import { getSpanOp, waitForStreamedSpan } from '../../../../utils/spanUtils';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequest, shouldSkipTracingTest } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
 // Duplicate from subject.js
 const query = `query Test{
@@ -13,7 +13,7 @@ const query = `query Test{
   }
 }`;
 
-sentryTest('should update spans for GraphQL fetch requests', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should update spans for GraphQL fetch requests', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   await page.route('**/foo', route => {
@@ -37,7 +37,7 @@ sentryTest('should update spans for GraphQL fetch requests', async ({ getLocalTe
   const [rootSpan, requestSpan] = await Promise.all([rootSpanPromise, requestSpanPromise]);
 
   expect(requestSpan).toMatchObject({
-    name: 'POST sentry-test.io',
+    name: 'POST mytracelight-test.io',
     parent_span_id: rootSpan.span_id,
     span_id: expect.any(String),
     start_timestamp: expect.any(Number),
@@ -47,8 +47,8 @@ sentryTest('should update spans for GraphQL fetch requests', async ({ getLocalTe
     attributes: expect.objectContaining({
       type: { type: 'string', value: 'fetch' },
       'http.request.method': { type: 'string', value: 'POST' },
-      'url.full': { type: 'string', value: 'http://sentry-test.io/foo' },
-      'server.address': { type: 'string', value: 'sentry-test.io' },
+      'url.full': { type: 'string', value: 'http://mytracelight-test.io/foo' },
+      'server.address': { type: 'string', value: 'mytracelight-test.io' },
       'sentry.op': { type: 'string', value: 'http.client' },
       'sentry.origin': { type: 'string', value: 'auto.http.browser' },
       'graphql.document': { type: 'string', value: query },
@@ -56,7 +56,7 @@ sentryTest('should update spans for GraphQL fetch requests', async ({ getLocalTe
   });
 });
 
-sentryTest('should update breadcrumbs for GraphQL fetch requests', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should update breadcrumbs for GraphQL fetch requests', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   await page.route('**/foo', route => {
@@ -81,7 +81,7 @@ sentryTest('should update breadcrumbs for GraphQL fetch requests', async ({ getL
     page,
     event => event.exception?.values?.[0]?.value === 'GraphQL breadcrumb test error',
   );
-  await page.evaluate(() => (window as any).Sentry.captureException(new Error('GraphQL breadcrumb test error')));
+  await page.evaluate(() => (window as any).MyTraceLight.captureException(new Error('GraphQL breadcrumb test error')));
   const eventData = envelopeRequestParser(await eventPromise);
 
   expect(eventData?.breadcrumbs?.length).toBe(1);
@@ -93,7 +93,7 @@ sentryTest('should update breadcrumbs for GraphQL fetch requests', async ({ getL
     data: {
       method: 'POST',
       status_code: 200,
-      url: 'http://sentry-test.io/foo',
+      url: 'http://mytracelight-test.io/foo',
       __span: expect.any(String),
       'graphql.document': query,
       'graphql.operation': 'query Test',

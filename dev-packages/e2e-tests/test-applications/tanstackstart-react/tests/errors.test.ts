@@ -4,7 +4,7 @@ import {
   getSpanOp,
   waitForError,
   waitForStreamedSpan,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 import {
   HTTP_ROUTE,
   SENTRY_OP,
@@ -15,9 +15,9 @@ import {
 } from '@sentry/conventions/attributes';
 import { FUNCTION, HTTP_SERVER, PAGELOAD } from '@sentry/conventions/op';
 
-test('Sends client-side error to Sentry with auto-instrumentation', async ({ page }) => {
+test('Sends client-side error to MyTraceLight with auto-instrumentation', async ({ page }) => {
   const errorEventPromise = waitForError('tanstackstart-react', errorEvent => {
-    return errorEvent?.exception?.values?.[0]?.value === 'Sentry Client Test Error';
+    return errorEvent?.exception?.values?.[0]?.value === 'MyTraceLight Client Test Error';
   });
   const spansPromise = collectStreamedSpansUntilSegment(
     'tanstackstart-react',
@@ -42,7 +42,7 @@ test('Sends client-side error to Sentry with auto-instrumentation', async ({ pag
       values: [
         {
           type: 'Error',
-          value: 'Sentry Client Test Error',
+          value: 'MyTraceLight Client Test Error',
           mechanism: {
             handled: false,
           },
@@ -56,13 +56,13 @@ test('Sends client-side error to Sentry with auto-instrumentation', async ({ pag
   expect(errorEvent.contexts?.trace?.trace_id).toBe(pageloadSpan.trace_id);
 });
 
-test('Sends server-side function error to Sentry with auto-instrumentation', async ({ page }) => {
+test('Sends server-side function error to MyTraceLight with auto-instrumentation', async ({ page }) => {
   const errorEventPromise = waitForError('tanstackstart-react', errorEvent => {
     // The thrown error propagates back to the client over the server-function RPC and is also
     // captured there as an `onunhandledrejection` with the same message. Match on the server-function
     // mechanism so we deterministically pick the server-side event instead of racing the client one.
     return (
-      errorEvent?.exception?.values?.[0]?.value === 'Sentry Server Function Test Error' &&
+      errorEvent?.exception?.values?.[0]?.value === 'MyTraceLight Server Function Test Error' &&
       errorEvent?.exception?.values?.[0]?.mechanism?.type === 'auto.middleware.tanstackstart.server_function'
     );
   });
@@ -86,7 +86,7 @@ test('Sends server-side function error to Sentry with auto-instrumentation', asy
       values: [
         {
           type: 'Error',
-          value: 'Sentry Server Function Test Error',
+          value: 'MyTraceLight Server Function Test Error',
           mechanism: {
             type: 'auto.middleware.tanstackstart.server_function',
             handled: false,
@@ -111,12 +111,12 @@ test('Sends server-side function error to Sentry with auto-instrumentation', asy
   ).toContain(errorEvent.contexts?.trace?.span_id);
 });
 
-test('Sends API route error to Sentry with auto-instrumentation', async ({ page }) => {
+test('Sends API route error to MyTraceLight with auto-instrumentation', async ({ page }) => {
   const errorEventPromise = waitForError('tanstackstart-react', errorEvent => {
     // As with the server-function test, guard against a same-message client-side duplicate by
     // matching the server request mechanism, so we always assert against the server-side event.
     return (
-      errorEvent?.exception?.values?.[0]?.value === 'Sentry API Route Test Error' &&
+      errorEvent?.exception?.values?.[0]?.value === 'MyTraceLight API Route Test Error' &&
       errorEvent?.exception?.values?.[0]?.mechanism?.type === 'auto.middleware.tanstackstart.request'
     );
   });
@@ -135,7 +135,7 @@ test('Sends API route error to Sentry with auto-instrumentation', async ({ page 
       values: [
         {
           type: 'Error',
-          value: 'Sentry API Route Test Error',
+          value: 'MyTraceLight API Route Test Error',
           mechanism: {
             type: 'auto.middleware.tanstackstart.request',
             handled: false,
@@ -158,13 +158,13 @@ test('Sends API route error to Sentry with auto-instrumentation', async ({ page 
   ).toContain(errorEvent.contexts?.trace?.span_id);
 });
 
-// the sentry global middleware does not capture errors from SSR loader errors since they are serialized before they reach the middleware layer
-// this test verifies that the error is in fact not sent to Sentry
-test('Does not send SSR loader error to Sentry', async ({ baseURL, page }) => {
+// the mytracelight global middleware does not capture errors from SSR loader errors since they are serialized before they reach the middleware layer
+// this test verifies that the error is in fact not sent to MyTraceLight
+test('Does not send SSR loader error to MyTraceLight', async ({ baseURL, page }) => {
   let errorEventOccurred = false;
 
   waitForError('tanstackstart-react', event => {
-    if (!event.type && event.exception?.values?.[0]?.value === 'Sentry SSR Test Error') {
+    if (!event.type && event.exception?.values?.[0]?.value === 'MyTraceLight SSR Test Error') {
       errorEventOccurred = true;
     }
     return false;

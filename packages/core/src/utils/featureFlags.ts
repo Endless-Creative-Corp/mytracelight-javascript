@@ -13,7 +13,7 @@ import { getActiveSpan, spanToStaticSpanJSON } from './spanUtils';
 export type FeatureFlag = { readonly flag: string; readonly result: boolean };
 
 /**
- * Max size of the LRU flag buffer stored in Sentry scope and event contexts.
+ * Max size of the LRU flag buffer stored in MyTraceLight scope and event contexts.
  */
 export const _INTERNAL_FLAG_BUFFER_SIZE = 100;
 

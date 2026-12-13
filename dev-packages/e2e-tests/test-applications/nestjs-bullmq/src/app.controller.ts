@@ -1,6 +1,6 @@
 import { Controller, Get, Param } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bullmq';
-import { getActiveSpan, getIsolationScope, getRootSpan } from '@sentry/nestjs';
+import { getActiveSpan, getIsolationScope, getRootSpan } from '@mytracelight/nestjs';
 import { Queue } from 'bullmq';
 
 @Controller()

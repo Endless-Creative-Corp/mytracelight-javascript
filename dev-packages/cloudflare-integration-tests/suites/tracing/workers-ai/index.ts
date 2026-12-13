@@ -1,17 +1,17 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import { MockAi } from './mocks';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
 // Stands in for the `env.AI` binding: the binding object exists before the request, but is only
 // reachable through `env` inside the handler.
 const aiBinding = new MockAi();
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1.0,
     // Responses only. Asserting that prompts are *absent* is what makes this suite fail if the
     // binding is ever wrapped before the SDK is initialized again, since the fallback collects both.
@@ -19,17 +19,17 @@ export default Sentry.withSentry(
   }),
   {
     async fetch(request) {
-      // Wrapped in-request, mirroring how `@sentry/cloudflare` instruments `env.AI` on first
-      // property access: after `withSentry` has initialized the SDK, so `dataCollection.genAI`
+      // Wrapped in-request, mirroring how `@mytracelight/cloudflare` instruments `env.AI` on first
+      // property access: after `withMyTraceLight` has initialized the SDK, so `dataCollection.genAI`
       // is visible when recording options are resolved.
-      const ai = Sentry.instrumentWorkersAiClient(aiBinding);
+      const ai = MyTraceLight.instrumentWorkersAiClient(aiBinding);
 
       const url = new URL(request.url);
 
       if (url.pathname === '/error') {
         // The Workers AI integration deliberately does not call `captureException` itself.
         // A failing `run` must bubble up out of the handler so the top-level Cloudflare
-        // instrumentation reports it instead — showing up in Sentry exactly once.
+        // instrumentation reports it instead — showing up in MyTraceLight exactly once.
         const result = await ai.run('error-model', { prompt: 'Hello' });
         return new Response(JSON.stringify(result));
       }

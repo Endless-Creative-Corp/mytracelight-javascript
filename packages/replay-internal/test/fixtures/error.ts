@@ -1,4 +1,4 @@
-import type { Event } from '@sentry/core';
+import type { Event } from '@mytracelight/core';
 
 export function Error(obj?: Event): any {
   const timestamp = Date.now() / 1000;
@@ -50,11 +50,11 @@ export function Error(obj?: Event): any {
         'ExtraErrorData',
         'BrowserTracing',
       ],
-      name: 'sentry.javascript.react',
+      name: 'mytracelight.javascript.react',
       version: '7.18.0',
       packages: [
         {
-          name: 'npm:@sentry/react',
+          name: 'npm:@mytracelight/react',
           version: '7.18.0',
         },
       ],
@@ -62,7 +62,7 @@ export function Error(obj?: Event): any {
     tags: {
       // {{{
       organization: '1',
-      'organization.slug': 'sentry-emerging-tech',
+      'organization.slug': 'mytracelight-emerging-tech',
       plan: 'am1_business_ent_auf',
       'plan.name': 'Business',
       'plan.max_members': 'null',
@@ -72,14 +72,14 @@ export function Error(obj?: Event): any {
     }, // }}}
     user: {
       ip_address: '0.0.0.0',
-      email: 'billy@sentry.io',
+      email: 'billy@mytracelight.my.id',
       id: '1',
       name: 'Billy Vong',
     },
     contexts: {
       organization: {
         id: '1',
-        slug: 'sentry-emerging-tech',
+        slug: 'mytracelight-emerging-tech',
       },
       Error: {},
     },

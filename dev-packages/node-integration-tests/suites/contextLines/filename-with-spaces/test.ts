@@ -23,11 +23,11 @@ describe('ContextLines integration - filename with spaces', () => {
                         filename: expect.stringMatching(
                           mode === 'esm' ? /\/scenario with space.mjs$/ : /\/scenario with space.cjs$/,
                         ),
-                        context_line: "Sentry.captureException(new Error('Test Error'));",
+                        context_line: "MyTraceLight.captureException(new Error('Test Error'));",
                         pre_context:
                           mode === 'esm'
-                            ? ["import * as Sentry from '@sentry/node';", '']
-                            : ["const Sentry = require('@sentry/node');", ''],
+                            ? ["import * as MyTraceLight from '@mytracelight/node';", '']
+                            : ["const MyTraceLight = require('@mytracelight/node');", ''],
                         post_context: ['', '// some more post context'],
                         colno: 25,
                         lineno: 3,

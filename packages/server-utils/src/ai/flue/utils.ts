@@ -1,4 +1,4 @@
-import type { LRUMap, Span } from '@sentry/core';
+import type { LRUMap, Span } from '@mytracelight/core';
 import {
   captureException,
   isObjectLike,
@@ -6,7 +6,7 @@ import {
   startInactiveSpan,
   stringify,
   withActiveSpan,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import {
   GEN_AI_CONVERSATION_ID,
   GEN_AI_OPERATION_NAME,
@@ -111,7 +111,7 @@ export function startToolSpan(
         : {}),
     },
   });
-  // Again after start, so the Flue id wins over one from `Sentry.setConversationId()`, as on the agent and chat spans.
+  // Again after start, so the Flue id wins over one from `MyTraceLight.setConversationId()`, as on the agent and chat spans.
   if (observation.conversationId) {
     span.setAttribute(GEN_AI_CONVERSATION_ID, observation.conversationId);
   }

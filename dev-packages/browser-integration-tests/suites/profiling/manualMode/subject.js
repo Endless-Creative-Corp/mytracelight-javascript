@@ -1,11 +1,11 @@
-import * as Sentry from '@sentry/browser';
-import { browserProfilingIntegration } from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
+import { browserProfilingIntegration } from '@mytracelight/browser';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
-Sentry.init({
+MyTraceLight.init({
   traceLifecycle: 'static',
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   integrations: [browserProfilingIntegration()],
   tracesSampleRate: 1,
   profileSessionSampleRate: 1,
@@ -49,7 +49,7 @@ function notProfiledFib(n) {
 
 // Adding setTimeout to ensure we cross the sampling interval to avoid flakes
 
-Sentry.uiProfiler.startProfiler();
+MyTraceLight.uiProfiler.startProfiler();
 
 fibonacci(40);
 await new Promise(resolve => setTimeout(resolve, 25));
@@ -58,7 +58,7 @@ await new Promise(resolve => setTimeout(resolve, 25));
 largeSum(2_500_000);
 await new Promise(resolve => setTimeout(resolve, 25));
 
-Sentry.uiProfiler.stopProfiler();
+MyTraceLight.uiProfiler.stopProfiler();
 
 // ---
 
@@ -67,12 +67,12 @@ await new Promise(resolve => setTimeout(resolve, 25));
 
 // ---
 
-Sentry.uiProfiler.startProfiler();
+MyTraceLight.uiProfiler.startProfiler();
 
 fibonacci2(40);
 await new Promise(resolve => setTimeout(resolve, 25));
 
-Sentry.uiProfiler.stopProfiler();
+MyTraceLight.uiProfiler.stopProfiler();
 
-const client = Sentry.getClient();
+const client = MyTraceLight.getClient();
 await client?.flush(8000);

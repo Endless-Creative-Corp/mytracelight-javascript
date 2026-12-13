@@ -5,8 +5,8 @@ import {
   MESSAGING_OPERATION_NAME,
   MESSAGING_SYSTEM,
 } from '@sentry/conventions/attributes';
-import type { Span } from '@sentry/core';
-import { getIsolationScope, spanToJSON } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
+import { getIsolationScope, spanToJSON } from '@mytracelight/core';
 
 // OTel Messaging semantic convention attribute keys
 
@@ -14,7 +14,7 @@ const ATTR_MESSAGING_CONSUMER_GROUP_NAME = 'messaging.consumer.group.name';
 const ATTR_MESSAGING_MESSAGE_DELIVERY_COUNT = 'messaging.message.delivery_count';
 
 // Marker attribute to track enriched spans for cleanup
-const ATTR_SENTRY_QUEUE_ENRICHED = 'sentry.queue.enriched';
+const ATTR_MYTRACELIGHT_QUEUE_ENRICHED = 'sentry.queue.enriched';
 
 /**
  * Checks if the incoming request is a Vercel Queue consumer callback (push mode)
@@ -66,7 +66,7 @@ export function maybeEnrichQueueConsumerSpan(span: Span): void {
   }
 
   // Mark span so we can clean up marker on spanEnd
-  span.setAttribute(ATTR_SENTRY_QUEUE_ENRICHED, true);
+  span.setAttribute(ATTR_MYTRACELIGHT_QUEUE_ENRICHED, true);
 }
 
 /**
@@ -109,7 +109,7 @@ export function maybeEnrichQueueProducerSpan(span: Span): void {
   span.setAttribute(MESSAGING_OPERATION_NAME, 'send');
 
   // Mark span so we can clean up marker on spanEnd
-  span.setAttribute(ATTR_SENTRY_QUEUE_ENRICHED, true);
+  span.setAttribute(ATTR_MYTRACELIGHT_QUEUE_ENRICHED, true);
 }
 
 /**
@@ -117,8 +117,8 @@ export function maybeEnrichQueueProducerSpan(span: Span): void {
  */
 export function maybeCleanupQueueSpan(span: Span): void {
   const spanData = spanToJSON(span).attributes;
-  if (spanData?.[ATTR_SENTRY_QUEUE_ENRICHED]) {
-    span.setAttribute(ATTR_SENTRY_QUEUE_ENRICHED, undefined);
+  if (spanData?.[ATTR_MYTRACELIGHT_QUEUE_ENRICHED]) {
+    span.setAttribute(ATTR_MYTRACELIGHT_QUEUE_ENRICHED, undefined);
   }
 }
 

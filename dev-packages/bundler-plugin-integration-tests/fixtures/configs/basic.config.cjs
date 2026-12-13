@@ -1,4 +1,4 @@
-exports.sentryConfig = {
+exports.mytracelightConfig = {
   telemetry: false,
   authToken: "fake-auth",
   org: "fake-org",

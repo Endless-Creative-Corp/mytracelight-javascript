@@ -1,8 +1,8 @@
-import * as SentryCore from '@sentry/core';
-import * as SentryCoreServer from '@sentry/core/server';
+import * as MyTraceLightCore from '@mytracelight/core';
+import * as MyTraceLightCoreServer from '@mytracelight/core/server';
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 import type { NitroTask, NitroTaskRegistry } from '../../../src/integrations/nitro/nitroTypes';
-import { setupSentryNitroApp } from '../../../src/integrations/nitro/runtimePlugin';
+import { setupMyTraceLightNitroApp } from '../../../src/integrations/nitro/runtimePlugin';
 
 const taskEvent = { name: 'db:cleanup', payload: {}, context: {} };
 
@@ -18,16 +18,16 @@ function createTasks(task: NitroTask): NitroTaskRegistry & { 'db:cleanup': { res
   return { 'db:cleanup': { resolve: () => Promise.resolve(task) } };
 }
 
-describe('setupSentryNitroApp', () => {
+describe('setupMyTraceLightNitroApp', () => {
   let captureExceptionSpy: MockInstance;
 
   beforeEach(() => {
-    captureExceptionSpy = vi.spyOn(SentryCore, 'captureException').mockImplementation(() => 'id');
-    vi.spyOn(SentryCoreServer, 'flushIfServerless').mockResolvedValue(undefined);
-    vi.spyOn(SentryCore, 'getClient').mockReturnValue({
+    captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException').mockImplementation(() => 'id');
+    vi.spyOn(MyTraceLightCoreServer, 'flushIfServerless').mockResolvedValue(undefined);
+    vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue({
       getOptions: () => ({}),
       getIntegrationByName: () => undefined,
-    } as unknown as SentryCore.Client);
+    } as unknown as MyTraceLightCore.Client);
   });
 
   afterEach(() => {
@@ -38,7 +38,7 @@ describe('setupSentryNitroApp', () => {
     const nitroApp = createNitroApp();
     const error = new Error('Database unavailable');
 
-    setupSentryNitroApp(nitroApp, {});
+    setupMyTraceLightNitroApp(nitroApp, {});
     await nitroApp.callHook('error', error, { event: { req: { method: 'GET', url: 'http://localhost/api' } } });
 
     expect(captureExceptionSpy).toHaveBeenCalledWith(error, {
@@ -51,7 +51,7 @@ describe('setupSentryNitroApp', () => {
     const error = new Error('Task failed');
     const tasks = createTasks({ run: () => Promise.reject(error) });
 
-    setupSentryNitroApp(createNitroApp(), tasks);
+    setupMyTraceLightNitroApp(createNitroApp(), tasks);
     const handler = await tasks['db:cleanup'].resolve();
 
     await expect(handler.run(taskEvent)).rejects.toBe(error);
@@ -67,7 +67,7 @@ describe('setupSentryNitroApp', () => {
       run: () => Promise.resolve({ result: 'ok' }),
     } as NitroTask);
 
-    setupSentryNitroApp(createNitroApp(), tasks);
+    setupMyTraceLightNitroApp(createNitroApp(), tasks);
     const handler = (await tasks['db:cleanup'].resolve()) as NitroTask & { meta: unknown };
 
     await expect(handler.run(taskEvent)).resolves.toEqual({ result: 'ok' });
@@ -79,7 +79,7 @@ describe('setupSentryNitroApp', () => {
     const error = new Error('Task failed');
     const tasks = createTasks({ run: () => Promise.reject(error) });
 
-    setupSentryNitroApp(createNitroApp(), tasks);
+    setupMyTraceLightNitroApp(createNitroApp(), tasks);
     await tasks['db:cleanup'].resolve();
     const handler = await tasks['db:cleanup'].resolve();
 
@@ -88,11 +88,11 @@ describe('setupSentryNitroApp', () => {
   });
 
   it('runs a task outside a span in its own isolation scope and trace', async () => {
-    const withIsolationScopeSpy = vi.spyOn(SentryCore, 'withIsolationScope');
-    const startNewTraceSpy = vi.spyOn(SentryCore, 'startNewTrace');
+    const withIsolationScopeSpy = vi.spyOn(MyTraceLightCore, 'withIsolationScope');
+    const startNewTraceSpy = vi.spyOn(MyTraceLightCore, 'startNewTrace');
     const tasks = createTasks({ run: () => Promise.resolve({ result: 'ok' }) });
 
-    setupSentryNitroApp(createNitroApp(), tasks);
+    setupMyTraceLightNitroApp(createNitroApp(), tasks);
     const handler = await tasks['db:cleanup'].resolve();
 
     await expect(handler.run(taskEvent)).resolves.toEqual({ result: 'ok' });
@@ -101,12 +101,12 @@ describe('setupSentryNitroApp', () => {
   });
 
   it('runs a task inside a span in the trace of that span', async () => {
-    vi.spyOn(SentryCore, 'getActiveSpan').mockReturnValue({} as SentryCore.Span);
-    const withIsolationScopeSpy = vi.spyOn(SentryCore, 'withIsolationScope');
-    const startNewTraceSpy = vi.spyOn(SentryCore, 'startNewTrace');
+    vi.spyOn(MyTraceLightCore, 'getActiveSpan').mockReturnValue({} as MyTraceLightCore.Span);
+    const withIsolationScopeSpy = vi.spyOn(MyTraceLightCore, 'withIsolationScope');
+    const startNewTraceSpy = vi.spyOn(MyTraceLightCore, 'startNewTrace');
     const tasks = createTasks({ run: () => Promise.resolve({ result: 'ok' }) });
 
-    setupSentryNitroApp(createNitroApp(), tasks);
+    setupMyTraceLightNitroApp(createNitroApp(), tasks);
     const handler = await tasks['db:cleanup'].resolve();
 
     await expect(handler.run(taskEvent)).resolves.toEqual({ result: 'ok' });
@@ -117,7 +117,7 @@ describe('setupSentryNitroApp', () => {
   it('skips tasks without a handler', () => {
     const tasks: NitroTaskRegistry = { 'db:cleanup': { resolve: undefined } };
 
-    expect(() => setupSentryNitroApp(createNitroApp(), tasks)).not.toThrow();
+    expect(() => setupMyTraceLightNitroApp(createNitroApp(), tasks)).not.toThrow();
     expect(tasks['db:cleanup']?.resolve).toBeUndefined();
   });
 });

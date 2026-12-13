@@ -1,1 +1,1 @@
-export * from '@sentry/bundler-plugins/rollup';
+export * from '@mytracelight/bundler-plugins/rollup';

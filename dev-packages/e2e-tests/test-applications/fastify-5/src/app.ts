@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyPluginOptions, FastifyReply, FastifyRequest } from 'fastify';
 import { fastify } from 'fastify';
 import * as http from 'node:http';
-import * as Sentry from './sentry';
+import * as MyTraceLight from './mytracelight';
 
 export const app = fastify();
 const port2 = 3040;
@@ -36,17 +36,17 @@ app.get<{ Params: { id: string } }>('/test-outgoing-fetch/:id', async function (
 });
 
 app.get('/test-transaction', async function (req, res) {
-  Sentry.startSpan({ name: 'test-span' }, () => {
-    Sentry.startSpan({ name: 'child-span' }, () => {});
+  MyTraceLight.startSpan({ name: 'test-span' }, () => {
+    MyTraceLight.startSpan({ name: 'child-span' }, () => {});
   });
 
   res.send({});
 });
 
 app.get('/test-error', async function (req, res) {
-  const exceptionId = Sentry.captureException(new Error('This is an error'));
+  const exceptionId = MyTraceLight.captureException(new Error('This is an error'));
 
-  await Sentry.flush(2000);
+  await MyTraceLight.flush(2000);
 
   res.send({ exceptionId });
 });
@@ -67,7 +67,7 @@ app.register((childApp: FastifyInstance, _options: FastifyPluginOptions, next: (
 });
 
 app.get('/test-error-not-captured', async function () {
-  // This error will not be captured by Sentry
+  // This error will not be captured by MyTraceLight
   throw new Error('This is an error that will not be captured');
 });
 
@@ -100,15 +100,15 @@ app.get('/test-outgoing-http-external-disallowed', async function (req, res) {
 });
 
 app.get('/test-log', function (_req, res) {
-  Sentry.logger.debug('Accessed /test-log route');
+  MyTraceLight.logger.debug('Accessed /test-log route');
   res.send({ message: 'Log sent' });
 });
 
 app.get<{ Params: { id: string } }>('/test-isolation/:id', async function (req, res) {
-  Sentry.setTag('isolation-id', req.params.id);
+  MyTraceLight.setTag('isolation-id', req.params.id);
   // Lets the concurrent requests of the isolation test overlap.
   await new Promise(resolve => setTimeout(resolve, 200));
-  Sentry.captureException(new Error(`Isolated error ${req.params.id}`));
+  MyTraceLight.captureException(new Error(`Isolated error ${req.params.id}`));
   res.send({});
 });
 
@@ -117,7 +117,7 @@ app.post('/test-post', function (req, res) {
 });
 
 app.get('/flush', async function (_req, res) {
-  await Sentry.flush();
+  await MyTraceLight.flush();
   res.send({ ok: true });
 });
 

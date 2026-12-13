@@ -1,13 +1,13 @@
 import { channel } from 'node:diagnostics_channel';
-import type * as SentryCore from '@sentry/core';
-import { remixV3Channels } from '@sentry/server-utils/orchestrion/config';
+import type * as MyTraceLightCore from '@mytracelight/core';
+import { remixV3Channels } from '@mytracelight/server-utils/orchestrion/config';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const captureException = vi.fn();
 
 // Only `captureException` is replaced; the middleware needs the rest for real.
-vi.mock('@sentry/core', async importOriginal => ({
-  ...(await importOriginal<typeof SentryCore>()),
+vi.mock('@mytracelight/core', async importOriginal => ({
+  ...(await importOriginal<typeof MyTraceLightCore>()),
   captureException: (...args: unknown[]) => captureException(...args),
   // Runs the callback as is, so the spy on `console.error` below sees the call.
   consoleSandbox: (callback: () => unknown) => callback(),
@@ -17,7 +17,7 @@ const TUNNEL_URL = 'http://localhost/fdv680';
 const tunnelResponse = new Response(null, { status: 200 });
 
 // Answers only `TUNNEL_URL`, like a server with the managed tunnel at that path.
-vi.mock('@sentry/core/server', () => ({
+vi.mock('@mytracelight/core/server', () => ({
   handleServedTunnelRequest: (request: Request) =>
     request.url === TUNNEL_URL ? Promise.resolve(tunnelResponse) : undefined,
 }));
@@ -75,7 +75,7 @@ describe('instrumentRemixV3', () => {
 
   it('leaves an options object it cannot write to alone, without crashing the app', async () => {
     // Node rethrows an exception from a channel subscriber as an uncaught exception, so an unguarded
-    // write here would take down an app that runs fine without Sentry.
+    // write here would take down an app that runs fine without MyTraceLight.
     const uncaught: Error[] = [];
     const onUncaught = (error: Error): void => void uncaught.push(error);
     process.on('uncaughtException', onUncaught);

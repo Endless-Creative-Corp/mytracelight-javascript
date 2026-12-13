@@ -5,7 +5,7 @@ vi.mock('oxc-parser', () => {
 });
 
 const MESSAGE =
-  '[@sentry/bundler-plugins] Could not load `oxc-parser` for this platform. ' +
+  '[@mytracelight/bundler-plugins] Could not load `oxc-parser` for this platform. ' +
   'Modules that need it will not be auto-instrumented.';
 
 describe('the rewriter without `oxc-parser`', () => {

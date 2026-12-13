@@ -1,6 +1,6 @@
 import { Worker } from 'node:worker_threads';
-import type { CollectBehavior, Event, EventHint, Exception, IntegrationFn } from '@sentry/core';
-import { debug, defineIntegration, getClient } from '@sentry/core';
+import type { CollectBehavior, Event, EventHint, Exception, IntegrationFn } from '@mytracelight/core';
+import { debug, defineIntegration, getClient } from '@mytracelight/core';
 import type { NodeClient } from '../../sdk/client';
 import { isDebuggerEnabled } from '../../utils/debug';
 import type { FrameVariables, LocalVariablesIntegrationOptions, LocalVariablesWorkerArgs } from './common';
@@ -34,7 +34,7 @@ export const localVariablesAsyncIntegration = /* @__PURE__ */ defineIntegration(
     const frames = (exception.stacktrace?.frames || []).filter(frame => frame.function !== 'new Promise');
 
     for (let i = 0; i < frames.length; i++) {
-      // Sentry frames are in reverse order
+      // MyTraceLight frames are in reverse order
       const frameIndex = frames.length - i - 1;
 
       const frameLocalVariables = localVariables[i];

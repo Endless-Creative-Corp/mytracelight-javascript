@@ -1,4 +1,4 @@
-import { findClassesExtending, type ProgramBody } from '@sentry/bundler-plugins/rewriter';
+import { findClassesExtending, type ProgramBody } from '@mytracelight/bundler-plugins/rewriter';
 
 /**
  * Find top-level classes that (transitively, within this module) extend

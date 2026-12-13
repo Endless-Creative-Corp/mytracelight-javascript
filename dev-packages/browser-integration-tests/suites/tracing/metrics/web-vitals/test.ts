@@ -8,11 +8,11 @@ import {
 } from '@sentry/conventions/attributes';
 import type { Route } from '@playwright/test';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest, waitForLcpCandidate } from '../../../../utils/helpers';
 import { getSpanOp, waitForStreamedSpan } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
 /**
  * Bit of an odd test but we previously ran into cases where we would report TTFB > (LCP, FCP, FP)
@@ -21,15 +21,15 @@ sentryTest.skip(shouldSkipTracingTest());
  * The problem is: We don't always get valid TTFB from the web-vitals library, so we skip the test if that's the case.
  * Note: There is another test that covers that we actually report TTFB if it is valid (@see ../web-vitals-lcp/test.ts).
  */
-sentryTest('paint web vitals values are greater than TTFB', async ({ browserName, getLocalTestUrl, page }) => {
+mytracelightTest('paint web vitals values are greater than TTFB', async ({ browserName, getLocalTestUrl, page }) => {
   // Only run in chromium to ensure all vitals are present
   if (browserName !== 'chromium') {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
   page.route('**', route => route.continue());
   page.route('**/library/image.png', async (route: Route) => {
-    return route.fulfill({ path: `${__dirname}/assets/sentry-logo-600x179.png` });
+    return route.fulfill({ path: `${__dirname}/assets/mytracelight-logo-600x179.png` });
   });
 
   const url = await getLocalTestUrl({ testDir: __dirname });
@@ -50,7 +50,7 @@ sentryTest('paint web vitals values are greater than TTFB', async ({ browserName
     // logging the skip reason so that we at least can check for that in CI logs
     // eslint-disable-next-line no-console
     console.log('SKIPPING: TTFB is not reported');
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
   const lcpValue = lcpSpan.attributes[BROWSER_WEB_VITAL_LCP_VALUE]?.value;
@@ -67,7 +67,7 @@ sentryTest('paint web vitals values are greater than TTFB', async ({ browserName
   expect(fpValue).toBeGreaterThanOrEqual(ttfbValue!);
 });
 
-sentryTest(
+mytracelightTest(
   'captures time origin and navigation activationStart as span attributes',
   async ({ getLocalTestUrl, page }) => {
     // Only run in chromium to ensure all vitals are present

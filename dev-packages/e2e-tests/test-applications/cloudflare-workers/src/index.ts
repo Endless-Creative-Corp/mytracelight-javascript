@@ -10,19 +10,19 @@
  *
  * Learn more at https://developers.cloudflare.com/workers/
  */
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import { DurableObject } from 'cloudflare:workers';
 
 class MyDurableObjectBase extends DurableObject<Env> {
   private throwOnExit = new WeakMap<WebSocket, Error>();
   async throwException(): Promise<void> {
-    throw new Error('Should be recorded in Sentry.');
+    throw new Error('Should be recorded in MyTraceLight.');
   }
 
   async alarm(): Promise<void> {
     const action = await this.ctx.storage.get<string>('alarm-action');
     if (action === 'throw') {
-      throw new Error('Alarm error captured by Sentry');
+      throw new Error('Alarm error captured by MyTraceLight');
     }
   }
 
@@ -59,9 +59,9 @@ class MyDurableObjectBase extends DurableObject<Env> {
 
   webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): void | Promise<void> {
     if (message === 'throwException') {
-      throw new Error('Should be recorded in Sentry: webSocketMessage');
+      throw new Error('Should be recorded in MyTraceLight: webSocketMessage');
     } else if (message === 'throwOnExit') {
-      this.throwOnExit.set(ws, new Error('Should be recorded in Sentry: webSocketClose'));
+      this.throwOnExit.set(ws, new Error('Should be recorded in MyTraceLight: webSocketClose'));
     }
   }
 
@@ -74,7 +74,7 @@ class MyDurableObjectBase extends DurableObject<Env> {
   }
 }
 
-export const MyDurableObject = Sentry.instrumentDurableObjectWithSentry(
+export const MyDurableObject = MyTraceLight.instrumentDurableObjectWithMyTraceLight(
   (env: Env) => ({
     traceLifecycle: env.E2E_TEST_TRACE_LIFECYCLE === 'static' ? 'static' : undefined,
     dsn: env.E2E_TEST_DSN,
@@ -89,7 +89,7 @@ export const MyDurableObject = Sentry.instrumentDurableObjectWithSentry(
   MyDurableObjectBase,
 );
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
     traceLifecycle: env.E2E_TEST_TRACE_LIFECYCLE === 'static' ? 'static' : undefined,
     dsn: env.E2E_TEST_DSN,
@@ -113,13 +113,13 @@ export default Sentry.withSentry(
             try {
               await stub.throwException();
             } catch (e) {
-              //We will catch this to be sure not to log inside withSentry
+              //We will catch this to be sure not to log inside withMyTraceLight
               return new Response(null, { status: 500 });
             }
           }
           break;
         case '/throwException':
-          throw new Error('To be recorded in Sentry.');
+          throw new Error('To be recorded in MyTraceLight.');
         default:
           if (url.pathname.startsWith('/pass-to-object/')) {
             const id = env.MY_DURABLE_OBJECT.idFromName('foo');

@@ -1,9 +1,9 @@
 import { ApolloServer } from '@apollo/server';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import gql from 'graphql-tag';
 
 export function createApolloServer() {
-  return Sentry.startSpan({ name: 'Test Server Start' }, () => {
+  return MyTraceLight.startSpan({ name: 'Test Server Start' }, () => {
     return new ApolloServer({
       typeDefs: gql`
         type Query {

@@ -16,7 +16,7 @@ describe('require-exception-mechanism', () => {
         { code: "captureException(e, { mechanism: { handled: false, type: 'auto.http.express' } });" },
         { code: "captureException(e, { mechanism: { type: 'auto.http.express', handled: true, data: {} } });" },
         { code: "scope.captureException(e, { mechanism: { handled: false, type: 'auto.http.express' } });" },
-        { code: "Sentry.captureException(e, { ...hint, mechanism: { handled: false, type: 'auto.http.express' } });" },
+        { code: "MyTraceLight.captureException(e, { ...hint, mechanism: { handled: false, type: 'auto.http.express' } });" },
         { code: "captureException(e, { 'mechanism': { 'handled': false, 'type': 'auto.http.express' } });" },
         { code: 'captureException(e, { mechanism: MECHANISM });' },
         { code: 'captureException(e, { mechanism: getMechanism(e) });' },

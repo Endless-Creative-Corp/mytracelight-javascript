@@ -1,9 +1,9 @@
-import * as Sentry from '@sentry/react';
+import * as MyTraceLight from '@mytracelight/react';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import Index from './pages/Index';
 
-Sentry.init({
+MyTraceLight.init({
   environment: 'qa', // dynamic sampling bias to keep transactions
   dsn: process.env.REACT_APP_E2E_TEST_DSN,
   release: 'e2e-test',
@@ -11,10 +11,10 @@ Sentry.init({
 });
 
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement, {
-  onUncaughtError: Sentry.reactErrorHandler((error, errorInfo) => {
+  onUncaughtError: MyTraceLight.reactErrorHandler((error, errorInfo) => {
     console.warn(error, errorInfo);
   }),
-  onCaughtError: Sentry.reactErrorHandler((error, errorInfo) => {
+  onCaughtError: MyTraceLight.reactErrorHandler((error, errorInfo) => {
     console.warn(error, errorInfo);
   }),
 });

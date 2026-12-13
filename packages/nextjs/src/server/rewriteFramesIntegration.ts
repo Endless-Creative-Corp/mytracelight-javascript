@@ -1,9 +1,9 @@
-import type { IntegrationFn, StackFrame } from '@sentry/core';
+import type { IntegrationFn, StackFrame } from '@mytracelight/core';
 import {
   defineIntegration,
   escapeStringForRegex,
   rewriteFramesIntegration as originalRewriteFramesIntegration,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import * as path from 'path';
 
 const globalWithInjectedValues = global as typeof global & {

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getSpanOp, waitForError } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp, waitForError } from '@mytracelight-internal/test-utils';
 
 async function collectDbSpans() {
   // The `/api/db-test` trace is only complete once its `db.query` children have arrived, not merely

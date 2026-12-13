@@ -1,5 +1,5 @@
 import { cloudflare } from '@cloudflare/vite-plugin';
-import { sentryCloudflareVitePlugin } from '@sentry/cloudflare/vite';
+import { mytracelightCloudflareVitePlugin } from '@mytracelight/cloudflare/vite';
 import { defineConfig } from 'vite';
 import { supports } from '../../runtime';
 
@@ -12,6 +12,6 @@ export default defineConfig({
         ? {}
         : { compatibility_date: '2025-06-17', compatibility_flags: ['new_module_registry'] },
     }),
-    sentryCloudflareVitePlugin(),
+    mytracelightCloudflareVitePlugin(),
   ],
 });

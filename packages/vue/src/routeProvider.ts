@@ -1,5 +1,5 @@
-import type { RouteProvider } from '@sentry/browser';
-import { createUrlRouteProvider } from '@sentry/browser';
+import type { RouteProvider } from '@mytracelight/browser';
+import { createUrlRouteProvider } from '@mytracelight/browser';
 import type { Route } from './router';
 import type { Vue } from './types';
 
@@ -25,7 +25,7 @@ interface AppWithRouter {
  * Builds a route provider from a `vue-router` instance, however the SDK got hold of one.
  *
  * The router is looked up per call rather than captured once, because `app.use(router)` may run
- * either side of `Sentry.init()` and only the app itself is guaranteed to exist by then.
+ * either side of `MyTraceLight.init()` and only the app itself is guaranteed to exist by then.
  */
 export function createVueRouteProvider(getRouter: () => InstalledRouter | undefined): RouteProvider {
   return createUrlRouteProvider(url => {

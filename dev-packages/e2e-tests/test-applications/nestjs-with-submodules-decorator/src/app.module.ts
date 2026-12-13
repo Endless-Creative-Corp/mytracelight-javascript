@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
-import { SentryModule } from '@sentry/nestjs/setup';
+import { MyTraceLightModule } from '@mytracelight/nestjs/setup';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ExampleWrappedGlobalFilter } from './example-global.filter';
@@ -12,7 +12,7 @@ import { ExampleSpecificFilter } from './example-specific.filter';
 @Module({
   imports: [
     ExampleModuleGlobalFilterRegisteredFirst,
-    SentryModule.forRoot(),
+    MyTraceLightModule.forRoot(),
     ExampleModuleGlobalFilter,
     ExampleModuleLocalFilter,
   ],

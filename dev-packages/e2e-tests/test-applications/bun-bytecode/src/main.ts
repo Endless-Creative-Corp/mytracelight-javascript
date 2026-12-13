@@ -1,9 +1,9 @@
 /**
- * Verifies that @sentry/bun can be compiled with `bun build --compile --bytecode` without crashing at runtime.
+ * Verifies that @mytracelight/bun can be compiled with `bun build --compile --bytecode` without crashing at runtime.
  */
-import * as Sentry from '@sentry/bun';
+import * as MyTraceLight from '@mytracelight/bun';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: 'https://username@domain/123',
   tracesSampleRate: 0,
 });

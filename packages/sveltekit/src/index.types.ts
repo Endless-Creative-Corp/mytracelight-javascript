@@ -5,7 +5,7 @@
 // We export everything from both the client part of the SDK and from the server part.
 // Some of the exports collide, which is not allowed, unless we redefine the colliding
 // exports in this file - which we do below.
-import type { Client, Integration, Options, StackParser } from '@sentry/core';
+import type { Client, Integration, Options, StackParser } from '@mytracelight/core';
 import type { AnyErrorHandler } from './common/handleErrorTypes';
 import type * as clientSdk from './client';
 import type * as serverSdk from './server';
@@ -15,26 +15,26 @@ export * from './server';
 export * from './worker';
 
 // Use the ./server version of some functions that are also exported from ./worker
-export { sentryHandle } from './server';
+export { mytracelightHandle } from './server';
 // Use the ./worker version of some functions that are also exported from ./server
-export { initCloudflareSentryHandle } from './worker';
+export { initCloudflareMyTraceLightHandle } from './worker';
 
-/** Initializes Sentry SvelteKit SDK */
+/** Initializes MyTraceLight SvelteKit SDK */
 export declare function init(options: Options | clientSdk.BrowserOptions | serverSdk.NodeOptions): Client | undefined;
 
-export declare function handleErrorWithSentry<T extends AnyErrorHandler>(handleError?: T): T;
+export declare function handleErrorWithMyTraceLight<T extends AnyErrorHandler>(handleError?: T): T;
 
 /**
- * Wrap a universal load function (e.g. +page.js or +layout.js) with Sentry functionality
+ * Wrap a universal load function (e.g. +page.js or +layout.js) with MyTraceLight functionality
  *
  * Usage:
  *
  * ```js
  * // +page.js
  *
- * import { wrapLoadWithSentry }
+ * import { wrapLoadWithMyTraceLight }
  *
- * export const load = wrapLoadWithSentry((event) => {
+ * export const load = wrapLoadWithMyTraceLight((event) => {
  *   // your load code
  * });
  * ```
@@ -42,7 +42,7 @@ export declare function handleErrorWithSentry<T extends AnyErrorHandler>(handleE
  * @param origLoad SvelteKit user defined universal `load` function
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export declare function wrapLoadWithSentry<T extends (...args: any) => any>(origLoad: T): T;
+export declare function wrapLoadWithMyTraceLight<T extends (...args: any) => any>(origLoad: T): T;
 
 export declare const linkedErrorsIntegration: typeof clientSdk.linkedErrorsIntegration;
 export declare const consoleIntegration: typeof serverSdk.consoleIntegration;

@@ -5,7 +5,7 @@ import {
   getRootSpan,
   spanToJSON,
   startBrowserTracingNavigationSpan,
-} from '@sentry/browser';
+} from '@mytracelight/browser';
 import {
   PARAMS_KEY_BASE,
   SENTRY_OP,
@@ -17,15 +17,15 @@ import {
   URL_TEMPLATE,
 } from '@sentry/conventions/attributes';
 import { NAVIGATION } from '@sentry/conventions/op';
-import type { Integration } from '@sentry/core';
+import type { Integration } from '@mytracelight/core';
 import {
   defineIntegration,
   filterCollectedUrl,
   getClient,
   hasSpanStreamingEnabled,
   NAVIGATION_SPAN_NAME_FALLBACK,
-} from '@sentry/core';
-import type { Client } from '@sentry/core';
+} from '@mytracelight/core';
+import type { Client } from '@mytracelight/core';
 
 /** The parts of a Solid Router location the span updates read. Shared by Solid Router 1 and 2. */
 export interface RouterLocation {

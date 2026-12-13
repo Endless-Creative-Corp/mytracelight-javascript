@@ -11,7 +11,7 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { HTTP_SERVER } from '@sentry/conventions/op';
-import type { Span, SpanAttributes } from '@sentry/core';
+import type { Span, SpanAttributes } from '@mytracelight/core';
 import {
   addNonEnumerableProperty,
   captureException,
@@ -39,9 +39,9 @@ import {
   filterCollectedUrl,
   filterCollectedUrlFragment,
   filterCollectedUrlQuery,
-} from '@sentry/core';
-import { flushIfServerless, _INTERNAL_getCacheOriginMetaTags, handleServedTunnelRequest } from '@sentry/core/server';
-import { setHttpServerSpanRouteAttribute } from '@sentry/server-utils';
+} from '@mytracelight/core';
+import { flushIfServerless, _INTERNAL_getCacheOriginMetaTags, handleServedTunnelRequest } from '@mytracelight/core/server';
+import { setHttpServerSpanRouteAttribute } from '@mytracelight/server-utils';
 import type { APIContext, MiddlewareHandler, MiddlewareNext, RoutePart } from 'astro';
 
 type MiddlewareOptions = {
@@ -59,7 +59,7 @@ type MiddlewareOptions = {
   trackClientIp?: boolean;
 };
 
-function sendErrorToSentry(e: unknown): unknown {
+function sendErrorToMyTraceLight(e: unknown): unknown {
   // In case we have a primitive, wrap it in the equivalent wrapper class (string -> String, etc.) so that we can
   // store a seen flag on it.
   const objectifiedErr = objectify(e);
@@ -74,9 +74,9 @@ function sendErrorToSentry(e: unknown): unknown {
   return objectifiedErr;
 }
 
-const SDK_NAME = 'sentry.javascript.astro';
+const SDK_NAME = 'mytracelight.javascript.astro';
 
-type AstroLocalsWithSentry = Record<string, unknown> & {
+type AstroLocalsWithMyTraceLight = Record<string, unknown> & {
   __sentry_wrapped__?: boolean;
 };
 
@@ -96,11 +96,11 @@ export const handleRequest: (options?: MiddlewareOptions) => MiddlewareHandler =
       return tunnelResponse;
     }
 
-    // With `sentryCloudflareVitePlugin()` of `@sentry/cloudflare/vite`, `@sentry/cloudflare` inits the client.
+    // With `mytracelightCloudflareVitePlugin()` of `@mytracelight/cloudflare/vite`, `@mytracelight/cloudflare` inits the client.
     const sdk = client.getOptions()._metadata?.sdk;
     if (sdk && sdk.name !== SDK_NAME) {
       sdk.name = SDK_NAME;
-      sdk.packages = [{ name: 'npm:@sentry/astro', version: SDK_VERSION }, ...(sdk.packages || [])];
+      sdk.packages = [{ name: 'npm:@mytracelight/astro', version: SDK_VERSION }, ...(sdk.packages || [])];
     }
 
     // For static (prerendered) routes, we only want to inject the parametrized route meta tags
@@ -129,14 +129,14 @@ async function handleStaticRoute(ctx: APIContext, next: MiddlewareNext): Promise
     const metaTagsStr = getMetaTagsStr({ prerenderStart: requestStart, parametrizedRoute });
     return injectMetaTagsInResponse(originalResponse, metaTagsStr);
   } catch (e) {
-    sendErrorToSentry(e);
+    sendErrorToMyTraceLight(e);
     throw e;
   }
 }
 
 async function enhanceHttpServerSpan(ctx: APIContext, next: MiddlewareNext, rootSpan: Span): Promise<Response> {
   // Make sure we don't accidentally double wrap (e.g. user added middleware and integration auto added it)
-  const locals = ctx.locals as AstroLocalsWithSentry | undefined;
+  const locals = ctx.locals as AstroLocalsWithMyTraceLight | undefined;
   if (locals?.__sentry_wrapped__) {
     return next();
   }
@@ -167,7 +167,7 @@ async function enhanceHttpServerSpan(ctx: APIContext, next: MiddlewareNext, root
       const metaTagsStr = getMetaTagsStr({ parametrizedRoute });
       return injectMetaTagsInResponse(originalResponse, metaTagsStr);
     } catch (e) {
-      sendErrorToSentry(e);
+      sendErrorToMyTraceLight(e);
       throw e;
     }
   } finally {
@@ -181,7 +181,7 @@ async function instrumentRequestStartHttpServerSpan(
   options: MiddlewareOptions,
 ): Promise<Response> {
   // Make sure we don't accidentally double wrap (e.g. user added middleware and integration auto added it)
-  const locals = ctx.locals as AstroLocalsWithSentry | undefined;
+  const locals = ctx.locals as AstroLocalsWithMyTraceLight | undefined;
   if (locals?.__sentry_wrapped__) {
     return next();
   }
@@ -202,7 +202,7 @@ async function instrumentRequestStartHttpServerSpan(
   return withIsolationScope(isolationScope => {
     return continueTrace(
       {
-        sentryTrace: headers?.get('sentry-trace') || undefined,
+        mytracelightTrace: headers?.get('sentry-trace') || undefined,
         baggage: headers?.get('baggage'),
       },
       async () => {
@@ -269,7 +269,7 @@ async function instrumentRequestStartHttpServerSpan(
                 const metaTagsStr = getMetaTagsStr({ parametrizedRoute });
                 return injectMetaTagsInResponse(originalResponse, metaTagsStr);
               } catch (e) {
-                sendErrorToSentry(e);
+                sendErrorToMyTraceLight(e);
                 throw e;
               }
             },
@@ -306,7 +306,7 @@ function addMetaTagToHead(htmlChunk: string, metaTagsStr: string): string {
 
 /**
  * `prerenderStart` is set for a prerendered page, in seconds. Every visitor gets the same prerendered HTML, so it
- * must not carry the trace of the render. The empty `sentry-cache-origin` tag marks the pageload as static without a
+ * must not carry the trace of the render. The empty `mytracelight-cache-origin` tag marks the pageload as static without a
  * link, because the build sends no spans.
  */
 function getMetaTagsStr({
@@ -320,7 +320,7 @@ function getMetaTagsStr({
     prerenderStart === undefined ? getTraceMetaTags() : _INTERNAL_getCacheOriginMetaTags(undefined, prerenderStart),
   ];
   if (parametrizedRoute) {
-    parts.push(`<meta name="sentry-route-name" content="${encodeURIComponent(parametrizedRoute)}"/>`);
+    parts.push(`<meta name="mytracelight-route-name" content="${encodeURIComponent(parametrizedRoute)}"/>`);
   }
   return parts.join('\n');
 }
@@ -509,7 +509,7 @@ function injectMetaTagsInResponse(originalResponse: Response, metaTagsStr: strin
             }
           } catch (e) {
             // Report stream errors coming from user code or Astro rendering.
-            sendErrorToSentry(e);
+            sendErrorToMyTraceLight(e);
             throw e;
           }
         }
@@ -534,7 +534,7 @@ function injectMetaTagsInResponse(originalResponse: Response, metaTagsStr: strin
       headers: new Headers(originalResponse.headers),
     });
   } catch (e) {
-    sendErrorToSentry(e);
+    sendErrorToMyTraceLight(e);
     throw e;
   }
 }

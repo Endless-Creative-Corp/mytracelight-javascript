@@ -1,8 +1,8 @@
 import { DB_RESPONSE_RETURNED_ROWS } from '@sentry/conventions/attributes';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { tracingChannel } from 'node:diagnostics_channel';
-import type { Scope, Span } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import type { Scope, Span } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import {
   _INTERNAL_setSpanForScope,
   Client,
@@ -18,7 +18,7 @@ import {
   setAsyncContextStrategy,
   spanToJSON,
   startSpan,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   MYSQL2_DC_CHANNEL_CONNECT,
@@ -156,7 +156,7 @@ describe('subscribeMysql2DiagnosticChannels', () => {
 
   beforeEach(() => {
     initTestClient();
-    captureExceptionSpy = vi.spyOn(SentryCore, 'captureException').mockReturnValue('event-id');
+    captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException').mockReturnValue('event-id');
   });
 
   afterEach(() => {
@@ -164,7 +164,7 @@ describe('subscribeMysql2DiagnosticChannels', () => {
     // bound to in `beforeAll` — wiping it would strand the ALS the subscriber captured, so no further
     // spans would be created.
     const acs = getAsyncContextStrategy(getMainCarrier());
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
     setAsyncContextStrategy(acs);
     vi.clearAllMocks();
   });

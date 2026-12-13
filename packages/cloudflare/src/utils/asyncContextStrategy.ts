@@ -1,5 +1,5 @@
-import { getAsyncContextStrategy, getMainCarrier } from '@sentry/core';
-import { setAsyncLocalStorageAsyncContextStrategy } from '@sentry/server-utils/no-diagnostic-channels';
+import { getAsyncContextStrategy, getMainCarrier } from '@mytracelight/core';
+import { setAsyncLocalStorageAsyncContextStrategy } from '@mytracelight/server-utils/no-diagnostic-channels';
 
 /**
  * Installs the AsyncLocalStorage strategy unless an OpenTelemetry strategy is installed. Both use the same storage,

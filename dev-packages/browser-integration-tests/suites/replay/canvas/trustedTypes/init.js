@@ -1,17 +1,17 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-window.Sentry = Sentry;
-window.Replay = Sentry.replayIntegration({
+window.MyTraceLight = MyTraceLight;
+window.Replay = MyTraceLight.replayIntegration({
   flushMinDelay: 50,
   flushMaxDelay: 50,
   minReplayDuration: 0,
 });
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   sampleRate: 0,
   replaysSessionSampleRate: 1.0,
   replaysOnErrorSampleRate: 0.0,
 
-  integrations: [window.Replay, Sentry.replayCanvasIntegration()],
+  integrations: [window.Replay, MyTraceLight.replayCanvasIntegration()],
 });

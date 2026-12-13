@@ -1,11 +1,11 @@
-import type { ServerTunnelOptions } from '@sentry/core';
-import { defineIntegration } from '@sentry/core';
+import type { ServerTunnelOptions } from '@mytracelight/core';
+import { defineIntegration } from '@mytracelight/core';
 import {
   handleServedNodeTunnelRequest,
   setNodeTunnelHandler,
   HTTP_ON_SERVER_REQUEST,
   serveTunnelIntegration as coreServeTunnelIntegration,
-} from '@sentry/core/server';
+} from '@mytracelight/core/server';
 import { subscribe } from '../utils/diagnosticsChannel';
 import { instrumentTunnelServer } from '../utils/tunnelServer';
 

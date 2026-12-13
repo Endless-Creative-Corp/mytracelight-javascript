@@ -1,4 +1,4 @@
-import { escapeStringForRegex } from '@sentry/core';
+import { escapeStringForRegex } from '@mytracelight/core';
 import type { Builder } from '@sveltejs/kit';
 import * as fs from 'fs';
 import * as os from 'os';
@@ -149,7 +149,7 @@ async function getNodeAdapterOutputDir(kitConfig: ResolvedKitConfig): Promise<st
   let sandboxDir: string | undefined;
   let adaptResult: unknown;
   try {
-    sandboxDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-sveltekit-'));
+    sandboxDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-sveltekit-'));
     process.chdir(sandboxDir);
     adaptResult = nodeAdapter.adapt(adapterBuilder);
   } catch {

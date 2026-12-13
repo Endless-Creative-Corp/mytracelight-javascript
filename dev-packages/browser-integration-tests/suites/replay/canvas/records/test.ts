@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { IncrementalSource } from '@sentry/rrweb';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import type { RecordingSnapshot } from '../../../../utils/replayHelpers';
 import {
   collectReplayRequests,
@@ -9,15 +9,15 @@ import {
   waitForReplayRequest,
 } from '../../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
 function isCanvasMutation(snapshot: RecordingSnapshot): boolean {
   return 'source' in snapshot.data && snapshot.data.source === IncrementalSource.CanvasMutation;
 }
 
-sentryTest('can record canvas', async ({ getLocalTestUrl, page, browserName }) => {
+mytracelightTest('can record canvas', async ({ getLocalTestUrl, page, browserName }) => {
   if (browserName === 'webkit' || (process.env.PW_BUNDLE || '').startsWith('bundle')) {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
   const reqPromise0 = waitForReplayRequest(page, 0);

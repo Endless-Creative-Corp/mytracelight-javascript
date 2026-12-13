@@ -1,6 +1,6 @@
 import { getLayerDirectories } from '@nuxt/kit';
 import type { Nuxt } from '@nuxt/schema';
-import { isStaticAssetRequest } from '@sentry/core/server';
+import { isStaticAssetRequest } from '@mytracelight/core/server';
 import type { Nitro } from 'nitropack';
 import * as fs from 'node:fs';
 import * as path from 'node:path';

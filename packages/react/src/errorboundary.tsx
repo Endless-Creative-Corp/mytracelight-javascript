@@ -1,7 +1,7 @@
-import type { ReportDialogOptions } from '@sentry/browser';
-import { getClient, showReportDialog, withScope } from '@sentry/browser';
-import type { Scope } from '@sentry/core';
-import { debug } from '@sentry/core';
+import type { ReportDialogOptions } from '@mytracelight/browser';
+import { getClient, showReportDialog, withScope } from '@mytracelight/browser';
+import type { Scope } from '@mytracelight/core';
+import { debug } from '@mytracelight/core';
 import * as React from 'react';
 import { DEBUG_BUILD } from './debug-build';
 import { captureReactException } from './error';
@@ -23,10 +23,10 @@ type OnUnmountType = {
 
 export type ErrorBoundaryProps = {
   children?: React.ReactNode | (() => React.ReactNode);
-  /** If a Sentry report dialog should be rendered on error */
+  /** If a MyTraceLight report dialog should be rendered on error */
   showDialog?: boolean | undefined;
   /**
-   * Options to be passed into the Sentry report dialog.
+   * Options to be passed into the MyTraceLight report dialog.
    * No-op if {@link showDialog} is false.
    */
   dialogOptions?: ReportDialogOptions | undefined;
@@ -61,7 +61,7 @@ export type ErrorBoundaryProps = {
    * componentStack, and eventId will be null.
    */
   onUnmount?: OnUnmountType | undefined;
-  /** Called before the error is captured by Sentry, allows for you to add tags or context using the scope */
+  /** Called before the error is captured by MyTraceLight, allows for you to add tags or context using the scope */
   beforeCapture?: ((scope: Scope, error: unknown, componentStack: string) => void) | undefined;
 };
 
@@ -84,10 +84,10 @@ const INITIAL_STATE: ErrorBoundaryState = {
 };
 
 /**
- * A ErrorBoundary component that logs errors to Sentry.
- * NOTE: If you are a Sentry user, and you are seeing this stack frame, it means the
- * Sentry React SDK ErrorBoundary caught an error invoking your application code. This
- * is expected behavior and NOT indicative of a bug with the Sentry React SDK.
+ * A ErrorBoundary component that logs errors to MyTraceLight.
+ * NOTE: If you are a MyTraceLight user, and you are seeing this stack frame, it means the
+ * MyTraceLight React SDK ErrorBoundary caught an error invoking your application code. This
+ * is expected behavior and NOT indicative of a bug with the MyTraceLight React SDK.
  */
 class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundaryState> {
   public state: ErrorBoundaryState;

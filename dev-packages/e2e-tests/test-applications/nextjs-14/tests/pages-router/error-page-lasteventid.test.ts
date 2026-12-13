@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 import { isDevMode } from '../isDevMode';
 
 test('lastEventId() should return the event ID after captureUnderscoreErrorException', async ({ page }) => {

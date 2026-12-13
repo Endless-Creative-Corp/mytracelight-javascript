@@ -1,4 +1,4 @@
-import type { Scope } from '@sentry/core';
+import type { Scope } from '@mytracelight/core';
 
 export interface CurrentScopes {
   scope: Scope;

@@ -1,11 +1,11 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 import { collectStreamedSpans, waitForStreamedSpan } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('sets an inactive span active and adds child spans to it', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('sets an inactive span active and adds child spans to it', async ({ getLocalTestUrl, page }) => {
   const spans = collectStreamedSpans(page);
   const rootPromise = waitForStreamedSpan(page, span => span.name === 'checkout-flow' && span.is_segment);
 
@@ -13,7 +13,7 @@ sentryTest('sets an inactive span active and adds child spans to it', async ({ g
   await page.goto(url);
 
   await rootPromise;
-  await page.evaluate(() => (window as any).Sentry.flush());
+  await page.evaluate(() => (window as any).MyTraceLight.flush());
   const checkoutSpan = spans.find(s => s.name === 'checkout-flow');
   const checkoutSpanId = checkoutSpan?.span_id;
   expect(checkoutSpanId).toMatch(/[a-f\d]{16}/);

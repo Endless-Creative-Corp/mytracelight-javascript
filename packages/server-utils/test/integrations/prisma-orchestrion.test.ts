@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { tracingChannel } from 'node:diagnostics_channel';
-import type { Client, Scope, Span } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import type { Client, Scope, Span } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import {
   getActiveSpan,
   getDefaultCurrentScope,
@@ -10,7 +10,7 @@ import {
   setAsyncContextStrategy,
   startInactiveSpan,
   withActiveSpan,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import type { MockInstance } from 'vitest';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { prismaIntegration } from '../../src/integrations/prisma';
@@ -121,12 +121,12 @@ describe('instrumentPrismaV8', () => {
 
   afterAll(() => {
     setAsyncContextStrategy(undefined);
-    delete GLOBAL_OBJ.__SENTRY_ORCHESTRION__;
+    delete GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__;
   });
 
   beforeEach(() => {
     span = makeSpan('operation');
-    startInactiveSpanSpy = vi.spyOn(SentryCore, 'startInactiveSpan').mockReturnValue(span);
+    startInactiveSpanSpy = vi.spyOn(MyTraceLightCore, 'startInactiveSpan').mockReturnValue(span);
   });
 
   afterEach(() => {
@@ -143,7 +143,7 @@ describe('instrumentPrismaV8', () => {
   });
 
   it('subscribes through the integration once the Prisma module is injected', () => {
-    GLOBAL_OBJ.__SENTRY_ORCHESTRION__ = { runtime: ['@prisma/orm-family-sql'] };
+    GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ = { runtime: ['@prisma/orm-family-sql'] };
     prismaIntegration().setup?.({ on: () => () => undefined } as unknown as Client);
 
     Object.values(prismaChannels).forEach(channel => {

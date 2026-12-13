@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { sentryAstro } from '../../src/integration';
-import { sentryCloudflareVitePlugin } from '../../src/integration/cloudflare';
+import { mytracelightAstro } from '../../src/integration';
+import { mytracelightCloudflareVitePlugin } from '../../src/integration/cloudflare';
 
 const getWranglerConfig = vi.hoisted(() => vi.fn());
 
@@ -26,13 +26,13 @@ vi.mock('fs', async requireActual => {
   };
 });
 
-vi.mock('@sentry/bundler-plugins/vite', () => ({
-  sentryVitePlugin: vi.fn(() => 'sentryVitePlugin'),
+vi.mock('@mytracelight/bundler-plugins/vite', () => ({
+  mytracelightVitePlugin: vi.fn(() => 'mytracelightVitePlugin'),
 }));
 
 vi.mock('../../src/integration/cloudflare', () => ({
-  sentryCloudflareNodeWarningPlugin: vi.fn(() => 'sentryCloudflareNodeWarningPlugin'),
-  sentryCloudflareVitePlugin: vi.fn(() => 'sentryCloudflareVitePlugin'),
+  mytracelightCloudflareNodeWarningPlugin: vi.fn(() => 'mytracelightCloudflareNodeWarningPlugin'),
+  mytracelightCloudflareVitePlugin: vi.fn(() => 'mytracelightCloudflareVitePlugin'),
 }));
 
 const baseConfigHookObject = vi.hoisted(() => ({
@@ -58,7 +58,7 @@ describe('Cloudflare Pages vs Workers detection', () => {
         }),
       });
 
-      const integration = sentryAstro({});
+      const integration = mytracelightAstro({});
 
       // @ts-expect-error - the hook exists and we only need to pass what we actually use
       await integration.hooks['astro:config:setup']({
@@ -73,14 +73,14 @@ describe('Cloudflare Pages vs Workers detection', () => {
       expect(baseConfigHookObject.updateConfig).toHaveBeenCalledWith(
         expect.objectContaining({
           vite: expect.objectContaining({
-            plugins: expect.arrayContaining(['sentryCloudflareNodeWarningPlugin', 'sentryCloudflareVitePlugin']),
+            plugins: expect.arrayContaining(['mytracelightCloudflareNodeWarningPlugin', 'mytracelightCloudflareVitePlugin']),
           }),
         }),
       );
     });
 
     it('imports the user server config at the Worker entry', async () => {
-      const integration = sentryAstro({ serverInitPath: 'sentry.server.config.js' });
+      const integration = mytracelightAstro({ serverInitPath: 'mytracelight.server.config.js' });
 
       // @ts-expect-error - the hook exists and we only need to pass what we actually use
       await integration.hooks['astro:config:setup']({
@@ -92,11 +92,11 @@ describe('Cloudflare Pages vs Workers detection', () => {
         command: 'build',
       });
 
-      expect(sentryCloudflareVitePlugin).toHaveBeenCalledWith({ importServerInit: true });
+      expect(mytracelightCloudflareVitePlugin).toHaveBeenCalledWith({ importServerInit: true });
     });
 
     it('does not import the default server init at the Worker entry', async () => {
-      const integration = sentryAstro({});
+      const integration = mytracelightAstro({});
 
       // @ts-expect-error - the hook exists and we only need to pass what we actually use
       await integration.hooks['astro:config:setup']({
@@ -108,13 +108,13 @@ describe('Cloudflare Pages vs Workers detection', () => {
         command: 'build',
       });
 
-      expect(sentryCloudflareVitePlugin).toHaveBeenCalledWith({ importServerInit: false });
+      expect(mytracelightCloudflareVitePlugin).toHaveBeenCalledWith({ importServerInit: false });
     });
 
     it('adds Cloudflare Vite plugins when no wrangler config exists', async () => {
       getWranglerConfig.mockReturnValue(null);
 
-      const integration = sentryAstro({});
+      const integration = mytracelightAstro({});
 
       // @ts-expect-error - the hook exists and we only need to pass what we actually use
       await integration.hooks['astro:config:setup']({
@@ -129,7 +129,7 @@ describe('Cloudflare Pages vs Workers detection', () => {
       expect(baseConfigHookObject.updateConfig).toHaveBeenCalledWith(
         expect.objectContaining({
           vite: expect.objectContaining({
-            plugins: expect.arrayContaining(['sentryCloudflareNodeWarningPlugin', 'sentryCloudflareVitePlugin']),
+            plugins: expect.arrayContaining(['mytracelightCloudflareNodeWarningPlugin', 'mytracelightCloudflareVitePlugin']),
           }),
         }),
       );
@@ -145,7 +145,7 @@ describe('Cloudflare Pages vs Workers detection', () => {
         }),
       });
 
-      const integration = sentryAstro({ serverInitPath: 'sentry.server.config.js' });
+      const integration = mytracelightAstro({ serverInitPath: 'mytracelight.server.config.js' });
 
       // @ts-expect-error - the hook exists and we only need to pass what we actually use
       await integration.hooks['astro:config:setup']({
@@ -157,7 +157,7 @@ describe('Cloudflare Pages vs Workers detection', () => {
         command: 'build',
       });
 
-      expect(sentryCloudflareVitePlugin).toHaveBeenCalledWith({ importServerInit: true });
+      expect(mytracelightCloudflareVitePlugin).toHaveBeenCalledWith({ importServerInit: true });
     });
 
     it('does not show warning for Pages project with wrangler.json', async () => {
@@ -168,7 +168,7 @@ describe('Cloudflare Pages vs Workers detection', () => {
         }),
       });
 
-      const integration = sentryAstro({});
+      const integration = mytracelightAstro({});
 
       // @ts-expect-error - the hook exists and we only need to pass what we actually use
       await integration.hooks['astro:config:setup']({
@@ -192,7 +192,7 @@ describe('Cloudflare Pages vs Workers detection', () => {
         }`,
       });
 
-      const integration = sentryAstro({});
+      const integration = mytracelightAstro({});
 
       // @ts-expect-error - the hook exists and we only need to pass what we actually use
       await integration.hooks['astro:config:setup']({
@@ -219,7 +219,7 @@ describe('Cloudflare Pages vs Workers detection', () => {
         }),
       });
 
-      const integration = sentryAstro({});
+      const integration = mytracelightAstro({});
 
       // @ts-expect-error - the hook exists and we only need to pass what we actually use
       await integration.hooks['astro:config:setup']({
@@ -232,7 +232,7 @@ describe('Cloudflare Pages vs Workers detection', () => {
       });
 
       expect(baseConfigHookObject.updateConfig).toHaveBeenCalledWith({
-        vite: expect.objectContaining({ plugins: ['sentryCloudflareNodeWarningPlugin', 'sentryCloudflareVitePlugin'] }),
+        vite: expect.objectContaining({ plugins: ['mytracelightCloudflareNodeWarningPlugin', 'mytracelightCloudflareVitePlugin'] }),
       });
     });
 
@@ -251,7 +251,7 @@ describe('Cloudflare Pages vs Workers detection', () => {
         }`,
       });
 
-      const integration = sentryAstro({});
+      const integration = mytracelightAstro({});
 
       // @ts-expect-error - the hook exists and we only need to pass what we actually use
       await integration.hooks['astro:config:setup']({
@@ -264,7 +264,7 @@ describe('Cloudflare Pages vs Workers detection', () => {
       });
 
       expect(baseConfigHookObject.updateConfig).toHaveBeenCalledWith({
-        vite: expect.objectContaining({ plugins: ['sentryCloudflareNodeWarningPlugin', 'sentryCloudflareVitePlugin'] }),
+        vite: expect.objectContaining({ plugins: ['mytracelightCloudflareNodeWarningPlugin', 'mytracelightCloudflareVitePlugin'] }),
       });
     });
 
@@ -277,7 +277,7 @@ pages_build_output_dir = "./dist"
         `,
       });
 
-      const integration = sentryAstro({});
+      const integration = mytracelightAstro({});
 
       // @ts-expect-error - the hook exists and we only need to pass what we actually use
       await integration.hooks['astro:config:setup']({
@@ -305,7 +305,7 @@ directory = "./dist"
         `,
       });
 
-      const integration = sentryAstro({});
+      const integration = mytracelightAstro({});
 
       // @ts-expect-error - the hook exists and we only need to pass what we actually use
       await integration.hooks['astro:config:setup']({
@@ -317,16 +317,16 @@ directory = "./dist"
         command: 'build',
       });
 
-      // Workers should get both Cloudflare Vite plugins (including sentryCloudflareVitePlugin)
-      // This distinguishes it from Pages which only gets sentryCloudflareNodeWarningPlugin
+      // Workers should get both Cloudflare Vite plugins (including mytracelightCloudflareVitePlugin)
+      // This distinguishes it from Pages which only gets mytracelightCloudflareNodeWarningPlugin
       expect(baseConfigHookObject.updateConfig).toHaveBeenCalledWith({
         vite: expect.objectContaining({
-          plugins: ['sentryCloudflareNodeWarningPlugin', 'sentryCloudflareVitePlugin'],
+          plugins: ['mytracelightCloudflareNodeWarningPlugin', 'mytracelightCloudflareVitePlugin'],
         }),
       });
     });
 
-    it('wraps the Worker entry with `withSentry` for a Pages production build', async () => {
+    it('wraps the Worker entry with `withMyTraceLight` for a Pages production build', async () => {
       getWranglerConfig.mockReturnValue({
         filename: 'wrangler.json',
         content: JSON.stringify({
@@ -334,7 +334,7 @@ directory = "./dist"
         }),
       });
 
-      const integration = sentryAstro({});
+      const integration = mytracelightAstro({});
 
       // @ts-expect-error - the hook exists and we only need to pass what we actually use
       await integration.hooks['astro:config:setup']({
@@ -347,7 +347,7 @@ directory = "./dist"
       });
 
       expect(baseConfigHookObject.updateConfig).toHaveBeenCalledWith({
-        vite: expect.objectContaining({ plugins: ['sentryCloudflareNodeWarningPlugin', 'sentryCloudflareVitePlugin'] }),
+        vite: expect.objectContaining({ plugins: ['mytracelightCloudflareNodeWarningPlugin', 'mytracelightCloudflareVitePlugin'] }),
       });
     });
 
@@ -359,7 +359,7 @@ directory = "./dist"
         }),
       });
 
-      const integration = sentryAstro({});
+      const integration = mytracelightAstro({});
 
       // @ts-expect-error - the hook exists and we only need to pass what we actually use
       await integration.hooks['astro:config:setup']({
@@ -375,7 +375,7 @@ directory = "./dist"
         expect.objectContaining({
           vite: expect.objectContaining({
             ssr: expect.objectContaining({
-              noExternal: ['@sentry/astro', '@sentry/node'],
+              noExternal: ['@mytracelight/astro', '@mytracelight/node'],
             }),
           }),
         }),
@@ -385,7 +385,7 @@ directory = "./dist"
 
   describe('Non-Cloudflare adapters', () => {
     it('does not show Cloudflare warning for other adapters', async () => {
-      const integration = sentryAstro({});
+      const integration = mytracelightAstro({});
 
       // @ts-expect-error - the hook exists and we only need to pass what we actually use
       await integration.hooks['astro:config:setup']({

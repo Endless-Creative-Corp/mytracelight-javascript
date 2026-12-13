@@ -1,7 +1,7 @@
 import { GEN_AI_REQUEST_MODEL, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import * as diagnosticsChannel from '../utils/diagnosticsChannel';
-import type { IntegrationFn, Span, SpanAttributeValue } from '@sentry/core';
-import { defineIntegration, getActiveSpan, getClient, hasSpanStreamingEnabled, startInactiveSpan } from '@sentry/core';
+import type { IntegrationFn, Span, SpanAttributeValue } from '@mytracelight/core';
+import { defineIntegration, getActiveSpan, getClient, hasSpanStreamingEnabled, startInactiveSpan } from '@mytracelight/core';
 import { getGenAiSpanOp, getRequestSignal, markCancelledIfAborted, resolveGenAiCallRecording } from '../ai/core/utils';
 import { wrapApiPromiseResponse } from '../ai/core/apiPromise';
 import { type GenAiSpanResult, runGenAiSpanEnd, runGenAiSpanStart } from '../ai/core/span-hooks';
@@ -299,6 +299,6 @@ function wrapStreamResult(span: Span, data: AnthropicChannelContext, stream: Str
 /**
  * Diagnostics-channel-based Anthropic integration. Subscribes to the `orchestrion:@anthropic-ai/sdk:*`
  * diagnostics_channels injected into the SDK's chat (`messages`/`completions`/beta `messages`) and
- * `messages.stream()` methods, so it requires the Sentry runtime hook or bundler plugin.
+ * `messages.stream()` methods, so it requires the MyTraceLight runtime hook or bundler plugin.
  */
 export const anthropicAIIntegration = /* @__PURE__ */ defineIntegration(_anthropicAIIntegration);

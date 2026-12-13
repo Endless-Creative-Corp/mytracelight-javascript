@@ -1,5 +1,5 @@
 import { useSearchParams } from '@remix-run/react';
-import * as Sentry from '@sentry/remix';
+import * as MyTraceLight from '@mytracelight/remix';
 
 import { useState } from 'react';
 
@@ -7,7 +7,7 @@ export default function ErrorBoundaryCapture() {
   const [searchParams] = useSearchParams();
 
   if (searchParams.get('tag')) {
-    Sentry.setTags({
+    MyTraceLight.setTags({
       sentry_test: searchParams.get('tag'),
     });
   }
@@ -15,7 +15,7 @@ export default function ErrorBoundaryCapture() {
   const [count, setCount] = useState(0);
 
   if (count > 0) {
-    throw new Error('Sentry React Component Error');
+    throw new Error('MyTraceLight React Component Error');
   } else {
     setTimeout(() => setCount(count + 1), 0);
   }

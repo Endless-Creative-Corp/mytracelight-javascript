@@ -2,8 +2,8 @@
 /**
  * Shared utils for AI integrations (OpenAI, Anthropic, Verce.AI, etc.)
  */
-import { debug, getClient, isObjectLike, isThenable, SPAN_STATUS_ERROR, stringify } from '@sentry/core';
-import type { Span, SpanStatus } from '@sentry/core';
+import { debug, getClient, isObjectLike, isThenable, SPAN_STATUS_ERROR, stringify } from '@mytracelight/core';
+import type { Span, SpanStatus } from '@mytracelight/core';
 import {
   GEN_AI_OUTPUT_MESSAGES,
   GEN_AI_RESPONSE_FINISH_REASONS,
@@ -219,7 +219,7 @@ export interface GenAiOutputMessage {
  * Build the `gen_ai.output.messages` value (assistant messages with text and/or tool-call parts).
  *
  * We set this in addition to the deprecated `gen_ai.response.text` / `gen_ai.response.tool_calls`
- * attributes because Sentry's product reads the model output from `gen_ai.output.messages` first.
+ * attributes because MyTraceLight's product reads the model output from `gen_ai.output.messages` first.
  * Relay migrates `gen_ai.response.text` into `gen_ai.output.messages`, but the tool-calls half of
  * that migration is lossy — so tool-call turns would otherwise render an empty Output.
  *
@@ -443,7 +443,7 @@ async function createWithResponseWrapper<T>(
  * that AI SDK clients (OpenAI, Anthropic) attach to their APIPromise return values.
  *
  * Standard Promise methods (.then, .catch, .finally) are routed to the instrumented
- * promise to preserve Sentry's span instrumentation, while custom SDK methods are
+ * promise to preserve MyTraceLight's span instrumentation, while custom SDK methods are
  * forwarded to the original promise to maintain the SDK's API surface.
  */
 export function wrapPromiseWithMethods<R>(
@@ -460,7 +460,7 @@ export function wrapPromiseWithMethods<R>(
   return new Proxy(originalPromiseLike, {
     get(target: object, prop: string | symbol): unknown {
       // For standard Promise methods (.then, .catch, .finally, Symbol.toStringTag),
-      // use instrumentedPromise to preserve Sentry instrumentation.
+      // use instrumentedPromise to preserve MyTraceLight instrumentation.
       // For custom methods (like .withResponse()), use the original target.
       const useInstrumentedPromise = prop in Promise.prototype || prop === Symbol.toStringTag;
       const source = useInstrumentedPromise ? instrumentedPromise : target;

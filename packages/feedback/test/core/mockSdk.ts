@@ -1,11 +1,11 @@
-import type { Envelope, Transport, TransportMakeRequestResponse } from '@sentry/core';
-import { getCurrentScope } from '@sentry/core';
+import type { Envelope, Transport, TransportMakeRequestResponse } from '@mytracelight/core';
+import { getCurrentScope } from '@mytracelight/core';
 import { vi } from 'vitest';
 import type { TestClientOptions } from '../../src/core/TestClient';
 import { getDefaultClientOptions, init } from '../../src/core/TestClient';
 
 export interface MockSdkParams {
-  sentryOptions?: Partial<TestClientOptions>;
+  mytracelightOptions?: Partial<TestClientOptions>;
 }
 
 class MockTransport implements Transport {
@@ -43,7 +43,7 @@ class MockTransport implements Transport {
 /**
  *
  */
-export async function mockSdk({ sentryOptions }: MockSdkParams = {}): Promise<void> {
+export async function mockSdk({ mytracelightOptions }: MockSdkParams = {}): Promise<void> {
   getCurrentScope().setClient(undefined);
 
   init({
@@ -53,6 +53,6 @@ export async function mockSdk({ sentryOptions }: MockSdkParams = {}): Promise<vo
     transport: () => new MockTransport(),
     replaysSessionSampleRate: 0.0,
     replaysOnErrorSampleRate: 0.0,
-    ...sentryOptions,
+    ...mytracelightOptions,
   });
 }

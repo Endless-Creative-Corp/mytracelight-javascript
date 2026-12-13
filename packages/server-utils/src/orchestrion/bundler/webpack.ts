@@ -1,11 +1,11 @@
 // Orchestrion code-transform loader + webpack plugin. The loader is exposed
 // separately because Turbopack can only take webpack loaders (via `turbopack.rules`), not plugins.
 
-import { SDK_VERSION } from '@sentry/core';
+import { SDK_VERSION } from '@mytracelight/core';
 import type { Compiler } from 'webpack';
 import type { InstrumentationConfig } from '../apmTypes';
 
-import { instrumentedModuleNames, SENTRY_INSTRUMENTATIONS } from '../config';
+import { instrumentedModuleNames, MYTRACELIGHT_INSTRUMENTATIONS } from '../config';
 import codeTransformerWebpack from '@apm-js-collab/code-transformer-bundler-plugins/webpack';
 import type { PluginOptions } from './options';
 import { getOrchestrionLoaderPath, resolveOrchestrionRuntimeRequest, SNIPPET_IMPORT_SPECIFIER } from './resolve';
@@ -26,8 +26,8 @@ export type { SerializableInstrumentationConfig } from '../apmTypes';
 export { getOrchestrionLoaderPath, resolveOrchestrionRuntimeRequest };
 
 /** The central instrumentation config, to pass as the loader's `instrumentations` option. */
-export function getSentryInstrumentations(): InstrumentationConfig[] {
-  return SENTRY_INSTRUMENTATIONS;
+export function getMyTraceLightInstrumentations(): InstrumentationConfig[] {
+  return MYTRACELIGHT_INSTRUMENTATIONS;
 }
 
 // Handles the declarative `externals` shapes (string, RegExp, object, arrays
@@ -51,7 +51,7 @@ function externalizedWebpackModules(externals: unknown, moduleNames: string[]): 
   );
 }
 
-// The injected module-injected snippet imports `@sentry/server-utils` from
+// The injected module-injected snippet imports `@mytracelight/server-utils` from
 // INSIDE transformed `node_modules` files. Under isolated installs (pnpm) that
 // bare specifier doesn't resolve from an instrumented package's location, so map
 // it — exact-match only (the `$` suffix / `onlyModule`) — to this package's own
@@ -87,7 +87,7 @@ function addOrchestrionResolveAlias(compiler: Compiler): void {
  * Instrumented packages marked as `externals` never pass through the code
  * transform, so a compilation warning is emitted for them.
  */
-export function sentryOrchestrionWebpackPlugin(options: PluginOptions = {}): { apply(compiler: Compiler): void } {
+export function mytracelightOrchestrionWebpackPlugin(options: PluginOptions = {}): { apply(compiler: Compiler): void } {
   if (options.buildTimeInstrumentation === false) {
     // Inert plugin — no code transform, so no instrumentation lands in the bundle.
     return { apply: () => undefined };
@@ -112,7 +112,7 @@ export function sentryOrchestrionWebpackPlugin(options: PluginOptions = {}): { a
   plugin.apply = (compiler: Compiler): void => {
     const externalizedModules = externalizedWebpackModules(compiler.options.externals, moduleNames);
     if (externalizedModules.length > 0) {
-      compiler.hooks.thisCompilation.tap('SentryOrchestrionExternalsCheck', compilation => {
+      compiler.hooks.thisCompilation.tap('MyTraceLightOrchestrionExternalsCheck', compilation => {
         compilation.warnings.push(new compiler.webpack.WebpackError(externalizedModulesWarning(externalizedModules)));
       });
     }

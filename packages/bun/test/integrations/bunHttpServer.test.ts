@@ -1,6 +1,6 @@
 import http from 'node:http';
 import { HTTP_REQUEST_METHOD, SENTRY_OP } from '@sentry/conventions/attributes';
-import { getActiveSpan, getCurrentScope, getTraceData, spanToJSON } from '@sentry/core';
+import { getActiveSpan, getCurrentScope, getTraceData, spanToJSON } from '@mytracelight/core';
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { bunHttpServerIntegration, httpIntegration, init } from '../../src';
 
@@ -24,12 +24,12 @@ describe('Bun HTTP Server Integration', () => {
   beforeAll(() => {
     getCurrentScope().setClient(undefined);
     init({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       tracesSampleRate: 1.0,
       // Avoid propagating the test harness's own trace to the server under test, so the
       // isolation tests below actually test per-request isolation rather than header continuation.
       tracePropagationTargets: [],
-      // Avoid sending anything to Sentry
+      // Avoid sending anything to MyTraceLight
       transport: () => ({ send: async () => ({}), flush: async () => true }),
       integrations: [
         httpIntegration({

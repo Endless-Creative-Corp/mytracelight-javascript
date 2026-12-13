@@ -1,10 +1,10 @@
-import * as Sentry from '@sentry/solidstart';
+import * as MyTraceLight from '@mytracelight/solidstart';
 import { mount, StartClient } from '@solidjs/start/client';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: 'http://public@localhost:3031/1337',
   tunnel: true,
-  integrations: [Sentry.browserTracingIntegration()],
+  integrations: [MyTraceLight.browserTracingIntegration()],
   tracesSampleRate: 1,
 });
 

@@ -1,12 +1,12 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 import { PAGE_SERVER_RENDERING_AGE, SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
-import { waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
 const APP = 'nextjs-16-cacheComponents';
 
 async function getRenderStart(page: Page): Promise<number> {
-  return Number(await page.locator('meta[name="sentry-render-start"]').getAttribute('content'));
+  return Number(await page.locator('meta[name="mytracelight-render-start"]').getAttribute('content'));
 }
 
 function expectedRenderAge(pageloadStart: number, renderStart: number): number {
@@ -17,7 +17,7 @@ function expectedRenderAge(pageloadStart: number, renderStart: number): number {
 // that renders for the request, which reaches the browser before any HTML, so the pageload continues
 // it right away. A document that a shared cache may store gets no header, as a CDN would replay it.
 // The server only writes `sentry-trace` meta tags for a render that happened for the current request,
-// never while it prerenders a shell. A shell prerendered at runtime carries a `sentry-cache-origin`
+// never while it prerenders a shell. A shell prerendered at runtime carries a `mytracelight-cache-origin`
 // tag instead, which links the prerender and, together with a late `sentry-trace` tag, marks the
 // pageload as partially static.
 
@@ -79,7 +79,7 @@ test('does not share a trace between visitors of a shell generated at request ti
   test.skip(process.env.TEST_ENV !== 'production', 'Shells are only cached in production builds');
 
   // `[id]` only lists `test` in `generateStaticParams`, so the first visit prerenders and caches the
-  // shell for this id. The prerender writes no trace tag, only a `sentry-cache-origin` tag with its own
+  // shell for this id. The prerender writes no trace tag, only a `mytracelight-cache-origin` tag with its own
   // trace, so every visitor starts a fresh trace that links the prerender and is marked as static. The
   // cached document is cacheable by a CDN as well, so the response carries no trace header either.
   const id = `shell-${Date.now()}`;
@@ -104,8 +104,8 @@ test('does not share a trace between visitors of a shell generated at request ti
     const response = await page.goto(`/${id}`);
     await expect(page.locator('#result')).toHaveText(`Hello, ${id}!`);
     expect(await page.locator('meta[name="sentry-trace"]').count()).toBe(0);
-    expect(await page.locator('meta[name="sentry-cache-origin"]').count()).toBe(1);
-    expect(await page.locator('meta[name="sentry-render-start"]').count()).toBe(1);
+    expect(await page.locator('meta[name="mytracelight-cache-origin"]').count()).toBe(1);
+    expect(await page.locator('meta[name="mytracelight-render-start"]').count()).toBe(1);
     const renderStart = await getRenderStart(page);
     expect(response?.headers()['server-timing'] ?? '').not.toContain('sentry-trace');
 
@@ -150,7 +150,7 @@ test('continues the request trace on a shell prerendered at runtime and links th
 }) => {
   test.skip(process.env.TEST_ENV !== 'production', 'Shells are only cached in production builds');
 
-  // The shell from the build carries no `sentry-cache-origin` tag. Wait until a visit serves the
+  // The shell from the build carries no `mytracelight-cache-origin` tag. Wait until a visit serves the
   // shell that the server prerendered again at runtime.
   const warmup = await browser.newPage();
   await warmup.goto('/runtime-shell');
@@ -178,7 +178,7 @@ test('continues the request trace on a shell prerendered at runtime and links th
   await expect(page.locator('#request-content')).toHaveText('Rendered for this request');
   const [requestTraceId] = (await page.locator('meta[name="sentry-trace"]').getAttribute('content'))!.split('-');
   const [prerenderTraceId, prerenderSpanId] = (await page
-    .locator('meta[name="sentry-cache-origin"]')
+    .locator('meta[name="mytracelight-cache-origin"]')
     .getAttribute('content'))!.split('-');
   const renderStart = await getRenderStart(page);
 
@@ -218,8 +218,8 @@ test('starts a fresh trace on a fully static page', async ({ page }) => {
   // A build-time shell carries no trace context and no marker, the SDK does not run during the build.
   // The response is cacheable, so the request that serves it sends no trace header either.
   expect(await page.locator('meta[name="sentry-trace"]').count()).toBe(0);
-  expect(await page.locator('meta[name="sentry-cache-origin"]').count()).toBe(0);
-  expect(await page.locator('meta[name="sentry-render-start"]').count()).toBe(0);
+  expect(await page.locator('meta[name="mytracelight-cache-origin"]').count()).toBe(0);
+  expect(await page.locator('meta[name="mytracelight-render-start"]').count()).toBe(0);
   expect(response?.headers()['server-timing'] ?? '').not.toContain('sentry-trace');
   expect(pageloadTx.contexts?.trace?.trace_id).toBeTruthy();
   expect(pageloadTx.contexts?.trace?.links).toBeUndefined();

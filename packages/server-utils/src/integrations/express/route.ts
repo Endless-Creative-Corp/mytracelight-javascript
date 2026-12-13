@@ -54,7 +54,7 @@ export function popLayerPath(req: ExpressRequest): void {
  * The path pattern a `route`/`use` call registered, derived from its arguments.
  * A leading string/RegExp/number path becomes the pattern (arrays are joined
  * with `,`); a bare handler function yields `undefined`. Kept in sync with
- * `@sentry/core`'s Express `getLayerPath`.
+ * `@mytracelight/core`'s Express `getLayerPath`.
  */
 export function getLayerPath(args: unknown[]): string | undefined {
   const firstArg = args[0];
@@ -74,7 +74,7 @@ function extractLayerPathSegment(segment: unknown): string | undefined {
 
 /**
  * Concatenate the stored layer paths into the full route pattern (parameters
- * preserved), e.g. `/api/:version/user`. Mirrors `@sentry/core`.
+ * preserved), e.g. `/api/:version/user`. Mirrors `@mytracelight/core`.
  */
 export function getConstructedRoute(req: ExpressRequest): string {
   const layersStore = getStore(req);
@@ -93,7 +93,7 @@ export function getConstructedRoute(req: ExpressRequest): string {
 /**
  * Validate the constructed route against the request URL, returning it only
  * when it plausibly corresponds to a real match (otherwise `undefined`). Mirrors
- * `@sentry/core`'s `getActualMatchedRoute` — used for the `http.route` attribute.
+ * `@mytracelight/core`'s `getActualMatchedRoute` — used for the `http.route` attribute.
  */
 export function getActualMatchedRoute(req: ExpressRequest, constructedRoute: string): string | undefined {
   const layersStore = getStore(req);

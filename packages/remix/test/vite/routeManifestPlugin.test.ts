@@ -38,7 +38,7 @@ describe('makeRouteManifestPlugin', () => {
       const plugin = makeRouteManifestPlugin();
 
       expect(plugin).toBeDefined();
-      expect(plugin.name).toBe('sentry-remix-route-manifest');
+      expect(plugin.name).toBe('mytracelight-remix-route-manifest');
       expect(plugin.enforce).toBe('post');
     });
 
@@ -96,7 +96,7 @@ describe('makeRouteManifestPlugin', () => {
       plugin.configResolved(mockConfig);
 
       expect(consoleLogSpy).toHaveBeenCalledWith(
-        expect.stringContaining('[Sentry Remix] Found 1 static and 1 dynamic routes'),
+        expect.stringContaining('[MyTraceLight Remix] Found 1 static and 1 dynamic routes'),
       );
     });
 
@@ -136,7 +136,7 @@ describe('makeRouteManifestPlugin', () => {
 
       plugin.configResolved(mockConfig);
 
-      expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining('[Sentry Remix] Found 1 static'));
+      expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining('[MyTraceLight Remix] Found 1 static'));
     });
   });
 

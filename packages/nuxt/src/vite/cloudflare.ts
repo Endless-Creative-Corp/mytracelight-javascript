@@ -1,13 +1,13 @@
 import { createResolver } from '@nuxt/kit';
 import type { Nuxt } from '@nuxt/schema';
-import { consoleSandbox, stringifyForCodeInjection } from '@sentry/core';
+import { consoleSandbox, stringifyForCodeInjection } from '@mytracelight/core';
 import type { Plugin } from 'rollup';
 import { getNuxtBuildAssetsPath } from '../common/buildAssets';
 import { skipDatabaseInstrumentation } from './databaseConfig';
 import { isCloudflarePreset } from './utils';
 
 const WRAPPED_ENTRY_ID = '\0sentry-cloudflare-entry';
-const ORIGINAL_ENTRY_QUERY = '?sentry-cloudflare-original';
+const ORIGINAL_ENTRY_QUERY = '?mytracelight-cloudflare-original';
 // The Durable Object class that the Cloudflare presets of Nitro export from the Worker entry.
 const NITRO_DURABLE_OBJECT = '$DurableObject';
 
@@ -16,10 +16,10 @@ function normalizePath(path: string): string {
 }
 
 /**
- * On a Cloudflare preset, wraps the Nitro Worker entry with `withSentry` of `@sentry/cloudflare`, which gets its
+ * On a Cloudflare preset, wraps the Nitro Worker entry with `withMyTraceLight` of `@mytracelight/cloudflare`, which gets its
  * options from the default export of `optionsFile`, and names the transaction of each request. It also wraps the
- * Durable Object that Nitro exports with `instrumentDurableObjectWithSentry`, and turns off a
- * `sentryCloudflareNitroPlugin` of the app. It does nothing in dev and on the `cloudflare-worker` preset.
+ * Durable Object that Nitro exports with `instrumentDurableObjectWithMyTraceLight`, and turns off a
+ * `mytracelightCloudflareNitroPlugin` of the app. It does nothing in dev and on the `cloudflare-worker` preset.
  */
 export function setupCloudflareEntry(nuxt: Nuxt, optionsFile: string): void {
   nuxt.hook('nitro:init', nitro => {
@@ -32,7 +32,7 @@ export function setupCloudflareEntry(nuxt: Nuxt, optionsFile: string): void {
     if (nitro.options.preset.replace(/-/g, '_') === 'cloudflare_worker') {
       consoleSandbox(() => {
         console.warn(
-          '[Sentry] The Worker of the `cloudflare-worker` preset has no default export, so Sentry cannot wrap it with `withSentry`. Use the `cloudflare-module` preset to set up the SDK from `sentry.cloudflare.config.ts`.',
+          '[MyTraceLight] The Worker of the `cloudflare-worker` preset has no default export, so MyTraceLight cannot wrap it with `withMyTraceLight`. Use the `cloudflare-module` preset to set up the SDK from `mytracelight.cloudflare.config.ts`.',
         );
       });
       return;
@@ -48,10 +48,10 @@ export function setupCloudflareEntry(nuxt: Nuxt, optionsFile: string): void {
 
     const { baseURL, buildAssetsDir } = nuxt.options.app;
     nitro.options.rollupConfig.plugins.push(
-      wrapCloudflareEntryWithSentry(nitro.options.entry, optionsFile, getNuxtBuildAssetsPath(baseURL, buildAssetsDir)),
+      wrapCloudflareEntryWithMyTraceLight(nitro.options.entry, optionsFile, getNuxtBuildAssetsPath(baseURL, buildAssetsDir)),
     );
     // Nitro runs its plugins in this order. This plugin must run first, because it tells a
-    // `sentryCloudflareNitroPlugin` of the app that `withSentry` already wraps each request.
+    // `mytracelightCloudflareNitroPlugin` of the app that `withMyTraceLight` already wraps each request.
     const entryPlugin = createResolver(import.meta.url).resolve('./runtime/plugins/cloudflare-entry.server');
     nitro.options.plugins.unshift(entryPlugin);
     // Nitro builds the prerenderer from the config of the app, which does not have the changes of this hook.
@@ -72,7 +72,7 @@ export function setupCloudflareEntry(nuxt: Nuxt, optionsFile: string): void {
  *
  * Only exported for testing.
  */
-export function wrapCloudflareEntryWithSentry(entry: string, optionsFile: string, buildAssetsPath?: string): Plugin {
+export function wrapCloudflareEntryWithMyTraceLight(entry: string, optionsFile: string, buildAssetsPath?: string): Plugin {
   let hasDurableObject = false;
   let hasDefaultExport = true;
 
@@ -80,19 +80,19 @@ export function wrapCloudflareEntryWithSentry(entry: string, optionsFile: string
 
   function getWrappedEntryCode(originalEntry: string): string {
     const lines = [
-      `import { wrapNitroCloudflareEntryWithSentry } from ${stringifyForCodeInjection(wrapperModule)};`,
+      `import { wrapNitroCloudflareEntryWithMyTraceLight } from ${stringifyForCodeInjection(wrapperModule)};`,
       `import userOptions from ${stringifyForCodeInjection(optionsFile)};`,
       `import handler from ${stringifyForCodeInjection(originalEntry)};`,
       `export * from ${stringifyForCodeInjection(originalEntry)};`,
-      `export default wrapNitroCloudflareEntryWithSentry(userOptions, handler, ${buildAssetsPath ? stringifyForCodeInjection(buildAssetsPath) : 'undefined'});`,
+      `export default wrapNitroCloudflareEntryWithMyTraceLight(userOptions, handler, ${buildAssetsPath ? stringifyForCodeInjection(buildAssetsPath) : 'undefined'});`,
     ];
 
     // The local export takes precedence over the same name of `export *`.
     if (hasDurableObject) {
       lines.push(
-        `import { wrapNitroDurableObjectWithSentry } from ${stringifyForCodeInjection(wrapperModule)};`,
+        `import { wrapNitroDurableObjectWithMyTraceLight } from ${stringifyForCodeInjection(wrapperModule)};`,
         `import { ${NITRO_DURABLE_OBJECT} as NitroDurableObject } from ${stringifyForCodeInjection(originalEntry)};`,
-        `export const ${NITRO_DURABLE_OBJECT} = wrapNitroDurableObjectWithSentry(userOptions, NitroDurableObject);`,
+        `export const ${NITRO_DURABLE_OBJECT} = wrapNitroDurableObjectWithMyTraceLight(userOptions, NitroDurableObject);`,
       );
     }
 
@@ -100,7 +100,7 @@ export function wrapCloudflareEntryWithSentry(entry: string, optionsFile: string
   }
 
   return {
-    name: 'sentry-nuxt-cloudflare-entry',
+    name: 'mytracelight-nuxt-cloudflare-entry',
     async resolveId(source, importer, options) {
       // Nitro passes its entry, a path without a file extension, as the Rollup input.
       if (!options.isEntry || normalizePath(source) !== normalizePath(entry)) {
@@ -116,7 +116,7 @@ export function wrapCloudflareEntryWithSentry(entry: string, optionsFile: string
       const moduleInfo = await this.load(resolution);
       if (!moduleInfo.exports?.includes('default')) {
         hasDefaultExport = false;
-        this.warn(`[Sentry] The Nitro entry has no default export, so Sentry cannot wrap it with \`withSentry\`.`);
+        this.warn(`[MyTraceLight] The Nitro entry has no default export, so MyTraceLight cannot wrap it with \`withMyTraceLight\`.`);
         return null;
       }
 
@@ -140,7 +140,7 @@ export function wrapCloudflareEntryWithSentry(entry: string, optionsFile: string
 
       const exportedNames = getExportedNames(this.parse(code).body as ExportNode[]);
       if (!exportedNames.has('default')) {
-        this.warn(`[Sentry] The Nitro entry has no default export, so Sentry cannot wrap it with \`withSentry\`.`);
+        this.warn(`[MyTraceLight] The Nitro entry has no default export, so MyTraceLight cannot wrap it with \`withMyTraceLight\`.`);
         return null;
       }
 

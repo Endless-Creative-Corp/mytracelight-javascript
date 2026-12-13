@@ -21,8 +21,8 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { GEN_AI_CHAT, GEN_AI_EMBEDDINGS, GEN_AI_DECIDE, GEN_AI_EXTRACT } from '@sentry/conventions/op';
-import { isObjectLike, stringify } from '@sentry/core';
-import type { Span, SpanAttributeValue } from '@sentry/core';
+import { isObjectLike, stringify } from '@mytracelight/core';
+import type { Span, SpanAttributeValue } from '@mytracelight/core';
 import { getEvaluationInputMessages } from '../core/decide';
 import { GEN_AI_REQUEST_STREAM_ATTRIBUTE } from '../core/gen-ai-attributes';
 import {

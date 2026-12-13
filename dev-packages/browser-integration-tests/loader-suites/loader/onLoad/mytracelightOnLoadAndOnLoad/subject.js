@@ -1,0 +1,1 @@
+MyTraceLight.captureException('Test exception');

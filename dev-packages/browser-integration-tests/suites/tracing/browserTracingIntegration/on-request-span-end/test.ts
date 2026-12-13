@@ -1,19 +1,19 @@
 import { SENTRY_OP } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 import { collectStreamedSpans, getSpanOp, waitForStreamedSpanAndTraceHeaderOnUrl } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('should call onRequestSpanEnd hook', async ({ browserName, getLocalTestUrl, page }) => {
+mytracelightTest('should call onRequestSpanEnd hook', async ({ browserName, getLocalTestUrl, page }) => {
   const supportedBrowsers = ['chromium', 'firefox'];
 
   if (!supportedBrowsers.includes(browserName)) {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
-  await page.route('http://sentry-test.io/fetch', async route => {
+  await page.route('http://mytracelight-test.io/fetch', async route => {
     await route.fulfill({
       status: 200,
       headers: {
@@ -24,7 +24,7 @@ sentryTest('should call onRequestSpanEnd hook', async ({ browserName, getLocalTe
       body: '',
     });
   });
-  await page.route('http://sentry-test.io/xhr', async route => {
+  await page.route('http://mytracelight-test.io/xhr', async route => {
     await route.fulfill({
       status: 200,
       headers: {
@@ -40,7 +40,7 @@ sentryTest('should call onRequestSpanEnd hook', async ({ browserName, getLocalTe
 
   const spans = collectStreamedSpans(page);
   await waitForStreamedSpanAndTraceHeaderOnUrl(page, url, span => getSpanOp(span) === 'pageload');
-  await page.evaluate(() => (window as any).Sentry.flush());
+  await page.evaluate(() => (window as any).MyTraceLight.flush());
 
   expect(spans).toContainEqual(
     expect.objectContaining({

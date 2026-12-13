@@ -1,12 +1,12 @@
 import cloudflare from '@astrojs/cloudflare';
-import sentry from '@sentry/astro/integration';
+import mytracelight from '@mytracelight/astro/integration';
 // @ts-check
 import { defineConfig } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
   integrations: [
-    sentry({
+    mytracelight({
       debug: true,
       sourcemaps: {
         disable: true,

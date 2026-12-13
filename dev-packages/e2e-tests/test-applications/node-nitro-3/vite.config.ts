@@ -1,5 +1,5 @@
 import * as fs from 'node:fs';
-import { sentryVitePlugin } from '@sentry/node/vite';
+import { mytracelightVitePlugin } from '@mytracelight/node/vite';
 import { nitro } from 'nitro/vite';
 import { defineConfig } from 'vite';
 
@@ -30,8 +30,8 @@ function recordChunksWithoutSourceMap() {
 export default defineConfig({
   plugins: [
     nitro(),
-    // `with-mock-sentry-sourcemaps-server` runs the mock Sentry server that receives the upload of `vite build`.
-    sentryVitePlugin({
+    // `with-mock-mytracelight-sourcemaps-server` runs the mock MyTraceLight server that receives the upload of `vite build`.
+    mytracelightVitePlugin({
       url: 'http://localhost:3032',
       authToken: 'fake-auth-token',
       org: 'test-org',

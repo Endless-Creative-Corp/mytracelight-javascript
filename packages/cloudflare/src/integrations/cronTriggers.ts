@@ -1,5 +1,5 @@
-import type { IntegrationFn, MonitorConfig } from '@sentry/core';
-import { captureCheckIn, debug, defineIntegration, timestampInSeconds } from '@sentry/core';
+import type { IntegrationFn, MonitorConfig } from '@mytracelight/core';
+import { captureCheckIn, debug, defineIntegration, timestampInSeconds } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../debug-build';
 
 const INTEGRATION_NAME = 'CronTriggers' as const;
@@ -64,7 +64,7 @@ function convertWeekdayItem(item: string): string | undefined {
     return undefined;
   }
 
-  // `*` and `*/n` give the same days in both numberings, and keep their `*` meaning for Sentry.
+  // `*` and `*/n` give the same days in both numberings, and keep their `*` meaning for MyTraceLight.
   if (from === '*') {
     return to ? undefined : item;
   }
@@ -76,7 +76,7 @@ function convertWeekdayItem(item: string): string | undefined {
     return undefined;
   }
 
-  // A step over a single day would run on to Sunday in Sentry's cron parser, so it is left out.
+  // A step over a single day would run on to Sunday in MyTraceLight's cron parser, so it is left out.
   if (start === end) {
     return WEEKDAYS[start];
   }
@@ -85,14 +85,14 @@ function convertWeekdayItem(item: string): string | undefined {
 }
 
 /**
- * Converts a Cloudflare cron expression into a crontab Sentry accepts, which numbers weekdays from
+ * Converts a Cloudflare cron expression into a crontab MyTraceLight accepts, which numbers weekdays from
  * 0 = Sunday. Returns `undefined` if the day fields can't be converted.
  */
 function cloudflareCronToCrontab(cron: string): string | undefined {
   const fields = cron.trim().split(/\s+/);
   const [, , dayOfMonth = '', , dayOfWeek = ''] = fields;
-  // Sentry rejects `W`, `?` and `L-n` in the day of month. When both day fields are set, Cloudflare and Sentry
-  // run on the days that match either field, but Sentry requires both to match when one starts with `*`.
+  // MyTraceLight rejects `W`, `?` and `L-n` in the day of month. When both day fields are set, Cloudflare and MyTraceLight
+  // run on the days that match either field, but MyTraceLight requires both to match when one starts with `*`.
   if (
     fields.length !== 5 ||
     /[w?]|l-/i.test(dayOfMonth) ||
@@ -135,7 +135,7 @@ const _cronTriggersIntegration = ((options: CronTriggersOptions = {}): CronTrigg
       if (!crontab) {
         DEBUG_BUILD &&
           debug.warn(
-            `[Cron Triggers] Can't convert "${cron}" to a Sentry schedule, sending check-ins without a schedule or the other monitor settings.`,
+            `[Cron Triggers] Can't convert "${cron}" to a MyTraceLight schedule, sending check-ins without a schedule or the other monitor settings.`,
           );
       }
 
@@ -154,7 +154,7 @@ const _cronTriggersIntegration = ((options: CronTriggersOptions = {}): CronTrigg
 
 /**
  * Sends cron check-ins for every Cron Trigger run of the `scheduled` handler, with the trigger's
- * schedule, so Sentry creates the monitor on the first run.
+ * schedule, so MyTraceLight creates the monitor on the first run.
  *
  * Cron Triggers have no names, so map each cron expression to a slug. Without `monitorSlug`, the slug is
  * derived from the expression (`30 9 * * MON-FRI` becomes `cron-30-9-x-x-montofri`) and changes with it.
@@ -168,11 +168,11 @@ const _cronTriggersIntegration = ((options: CronTriggersOptions = {}): CronTrigg
  * };
  *
  * // src/instrument.server.ts
- * import { cronTriggersIntegration, defineCloudflareOptions } from '@sentry/cloudflare';
+ * import { cronTriggersIntegration, defineCloudflareOptions } from '@mytracelight/cloudflare';
  * import { monitorSlugs } from './monitorSlugs';
  *
  * export default defineCloudflareOptions((env) => ({
- *   dsn: env.SENTRY_DSN,
+ *   dsn: env.MYTRACELIGHT_DSN,
  *   integrations: [cronTriggersIntegration({ monitorSlug: (cron) => monitorSlugs[cron] })],
  * }));
  *

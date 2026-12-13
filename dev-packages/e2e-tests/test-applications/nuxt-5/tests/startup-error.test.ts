@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { expect, test } from '@playwright/test';
-import { waitForError, waitForSession } from '@sentry-internal/test-utils';
+import { waitForError, waitForSession } from '@mytracelight-internal/test-utils';
 import { getServerCommand, NO_PROCESS, RUNTIME } from './runtime';
 
 test.skip(RUNTIME === 'cloudflare', NO_PROCESS);
@@ -21,7 +21,7 @@ function spawnCrashingServer(env: Record<string, string>): Promise<number | null
     const child = spawn(command, args, {
       // Session tracking needs a release; builds without git (e.g. the E2E runner's temp copy)
       // have none injected, so pin one for the crashed-session assertion.
-      env: { ...process.env, SENTRY_RELEASE: 'startup-error-test', ...env },
+      env: { ...process.env, MYTRACELIGHT_RELEASE: 'startup-error-test', ...env },
     });
     child.on('error', reject);
     child.on('exit', code => resolve(code));
@@ -32,7 +32,7 @@ test('captures error and crashed session when a nitro plugin throws during start
   const errorPromise = waitForError('nuxt-5', event => event.exception?.values?.[0]?.value === 'startup-crash-test');
   const sessionPromise = waitForSession('nuxt-5', session => session.status === 'crashed');
 
-  const exitCode = await spawnCrashingServer({ SENTRY_TEST_STARTUP_CRASH: '1', PORT: '3077' });
+  const exitCode = await spawnCrashingServer({ MYTRACELIGHT_TEST_STARTUP_CRASH: '1', PORT: '3077' });
 
   const [errorEvent, session] = await Promise.all([errorPromise, sessionPromise]);
 
@@ -46,7 +46,7 @@ test('captures error and crashed session when a nitro plugin throws during start
 test('captures error when a server module throws during bundle evaluation', async () => {
   const errorPromise = waitForError('nuxt-5', event => event.exception?.values?.[0]?.value === 'eval-crash-test');
 
-  const exitCode = await spawnCrashingServer({ SENTRY_TEST_EVAL_CRASH: '1', PORT: '3078' });
+  const exitCode = await spawnCrashingServer({ MYTRACELIGHT_TEST_EVAL_CRASH: '1', PORT: '3078' });
 
   const errorEvent = await errorPromise;
 

@@ -1,21 +1,21 @@
 import { GEN_AI_AGENT_NAME } from '@sentry/conventions/attributes';
 import type { DurableObjectStorage } from '@cloudflare/workers-types';
-import { debug, getCurrentScope, getIsolationScope, uuid4 } from '@sentry/core';
+import { debug, getCurrentScope, getIsolationScope, uuid4 } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../../debug-build';
-import type { InstrumentedDurableObjectState } from '../../wrapMethodWithSentry';
+import type { InstrumentedDurableObjectState } from '../../wrapMethodWithMyTraceLight';
 
 export const AGENT_SPAN_ORIGIN = 'auto.faas.cloudflare.agents';
 
 /** DO storage key under which the conversation id is persisted so it survives hibernation. */
-export const AGENT_CONVERSATION_ID_STORAGE_KEY = '__SENTRY_AGENT_CONVERSATION_ID__';
+export const AGENT_CONVERSATION_ID_STORAGE_KEY = '__MYTRACELIGHT_AGENT_CONVERSATION_ID__';
 
 /**
  * Instance keys for our conversation-id bookkeeping, keyed by symbol so the state stays invisible
  * to anything enumerating the user-owned agent instance (`Object.keys`, `JSON.stringify`, spread).
  * Exported because the exported `AgentInternals` interface references them.
  */
-export const AGENT_CONVERSATION_ID_SYMBOL: unique symbol = Symbol('sentryAgentConversationId');
-export const AGENT_APPLIED_CONVERSATION_ID_SYMBOL: unique symbol = Symbol('sentryAgentAppliedConversationId');
+export const AGENT_CONVERSATION_ID_SYMBOL: unique symbol = Symbol('mytracelightAgentConversationId');
+export const AGENT_APPLIED_CONVERSATION_ID_SYMBOL: unique symbol = Symbol('mytracelightAgentAppliedConversationId');
 
 /**
  * The subset of the `agents` `Agent` instance internals that we instrument. These are runtime
@@ -90,9 +90,9 @@ export function storeAgentConversationId(instance: AgentInternals, conversationI
   try {
     storage
       .put(AGENT_CONVERSATION_ID_STORAGE_KEY, conversationId)
-      .catch(error => DEBUG_BUILD && debug.log('[Sentry] Failed to persist agent conversation id', error));
+      .catch(error => DEBUG_BUILD && debug.log('[MyTraceLight] Failed to persist agent conversation id', error));
   } catch (error) {
-    DEBUG_BUILD && debug.log('[Sentry] Failed to persist agent conversation id', error);
+    DEBUG_BUILD && debug.log('[MyTraceLight] Failed to persist agent conversation id', error);
   }
 }
 
@@ -116,7 +116,7 @@ export function storeAgentConversationId(instance: AgentInternals, conversationI
  * An id the user set explicitly outranks this inferred one, in either order: a `setConversationId()`
  * call that already happened is detected here and left alone, and one made inside the handler lands
  * on the same scope afterwards and therefore wins. That is why the write targets the isolation scope
- * — it is the scope the public `Sentry.setConversationId()` writes to, and `conversationIdIntegration`
+ * — it is the scope the public `MyTraceLight.setConversationId()` writes to, and `conversationIdIntegration`
  * prefers the current scope over it, so writing there would make a user's call unoverridable.
  *
  * `conversationIdIntegration` reads the id off the scope at `spanStart` and stamps
@@ -155,7 +155,7 @@ async function loadAgentConversationId(instance: AgentInternals): Promise<string
     stored = await resolveStorage(instance)?.get<string>(AGENT_CONVERSATION_ID_STORAGE_KEY);
   } catch (error) {
     readFailed = true;
-    DEBUG_BUILD && debug.log('[Sentry] Failed to read agent conversation id from storage', error);
+    DEBUG_BUILD && debug.log('[MyTraceLight] Failed to read agent conversation id from storage', error);
   }
 
   const cached = instance[AGENT_CONVERSATION_ID_SYMBOL];

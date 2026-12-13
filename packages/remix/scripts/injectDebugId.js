@@ -1,11 +1,11 @@
 /* eslint-disable no-console */
-const { createSentrySDK } = require('sentry');
+const { createMyTraceLightSDK } = require('@mytracelight/bundler-plugins/core');
 
 async function injectDebugId(buildPath) {
   try {
-    await createSentrySDK().sourcemap.inject({ directory: buildPath });
+    await createMyTraceLightSDK().sourcemap.inject({ directory: buildPath });
   } catch (error) {
-    console.warn('[sentry] Failed to inject debug ids.');
+    console.warn('[mytracelight] Failed to inject debug ids.');
     console.error(error);
   }
 }

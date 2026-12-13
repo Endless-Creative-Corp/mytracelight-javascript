@@ -1,8 +1,8 @@
 // REGULAR ---
-const rootSpan1 = Sentry.startInactiveSpan({ name: 'rootSpan1' });
+const rootSpan1 = MyTraceLight.startInactiveSpan({ name: 'rootSpan1' });
 rootSpan1.end();
 
-Sentry.startSpan({ name: 'rootSpan2' }, rootSpan2 => {
+MyTraceLight.startSpan({ name: 'rootSpan2' }, rootSpan2 => {
   rootSpan2.addLink({
     context: rootSpan1.spanContext(),
     attributes: { 'sentry.link.type': 'previous_trace' },
@@ -10,8 +10,8 @@ Sentry.startSpan({ name: 'rootSpan2' }, rootSpan2 => {
 });
 
 // NESTED ---
-Sentry.startSpan({ name: 'rootSpan3' }, async rootSpan3 => {
-  Sentry.startSpan({ name: 'childSpan3.1' }, async childSpan1 => {
+MyTraceLight.startSpan({ name: 'rootSpan3' }, async rootSpan3 => {
+  MyTraceLight.startSpan({ name: 'childSpan3.1' }, async childSpan1 => {
     childSpan1.addLink({
       context: rootSpan1.spanContext(),
       attributes: { 'sentry.link.type': 'previous_trace' },
@@ -20,7 +20,7 @@ Sentry.startSpan({ name: 'rootSpan3' }, async rootSpan3 => {
     childSpan1.end();
   });
 
-  Sentry.startSpan({ name: 'childSpan3.2' }, async childSpan2 => {
+  MyTraceLight.startSpan({ name: 'childSpan3.2' }, async childSpan2 => {
     childSpan2.addLink({ context: rootSpan3.spanContext() });
 
     childSpan2.end();

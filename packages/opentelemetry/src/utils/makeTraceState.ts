@@ -1,6 +1,6 @@
-import type { DynamicSamplingContext } from '@sentry/core';
-import { dynamicSamplingContextToSentryBaggageHeader } from '@sentry/core';
-import { SENTRY_TRACE_STATE_DSC, SENTRY_TRACE_STATE_SAMPLED_NOT_RECORDING } from '../constants';
+import type { DynamicSamplingContext } from '@mytracelight/core';
+import { dynamicSamplingContextToMyTraceLightBaggageHeader } from '@mytracelight/core';
+import { MYTRACELIGHT_TRACE_STATE_DSC, MYTRACELIGHT_TRACE_STATE_SAMPLED_NOT_RECORDING } from '../constants';
 import { TraceState } from './TraceState';
 
 /**
@@ -14,13 +14,13 @@ export function makeTraceState({
   sampled?: boolean;
 }): TraceState {
   // We store the DSC as OTEL trace state on the span context
-  const dscString = dsc ? dynamicSamplingContextToSentryBaggageHeader(dsc) : undefined;
+  const dscString = dsc ? dynamicSamplingContextToMyTraceLightBaggageHeader(dsc) : undefined;
 
   const traceStateBase = new TraceState();
 
-  const traceStateWithDsc = dscString ? traceStateBase.set(SENTRY_TRACE_STATE_DSC, dscString) : traceStateBase;
+  const traceStateWithDsc = dscString ? traceStateBase.set(MYTRACELIGHT_TRACE_STATE_DSC, dscString) : traceStateBase;
 
   // We also specifically want to store if this is sampled to be not recording,
   // or unsampled (=could be either sampled or not)
-  return sampled === false ? traceStateWithDsc.set(SENTRY_TRACE_STATE_SAMPLED_NOT_RECORDING, '1') : traceStateWithDsc;
+  return sampled === false ? traceStateWithDsc.set(MYTRACELIGHT_TRACE_STATE_SAMPLED_NOT_RECORDING, '1') : traceStateWithDsc;
 }

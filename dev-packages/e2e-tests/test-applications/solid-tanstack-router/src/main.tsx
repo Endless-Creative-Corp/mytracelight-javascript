@@ -7,8 +7,8 @@ import {
   createRouter,
   redirect,
 } from '@tanstack/solid-router';
-import * as Sentry from '@sentry/solid';
-import { tanstackRouterBrowserTracingIntegration } from '@sentry/solid/tanstackrouter';
+import * as MyTraceLight from '@mytracelight/solid';
+import { tanstackRouterBrowserTracingIntegration } from '@mytracelight/solid/tanstackrouter';
 import { render } from 'solid-js/web';
 
 import './styles.css';
@@ -62,7 +62,7 @@ const postIdRoute = createRoute({
     return true;
   },
   loader: ({ params }) => {
-    return Sentry.startSpan({ name: `loading-post-${params.postId}` }, async () => {
+    return MyTraceLight.startSpan({ name: `loading-post-${params.postId}` }, async () => {
       await new Promise(resolve => setTimeout(resolve, 1000));
     });
   },
@@ -96,7 +96,7 @@ declare module '@tanstack/solid-router' {
 
 declare const __APP_DSN__: string;
 
-Sentry.init({
+MyTraceLight.init({
   dsn: __APP_DSN__,
   debug: true,
   environment: 'qa', // dynamic sampling bias to keep transactions

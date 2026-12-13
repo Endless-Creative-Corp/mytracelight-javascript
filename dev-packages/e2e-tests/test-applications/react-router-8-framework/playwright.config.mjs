@@ -1,4 +1,4 @@
-import { getPlaywrightConfig, getRuntime } from '@sentry-internal/test-utils';
+import { getPlaywrightConfig, getRuntime } from '@mytracelight-internal/test-utils';
 import { fileURLToPath } from 'url';
 
 const startCommands = {

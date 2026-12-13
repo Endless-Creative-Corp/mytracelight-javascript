@@ -13,7 +13,7 @@ describe('Pino integration', () => {
   createEsmTests(__dirname, 'scenario.mjs', 'instrument.mjs', (createRunner, test) => {
     test('has different trace ids for logs from different spans', async () => {
       await createRunner()
-        .withMockSentryServer()
+        .withMockMyTraceLightServer()
         .ignore('event')
         .ignore('span')
         .expect({
@@ -29,7 +29,7 @@ describe('Pino integration', () => {
 
     test('captures event and logs', async () => {
       await createRunner()
-        .withMockSentryServer()
+        .withMockMyTraceLightServer()
         .ignore('span')
         .expect({
           event: {
@@ -113,7 +113,7 @@ describe('Pino integration', () => {
   createEsmTests(__dirname, 'scenario-next.mjs', 'instrument.mjs', (createRunner, test) => {
     test('captures with Pino integrated channel', async () => {
       await createRunner()
-        .withMockSentryServer()
+        .withMockMyTraceLightServer()
         .ignore('span')
         .expect({
           event: {
@@ -196,7 +196,7 @@ describe('Pino integration', () => {
   createEsmTests(__dirname, 'scenario-track.mjs', 'instrument-auto-off.mjs', (createRunner, test) => {
     test('captures logs when autoInstrument is false and logger is tracked', async () => {
       await createRunner()
-        .withMockSentryServer()
+        .withMockMyTraceLightServer()
         .ignore('span')
         .expect({
           log: {
@@ -249,7 +249,7 @@ describe('Pino integration', () => {
   createEsmTests(__dirname, 'scenario-structured-logging.mjs', 'instrument.mjs', (createRunner, test) => {
     test('captures structured logs with msg field', async () => {
       await createRunner()
-        .withMockSentryServer()
+        .withMockMyTraceLightServer()
         .ignore('span')
         .expect({
           log: {
@@ -311,7 +311,7 @@ describe('Pino integration', () => {
   createEsmTests(__dirname, 'scenario-error-context.mjs', 'instrument.mjs', (createRunner, test) => {
     test('attaches log message and fields to captured error events', async () => {
       await createRunner()
-        .withMockSentryServer()
+        .withMockMyTraceLightServer()
         .unordered()
         .ignore('span')
         .ignore('log')
@@ -403,7 +403,7 @@ describe('Pino integration', () => {
   createEsmTests(__dirname, 'scenario-custom-keys.mjs', 'instrument.mjs', (createRunner, test) => {
     test('captures logs with custom messageKey and errorKey', async () => {
       await createRunner()
-        .withMockSentryServer()
+        .withMockMyTraceLightServer()
         .ignore('span')
         .expect({
           event: {

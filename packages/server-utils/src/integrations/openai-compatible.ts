@@ -1,11 +1,11 @@
 import * as diagnosticsChannel from '../utils/diagnosticsChannel';
-import type { Integration, IntegrationFn, Span, SpanAttributeValue } from '@sentry/core';
+import type { Integration, IntegrationFn, Span, SpanAttributeValue } from '@mytracelight/core';
 import {
   _INTERNAL_shouldSkipAiProviderWrapping,
   getClient,
   hasSpanStreamingEnabled,
   startInactiveSpan,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { GEN_AI_PROVIDER_NAME, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { getGenAiSpanOp, getRequestSignal, markCancelledIfAborted, resolveGenAiCallRecording } from '../ai/core/utils';
 import { wrapApiPromiseResponse } from '../ai/core/apiPromise';
@@ -44,7 +44,7 @@ export interface OpenAiCompatibleProvider {
 /**
  * Builds a diagnostics-channel integration for an OpenAI-compatible provider SDK. It subscribes to the
  * `orchestrion:<module>:{chat,embeddings}` channels injected into the SDK's `create` methods, so it
- * requires the Sentry runtime hook or bundler plugin. Everything below the channel — request/response
+ * requires the MyTraceLight runtime hook or bundler plugin. Everything below the channel — request/response
  * attributes and streaming — is shared with the openai integration; only the provider name and origin
  * differ.
  */

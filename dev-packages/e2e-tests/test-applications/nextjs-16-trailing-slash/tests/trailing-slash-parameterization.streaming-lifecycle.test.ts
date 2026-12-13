@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 // These tests verify that pageload spans are correctly named when
 // trailingSlash: true is enabled in next.config.mjs, even when a catch-all

@@ -8,7 +8,7 @@ import type {
   ProfileChunkEnvelope,
   ProfileChunkItem,
   SdkInfo,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import {
   _INTERNAL_safeDateNow as safeDateNow,
   createEnvelope,
@@ -16,7 +16,7 @@ import {
   dsnToString,
   getDebugImagesForResources,
   uuid4,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import type { RawChunkCpuProfile } from '@sentry/node-cpu-profiler';
 import { isMainThread, threadId } from 'worker_threads';
 import { DEBUG_BUILD } from './debug-build';
@@ -100,7 +100,7 @@ function createProfileChunkPayload(
   const profile: ProfileChunk = {
     chunk_id: chunk_id,
     client_sdk: {
-      name: sdk?.name ?? 'sentry.javascript.node',
+      name: sdk?.name ?? 'mytracelight.javascript.node',
       version: sdk?.version ?? '0.0.0',
     },
     profiler_id: profiler_id,
@@ -143,7 +143,7 @@ export function createProfilingChunkEvent(
 }
 
 /**
- * Checks if the profile chunk is valid and can be sent to Sentry.
+ * Checks if the profile chunk is valid and can be sent to MyTraceLight.
  * @param profile
  * @returns
  */
@@ -162,7 +162,7 @@ export function isValidProfileChunk(profile: RawChunkCpuProfile): profile is Raw
 
 /**
  * Creates event envelope headers for a profile chunk. This is separate from createEventEnvelopeHeaders util
- * as the profile chunk does not conform to the sentry event type
+ * as the profile chunk does not conform to the mytracelight event type
  */
 export function createEventEnvelopeHeaders(
   sdkInfo: SdkInfo | undefined,

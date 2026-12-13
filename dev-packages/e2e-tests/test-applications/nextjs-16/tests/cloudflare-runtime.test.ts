@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getRuntime, waitForError } from '@sentry-internal/test-utils';
+import { getRuntime, waitForError } from '@mytracelight-internal/test-utils';
 
 test.skip(getRuntime() !== 'cloudflare', 'Checks the runtime context of the Cloudflare Worker');
 
@@ -26,10 +26,10 @@ test.describe('Cloudflare Runtime', () => {
     expect(errorEvent.sdk?.packages).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          name: 'npm:@sentry/nextjs',
+          name: 'npm:@mytracelight/nextjs',
         }),
         expect.objectContaining({
-          name: 'npm:@sentry/cloudflare',
+          name: 'npm:@mytracelight/cloudflare',
         }),
       ]),
     );

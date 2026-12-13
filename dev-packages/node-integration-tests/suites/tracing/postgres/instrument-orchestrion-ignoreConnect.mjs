@@ -2,13 +2,13 @@
 // `postgresIntegration({ ignoreConnectSpans: true })`. `postgresIntegration()` is the
 // diagnostics-channel implementation by default and forwards the option to it, so connect spans are
 // suppressed exactly as on the OTel path.
-import { loggingTransport } from '@sentry-internal/node-integration-tests';
-import * as Sentry from '@sentry/node';
+import { loggingTransport } from '@mytracelight-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   release: '1.0',
   tracesSampleRate: 1.0,
-  integrations: [Sentry.postgresIntegration({ ignoreConnectSpans: true })],
+  integrations: [MyTraceLight.postgresIntegration({ ignoreConnectSpans: true })],
   transport: loggingTransport,
 });

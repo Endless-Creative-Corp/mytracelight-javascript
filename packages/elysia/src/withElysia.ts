@@ -8,7 +8,7 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { HANDLER, HTTP_SERVER, MIDDLEWARE } from '@sentry/conventions/op';
-import type { Span } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
 import {
   captureException,
   continueTrace,
@@ -27,7 +27,7 @@ import {
   withIsolationScope,
   filterCollectedUrl,
   HTTP_SPAN_NAME_FALLBACK,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import type { AnyElysia, Elysia, ErrorContext, TraceHandler, TraceListener } from 'elysia';
 
 /**
@@ -45,7 +45,7 @@ interface ElysiaHandlerOptions {
 const ELYSIA_ORIGIN = 'auto.http.elysia';
 
 /**
- * Map Elysia lifecycle phase names to Sentry span ops.
+ * Map Elysia lifecycle phase names to MyTraceLight span ops.
  */
 const ELYSIA_LIFECYCLE_OP_MAP: Record<string, string> = {
   Request: MIDDLEWARE,
@@ -118,7 +118,7 @@ function defaultShouldHandleError(context: ErrorContext): boolean {
 }
 
 /**
- * Instruments a single Elysia lifecycle phase by creating a Sentry span for it,
+ * Instruments a single Elysia lifecycle phase by creating a MyTraceLight span for it,
  * and child spans for each individual handler within the phase.
  *
  * @param rootSpan - The root server span to parent lifecycle spans under.
@@ -191,7 +191,7 @@ function instrumentLifecyclePhase(
 }
 
 /**
- * Integrate Sentry with an Elysia app for error handling, request context,
+ * Integrate MyTraceLight with an Elysia app for error handling, request context,
  * and tracing. Returns the app instance for chaining.
  *
  * Should be called at the **start** of the chain before defining routes.
@@ -202,10 +202,10 @@ function instrumentLifecyclePhase(
  *
  * @example
  * ```javascript
- * import * as Sentry from '@sentry/elysia';
+ * import * as MyTraceLight from '@mytracelight/elysia';
  * import { Elysia } from 'elysia';
  *
- * Sentry.withElysia(new Elysia())
+ * MyTraceLight.withElysia(new Elysia())
  *   .get('/', () => 'Hello World')
  *   .listen(3000);
  * ```
@@ -236,7 +236,7 @@ export function withElysia<T extends AnyElysia>(app: T, options: ElysiaHandlerOp
         return withIsolationScope(() => {
           return continueTrace(
             {
-              sentryTrace: request.headers.get('sentry-trace') || '',
+              mytracelightTrace: request.headers.get('sentry-trace') || '',
               baggage: request.headers.get('baggage'),
             },
             () => {
@@ -331,10 +331,10 @@ export function withElysia<T extends AnyElysia>(app: T, options: ElysiaHandlerOp
   app.trace({ as: 'global' }, traceHandler);
 
   // SDK logic uses real lifecycle hooks — these show up as handler spans
-  // in the trace (named sentryOnRequest etc.), but that's the correct
+  // in the trace (named mytracelightOnRequest etc.), but that's the correct
   // tradeoff: the trace API can't reliably mutate state or capture errors.
 
-  app.onRequest(function sentryOnRequest(context) {
+  app.onRequest(function mytracelightOnRequest(context) {
     getIsolationScope().setSDKProcessingMetadata({
       normalizedRequest: winterCGRequestToRequestData(context.request),
     });
@@ -347,7 +347,7 @@ export function withElysia<T extends AnyElysia>(app: T, options: ElysiaHandlerOp
   // The cast is safe because AnyElysia IS Elysia<any, any, ...>.
   const elysiaApp = app as unknown as Elysia;
 
-  elysiaApp.onAfterHandle({ as: 'global' }, function sentryOnAfterHandle(context) {
+  elysiaApp.onAfterHandle({ as: 'global' }, function mytracelightOnAfterHandle(context) {
     if (context.route) {
       updateRouteTransactionName(context.request, context.request.method, context.route);
     }
@@ -361,7 +361,7 @@ export function withElysia<T extends AnyElysia>(app: T, options: ElysiaHandlerOp
     }
   });
 
-  elysiaApp.onError({ as: 'global' }, function sentryOnError(context) {
+  elysiaApp.onError({ as: 'global' }, function mytracelightOnError(context) {
     if (context.route) {
       updateRouteTransactionName(context.request, context.request.method, context.route);
     }

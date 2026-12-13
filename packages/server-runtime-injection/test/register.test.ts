@@ -1,4 +1,4 @@
-import type * as SentryCore from '@sentry/core';
+import type * as MyTraceLightCore from '@mytracelight/core';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import type * as NodeModule from 'node:module';
 import { tmpdir } from 'node:os';
@@ -46,12 +46,12 @@ vi.mock('@apm-js-collab/tracing-hooks/hook-sync.mjs', () => ({
 
 // Neutralise `consoleSandbox` (it swaps in the pristine console during its callback, which would
 // bypass a spy) so we can assert the always-on warning directly.
-vi.mock('@sentry/core', async importOriginal => {
-  const actual = await importOriginal<typeof SentryCore>();
+vi.mock('@mytracelight/core', async importOriginal => {
+  const actual = await importOriginal<typeof MyTraceLightCore>();
   return { ...actual, consoleSandbox: (cb: () => unknown) => cb() };
 });
 
-import { GLOBAL_OBJ } from '@sentry/core';
+import { GLOBAL_OBJ } from '@mytracelight/core';
 import type * as BunModule from '../src/bun';
 import type * as RegisterModule from '../src/register';
 
@@ -86,7 +86,7 @@ describe('registerDiagnosticsChannelInjection - bundled/tree-shaken detection', 
 
   beforeEach(async () => {
     modulePrototypeMock._compile = vi.fn();
-    delete GLOBAL_OBJ.__SENTRY_ORCHESTRION__;
+    delete GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__;
     setDiagnosticsHookMock.mockClear();
     warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     // The one-warning-per-process flags are module state, so each test needs a fresh module — hence
@@ -97,7 +97,7 @@ describe('registerDiagnosticsChannelInjection - bundled/tree-shaken detection', 
   });
 
   afterEach(() => {
-    delete GLOBAL_OBJ.__SENTRY_ORCHESTRION__;
+    delete GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__;
     vi.unstubAllGlobals();
     warnSpy.mockRestore();
   });
@@ -127,7 +127,7 @@ describe('registerDiagnosticsChannelInjection - bundled/tree-shaken detection', 
     expect(warnSpy).toHaveBeenCalledWith(
       expect.stringContaining('Failed to register diagnostics-channel injection hooks (boom)'),
     );
-    expect(GLOBAL_OBJ.__SENTRY_ORCHESTRION__?.runtimeUnavailable).toBe(true);
+    expect(GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__?.runtimeUnavailable).toBe(true);
   });
 
   it('says the deployment is missing a file when registering fails with ERR_MODULE_NOT_FOUND', () => {
@@ -144,10 +144,10 @@ describe('registerDiagnosticsChannelInjection - bundled/tree-shaken detection', 
 
     expect(warnSpy).toHaveBeenCalledWith(
       expect.stringContaining(
-        "your deployment is missing a file from `@sentry/server-runtime-injection` (Cannot find module '/var/task/hook.js')",
+        "your deployment is missing a file from `@mytracelight/server-runtime-injection` (Cannot find module '/var/task/hook.js')",
       ),
     );
-    expect(GLOBAL_OBJ.__SENTRY_ORCHESTRION__?.runtimeUnavailable).toBe(true);
+    expect(GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__?.runtimeUnavailable).toBe(true);
   });
 
   it('warns once when a module fails to transform because the transformer was tree-shaken', () => {
@@ -162,7 +162,7 @@ describe('registerDiagnosticsChannelInjection - bundled/tree-shaken detection', 
 
     expect(bundlingWarnings()).toHaveLength(1);
     expect(bundlingWarnings()[0]).toContain('mysql2');
-    expect(bundlingWarnings()[0]).toContain('docs.sentry.io');
+    expect(bundlingWarnings()[0]).toContain('docs.mytracelight.my.id');
     // The underlying error is surfaced so the warning is self-diagnosing.
     expect(bundlingWarnings()[0]).toContain('parse3 is not a function');
   });
@@ -249,7 +249,7 @@ describe('registerDiagnosticsChannelInjection - bundled/tree-shaken detection', 
 
     expect(bundlingWarnings()).toEqual([]);
     // The module is recorded so channel integrations know to subscribe.
-    expect(GLOBAL_OBJ.__SENTRY_ORCHESTRION__?.runtime).toEqual(['mysql2']);
+    expect(GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__?.runtime).toEqual(['mysql2']);
   });
 
   it('installs hooks only once', () => {
@@ -266,7 +266,7 @@ describe('registerDiagnosticsChannelInjection - Deno module formats', () => {
   let loadHook: LoadHook;
 
   beforeAll(() => {
-    fixtureDir = mkdtempSync(join(tmpdir(), 'sentry-deno-formats-'));
+    fixtureDir = mkdtempSync(join(tmpdir(), 'mytracelight-deno-formats-'));
     mkdirSync(join(fixtureDir, 'esm-package', 'lib'), { recursive: true });
     writeFileSync(join(fixtureDir, 'esm-package', 'package.json'), JSON.stringify({ type: 'module' }));
     writeFileSync(join(fixtureDir, 'esm-package', 'lib', 'index.js'), 'export default 1;');
@@ -280,7 +280,7 @@ describe('registerDiagnosticsChannelInjection - Deno module formats', () => {
   });
 
   beforeEach(async () => {
-    delete GLOBAL_OBJ.__SENTRY_ORCHESTRION__;
+    delete GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__;
     (globalThis as { Deno?: unknown }).Deno = { version: { deno: '2.8.3' } };
     vi.resetModules();
     registerHooksMock.mockClear();
@@ -298,7 +298,7 @@ describe('registerDiagnosticsChannelInjection - Deno module formats', () => {
   });
 
   afterEach(() => {
-    delete GLOBAL_OBJ.__SENTRY_ORCHESTRION__;
+    delete GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__;
     delete (globalThis as { Deno?: unknown }).Deno;
     loadMock.mockReset();
   });
@@ -342,7 +342,7 @@ describe('registerBunRuntimeInjection', () => {
   }
 
   beforeAll(() => {
-    fixtureDir = mkdtempSync(join(tmpdir(), 'sentry-bun-plugin-'));
+    fixtureDir = mkdtempSync(join(tmpdir(), 'mytracelight-bun-plugin-'));
     mkdirSync(join(fixtureDir, 'node_modules', 'mysql', 'lib'), { recursive: true });
     writeFileSync(join(fixtureDir, 'node_modules', 'mysql', 'package.json'), JSON.stringify({ version: '2.18.1' }));
     writeFileSync(
@@ -357,7 +357,7 @@ describe('registerBunRuntimeInjection', () => {
   });
 
   beforeEach(async () => {
-    delete GLOBAL_OBJ.__SENTRY_ORCHESTRION__;
+    delete GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__;
     setDiagnosticsHookMock.mockClear();
     registerHooksMock.mockClear();
     pluginMock = vi.fn();
@@ -366,7 +366,7 @@ describe('registerBunRuntimeInjection', () => {
   });
 
   afterEach(() => {
-    delete GLOBAL_OBJ.__SENTRY_ORCHESTRION__;
+    delete GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__;
     vi.unstubAllGlobals();
   });
 
@@ -382,7 +382,7 @@ describe('registerBunRuntimeInjection', () => {
     const result = onLoadCallback()({ path: join(fixtureDir, 'node_modules', 'mysql', 'lib', 'Connection.js') });
 
     expect(result).toEqual({ contents: expect.stringContaining('orchestrion:mysql:query'), loader: 'js' });
-    expect(GLOBAL_OBJ.__SENTRY_ORCHESTRION__?.runtime).toEqual(['mysql']);
+    expect(GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__?.runtime).toEqual(['mysql']);
   });
 
   it('leaves files without a transform to Bun', () => {
@@ -391,14 +391,14 @@ describe('registerBunRuntimeInjection', () => {
     registerBunRuntimeInjection();
 
     expect(onLoadCallback()({ path: join(fixtureDir, 'node_modules', 'mysql', 'index.js') })).toBeUndefined();
-    expect(GLOBAL_OBJ.__SENTRY_ORCHESTRION__?.runtime).toEqual([]);
+    expect(GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__?.runtime).toEqual([]);
   });
 
   it('does nothing outside of Bun', () => {
     registerBunRuntimeInjection();
 
     expect(pluginMock).not.toHaveBeenCalled();
-    expect(GLOBAL_OBJ.__SENTRY_ORCHESTRION__).toEqual({});
+    expect(GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__).toEqual({});
   });
 
   it('marks runtime injection unavailable when `Bun.plugin()` throws', () => {
@@ -410,7 +410,7 @@ describe('registerBunRuntimeInjection', () => {
     });
 
     expect(() => registerBunRuntimeInjection()).not.toThrow();
-    expect(GLOBAL_OBJ.__SENTRY_ORCHESTRION__).toEqual({ runtimeUnavailable: true });
+    expect(GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__).toEqual({ runtimeUnavailable: true });
   });
 
   it.each(['1.4.4', '1.4.5'])('registers nothing on Bun %s, which loses CommonJS exports', version => {
@@ -420,6 +420,6 @@ describe('registerBunRuntimeInjection', () => {
 
     expect(pluginMock).not.toHaveBeenCalled();
     expect(registerHooksMock).not.toHaveBeenCalled();
-    expect(GLOBAL_OBJ.__SENTRY_ORCHESTRION__).toEqual({ runtimeUnavailable: true });
+    expect(GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__).toEqual({ runtimeUnavailable: true });
   });
 });

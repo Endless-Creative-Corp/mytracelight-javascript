@@ -8,7 +8,7 @@
   },
   "dependencies": {
     "@firebase/app": "^0.13.1",
-    "@sentry/node": "file:../../../packed/sentry-node-packed.tgz",
+    "@mytracelight/node": "file:../../../packed/mytracelight-node-packed.tgz",
     "express": "^4.21.2",
     "firebase": "^12.0.0"
   },

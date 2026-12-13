@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { loadParser, parseModule } from '@sentry/bundler-plugins/rewriter';
+import { loadParser, parseModule } from '@mytracelight/bundler-plugins/rewriter';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { applyAutoInstrumentTransforms, type ClassWrapperKind, type TransformContext } from '../../src/vite/transform';
 import { DEFAULT_EXPORT } from '../../src/vite/wranglerConfig';
@@ -55,9 +55,9 @@ describe('default export wrapping', () => {
 
     const result = transform(code, ctx)!;
     expect(result).toBeDefined();
-    expect(result.code).toContain("import * as __SENTRY__ from '@sentry/cloudflare'");
-    expect(result.code).toContain('var __SENTRY_DEFAULT_EXPORT__ = handler');
-    expect(result.code).toContain('__SENTRY__.withSentry((env) => ({}), __SENTRY_DEFAULT_EXPORT__)');
+    expect(result.code).toContain("import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare'");
+    expect(result.code).toContain('var __MYTRACELIGHT_DEFAULT_EXPORT__ = handler');
+    expect(result.code).toContain('__MYTRACELIGHT__.withMyTraceLight((env) => ({}), __MYTRACELIGHT_DEFAULT_EXPORT__)');
     expect(result.code).not.toContain('export default handler');
     expect(result.map).toBeDefined();
   });
@@ -66,8 +66,8 @@ describe('default export wrapping', () => {
     const code = 'export default { fetch() { return new Response("ok"); } };';
     const result = transform(code, ctx)!;
     expect(result).toBeDefined();
-    expect(result.code).toContain('var __SENTRY_DEFAULT_EXPORT__ =');
-    expect(result.code).toContain('__SENTRY__.withSentry(');
+    expect(result.code).toContain('var __MYTRACELIGHT_DEFAULT_EXPORT__ =');
+    expect(result.code).toContain('__MYTRACELIGHT__.withMyTraceLight(');
   });
 
   it('wraps a class default export', () => {
@@ -80,7 +80,7 @@ describe('default export wrapping', () => {
 
     const result = transform(code, ctx)!;
     expect(result).toBeDefined();
-    expect(result.code).toContain('__SENTRY__.withSentry(');
+    expect(result.code).toContain('__MYTRACELIGHT__.withMyTraceLight(');
   });
 
   it('wraps a local binding exported as default by a specifier', () => {
@@ -88,11 +88,11 @@ describe('default export wrapping', () => {
 
     expect(transform(code, ctx)!.code).toBe(
       [
-        "import * as __SENTRY__ from '@sentry/cloudflare';",
+        "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
         'var server_default = { fetch: handle };',
-        'var __SENTRY_DEFAULT_EXPORT__ = server_default;',
-        'export { __SENTRY_DEFAULT_EXPORT__ as default };',
-        '__SENTRY_DEFAULT_EXPORT__ = __SENTRY__.withSentry((env) => ({}), server_default);',
+        'var __MYTRACELIGHT_DEFAULT_EXPORT__ = server_default;',
+        'export { __MYTRACELIGHT_DEFAULT_EXPORT__ as default };',
+        '__MYTRACELIGHT_DEFAULT_EXPORT__ = __MYTRACELIGHT__.withMyTraceLight((env) => ({}), server_default);',
       ].join('\n'),
     );
   });
@@ -102,11 +102,11 @@ describe('default export wrapping', () => {
 
     expect(transform(code, ctx)!.code).toBe(
       [
-        "import * as __SENTRY__ from '@sentry/cloudflare';",
-        'export { __SENTRY_DEFAULT_EXPORT__ as default };',
+        "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
+        'export { __MYTRACELIGHT_DEFAULT_EXPORT__ as default };',
         'const handler = { fetch() {} };',
-        'var __SENTRY_DEFAULT_EXPORT__ = handler;',
-        '__SENTRY_DEFAULT_EXPORT__ = __SENTRY__.withSentry((env) => ({}), handler);',
+        'var __MYTRACELIGHT_DEFAULT_EXPORT__ = handler;',
+        '__MYTRACELIGHT_DEFAULT_EXPORT__ = __MYTRACELIGHT__.withMyTraceLight((env) => ({}), handler);',
       ].join('\n'),
     );
   });
@@ -116,11 +116,11 @@ describe('default export wrapping', () => {
 
     expect(transform(code, ctx)!.code).toBe(
       [
-        "import * as __SENTRY__ from '@sentry/cloudflare';",
+        "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
         'function handler() {}',
-        'var __SENTRY_DEFAULT_EXPORT__ = handler;',
-        'export { __SENTRY_DEFAULT_EXPORT__ as default };',
-        '__SENTRY_DEFAULT_EXPORT__ = __SENTRY__.withSentry((env) => ({}), handler);',
+        'var __MYTRACELIGHT_DEFAULT_EXPORT__ = handler;',
+        'export { __MYTRACELIGHT_DEFAULT_EXPORT__ as default };',
+        '__MYTRACELIGHT_DEFAULT_EXPORT__ = __MYTRACELIGHT__.withMyTraceLight((env) => ({}), handler);',
       ].join('\n'),
     );
   });
@@ -130,11 +130,11 @@ describe('default export wrapping', () => {
 
     expect(transform(code, ctx)!.code).toBe(
       [
-        "import * as __SENTRY__ from '@sentry/cloudflare';",
+        "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
         "import handler from './handler';",
-        'var __SENTRY_DEFAULT_EXPORT__ = handler;',
-        'export { __SENTRY_DEFAULT_EXPORT__ as default };',
-        '__SENTRY_DEFAULT_EXPORT__ = __SENTRY__.withSentry((env) => ({}), handler);',
+        'var __MYTRACELIGHT_DEFAULT_EXPORT__ = handler;',
+        'export { __MYTRACELIGHT_DEFAULT_EXPORT__ as default };',
+        '__MYTRACELIGHT_DEFAULT_EXPORT__ = __MYTRACELIGHT__.withMyTraceLight((env) => ({}), handler);',
       ].join('\n'),
     );
   });
@@ -148,11 +148,11 @@ describe('default export wrapping', () => {
       'export { server_default as default };',
     ].join('\n');
     const transformed = transform(entry, ctx)!.code.replace(
-      "import * as __SENTRY__ from '@sentry/cloudflare';",
-      'const __SENTRY__ = { withSentry: (_options, handler) => handler };',
+      "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
+      'const __MYTRACELIGHT__ = { withMyTraceLight: (_options, handler) => handler };',
     );
 
-    const dir = mkdtempSync(join(tmpdir(), 'sentry-cf-cycle-'));
+    const dir = mkdtempSync(join(tmpdir(), 'mytracelight-cf-cycle-'));
     try {
       writeFileSync(join(dir, 'a.mjs'), transformed);
       writeFileSync(
@@ -167,15 +167,15 @@ describe('default export wrapping', () => {
   });
 
   /**
-   * Runs `a.mjs` transformed, under plain Node, with a `withSentry` stub that marks each method it
+   * Runs `a.mjs` transformed, under plain Node, with a `withMyTraceLight` stub that marks each method it
    * finds as instrumented, and returns what `main.mjs` prints.
    */
   function runInstrumented(entry: string): string {
     const transformed = transform(entry, ctx)!.code.replace(
-      "import * as __SENTRY__ from '@sentry/cloudflare';",
-      'const __SENTRY__ = { withSentry: (_options, handler) => { for (const key of Object.keys(handler)) handler[key].instrumented = true; return handler; } };',
+      "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
+      'const __MYTRACELIGHT__ = { withMyTraceLight: (_options, handler) => { for (const key of Object.keys(handler)) handler[key].instrumented = true; return handler; } };',
     );
-    const dir = mkdtempSync(join(tmpdir(), 'sentry-cf-late-'));
+    const dir = mkdtempSync(join(tmpdir(), 'mytracelight-cf-late-'));
     try {
       writeFileSync(join(dir, 'a.mjs'), transformed);
       writeFileSync(
@@ -209,21 +209,21 @@ describe('default export wrapping', () => {
 
     expect(transform(code, ctx)!.code).toBe(
       [
-        "import * as __SENTRY__ from '@sentry/cloudflare';",
+        "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
         'const helper = 1;',
         'const handler = { fetch() {} };',
-        'var __SENTRY_DEFAULT_EXPORT__ = handler;',
-        'export { __SENTRY_DEFAULT_EXPORT__ as default };',
+        'var __MYTRACELIGHT_DEFAULT_EXPORT__ = handler;',
+        'export { __MYTRACELIGHT_DEFAULT_EXPORT__ as default };',
         'export { helper };',
-        '__SENTRY_DEFAULT_EXPORT__ = __SENTRY__.withSentry((env) => ({}), handler);',
+        '__MYTRACELIGHT_DEFAULT_EXPORT__ = __MYTRACELIGHT__.withMyTraceLight((env) => ({}), handler);',
       ].join('\n'),
     );
   });
 
   it('skips a hand-wrapped `export const` exported as default by a specifier', () => {
     const code = [
-      "import { withSentry } from '@sentry/cloudflare';",
-      'export const handler = withSentry((env) => ({}), { fetch() {} });',
+      "import { withMyTraceLight } from '@mytracelight/cloudflare';",
+      'export const handler = withMyTraceLight((env) => ({}), { fetch() {} });',
       'export { handler as default };',
     ].join('\n');
     expect(transform(code, ctx)).toBeUndefined();
@@ -231,8 +231,8 @@ describe('default export wrapping', () => {
 
   it('skips a hand-wrapped local exported as default by a specifier', () => {
     const code = [
-      "import { withSentry } from '@sentry/cloudflare';",
-      'const handler = withSentry((env) => ({}), { fetch() {} });',
+      "import { withMyTraceLight } from '@mytracelight/cloudflare';",
+      'const handler = withMyTraceLight((env) => ({}), { fetch() {} });',
       'export { handler as default };',
     ].join('\n');
     expect(transform(code, ctx)).toBeUndefined();
@@ -243,10 +243,10 @@ describe('default export wrapping', () => {
 
     expect(transform(code, ctx)!.code).toBe(
       [
-        "import * as __SENTRY__ from '@sentry/cloudflare';",
-        "import __SENTRY_REEXPORT_default__ from './handler';",
-        'var __SENTRY_DEFAULT_EXPORT__ = __SENTRY__._INTERNAL_wrapUnlessInstrumented(__SENTRY__.withSentry, (env) => ({}), __SENTRY_REEXPORT_default__);',
-        'export { __SENTRY_DEFAULT_EXPORT__ as default };',
+        "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
+        "import __MYTRACELIGHT_REEXPORT_default__ from './handler';",
+        'var __MYTRACELIGHT_DEFAULT_EXPORT__ = __MYTRACELIGHT__._INTERNAL_wrapUnlessInstrumented(__MYTRACELIGHT__.withMyTraceLight, (env) => ({}), __MYTRACELIGHT_REEXPORT_default__);',
+        'export { __MYTRACELIGHT_DEFAULT_EXPORT__ as default };',
       ].join('\n'),
     );
   });
@@ -256,10 +256,10 @@ describe('default export wrapping', () => {
 
     expect(transform(code, ctx)!.code).toBe(
       [
-        "import * as __SENTRY__ from '@sentry/cloudflare';",
-        "import { handler as __SENTRY_REEXPORT_default__ } from './handler';",
-        'var __SENTRY_DEFAULT_EXPORT__ = __SENTRY__._INTERNAL_wrapUnlessInstrumented(__SENTRY__.withSentry, (env) => ({}), __SENTRY_REEXPORT_default__);',
-        'export { __SENTRY_DEFAULT_EXPORT__ as default };',
+        "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
+        "import { handler as __MYTRACELIGHT_REEXPORT_default__ } from './handler';",
+        'var __MYTRACELIGHT_DEFAULT_EXPORT__ = __MYTRACELIGHT__._INTERNAL_wrapUnlessInstrumented(__MYTRACELIGHT__.withMyTraceLight, (env) => ({}), __MYTRACELIGHT_REEXPORT_default__);',
+        'export { __MYTRACELIGHT_DEFAULT_EXPORT__ as default };',
       ].join('\n'),
     );
   });
@@ -272,11 +272,11 @@ describe('default export wrapping', () => {
       'console.log(readDefault());',
     ].join('\n');
     const transformed = transform(entry, ctx)!.code.replace(
-      "import * as __SENTRY__ from '@sentry/cloudflare';",
-      'const __SENTRY__ = { withSentry: (_options, handler) => handler, _INTERNAL_wrapUnlessInstrumented: (wrap, options, handler) => wrap(options, handler) };',
+      "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
+      'const __MYTRACELIGHT__ = { withMyTraceLight: (_options, handler) => handler, _INTERNAL_wrapUnlessInstrumented: (wrap, options, handler) => wrap(options, handler) };',
     );
 
-    const dir = mkdtempSync(join(tmpdir(), 'sentry-cf-cycle-'));
+    const dir = mkdtempSync(join(tmpdir(), 'mytracelight-cf-cycle-'));
     try {
       writeFileSync(join(dir, 'a.mjs'), transformed);
       writeFileSync(join(dir, 'handler.mjs'), 'export default { fetch() {} };\n');
@@ -296,10 +296,10 @@ describe('default export wrapping', () => {
 
     expect(transform(code, ctx)!.code).toBe(
       [
-        "import * as __SENTRY__ from '@sentry/cloudflare';",
-        "import __SENTRY_REEXPORT_default__ from './handler';",
-        'var __SENTRY_DEFAULT_EXPORT__ = __SENTRY__._INTERNAL_wrapUnlessInstrumented(__SENTRY__.withSentry, (env) => ({}), __SENTRY_REEXPORT_default__);',
-        'export { __SENTRY_DEFAULT_EXPORT__ as default };',
+        "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
+        "import __MYTRACELIGHT_REEXPORT_default__ from './handler';",
+        'var __MYTRACELIGHT_DEFAULT_EXPORT__ = __MYTRACELIGHT__._INTERNAL_wrapUnlessInstrumented(__MYTRACELIGHT__.withMyTraceLight, (env) => ({}), __MYTRACELIGHT_REEXPORT_default__);',
+        'export { __MYTRACELIGHT_DEFAULT_EXPORT__ as default };',
         "export { helper } from './handler';",
       ].join('\n'),
     );
@@ -308,28 +308,28 @@ describe('default export wrapping', () => {
   it('uses custom options callback', () => {
     const custom: TransformContext = {
       classWrappers: doWrappers(),
-      optionsFn: '(env) => ({ dsn: env.SENTRY_DSN, tracesSampleRate: 1.0 })',
+      optionsFn: '(env) => ({ dsn: env.MYTRACELIGHT_DSN, tracesSampleRate: 1.0 })',
     };
 
     const code = 'export default { fetch() { return new Response("ok"); } };';
     const result = transform(code, custom)!;
-    expect(result.code).toContain('dsn: env.SENTRY_DSN');
+    expect(result.code).toContain('dsn: env.MYTRACELIGHT_DSN');
     expect(result.code).toContain('tracesSampleRate: 1.0');
   });
 
   /**
-   * Writes `files` to a temp dir, with `a.mjs` transformed and `withSentry` stubbed to mark each
+   * Writes `files` to a temp dir, with `a.mjs` transformed and `withMyTraceLight` stubbed to mark each
    * method it finds as instrumented, and returns what `node <entry>` prints.
    */
   function runWithEntry(files: Record<string, string>, entry: string, transformEntry = true): string {
-    const dir = mkdtempSync(join(tmpdir(), 'sentry-cf-default-'));
+    const dir = mkdtempSync(join(tmpdir(), 'mytracelight-cf-default-'));
     try {
       for (const [name, code] of Object.entries(files)) {
         const out =
           name === 'a.mjs' && transformEntry
             ? transform(code, ctx)!.code.replace(
-                "import * as __SENTRY__ from '@sentry/cloudflare';",
-                'const __SENTRY__ = { withSentry: (_options, handler) => { for (const key of Object.keys(handler)) handler[key].instrumented = true; return handler; } };',
+                "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
+                'const __MYTRACELIGHT__ = { withMyTraceLight: (_options, handler) => { for (const key of Object.keys(handler)) handler[key].instrumented = true; return handler; } };',
               )
             : code;
         writeFileSync(join(dir, name), out);
@@ -357,11 +357,11 @@ describe('default export wrapping', () => {
 
     expect(transform(code, ctx)!.code).toBe(
       [
-        "import * as __SENTRY__ from '@sentry/cloudflare';",
+        "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
         'const handler = { fetch() {} };',
-        'var __SENTRY_DEFAULT_EXPORT__ = (handler);',
-        'export { __SENTRY_DEFAULT_EXPORT__ as default };',
-        '__SENTRY_DEFAULT_EXPORT__ = __SENTRY__.withSentry((env) => ({}), __SENTRY_DEFAULT_EXPORT__);',
+        'var __MYTRACELIGHT_DEFAULT_EXPORT__ = (handler);',
+        'export { __MYTRACELIGHT_DEFAULT_EXPORT__ as default };',
+        '__MYTRACELIGHT_DEFAULT_EXPORT__ = __MYTRACELIGHT__.withMyTraceLight((env) => ({}), __MYTRACELIGHT_DEFAULT_EXPORT__);',
       ].join('\n'),
     );
   });
@@ -371,10 +371,10 @@ describe('default export wrapping', () => {
 
     expect(transform(code, ctx)!.code).toBe(
       [
-        "import * as __SENTRY__ from '@sentry/cloudflare';",
-        'var __SENTRY_DEFAULT_EXPORT__ = /* default handler */ { fetch() {} };',
-        'export { __SENTRY_DEFAULT_EXPORT__ as default };',
-        '__SENTRY_DEFAULT_EXPORT__ = __SENTRY__.withSentry((env) => ({}), __SENTRY_DEFAULT_EXPORT__);',
+        "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
+        'var __MYTRACELIGHT_DEFAULT_EXPORT__ = /* default handler */ { fetch() {} };',
+        'export { __MYTRACELIGHT_DEFAULT_EXPORT__ as default };',
+        '__MYTRACELIGHT_DEFAULT_EXPORT__ = __MYTRACELIGHT__.withMyTraceLight((env) => ({}), __MYTRACELIGHT_DEFAULT_EXPORT__);',
       ].join('\n'),
     );
   });
@@ -384,11 +384,11 @@ describe('default export wrapping', () => {
 
     expect(transform(code, ctx)!.code).toBe(
       [
-        "import * as __SENTRY__ from '@sentry/cloudflare';",
-        'var __SENTRY_DEFAULT_EXPORT__ = // default handler',
+        "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
+        'var __MYTRACELIGHT_DEFAULT_EXPORT__ = // default handler',
         '{ fetch() {} };',
-        'export { __SENTRY_DEFAULT_EXPORT__ as default };',
-        '__SENTRY_DEFAULT_EXPORT__ = __SENTRY__.withSentry((env) => ({}), __SENTRY_DEFAULT_EXPORT__);',
+        'export { __MYTRACELIGHT_DEFAULT_EXPORT__ as default };',
+        '__MYTRACELIGHT_DEFAULT_EXPORT__ = __MYTRACELIGHT__.withMyTraceLight((env) => ({}), __MYTRACELIGHT_DEFAULT_EXPORT__);',
       ].join('\n'),
     );
   });
@@ -398,12 +398,12 @@ describe('default export wrapping', () => {
 
     expect(transform(code, ctx)!.code).toBe(
       [
-        "import * as __SENTRY__ from '@sentry/cloudflare';",
+        "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
         'class Handler { fetch() {} }',
-        'var __SENTRY_DEFAULT_EXPORT__ = Handler;',
-        'export { __SENTRY_DEFAULT_EXPORT__ as default };',
+        'var __MYTRACELIGHT_DEFAULT_EXPORT__ = Handler;',
+        'export { __MYTRACELIGHT_DEFAULT_EXPORT__ as default };',
         'Handler.ready = true;',
-        '__SENTRY_DEFAULT_EXPORT__ = __SENTRY__.withSentry((env) => ({}), Handler);',
+        '__MYTRACELIGHT_DEFAULT_EXPORT__ = __MYTRACELIGHT__.withMyTraceLight((env) => ({}), Handler);',
       ].join('\n'),
     );
   });
@@ -432,18 +432,18 @@ describe('default export wrapping', () => {
     expect(runWithEntry(files, 'main.mjs')).toBe('function');
   });
 
-  it('skips when already wrapped with withSentry', () => {
+  it('skips when already wrapped with withMyTraceLight', () => {
     const code = [
-      "import { withSentry } from '@sentry/cloudflare';",
-      'export default withSentry((env) => ({}), { fetch() {} });',
+      "import { withMyTraceLight } from '@mytracelight/cloudflare';",
+      'export default withMyTraceLight((env) => ({}), { fetch() {} });',
     ].join('\n');
     expect(transform(code, ctx)).toBeUndefined();
   });
 
-  it('skips when already wrapped with Sentry.withSentry', () => {
+  it('skips when already wrapped with MyTraceLight.withMyTraceLight', () => {
     const code = [
-      "import * as Sentry from '@sentry/cloudflare';",
-      'export default Sentry.withSentry((env) => ({}), { fetch() {} });',
+      "import * as MyTraceLight from '@mytracelight/cloudflare';",
+      'export default MyTraceLight.withMyTraceLight((env) => ({}), { fetch() {} });',
     ].join('\n');
     expect(transform(code, ctx)).toBeUndefined();
   });
@@ -480,9 +480,9 @@ describe('Durable Object class wrapping', () => {
     expect(result.code).toContain('class MyDurableObject extends DurableObject {');
     expect(result.code).not.toContain('export class MyDurableObject');
     expect(result.code).toContain(
-      'const __SENTRY_WRAPPED_MyDurableObject__ = __SENTRY__.instrumentDurableObjectWithSentry((env) => ({}), MyDurableObject);',
+      'const __MYTRACELIGHT_WRAPPED_MyDurableObject__ = __MYTRACELIGHT__.instrumentDurableObjectWithMyTraceLight((env) => ({}), MyDurableObject);',
     );
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_MyDurableObject__ as MyDurableObject };');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_MyDurableObject__ as MyDurableObject };');
   });
 
   // The wrapper must not touch the declaration: `Function.prototype.name` is what libraries read to
@@ -498,9 +498,9 @@ describe('Durable Object class wrapping', () => {
     const result = transform(code, ctx)!;
 
     expect(result.code).toContain('class MyDurableObject extends DurableObject { static name = "user-chosen"; }');
-    expect(result.code).not.toContain('__SENTRY_ORIGINAL_');
+    expect(result.code).not.toContain('__MYTRACELIGHT_ORIGINAL_');
     expect(result.code).not.toContain('Object.defineProperty');
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_MyDurableObject__ as MyDurableObject };');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_MyDurableObject__ as MyDurableObject };');
   });
 
   it('shares one wrapper between two exports of the same local class', () => {
@@ -516,10 +516,10 @@ describe('Durable Object class wrapping', () => {
       optionsFn: '(env) => ({})',
     })!;
 
-    const wrapCount = (result.code.match(/instrumentDurableObjectWithSentry\(/g) ?? []).length;
+    const wrapCount = (result.code.match(/instrumentDurableObjectWithMyTraceLight\(/g) ?? []).length;
     expect(wrapCount).toBe(1);
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_MyDurableObject__ as MyDurableObject };');
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_MyDurableObject__ as Alias };');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_MyDurableObject__ as MyDurableObject };');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_MyDurableObject__ as Alias };');
     expect(result.wrappedClasses).toEqual(new Set(['MyDurableObject', 'Alias']));
   });
 
@@ -537,8 +537,8 @@ describe('Durable Object class wrapping', () => {
 
     const result = transform(code, multi)!;
     expect(result).toBeDefined();
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_DOA__ as DOA };');
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_DOB__ as DOB };');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_DOA__ as DOA };');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_DOB__ as DOB };');
     expect(result.code).toContain('class DOA extends DurableObject');
     expect(result.code).toContain('class DOB extends DurableObject');
   });
@@ -567,9 +567,9 @@ describe('Durable Object class wrapping', () => {
     expect(result).toBeDefined();
     expect(result.code).toContain('class MyDurableObject extends DurableObject {');
     expect(result.code).toContain(
-      'const __SENTRY_WRAPPED_MyDurableObject__ = __SENTRY__.instrumentDurableObjectWithSentry((env) => ({}), MyDurableObject);',
+      'const __MYTRACELIGHT_WRAPPED_MyDurableObject__ = __MYTRACELIGHT__.instrumentDurableObjectWithMyTraceLight((env) => ({}), MyDurableObject);',
     );
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_MyDurableObject__ as MyDurableObject };');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_MyDurableObject__ as MyDurableObject };');
     expect(result.wrappedClasses).toEqual(new Set(['MyDurableObject']));
   });
 
@@ -584,9 +584,9 @@ describe('Durable Object class wrapping', () => {
     expect(result).toBeDefined();
     expect(result.code).toContain('class Internal extends DurableObject {}');
     expect(result.code).toContain(
-      'const __SENTRY_WRAPPED_Internal__ = __SENTRY__.instrumentDurableObjectWithSentry((env) => ({}), Internal);',
+      'const __MYTRACELIGHT_WRAPPED_Internal__ = __MYTRACELIGHT__.instrumentDurableObjectWithMyTraceLight((env) => ({}), Internal);',
     );
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_Internal__ as MyDurableObject };');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_Internal__ as MyDurableObject };');
     expect(result.wrappedClasses).toEqual(new Set(['MyDurableObject']));
   });
 
@@ -597,10 +597,10 @@ describe('Durable Object class wrapping', () => {
     // The import binding cannot be reassigned, so the export is re-pointed at a wrapper binding.
     expect(result.code).toBe(
       [
-        "import * as __SENTRY__ from '@sentry/cloudflare';",
+        "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
         "import { MyDurableObject } from './do';",
-        'const __SENTRY_WRAPPED_MyDurableObject__ = __SENTRY__._INTERNAL_wrapUnlessInstrumented(__SENTRY__.instrumentDurableObjectWithSentry, (env) => ({}), MyDurableObject);',
-        'export { __SENTRY_WRAPPED_MyDurableObject__ as MyDurableObject };',
+        'const __MYTRACELIGHT_WRAPPED_MyDurableObject__ = __MYTRACELIGHT__._INTERNAL_wrapUnlessInstrumented(__MYTRACELIGHT__.instrumentDurableObjectWithMyTraceLight, (env) => ({}), MyDurableObject);',
+        'export { __MYTRACELIGHT_WRAPPED_MyDurableObject__ as MyDurableObject };',
       ].join('\n'),
     );
     expect(result.wrappedClasses).toEqual(new Set(['MyDurableObject']));
@@ -612,10 +612,10 @@ describe('Durable Object class wrapping', () => {
     const result = transform(code, ctx)!;
     expect(result.code).toBe(
       [
-        "import * as __SENTRY__ from '@sentry/cloudflare';",
-        "import { MyDurableObject as __SENTRY_REEXPORT_MyDurableObject__ } from './do';",
-        'const __SENTRY_WRAPPED_MyDurableObject__ = __SENTRY__._INTERNAL_wrapUnlessInstrumented(__SENTRY__.instrumentDurableObjectWithSentry, (env) => ({}), __SENTRY_REEXPORT_MyDurableObject__);',
-        'export { __SENTRY_WRAPPED_MyDurableObject__ as MyDurableObject };',
+        "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
+        "import { MyDurableObject as __MYTRACELIGHT_REEXPORT_MyDurableObject__ } from './do';",
+        'const __MYTRACELIGHT_WRAPPED_MyDurableObject__ = __MYTRACELIGHT__._INTERNAL_wrapUnlessInstrumented(__MYTRACELIGHT__.instrumentDurableObjectWithMyTraceLight, (env) => ({}), __MYTRACELIGHT_REEXPORT_MyDurableObject__);',
+        'export { __MYTRACELIGHT_WRAPPED_MyDurableObject__ as MyDurableObject };',
       ].join('\n'),
     );
     expect(result.wrappedClasses).toEqual(new Set(['MyDurableObject']));
@@ -627,10 +627,10 @@ describe('Durable Object class wrapping', () => {
     const result = transform(code, ctx)!;
     expect(result.code).toBe(
       [
-        "import * as __SENTRY__ from '@sentry/cloudflare';",
-        "import { Internal as __SENTRY_REEXPORT_MyDurableObject__ } from './do';",
-        'const __SENTRY_WRAPPED_MyDurableObject__ = __SENTRY__._INTERNAL_wrapUnlessInstrumented(__SENTRY__.instrumentDurableObjectWithSentry, (env) => ({}), __SENTRY_REEXPORT_MyDurableObject__);',
-        'export { __SENTRY_WRAPPED_MyDurableObject__ as MyDurableObject };',
+        "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
+        "import { Internal as __MYTRACELIGHT_REEXPORT_MyDurableObject__ } from './do';",
+        'const __MYTRACELIGHT_WRAPPED_MyDurableObject__ = __MYTRACELIGHT__._INTERNAL_wrapUnlessInstrumented(__MYTRACELIGHT__.instrumentDurableObjectWithMyTraceLight, (env) => ({}), __MYTRACELIGHT_REEXPORT_MyDurableObject__);',
+        'export { __MYTRACELIGHT_WRAPPED_MyDurableObject__ as MyDurableObject };',
       ].join('\n'),
     );
   });
@@ -641,10 +641,10 @@ describe('Durable Object class wrapping', () => {
     const result = transform(code, ctx)!;
     expect(result.code).toBe(
       [
-        "import * as __SENTRY__ from '@sentry/cloudflare';",
-        "import __SENTRY_REEXPORT_MyDurableObject__ from './do';",
-        'const __SENTRY_WRAPPED_MyDurableObject__ = __SENTRY__._INTERNAL_wrapUnlessInstrumented(__SENTRY__.instrumentDurableObjectWithSentry, (env) => ({}), __SENTRY_REEXPORT_MyDurableObject__);',
-        'export { __SENTRY_WRAPPED_MyDurableObject__ as MyDurableObject };',
+        "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
+        "import __MYTRACELIGHT_REEXPORT_MyDurableObject__ from './do';",
+        'const __MYTRACELIGHT_WRAPPED_MyDurableObject__ = __MYTRACELIGHT__._INTERNAL_wrapUnlessInstrumented(__MYTRACELIGHT__.instrumentDurableObjectWithMyTraceLight, (env) => ({}), __MYTRACELIGHT_REEXPORT_MyDurableObject__);',
+        'export { __MYTRACELIGHT_WRAPPED_MyDurableObject__ as MyDurableObject };',
       ].join('\n'),
     );
   });
@@ -655,10 +655,10 @@ describe('Durable Object class wrapping', () => {
     const result = transform(code, ctx)!;
     expect(result.code).toBe(
       [
-        "import * as __SENTRY__ from '@sentry/cloudflare';",
-        "import { MyDurableObject as __SENTRY_REEXPORT_MyDurableObject__ } from './do';",
-        'const __SENTRY_WRAPPED_MyDurableObject__ = __SENTRY__._INTERNAL_wrapUnlessInstrumented(__SENTRY__.instrumentDurableObjectWithSentry, (env) => ({}), __SENTRY_REEXPORT_MyDurableObject__);',
-        'export { __SENTRY_WRAPPED_MyDurableObject__ as MyDurableObject };',
+        "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
+        "import { MyDurableObject as __MYTRACELIGHT_REEXPORT_MyDurableObject__ } from './do';",
+        'const __MYTRACELIGHT_WRAPPED_MyDurableObject__ = __MYTRACELIGHT__._INTERNAL_wrapUnlessInstrumented(__MYTRACELIGHT__.instrumentDurableObjectWithMyTraceLight, (env) => ({}), __MYTRACELIGHT_REEXPORT_MyDurableObject__);',
+        'export { __MYTRACELIGHT_WRAPPED_MyDurableObject__ as MyDurableObject };',
         "export { Helper, other as Other } from './do';",
       ].join('\n'),
     );
@@ -679,15 +679,15 @@ describe('Durable Object class wrapping', () => {
     // Both classes export through a wrapper binding; only the unrelated specifier is carried over.
     expect(result.code).toBe(
       [
-        "import * as __SENTRY__ from '@sentry/cloudflare';",
+        "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
         "import { ImportedDO } from './do';",
         'class DurableObject {}',
         'class LocalDO extends DurableObject {}',
-        'const __SENTRY_WRAPPED_LocalDO__ = __SENTRY__.instrumentDurableObjectWithSentry((env) => ({}), LocalDO);',
+        'const __MYTRACELIGHT_WRAPPED_LocalDO__ = __MYTRACELIGHT__.instrumentDurableObjectWithMyTraceLight((env) => ({}), LocalDO);',
         '',
         'const unrelated = 1;',
-        'const __SENTRY_WRAPPED_ImportedDO__ = __SENTRY__._INTERNAL_wrapUnlessInstrumented(__SENTRY__.instrumentDurableObjectWithSentry, (env) => ({}), ImportedDO);',
-        'export { __SENTRY_WRAPPED_LocalDO__ as LocalDO, __SENTRY_WRAPPED_ImportedDO__ as ImportedDO };',
+        'const __MYTRACELIGHT_WRAPPED_ImportedDO__ = __MYTRACELIGHT__._INTERNAL_wrapUnlessInstrumented(__MYTRACELIGHT__.instrumentDurableObjectWithMyTraceLight, (env) => ({}), ImportedDO);',
+        'export { __MYTRACELIGHT_WRAPPED_LocalDO__ as LocalDO, __MYTRACELIGHT_WRAPPED_ImportedDO__ as ImportedDO };',
         'export { unrelated };',
       ].join('\n'),
     );
@@ -696,9 +696,9 @@ describe('Durable Object class wrapping', () => {
 
   it('counts a locally hand-wrapped class exported by specifier as wrapped', () => {
     const code = [
-      "import { instrumentDurableObjectWithSentry } from '@sentry/cloudflare';",
+      "import { instrumentDurableObjectWithMyTraceLight } from '@mytracelight/cloudflare';",
       "import { Impl } from './do';",
-      'const MyDurableObject = instrumentDurableObjectWithSentry((env) => ({}), Impl);',
+      'const MyDurableObject = instrumentDurableObjectWithMyTraceLight((env) => ({}), Impl);',
       'export { MyDurableObject };',
     ].join('\n');
 
@@ -715,25 +715,25 @@ describe('Durable Object class wrapping', () => {
 
   it('counts a manually wrapped DO export as wrapped without touching it', () => {
     const code = [
-      "import { instrumentDurableObjectWithSentry } from '@sentry/cloudflare';",
+      "import { instrumentDurableObjectWithMyTraceLight } from '@mytracelight/cloudflare';",
       'class Impl {}',
-      'export const MyDurableObject = instrumentDurableObjectWithSentry((env) => ({}), Impl);',
+      'export const MyDurableObject = instrumentDurableObjectWithMyTraceLight((env) => ({}), Impl);',
     ].join('\n');
 
     // The DO is configured, so its manual wrapping is reported (letting the
     // plugin skip the "could not auto-instrument" warning) but the code is left
-    // untouched — no rewrite, no injected `@sentry/cloudflare` import.
+    // untouched — no rewrite, no injected `@mytracelight/cloudflare` import.
     const result = transform(code, { classWrappers: doWrappers('MyDurableObject'), optionsFn: '(env) => ({})' })!;
     expect(result.wrappedClasses).toEqual(new Set(['MyDurableObject']));
     expect(result.code).toBe(code);
-    expect(result.code).not.toContain('__SENTRY_WRAPPED_');
-    expect(result.code).not.toContain("import * as __SENTRY__ from '@sentry/cloudflare'");
+    expect(result.code).not.toContain('__MYTRACELIGHT_WRAPPED_');
+    expect(result.code).not.toContain("import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare'");
   });
 
   it('returns undefined when nothing is wrapped and no DO classes are configured', () => {
     const code = [
-      "import { withSentry } from '@sentry/cloudflare';",
-      'export default withSentry((env) => ({}), { fetch() {} });',
+      "import { withMyTraceLight } from '@mytracelight/cloudflare';",
+      'export default withMyTraceLight((env) => ({}), { fetch() {} });',
     ].join('\n');
 
     expect(transform(code, ctx)).toBeUndefined();
@@ -750,7 +750,7 @@ describe('Workflow class wrapping', () => {
     optionsFn: '(env) => ({})',
   };
 
-  it('wraps an exported workflow class with instrumentWorkflowWithSentry', () => {
+  it('wraps an exported workflow class with instrumentWorkflowWithMyTraceLight', () => {
     const code = [
       'class WorkflowEntrypoint {}',
       'export class MyWorkflow extends WorkflowEntrypoint {',
@@ -762,10 +762,10 @@ describe('Workflow class wrapping', () => {
     expect(result).toBeDefined();
     expect(result.code).toContain('class MyWorkflow extends WorkflowEntrypoint {');
     expect(result.code).not.toContain('export class MyWorkflow');
-    expect(result.code).toContain('const __SENTRY_WRAPPED_MyWorkflow__ = __SENTRY__.instrumentWorkflowWithSentry(');
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_MyWorkflow__ as MyWorkflow };');
+    expect(result.code).toContain('const __MYTRACELIGHT_WRAPPED_MyWorkflow__ = __MYTRACELIGHT__.instrumentWorkflowWithMyTraceLight(');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_MyWorkflow__ as MyWorkflow };');
     // A workflow must never be wrapped with the DO helper.
-    expect(result.code).not.toContain('instrumentDurableObjectWithSentry');
+    expect(result.code).not.toContain('instrumentDurableObjectWithMyTraceLight');
     expect(result.wrappedClasses).toEqual(new Set(['MyWorkflow']));
   });
 
@@ -778,9 +778,9 @@ describe('Workflow class wrapping', () => {
 
     const result = transform(code, ctx)!;
     expect(result.code).toContain(
-      'const __SENTRY_WRAPPED_MyWorkflow__ = __SENTRY__.instrumentWorkflowWithSentry((env) => ({}), MyWorkflow);',
+      'const __MYTRACELIGHT_WRAPPED_MyWorkflow__ = __MYTRACELIGHT__.instrumentWorkflowWithMyTraceLight((env) => ({}), MyWorkflow);',
     );
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_MyWorkflow__ as MyWorkflow };');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_MyWorkflow__ as MyWorkflow };');
     expect(result.wrappedClasses).toEqual(new Set(['MyWorkflow']));
   });
 
@@ -788,19 +788,19 @@ describe('Workflow class wrapping', () => {
     const code = "export { MyWorkflow } from './workflow';";
 
     const result = transform(code, ctx)!;
-    expect(result.code).toContain("import { MyWorkflow as __SENTRY_REEXPORT_MyWorkflow__ } from './workflow';");
+    expect(result.code).toContain("import { MyWorkflow as __MYTRACELIGHT_REEXPORT_MyWorkflow__ } from './workflow';");
     expect(result.code).toContain(
-      'const __SENTRY_WRAPPED_MyWorkflow__ = __SENTRY__._INTERNAL_wrapUnlessInstrumented(__SENTRY__.instrumentWorkflowWithSentry, (env) => ({}), __SENTRY_REEXPORT_MyWorkflow__);',
+      'const __MYTRACELIGHT_WRAPPED_MyWorkflow__ = __MYTRACELIGHT__._INTERNAL_wrapUnlessInstrumented(__MYTRACELIGHT__.instrumentWorkflowWithMyTraceLight, (env) => ({}), __MYTRACELIGHT_REEXPORT_MyWorkflow__);',
     );
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_MyWorkflow__ as MyWorkflow };');
-    expect(result.code).not.toContain('instrumentDurableObjectWithSentry');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_MyWorkflow__ as MyWorkflow };');
+    expect(result.code).not.toContain('instrumentDurableObjectWithMyTraceLight');
   });
 
   it('counts a manually wrapped workflow export as wrapped without touching it', () => {
     const code = [
-      "import { instrumentWorkflowWithSentry } from '@sentry/cloudflare';",
+      "import { instrumentWorkflowWithMyTraceLight } from '@mytracelight/cloudflare';",
       'class Impl {}',
-      'export const MyWorkflow = instrumentWorkflowWithSentry((env) => ({}), Impl);',
+      'export const MyWorkflow = instrumentWorkflowWithMyTraceLight((env) => ({}), Impl);',
     ].join('\n');
 
     const result = transform(code, ctx)!;
@@ -840,8 +840,8 @@ describe('WorkerEntrypoint class wrapping (structural)', () => {
     expect(result).toBeDefined();
     expect(result.code).toContain('class AdminEntry extends WorkerEntrypoint {');
     expect(result.code).not.toContain('export class AdminEntry');
-    expect(result.code).toContain('const __SENTRY_WRAPPED_AdminEntry__ = __SENTRY__.withSentry(');
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_AdminEntry__ as AdminEntry };');
+    expect(result.code).toContain('const __MYTRACELIGHT_WRAPPED_AdminEntry__ = __MYTRACELIGHT__.withMyTraceLight(');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_AdminEntry__ as AdminEntry };');
     expect(result.wrappedClasses).toEqual(new Set(['AdminEntry']));
   });
 
@@ -852,13 +852,13 @@ describe('WorkerEntrypoint class wrapping (structural)', () => {
     const code = ["import { WorkerEntrypoint } from 'cloudflare:workers';", ...lines].join('\n');
 
     const result = transform(code, ctx)!;
-    expect(result.code.match(/withSentry\(/g)).toHaveLength(1);
+    expect(result.code.match(/withMyTraceLight\(/g)).toHaveLength(1);
     // The wrapper follows the class, so it never reads the class before it is set.
-    expect(result.code.indexOf('const __SENTRY_WRAPPED_AdminEntry__')).toBeGreaterThan(
+    expect(result.code.indexOf('const __MYTRACELIGHT_WRAPPED_AdminEntry__')).toBeGreaterThan(
       result.code.indexOf('class AdminEntry extends WorkerEntrypoint {}'),
     );
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_AdminEntry__ as default };');
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_AdminEntry__ as AdminEntry };');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_AdminEntry__ as default };');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_AdminEntry__ as AdminEntry };');
   });
 
   it('wraps a class whose superclass Babel memoized into an assignment', () => {
@@ -869,8 +869,8 @@ describe('WorkerEntrypoint class wrapping (structural)', () => {
     ].join('\n');
 
     const result = transform(code, ctx)!;
-    expect(result.code).toContain('const __SENTRY_WRAPPED_AdminEntry__ = __SENTRY__.withSentry(');
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_AdminEntry__ as AdminEntry };');
+    expect(result.code).toContain('const __MYTRACELIGHT_WRAPPED_AdminEntry__ = __MYTRACELIGHT__.withMyTraceLight(');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_AdminEntry__ as AdminEntry };');
   });
 
   it('wraps a class extending an aliased WorkerEntrypoint import', () => {
@@ -880,8 +880,8 @@ describe('WorkerEntrypoint class wrapping (structural)', () => {
     ].join('\n');
 
     const result = transform(code, ctx)!;
-    expect(result.code).toContain('const __SENTRY_WRAPPED_AdminEntry__ = __SENTRY__.withSentry(');
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_AdminEntry__ as AdminEntry };');
+    expect(result.code).toContain('const __MYTRACELIGHT_WRAPPED_AdminEntry__ = __MYTRACELIGHT__.withMyTraceLight(');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_AdminEntry__ as AdminEntry };');
   });
 
   it('wraps a class extending a namespace-imported WorkerEntrypoint', () => {
@@ -891,8 +891,8 @@ describe('WorkerEntrypoint class wrapping (structural)', () => {
     ].join('\n');
 
     const result = transform(code, ctx)!;
-    expect(result.code).toContain('const __SENTRY_WRAPPED_AdminEntry__ = __SENTRY__.withSentry(');
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_AdminEntry__ as AdminEntry };');
+    expect(result.code).toContain('const __MYTRACELIGHT_WRAPPED_AdminEntry__ = __MYTRACELIGHT__.withMyTraceLight(');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_AdminEntry__ as AdminEntry };');
   });
 
   it('wraps a class via an indirect same-file base chain', () => {
@@ -903,8 +903,8 @@ describe('WorkerEntrypoint class wrapping (structural)', () => {
     ].join('\n');
 
     const result = transform(code, ctx)!;
-    expect(result.code).toContain('const __SENTRY_WRAPPED_AdminEntry__ = __SENTRY__.withSentry(');
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_AdminEntry__ as AdminEntry };');
+    expect(result.code).toContain('const __MYTRACELIGHT_WRAPPED_AdminEntry__ = __MYTRACELIGHT__.withMyTraceLight(');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_AdminEntry__ as AdminEntry };');
     expect(result.wrappedClasses).toEqual(new Set(['AdminEntry']));
   });
 
@@ -917,9 +917,9 @@ describe('WorkerEntrypoint class wrapping (structural)', () => {
 
     const result = transform(code, ctx)!;
     expect(result.code).toContain(
-      'const __SENTRY_WRAPPED_AdminEntry__ = __SENTRY__.withSentry((env) => ({}), AdminEntry);',
+      'const __MYTRACELIGHT_WRAPPED_AdminEntry__ = __MYTRACELIGHT__.withMyTraceLight((env) => ({}), AdminEntry);',
     );
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_AdminEntry__ as AdminEntry };');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_AdminEntry__ as AdminEntry };');
     expect(result.wrappedClasses).toEqual(new Set(['AdminEntry']));
   });
 
@@ -956,8 +956,8 @@ describe('WorkerEntrypoint class wrapping (config fallback)', () => {
     const code = ["import { BaseEntry } from './base';", 'export class AdminEntry extends BaseEntry {}'].join('\n');
 
     const result = transform(code, ctx)!;
-    expect(result.code).toContain('const __SENTRY_WRAPPED_AdminEntry__ = __SENTRY__.withSentry(');
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_AdminEntry__ as AdminEntry };');
+    expect(result.code).toContain('const __MYTRACELIGHT_WRAPPED_AdminEntry__ = __MYTRACELIGHT__.withMyTraceLight(');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_AdminEntry__ as AdminEntry };');
     expect(result.wrappedClasses).toEqual(new Set(['AdminEntry']));
   });
 
@@ -965,11 +965,11 @@ describe('WorkerEntrypoint class wrapping (config fallback)', () => {
     const code = "export { AdminEntry } from './admin';";
 
     const result = transform(code, ctx)!;
-    expect(result.code).toContain("import { AdminEntry as __SENTRY_REEXPORT_AdminEntry__ } from './admin';");
+    expect(result.code).toContain("import { AdminEntry as __MYTRACELIGHT_REEXPORT_AdminEntry__ } from './admin';");
     expect(result.code).toContain(
-      'const __SENTRY_WRAPPED_AdminEntry__ = __SENTRY__._INTERNAL_wrapUnlessInstrumented(__SENTRY__.withSentry, (env) => ({}), __SENTRY_REEXPORT_AdminEntry__);',
+      'const __MYTRACELIGHT_WRAPPED_AdminEntry__ = __MYTRACELIGHT__._INTERNAL_wrapUnlessInstrumented(__MYTRACELIGHT__.withMyTraceLight, (env) => ({}), __MYTRACELIGHT_REEXPORT_AdminEntry__);',
     );
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_AdminEntry__ as AdminEntry };');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_AdminEntry__ as AdminEntry };');
   });
 
   it('ignores an entrypoint that is neither structurally detected nor configured', () => {
@@ -1006,7 +1006,7 @@ describe('WorkerEntrypoint class wrapping (config fallback)', () => {
 // ---------------------------------------------------------------------------
 
 describe('agent class wrapping', () => {
-  it('wraps a detected Agent with instrumentAgentWithSentry instead of the DO helper', () => {
+  it('wraps a detected Agent with instrumentAgentWithMyTraceLight instead of the DO helper', () => {
     const code = ["import { Agent } from 'agents';", 'export class MyAgent extends Agent {}'].join('\n');
 
     const result = transform(code, {
@@ -1015,9 +1015,9 @@ describe('agent class wrapping', () => {
       optionsFn: '(env) => ({})',
     })!;
 
-    expect(result.code).toContain('const __SENTRY_WRAPPED_MyAgent__ = __SENTRY__.instrumentAgentWithSentry(');
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_MyAgent__ as MyAgent };');
-    expect(result.code).not.toContain('instrumentDurableObjectWithSentry');
+    expect(result.code).toContain('const __MYTRACELIGHT_WRAPPED_MyAgent__ = __MYTRACELIGHT__.instrumentAgentWithMyTraceLight(');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_MyAgent__ as MyAgent };');
+    expect(result.code).not.toContain('instrumentDurableObjectWithMyTraceLight');
     expect(result.wrappedClasses).toEqual(new Set(['MyAgent']));
   });
 
@@ -1030,9 +1030,9 @@ describe('agent class wrapping', () => {
       optionsFn: '(env) => ({})',
     })!;
 
-    expect(result.code).toContain('const __SENTRY_WRAPPED_MyDO__ = __SENTRY__.instrumentDurableObjectWithSentry(');
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_MyDO__ as MyDO };');
-    expect(result.code).not.toContain('instrumentAgentWithSentry');
+    expect(result.code).toContain('const __MYTRACELIGHT_WRAPPED_MyDO__ = __MYTRACELIGHT__.instrumentDurableObjectWithMyTraceLight(');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_MyDO__ as MyDO };');
+    expect(result.code).not.toContain('instrumentAgentWithMyTraceLight');
   });
 
   it('wraps an Agent and a plain DO in the same entry with their respective helpers', () => {
@@ -1049,10 +1049,10 @@ describe('agent class wrapping', () => {
       optionsFn: '(env) => ({})',
     })!;
 
-    expect(result.code).toContain('const __SENTRY_WRAPPED_MyAgent__ = __SENTRY__.instrumentAgentWithSentry(');
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_MyAgent__ as MyAgent };');
-    expect(result.code).toContain('const __SENTRY_WRAPPED_MyDO__ = __SENTRY__.instrumentDurableObjectWithSentry(');
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_MyDO__ as MyDO };');
+    expect(result.code).toContain('const __MYTRACELIGHT_WRAPPED_MyAgent__ = __MYTRACELIGHT__.instrumentAgentWithMyTraceLight(');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_MyAgent__ as MyAgent };');
+    expect(result.code).toContain('const __MYTRACELIGHT_WRAPPED_MyDO__ = __MYTRACELIGHT__.instrumentDurableObjectWithMyTraceLight(');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_MyDO__ as MyDO };');
   });
 
   it('emits the expected source for a mixed Agent/chat-agent/DO entry', () => {
@@ -1069,30 +1069,30 @@ describe('agent class wrapping', () => {
     const result = transform(code, {
       classWrappers: doWrappers('MyAgent', 'MyChat', 'MyDO'),
       agentClasses: new Set(['MyAgent', 'MyChat']),
-      optionsFn: '(env) => ({ dsn: env.SENTRY_DSN })',
+      optionsFn: '(env) => ({ dsn: env.MYTRACELIGHT_DSN })',
     })!;
 
     expect(result.code).toBe(
       [
-        "import * as __SENTRY__ from '@sentry/cloudflare';",
+        "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
         "import { Agent } from 'agents';",
         "import { AIChatAgent } from '@cloudflare/ai-chat';",
         "import { DurableObject } from 'cloudflare:workers';",
-        'export { __SENTRY_WRAPPED_MyAgent__ as MyAgent };',
+        'export { __MYTRACELIGHT_WRAPPED_MyAgent__ as MyAgent };',
         'class MyAgent extends Agent {}',
-        'const __SENTRY_WRAPPED_MyAgent__ = __SENTRY__.instrumentAgentWithSentry((env) => ({ dsn: env.SENTRY_DSN }), MyAgent);',
+        'const __MYTRACELIGHT_WRAPPED_MyAgent__ = __MYTRACELIGHT__.instrumentAgentWithMyTraceLight((env) => ({ dsn: env.MYTRACELIGHT_DSN }), MyAgent);',
         '',
-        'export { __SENTRY_WRAPPED_MyChat__ as MyChat };',
+        'export { __MYTRACELIGHT_WRAPPED_MyChat__ as MyChat };',
         'class MyChat extends AIChatAgent {}',
-        'const __SENTRY_WRAPPED_MyChat__ = __SENTRY__.instrumentAgentWithSentry((env) => ({ dsn: env.SENTRY_DSN }), MyChat);',
+        'const __MYTRACELIGHT_WRAPPED_MyChat__ = __MYTRACELIGHT__.instrumentAgentWithMyTraceLight((env) => ({ dsn: env.MYTRACELIGHT_DSN }), MyChat);',
         '',
-        'export { __SENTRY_WRAPPED_MyDO__ as MyDO };',
+        'export { __MYTRACELIGHT_WRAPPED_MyDO__ as MyDO };',
         'class MyDO extends DurableObject {}',
-        'const __SENTRY_WRAPPED_MyDO__ = __SENTRY__.instrumentDurableObjectWithSentry((env) => ({ dsn: env.SENTRY_DSN }), MyDO);',
+        'const __MYTRACELIGHT_WRAPPED_MyDO__ = __MYTRACELIGHT__.instrumentDurableObjectWithMyTraceLight((env) => ({ dsn: env.MYTRACELIGHT_DSN }), MyDO);',
         '',
-        'var __SENTRY_DEFAULT_EXPORT__ = { fetch() {} };',
-        'export { __SENTRY_DEFAULT_EXPORT__ as default };',
-        '__SENTRY_DEFAULT_EXPORT__ = __SENTRY__.withSentry((env) => ({ dsn: env.SENTRY_DSN }), __SENTRY_DEFAULT_EXPORT__);',
+        'var __MYTRACELIGHT_DEFAULT_EXPORT__ = { fetch() {} };',
+        'export { __MYTRACELIGHT_DEFAULT_EXPORT__ as default };',
+        '__MYTRACELIGHT_DEFAULT_EXPORT__ = __MYTRACELIGHT__.withMyTraceLight((env) => ({ dsn: env.MYTRACELIGHT_DSN }), __MYTRACELIGHT_DEFAULT_EXPORT__);',
       ].join('\n'),
     );
   });
@@ -1110,16 +1110,16 @@ describe('agent class wrapping', () => {
       optionsFn: '(env) => ({})',
     })!;
 
-    expect(result.code).toContain('const __SENTRY_WRAPPED_LocalAgent__ = __SENTRY__.instrumentAgentWithSentry(');
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_LocalAgent__ as ConfiguredAgent };');
+    expect(result.code).toContain('const __MYTRACELIGHT_WRAPPED_LocalAgent__ = __MYTRACELIGHT__.instrumentAgentWithMyTraceLight(');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_LocalAgent__ as ConfiguredAgent };');
   });
 
   it('does not report a manually Agent-wrapped export as unwrapped', () => {
     const code = [
-      "import * as Sentry from '@sentry/cloudflare';",
+      "import * as MyTraceLight from '@mytracelight/cloudflare';",
       "import { Agent } from 'agents';",
       'class MyAgentBase extends Agent {}',
-      'export const MyAgent = Sentry.instrumentAgentWithSentry((env) => ({}), MyAgentBase);',
+      'export const MyAgent = MyTraceLight.instrumentAgentWithMyTraceLight((env) => ({}), MyAgentBase);',
     ].join('\n');
 
     const result = transform(code, {
@@ -1133,8 +1133,8 @@ describe('agent class wrapping', () => {
 
   it('leaves the DO helper accepted for a manually wrapped Durable Object', () => {
     const code = [
-      "import * as Sentry from '@sentry/cloudflare';",
-      'export const MyDO = Sentry.instrumentDurableObjectWithSentry((env) => ({}), class {});',
+      "import * as MyTraceLight from '@mytracelight/cloudflare';",
+      'export const MyDO = MyTraceLight.instrumentDurableObjectWithMyTraceLight((env) => ({}), class {});',
     ].join('\n');
 
     const result = transform(code, {
@@ -1153,7 +1153,7 @@ describe('agent class wrapping', () => {
 describe('combined transforms', () => {
   const ctx: TransformContext = {
     classWrappers: doWrappers('MyDO'),
-    optionsFn: '(env) => ({ dsn: env.SENTRY_DSN })',
+    optionsFn: '(env) => ({ dsn: env.MYTRACELIGHT_DSN })',
   };
 
   it('wraps a DO and a Workflow with their respective helpers', () => {
@@ -1173,12 +1173,12 @@ describe('combined transforms', () => {
     ].join('\n');
 
     const result = transform(code, mixed)!;
-    expect(result.code).toContain('const __SENTRY_WRAPPED_MyDO__ = __SENTRY__.instrumentDurableObjectWithSentry(');
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_MyDO__ as MyDO };');
-    expect(result.code).toContain('const __SENTRY_WRAPPED_MyWorkflow__ = __SENTRY__.instrumentWorkflowWithSentry(');
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_MyWorkflow__ as MyWorkflow };');
+    expect(result.code).toContain('const __MYTRACELIGHT_WRAPPED_MyDO__ = __MYTRACELIGHT__.instrumentDurableObjectWithMyTraceLight(');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_MyDO__ as MyDO };');
+    expect(result.code).toContain('const __MYTRACELIGHT_WRAPPED_MyWorkflow__ = __MYTRACELIGHT__.instrumentWorkflowWithMyTraceLight(');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_MyWorkflow__ as MyWorkflow };');
     expect(result.wrappedClasses).toEqual(new Set(['MyDO', 'MyWorkflow']));
-    const importCount = (result.code.match(/import \* as __SENTRY__/g) ?? []).length;
+    const importCount = (result.code.match(/import \* as __MYTRACELIGHT__/g) ?? []).length;
     expect(importCount).toBe(1);
   });
 
@@ -1198,15 +1198,15 @@ describe('combined transforms', () => {
 
     // DO wrapped
     expect(result.code).toContain('class MyDO extends DurableObject {');
-    expect(result.code).toContain('const __SENTRY_WRAPPED_MyDO__ = __SENTRY__.instrumentDurableObjectWithSentry(');
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_MyDO__ as MyDO };');
+    expect(result.code).toContain('const __MYTRACELIGHT_WRAPPED_MyDO__ = __MYTRACELIGHT__.instrumentDurableObjectWithMyTraceLight(');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_MyDO__ as MyDO };');
 
     // Default export wrapped
-    expect(result.code).toContain('var __SENTRY_DEFAULT_EXPORT__ =');
-    expect(result.code).toContain('__SENTRY_DEFAULT_EXPORT__ = __SENTRY__.withSentry(');
+    expect(result.code).toContain('var __MYTRACELIGHT_DEFAULT_EXPORT__ =');
+    expect(result.code).toContain('__MYTRACELIGHT_DEFAULT_EXPORT__ = __MYTRACELIGHT__.withMyTraceLight(');
 
     // Single import
-    const importCount = (result.code.match(/import \* as __SENTRY__/g) ?? []).length;
+    const importCount = (result.code.match(/import \* as __MYTRACELIGHT__/g) ?? []).length;
     expect(importCount).toBe(1);
   });
 
@@ -1221,12 +1221,12 @@ describe('combined transforms', () => {
     const result = transform(code, { classWrappers: new Map(), optionsFn: '(env) => ({})' })!;
 
     // The named export wraps it once; the default re-export must not wrap again.
-    const wrapCount = (result.code.match(/withSentry\(/g) ?? []).length;
+    const wrapCount = (result.code.match(/withMyTraceLight\(/g) ?? []).length;
     expect(wrapCount).toBe(1);
-    expect(result.code).toContain('const __SENTRY_WRAPPED_AdminEntry__ = __SENTRY__.withSentry(');
-    expect(result.code).not.toContain('__SENTRY_DEFAULT_EXPORT__');
+    expect(result.code).toContain('const __MYTRACELIGHT_WRAPPED_AdminEntry__ = __MYTRACELIGHT__.withMyTraceLight(');
+    expect(result.code).not.toContain('__MYTRACELIGHT_DEFAULT_EXPORT__');
     // The default export is re-pointed at the (single-)wrapped binding.
-    expect(result.code).toContain('export default __SENTRY_WRAPPED_AdminEntry__;');
+    expect(result.code).toContain('export default __MYTRACELIGHT_WRAPPED_AdminEntry__;');
   });
 
   it('handles the default export appearing before its named wrap in source order', () => {
@@ -1239,7 +1239,7 @@ describe('combined transforms', () => {
 
     const result = transform(code, { classWrappers: new Map(), optionsFn: '(env) => ({})' })!;
 
-    const wrapCount = (result.code.match(/withSentry\(/g) ?? []).length;
+    const wrapCount = (result.code.match(/withMyTraceLight\(/g) ?? []).length;
     expect(wrapCount).toBe(1);
   });
 
@@ -1247,16 +1247,16 @@ describe('combined transforms', () => {
     const code = [
       'class DurableObject {}',
       'export class MyDO extends DurableObject {}',
-      "import { withSentry } from '@sentry/cloudflare';",
-      'export default withSentry((env) => ({}), { fetch() {} });',
+      "import { withMyTraceLight } from '@mytracelight/cloudflare';",
+      'export default withMyTraceLight((env) => ({}), { fetch() {} });',
     ].join('\n');
 
     const result = transform(code, ctx)!;
     expect(result).toBeDefined();
     // DO still wrapped
-    expect(result.code).toContain('export { __SENTRY_WRAPPED_MyDO__ as MyDO };');
+    expect(result.code).toContain('export { __MYTRACELIGHT_WRAPPED_MyDO__ as MyDO };');
     // Default not double-wrapped
-    expect(result.code).not.toContain('__SENTRY_DEFAULT_EXPORT__');
+    expect(result.code).not.toContain('__MYTRACELIGHT_DEFAULT_EXPORT__');
   });
 });
 
@@ -1273,21 +1273,21 @@ describe('same-worker RPC binding floor', () => {
         ['MyDO', 'durableObject'],
         ['MyWorkflow', 'workflow'],
       ]),
-      optionsFn: '__SENTRY_OPTIONS_CALLBACK__',
-      optionsImport: "import __SENTRY_OPTIONS_CALLBACK__ from './instrument.server.ts';\n",
+      optionsFn: '__MYTRACELIGHT_OPTIONS_CALLBACK__',
+      optionsImport: "import __MYTRACELIGHT_OPTIONS_CALLBACK__ from './instrument.server.ts';\n",
       sameWorkerBindings: [{ bindingName: 'MY_DO', className: 'MyDO' }],
     })!;
 
     expect(result.code).toContain(
       [
-        "import * as __SENTRY__ from '@sentry/cloudflare';",
-        "import __SENTRY_OPTIONS_CALLBACK__ from './instrument.server.ts';",
-        'const __SENTRY_OPTIONS__ = (env) => { const opts = (__SENTRY_OPTIONS_CALLBACK__)(env); return { ...opts, rpcTracePropagationBindings: ["MY_DO", ...(opts?.rpcTracePropagationBindings ?? [])] }; };',
+        "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
+        "import __MYTRACELIGHT_OPTIONS_CALLBACK__ from './instrument.server.ts';",
+        'const __MYTRACELIGHT_OPTIONS__ = (env) => { const opts = (__MYTRACELIGHT_OPTIONS_CALLBACK__)(env); return { ...opts, rpcTracePropagationBindings: ["MY_DO", ...(opts?.rpcTracePropagationBindings ?? [])] }; };',
       ].join('\n'),
     );
-    expect(result.code).toContain('__SENTRY__.instrumentDurableObjectWithSentry(__SENTRY_OPTIONS__,');
-    expect(result.code).toContain('__SENTRY__.instrumentWorkflowWithSentry(__SENTRY_OPTIONS__,');
-    expect(result.code).toContain('__SENTRY__.withSentry(__SENTRY_OPTIONS__, __SENTRY_DEFAULT_EXPORT__)');
+    expect(result.code).toContain('__MYTRACELIGHT__.instrumentDurableObjectWithMyTraceLight(__MYTRACELIGHT_OPTIONS__,');
+    expect(result.code).toContain('__MYTRACELIGHT__.instrumentWorkflowWithMyTraceLight(__MYTRACELIGHT_OPTIONS__,');
+    expect(result.code).toContain('__MYTRACELIGHT__.withMyTraceLight(__MYTRACELIGHT_OPTIONS__, __MYTRACELIGHT_DEFAULT_EXPORT__)');
   });
 
   it('passes the env fallback callback through when there is no instrument file', () => {
@@ -1300,7 +1300,7 @@ describe('same-worker RPC binding floor', () => {
     })!;
 
     expect(result.code).toContain(
-      'const __SENTRY_OPTIONS__ = (env) => { const opts = (() => undefined)(env); return { ...opts, rpcTracePropagationBindings: ["MY_DO", ...(opts?.rpcTracePropagationBindings ?? [])] }; };',
+      'const __MYTRACELIGHT_OPTIONS__ = (env) => { const opts = (() => undefined)(env); return { ...opts, rpcTracePropagationBindings: ["MY_DO", ...(opts?.rpcTracePropagationBindings ?? [])] }; };',
     );
   });
 
@@ -1346,7 +1346,7 @@ describe('same-worker RPC binding floor', () => {
   it('drops a binding whose class was wrapped by hand', () => {
     // A hand-wrapped receiver runs on its own options and would see the trailing argument.
     const code = [
-      'export const MyDO = Sentry.instrumentDurableObjectWithSentry(options, class {});',
+      'export const MyDO = MyTraceLight.instrumentDurableObjectWithMyTraceLight(options, class {});',
       'export default { fetch() { return new Response("ok"); } };',
     ].join('\n');
 
@@ -1370,7 +1370,7 @@ describe('same-worker RPC binding floor', () => {
 
     expect(result.code).toContain('rpcTracePropagationBindings: ["MY_DO",');
     expect(result.code).toContain(
-      '__SENTRY__._INTERNAL_wrapUnlessInstrumented(__SENTRY__.instrumentDurableObjectWithSentry, __SENTRY_OPTIONS__, __SENTRY_REEXPORT_MyDO__)',
+      '__MYTRACELIGHT__._INTERNAL_wrapUnlessInstrumented(__MYTRACELIGHT__.instrumentDurableObjectWithMyTraceLight, __MYTRACELIGHT_OPTIONS__, __MYTRACELIGHT_REEXPORT_MyDO__)',
     );
   });
 

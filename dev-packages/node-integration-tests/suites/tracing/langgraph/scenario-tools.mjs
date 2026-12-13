@@ -1,11 +1,11 @@
 import { tool } from '@langchain/core/tools';
 import { END, MessagesAnnotation, START, StateGraph } from '@langchain/langgraph';
 import { ToolNode } from '@langchain/langgraph/prebuilt';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { z } from 'zod';
 
 async function run() {
-  await Sentry.startSpan({ op: 'function', name: 'langgraph-tools-test' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'langgraph-tools-test' }, async () => {
     // Define tools
     const getWeatherTool = tool(
       async ({ city }) => {
@@ -158,7 +158,7 @@ async function run() {
     });
   });
 
-  await Sentry.flush(2000);
+  await MyTraceLight.flush(2000);
 }
 
 run();

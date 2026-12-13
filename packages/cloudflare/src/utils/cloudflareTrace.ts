@@ -1,4 +1,4 @@
-import { _INTERNAL_safeMathRandom, getCurrentScope, hasSpansEnabled, isContinuingTrace } from '@sentry/core';
+import { _INTERNAL_safeMathRandom, getCurrentScope, hasSpansEnabled, isContinuingTrace } from '@mytracelight/core';
 
 interface CloudflareSpanContext {
   traceId: string;
@@ -23,10 +23,10 @@ const SPAN_ID_REGEXP = /^(?!0{16})[0-9a-f]{16}$/;
  * Sets the propagation context of the current scope to the Cloudflare trace of the invocation, so
  * errors, logs and spans get the trace id of the spans that Cloudflare exports.
  *
- * Only runs when Sentry tracing is not set up (no `tracesSampleRate` or `tracesSampler`), so a trace
+ * Only runs when MyTraceLight tracing is not set up (no `tracesSampleRate` or `tracesSampler`), so a trace
  * has one source: either the SDK or Cloudflare, never a mix of both.
  *
- * Does nothing when the current scope already continues a trace, for example an incoming Sentry
+ * Does nothing when the current scope already continues a trace, for example an incoming MyTraceLight
  * trace, when Cloudflare does not trace the invocation, or when the runtime does not expose
  * `Span.spanContext()`.
  */
@@ -48,7 +48,7 @@ export function continueCloudflareTrace(context: unknown): void {
     return;
   }
 
-  // No `dsc` and no `sampled`: the SDK is the head of the Sentry trace, so it builds the dynamic
+  // No `dsc` and no `sampled`: the SDK is the head of the MyTraceLight trace, so it builds the dynamic
   // sampling context itself.
   getCurrentScope().setPropagationContext({
     traceId: spanContext.traceId,

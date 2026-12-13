@@ -1,25 +1,25 @@
 /**
- * Sentry integration for capturing OpenFeature feature flag evaluations.
+ * MyTraceLight integration for capturing OpenFeature feature flag evaluations.
  *
  * See the [feature flag documentation](https://develop.sentry.dev/sdk/expected-features/#feature-flags) for more information.
  *
  * @example
  * ```
- * import * as Sentry from "@sentry/browser";
+ * import * as MyTraceLight from "@mytracelight/browser";
  * import { OpenFeature } from "@openfeature/web-sdk";
  *
- * Sentry.init(..., integrations: [Sentry.openFeatureIntegration()]);
+ * MyTraceLight.init(..., integrations: [MyTraceLight.openFeatureIntegration()]);
  * OpenFeature.setProvider(new MyProviderOfChoice());
- * OpenFeature.addHooks(new Sentry.OpenFeatureIntegrationHook());
+ * OpenFeature.addHooks(new MyTraceLight.OpenFeatureIntegrationHook());
  * ```
  */
-import type { Client, Event, EventHint, IntegrationFn } from '@sentry/core';
+import type { Client, Event, EventHint, IntegrationFn } from '@mytracelight/core';
 import {
   _INTERNAL_addFeatureFlagToActiveSpan,
   _INTERNAL_copyFlagsFromScopeToEvent,
   _INTERNAL_insertFlagToScope,
   defineIntegration,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import type { EvaluationDetails, HookContext, HookHints, JsonValue, OpenFeatureHook } from './types';
 
 export const openFeatureIntegration = defineIntegration(() => {

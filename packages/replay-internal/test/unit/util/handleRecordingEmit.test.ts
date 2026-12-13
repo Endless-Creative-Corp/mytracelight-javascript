@@ -9,7 +9,7 @@ import type { MockInstance } from 'vitest';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { handleDom } from '../../../src/coreHandlers/handleDom';
 import type { ReplayOptionFrameEvent } from '../../../src/types';
-import * as SentryAddEvent from '../../../src/util/addEvent';
+import * as MyTraceLightAddEvent from '../../../src/util/addEvent';
 import {
   createOptionsEvent,
   getHandleRecordingEmit,
@@ -29,7 +29,7 @@ describe('Unit | util | handleRecordingEmit', () => {
 
   beforeEach(function () {
     vi.setSystemTime(BASE_TIMESTAMP);
-    addEventMock = vi.spyOn(SentryAddEvent, 'addEventSync').mockImplementation(() => {
+    addEventMock = vi.spyOn(MyTraceLightAddEvent, 'addEventSync').mockImplementation(() => {
       return true;
     });
   });

@@ -16,13 +16,13 @@ import {
   forEachEnvelopeItem,
   serializeEnvelope,
 } from '../utils/envelope';
-import { makePromiseBuffer, type PromiseBuffer, SENTRY_BUFFER_FULL_ERROR } from '../utils/promisebuffer';
+import { makePromiseBuffer, type PromiseBuffer, MYTRACELIGHT_BUFFER_FULL_ERROR } from '../utils/promisebuffer';
 import { isRateLimited, type RateLimits, updateRateLimits } from '../utils/ratelimit';
 
 export const DEFAULT_TRANSPORT_BUFFER_SIZE = 64;
 
 /**
- * Creates an instance of a Sentry `Transport`
+ * Creates an instance of a MyTraceLight `Transport`
  *
  * @param options
  * @param makeRequest
@@ -86,7 +86,7 @@ export function createTransport(
           if (response.statusCode === 413) {
             DEBUG_BUILD &&
               debug.error(
-                'Sentry responded with status code 413. Envelope was discarded due to exceeding size limits.',
+                'MyTraceLight responded with status code 413. Envelope was discarded due to exceeding size limits.',
               );
             recordEnvelopeLoss('send_error');
             return response;
@@ -98,7 +98,7 @@ export function createTransport(
             response.statusCode !== undefined &&
             (response.statusCode < 200 || response.statusCode >= 300)
           ) {
-            debug.warn(`Sentry responded with status code ${response.statusCode} to sent event.`);
+            debug.warn(`MyTraceLight responded with status code ${response.statusCode} to sent event.`);
           }
 
           rateLimits = updateRateLimits(rateLimits, response);
@@ -114,7 +114,7 @@ export function createTransport(
     return buffer.add(requestTask).then(
       result => result,
       error => {
-        if (error === SENTRY_BUFFER_FULL_ERROR) {
+        if (error === MYTRACELIGHT_BUFFER_FULL_ERROR) {
           DEBUG_BUILD && debug.error('Skipped sending event because buffer is full.');
           recordEnvelopeLoss('queue_overflow');
           return Promise.resolve({});

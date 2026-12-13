@@ -1,11 +1,11 @@
-import type { Span, StartSpanOptions } from '@sentry/core';
+import type { Span, StartSpanOptions } from '@mytracelight/core';
 import {
   debug,
-  SentryNonRecordingSpan,
+  MyTraceLightNonRecordingSpan,
   startInactiveSpan as coreStartInactiveSpan,
   startSpan as coreStartSpan,
   startSpanManual as coreStartSpanManual,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { DEBUG_BUILD } from '../debug-build';
 import { isBuild } from './isBuild';
 import type { ServerReference } from './isUseCacheFunction';
@@ -23,7 +23,7 @@ function shouldNoopSpan<T>(callback?: T & Partial<ServerReference>): boolean {
 }
 
 function createNonRecordingSpan(): Span {
-  return new SentryNonRecordingSpan({
+  return new MyTraceLightNonRecordingSpan({
     traceId: '00000000000000000000000000000000',
     spanId: '0000000000000000',
   });

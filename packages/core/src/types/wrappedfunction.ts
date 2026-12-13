@@ -1,5 +1,5 @@
 /**
- * A function that is possibly wrapped by Sentry.
+ * A function that is possibly wrapped by MyTraceLight.
  */
 // eslint-disable-next-line @typescript-eslint/ban-types
 export type WrappedFunction<T extends Function = Function> = T & {

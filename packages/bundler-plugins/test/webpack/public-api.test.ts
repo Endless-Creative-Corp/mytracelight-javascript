@@ -1,10 +1,10 @@
 import type { WebpackPluginInstance } from 'webpack';
-import { sentryWebpackPlugin } from '../../src/webpack';
+import { mytracelightWebpackPlugin } from '../../src/webpack';
 import { describe, it, expect, test, vi } from 'vitest';
 
 test('Webpack plugin should exist', () => {
-  expect(sentryWebpackPlugin).toBeDefined();
-  expect(typeof sentryWebpackPlugin).toBe('function');
+  expect(mytracelightWebpackPlugin).toBeDefined();
+  expect(typeof mytracelightWebpackPlugin).toBe('function');
 });
 
 type PluginClass = new (options: unknown) => unknown;
@@ -40,9 +40,9 @@ function createCompiler(webpack?: Compiler['webpack']): Compiler {
   };
 }
 
-describe('sentryWebpackPlugin', () => {
+describe('mytracelightWebpackPlugin', () => {
   it('returns a webpack plugin', () => {
-    const plugin = sentryWebpackPlugin({
+    const plugin = mytracelightWebpackPlugin({
       authToken: 'test-token',
       org: 'test-org',
       project: 'test-project',
@@ -59,10 +59,10 @@ describe('sentryWebpackPlugin', () => {
       sources: { ReplaceSource },
     });
 
-    sentryWebpackPlugin({ telemetry: false, release: { name: 'my-release' } }).apply(compiler as never);
+    mytracelightWebpackPlugin({ telemetry: false, release: { name: 'my-release' } }).apply(compiler as never);
 
     expect(compiler.hooks.compilation?.tap).toHaveBeenCalledWith(
-      'sentry-webpack-plugin-injection',
+      'mytracelight-webpack-plugin-injection',
       expect.any(Function),
     );
   });
@@ -72,7 +72,7 @@ describe('sentryWebpackPlugin', () => {
     const compiler = createCompiler(undefined);
 
     expect(() =>
-      sentryWebpackPlugin({ telemetry: false, release: { name: 'my-release' } }).apply(compiler as never),
+      mytracelightWebpackPlugin({ telemetry: false, release: { name: 'my-release' } }).apply(compiler as never),
     ).not.toThrow();
 
     expect(compiler.options.plugins).toEqual([]);
@@ -89,7 +89,7 @@ describe('sentryWebpackPlugin', () => {
     });
     compiler.options.module = { rules: [userRule] };
 
-    sentryWebpackPlugin({ telemetry: false, reactComponentAnnotation: { enabled: true } }).apply(compiler as never);
+    mytracelightWebpackPlugin({ telemetry: false, reactComponentAnnotation: { enabled: true } }).apply(compiler as never);
 
     expect(compiler.options.module.rules).toEqual([
       {
@@ -113,7 +113,7 @@ describe('sentryWebpackPlugin', () => {
       sources: { ReplaceSource },
     });
 
-    sentryWebpackPlugin({ telemetry: false }).apply(compiler as never);
+    mytracelightWebpackPlugin({ telemetry: false }).apply(compiler as never);
 
     expect(compiler.options.module).toBeUndefined();
   });

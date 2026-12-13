@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 // eslint-disable-next-line import/no-duplicates
-import { thirdPartyErrorFilterIntegration } from '@sentry/browser';
+import { thirdPartyErrorFilterIntegration } from '@mytracelight/browser';
 // eslint-disable-next-line import/no-duplicates
-import { captureConsoleIntegration } from '@sentry/browser';
+import { captureConsoleIntegration } from '@mytracelight/browser';
 
 // This is the code the bundler plugin would inject to mark the init bundle as a first party module:
 var _sentryModuleMetadataGlobal =
@@ -24,8 +24,8 @@ _sentryModuleMetadataGlobal._sentryModuleMetadata[new Error().stack] = Object.as
   },
 );
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   integrations: [
     thirdPartyErrorFilterIntegration({ behaviour: 'apply-tag-if-contains-third-party-frames', filterKeys: ['my-app'] }),
     captureConsoleIntegration({ levels: ['error'], handled: false }),

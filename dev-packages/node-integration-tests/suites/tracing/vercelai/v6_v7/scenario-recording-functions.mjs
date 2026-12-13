@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { generateText, streamText } from 'ai';
 import { MockLanguageModelV3, simulateReadableStream } from 'ai/test';
 
@@ -10,7 +10,7 @@ const usage = {
 };
 
 function chat(privacy) {
-  return Sentry.withScope(async scope => {
+  return MyTraceLight.withScope(async scope => {
     scope.setTag('privacy', privacy);
     await generateText({
       experimental_telemetry: { isEnabled: true },
@@ -23,7 +23,7 @@ function chat(privacy) {
 }
 
 function stream() {
-  return Sentry.withScope(async scope => {
+  return MyTraceLight.withScope(async scope => {
     scope.setTag('privacy', 'public');
     const result = streamText({
       experimental_telemetry: { isEnabled: true },
@@ -54,7 +54,7 @@ function stream() {
 }
 
 async function run() {
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     await chat('public');
     await chat('private');
     await stream();

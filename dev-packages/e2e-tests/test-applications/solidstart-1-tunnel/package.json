@@ -11,11 +11,11 @@
     "test:assert": "TEST_ENV=production playwright test && TEST_ENV=development playwright test"
   },
   "dependencies": {
-    "@sentry/solidstart": "latest || *"
+    "@mytracelight/solidstart": "latest || *"
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",
-    "@sentry-internal/test-utils": "file:../../packed/sentry-internal-test-utils-packed.tgz",
+    "@mytracelight-internal/test-utils": "file:../../packed/mytracelight-internal-test-utils-packed.tgz",
     "@solidjs/start": "^1.0.2",
     "solid-js": "1.9.5",
     "vinxi": "^0.5.11",

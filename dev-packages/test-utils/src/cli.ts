@@ -26,33 +26,33 @@ export interface TraceItem {
 }
 
 /**
- * The `sentry trace view` target of a trace in the E2E test project, so a log line can be pasted
+ * The `mytracelight trace view` target of a trace in the E2E test project, so a log line can be pasted
  * into a terminal as-is.
  */
 export function traceTarget(traceId: string): string {
-  return `${process.env['E2E_TEST_SENTRY_ORG_SLUG']}/${process.env['E2E_TEST_SENTRY_PROJECT']}/${traceId}`;
+  return `${process.env['E2E_TEST_MYTRACELIGHT_ORG_SLUG']}/${process.env['E2E_TEST_MYTRACELIGHT_PROJECT']}/${traceId}`;
 }
 
-function runSentryCli(args: string[]): SpawnSyncReturns<string> {
-  const result = spawnSync('pnpm', ['exec', 'sentry', ...args], {
+function runMyTraceLightCli(args: string[]): SpawnSyncReturns<string> {
+  const result = spawnSync('pnpm', ['exec', 'mytracelight', ...args], {
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
     env: {
       ...process.env,
       // The E2E token is the only credential CI has. Locally the CLI would prefer a stored login
       // over an env token, so force the env token for identical behaviour everywhere.
-      SENTRY_AUTH_TOKEN: process.env['E2E_TEST_AUTH_TOKEN'],
-      SENTRY_FORCE_ENV_TOKEN: '1',
-      // Every call polls for data that is still arriving. `sentry api` has no `--fresh` flag and would
+      MYTRACELIGHT_AUTH_TOKEN: process.env['E2E_TEST_AUTH_TOKEN'],
+      MYTRACELIGHT_FORCE_ENV_TOKEN: '1',
+      // Every call polls for data that is still arriving. `mytracelight api` has no `--fresh` flag and would
       // otherwise answer every poll from the cached response of the first one.
-      SENTRY_NO_CACHE: '1',
+      MYTRACELIGHT_NO_CACHE: '1',
     },
   });
 
   if (result.error) {
     throw new Error(
-      `Could not run \`pnpm exec sentry ${args[0]}\`: ${result.error.message}. ` +
-        'The test app needs `sentry` as a dev dependency.',
+      `Could not run \`pnpm exec mytracelight ${args[0]}\`: ${result.error.message}. ` +
+        'The test app needs `mytracelight` as a dev dependency.',
     );
   }
 
@@ -69,17 +69,17 @@ function isRateLimited(result: SpawnSyncReturns<string>): boolean {
 }
 
 /**
- * Fetch a trace of the E2E test project through the `sentry` CLI, which the calling test app has to
+ * Fetch a trace of the E2E test project through the `mytracelight` CLI, which the calling test app has to
  * list as a dev dependency. Returns an empty list while the trace has not landed yet.
  *
- * This calls the trace endpoint directly instead of `sentry trace view --json`, which also looks up
+ * This calls the trace endpoint directly instead of `mytracelight trace view --json`, which also looks up
  * the project and fetches the details of every span, one request each. That turns every poll into
  * dozens of requests and gets the E2E token rate limited.
  */
 export function fetchTrace(traceId: string): TraceItem[] {
   const params = new URLSearchParams({ project: '-1', statsPeriod: '1h', limit: '10000' });
-  const path = `/organizations/${process.env['E2E_TEST_SENTRY_ORG_SLUG']}/trace/${traceId}/?${params}`;
-  const result = runSentryCli(['api', path]);
+  const path = `/organizations/${process.env['E2E_TEST_MYTRACELIGHT_ORG_SLUG']}/trace/${traceId}/?${params}`;
+  const result = runMyTraceLightCli(['api', path]);
 
   if (result.status === 0) {
     return JSON.parse(result.stdout) as TraceItem[];
@@ -96,26 +96,26 @@ export function fetchTrace(traceId: string): TraceItem[] {
   const isAuthError = result.status !== null && result.status >= 10 && result.status < 20;
   if (isAuthError || /\b40[13]\b/.test(`${result.stdout}${result.stderr}`)) {
     throw new Error(
-      `sentry api ${path} failed with exit code ${result.status}: ${result.stdout}${result.stderr}` +
+      `mytracelight api ${path} failed with exit code ${result.status}: ${result.stdout}${result.stderr}` +
         'E2E_TEST_AUTH_TOKEN needs the `org:read` scope.',
     );
   }
 
-  throw new Error(`sentry api ${path} exited with ${result.status}: ${result.stdout}${result.stderr}`);
+  throw new Error(`mytracelight api ${path} exited with ${result.status}: ${result.stdout}${result.stderr}`);
 }
 
 /**
  * Fetch all attributes of a span in the E2E test project, keyed by attribute name. Returns
  * `undefined` while the span is not queryable yet.
  *
- * `sentry trace view --json` cannot be used for this: the trace-items endpoint sends `int` attribute
+ * `mytracelight trace view --json` cannot be used for this: the trace-items endpoint sends `int` attribute
  * values as strings, the CLI's schema rejects that, and the CLI then drops all attributes of the span.
  */
 export function fetchSpanAttributes(traceId: string, spanId: string): Record<string, unknown> | undefined {
   const path =
-    `/projects/${process.env['E2E_TEST_SENTRY_ORG_SLUG']}/${process.env['E2E_TEST_SENTRY_PROJECT']}` +
+    `/projects/${process.env['E2E_TEST_MYTRACELIGHT_ORG_SLUG']}/${process.env['E2E_TEST_MYTRACELIGHT_PROJECT']}` +
     `/trace-items/${spanId}/?trace_id=${traceId}&item_type=spans`;
-  const result = runSentryCli(['api', path]);
+  const result = runMyTraceLightCli(['api', path]);
 
   if (result.status === 0) {
     const { attributes } = JSON.parse(result.stdout) as { attributes: { name: string; value: unknown }[] };
@@ -126,10 +126,10 @@ export function fetchSpanAttributes(traceId: string, spanId: string): Record<str
     return undefined;
   }
 
-  throw new Error(`sentry api ${path} exited with ${result.status}: ${result.stdout}${result.stderr}`);
+  throw new Error(`mytracelight api ${path} exited with ${result.status}: ${result.stdout}${result.stderr}`);
 }
 
-/** An error event in the shape the Sentry API returns it. The exception is the entry of type `exception`. */
+/** An error event in the shape the MyTraceLight API returns it. The exception is the entry of type `exception`. */
 export interface ApiEvent {
   entries: {
     type: string;
@@ -141,9 +141,9 @@ export interface ApiEvent {
 /** Fetch an error event of the E2E test project. Returns `undefined` while the event is not stored yet. */
 export function fetchEvent(eventId: string): ApiEvent | undefined {
   const path =
-    `/projects/${process.env['E2E_TEST_SENTRY_ORG_SLUG']}/${process.env['E2E_TEST_SENTRY_PROJECT']}` +
+    `/projects/${process.env['E2E_TEST_MYTRACELIGHT_ORG_SLUG']}/${process.env['E2E_TEST_MYTRACELIGHT_PROJECT']}` +
     `/events/${eventId}/`;
-  const result = runSentryCli(['api', path]);
+  const result = runMyTraceLightCli(['api', path]);
 
   if (result.status === 0) {
     return JSON.parse(result.stdout) as ApiEvent;
@@ -153,26 +153,26 @@ export function fetchEvent(eventId: string): ApiEvent | undefined {
     return undefined;
   }
 
-  throw new Error(`sentry api ${path} exited with ${result.status}: ${result.stdout}${result.stderr}`);
+  throw new Error(`mytracelight api ${path} exited with ${result.status}: ${result.stdout}${result.stderr}`);
 }
 
 /**
  * Search the spans of the E2E test project from the last hour, and return the trace id of a span that
- * matches `query`. `query` uses the Sentry search syntax, for example `gen_ai.conversation.id:abc`.
+ * matches `query`. `query` uses the MyTraceLight search syntax, for example `gen_ai.conversation.id:abc`.
  * Returns `undefined` while no span matches.
  *
- * `sentry span list --json` cannot be used for this: it returns no trace id for a project search.
+ * `mytracelight span list --json` cannot be used for this: it returns no trace id for a project search.
  */
 export function findTraceIdOfSpan(query: string): string | undefined {
   const params = new URLSearchParams({
     dataset: 'spans',
     field: 'trace',
-    query: `project:${process.env['E2E_TEST_SENTRY_PROJECT']} ${query}`,
+    query: `project:${process.env['E2E_TEST_MYTRACELIGHT_PROJECT']} ${query}`,
     statsPeriod: '1h',
     per_page: '1',
   });
-  const path = `/organizations/${process.env['E2E_TEST_SENTRY_ORG_SLUG']}/events/?${params}`;
-  const result = runSentryCli(['api', path]);
+  const path = `/organizations/${process.env['E2E_TEST_MYTRACELIGHT_ORG_SLUG']}/events/?${params}`;
+  const result = runMyTraceLightCli(['api', path]);
 
   if (result.status === 0) {
     return (JSON.parse(result.stdout) as { data: { trace: string }[] }).data[0]?.trace;
@@ -182,7 +182,7 @@ export function findTraceIdOfSpan(query: string): string | undefined {
     return undefined;
   }
 
-  throw new Error(`sentry api ${path} exited with ${result.status}: ${result.stdout}${result.stderr}`);
+  throw new Error(`mytracelight api ${path} exited with ${result.status}: ${result.stdout}${result.stderr}`);
 }
 
 /**

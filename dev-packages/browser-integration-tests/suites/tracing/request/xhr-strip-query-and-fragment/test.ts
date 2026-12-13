@@ -9,14 +9,14 @@ import {
   URL_FRAGMENT,
 } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 import { getSpanOp, waitForStreamedSpan } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('strips query params in XHR request spans', async ({ getLocalTestUrl, page }) => {
-  await page.route('http://sentry-test-site.example/*', route => route.fulfill({ body: 'ok' }));
+mytracelightTest('strips query params in XHR request spans', async ({ getLocalTestUrl, page }) => {
+  await page.route('http://mytracelight-test-site.example/*', route => route.fulfill({ body: 'ok' }));
 
   const url = await getLocalTestUrl({ testDir: __dirname });
 
@@ -30,7 +30,7 @@ sentryTest('strips query params in XHR request spans', async ({ getLocalTestUrl,
   expect(rootSpan.name).toBe('rootSpan');
 
   expect(requestSpan).toMatchObject({
-    name: 'GET sentry-test-site.example',
+    name: 'GET mytracelight-test-site.example',
     parent_span_id: rootSpan.span_id,
     span_id: expect.stringMatching(/[a-f\d]{16}/),
     start_timestamp: expect.any(Number),
@@ -38,21 +38,21 @@ sentryTest('strips query params in XHR request spans', async ({ getLocalTestUrl,
     trace_id: rootSpan.trace_id,
     attributes: expect.objectContaining({
       [HTTP_REQUEST_METHOD]: { type: 'string', value: 'GET' },
-      [URL_FULL]: { type: 'string', value: 'http://sentry-test-site.example/0?id=123;page=5' },
+      [URL_FULL]: { type: 'string', value: 'http://mytracelight-test-site.example/0?id=123;page=5' },
       [URL_QUERY]: { type: 'string', value: 'id=123;page=5' },
       [HTTP_RESPONSE_STATUS_CODE]: { type: 'integer', value: 200 },
       [SENTRY_OP]: { type: 'string', value: 'http.client' },
       [SENTRY_ORIGIN]: { type: 'string', value: 'auto.http.browser' },
       type: { type: 'string', value: 'xhr' },
-      [SERVER_ADDRESS]: { type: 'string', value: 'sentry-test-site.example' },
+      [SERVER_ADDRESS]: { type: 'string', value: 'mytracelight-test-site.example' },
     }),
   });
 
   expect(requestSpan?.attributes).not.toHaveProperty([URL_FRAGMENT]);
 });
 
-sentryTest('strips hash fragment in XHR request spans', async ({ getLocalTestUrl, page }) => {
-  await page.route('http://sentry-test-site.example/*', route => route.fulfill({ body: 'ok' }));
+mytracelightTest('strips hash fragment in XHR request spans', async ({ getLocalTestUrl, page }) => {
+  await page.route('http://mytracelight-test-site.example/*', route => route.fulfill({ body: 'ok' }));
 
   const url = await getLocalTestUrl({ testDir: __dirname });
 
@@ -66,7 +66,7 @@ sentryTest('strips hash fragment in XHR request spans', async ({ getLocalTestUrl
   expect(rootSpan.name).toBe('rootSpan');
 
   expect(requestSpan).toMatchObject({
-    name: 'GET sentry-test-site.example',
+    name: 'GET mytracelight-test-site.example',
     parent_span_id: rootSpan.span_id,
     span_id: expect.stringMatching(/[a-f\d]{16}/),
     start_timestamp: expect.any(Number),
@@ -74,21 +74,21 @@ sentryTest('strips hash fragment in XHR request spans', async ({ getLocalTestUrl
     trace_id: rootSpan.trace_id,
     attributes: expect.objectContaining({
       [HTTP_REQUEST_METHOD]: { type: 'string', value: 'GET' },
-      [URL_FULL]: { type: 'string', value: 'http://sentry-test-site.example/1#fragment' },
+      [URL_FULL]: { type: 'string', value: 'http://mytracelight-test-site.example/1#fragment' },
       [URL_FRAGMENT]: { type: 'string', value: 'fragment' },
       [HTTP_RESPONSE_STATUS_CODE]: { type: 'integer', value: 200 },
       [SENTRY_OP]: { type: 'string', value: 'http.client' },
       [SENTRY_ORIGIN]: { type: 'string', value: 'auto.http.browser' },
       type: { type: 'string', value: 'xhr' },
-      [SERVER_ADDRESS]: { type: 'string', value: 'sentry-test-site.example' },
+      [SERVER_ADDRESS]: { type: 'string', value: 'mytracelight-test-site.example' },
     }),
   });
 
   expect(requestSpan?.attributes).not.toHaveProperty([URL_QUERY]);
 });
 
-sentryTest('strips hash fragment and query params in XHR request spans', async ({ getLocalTestUrl, page }) => {
-  await page.route('http://sentry-test-site.example/*', route => route.fulfill({ body: 'ok' }));
+mytracelightTest('strips hash fragment and query params in XHR request spans', async ({ getLocalTestUrl, page }) => {
+  await page.route('http://mytracelight-test-site.example/*', route => route.fulfill({ body: 'ok' }));
 
   const url = await getLocalTestUrl({ testDir: __dirname });
 
@@ -102,7 +102,7 @@ sentryTest('strips hash fragment and query params in XHR request spans', async (
   expect(rootSpan.name).toBe('rootSpan');
 
   expect(requestSpan).toMatchObject({
-    name: 'GET sentry-test-site.example',
+    name: 'GET mytracelight-test-site.example',
     parent_span_id: rootSpan.span_id,
     span_id: expect.stringMatching(/[a-f\d]{16}/),
     start_timestamp: expect.any(Number),
@@ -110,19 +110,19 @@ sentryTest('strips hash fragment and query params in XHR request spans', async (
     trace_id: rootSpan.trace_id,
     attributes: expect.objectContaining({
       [HTTP_REQUEST_METHOD]: { type: 'string', value: 'GET' },
-      [URL_FULL]: { type: 'string', value: 'http://sentry-test-site.example/2?id=1#fragment' },
+      [URL_FULL]: { type: 'string', value: 'http://mytracelight-test-site.example/2?id=1#fragment' },
       [URL_QUERY]: { type: 'string', value: 'id=1' },
       [URL_FRAGMENT]: { type: 'string', value: 'fragment' },
       [HTTP_RESPONSE_STATUS_CODE]: { type: 'integer', value: 200 },
       [SENTRY_OP]: { type: 'string', value: 'http.client' },
       [SENTRY_ORIGIN]: { type: 'string', value: 'auto.http.browser' },
       type: { type: 'string', value: 'xhr' },
-      [SERVER_ADDRESS]: { type: 'string', value: 'sentry-test-site.example' },
+      [SERVER_ADDRESS]: { type: 'string', value: 'mytracelight-test-site.example' },
     }),
   });
 });
 
-sentryTest(
+mytracelightTest(
   'strips hash fragment and query params in same-origin XHR request spans',
   async ({ getLocalTestUrl, page }) => {
     await page.route('**/*', route => route.fulfill({ body: 'ok' }));
@@ -139,7 +139,7 @@ sentryTest(
     expect(rootSpan.name).toBe('rootSpan');
 
     expect(requestSpan).toMatchObject({
-      name: 'GET sentry-test.io',
+      name: 'GET mytracelight-test.io',
       parent_span_id: rootSpan.span_id,
       span_id: expect.stringMatching(/[a-f\d]{16}/),
       start_timestamp: expect.any(Number),
@@ -147,14 +147,14 @@ sentryTest(
       trace_id: rootSpan.trace_id,
       attributes: expect.objectContaining({
         [HTTP_REQUEST_METHOD]: { type: 'string', value: 'GET' },
-        [URL_FULL]: { type: 'string', value: 'http://sentry-test.io/api/users?id=1#fragment' },
+        [URL_FULL]: { type: 'string', value: 'http://mytracelight-test.io/api/users?id=1#fragment' },
         [URL_QUERY]: { type: 'string', value: 'id=1' },
         [URL_FRAGMENT]: { type: 'string', value: 'fragment' },
         [HTTP_RESPONSE_STATUS_CODE]: { type: 'integer', value: 200 },
         [SENTRY_OP]: { type: 'string', value: 'http.client' },
         [SENTRY_ORIGIN]: { type: 'string', value: 'auto.http.browser' },
         type: { type: 'string', value: 'xhr' },
-        [SERVER_ADDRESS]: { type: 'string', value: 'sentry-test.io' },
+        [SERVER_ADDRESS]: { type: 'string', value: 'mytracelight-test.io' },
       }),
     });
   },

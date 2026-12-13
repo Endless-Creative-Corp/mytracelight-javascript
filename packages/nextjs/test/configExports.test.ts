@@ -36,8 +36,8 @@ describe('`./config` subpath export', () => {
 
 /**
  * ESM consumers of a CJS file only get the named exports `cjs-module-lexer` can see statically — anything it misses
- * links as `undefined`. So `withSentryConfig` has to stay statically detectable for `import { withSentryConfig } from
- * '@sentry/nextjs/config'` to work.
+ * links as `undefined`. So `withMyTraceLightConfig` has to stay statically detectable for `import { withMyTraceLightConfig } from
+ * '@mytracelight/nextjs/config'` to work.
  *
  * Exercises the generated artifact, so it needs the package built.
  */
@@ -49,8 +49,8 @@ describe('`./config` static exports (generated)', () => {
     staticExports = parse(readFileSync(resolve(__dirname, '../build/cjs/config/index.js'), 'utf8')).exports;
   });
 
-  it('statically exports `withSentryConfig`', () => {
-    expect(staticExports).toContain('withSentryConfig');
+  it('statically exports `withMyTraceLightConfig`', () => {
+    expect(staticExports).toContain('withMyTraceLightConfig');
   });
 });
 
@@ -92,19 +92,19 @@ describe('ESM server build is loadable under a plain Node loader (generated)', (
 
   // Catches what the `__dirname` scan cannot: extensionless bare specifiers and require-cycles, which fail at link
   // time rather than when some function runs. Needs a real Node loader, hence the child process.
-  it('imports cleanly, with the full namespace and without `withSentryConfig`', () => {
+  it('imports cleanly, with the full namespace and without `withMyTraceLightConfig`', () => {
     const script = `
-      import * as Sentry from ${JSON.stringify(entry)};
+      import * as MyTraceLight from ${JSON.stringify(entry)};
 
       const missing = ['init', 'captureException', 'captureMessage', 'setTag', 'addBreadcrumb', 'isEnabled']
-        .filter(name => typeof Sentry[name] !== 'function');
+        .filter(name => typeof MyTraceLight[name] !== 'function');
       if (missing.length) {
         throw new Error('missing exports: ' + missing.join(', '));
       }
 
-      // Build-time only — it lives on \`@sentry/nextjs/config\` and must stay out of the runtime graph.
-      if ('withSentryConfig' in Sentry) {
-        throw new Error('the runtime entry still exports withSentryConfig');
+      // Build-time only — it lives on \`@mytracelight/nextjs/config\` and must stay out of the runtime graph.
+      if ('withMyTraceLightConfig' in MyTraceLight) {
+        throw new Error('the runtime entry still exports withMyTraceLightConfig');
       }
     `;
 

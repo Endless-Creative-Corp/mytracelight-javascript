@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getSpanOp, SerializedStreamedSpan } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp, SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
 
 const APP = 'cloudflare-mastra';
 
@@ -31,7 +31,7 @@ test('wraps a worker route in an http.server span with correct attributes', asyn
   expect(String(attrValue(serverSpan!, 'url.full') ?? '')).toContain('/manual-route');
 
   // Codifies current behavior: the worker serves routes through its own `fetch`, which
-  // Sentry does not route-instrument, so there is no `http.route` and the transaction
+  // MyTraceLight does not route-instrument, so there is no `http.route` and the transaction
   // name is derived from the URL path (`url`), not a route pattern.
   expect(attrValue(serverSpan!, 'sentry.segment.name.source')).toBe('url');
   expect(attrValue(serverSpan!, 'http.route')).toBeUndefined();

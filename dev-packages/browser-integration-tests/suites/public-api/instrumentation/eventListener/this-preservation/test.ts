@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../../utils/fixtures';
 
-sentryTest('Event listener instrumentation preserves "this" context', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('Event listener instrumentation preserves "this" context', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
   await page.goto(url);
 

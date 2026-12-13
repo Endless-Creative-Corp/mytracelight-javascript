@@ -22,7 +22,7 @@ describe('prepareBundleForDebugIdUpload', () => {
   let tmpDir: string;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-test-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-test-'));
   });
 
   afterEach(() => {
@@ -217,7 +217,7 @@ describe('writePreparedArtifact', () => {
   let tmpDir: string;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-test-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-test-'));
   });
 
   afterEach(() => {
@@ -295,7 +295,7 @@ describe('addDebugIdToEmittedArtifacts', () => {
   let tmpDir: string;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-test-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-test-'));
   });
 
   afterEach(() => {

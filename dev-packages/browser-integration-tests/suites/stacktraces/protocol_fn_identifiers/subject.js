@@ -23,5 +23,5 @@ const blob = function () {
 try {
   blob();
 } catch (err) {
-  Sentry.captureException(err);
+  MyTraceLight.captureException(err);
 }

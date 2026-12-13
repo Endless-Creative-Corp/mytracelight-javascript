@@ -5,7 +5,7 @@ afterAll(cleanupChildProcesses);
 
 test('records streaming work after the response headers have been returned', async () => {
   const runner = createRunner(__dirname, 'index.ts')
-    .withMockSentryServer()
+    .withMockMyTraceLightServer()
     .unordered()
     .expect({
       span: container => {
@@ -28,7 +28,7 @@ test('records streaming work after the response headers have been returned', asy
 
 test('records a thrown handler as an error span', async () => {
   const runner = createRunner(__dirname, 'index.ts')
-    .withMockSentryServer()
+    .withMockMyTraceLightServer()
     .unordered()
     .expect({
       span: container => {
@@ -45,7 +45,7 @@ test('captures a response stream failure with its request context and error span
   let spanTraceId: string | undefined;
   let eventTraceId: string | undefined;
   const runner = createRunner(__dirname, 'index.ts')
-    .withMockSentryServer()
+    .withMockMyTraceLightServer()
     .unordered()
     .expect({
       span: container => {

@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
 // Astro 7 "advanced routing": the app owns the request pipeline via `src/fetch.ts`.
-// These tests verify Sentry behaves correctly both when the app delegates to
+// These tests verify MyTraceLight behaves correctly both when the app delegates to
 // Astro's full pipeline and when it short-circuits a request entirely.
 test.describe('astro 7 advanced routing (src/fetch.ts)', () => {
   test("handles a fully custom route outside Astro's pipeline", async ({ request }) => {
@@ -14,7 +14,7 @@ test.describe('astro 7 advanced routing (src/fetch.ts)', () => {
     expect(response.headers()['x-astro-advanced-routing']).toBe('custom');
   });
 
-  test('Sentry middleware still parametrizes routes when run through the full pipeline', async ({ page }) => {
+  test('MyTraceLight middleware still parametrizes routes when run through the full pipeline', async ({ page }) => {
     // Hit a dynamic route so we exercise the actual URL -> route parametrization
     // (`/user-page/myUsername123` -> `/user-page/[userId]`), not just a static route name.
     const serverPageRequestTxnPromise = waitForTransaction('astro-7', txnEvent => {
@@ -28,7 +28,7 @@ test.describe('astro 7 advanced routing (src/fetch.ts)', () => {
 
     const serverPageRequestTxn = await serverPageRequestTxnPromise;
 
-    // The parametrized transaction name proves Sentry's auto-injected middleware
+    // The parametrized transaction name proves MyTraceLight's auto-injected middleware
     // ran inside the user-owned pipeline AND resolved the dynamic segment to
     // `[userId]` via Astro's route manifest (rather than leaving the raw URL).
     expect(serverPageRequestTxn.transaction).toBe('GET /user-page/[userId]');

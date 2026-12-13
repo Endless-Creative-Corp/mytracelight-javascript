@@ -14,7 +14,7 @@ const startSpanSpy = vi.fn((_: unknown, callback: () => unknown) => callback());
 // Span streaming is the default trace lifecycle; `undefined` stands for a not-yet-initialized SDK.
 const getClientSpy = vi.fn<() => { getOptions: () => { traceLifecycle: string } } | undefined>(() => undefined);
 
-vi.mock('@sentry/core', async importOriginal => {
+vi.mock('@mytracelight/core', async importOriginal => {
   const original = await importOriginal();
   return {
     ...original,
@@ -25,10 +25,10 @@ vi.mock('@sentry/core', async importOriginal => {
 });
 
 // Import after mocks are set up
-const { sentryGlobalRequestMiddleware, sentryGlobalFunctionMiddleware } =
+const { mytracelightGlobalRequestMiddleware, mytracelightGlobalFunctionMiddleware } =
   await import('../../src/server/globalMiddleware');
 
-describe('sentryGlobalRequestMiddleware', () => {
+describe('mytracelightGlobalRequestMiddleware', () => {
   afterEach(() => {
     vi.clearAllMocks();
   });
@@ -37,7 +37,7 @@ describe('sentryGlobalRequestMiddleware', () => {
     const error = new Error('test error');
     const next = vi.fn().mockRejectedValue(error);
 
-    const serverFn = sentryGlobalRequestMiddleware.options.server!;
+    const serverFn = mytracelightGlobalRequestMiddleware.options.server!;
 
     await expect(serverFn({ next })).rejects.toThrow('test error');
 
@@ -49,19 +49,19 @@ describe('sentryGlobalRequestMiddleware', () => {
   it('does not capture error when next() succeeds', async () => {
     const next = vi.fn().mockResolvedValue('success');
 
-    const serverFn = sentryGlobalRequestMiddleware.options.server!;
+    const serverFn = mytracelightGlobalRequestMiddleware.options.server!;
     const result = await serverFn({ next });
 
     expect(result).toBe('success');
     expect(captureExceptionSpy).not.toHaveBeenCalled();
   });
 
-  it('has __SENTRY_INTERNAL__ flag set', () => {
-    expect((sentryGlobalRequestMiddleware as unknown as Record<string, unknown>)['__SENTRY_INTERNAL__']).toBe(true);
+  it('has __MYTRACELIGHT_INTERNAL__ flag set', () => {
+    expect((mytracelightGlobalRequestMiddleware as unknown as Record<string, unknown>)['__MYTRACELIGHT_INTERNAL__']).toBe(true);
   });
 });
 
-describe('sentryGlobalFunctionMiddleware', () => {
+describe('mytracelightGlobalFunctionMiddleware', () => {
   afterEach(() => {
     vi.clearAllMocks();
   });
@@ -70,7 +70,7 @@ describe('sentryGlobalFunctionMiddleware', () => {
     const error = new Error('test error');
     const next = vi.fn().mockRejectedValue(error);
 
-    const serverFn = sentryGlobalFunctionMiddleware.options.server!;
+    const serverFn = mytracelightGlobalFunctionMiddleware.options.server!;
 
     await expect(serverFn({ next })).rejects.toThrow('test error');
 
@@ -79,8 +79,8 @@ describe('sentryGlobalFunctionMiddleware', () => {
     });
   });
 
-  it('has __SENTRY_INTERNAL__ flag set', () => {
-    expect((sentryGlobalFunctionMiddleware as unknown as Record<string, unknown>)['__SENTRY_INTERNAL__']).toBe(true);
+  it('has __MYTRACELIGHT_INTERNAL__ flag set', () => {
+    expect((mytracelightGlobalFunctionMiddleware as unknown as Record<string, unknown>)['__MYTRACELIGHT_INTERNAL__']).toBe(true);
   });
 
   describe('server function span', () => {
@@ -92,7 +92,7 @@ describe('sentryGlobalFunctionMiddleware', () => {
       getClientSpy.mockReturnValue({ getOptions: () => ({ traceLifecycle: 'stream' }) });
       const next = vi.fn().mockResolvedValue('ok');
 
-      const serverFn = sentryGlobalFunctionMiddleware.options.server!;
+      const serverFn = mytracelightGlobalFunctionMiddleware.options.server!;
       const result = await serverFn({
         next,
         method: 'POST',
@@ -120,7 +120,7 @@ describe('sentryGlobalFunctionMiddleware', () => {
     it('keeps the request path in the span name without span streaming', async () => {
       getClientSpy.mockReturnValue({ getOptions: () => ({ traceLifecycle: 'static' }) });
 
-      const serverFn = sentryGlobalFunctionMiddleware.options.server!;
+      const serverFn = mytracelightGlobalFunctionMiddleware.options.server!;
       await serverFn({ next: vi.fn().mockResolvedValue('ok'), method: 'GET', serverFnMeta: { name: 'testLog' } });
 
       // The resolved function name is useful in both lifecycles; only the description is a streaming workaround.
@@ -141,7 +141,7 @@ describe('sentryGlobalFunctionMiddleware', () => {
     it('falls back to a generic name without server function metadata', async () => {
       getClientSpy.mockReturnValue({ getOptions: () => ({ traceLifecycle: 'stream' }) });
 
-      const serverFn = sentryGlobalFunctionMiddleware.options.server!;
+      const serverFn = mytracelightGlobalFunctionMiddleware.options.server!;
       await serverFn({ next: vi.fn().mockResolvedValue('ok') });
 
       expect(startSpanSpy).toHaveBeenCalledWith(

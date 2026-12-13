@@ -128,7 +128,7 @@ export interface ProfileContext extends Record<string, unknown> {
 /**
  * Used to buffer flag evaluation data on the current scope and attach it to
  * error events. `values` should be initialized as empty ([]), and modifying
- * directly is not recommended. Use the functions in @sentry/browser
+ * directly is not recommended. Use the functions in @mytracelight/browser
  * src/utils/featureFlags instead.
  */
 export interface FeatureFlagContext extends Record<string, unknown> {

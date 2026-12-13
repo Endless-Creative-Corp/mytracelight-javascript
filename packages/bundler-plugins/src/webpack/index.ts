@@ -9,7 +9,7 @@ import type {
   UploadStaging,
 } from '../core/index';
 import {
-  createSentryBuildPluginManager,
+  createMyTraceLightBuildPluginManager,
   generateReleaseInjectorCode,
   generateModuleMetadataInjectorCode,
   stringToUUID,
@@ -38,7 +38,7 @@ const _req = createRequire(import.meta.url);
 // always finds the correct installed file regardless of chunk placement.
 let TRANSFORM_LOADER: string;
 try {
-  TRANSFORM_LOADER = _req.resolve('@sentry/bundler-plugins/webpack-loader');
+  TRANSFORM_LOADER = _req.resolve('@mytracelight/bundler-plugins/webpack-loader');
 } catch {
   // Fallback for non-packaged environments (e.g., monorepo source runs without dist)
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -337,9 +337,9 @@ async function stageSourceMaps(
   }
 }
 
-function createSentryWebpackPlugin(userOptions: SentryWebpackPluginInternalOptions = {}) {
-  const sentryBuildPluginManager = createSentryBuildPluginManager(userOptions, {
-    loggerPrefix: userOptions._metaOptions?.loggerPrefixOverride ?? '[sentry-webpack-plugin]',
+function createMyTraceLightWebpackPlugin(userOptions: MyTraceLightWebpackPluginInternalOptions = {}) {
+  const mytracelightBuildPluginManager = createMyTraceLightBuildPluginManager(userOptions, {
+    loggerPrefix: userOptions._metaOptions?.loggerPrefixOverride ?? '[mytracelight-webpack-plugin]',
     buildTool: 'webpack',
     buildToolMajorVersion: getWebpackMajorVersion(),
   });
@@ -350,7 +350,7 @@ function createSentryWebpackPlugin(userOptions: SentryWebpackPluginInternalOptio
     bundleSizeOptimizationReplacementValues: replacementValues,
     bundleMetadata,
     createDependencyOnBuildArtifacts,
-  } = sentryBuildPluginManager;
+  } = mytracelightBuildPluginManager;
 
   if (options.disable) {
     return {
@@ -361,7 +361,7 @@ function createSentryWebpackPlugin(userOptions: SentryWebpackPluginInternalOptio
   }
 
   if (process.cwd().match(/\\node_modules\\|\/node_modules\//)) {
-    logger.warn('Running Sentry plugin from within a `node_modules` folder. Some features may not work.');
+    logger.warn('Running MyTraceLight plugin from within a `node_modules` folder. Some features may not work.');
   }
 
   const { injectDebugIds, upload: uploadEnabled, stampEmittedFiles } = getSourceMapFeatures(options);
@@ -409,7 +409,7 @@ function createSentryWebpackPlugin(userOptions: SentryWebpackPluginInternalOptio
       return { decision: { enableHidden: false, deleteAfterUpload: false } };
     }
 
-    const decision = sentryBuildPluginManager.sourceMaps.decide(kind);
+    const decision = mytracelightBuildPluginManager.sourceMaps.decide(kind);
 
     if (decision.enableHidden) {
       compiler.options.devtool = kind === 'visible' ? `hidden-${compiler.options.devtool}` : 'hidden-source-map';
@@ -435,13 +435,13 @@ function createSentryWebpackPlugin(userOptions: SentryWebpackPluginInternalOptio
       tagName: 'script',
       voidTag: false,
       attributes: {},
-      meta: { plugin: 'sentry-webpack-plugin' },
+      meta: { plugin: 'mytracelight-webpack-plugin' },
       innerHTML: releaseInjectionCode.code(),
     };
 
     // All instances of the plugin share the hooks of a compilation, so one tap covers every page.
-    compiler.hooks.thisCompilation.tap('sentry-webpack-plugin', compilation => {
-      HtmlWebpackPlugin.getHooks(compilation).alterAssetTagGroups.tap('sentry-webpack-plugin', data => {
+    compiler.hooks.thisCompilation.tap('mytracelight-webpack-plugin', compilation => {
+      HtmlWebpackPlugin.getHooks(compilation).alterAssetTagGroups.tap('mytracelight-webpack-plugin', data => {
         data.headTags.unshift(tag);
         return data;
       });
@@ -464,10 +464,10 @@ function createSentryWebpackPlugin(userOptions: SentryWebpackPluginInternalOptio
       return;
     }
 
-    compiler.hooks.compilation.tap('sentry-webpack-plugin-injection', compilation => {
+    compiler.hooks.compilation.tap('mytracelight-webpack-plugin-injection', compilation => {
       compilation.hooks.processAssets.tap(
         {
-          name: 'sentry-webpack-plugin-injection',
+          name: 'mytracelight-webpack-plugin-injection',
           stage: processAssetsStage,
         },
         assets => {
@@ -511,7 +511,7 @@ function createSentryWebpackPlugin(userOptions: SentryWebpackPluginInternalOptio
 
   return {
     apply(compiler: WebpackCompiler) {
-      void sentryBuildPluginManager.telemetry.emitBundlerPluginExecutionSignal().catch(() => {
+      void mytracelightBuildPluginManager.telemetry.emitBundlerPluginExecutionSignal().catch(() => {
         // Telemetry failures are acceptable
       });
 
@@ -527,18 +527,18 @@ function createSentryWebpackPlugin(userOptions: SentryWebpackPluginInternalOptio
       // JS equals the emitted file and `[contenthash]` names are final.
       const deleteStage = (compiler.webpack?.Compilation?.PROCESS_ASSETS_STAGE_REPORT ?? 5000) + 1;
 
-      if (sourceMapDecision.deleteAfterUpload && !sentryBuildPluginManager.sourceMaps.uploadPossible) {
-        compiler.hooks.thisCompilation.tap('sentry-webpack-plugin', compilation => {
-          compilation.hooks.processAssets.tap({ name: 'sentry-webpack-plugin', stage: deleteStage }, () => {
-            dropSourceMaps(compilation, sentryBuildPluginManager.sourceMaps.shouldUpload, removeAllSourceMaps);
+      if (sourceMapDecision.deleteAfterUpload && !mytracelightBuildPluginManager.sourceMaps.uploadPossible) {
+        compiler.hooks.thisCompilation.tap('mytracelight-webpack-plugin', compilation => {
+          compilation.hooks.processAssets.tap({ name: 'mytracelight-webpack-plugin', stage: deleteStage }, () => {
+            dropSourceMaps(compilation, mytracelightBuildPluginManager.sourceMaps.shouldUpload, removeAllSourceMaps);
           });
         });
       } else if (sourceMapDecision.deleteAfterUpload) {
-        compiler.hooks.thisCompilation.tap('sentry-webpack-plugin', compilation => {
+        compiler.hooks.thisCompilation.tap('mytracelight-webpack-plugin', compilation => {
           compilation.hooks.processAssets.tapPromise(
-            { name: 'sentry-webpack-plugin', stage: deleteStage },
+            { name: 'mytracelight-webpack-plugin', stage: deleteStage },
             async () => {
-              const staging = await sentryBuildPluginManager.createUploadStaging();
+              const staging = await mytracelightBuildPluginManager.createUploadStaging();
               pendingStagings.set(compilation, staging);
               await stageSourceMaps(compilation, staging, logger, removeAllSourceMaps);
             },
@@ -550,7 +550,7 @@ function createSentryWebpackPlugin(userOptions: SentryWebpackPluginInternalOptio
         // their maps because an earlier `afterEmit` tap failed. Only the
         // second kind has no other copy of the maps.
         const emittedCompilations = new Set<WebpackCompilation>();
-        compiler.hooks.emit.tap('sentry-webpack-plugin', compilation => {
+        compiler.hooks.emit.tap('mytracelight-webpack-plugin', compilation => {
           emittedCompilations.add(compilation);
         });
         const settlePendingStagings = (): void => {
@@ -564,8 +564,8 @@ function createSentryWebpackPlugin(userOptions: SentryWebpackPluginInternalOptio
           pendingStagings.clear();
           emittedCompilations.clear();
         };
-        compiler.hooks.done.tap('sentry-webpack-plugin', settlePendingStagings);
-        compiler.hooks.failed?.tap('sentry-webpack-plugin', settlePendingStagings);
+        compiler.hooks.done.tap('mytracelight-webpack-plugin', settlePendingStagings);
+        compiler.hooks.failed?.tap('mytracelight-webpack-plugin', settlePendingStagings);
       }
 
       const releaseInHtml =
@@ -585,8 +585,8 @@ function createSentryWebpackPlugin(userOptions: SentryWebpackPluginInternalOptio
             'Webpack sources are not available. Skipping debug ID injection into emitted source maps. This usually means webpack is not properly configured.',
           );
         } else {
-          compiler.hooks.thisCompilation.tap('sentry-webpack-plugin', compilation => {
-            compilation.hooks.processAssets.tap({ name: 'sentry-webpack-plugin', stage }, () => {
+          compiler.hooks.thisCompilation.tap('mytracelight-webpack-plugin', compilation => {
+            compilation.hooks.processAssets.tap({ name: 'mytracelight-webpack-plugin', stage }, () => {
               addDebugIdsToAssets(compilation, RawSource);
             });
           });
@@ -599,7 +599,7 @@ function createSentryWebpackPlugin(userOptions: SentryWebpackPluginInternalOptio
         compiler.options.plugins.push(new DefinePlugin(replacementValues));
       }
 
-      const serverModules = sentryBuildPluginManager.getModuleVersions({
+      const serverModules = mytracelightBuildPluginManager.getModuleVersions({
         root: compiler.options.context,
         isServerBuild: isNodeTarget(compiler.options.target),
       });
@@ -615,10 +615,10 @@ function createSentryWebpackPlugin(userOptions: SentryWebpackPluginInternalOptio
       }
 
       compiler.hooks.afterEmit.tapAsync(
-        'sentry-webpack-plugin',
+        'mytracelight-webpack-plugin',
         (compilation: WebpackCompilation, callback: (err?: Error) => void) => {
           const freeGlobalDependencyOnBuildArtifacts = createDependencyOnBuildArtifacts();
-          const upload = createDebugIdUploadFunction({ sentryBuildPluginManager });
+          const upload = createDebugIdUploadFunction({ mytracelightBuildPluginManager });
 
           const staging = pendingStagings.get(compilation);
           pendingStagings.delete(compilation);
@@ -626,7 +626,7 @@ function createSentryWebpackPlugin(userOptions: SentryWebpackPluginInternalOptio
 
           const run = async (): Promise<void> => {
             try {
-              await sentryBuildPluginManager.createRelease();
+              await mytracelightBuildPluginManager.createRelease();
               if (uploadEnabled) {
                 const outputPath = compilation.outputOptions.path ?? path.resolve();
                 const buildArtifacts = Object.keys(compilation.assets).map(asset => path.join(outputPath, asset));
@@ -643,7 +643,7 @@ function createSentryWebpackPlugin(userOptions: SentryWebpackPluginInternalOptio
               throw e;
             } finally {
               freeGlobalDependencyOnBuildArtifacts();
-              await sentryBuildPluginManager.deleteArtifacts();
+              await mytracelightBuildPluginManager.deleteArtifacts();
             }
           };
 
@@ -655,7 +655,7 @@ function createSentryWebpackPlugin(userOptions: SentryWebpackPluginInternalOptio
       );
 
       if (userOptions._experiments?.forceExitOnBuildCompletion && compiler.options.mode === 'production') {
-        compiler.hooks.done.tap('sentry-webpack-plugin', () => {
+        compiler.hooks.done.tap('mytracelight-webpack-plugin', () => {
           // oxlint-disable-next-line sdk/require-timer-unref -- forces the process to exit after the build, so it has to fire
           setTimeout(() => {
             logger.debug('Exiting process after debug file upload');
@@ -668,12 +668,12 @@ function createSentryWebpackPlugin(userOptions: SentryWebpackPluginInternalOptio
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const sentryWebpackPlugin: (options?: SentryWebpackPluginInternalOptions) => any = createSentryWebpackPlugin;
+export const mytracelightWebpackPlugin: (options?: MyTraceLightWebpackPluginInternalOptions) => any = createMyTraceLightWebpackPlugin;
 
-/** @internal For Sentry SDK packages only. See `InternalOptions`. */
-export type SentryWebpackPluginInternalOptions = InternalOptions & WebpackExperiments;
+/** @internal For MyTraceLight SDK packages only. See `InternalOptions`. */
+export type MyTraceLightWebpackPluginInternalOptions = InternalOptions & WebpackExperiments;
 
-export type SentryWebpackPluginOptions = Options & WebpackExperiments;
+export type MyTraceLightWebpackPluginOptions = Options & WebpackExperiments;
 
 type WebpackExperiments = {
   _experiments?: Options['_experiments'] & {
@@ -681,7 +681,7 @@ type WebpackExperiments = {
      * If enabled, the webpack plugin will exit the build process after the build completes.
      * Use this with caution, as it will terminate the process.
      *
-     * More information: https://github.com/getsentry/sentry-javascript-bundler-plugins/issues/345
+     * More information: https://github.com/enrichoalkalas01/mytracelight-javascript-bundler-plugins/issues/345
      *
      * @default false
      */

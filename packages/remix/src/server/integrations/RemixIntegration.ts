@@ -1,5 +1,5 @@
-import type { IntegrationFn } from '@sentry/core';
-import { defineIntegration, getClient } from '@sentry/core';
+import type { IntegrationFn } from '@mytracelight/core';
+import { defineIntegration, getClient } from '@mytracelight/core';
 import { instrumentRemix } from './tracing-channel';
 import { resolveFormDataCapture } from '../../utils/formData';
 

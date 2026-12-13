@@ -1,12 +1,12 @@
 import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
 import type { DurableObjectStorage } from '@cloudflare/workers-types';
 import { TraceFlags } from '@opentelemetry/api';
-import type { SpanLink } from '@sentry/core';
-import { debug, getActiveSpan, spanIsSampled } from '@sentry/core';
+import type { SpanLink } from '@mytracelight/core';
+import { debug, getActiveSpan, spanIsSampled } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../debug-build';
 
 /** Storage key prefix for the span context that links consecutive method invocations */
-const SENTRY_TRACE_LINK_KEY_PREFIX = '__SENTRY_TRACE_LINK__';
+const MYTRACELIGHT_TRACE_LINK_KEY_PREFIX = '__MYTRACELIGHT_TRACE_LINK__';
 
 /** Stored span context for creating span links */
 export interface StoredSpanContext {
@@ -19,7 +19,7 @@ export interface StoredSpanContext {
  * Gets the storage key for a specific method's trace link.
  */
 export function getTraceLinkKey(methodName: string): string {
-  return `${SENTRY_TRACE_LINK_KEY_PREFIX}${methodName}`;
+  return `${MYTRACELIGHT_TRACE_LINK_KEY_PREFIX}${methodName}`;
 }
 
 /**

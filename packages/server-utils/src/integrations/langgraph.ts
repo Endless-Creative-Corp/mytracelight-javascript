@@ -1,6 +1,6 @@
 import * as diagnosticsChannel from '../utils/diagnosticsChannel';
-import type { IntegrationFn } from '@sentry/core';
-import { debug, defineIntegration, isObjectLike } from '@sentry/core';
+import type { IntegrationFn } from '@mytracelight/core';
+import { debug, defineIntegration, isObjectLike } from '@mytracelight/core';
 import { createLangChainCallbackHandler } from '../ai/langchain';
 import { instrumentCompiledGraph, isInsideManualLangGraphInstrumentation } from '../ai/langgraph';
 import { LANGGRAPH_INTEGRATION_NAME } from '../ai/langgraph/constants';
@@ -39,7 +39,7 @@ const _langGraphIntegration = ((options: LangGraphOptions = {}) => {
 }) satisfies IntegrationFn;
 
 function instrumentLanggraph(options: LangGraphOptions): void {
-  const sentryHandler = createLangChainCallbackHandler(getBooleanRecordingOptions(options));
+  const mytracelightHandler = createLangChainCallbackHandler(getBooleanRecordingOptions(options));
 
   // StateGraph.compile returns synchronously; wrap the returned graph's `invoke` and `stream` at `end`.
   diagnosticsChannel
@@ -49,7 +49,7 @@ function instrumentLanggraph(options: LangGraphOptions): void {
         return;
       }
       const { arguments: args, result } = message as OrchestrionChannelContext;
-      instrumentCompiledGraph(result, getFirstArgObject(args) ?? {}, options, null, sentryHandler);
+      instrumentCompiledGraph(result, getFirstArgObject(args) ?? {}, options, null, mytracelightHandler);
     });
 
   // createReactAgent only wraps tools and the returned graph's `invoke` and `stream`. Tools are wrapped at
@@ -81,7 +81,7 @@ function instrumentLanggraph(options: LangGraphOptions): void {
     const { arguments: args, result } = message as OrchestrionChannelContext;
     const agentName = extractAgentNameFromParams(args) ?? undefined;
     const compileOptions = agentName ? { name: agentName } : {};
-    instrumentCompiledGraph(result, compileOptions, options, extractLLMFromParams(args), sentryHandler);
+    instrumentCompiledGraph(result, compileOptions, options, extractLLMFromParams(args), mytracelightHandler);
   });
   // Make sure a thrown `createReactAgent` doesn't leave the suppression flag stuck on.
   reactAgentChannel.error.subscribe(() => {
@@ -98,6 +98,6 @@ function getFirstArgObject(args: unknown[] | undefined): Record<string, unknown>
 /**
  * Diagnostics-channel-based LangGraph integration. Subscribes to the diagnostics_channels
  * injected into `@langchain/langgraph`'s `StateGraph.compile` and `createReactAgent`, so it requires
- * the Sentry runtime hook or bundler plugin.
+ * the MyTraceLight runtime hook or bundler plugin.
  */
 export const langGraphIntegration = /* @__PURE__ */ defineIntegration(_langGraphIntegration);

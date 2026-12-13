@@ -1,19 +1,19 @@
-# Official Sentry SDK for Effect.ts (Alpha)
+# Official MyTraceLight SDK for Effect.ts (Alpha)
 
-[![npm version](https://img.shields.io/npm/v/@sentry/effect.svg)](https://www.npmjs.com/package/@sentry/effect)
-[![npm dm](https://img.shields.io/npm/dm/@sentry/effect.svg)](https://www.npmjs.com/package/@sentry/effect)
-[![npm dt](https://img.shields.io/npm/dt/@sentry/effect.svg)](https://www.npmjs.com/package/@sentry/effect)
+[![npm version](https://img.shields.io/npm/v/@mytracelight/effect.svg)](https://www.npmjs.com/package/@mytracelight/effect)
+[![npm dm](https://img.shields.io/npm/dm/@mytracelight/effect.svg)](https://www.npmjs.com/package/@mytracelight/effect)
+[![npm dt](https://img.shields.io/npm/dt/@mytracelight/effect.svg)](https://www.npmjs.com/package/@mytracelight/effect)
 
-The official Sentry SDK for monitoring Effect applications.
+The official MyTraceLight SDK for monitoring Effect applications.
 
 > NOTICE: This package is in alpha state and may be subject to breaking changes.
 
 ## Documentation
 
-- [Getting started](https://docs.sentry.io/platforms/javascript/guides/effect/)
-- [Configuration](https://docs.sentry.io/platforms/javascript/guides/effect/configuration/)
+- [Getting started](https://docs.mytracelight.my.id/platforms/javascript/guides/effect/)
+- [Configuration](https://docs.mytracelight.my.id/platforms/javascript/guides/effect/configuration/)
 
 ## Support
 
-- [Report a bug](https://github.com/getsentry/sentry-javascript/issues/new/choose)
-- [Contributing](https://github.com/getsentry/sentry-javascript/blob/develop/CONTRIBUTING.md)
+- [Report a bug](https://github.com/enrichoalkalas01/mytracelight-javascript/issues/new/choose)
+- [Contributing](https://github.com/enrichoalkalas01/mytracelight-javascript/blob/main/CONTRIBUTING.md)

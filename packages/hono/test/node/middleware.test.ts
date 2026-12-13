@@ -6,22 +6,22 @@ import {
   NETWORK_TRANSPORT,
   NETWORK_TYPE,
 } from '@sentry/conventions/attributes';
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { Hono } from 'hono';
 import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
-import { sentry } from '../../src/node/middleware';
+import { mytracelight } from '../../src/node/middleware';
 import { init } from '../../src/node/sdk';
 import { requestConnInfoAttributes } from '../shared/requestConnInfoAttributes';
 
-vi.mock('@sentry/node', () => ({
+vi.mock('@mytracelight/node', () => ({
   init: vi.fn(),
 }));
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
-const { init: initNodeMock } = await vi.importMock<typeof import('@sentry/node')>('@sentry/node');
+const { init: initNodeMock } = await vi.importMock<typeof import('@mytracelight/node')>('@mytracelight/node');
 
-vi.mock('@sentry/core', async () => {
-  const actual = await vi.importActual('@sentry/core');
+vi.mock('@mytracelight/core', async () => {
+  const actual = await vi.importActual('@mytracelight/core');
   return {
     ...actual,
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -30,17 +30,17 @@ vi.mock('@sentry/core', async () => {
   };
 });
 
-const applySdkMetadataMock = SentryCore.applySdkMetadata as Mock;
+const applySdkMetadataMock = MyTraceLightCore.applySdkMetadata as Mock;
 
 describe('Hono Node Middleware', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  describe('sentry middleware (external init)', () => {
+  describe('mytracelight middleware (external init)', () => {
     it('does not call init', () => {
       const app = new Hono();
-      sentry(app);
+      mytracelight(app);
 
       expect(initNodeMock).not.toHaveBeenCalled();
     });
@@ -49,7 +49,7 @@ describe('Hono Node Middleware', () => {
       type CustomEnv = { Bindings: { DATABASE_URL: string }; Variables: { userId: string } };
       const app = new Hono<CustomEnv>();
 
-      const middleware = sentry(app);
+      const middleware = mytracelight(app);
 
       expect(typeof middleware).toBe('function');
       expect(middleware).toHaveLength(2);
@@ -57,7 +57,7 @@ describe('Hono Node Middleware', () => {
 
     it('returns a middleware handler function', () => {
       const app = new Hono();
-      const middleware = sentry(app);
+      const middleware = mytracelight(app);
 
       expect(middleware).toBeDefined();
       expect(typeof middleware).toBe('function');
@@ -66,65 +66,65 @@ describe('Hono Node Middleware', () => {
 
     it('returns an async middleware handler', () => {
       const app = new Hono();
-      const middleware = sentry(app);
+      const middleware = mytracelight(app);
 
       expect(middleware.constructor.name).toBe('AsyncFunction');
     });
 
-    it('emits a console.warn when Sentry is not initialized', () => {
+    it('emits a console.warn when MyTraceLight is not initialized', () => {
       const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-      vi.spyOn(SentryCore, 'getClient').mockReturnValue(undefined);
+      vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue(undefined);
 
       const app = new Hono();
-      sentry(app);
+      mytracelight(app);
 
-      expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('Sentry is not initialized'));
+      expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('MyTraceLight is not initialized'));
       consoleWarnSpy.mockRestore();
     });
 
-    it('does not emit a warning when Sentry is already initialized with @sentry/hono/node', () => {
+    it('does not emit a warning when MyTraceLight is already initialized with @mytracelight/hono/node', () => {
       const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
       const fakeClient = {
         getOptions: () => ({
           debug: false,
-          _metadata: { sdk: { name: 'sentry.javascript.hono' } },
+          _metadata: { sdk: { name: 'mytracelight.javascript.hono' } },
         }),
       };
-      vi.spyOn(SentryCore, 'getClient').mockReturnValue(fakeClient as unknown as SentryCore.Client);
+      vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue(fakeClient as unknown as MyTraceLightCore.Client);
 
       const app = new Hono();
-      sentry(app);
+      mytracelight(app);
 
       expect(consoleWarnSpy).not.toHaveBeenCalled();
       consoleWarnSpy.mockRestore();
     });
 
-    it('emits a console.warn when Sentry is initialized with @sentry/node instead of @sentry/hono/node', () => {
+    it('emits a console.warn when MyTraceLight is initialized with @mytracelight/node instead of @mytracelight/hono/node', () => {
       const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
       const fakeClient = {
         getOptions: () => ({
           debug: false,
-          _metadata: { sdk: { name: 'sentry.javascript.node' } },
+          _metadata: { sdk: { name: 'mytracelight.javascript.node' } },
         }),
       };
-      vi.spyOn(SentryCore, 'getClient').mockReturnValue(fakeClient as unknown as SentryCore.Client);
+      vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue(fakeClient as unknown as MyTraceLightCore.Client);
 
       const app = new Hono();
-      sentry(app);
+      mytracelight(app);
 
-      expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('not initialized with `@sentry/hono/node`'));
+      expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('not initialized with `@mytracelight/hono/node`'));
       consoleWarnSpy.mockRestore();
     });
 
-    it('emits a console.warn when Sentry is initialized without any SDK metadata', () => {
+    it('emits a console.warn when MyTraceLight is initialized without any SDK metadata', () => {
       const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
       const fakeClient = { getOptions: () => ({ debug: false }) };
-      vi.spyOn(SentryCore, 'getClient').mockReturnValue(fakeClient as unknown as SentryCore.Client);
+      vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue(fakeClient as unknown as MyTraceLightCore.Client);
 
       const app = new Hono();
-      sentry(app);
+      mytracelight(app);
 
-      expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('not initialized with `@sentry/hono/node`'));
+      expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('not initialized with `@mytracelight/hono/node`'));
       consoleWarnSpy.mockRestore();
     });
   });
@@ -133,10 +133,10 @@ describe('Hono Node Middleware', () => {
     it('skips re-initialization when a client already exists', () => {
       const fakeClient = { getOptions: () => ({}) };
       const getClientSpy = vi
-        .spyOn(SentryCore, 'getClient')
-        .mockReturnValue(fakeClient as unknown as SentryCore.Client);
+        .spyOn(MyTraceLightCore, 'getClient')
+        .mockReturnValue(fakeClient as unknown as MyTraceLightCore.Client);
 
-      const result = init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+      const result = init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
       expect(result).toBe(fakeClient);
       expect(initNodeMock).not.toHaveBeenCalled();
@@ -145,9 +145,9 @@ describe('Hono Node Middleware', () => {
     });
 
     it('initializes normally when no client exists yet', () => {
-      const getClientSpy = vi.spyOn(SentryCore, 'getClient').mockReturnValue(undefined);
+      const getClientSpy = vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue(undefined);
 
-      init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+      init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
       expect(initNodeMock).toHaveBeenCalledTimes(1);
 
@@ -155,10 +155,10 @@ describe('Hono Node Middleware', () => {
     });
   });
 
-  describe('sentry middleware without options (external init)', () => {
+  describe('mytracelight middleware without options (external init)', () => {
     it('does not call init when no options are provided', () => {
       const app = new Hono();
-      sentry(app);
+      mytracelight(app);
 
       expect(initNodeMock).not.toHaveBeenCalled();
       expect(applySdkMetadataMock).not.toHaveBeenCalled();
@@ -166,7 +166,7 @@ describe('Hono Node Middleware', () => {
 
     it('returns a middleware handler function', () => {
       const app = new Hono();
-      const middleware = sentry(app);
+      const middleware = mytracelight(app);
 
       expect(middleware).toBeDefined();
       expect(typeof middleware).toBe('function');
@@ -175,34 +175,34 @@ describe('Hono Node Middleware', () => {
 
     it('returns an async middleware handler', () => {
       const app = new Hono();
-      const middleware = sentry(app);
+      const middleware = mytracelight(app);
 
       expect(middleware.constructor.name).toBe('AsyncFunction');
     });
 
-    it('emits a console.warn when Sentry is not initialized', () => {
+    it('emits a console.warn when MyTraceLight is not initialized', () => {
       const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-      vi.spyOn(SentryCore, 'getClient').mockReturnValue(undefined);
+      vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue(undefined);
 
       const app = new Hono();
-      sentry(app);
+      mytracelight(app);
 
-      expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('Sentry is not initialized'));
+      expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('MyTraceLight is not initialized'));
       consoleWarnSpy.mockRestore();
     });
 
-    it('does not emit a warning when Sentry is already initialized with @sentry/hono/node', () => {
+    it('does not emit a warning when MyTraceLight is already initialized with @mytracelight/hono/node', () => {
       const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
       const fakeClient = {
         getOptions: () => ({
           debug: false,
-          _metadata: { sdk: { name: 'sentry.javascript.hono' } },
+          _metadata: { sdk: { name: 'mytracelight.javascript.hono' } },
         }),
       };
-      vi.spyOn(SentryCore, 'getClient').mockReturnValue(fakeClient as unknown as SentryCore.Client);
+      vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue(fakeClient as unknown as MyTraceLightCore.Client);
 
       const app = new Hono();
-      const middleware = sentry(app);
+      const middleware = mytracelight(app);
 
       expect(consoleWarnSpy).not.toHaveBeenCalled();
       expect(middleware.constructor.name).toBe('AsyncFunction');
@@ -214,10 +214,10 @@ describe('Hono Node Middleware', () => {
     it('skips re-initialization when a client already exists', () => {
       const fakeClient = { getOptions: () => ({}) };
       const getClientSpy = vi
-        .spyOn(SentryCore, 'getClient')
-        .mockReturnValue(fakeClient as unknown as SentryCore.Client);
+        .spyOn(MyTraceLightCore, 'getClient')
+        .mockReturnValue(fakeClient as unknown as MyTraceLightCore.Client);
 
-      const result = init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+      const result = init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
       expect(result).toBe(fakeClient);
       expect(initNodeMock).not.toHaveBeenCalled();
@@ -227,9 +227,9 @@ describe('Hono Node Middleware', () => {
     });
 
     it('initializes normally when no client exists yet', () => {
-      const getClientSpy = vi.spyOn(SentryCore, 'getClient').mockReturnValue(undefined);
+      const getClientSpy = vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue(undefined);
 
-      init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+      init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
 
       expect(initNodeMock).toHaveBeenCalledTimes(1);
 
@@ -241,7 +241,7 @@ describe('Hono Node Middleware', () => {
 describe('Hono Node Middleware — connection info', () => {
   it('reads the socket of the incoming message', async () => {
     const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const middleware = sentry(new Hono());
+    const middleware = mytracelight(new Hono());
     consoleWarnSpy.mockRestore();
     // The `env` that `@hono/node-server` passes to `app.fetch`.
     const env = { incoming: { socket: { remoteAddress: '203.0.113.5', remotePort: 54321, remoteFamily: 'IPv4' } } };

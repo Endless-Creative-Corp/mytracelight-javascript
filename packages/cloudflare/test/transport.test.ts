@@ -1,11 +1,11 @@
-import type { EventEnvelope, EventItem, TransportMakeRequestResponse } from '@sentry/core';
-import { createEnvelope, SENTRY_BUFFER_FULL_ERROR, serializeEnvelope } from '@sentry/core';
+import type { EventEnvelope, EventItem, TransportMakeRequestResponse } from '@mytracelight/core';
+import { createEnvelope, MYTRACELIGHT_BUFFER_FULL_ERROR, serializeEnvelope } from '@mytracelight/core';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import type { CloudflareTransportOptions } from '../src/transport';
 import { IsolatedPromiseBuffer, makeCloudflareTransport } from '../src/transport';
 
 const DEFAULT_EDGE_TRANSPORT_OPTIONS: CloudflareTransportOptions = {
-  url: 'https://sentry.io/api/42/store/?sentry_key=123&sentry_version=7',
+  url: 'https://mytracelight.my.id/api/42/store/?sentry_key=123&sentry_version=7',
   recordDroppedEvent: () => undefined,
 };
 
@@ -217,7 +217,7 @@ describe('IsolatedPromiseBuffer', () => {
       await ipb.add(task4);
       throw new Error('Should not be called');
     } catch (error) {
-      expect(error).toBe(SENTRY_BUFFER_FULL_ERROR);
+      expect(error).toBe(MYTRACELIGHT_BUFFER_FULL_ERROR);
     }
   });
 

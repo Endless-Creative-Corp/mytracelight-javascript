@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForTransaction } from '@mytracelight-internal/test-utils';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { SSEClientTransport } from '@modelcontextprotocol/sdk/client/sse.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
@@ -180,7 +180,7 @@ test('Should record transactions for mcp handlers', async ({ baseURL }) => {
   });
 });
 
-test('resolves capture policy when the MCP server is wrapped before Sentry.init', async ({ baseURL }) => {
+test('resolves capture policy when the MCP server is wrapped before MyTraceLight.init', async ({ baseURL }) => {
   const transport = new SSEClientTransport(new URL(`${baseURL}/capture-policy/sse`));
   const client = new Client({
     name: 'capture-policy-client',

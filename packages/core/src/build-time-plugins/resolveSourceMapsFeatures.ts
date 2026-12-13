@@ -1,10 +1,10 @@
 /**
- * What the Sentry build step does with source maps, resolved from the build options.
+ * What the MyTraceLight build step does with source maps, resolved from the build options.
  */
 export interface SourceMapsFeatures {
-  /** Sentry injects debug IDs into the bundles and their source maps. */
+  /** MyTraceLight injects debug IDs into the bundles and their source maps. */
   injectDebugIds: boolean;
-  /** Sentry uploads the source maps. Never `true` without `injectDebugIds`. */
+  /** MyTraceLight uploads the source maps. Never `true` without `injectDebugIds`. */
   upload: boolean;
   /**
    * The `sourcemaps.disable` value that decided the two fields above. Unset when `disable` is not
@@ -18,7 +18,7 @@ export interface SourceMapsFeatures {
  * Reads `sourcemaps.upload` and `sourcemaps.injectDebugIds`. When neither is set,
  * `sourcemaps.disable` decides.
  *
- * @internal Only meant for Sentry-internal SDK usage.
+ * @internal Only meant for MyTraceLight-internal SDK usage.
  * @hidden
  */
 // TODO(v12): Remove the `disable` handling along with `sourcemaps.disable`.

@@ -30,9 +30,9 @@ vi.spyOn(fs, 'readFileSync').mockImplementation((filePath, options) => {
     );
   }
 
-  if (filePath.toString().endsWith('/config/templates/sentryInitWrapperTemplate.js')) {
+  if (filePath.toString().endsWith('/config/templates/mytracelightInitWrapperTemplate.js')) {
     return originalReadfileSync(
-      path.join(__dirname, '../../build/cjs/config/templates/sentryInitWrapperTemplate.js'),
+      path.join(__dirname, '../../build/cjs/config/templates/mytracelightInitWrapperTemplate.js'),
       options,
     );
   }

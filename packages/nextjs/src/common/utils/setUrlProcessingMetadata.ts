@@ -1,6 +1,6 @@
 import { HTTP_ROUTE, HTTP_TARGET, URL_PATH } from '@sentry/conventions/attributes';
-import type { Event } from '@sentry/core';
-import { getClient } from '@sentry/core';
+import type { Event } from '@mytracelight/core';
+import { getClient } from '@mytracelight/core';
 import { getSanitizedRequestUrl } from './urls';
 
 /**

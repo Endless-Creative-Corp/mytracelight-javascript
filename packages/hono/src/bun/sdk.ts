@@ -1,14 +1,14 @@
-import type { Client } from '@sentry/core';
-import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata, consoleSandbox, getClient } from '@sentry/core';
-import { init as initBun } from '@sentry/bun';
+import type { Client } from '@mytracelight/core';
+import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata, consoleSandbox, getClient } from '@mytracelight/core';
+import { init as initBun } from '@mytracelight/bun';
 import type { HonoBunOptions } from './middleware';
 import { buildFilteredIntegrations } from '../shared/buildFilteredIntegrations';
 import { LOW_QUALITY_TRANSACTION_PATTERNS } from '../shared/lowQualityTransactionPatterns';
 
 /**
- * Initializes Sentry for Hono running in a Bun runtime environment.
+ * Initializes MyTraceLight for Hono running in a Bun runtime environment.
  *
- * In general, it is recommended to initialize Sentry via the `sentry()` middleware, as it sets up everything by default and calls `init` internally.
+ * In general, it is recommended to initialize MyTraceLight via the `mytracelight()` middleware, as it sets up everything by default and calls `init` internally.
  *
  * When manually calling `init`, add the `honoIntegration` to the `integrations` array to set up the Hono integration.
  */
@@ -17,7 +17,7 @@ export function init(options: HonoBunOptions): Client | undefined {
   if (existingClient) {
     consoleSandbox(() => {
       console.warn(
-        '[Sentry] Sentry is already initialized. Sentry should only be initialized once, through the `sentry()` middleware. Remove the `Sentry.init()` call, if one exists.',
+        '[MyTraceLight] MyTraceLight is already initialized. MyTraceLight should only be initialized once, through the `mytracelight()` middleware. Remove the `MyTraceLight.init()` call, if one exists.',
       );
     });
     // Re-initializing would replace the client and drop anything buffered on it
@@ -30,7 +30,7 @@ export function init(options: HonoBunOptions): Client | undefined {
   const filteredOptions: HonoBunOptions = {
     ...userOptions,
     ignoreSpans: [...(options.ignoreSpans || []), ...LOW_QUALITY_TRANSACTION_PATTERNS],
-    // Remove Hono from the SDK defaults to prevent double instrumentation: @sentry/bun
+    // Remove Hono from the SDK defaults to prevent double instrumentation: @mytracelight/bun
     integrations: buildFilteredIntegrations(userOptions.integrations, false),
   };
 

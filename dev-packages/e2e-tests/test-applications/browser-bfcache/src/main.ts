@@ -1,15 +1,15 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
 // Tracing is opt-in per test via `?tracing=1`. The metric tests were written against a client with no
 // pageload/navigation spans, and turning tracing on for all of them would put a pageload span's
 // transaction name on the scope, which is the value those tests assert the metric falls back to.
 const tracing = new URLSearchParams(window.location.search).get('tracing') === '1';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: process.env.E2E_TEST_DSN,
   integrations: tracing
-    ? [Sentry.bfcacheMetricsIntegration(), Sentry.browserTracingIntegration()]
-    : [Sentry.bfcacheMetricsIntegration()],
+    ? [MyTraceLight.bfcacheMetricsIntegration(), MyTraceLight.browserTracingIntegration()]
+    : [MyTraceLight.bfcacheMetricsIntegration()],
   ...(tracing && { tracesSampleRate: 1 }),
   release: 'e2e-test',
   environment: 'qa',
@@ -38,7 +38,7 @@ document.getElementById('soft-nav')?.addEventListener('click', () => {
   document.getElementById('soft-nav-content')?.appendChild(paragraph);
 });
 
-(window as unknown as { Sentry: typeof Sentry }).Sentry = Sentry;
+(window as unknown as { MyTraceLight: typeof MyTraceLight }).MyTraceLight = MyTraceLight;
 
 // Test-only marker: lets the test distinguish a genuine bfcache restore (environment working) from a
 // fresh reload (environment not restoring), independently of whether our integration emitted a metric.

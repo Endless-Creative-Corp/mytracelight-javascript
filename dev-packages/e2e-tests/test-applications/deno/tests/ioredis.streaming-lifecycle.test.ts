@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans } from '@sentry-internal/test-utils';
+import { collectStreamedSpans } from '@mytracelight-internal/test-utils';
 
 import { expectedCommandName, isRedisCommand, isSegmentFor } from './utils';
 
 test('ioredis GET emits an http.server segment containing a db.query child span', async ({ baseURL }) => {
-  // Each incoming request gets a Sentry http.server segment span (via the
+  // Each incoming request gets a MyTraceLight http.server segment span (via the
   // default denoServeIntegration); the ioredis command runs inside it, so the
   // child span joins that trace.
   const spansPromise = collectStreamedSpans(

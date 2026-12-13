@@ -1,5 +1,5 @@
-import type { IntegrationFn } from '@sentry/core';
-import { defineIntegration } from '@sentry/core';
+import type { IntegrationFn } from '@mytracelight/core';
+import { defineIntegration } from '@mytracelight/core';
 import type { FastifyHookName, FastifyIntegration, FastifyReply, FastifyRequest } from './types';
 import { instrumentFastify } from './instrumentation';
 import { defaultShouldHandleError, INTEGRATION_NAME } from './utils';
@@ -8,16 +8,16 @@ import { subscribeToFastifyErrorChannel } from './errors';
 /**
  * Options for the Fastify integration.
  *
- * `shouldHandleError` - Callback method deciding whether error should be captured and sent to Sentry
+ * `shouldHandleError` - Callback method deciding whether error should be captured and sent to MyTraceLight
  *
  * `instrumentHooks` - Selects the hooks that get a span
  *
  * @example
  *
  * ```javascript
- * Sentry.init({
+ * MyTraceLight.init({
  *   integrations: [
- *     Sentry.fastifyIntegration({
+ *     MyTraceLight.fastifyIntegration({
  *       shouldHandleError(_error, _request, reply) {
  *         return reply.statusCode >= 500;
  *       },
@@ -29,7 +29,7 @@ import { subscribeToFastifyErrorChannel } from './errors';
  */
 interface FastifyIntegrationOptions {
   /**
-   * Callback method deciding whether error should be captured and sent to Sentry
+   * Callback method deciding whether error should be captured and sent to MyTraceLight
    * @param error Captured Fastify error
    * @param request Fastify request (or any object containing at least method, routeOptions.url, and routerPath)
    * @param reply Fastify reply (or any object containing at least statusCode)
@@ -53,10 +53,10 @@ interface FastifyIntegrationOptions {
    * @example
    * ```javascript
    * // No spans for hooks.
-   * Sentry.fastifyIntegration({ instrumentHooks: false });
+   * MyTraceLight.fastifyIntegration({ instrumentHooks: false });
    *
    * // Spans only for `preHandler` hooks.
-   * Sentry.fastifyIntegration({ instrumentHooks: ['preHandler'] });
+   * MyTraceLight.fastifyIntegration({ instrumentHooks: ['preHandler'] });
    * ```
    */
   instrumentHooks: boolean | FastifyHookName[];
@@ -83,17 +83,17 @@ const _fastifyIntegration = (({
 }) satisfies IntegrationFn;
 
 /**
- * Adds Sentry tracing instrumentation for [Fastify](https://fastify.dev/).
+ * Adds MyTraceLight tracing instrumentation for [Fastify](https://fastify.dev/).
  * This integration supports Fastify v3.21.0-v6.
  *
- * For more information, see the [fastify documentation](https://docs.sentry.io/platforms/javascript/guides/fastify/).
+ * For more information, see the [fastify documentation](https://docs.mytracelight.my.id/platforms/javascript/guides/fastify/).
  *
  * @example
  * ```javascript
- * const Sentry = require('@sentry/node');
+ * const MyTraceLight = require('@mytracelight/node');
  *
- * Sentry.init({
- *   integrations: [Sentry.fastifyIntegration()],
+ * MyTraceLight.init({
+ *   integrations: [MyTraceLight.fastifyIntegration()],
  * })
  * ```
  */

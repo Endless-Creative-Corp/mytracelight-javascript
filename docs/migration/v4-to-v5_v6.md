@@ -28,19 +28,19 @@ Integrations that were pluggable/optional before, that also live in this package
 
 ### How to use `@sentry/integrations`?
 
-Lets start with the approach if you install `@sentry/browser` / `@sentry/node` with `npm` or `yarn`.
+Lets start with the approach if you install `@mytracelight/browser` / `@mytracelight/node` with `npm` or `yarn`.
 
 Given you have a `Vue` application running, in order to use the `Vue` integration you need to do the following:
 
 With `4.x`:
 
 ```js
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: '___PUBLIC_DSN___',
   integrations: [
-    new Sentry.Integrations.Vue({
+    new MyTraceLight.Integrations.Vue({
       Vue,
       attachProps: true,
     }),
@@ -51,10 +51,10 @@ Sentry.init({
 With `5.x` you need to install `@sentry/integrations` and change the import.
 
 ```js
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 import * as Integrations from '@sentry/integrations';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: '___PUBLIC_DSN___',
   integrations: [
     new Integrations.Vue({
@@ -70,17 +70,17 @@ like this:
 
 ```html
 <!-- Note that we now also provide a es6 build only -->
-<!-- <script src="https://browser.sentry-cdn.com/5.0.0/bundle.es6.min.js" crossorigin="anonymous"></script> -->
-<script src="https://browser.sentry-cdn.com/5.0.0/bundle.min.js" crossorigin="anonymous"></script>
+<!-- <script src="https://cdn.mytracelight.my.id/5.0.0/bundle.es6.min.js" crossorigin="anonymous"></script> -->
+<script src="https://cdn.mytracelight.my.id/5.0.0/bundle.min.js" crossorigin="anonymous"></script>
 
-<!-- If you include the integration it will be available under Sentry.Integrations.Vue -->
-<script src="https://browser.sentry-cdn.com/5.0.0/vue.min.js" crossorigin="anonymous"></script>
+<!-- If you include the integration it will be available under MyTraceLight.Integrations.Vue -->
+<script src="https://cdn.mytracelight.my.id/5.0.0/vue.min.js" crossorigin="anonymous"></script>
 
 <script>
-  Sentry.init({
+  MyTraceLight.init({
     dsn: '___PUBLIC_DSN___',
     integrations: [
-      new Sentry.Integrations.Vue({
+      new MyTraceLight.Integrations.Vue({
         Vue,
         attachProps: true,
       }),
@@ -104,17 +104,17 @@ So you can do this now:
 
 ```js
 // New in 5.x setExtras
-Sentry.withScope(scope => {
+MyTraceLight.withScope(scope => {
   scope.setExtras(errorInfo);
-  Sentry.captureException(error);
+  MyTraceLight.captureException(error);
 });
 
 // vs. 4.x
-Sentry.withScope(scope => {
+MyTraceLight.withScope(scope => {
   Object.keys(errorInfo).forEach(key => {
     scope.setExtra(key, errorInfo[key]);
   });
-  Sentry.captureException(error);
+  MyTraceLight.captureException(error);
 });
 ```
 
@@ -129,19 +129,19 @@ this case is the `event_id`, in case the event will not be sent because of filte
 ## `close` vs. `flush`
 
 In `4.x` we had both `close` and `flush` on the `Client` draining the internal queue of events, helpful when you were
-using `@sentry/node` on a serverless infrastructure.
+using `@mytracelight/node` on a serverless infrastructure.
 
 Now `close` and `flush` work similar, with the difference that if you call `close` in addition to returning a `Promise`
 that you can await it also **disables** the client so it will not send any future events.
 
-# Migrating from `raven-js` to `@sentry/browser`
+# Migrating from `raven-js` to `@mytracelight/browser`
 
-https://docs.sentry.io/platforms/javascript/#browser-table Here are some examples of how the new SDKs work. Please note
+https://docs.mytracelight.my.id/platforms/javascript/#browser-table Here are some examples of how the new SDKs work. Please note
 that the API for all JavaScript SDKs is the same.
 
 #### Installation
 
-> [Docs](https://docs.sentry.io/platforms/javascript/#connecting-the-sdk-to-sentry)
+> [Docs](https://docs.mytracelight.my.id/platforms/javascript/#connecting-the-sdk-to-mytracelight)
 
 _Old_:
 
@@ -154,7 +154,7 @@ Raven.config('___PUBLIC_DSN___', {
 _New_:
 
 ```js
-Sentry.init({
+MyTraceLight.init({
   dsn: '___PUBLIC_DSN___',
   release: '1.3.0',
 });
@@ -162,7 +162,7 @@ Sentry.init({
 
 #### Set a global tag
 
-> [Docs](https://docs.sentry.io/platforms/javascript/#tagging-events)
+> [Docs](https://docs.mytracelight.my.id/platforms/javascript/#tagging-events)
 
 _Old_:
 
@@ -173,7 +173,7 @@ Raven.setTagsContext({ key: 'value' });
 _New_:
 
 ```js
-Sentry.setTag('key', 'value');
+MyTraceLight.setTag('key', 'value');
 ```
 
 #### Set user context
@@ -190,7 +190,7 @@ Raven.setUserContext({
 _New_:
 
 ```js
-Sentry.setUser({
+MyTraceLight.setUser({
   id: '123',
   email: 'david@example.com',
 });
@@ -199,7 +199,7 @@ Sentry.setUser({
 #### Capture custom exception
 
 > A scope must now be sent around a capture to add extra information.
-> [Docs](https://docs.sentry.io/platforms/javascript/#unsetting-context)
+> [Docs](https://docs.mytracelight.my.id/platforms/javascript/#unsetting-context)
 
 _Old_:
 
@@ -217,9 +217,9 @@ _New_:
 try {
   throwingFunction();
 } catch (e) {
-  Sentry.withScope(scope => {
+  MyTraceLight.withScope(scope => {
     scope.setExtra('debug', false);
-    Sentry.captureException(e);
+    MyTraceLight.captureException(e);
   });
 }
 ```
@@ -227,7 +227,7 @@ try {
 #### Capture a message
 
 > A scope must now be sent around a capture to add extra information.
-> [Docs](https://docs.sentry.io/platforms/javascript/#unsetting-context)
+> [Docs](https://docs.mytracelight.my.id/platforms/javascript/#unsetting-context)
 
 _Old_:
 
@@ -239,16 +239,16 @@ Raven.captureMessage('test2', 'info', { extra: { debug: false } });
 _New_:
 
 ```js
-Sentry.captureMessage('test1', 'info');
-Sentry.withScope(scope => {
+MyTraceLight.captureMessage('test1', 'info');
+MyTraceLight.withScope(scope => {
   scope.setExtra('debug', false);
-  Sentry.captureMessage('test2', 'info');
+  MyTraceLight.captureMessage('test2', 'info');
 });
 ```
 
 #### Breadcrumbs
 
-> [Docs](https://docs.sentry.io/platforms/javascript/#breadcrumbs)
+> [Docs](https://docs.mytracelight.my.id/platforms/javascript/#breadcrumbs)
 
 _Old_:
 
@@ -266,7 +266,7 @@ Raven.captureBreadcrumb({
 _New_:
 
 ```js
-Sentry.addBreadcrumb({
+MyTraceLight.addBreadcrumb({
   message: 'Item added to shopping cart',
   category: 'action',
   data: {
@@ -279,8 +279,8 @@ Sentry.addBreadcrumb({
 ### Ignoring Urls
 
 > 'ignoreUrls' was renamed to 'denyUrls'. 'ignoreErrors', which has a similar name was not renamed.
-> [Docs](https://docs.sentry.io/error-reporting/configuration/?platform=browser#deny-urls) and
-> [Decluttering Sentry](https://docs.sentry.io/platforms/javascript/#decluttering-sentry)
+> [Docs](https://docs.mytracelight.my.id/error-reporting/configuration/?platform=browser#deny-urls) and
+> [Decluttering MyTraceLight](https://docs.mytracelight.my.id/platforms/javascript/#decluttering-mytracelight)
 
 _Old_:
 
@@ -293,7 +293,7 @@ Raven.config('___PUBLIC_DSN___', {
 _New_:
 
 ```js
-Sentry.init({
+MyTraceLight.init({
   denyUrls: ['https://www.baddomain.com', /graph\.facebook\.com/i],
 });
 ```
@@ -303,7 +303,7 @@ Sentry.init({
 > `shouldSendCallback` was renamed to `beforeSend`
 > ([#2253](https://github.com/getsentry/sentry-javascript/issues/2253)). Instead of returning `false`, you must return
 > `null` to omit sending the event.
-> [Docs](https://docs.sentry.io/error-reporting/configuration/filtering/?platform=browser#before-send)
+> [Docs](https://docs.mytracelight.my.id/error-reporting/configuration/filtering/?platform=browser#before-send)
 
 _Old_:
 
@@ -322,7 +322,7 @@ Raven.config('___PUBLIC_DSN___', {
 _New_:
 
 ```js
-Sentry.init({
+MyTraceLight.init({
   beforeSend(event) {
     if (event.user) {
       return event;
@@ -351,7 +351,7 @@ Raven.config('___PUBLIC_DSN___', {
 _New_:
 
 ```js
-Sentry.init({
+MyTraceLight.init({
   beforeSend(event) {
     if (event.user) {
       delete event.user.email;
@@ -364,7 +364,7 @@ Sentry.init({
 ### Attaching Stacktraces
 
 > 'stacktrace' was renamed to 'attachStacktrace'.
-> [Docs](https://docs.sentry.io/error-reporting/configuration/?platform=browser#attach-stacktrace)
+> [Docs](https://docs.mytracelight.my.id/error-reporting/configuration/?platform=browser#attach-stacktrace)
 
 _Old_:
 
@@ -377,7 +377,7 @@ Raven.config('___PUBLIC_DSN___', {
 _New_:
 
 ```js
-Sentry.init({
+MyTraceLight.init({
   attachStacktrace: true,
 });
 ```
@@ -395,9 +395,9 @@ Raven.config('___PUBLIC_DSN___', {
 _New_:
 
 ```js
-Sentry.init({
+MyTraceLight.init({
   integrations: [
-    new Sentry.Integrations.GlobalHandlers({
+    new MyTraceLight.Integrations.GlobalHandlers({
       onunhandledrejection: false,
     }),
   ],

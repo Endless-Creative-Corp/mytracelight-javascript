@@ -21,4 +21,4 @@ console.log('Object substitution %o', { key: 'value' });
 console.log('first', 0, 1, 2);
 console.log('hello', true, null, undefined);
 
-Sentry.flush();
+MyTraceLight.flush();

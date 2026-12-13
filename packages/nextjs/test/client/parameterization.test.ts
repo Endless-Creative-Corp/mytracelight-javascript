@@ -1,4 +1,4 @@
-import { GLOBAL_OBJ } from '@sentry/core';
+import { GLOBAL_OBJ } from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { maybeParameterizeRoute, stripBasePath } from '../../src/common/utils/parameterization';
 import type { RouteManifest } from '../../src/config/manifest/types';

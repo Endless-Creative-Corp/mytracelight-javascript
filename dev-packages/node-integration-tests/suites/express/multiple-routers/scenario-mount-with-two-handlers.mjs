@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/node';
-import { startExpressServerAndSendPortToRunner } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { startExpressServerAndSendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 import express from 'express';
 
 const app = express();
@@ -7,7 +7,7 @@ const app = express();
 const users = express.Router();
 
 users.get('/users/:userId', (_req, res) => {
-  Sentry.captureMessage('Custom Message');
+  MyTraceLight.captureMessage('Custom Message');
   return res.send('Success');
 });
 

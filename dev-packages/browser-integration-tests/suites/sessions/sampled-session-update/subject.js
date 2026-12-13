@@ -3,5 +3,5 @@ document.getElementById('throw-error').addEventListener('click', () => {
 });
 
 document.getElementById('capture-exception').addEventListener('click', () => {
-  Sentry.captureException(new Error('handled capture'));
+  MyTraceLight.captureException(new Error('handled capture'));
 });

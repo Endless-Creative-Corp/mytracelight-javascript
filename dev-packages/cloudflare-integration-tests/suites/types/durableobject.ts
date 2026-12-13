@@ -1,16 +1,16 @@
 /**
- * Type tests for `instrumentDurableObjectWithSentry`.
+ * Type tests for `instrumentDurableObjectWithMyTraceLight`.
  *
  * The env of the options callback must be inferred from the Durable Object class —
  * via its `DurableObject<Env>` base or an explicit constructor — and never collapse
  * to `unknown`.
  */
 import { DurableObject } from 'cloudflare:workers';
-import { instrumentDurableObjectWithSentry } from '@sentry/cloudflare';
+import { instrumentDurableObjectWithMyTraceLight } from '@mytracelight/cloudflare';
 import { expectTypeOf } from 'vitest';
 
 interface DoEnv {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
   MY_DO: DurableObjectNamespace;
 }
 
@@ -23,9 +23,9 @@ class MyDurableObject extends DurableObject<DoEnv> {
   }
 }
 
-export const instrumentedDo = instrumentDurableObjectWithSentry(env => {
+export const instrumentedDo = instrumentDurableObjectWithMyTraceLight(env => {
   expectTypeOf(env).toEqualTypeOf<DoEnv>();
-  return { dsn: env.SENTRY_DSN };
+  return { dsn: env.MYTRACELIGHT_DSN };
 }, MyDurableObject);
 
 // The instrumented class keeps its type, including RPC methods and the namespace typing.
@@ -40,17 +40,17 @@ class MyDurableObjectCustomCtor extends DurableObject {
   }
 }
 
-export const instrumentedDoCustomCtor = instrumentDurableObjectWithSentry(env => {
+export const instrumentedDoCustomCtor = instrumentDurableObjectWithMyTraceLight(env => {
   expectTypeOf(env).toEqualTypeOf<DoEnv>();
-  return { dsn: env.SENTRY_DSN };
+  return { dsn: env.MYTRACELIGHT_DSN };
 }, MyDurableObjectCustomCtor);
 
 // ---------------------------------------------------------------------------
 // 3. Explicit generic
 // ---------------------------------------------------------------------------
-export const instrumentedDoExplicit = instrumentDurableObjectWithSentry<DoEnv>(env => {
+export const instrumentedDoExplicit = instrumentDurableObjectWithMyTraceLight<DoEnv>(env => {
   expectTypeOf(env).toEqualTypeOf<DoEnv>();
-  return { dsn: env.SENTRY_DSN };
+  return { dsn: env.MYTRACELIGHT_DSN };
 }, MyDurableObject);
 
 // ---------------------------------------------------------------------------
@@ -62,7 +62,7 @@ interface DoProps {
 
 class MyDurableObjectWithProps extends DurableObject<DoEnv, DoProps> {}
 
-export const instrumentedDoWithProps = instrumentDurableObjectWithSentry(env => {
+export const instrumentedDoWithProps = instrumentDurableObjectWithMyTraceLight(env => {
   expectTypeOf(env).toEqualTypeOf<DoEnv>();
-  return { dsn: env.SENTRY_DSN };
+  return { dsn: env.MYTRACELIGHT_DSN };
 }, MyDurableObjectWithProps);

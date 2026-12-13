@@ -1,8 +1,8 @@
-import type { BaseTransportOptions, Transport, TransportMakeRequestResponse, TransportRequest } from '@sentry/core';
-import { consoleSandbox, createTransport, debug, suppressTracing } from '@sentry/core';
+import type { BaseTransportOptions, Transport, TransportMakeRequestResponse, TransportRequest } from '@mytracelight/core';
+import { consoleSandbox, createTransport, debug, suppressTracing } from '@mytracelight/core';
 
 /**
- * Creates a Transport that uses the Fetch API to send events to Sentry.
+ * Creates a Transport that uses the Fetch API to send events to MyTraceLight.
  */
 export function makeFetchTransport(options: BaseTransportOptions): Transport {
   const url = new URL(options.url);
@@ -12,7 +12,7 @@ export function makeFetchTransport(options: BaseTransportOptions): Transport {
     .then(({ state }) => {
       if (state !== 'granted') {
         consoleSandbox(() => {
-          console.warn(`Sentry SDK requires 'net' permission to send events.
+          console.warn(`MyTraceLight SDK requires 'net' permission to send events.
     Run with '--allow-net=${url.host}' to grant the required permissions.`);
         });
       }

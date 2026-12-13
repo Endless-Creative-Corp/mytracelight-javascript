@@ -1,6 +1,6 @@
-import type { DynamicSamplingContext } from '@sentry/core';
-import { parseBaggageHeader } from '@sentry/core';
-import { createTestServer } from '@sentry-internal/test-utils';
+import type { DynamicSamplingContext } from '@mytracelight/core';
+import { parseBaggageHeader } from '@mytracelight/core';
+import { createTestServer } from '@mytracelight-internal/test-utils';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { createRunner } from '../../../runner';
 
@@ -41,7 +41,7 @@ const CASES: { name: string; path: string; headers: Record<string, string>; expe
   },
 ];
 
-function toSentryBaggage(dsc: Record<string, unknown>): Record<string, unknown> {
+function toMyTraceLightBaggage(dsc: Record<string, unknown>): Record<string, unknown> {
   return Object.fromEntries(Object.entries(dsc).map(([key, value]) => [`sentry-${key}`, value]));
 }
 
@@ -63,7 +63,7 @@ describe.for(['stream', 'static'] as const)('traceLifecycle: %s', traceLifecycle
 
       const runner = createRunner(__dirname)
         .withServerUrl(serverUrl)
-        .withWranglerArgs(...(traceLifecycle === 'static' ? ['--var', 'SENTRY_TRACE_LIFECYCLE:static'] : []))
+        .withWranglerArgs(...(traceLifecycle === 'static' ? ['--var', 'MYTRACELIGHT_TRACE_LIFECYCLE:static'] : []))
         .start(signal);
       await runner.makeRequestAndWaitForEnvelope(
         'get',
@@ -84,7 +84,7 @@ describe.for(['stream', 'static'] as const)('traceLifecycle: %s', traceLifecycle
       expect(outgoingHeaders['sentry-trace']).toMatch(
         new RegExp(`^${TRACE_ID}-[\\da-f]{16}-${trace?.sampled === 'true' ? 1 : 0}$`),
       );
-      expect(parseBaggageHeader(outgoingHeaders.baggage)).toEqual(toSentryBaggage(trace ?? {}));
+      expect(parseBaggageHeader(outgoingHeaders.baggage)).toEqual(toMyTraceLightBaggage(trace ?? {}));
     },
   );
 });

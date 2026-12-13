@@ -43,7 +43,7 @@ interface RewriteFramesOptions {
   prefix?: string;
 
   /**
-   * Defines an iterator that is used to iterate through all of the stack frames for modification before being sent to Sentry.
+   * Defines an iterator that is used to iterate through all of the stack frames for modification before being sent to MyTraceLight.
    * Setting this option will effectively disable both the `root` and the `prefix` options.
    */
   iteratee?: StackFrameIteratee;

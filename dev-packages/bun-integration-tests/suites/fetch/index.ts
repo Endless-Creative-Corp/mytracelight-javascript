@@ -1,5 +1,5 @@
-import { sendPortToRunner } from '@sentry-internal/node-integration-tests';
-import * as Sentry from '@sentry/bun';
+import { sendPortToRunner } from '@mytracelight-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/bun';
 
 // The target server the instrumented app makes outgoing fetch requests to. It
 // echoes back the headers it received so the test can assert on trace propagation.
@@ -13,9 +13,9 @@ const targetServer = Bun.serve({
 
 const targetUrl = `http://localhost:${targetServer.port}`;
 
-Sentry.init({
+MyTraceLight.init({
   environment: 'production',
-  dsn: process.env.SENTRY_DSN,
+  dsn: process.env.MYTRACELIGHT_DSN,
   tracesSampleRate: 1.0,
   // Only the `/allowed` path is a propagation target (matching is substring-based),
   // so requests to `/disallowed` below must NOT receive sentry-trace/baggage headers.
@@ -41,7 +41,7 @@ const server = Bun.serve({
 
     if (url.pathname === '/outgoing-fetch-error') {
       await fetch(`${targetUrl}/allowed`);
-      Sentry.captureException(new Error('fetch done'));
+      MyTraceLight.captureException(new Error('fetch done'));
       return new Response('OK');
     }
 

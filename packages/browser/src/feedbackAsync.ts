@@ -1,4 +1,4 @@
-import { buildFeedbackIntegration } from '@sentry/feedback';
+import { buildFeedbackIntegration } from '@mytracelight/feedback';
 import { lazyLoadIntegration } from './utils/lazyLoadIntegration';
 
 /**

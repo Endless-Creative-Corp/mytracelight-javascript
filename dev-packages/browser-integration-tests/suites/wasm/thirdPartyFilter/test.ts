@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequest } from '../../../utils/helpers';
 import { shouldSkipWASMTests } from '../../../utils/wasmHelpers';
 
@@ -9,14 +9,14 @@ const bundle = process.env.PW_BUNDLE || '';
 // We only want to run this in non-CDN bundle mode because both
 // wasmIntegration and thirdPartyErrorFilterIntegration are only available in NPM packages
 if (bundle.startsWith('bundle')) {
-  sentryTest.skip();
+  mytracelightTest.skip();
 }
 
-sentryTest(
+mytracelightTest(
   'WASM frames should be recognized as first-party when applicationKey is configured',
   async ({ getLocalTestUrl, page, browserName }) => {
     if (shouldSkipWASMTests(browserName)) {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const url = await getLocalTestUrl({ testDir: __dirname });

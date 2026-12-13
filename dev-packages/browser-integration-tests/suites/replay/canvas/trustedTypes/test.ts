@@ -1,11 +1,11 @@
 import { expect } from '@playwright/test';
 import { IncrementalSource } from '@sentry/rrweb';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { collectReplayRequests, shouldSkipReplayTest, waitForReplayRequest } from '../../../../utils/replayHelpers';
 
-sentryTest('records canvas on pages that enforce Trusted Types', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('records canvas on pages that enforce Trusted Types', async ({ getLocalTestUrl, page }) => {
   if (shouldSkipReplayTest() || (process.env.PW_BUNDLE || '').startsWith('bundle')) {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
   await page.addInitScript(() => {

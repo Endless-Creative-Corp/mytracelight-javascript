@@ -3,7 +3,7 @@ import type { CloudflareOptions } from './client';
 import { type RequestHandlerWrapperOptions, wrapRequestHandlerWithInit } from './wrapRequestHandlerWithInit';
 
 /**
- * Wraps a cloudflare request handler in Sentry instrumentation.
+ * Wraps a cloudflare request handler in MyTraceLight instrumentation.
  *
  * The client uses the same default integrations as `init`, without setting up an OpenTelemetry
  * tracer provider. This entry point also works on runtimes that cannot enable the `nodejs_compat`

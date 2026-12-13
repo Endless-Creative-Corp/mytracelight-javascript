@@ -1,10 +1,10 @@
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { Hono } from 'hono';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { applyHonoPatches } from '@sentry/server-utils';
+import { applyHonoPatches } from '@mytracelight/server-utils';
 
-vi.mock('@sentry/core', async () => {
-  const actual = await vi.importActual('@sentry/core');
+vi.mock('@mytracelight/core', async () => {
+  const actual = await vi.importActual('@mytracelight/core');
   return {
     ...actual,
     startInactiveSpan: vi.fn((_opts: unknown) => ({
@@ -14,7 +14,7 @@ vi.mock('@sentry/core', async () => {
   };
 });
 
-const startInactiveSpanMock = SentryCore.startInactiveSpan as ReturnType<typeof vi.fn>;
+const startInactiveSpanMock = MyTraceLightCore.startInactiveSpan as ReturnType<typeof vi.fn>;
 
 describe('patchAppUse (middleware spans)', () => {
   beforeEach(() => {

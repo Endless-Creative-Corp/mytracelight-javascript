@@ -2,21 +2,21 @@ import fs from 'fs';
 import path from 'path';
 import * as url from 'url';
 import * as util from 'util';
-import type { SentryBuildPluginManager, UploadStaging } from './build-plugin-manager';
+import type { MyTraceLightBuildPluginManager, UploadStaging } from './build-plugin-manager';
 import type { Logger } from './logger';
 import type { ResolveSourceMapHook, RewriteSourcesHook } from './types';
 import { stripQueryAndHashFromPath } from './utils';
 
 interface DebugIdUploadPluginOptions {
-  sentryBuildPluginManager: SentryBuildPluginManager;
+  mytracelightBuildPluginManager: MyTraceLightBuildPluginManager;
 }
 
-export function createDebugIdUploadFunction({ sentryBuildPluginManager }: DebugIdUploadPluginOptions) {
+export function createDebugIdUploadFunction({ mytracelightBuildPluginManager }: DebugIdUploadPluginOptions) {
   return async (buildArtifactPaths: string[], opts?: { staging?: UploadStaging }) => {
     // Webpack and perhaps other bundlers allow you to append query strings to
     // filenames for cache busting purposes. We should strip these before upload.
     const cleanedPaths = buildArtifactPaths.map(stripQueryAndHashFromPath);
-    return sentryBuildPluginManager.uploadSourcemaps(cleanedPaths, opts);
+    return mytracelightBuildPluginManager.uploadSourcemaps(cleanedPaths, opts);
   };
 }
 
@@ -42,7 +42,7 @@ export async function prepareBundleForDebugIdUpload(
 
   if (determineDebugIdFromBundleSource(bundleContent) === undefined) {
     logger.debug(
-      `Could not determine debug ID from bundle. This can happen if you did not clean your output folder before installing the Sentry plugin. File will not be source mapped: ${bundleFilePath}`,
+      `Could not determine debug ID from bundle. This can happen if you did not clean your output folder before installing the MyTraceLight plugin. File will not be source mapped: ${bundleFilePath}`,
     );
     return;
   }

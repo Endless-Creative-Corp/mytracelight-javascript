@@ -1,20 +1,20 @@
-import { SentryBullMQContextManager } from './contextManager';
-import { SentryBullMQMeter } from './meter';
-import { SentryBullMQTracer } from './tracer';
-import type { ContextManager, Meter, Telemetry, Tracer, SentryContext } from './types';
+import { MyTraceLightBullMQContextManager } from './contextManager';
+import { MyTraceLightBullMQMeter } from './meter';
+import { MyTraceLightBullMQTracer } from './tracer';
+import type { ContextManager, Meter, Telemetry, Tracer, MyTraceLightContext } from './types';
 
 /**
- * A Sentry-specific telemetry implementation for BullMQ.
+ * A MyTraceLight-specific telemetry implementation for BullMQ.
  *
  * This implements BullMQ's Telemetry interface to provide automatic tracing
  * for queue operations with proper Queue Insights attributes.
  *
  * @example
  * ```javascript
- * import * as Sentry from '@sentry/node';
+ * import * as MyTraceLight from '@mytracelight/node';
  * import { Queue, Worker } from 'bullmq';
  *
- * const telemetry = new Sentry.BullMQTelemetry();
+ * const telemetry = new MyTraceLight.BullMQTelemetry();
  *
  * const queue = new Queue('myQueue', {
  *   connection: { host: '127.0.0.1', port: 6379 },
@@ -29,28 +29,28 @@ import type { ContextManager, Meter, Telemetry, Tracer, SentryContext } from './
  * });
  * ```
  *
- * To also send BullMQ's job metrics to Sentry, use `new Sentry.BullMQTelemetry({ enableMetrics: true })`.
+ * To also send BullMQ's job metrics to MyTraceLight, use `new MyTraceLight.BullMQTelemetry({ enableMetrics: true })`.
  *
  * @see https://docs.bullmq.io/guide/telemetry
  */
-export class BullMQTelemetry implements Telemetry<SentryContext> {
-  public tracer: Tracer<SentryContext>;
-  public contextManager: ContextManager<SentryContext>;
+export class BullMQTelemetry implements Telemetry<MyTraceLightContext> {
+  public tracer: Tracer<MyTraceLightContext>;
+  public contextManager: ContextManager<MyTraceLightContext>;
   public meter?: Meter;
 
   public constructor(
     options: {
       /**
-       * Sends BullMQ's job metrics, such as `messaging.bullmq.jobs.completed` and `messaging.process.duration`, to Sentry. Defaults to `false`.
+       * Sends BullMQ's job metrics, such as `messaging.bullmq.jobs.completed` and `messaging.process.duration`, to MyTraceLight. Defaults to `false`.
        */
       enableMetrics?: boolean;
     } = {},
   ) {
-    this.tracer = new SentryBullMQTracer();
-    this.contextManager = new SentryBullMQContextManager();
+    this.tracer = new MyTraceLightBullMQTracer();
+    this.contextManager = new MyTraceLightBullMQContextManager();
 
     if (options.enableMetrics) {
-      this.meter = new SentryBullMQMeter();
+      this.meter = new MyTraceLightBullMQMeter();
     }
   }
 }

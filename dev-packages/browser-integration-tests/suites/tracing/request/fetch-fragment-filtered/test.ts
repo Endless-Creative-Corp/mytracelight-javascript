@@ -1,14 +1,14 @@
 import { HTTP_CLIENT } from '@sentry/conventions/op';
 import { URL_FRAGMENT, URL_FULL, URL_QUERY } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 import { getSpanOp, waitForStreamedSpan } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('filters sensitive pairs in the URL fragment of fetch request spans', async ({ getLocalTestUrl, page }) => {
-  await page.route('http://sentry-test-site.example/*', route => route.fulfill({ body: 'ok' }));
+mytracelightTest('filters sensitive pairs in the URL fragment of fetch request spans', async ({ getLocalTestUrl, page }) => {
+  await page.route('http://mytracelight-test-site.example/*', route => route.fulfill({ body: 'ok' }));
 
   const url = await getLocalTestUrl({ testDir: __dirname });
 
@@ -21,7 +21,7 @@ sentryTest('filters sensitive pairs in the URL fragment of fetch request spans',
   expect(requestSpan.attributes).toMatchObject({
     [URL_FULL]: {
       type: 'string',
-      value: 'http://sentry-test-site.example/callback?id=1#access_token=[Filtered]&state=xyz',
+      value: 'http://mytracelight-test-site.example/callback?id=1#access_token=[Filtered]&state=xyz',
     },
     [URL_QUERY]: { type: 'string', value: 'id=1' },
     [URL_FRAGMENT]: { type: 'string', value: 'access_token=[Filtered]&state=xyz' },

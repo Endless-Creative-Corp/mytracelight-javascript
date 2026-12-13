@@ -1,8 +1,8 @@
-import { sentryVitePlugin } from "@sentry/bundler-plugins/vite";
+import { mytracelightVitePlugin } from "@mytracelight/bundler-plugins/vite";
 import { defineConfig } from "vite";
 import { sri } from "vite-plugin-sri3";
 import { resolve } from "node:path";
-import { sentryConfig } from "../configs/sri-disable-upload.config.js";
+import { mytracelightConfig } from "../configs/sri-disable-upload.config.js";
 
 export default defineConfig({
   build: {
@@ -12,5 +12,5 @@ export default defineConfig({
       input: resolve("./src/sri.html"),
     },
   },
-  plugins: [sri(), sentryVitePlugin(sentryConfig)],
+  plugins: [sri(), mytracelightVitePlugin(mytracelightConfig)],
 });

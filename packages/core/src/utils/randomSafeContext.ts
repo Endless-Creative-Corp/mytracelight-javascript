@@ -14,7 +14,7 @@ export function withRandomSafeContext<T>(cb: () => T): T {
     return RESOLVED_RUNNER ? RESOLVED_RUNNER(cb) : cb();
   }
 
-  const sym = Symbol.for('__SENTRY_SAFE_RANDOM_ID_WRAPPER__');
+  const sym = Symbol.for('__MYTRACELIGHT_SAFE_RANDOM_ID_WRAPPER__');
   const globalWithSymbol: typeof GLOBAL_OBJ & { [sym]?: RandomSafeContextRunner } = GLOBAL_OBJ;
 
   if (sym in globalWithSymbol && typeof globalWithSymbol[sym] === 'function') {

@@ -1,2 +1,2 @@
-export { sentryEsbuildPlugin } from '@sentry/node/esbuild';
-export type { SentryEsbuildPluginOptions } from '@sentry/node/esbuild';
+export { mytracelightEsbuildPlugin } from '@mytracelight/node/esbuild';
+export type { MyTraceLightEsbuildPluginOptions } from '@mytracelight/node/esbuild';

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ErrorEvent, Span } from '@sentry/core';
+import type { ErrorEvent, Span } from '@mytracelight/core';
 import {
   continueTrace,
   conversationIdIntegration,
@@ -10,13 +10,13 @@ import {
   getTraceData,
   setCurrentClient,
   spanToStaticSpanJSON,
-  SentryNonRecordingSpan,
+  MyTraceLightNonRecordingSpan,
   setConversationId,
   startSpan,
   withActiveSpan,
   withIsolationScope,
   withScope,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import {
   GEN_AI_CONVERSATION_ID,
   GEN_AI_OPERATION_NAME,
@@ -131,7 +131,7 @@ describe('instrumentAnthropicAiClient tool runner', () => {
   function initClient(options: { tracesSampleRate?: number } = {}): void {
     const client = new TestClient(
       getDefaultTestClientOptions({
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
         integrations: [conversationIdIntegration()],
         beforeSend: event => {
           events.push(event);
@@ -146,14 +146,14 @@ describe('instrumentAnthropicAiClient tool runner', () => {
   }
 
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
     endedSpans = [];
     events = [];
     initClient({ tracesSampleRate: 1 });
   });
 
   afterEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   function spansWithOp(op: string) {
@@ -468,7 +468,7 @@ describe('instrumentAnthropicAiClient tool runner', () => {
           }),
       ],
       [
-        'Sentry.setConversationId()',
+        'MyTraceLight.setConversationId()',
         (run: () => Promise<void>) =>
           withIsolationScope(() => {
             setConversationId('conv_support_42');
@@ -513,7 +513,7 @@ describe('instrumentAnthropicAiClient tool runner', () => {
 
     it('keeps the trace of an active span that is not sampled', async () => {
       const runner = sessionRunner('sesn_vienna', [{ name: 'explode', id: 'sevt_1', input: {} }]);
-      const unsampled = new SentryNonRecordingSpan({ traceId: '4c3a5f2e8d9b1c7a6e5f4d3c2b1a0f9e' });
+      const unsampled = new MyTraceLightNonRecordingSpan({ traceId: '4c3a5f2e8d9b1c7a6e5f4d3c2b1a0f9e' });
 
       await withActiveSpan(unsampled, () => drain(runner));
 
@@ -548,7 +548,7 @@ describe('instrumentAnthropicAiClient tool runner', () => {
 
     it('keeps a trace continued without a span', async () => {
       await continueTrace(
-        { sentryTrace: '4c3a5f2e8d9b1c7a6e5f4d3c2b1a0f9e-8b5d36b773a00b34-1', baggage: undefined },
+        { mytracelightTrace: '4c3a5f2e8d9b1c7a6e5f4d3c2b1a0f9e-8b5d36b773a00b34-1', baggage: undefined },
         () => drain(sessionRunner('sesn_vienna', [{ name: 'weather', id: 'sevt_1', input: {} }])),
       );
 

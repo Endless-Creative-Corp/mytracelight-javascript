@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import type { Event } from '@sentry/core';
+import type { Event } from '@mytracelight/core';
 import { createRunner } from '../../../runner';
 
 it('captures errors thrown by a Durable Object fetch handler', async ({ signal }) => {

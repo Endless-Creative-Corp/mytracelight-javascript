@@ -1,15 +1,15 @@
 import { URL_FULL, URL_PATH } from '@sentry/conventions/attributes';
-import * as core from '@sentry/core';
-import * as coreServer from '@sentry/core/server';
+import * as core from '@mytracelight/core';
+import * as coreServer from '@mytracelight/core/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  createSentryServerInstrumentation,
+  createMyTraceLightServerInstrumentation,
   isInstrumentationApiUsed,
 } from '../../src/server/createServerInstrumentation';
 import * as serverBuildModule from '../../src/server/serverBuild';
 
-vi.mock('@sentry/core', async () => {
-  const actual = await vi.importActual('@sentry/core');
+vi.mock('@mytracelight/core', async () => {
+  const actual = await vi.importActual('@mytracelight/core');
   return {
     ...actual,
     startSpan: vi.fn(),
@@ -19,12 +19,12 @@ vi.mock('@sentry/core', async () => {
     getClient: vi.fn(),
     updateSpanName: vi.fn(),
     GLOBAL_OBJ: globalThis,
-    SEMANTIC_ATTRIBUTE_SENTRY_OP: 'sentry.op',
-    SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN: 'sentry.origin',
+    SEMANTIC_ATTRIBUTE_MYTRACELIGHT_OP: 'sentry.op',
+    SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN: 'sentry.origin',
   };
 });
 
-vi.mock('@sentry/core/server', () => ({
+vi.mock('@mytracelight/core/server', () => ({
   flushIfServerless: vi.fn(),
 }));
 
@@ -32,7 +32,7 @@ vi.mock('../../src/server/serverBuild', () => ({
   getMiddlewareName: vi.fn(),
 }));
 
-describe('createSentryServerInstrumentation', () => {
+describe('createMyTraceLightServerInstrumentation', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     // Reset global flag
@@ -44,7 +44,7 @@ describe('createSentryServerInstrumentation', () => {
   });
 
   it('should create a valid server instrumentation object', () => {
-    const instrumentation = createSentryServerInstrumentation();
+    const instrumentation = createMyTraceLightServerInstrumentation();
 
     expect(instrumentation).toBeDefined();
     expect(typeof instrumentation.handler).toBe('function');
@@ -54,7 +54,7 @@ describe('createSentryServerInstrumentation', () => {
   it('should NOT set the global flag when created (only when React Router invokes the registration)', () => {
     expect((globalThis as any).__sentryReactRouterServerInstrumentationUsed).toBeUndefined();
 
-    createSentryServerInstrumentation();
+    createMyTraceLightServerInstrumentation();
 
     // Creating the instrumentation must not mark the API active - the flag should only flip once
     // React Router actually invokes the registration callbacks.
@@ -79,7 +79,7 @@ describe('createSentryServerInstrumentation', () => {
       (core.getActiveSpan as any).mockReturnValue({});
       (core.getRootSpan as any).mockReturnValue(mockRootSpan);
 
-      const instrumentation = createSentryServerInstrumentation();
+      const instrumentation = createMyTraceLightServerInstrumentation();
       instrumentation.handler?.({ instrument: mockInstrument });
       const hooks = mockInstrument.mock.calls[0]![0];
 
@@ -111,7 +111,7 @@ describe('createSentryServerInstrumentation', () => {
 
       (core.startSpan as any).mockImplementation((_opts: any, fn: any) => fn());
 
-      const instrumentation = createSentryServerInstrumentation();
+      const instrumentation = createMyTraceLightServerInstrumentation();
       instrumentation.route?.({ id: 'test-route', index: false, path: '/test', instrument: mockInstrument });
       const hooks = mockInstrument.mock.calls[0]![0];
 
@@ -140,7 +140,7 @@ describe('createSentryServerInstrumentation', () => {
 
       (core.startSpan as any).mockImplementation((_opts: any, fn: any) => fn());
 
-      const instrumentation = createSentryServerInstrumentation();
+      const instrumentation = createMyTraceLightServerInstrumentation();
       instrumentation.route?.({ id: 'test-route', index: false, path: '/test', instrument: mockInstrument });
       const hooks = mockInstrument.mock.calls[0]![0];
 
@@ -162,7 +162,7 @@ describe('createSentryServerInstrumentation', () => {
   });
 
   it('should set the global flag when React Router invokes the handler registration', () => {
-    const instrumentation = createSentryServerInstrumentation();
+    const instrumentation = createMyTraceLightServerInstrumentation();
     expect((globalThis as any).__sentryReactRouterServerInstrumentationUsed).toBeUndefined();
 
     instrumentation.handler?.({ instrument: vi.fn() });
@@ -171,7 +171,7 @@ describe('createSentryServerInstrumentation', () => {
   });
 
   it('should set the global flag when React Router invokes the route registration', () => {
-    const instrumentation = createSentryServerInstrumentation();
+    const instrumentation = createMyTraceLightServerInstrumentation();
     expect((globalThis as any).__sentryReactRouterServerInstrumentationUsed).toBeUndefined();
 
     instrumentation.route?.({ id: 'test-route', index: false, path: '/test', instrument: vi.fn() });
@@ -189,7 +189,7 @@ describe('createSentryServerInstrumentation', () => {
     (core.getActiveSpan as any).mockReturnValue({});
     (core.getRootSpan as any).mockReturnValue(mockRootSpan);
 
-    const instrumentation = createSentryServerInstrumentation();
+    const instrumentation = createMyTraceLightServerInstrumentation();
     instrumentation.handler?.({ instrument: mockInstrument });
 
     expect(mockInstrument).toHaveBeenCalled();
@@ -220,7 +220,7 @@ describe('createSentryServerInstrumentation', () => {
     (core.getActiveSpan as any).mockReturnValue(undefined);
     (core.startSpan as any).mockImplementation((_opts: any, fn: any) => fn());
 
-    const instrumentation = createSentryServerInstrumentation();
+    const instrumentation = createMyTraceLightServerInstrumentation();
     instrumentation.handler?.({ instrument: mockInstrument });
 
     const hooks = mockInstrument.mock.calls[0]![0];
@@ -257,7 +257,7 @@ describe('createSentryServerInstrumentation', () => {
     (core.getActiveSpan as any).mockReturnValue({});
     (core.getRootSpan as any).mockReturnValue(mockRootSpan);
 
-    const instrumentation = createSentryServerInstrumentation();
+    const instrumentation = createMyTraceLightServerInstrumentation();
     instrumentation.handler?.({ instrument: mockInstrument });
 
     const hooks = mockInstrument.mock.calls[0]![0];
@@ -284,7 +284,7 @@ describe('createSentryServerInstrumentation', () => {
     (core.getActiveSpan as any).mockReturnValue(undefined);
     (core.startSpan as any).mockImplementation((_opts: any, fn: any) => fn(mockSpan));
 
-    const instrumentation = createSentryServerInstrumentation();
+    const instrumentation = createMyTraceLightServerInstrumentation();
     instrumentation.handler?.({ instrument: mockInstrument });
 
     const hooks = mockInstrument.mock.calls[0]![0];
@@ -307,7 +307,7 @@ describe('createSentryServerInstrumentation', () => {
     const mockHandleRequest = vi.fn().mockResolvedValue({ status: 'success', error: undefined });
     const mockInstrument = vi.fn();
 
-    const instrumentation = createSentryServerInstrumentation();
+    const instrumentation = createMyTraceLightServerInstrumentation();
     instrumentation.handler?.({ instrument: mockInstrument });
 
     const hooks = mockInstrument.mock.calls[0]![0];
@@ -329,7 +329,7 @@ describe('createSentryServerInstrumentation', () => {
     (core.getActiveSpan as any).mockReturnValue({});
     (core.getRootSpan as any).mockReturnValue(mockRootSpan);
 
-    const instrumentation = createSentryServerInstrumentation();
+    const instrumentation = createMyTraceLightServerInstrumentation();
     instrumentation.handler?.({ instrument: mockInstrument });
 
     const hooks = mockInstrument.mock.calls[0]![0];
@@ -347,7 +347,7 @@ describe('createSentryServerInstrumentation', () => {
     (core.getActiveSpan as any).mockReturnValue({});
     (core.getRootSpan as any).mockReturnValue({ setAttributes: vi.fn() });
 
-    const instrumentation = createSentryServerInstrumentation();
+    const instrumentation = createMyTraceLightServerInstrumentation();
     instrumentation.route?.({
       id: 'test-route',
       index: false,
@@ -389,7 +389,7 @@ describe('createSentryServerInstrumentation', () => {
     (core.getActiveSpan as any).mockReturnValue({});
     (core.getRootSpan as any).mockReturnValue({ setAttributes: vi.fn() });
 
-    const instrumentation = createSentryServerInstrumentation();
+    const instrumentation = createMyTraceLightServerInstrumentation();
     instrumentation.route?.({
       id: 'test-route',
       index: false,
@@ -437,7 +437,7 @@ describe('createSentryServerInstrumentation', () => {
     (core.getActiveSpan as any).mockReturnValue({});
     (core.getRootSpan as any).mockReturnValue(mockRootSpan);
 
-    const instrumentation = createSentryServerInstrumentation();
+    const instrumentation = createMyTraceLightServerInstrumentation();
     instrumentation.route?.({
       id: options.routeId,
       index: false,
@@ -530,7 +530,7 @@ describe('createSentryServerInstrumentation', () => {
     (core.getActiveSpan as any).mockReturnValue(mockRootSpan);
     (core.getRootSpan as any).mockReturnValue(mockRootSpan);
 
-    const instrumentation = createSentryServerInstrumentation();
+    const instrumentation = createMyTraceLightServerInstrumentation();
     instrumentation.route?.({
       id: routeId,
       index: false,
@@ -565,7 +565,7 @@ describe('createSentryServerInstrumentation', () => {
 
     (core.startSpan as any).mockImplementation((_opts: any, fn: any) => fn());
 
-    const instrumentation = createSentryServerInstrumentation();
+    const instrumentation = createMyTraceLightServerInstrumentation();
     instrumentation.route?.({
       id: 'test-route',
       index: false,
@@ -603,7 +603,7 @@ describe('createSentryServerInstrumentation', () => {
     (core.getActiveSpan as any).mockReturnValue({});
     (core.getRootSpan as any).mockReturnValue({ setAttributes: vi.fn() });
 
-    const instrumentation = createSentryServerInstrumentation();
+    const instrumentation = createMyTraceLightServerInstrumentation();
     instrumentation.route?.({
       id: 'test-route',
       index: false,
@@ -643,7 +643,7 @@ describe('createSentryServerInstrumentation', () => {
     (core.getActiveSpan as any).mockReturnValue({});
     (core.getRootSpan as any).mockReturnValue({ setAttributes: vi.fn() });
 
-    const instrumentation = createSentryServerInstrumentation({ captureErrors: false });
+    const instrumentation = createMyTraceLightServerInstrumentation({ captureErrors: false });
     instrumentation.route?.({
       id: 'test-route',
       index: false,
@@ -688,7 +688,7 @@ describe('isInstrumentationApiUsed', () => {
   it('should return true only after React Router invokes the instrumentation registration', () => {
     expect(isInstrumentationApiUsed()).toBe(false);
 
-    const instrumentation = createSentryServerInstrumentation();
+    const instrumentation = createMyTraceLightServerInstrumentation();
     // Not active yet - React Router has not invoked the registration callbacks.
     expect(isInstrumentationApiUsed()).toBe(false);
 

@@ -9,7 +9,7 @@ import { timestampInSeconds } from './utils/time';
 import { isContinuingTrace } from './utils/tracing';
 
 /**
- * Wraps a callback with a cron monitor check in. The check in will be sent to Sentry when the callback finishes.
+ * Wraps a callback with a cron monitor check in. The check in will be sent to MyTraceLight when the callback finishes.
  *
  * @param monitorSlug The distinct slug of the monitor.
  * @param callback Callback to be monitored
@@ -77,7 +77,7 @@ export function withMonitor<T>(
 }
 
 /**
- * Create a cron monitor check in and send it to Sentry.
+ * Create a cron monitor check in and send it to MyTraceLight.
  *
  * @param checkIn An object that describes a check in.
  * @param upsertMonitorConfig An optional object that describes a monitor config. Use this if you want

@@ -1,5 +1,5 @@
 import { VERSION } from '@angular/core';
-import type { BrowserOptions } from '@sentry/browser';
+import type { BrowserOptions } from '@mytracelight/browser';
 import {
   breadcrumbsIntegration,
   browserSessionIntegration,
@@ -9,8 +9,8 @@ import {
   init as browserInit,
   linkedErrorsIntegration,
   setContext,
-} from '@sentry/browser';
-import type { Client, Integration } from '@sentry/core';
+} from '@mytracelight/browser';
+import type { Client, Integration } from '@mytracelight/core';
 import {
   _INTERNAL_captureOptionsSetByUser,
   applySdkMetadata,
@@ -20,7 +20,7 @@ import {
   dedupeIntegration,
   eventFiltersIntegration,
   functionToStringIntegration,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { IS_DEBUG_BUILD } from './flags';
 
 /**
@@ -29,7 +29,7 @@ import { IS_DEBUG_BUILD } from './flags';
 export function getDefaultIntegrations(_options: BrowserOptions = {}): Integration[] {
   // Don't include the BrowserApiErrors integration as it interferes with the Angular SDK's `ErrorHandler`:
   // BrowserApiErrors would catch certain errors before they reach the `ErrorHandler` and
-  // thus provide a lower fidelity error than what `SentryErrorHandler`
+  // thus provide a lower fidelity error than what `MyTraceLightErrorHandler`
   // (see errorhandler.ts) would provide.
   //
   // see:
@@ -74,9 +74,9 @@ function checkAndSetAngularVersion(): void {
     if (angularVersion < ANGULAR_MINIMUM_VERSION) {
       IS_DEBUG_BUILD &&
         debug.warn(
-          `This Sentry SDK does not officially support Angular ${angularVersion}.`,
+          `This MyTraceLight SDK does not officially support Angular ${angularVersion}.`,
           `This SDK only supports Angular ${ANGULAR_MINIMUM_VERSION} and above.`,
-          "If you're using lower Angular versions, check the Angular Version Compatibility table in our docs: https://docs.sentry.io/platforms/javascript/guides/angular/#angular-version-compatibility.",
+          "If you're using lower Angular versions, check the Angular Version Compatibility table in our docs: https://docs.mytracelight.my.id/platforms/javascript/guides/angular/#angular-version-compatibility.",
           'Otherwise, please consider upgrading your Angular version.',
         );
     }

@@ -1,12 +1,12 @@
-import type { Integration } from '@sentry/core';
-import { debug, getMainCarrier, getTunnelPath, GLOBAL_OBJ, SentryNonRecordingSpan, spanToJSON } from '@sentry/core';
-import * as SentryReact from '@sentry/react';
-import { close, getClient, getIsolationScope, WINDOW } from '@sentry/react';
+import type { Integration } from '@mytracelight/core';
+import { debug, getMainCarrier, getTunnelPath, GLOBAL_OBJ, MyTraceLightNonRecordingSpan, spanToJSON } from '@mytracelight/core';
+import * as MyTraceLightReact from '@mytracelight/react';
+import { close, getClient, getIsolationScope, WINDOW } from '@mytracelight/react';
 import { JSDOM } from 'jsdom';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { breadcrumbsIntegration, browserTracingIntegration, init } from '../src/client';
 
-const reactInit = vi.spyOn(SentryReact, 'init');
+const reactInit = vi.spyOn(MyTraceLightReact, 'init');
 const debugLogSpy = vi.spyOn(debug, 'log');
 
 // We're setting up JSDom here because the Next.js routing instrumentations requires a few things to be present on pageload:
@@ -39,13 +39,13 @@ function findIntegrationByName(integrations: Integration[] = [], name: string): 
   return integrations.find(integration => integration.name === name);
 }
 
-const TEST_DSN = 'https://public@dsn.ingest.sentry.io/1337';
+const TEST_DSN = 'https://public@dsn.ingest.mytracelight.my.id/1337';
 
 describe('Client init()', () => {
   afterEach(() => {
     vi.clearAllMocks();
 
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
     Object.defineProperty(WINDOW, 'navigator', { value: originalNavigator, writable: true, configurable: true });
   });
 
@@ -58,15 +58,15 @@ describe('Client init()', () => {
         _metadata: {
           optionsSetByUser: [],
           sdk: {
-            name: 'sentry.javascript.nextjs',
+            name: 'mytracelight.javascript.nextjs',
             version: expect.any(String),
             packages: [
               {
-                name: 'npm:@sentry/nextjs',
+                name: 'npm:@mytracelight/nextjs',
                 version: expect.any(String),
               },
               {
-                name: 'npm:@sentry/react',
+                name: 'npm:@mytracelight/react',
                 version: expect.any(String),
               },
             ],
@@ -86,15 +86,15 @@ describe('Client init()', () => {
   });
 
   describe('transaction filtering', () => {
-    const TEST_DSN_404 = 'https://dogsarebadatkeepingsecrets@squirrelchasers.ingest.sentry.io/12312012';
+    const TEST_DSN_404 = 'https://dogsarebadatkeepingsecrets@squirrelchasers.ingest.mytracelight.my.id/12312012';
 
     it('drops /404 transactions', () => {
       init({ dsn: TEST_DSN_404, tracesSampleRate: 1.0 });
       const transportSend = vi.spyOn(getClient()!.getTransport()!, 'send');
 
       // Ensure we have no current span, so our next span is a transaction
-      SentryReact.withActiveSpan(null, () => {
-        SentryReact.startInactiveSpan({ name: '/404' })?.end();
+      MyTraceLightReact.withActiveSpan(null, () => {
+        MyTraceLightReact.startInactiveSpan({ name: '/404' })?.end();
       });
 
       expect(transportSend).not.toHaveBeenCalled();
@@ -106,26 +106,26 @@ describe('Client init()', () => {
         init({ dsn: TEST_DSN_404, tracesSampleRate: 1.0, traceLifecycle: 'stream' });
 
         // Ensure we have no current span, so our next span is a segment span
-        const span = SentryReact.withActiveSpan(null, () => SentryReact.startInactiveSpan({ name: '/404' }));
+        const span = MyTraceLightReact.withActiveSpan(null, () => MyTraceLightReact.startInactiveSpan({ name: '/404' }));
 
-        expect(span).toBeInstanceOf(SentryNonRecordingSpan);
+        expect(span).toBeInstanceOf(MyTraceLightNonRecordingSpan);
         expect(debugLogSpy).toHaveBeenCalledWith(expect.stringContaining('matches `ignoreSpans`'));
       });
 
       it('drops /404 non-segment spans', () => {
         init({ dsn: TEST_DSN_404, tracesSampleRate: 1.0, traceLifecycle: 'stream' });
 
-        SentryReact.startSpan({ name: 'parent' }, parent => {
-          expect(parent).not.toBeInstanceOf(SentryNonRecordingSpan);
-          const child = SentryReact.startInactiveSpan({ name: '/404' });
-          expect(child).toBeInstanceOf(SentryNonRecordingSpan);
+        MyTraceLightReact.startSpan({ name: 'parent' }, parent => {
+          expect(parent).not.toBeInstanceOf(MyTraceLightNonRecordingSpan);
+          const child = MyTraceLightReact.startInactiveSpan({ name: '/404' });
+          expect(child).toBeInstanceOf(MyTraceLightNonRecordingSpan);
         });
       });
     });
   });
 
   describe('integrations', () => {
-    // Options passed by `@sentry/nextjs`'s `init` to `@sentry/react`'s `init` after modifying them
+    // Options passed by `@mytracelight/nextjs`'s `init` to `@mytracelight/react`'s `init` after modifying them
     type ModifiedInitOptionsIntegrationArray = { defaultIntegrations: Integration[]; integrations: Integration[] };
 
     it('supports passing unrelated integrations through options', () => {
@@ -165,7 +165,7 @@ describe('Client init()', () => {
     });
 
     describe('browserTracingIntegration()', () => {
-      it('adds the browserTracingIntegration when `__SENTRY_TRACING__` is not set', () => {
+      it('adds the browserTracingIntegration when `__MYTRACELIGHT_TRACING__` is not set', () => {
         const client = init({
           dsn: TEST_DSN,
         });
@@ -174,9 +174,9 @@ describe('Client init()', () => {
         expect(browserTracingIntegration).toBeDefined();
       });
 
-      it("doesn't add a browserTracingIntegration if `__SENTRY_TRACING__` is set to false", () => {
+      it("doesn't add a browserTracingIntegration if `__MYTRACELIGHT_TRACING__` is set to false", () => {
         // @ts-expect-error Test setup for build-time flag
-        globalThis.__SENTRY_TRACING__ = false;
+        globalThis.__MYTRACELIGHT_TRACING__ = false;
 
         const client = init({
           dsn: TEST_DSN,
@@ -186,7 +186,7 @@ describe('Client init()', () => {
         expect(browserTracingIntegration).toBeUndefined();
 
         // @ts-expect-error Test setup for build-time flag
-        delete globalThis.__SENTRY_TRACING__;
+        delete globalThis.__MYTRACELIGHT_TRACING__;
       });
 
       it('names the pageload span after the parameterized route', () => {
@@ -198,7 +198,7 @@ describe('Client init()', () => {
 
         init({ dsn: TEST_DSN, tracesSampleRate: 1.0 });
 
-        expect(spanToJSON(SentryReact.getActiveSpan()!)).toMatchObject({
+        expect(spanToJSON(MyTraceLightReact.getActiveSpan()!)).toMatchObject({
           name: '/',
           attributes: {
             'sentry.op': 'pageload',
@@ -374,14 +374,14 @@ describe('Client init()', () => {
   });
 
   describe('environment option', () => {
-    const originalEnv = process.env.SENTRY_ENVIRONMENT;
+    const originalEnv = process.env.MYTRACELIGHT_ENVIRONMENT;
     const originalNodeEnv = process.env.NODE_ENV;
 
     afterEach(() => {
       if (originalEnv !== undefined) {
-        process.env.SENTRY_ENVIRONMENT = originalEnv;
+        process.env.MYTRACELIGHT_ENVIRONMENT = originalEnv;
       } else {
-        delete process.env.SENTRY_ENVIRONMENT;
+        delete process.env.MYTRACELIGHT_ENVIRONMENT;
       }
       if (originalNodeEnv !== undefined) {
         process.env.NODE_ENV = originalNodeEnv;
@@ -391,7 +391,7 @@ describe('Client init()', () => {
     });
 
     it('uses environment from options when provided', () => {
-      delete process.env.SENTRY_ENVIRONMENT;
+      delete process.env.MYTRACELIGHT_ENVIRONMENT;
       process.env.NODE_ENV = 'development';
 
       init({
@@ -404,8 +404,8 @@ describe('Client init()', () => {
       expect(callArgs?.environment).toBe('custom-env');
     });
 
-    it('uses SENTRY_ENVIRONMENT env var when options.environment is not provided', () => {
-      process.env.SENTRY_ENVIRONMENT = 'env-from-variable';
+    it('uses MYTRACELIGHT_ENVIRONMENT env var when options.environment is not provided', () => {
+      process.env.MYTRACELIGHT_ENVIRONMENT = 'env-from-variable';
       process.env.NODE_ENV = 'development';
 
       init({
@@ -417,8 +417,8 @@ describe('Client init()', () => {
       expect(callArgs?.environment).toBe('env-from-variable');
     });
 
-    it('uses NODE_ENV as fallback when neither options.environment nor SENTRY_ENVIRONMENT is provided', () => {
-      delete process.env.SENTRY_ENVIRONMENT;
+    it('uses NODE_ENV as fallback when neither options.environment nor MYTRACELIGHT_ENVIRONMENT is provided', () => {
+      delete process.env.MYTRACELIGHT_ENVIRONMENT;
       process.env.NODE_ENV = 'production';
 
       init({
@@ -430,8 +430,8 @@ describe('Client init()', () => {
       expect(callArgs?.environment).toBe('production');
     });
 
-    it('prioritizes options.environment over SENTRY_ENVIRONMENT env var', () => {
-      process.env.SENTRY_ENVIRONMENT = 'env-from-variable';
+    it('prioritizes options.environment over MYTRACELIGHT_ENVIRONMENT env var', () => {
+      process.env.MYTRACELIGHT_ENVIRONMENT = 'env-from-variable';
       process.env.NODE_ENV = 'development';
 
       init({
@@ -444,8 +444,8 @@ describe('Client init()', () => {
       expect(callArgs?.environment).toBe('options-env');
     });
 
-    it('prioritizes SENTRY_ENVIRONMENT over NODE_ENV', () => {
-      process.env.SENTRY_ENVIRONMENT = 'sentry-env';
+    it('prioritizes MYTRACELIGHT_ENVIRONMENT over NODE_ENV', () => {
+      process.env.MYTRACELIGHT_ENVIRONMENT = 'mytracelight-env';
       process.env.NODE_ENV = 'development';
 
       init({
@@ -454,7 +454,7 @@ describe('Client init()', () => {
 
       expect(reactInit).toHaveBeenCalledTimes(1);
       const callArgs = reactInit.mock.calls[0]?.[0];
-      expect(callArgs?.environment).toBe('sentry-env');
+      expect(callArgs?.environment).toBe('mytracelight-env');
     });
   });
 });

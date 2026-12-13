@@ -1,11 +1,11 @@
-import type { Client } from '@sentry/core';
-import { createEnvelope, getCurrentScope, makeDsn, serializeEnvelope } from '@sentry/core';
+import type { Client } from '@mytracelight/core';
+import { createEnvelope, getCurrentScope, makeDsn, serializeEnvelope } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { serveTunnelIntegration } from '@sentry/core/server';
-import { createSentryTunnelRoute, POST } from '../../src/tunnel';
+import { serveTunnelIntegration } from '@mytracelight/core/server';
+import { createMyTraceLightTunnelRoute, POST } from '../../src/tunnel';
 
-const SERVER_DSN = 'https://public@o1.ingest.sentry.io/1';
-const BROWSER_DSN = 'https://browser@o1.ingest.sentry.io/2';
+const SERVER_DSN = 'https://public@o1.ingest.mytracelight.my.id/1';
+const BROWSER_DSN = 'https://browser@o1.ingest.mytracelight.my.id/2';
 
 function createEnvelopeRequest(dsn: string): { request: Request; body: Uint8Array } {
   const envelope = serializeEnvelope(
@@ -44,7 +44,7 @@ afterEach(() => {
 });
 
 describe('POST', () => {
-  it('forwards only the envelope to the Sentry host of an allowed DSN', async () => {
+  it('forwards only the envelope to the MyTraceLight host of an allowed DSN', async () => {
     useClientDsn(SERVER_DSN);
     const { request, body } = createEnvelopeRequest(SERVER_DSN);
 
@@ -53,7 +53,7 @@ describe('POST', () => {
     expect(response.status).toBe(200);
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(fetchSpy).toHaveBeenCalledWith(
-      'https://o1.ingest.sentry.io/api/1/envelope/?sentry_version=7&sentry_key=public',
+      'https://o1.ingest.mytracelight.my.id/api/1/envelope/?sentry_version=7&sentry_key=public',
       expect.objectContaining({
         method: 'POST',
         headers: { 'Content-Type': 'application/x-sentry-envelope' },
@@ -101,8 +101,8 @@ describe('POST', () => {
 
   it('does not accept DSNs from environment variables', async () => {
     useClientDsn(SERVER_DSN);
-    vi.stubEnv('SENTRY_DSN', BROWSER_DSN);
-    vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', BROWSER_DSN);
+    vi.stubEnv('MYTRACELIGHT_DSN', BROWSER_DSN);
+    vi.stubEnv('NEXT_PUBLIC_MYTRACELIGHT_DSN', BROWSER_DSN);
     const { request } = createEnvelopeRequest(BROWSER_DSN);
 
     const response = await POST(request);
@@ -111,14 +111,14 @@ describe('POST', () => {
   });
 });
 
-describe('createSentryTunnelRoute', () => {
+describe('createMyTraceLightTunnelRoute', () => {
   it('accepts the DSNs in `allowedDsns` and the server DSN', async () => {
     useClientDsn(SERVER_DSN);
-    const { POST: handler } = createSentryTunnelRoute({ allowedDsns: [BROWSER_DSN] });
+    const { POST: handler } = createMyTraceLightTunnelRoute({ allowedDsns: [BROWSER_DSN] });
 
     const browserResponse = await handler(createEnvelopeRequest(BROWSER_DSN).request);
     const serverResponse = await handler(createEnvelopeRequest(SERVER_DSN).request);
-    const otherResponse = await handler(createEnvelopeRequest('https://other@o2.ingest.sentry.io/3').request);
+    const otherResponse = await handler(createEnvelopeRequest('https://other@o2.ingest.mytracelight.my.id/3').request);
 
     expect(browserResponse.status).toBe(200);
     expect(serverResponse.status).toBe(200);
@@ -131,7 +131,7 @@ describe('createSentryTunnelRoute', () => {
     ['empty', { allowedDsns: [] }],
   ])('accepts the server DSN when `allowedDsns` is %s', async (_description, options) => {
     useClientDsn(SERVER_DSN);
-    const { POST: handler } = createSentryTunnelRoute(options);
+    const { POST: handler } = createMyTraceLightTunnelRoute(options);
 
     const response = await handler(createEnvelopeRequest(SERVER_DSN).request);
 
@@ -139,8 +139,8 @@ describe('createSentryTunnelRoute', () => {
   });
 
   it('accepts an allowed DSN with a secret and whitespace', async () => {
-    const { POST: handler } = createSentryTunnelRoute({
-      allowedDsns: [' https://public:secret@o1.ingest.sentry.io/1\n'],
+    const { POST: handler } = createMyTraceLightTunnelRoute({
+      allowedDsns: [' https://public:secret@o1.ingest.mytracelight.my.id/1\n'],
     });
 
     const response = await handler(createEnvelopeRequest(SERVER_DSN).request);
@@ -150,7 +150,7 @@ describe('createSentryTunnelRoute', () => {
 
   it('responds with 500 when no allowed DSN is valid and the server SDK has no DSN', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    const { POST: handler } = createSentryTunnelRoute({ allowedDsns: ['not-a-dsn'] });
+    const { POST: handler } = createMyTraceLightTunnelRoute({ allowedDsns: ['not-a-dsn'] });
 
     const response = await handler(createEnvelopeRequest(SERVER_DSN).request);
 

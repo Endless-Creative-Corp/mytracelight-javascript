@@ -1,12 +1,12 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   integrations: [],
 });
 
-window.Sentry = {
-  ...Sentry,
+window.MyTraceLight = {
+  ...MyTraceLight,
   // Ensure this is _not_ set
   moduleMetadataIntegration: undefined,
 };

@@ -1,18 +1,18 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   sampleRate: 1,
 });
 
 // These should not actually work, but still not error out
-Sentry.logger.trace('test trace');
-Sentry.logger.debug('test debug');
-Sentry.logger.info('test info');
-Sentry.logger.warn('test warn');
-Sentry.logger.error('test error');
-Sentry.logger.fatal('test fatal');
+MyTraceLight.logger.trace('test trace');
+MyTraceLight.logger.debug('test debug');
+MyTraceLight.logger.info('test info');
+MyTraceLight.logger.warn('test warn');
+MyTraceLight.logger.error('test error');
+MyTraceLight.logger.fatal('test fatal');
 const testVar = 'test';
-Sentry.logger.info(Sentry.logger.fmt`formatted ${testVar}`);
+MyTraceLight.logger.info(MyTraceLight.logger.fmt`formatted ${testVar}`);

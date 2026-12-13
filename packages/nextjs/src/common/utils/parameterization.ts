@@ -1,4 +1,4 @@
-import { debug, GLOBAL_OBJ } from '@sentry/core';
+import { debug, GLOBAL_OBJ } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../debug-build';
 import type { RouteManifest } from '../../config/manifest/types';
 
@@ -213,7 +213,7 @@ function findMatchingRoutes(
         // Prepend a placeholder segment to simulate the optional prefix
         // e.g., '/foo' becomes '/PLACEHOLDER/foo' to match '/:locale/foo'
         // Special case: '/' becomes '/PLACEHOLDER' (not '/PLACEHOLDER/') to match '/:locale' pattern
-        const routeWithPrefix = route === '/' ? '/SENTRY_OPTIONAL_PREFIX' : `/SENTRY_OPTIONAL_PREFIX${route}`;
+        const routeWithPrefix = route === '/' ? '/MYTRACELIGHT_OPTIONAL_PREFIX' : `/MYTRACELIGHT_OPTIONAL_PREFIX${route}`;
         const regex = getCompiledRegex(dynamicRoute.regex);
         if (regex?.test(routeWithPrefix)) {
           matches.push(dynamicRoute.path);

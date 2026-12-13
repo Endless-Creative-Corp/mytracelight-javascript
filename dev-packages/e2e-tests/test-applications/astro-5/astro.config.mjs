@@ -1,4 +1,4 @@
-import sentry from '@sentry/astro/integration';
+import mytracelight from '@mytracelight/astro/integration';
 // @ts-check
 import { defineConfig } from 'astro/config';
 
@@ -7,7 +7,7 @@ import node from '@astrojs/node';
 // https://astro.build/config
 export default defineConfig({
   integrations: [
-    sentry({
+    mytracelight({
       debug: true,
       sourcemaps: {
         disable: true,

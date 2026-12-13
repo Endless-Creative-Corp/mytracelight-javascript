@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { createOpenAI } from '@ai-sdk/openai';
 import { stepCountIs, streamText, tool } from 'ai';
 import { z } from 'zod';
@@ -61,7 +61,7 @@ const openai = createOpenAI({
 });
 
 async function run() {
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     const result = streamText({
       model: openai.responses('gpt-test'),
       tools: {
@@ -75,7 +75,7 @@ async function run() {
       prompt: 'What is the weather in San Francisco?',
     });
 
-    Sentry.captureMessage(`streamText returned: ${await result.text}`);
+    MyTraceLight.captureMessage(`streamText returned: ${await result.text}`);
   });
 }
 

@@ -1,24 +1,24 @@
 import { HTTP_REQUEST_METHOD, URL_FULL, SERVER_ADDRESS } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
-import { getFirstSentryEnvelopeRequest, shouldSkipTracingTest } from '../../../../utils/helpers';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
+import { getFirstMyTraceLightEnvelopeRequest, shouldSkipTracingTest } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('should create spans for XHR requests', async ({ getLocalTestUrl, page }) => {
-  await page.route('http://sentry-test-site.example/*', route => route.fulfill({ body: 'ok' }));
+mytracelightTest('should create spans for XHR requests', async ({ getLocalTestUrl, page }) => {
+  await page.route('http://mytracelight-test-site.example/*', route => route.fulfill({ body: 'ok' }));
 
   const url = await getLocalTestUrl({ testDir: __dirname });
 
-  const eventData = await getFirstSentryEnvelopeRequest<Event>(page, url);
+  const eventData = await getFirstMyTraceLightEnvelopeRequest<Event>(page, url);
   const requestSpans = eventData.spans?.filter(({ op }) => op === 'http.client');
 
   expect(requestSpans).toHaveLength(3);
 
   requestSpans?.forEach((span, index) =>
     expect(span).toMatchObject({
-      description: `GET http://sentry-test-site.example/${index}`,
+      description: `GET http://mytracelight-test-site.example/${index}`,
       parent_span_id: eventData.contexts?.trace?.span_id,
       span_id: expect.stringMatching(/[a-f\d]{16}/),
       start_timestamp: expect.any(Number),
@@ -26,21 +26,21 @@ sentryTest('should create spans for XHR requests', async ({ getLocalTestUrl, pag
       trace_id: eventData.contexts?.trace?.trace_id,
       data: {
         [HTTP_REQUEST_METHOD]: 'GET',
-        [URL_FULL]: `http://sentry-test-site.example/${index}`,
-        [SERVER_ADDRESS]: 'sentry-test-site.example',
+        [URL_FULL]: `http://mytracelight-test-site.example/${index}`,
+        [SERVER_ADDRESS]: 'mytracelight-test-site.example',
         type: 'xhr',
       },
     }),
   );
 });
 
-sentryTest('should attach `sentry-trace` header to XHR requests', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should attach `sentry-trace` header to XHR requests', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const requests = (
     await Promise.all([
       page.goto(url),
-      Promise.all([0, 1, 2].map(idx => page.waitForRequest(`http://sentry-test-site.example/${idx}`))),
+      Promise.all([0, 1, 2].map(idx => page.waitForRequest(`http://mytracelight-test-site.example/${idx}`))),
     ])
   )[1];
 

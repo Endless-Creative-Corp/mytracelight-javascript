@@ -1,11 +1,11 @@
-import { getRouteProvider, resolveRoute } from '@sentry/browser';
-import { getMainCarrier } from '@sentry/core';
+import { getRouteProvider, resolveRoute } from '@mytracelight/browser';
+import { getMainCarrier } from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { vueIntegration } from '../src/integration';
 import { init } from '../src/sdk';
 import type { Vue } from '../src/types';
 
-const DSN = 'https://public@dsn.ingest.sentry.io/1337';
+const DSN = 'https://public@dsn.ingest.mytracelight.my.id/1337';
 
 const router = { resolve: () => ({ matched: [{ path: '/users/:id' }] }) };
 
@@ -17,7 +17,7 @@ const app = {
 describe('route provider registration', () => {
   afterEach(() => {
     vi.clearAllMocks();
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   it('registers a route provider that reads the router off the app passed to `init`', () => {

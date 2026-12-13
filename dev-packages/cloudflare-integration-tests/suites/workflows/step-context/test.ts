@@ -1,4 +1,4 @@
-import type { Envelope } from '@sentry/core';
+import type { Envelope } from '@mytracelight/core';
 import { expect, it } from 'vitest';
 import { createRunner } from '../../../runner';
 

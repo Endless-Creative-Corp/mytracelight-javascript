@@ -1,5 +1,5 @@
-import type { IntegrationFn } from '@sentry/core';
-import { defineIntegration } from '@sentry/core';
+import type { IntegrationFn } from '@mytracelight/core';
+import { defineIntegration } from '@mytracelight/core';
 import { firebaseModuleNames } from '../../orchestrion/config/firebase';
 import { invokeOrchestrionInstrumentation } from '../../orchestrion/instrumentation';
 import { instrumentFirebase } from './instrumentation';
@@ -19,8 +19,8 @@ const _firebaseIntegration = (() => {
  * Diagnostics-channel-based firebase integration.
  *
  * Subscribes to the `orchestrion:@firebase/firestore:*` and `orchestrion:firebase-functions:*`
- * diagnostics_channels Sentry's code transform injects into firestore's `addDoc`/`getDocs`/
+ * diagnostics_channels MyTraceLight's code transform injects into firestore's `addDoc`/`getDocs`/
  * `setDoc`/`deleteDoc` and firebase-functions' `onX` registration functions, emitting spans identical
- * to the OTel integration. Requires the Sentry runtime hook or bundler plugin.
+ * to the OTel integration. Requires the MyTraceLight runtime hook or bundler plugin.
  */
 export const firebaseIntegration = /* @__PURE__ */ defineIntegration(_firebaseIntegration);

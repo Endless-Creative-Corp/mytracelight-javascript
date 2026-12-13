@@ -1,4 +1,4 @@
-import type { Span } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
 import type { GenAiSpanResult } from '../core/span-hooks';
 import { endStreamSpan, getErrorStatus, setOutputMessagesAttribute } from '../core/utils';
 import { recordTimeToFirstChunk } from '../core/time-to-first-chunk';
@@ -209,7 +209,7 @@ function wrapReader(
  * chunks bypass accumulation and the span is never ended. Handing them this stream instead routes
  * them back through the wrapped reader, so there is still exactly one accumulating consumer.
  *
- * Same idea as `monitorStream` in `@sentry/deno`, with two deliberate differences: chunks are pulled
+ * Same idea as `monitorStream` in `@mytracelight/deno`, with two deliberate differences: chunks are pulled
  * on demand rather than drained in a `start` loop, so backpressure still reaches the source, and
  * `cancel` is forwarded (the hole #24054 fixed there) so the source stops producing when the
  * consumer disconnects.

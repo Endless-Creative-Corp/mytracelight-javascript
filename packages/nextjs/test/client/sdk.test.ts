@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { getCurrentScope } from '@sentry/core';
+import { getCurrentScope } from '@mytracelight/core';
 import { version } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { init } from '../../src/client';
@@ -19,6 +19,6 @@ describe('browser SDK framework metadata', () => {
     const client = init({ defaultIntegrations: false });
 
     expect(client?.getSdkMetadata()?.frameworks).toEqual(frameworks);
-    expect(client?.getSdkMetadata()?.sdk?.name).toBe('sentry.javascript.nextjs');
+    expect(client?.getSdkMetadata()?.sdk?.name).toBe('mytracelight.javascript.nextjs');
   });
 });

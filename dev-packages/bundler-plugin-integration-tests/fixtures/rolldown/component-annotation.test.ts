@@ -8,7 +8,7 @@ test(import.meta.url, ({ runBundler, readOutputFiles }) => {
       "app.js": "(function() {
     	try {
     		var e = "undefined" != typeof globalThis ? globalThis : "undefined" != typeof window ? window : "undefined" != typeof global ? global : "undefined" != typeof self ? self : {};
-    		e.SENTRY_RELEASE = { id: "CURRENT_SHA" };
+    		e.MYTRACELIGHT_RELEASE = { id: "CURRENT_SHA" };
     		var n = new e.Error().stack;
     		n && (e._sentryDebugIds = e._sentryDebugIds || {}, e._sentryDebugIds[n] = "00000000-0000-0000-0000-000000000000", e._sentryDebugIdIdentifier = "sentry-dbid-00000000-0000-0000-0000-000000000000");
     	} catch (e) {}
@@ -17,8 +17,8 @@ test(import.meta.url, ({ runBundler, readOutputFiles }) => {
     //#region src/component-a.jsx
     function ComponentA() {
     	return /* @__PURE__ */ jsx("span", {
-    		"data-sentry-component": "ComponentA",
-    		"data-sentry-source-file": "component-a.jsx",
+    		"data-mytracelight-component": "ComponentA",
+    		"data-mytracelight-source-file": "component-a.jsx",
     		children: "Component A"
     	});
     }
@@ -26,11 +26,11 @@ test(import.meta.url, ({ runBundler, readOutputFiles }) => {
     //#region src/app.jsx
     function App() {
     	return /* @__PURE__ */ jsxs("span", {
-    		"data-sentry-component": "App",
-    		"data-sentry-source-file": "app.jsx",
+    		"data-mytracelight-component": "App",
+    		"data-mytracelight-source-file": "app.jsx",
     		children: [/* @__PURE__ */ jsx(ComponentA, {
-    			"data-sentry-element": "ComponentA",
-    			"data-sentry-source-file": "app.jsx"
+    			"data-mytracelight-element": "ComponentA",
+    			"data-mytracelight-source-file": "app.jsx"
     		}), ";"]
     	});
     }

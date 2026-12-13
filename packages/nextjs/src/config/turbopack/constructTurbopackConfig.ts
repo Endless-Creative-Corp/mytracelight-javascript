@@ -1,47 +1,47 @@
-import { debug, escapeStringForRegex, resolveSourceMapsFeatures } from '@sentry/core';
+import { debug, escapeStringForRegex, resolveSourceMapsFeatures } from '@mytracelight/core';
 import * as path from 'path';
 import {
   getOrchestrionLoaderPath,
-  getSentryInstrumentations,
+  getMyTraceLightInstrumentations,
   resolveOrchestrionRuntimeRequest,
   serializeInstrumentations,
-} from '@sentry/server-utils/orchestrion/webpack';
+} from '@mytracelight/server-utils/orchestrion/webpack';
 import type { VercelCronsConfig } from '../../common/types';
 import { getBuildLogger } from '../buildLogger';
 import type { RouteManifest } from '../manifest/types';
 import type {
   JSONValue,
   NextConfigObject,
-  SentryBuildOptions,
+  MyTraceLightBuildOptions,
   TurbopackMatcherWithRule,
   TurbopackOptions,
 } from '../types';
 import { supportsNativeDebugIds, supportsTurbopackRuleCondition } from '../util';
 import { isTracingExcludedAtBuildTime } from '../webpack';
-import { getTunnelRouteInjectedValues } from '../withSentryConfig/tunnel';
+import { getTunnelRouteInjectedValues } from '../withMyTraceLightConfig/tunnel';
 import { generateValueInjectionRules } from './generateValueInjectionRules';
 
 /**
  * Construct a Turbopack config object from a Next.js config object and a Turbopack options object.
  *
  * @param userNextConfig - The Next.js config object.
- * @param userSentryOptions - The Sentry build options object.
+ * @param userMyTraceLightOptions - The MyTraceLight build options object.
  * @param routeManifest - The route manifest object.
  * @param nextJsVersion - The Next.js version.
  * @param vercelCronsConfig - The Vercel crons configuration from vercel.json.
- * @param releaseName - The release that `withSentryConfig` resolved for this build.
+ * @param releaseName - The release that `withMyTraceLightConfig` resolved for this build.
  * @returns The Turbopack config object.
  */
 export function constructTurbopackConfig({
   userNextConfig,
-  userSentryOptions,
+  userMyTraceLightOptions,
   routeManifest,
   nextJsVersion,
   vercelCronsConfig,
   releaseName,
 }: {
   userNextConfig: NextConfigObject;
-  userSentryOptions?: SentryBuildOptions;
+  userMyTraceLightOptions?: MyTraceLightBuildOptions;
   routeManifest?: RouteManifest;
   nextJsVersion?: string;
   vercelCronsConfig?: VercelCronsConfig;
@@ -50,7 +50,7 @@ export function constructTurbopackConfig({
   // If sourcemaps are disabled, we don't need to enable native debug ids as this will add build time.
   const shouldEnableNativeDebugIds =
     (supportsNativeDebugIds(nextJsVersion ?? '') && userNextConfig?.turbopack?.debugIds) ??
-    resolveSourceMapsFeatures(userSentryOptions?.sourcemaps).injectDebugIds;
+    resolveSourceMapsFeatures(userMyTraceLightOptions?.sourcemaps).injectDebugIds;
 
   const newConfig: TurbopackOptions = {
     ...userNextConfig.turbopack,
@@ -60,13 +60,13 @@ export function constructTurbopackConfig({
   const valueInjectionRules = generateValueInjectionRules({
     routeManifest,
     nextJsVersion,
-    tunnelRouteValues: getTunnelRouteInjectedValues(userNextConfig, userSentryOptions),
+    tunnelRouteValues: getTunnelRouteInjectedValues(userNextConfig, userMyTraceLightOptions),
     vercelCronsConfig,
     releaseName,
     // Same value as `_sentryRewriteFramesDistDir` in `nextConfig.env`
     distDirName: userNextConfig.distDir?.replace(/\\/g, '\\\\') || '.next',
     basePath: userNextConfig.basePath,
-    deterministicPrerenders: userSentryOptions?.deterministicPrerenders,
+    deterministicPrerenders: userMyTraceLightOptions?.deterministicPrerenders,
   });
 
   for (const { matcher, rule } of valueInjectionRules) {
@@ -80,7 +80,7 @@ export function constructTurbopackConfig({
   // strict initialization order. Next.js build polyfills are excluded because they contain
   // non-standard syntax that causes parse errors when Turbopack re-parses the loader output.
   // Server and edge modules are skipped because only the browser reads these tags.
-  const applicationKey = userSentryOptions?.applicationKey;
+  const applicationKey = userMyTraceLightOptions?.applicationKey;
   if (applicationKey && nextJsVersion && supportsTurbopackRuleCondition(nextJsVersion)) {
     newConfig.rules = safelyAddTurbopackRule(newConfig.rules, {
       matcher: '*.{ts,tsx,js,jsx,mjs,cjs}',
@@ -89,7 +89,7 @@ export function constructTurbopackConfig({
           all: [
             'browser',
             { not: { path: /next\/dist\/build\/polyfills/ } },
-            ...(userSentryOptions?.applicationKeyExcludeDependencies ? [{ not: 'foreign' as const }] : []),
+            ...(userMyTraceLightOptions?.applicationKeyExcludeDependencies ? [{ not: 'foreign' as const }] : []),
           ],
         },
         loaders: [
@@ -108,10 +108,10 @@ export function constructTurbopackConfig({
   // This is only added when annotation is enabled AND the Next.js version supports the
   // `condition` field in Turbopack rules (Next.js 16+).
   // Typed as the unified option so reads below resolve to the non-deprecated declarations.
-  const reactComponentAnnotation: NonNullable<SentryBuildOptions['reactComponentAnnotation']> = {
-    ...userSentryOptions?.reactComponentAnnotation,
+  const reactComponentAnnotation: NonNullable<MyTraceLightBuildOptions['reactComponentAnnotation']> = {
+    ...userMyTraceLightOptions?.reactComponentAnnotation,
     // eslint-disable-next-line typescript/no-deprecated
-    ...userSentryOptions?._experimental?.turbopackReactComponentAnnotation,
+    ...userMyTraceLightOptions?._experimental?.turbopackReactComponentAnnotation,
   };
   if (reactComponentAnnotation.enabled) {
     if (nextJsVersion && supportsTurbopackRuleCondition(nextJsVersion)) {
@@ -132,8 +132,8 @@ export function constructTurbopackConfig({
     } else {
       // Without this warning the option silently no-ops, which is indistinguishable from
       // annotation being broken.
-      getBuildLogger(userSentryOptions?.silent).warn(
-        `[@sentry/nextjs] \`reactComponentAnnotation\` is enabled but React component annotation requires Next.js 16+ on Turbopack builds${
+      getBuildLogger(userMyTraceLightOptions?.silent).warn(
+        `[@mytracelight/nextjs] \`reactComponentAnnotation\` is enabled but React component annotation requires Next.js 16+ on Turbopack builds${
           nextJsVersion ? ` (detected ${nextJsVersion})` : ''
         }. Your components will not be annotated.`,
       );
@@ -141,16 +141,16 @@ export function constructTurbopackConfig({
   }
 
   // Turbopack keeps unused `defineIntegration(fn)` calls, and with them all the tracing code (#27053).
-  if (isTracingExcludedAtBuildTime(userNextConfig, userSentryOptions)) {
+  if (isTracingExcludedAtBuildTime(userNextConfig, userMyTraceLightOptions)) {
     newConfig.rules = safelyAddTurbopackRule(newConfig.rules, {
-      matcher: '**/node_modules/**/@sentry/*/build/**/esm/**/*.js',
+      matcher: '**/node_modules/**/@mytracelight/*/build/**/esm/**/*.js',
       rule: {
         loaders: [path.resolve(__dirname, '..', 'loaders', 'defineIntegrationLoader.js')],
       },
     });
   }
 
-  newConfig.rules = maybeAddOrchestrionRule(newConfig.rules, userSentryOptions, nextJsVersion);
+  newConfig.rules = maybeAddOrchestrionRule(newConfig.rules, userMyTraceLightOptions, nextJsVersion);
 
   return newConfig;
 }
@@ -160,31 +160,31 @@ export function constructTurbopackConfig({
  */
 function maybeAddOrchestrionRule(
   rules: TurbopackOptions['rules'],
-  userSentryOptions: SentryBuildOptions | undefined,
+  userMyTraceLightOptions: MyTraceLightBuildOptions | undefined,
   nextJsVersion: string | undefined,
 ): TurbopackOptions['rules'] {
   if (
-    userSentryOptions?.buildTimeInstrumentation === false ||
+    userMyTraceLightOptions?.buildTimeInstrumentation === false ||
     !nextJsVersion ||
     !supportsTurbopackRuleCondition(nextJsVersion)
   ) {
     return rules;
   }
 
-  // The loader's transform splices an import of `@sentry/server-utils` (the module-injected helper
+  // The loader's transform splices an import of `@mytracelight/server-utils` (the module-injected helper
   // plus the module's subscriber factory) into each instrumented module. Turbopack rejects
   // absolute-path imports ("server relative imports are not implemented yet"), and under isolated
   // installs (pnpm) the bare specifier emitted inside a bundled package doesn't resolve from that
   // package's location — so pass the entry's absolute on-disk path and let the loader derive a
   // per-file RELATIVE specifier, which Turbopack resolves from the importing file and bundles at
   // build time.
-  const importHelperPath = resolveOrchestrionRuntimeRequest('@sentry/server-utils');
+  const importHelperPath = resolveOrchestrionRuntimeRequest('@mytracelight/server-utils');
 
   // Turbopack runs webpack loaders out of process, one round trip per matched file, and keeps a copy
   // of the loader options for each one. The transform only touches the target files of each
   // instrumentation, so limit the rule to those instead of every file of the instrumented packages.
   const filePatternsByPackage = new Map<string, Set<string>>();
-  for (const { module } of getSentryInstrumentations()) {
+  for (const { module } of getMyTraceLightInstrumentations()) {
     const patterns = filePatternsByPackage.get(module.name) ?? new Set<string>();
     filePatternsByPackage.set(module.name, patterns);
     if (typeof module.filePath === 'string') {
@@ -212,7 +212,7 @@ function maybeAddOrchestrionRule(
           loader: getOrchestrionLoaderPath(),
           // Turbopack JSON-serializes loader options, so a RegExp `filePath` must be encoded first.
           options: {
-            instrumentations: serializeInstrumentations(getSentryInstrumentations()) as unknown as JSONValue[],
+            instrumentations: serializeInstrumentations(getMyTraceLightInstrumentations()) as unknown as JSONValue[],
             ...(importHelperPath ? { importHelperPath } : {}),
           },
         },
@@ -242,7 +242,7 @@ export function safelyAddTurbopackRule(
   // If the rule already exists, we don't want to mess with it.
   if (existingRules[matcher]) {
     debug.log(
-      `[@sentry/nextjs] - Turbopack rule already exists for ${matcher}. Please remove it from your Next.js config in order for Sentry to work properly.`,
+      `[@mytracelight/nextjs] - Turbopack rule already exists for ${matcher}. Please remove it from your Next.js config in order for MyTraceLight to work properly.`,
     );
     return existingRules;
   }

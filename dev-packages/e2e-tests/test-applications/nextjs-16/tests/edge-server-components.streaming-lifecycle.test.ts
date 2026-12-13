@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getRuntime, getSpanOp, waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getRuntime, getSpanOp, waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 import { isTurbopackDevMode } from './isDevMode';
 import { isVinext } from './isVinext';
 

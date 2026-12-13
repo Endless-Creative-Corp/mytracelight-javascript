@@ -1,9 +1,9 @@
-import * as Sentry from '@sentry/remix/v3';
+import * as MyTraceLight from '@mytracelight/remix/v3';
 import { serve } from 'remix/node-fetch-server';
 
 import { router } from './app/router.ts';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: process.env.E2E_TEST_DSN,
   tunnel: 'http://localhost:3061/',
   tracesSampleRate: 1.0,

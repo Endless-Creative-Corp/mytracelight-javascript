@@ -170,7 +170,7 @@ describe('ExtraErrorData()', () => {
     expect(enhancedEvent).toEqual(event);
   });
 
-  it('should return event if there is no SentryEventHint', () => {
+  it('should return event if there is no MyTraceLightEventHint', () => {
     const enhancedEvent = extraErrorData.processEvent?.(event, {}, testClient);
 
     expect(enhancedEvent).toEqual(event);

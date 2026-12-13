@@ -1,7 +1,7 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import * as http from 'http';
 
-Sentry.startSpan({ name: 'test_span' }, async () => {
+MyTraceLight.startSpan({ name: 'test_span' }, async () => {
   await makeHttpRequest(`${process.env.SERVER_URL}/api/v0`);
   await makeHttpRequest(`${process.env.SERVER_URL}/api/v1`);
   await makeHttpRequest(`${process.env.SERVER_URL}/api/v2`);

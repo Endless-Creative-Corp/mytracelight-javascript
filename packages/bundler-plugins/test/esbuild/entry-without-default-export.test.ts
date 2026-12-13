@@ -3,14 +3,14 @@ import * as os from 'os';
 import * as path from 'path';
 import * as esbuild from 'esbuild';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { sentryEsbuildPlugin } from '../../src/esbuild';
+import { mytracelightEsbuildPlugin } from '../../src/esbuild';
 
 describe('entry points without a default export', () => {
   let tmpDir: string;
   let entry: string;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-esbuild-entry-exports-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-esbuild-entry-exports-'));
     entry = path.join(tmpDir, 'entry.js');
   });
 
@@ -27,7 +27,7 @@ describe('entry points without a default export', () => {
       logLevel: 'silent',
       absWorkingDir: tmpDir,
       logOverride,
-      plugins: [sentryEsbuildPlugin({ telemetry: false, sourcemaps: { disable: 'disable-upload' } })],
+      plugins: [mytracelightEsbuildPlugin({ telemetry: false, sourcemaps: { disable: 'disable-upload' } })],
     });
   }
 

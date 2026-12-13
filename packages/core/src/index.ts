@@ -3,7 +3,7 @@
  */
 /* eslint-disable max-lines */
 
-export type { ClientClass as SentryCoreCurrentScopes } from './sdk';
+export type { ClientClass as MyTraceLightCoreCurrentScopes } from './sdk';
 export type { AsyncContextStrategy, TracingChannelBinding } from './asyncContext/types';
 export type { Carrier } from './carrier';
 export type { OfflineStore, OfflineTransportOptions } from './transports/offline';
@@ -57,7 +57,7 @@ export { makeSession, closeSession, updateSession } from './session';
 export { Scope } from './scope';
 export type { CaptureContext, ScopeContext, ScopeData } from './scope';
 export { notifyEventProcessors } from './eventProcessors';
-export { getEnvelopeEndpointWithUrlEncodedAuth, getReportDialogEndpoint, SENTRY_API_VERSION } from './api';
+export { getEnvelopeEndpointWithUrlEncodedAuth, getReportDialogEndpoint, MYTRACELIGHT_API_VERSION } from './api';
 export { Client, isClientClosed } from './client';
 export { initAndBind, setCurrentClient, warnIfClientIsActive } from './sdk';
 export { createTransport } from './transports/base';
@@ -96,7 +96,7 @@ export {
   withStreamedSpan,
 } from './tracing/spans/beforeSendSpan';
 export { safeSetSpanJSONAttributes } from './tracing/spans/captureSpan';
-export { isSentryRequestUrl } from './utils/isSentryRequestUrl';
+export { isMyTraceLightRequestUrl } from './utils/isMyTraceLightRequestUrl';
 export { handleCallbackErrors } from './utils/handleCallbackErrors';
 export { safeCallback } from './utils/safeCallback';
 export { parameterize, fmt } from './utils/parameterize';
@@ -110,7 +110,7 @@ export {
   spanToStaticSpanJSON,
   spanToJSON,
   spanIsSampled,
-  spanIsSentrySpan,
+  spanIsMyTraceLightSpan,
   spanToTraceContext,
   getSpanDescendants,
   getStatusMessage,
@@ -220,7 +220,7 @@ export { applyAggregateErrorsToEvent } from './utils/aggregate-errors';
 export { getBreadcrumbLogLevelFromHttpStatusCode } from './utils/breadcrumb-log-level';
 export { dsnFromString, dsnToString, makeDsn } from './utils/dsn';
 // eslint-disable-next-line typescript/no-deprecated
-export { SentryError } from './utils/error';
+export { MyTraceLightError } from './utils/error';
 export { GLOBAL_OBJ } from './utils/worldwide';
 export type { InternalGlobal } from './utils/worldwide';
 export { addConsoleInstrumentationHandler, addConsoleInstrumentationFilter } from './instrument/console';
@@ -253,7 +253,7 @@ export {
 } from './utils/is';
 export { isBrowser } from './utils/isBrowser';
 export { CONSOLE_LEVELS, consoleSandbox, debug, originalConsoleMethods } from './utils/debug-logger';
-export type { SentryDebugLogger } from './utils/debug-logger';
+export type { MyTraceLightDebugLogger } from './utils/debug-logger';
 export {
   addContextToFrame,
   addExceptionMechanism,
@@ -278,7 +278,7 @@ export {
   objectify,
 } from './utils/object';
 export { basename, dirname, isAbsolute, join, normalizePath, relative, resolve } from './utils/path';
-export { makePromiseBuffer, SENTRY_BUFFER_FULL_ERROR } from './utils/promisebuffer';
+export { makePromiseBuffer, MYTRACELIGHT_BUFFER_FULL_ERROR } from './utils/promisebuffer';
 export type { PromiseBuffer } from './utils/promisebuffer';
 export { severityLevelFromString } from './utils/severity';
 export { replaceExports } from './utils/exports';
@@ -288,7 +288,7 @@ export {
   getFramesFromEvent,
   getFunctionName,
   stackParserFromStackParserOptions,
-  stripSentryFramesAndReverse,
+  stripMyTraceLightFramesAndReverse,
 } from './utils/stacktrace';
 export { isMatchingPattern, safeJoin, stringify, snipLine, stringMatchesSomePattern, truncate } from './utils/string';
 export {
@@ -310,10 +310,10 @@ export {
 export {
   TRACEPARENT_REGEXP,
   extractTraceparentData,
-  generateSentryTraceHeader,
+  generateMyTraceLightTraceHeader,
   isContinuingTrace,
   propagationContextFromHeaders,
-  sentryTraceFromTraceparent,
+  mytracelightTraceFromTraceparent,
   shouldContinueTrace,
   generateTraceparentHeader,
 } from './utils/tracing';
@@ -342,10 +342,10 @@ export {
 export type { RateLimits } from './utils/ratelimit';
 export {
   MAX_BAGGAGE_STRING_LENGTH,
-  SENTRY_BAGGAGE_KEY_PREFIX,
-  SENTRY_BAGGAGE_KEY_PREFIX_REGEX,
+  MYTRACELIGHT_BAGGAGE_KEY_PREFIX,
+  MYTRACELIGHT_BAGGAGE_KEY_PREFIX_REGEX,
   baggageHeaderToDynamicSamplingContext,
-  dynamicSamplingContextToSentryBaggageHeader,
+  dynamicSamplingContextToMyTraceLightBaggageHeader,
   parseBaggageHeader,
   objectToBaggageHeader,
   mergeBaggageHeaders,
@@ -368,7 +368,7 @@ export {
   eventFromUnknownInput,
   exceptionFromError,
   parseStackFrames,
-  _enhanceErrorWithSentryInfo as _INTERNAL_enhanceErrorWithSentryInfo,
+  _enhanceErrorWithMyTraceLightInfo as _INTERNAL_enhanceErrorWithMyTraceLightInfo,
   getFetchErrorStack,
   setFetchErrorStack,
   getFetchErrorUrlHost,
@@ -504,7 +504,7 @@ export type {
 export type { SeverityLevel } from './types/severity';
 export type {
   Span,
-  SentrySpanArguments,
+  MyTraceLightSpanArguments,
   SpanOrigin,
   SpanAttributeValue,
   SpanAttributes,

@@ -5,7 +5,7 @@ export default function PerformancePage() {
     <div>
       <h1>Performance Page</h1>
       <nav>
-        <Link to="/performance/with/sentry">With Param Page</Link>
+        <Link to="/performance/with/mytracelight">With Param Page</Link>
       </nav>
     </div>
   );

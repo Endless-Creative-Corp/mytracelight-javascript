@@ -1,6 +1,6 @@
 import * as diagnosticsChannel from '../../utils/diagnosticsChannel';
-import type { IntegrationFn, Span } from '@sentry/core';
-import { defineIntegration, startInactiveSpan } from '@sentry/core';
+import type { IntegrationFn, Span } from '@mytracelight/core';
+import { defineIntegration, startInactiveSpan } from '@mytracelight/core';
 import {
   _AWS_REQUEST_ID as AWS_REQUEST_ID,
   AWS_REQUEST_EXTENDED_ID,
@@ -251,8 +251,8 @@ function instrumentAwsSdk(servicesExtensions: ServicesExtensions): void {
  * Diagnostics-channel-based aws-sdk (v3) integration.
  *
  * Subscribes to the `orchestrion:@smithy/smithy-client:send` (and equivalent) diagnostics_channel
- * Sentry's code transform injects into the AWS SDK's smithy `Client.prototype.send`, emitting
+ * MyTraceLight's code transform injects into the AWS SDK's smithy `Client.prototype.send`, emitting
  * spans identical to the OTel `@opentelemetry/instrumentation-aws-sdk` integration. Requires the
- * Sentry runtime hook or bundler plugin.
+ * MyTraceLight runtime hook or bundler plugin.
  */
 export const awsIntegration = /* @__PURE__ */ defineIntegration(_awsIntegration);

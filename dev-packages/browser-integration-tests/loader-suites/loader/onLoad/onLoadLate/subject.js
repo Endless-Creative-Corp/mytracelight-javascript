@@ -1,7 +1,7 @@
-Sentry.forceLoad();
+MyTraceLight.forceLoad();
 
 setTimeout(() => {
-  Sentry.onLoad(function () {
-    Sentry.captureException('Test exception');
+  MyTraceLight.onLoad(function () {
+    MyTraceLight.captureException('Test exception');
   });
 }, 200);

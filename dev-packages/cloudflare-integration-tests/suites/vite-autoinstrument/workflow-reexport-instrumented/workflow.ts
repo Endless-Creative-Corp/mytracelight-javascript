@@ -1,9 +1,9 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import { WorkflowEntrypoint } from 'cloudflare:workers';
 import type { WorkflowEvent, WorkflowStep } from 'cloudflare:workers';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
 class MyWorkflowImpl extends WorkflowEntrypoint<Env> {
@@ -14,7 +14,7 @@ class MyWorkflowImpl extends WorkflowEntrypoint<Env> {
 
 // Manually instrumented here, in a module separate from the worker entry, which
 // only imports and re-exports the wrapped class.
-export const MyWorkflow = Sentry.instrumentWorkflowWithSentry(
-  (env: Env) => ({ dsn: env.SENTRY_DSN, tracesSampleRate: 1.0 }),
+export const MyWorkflow = MyTraceLight.instrumentWorkflowWithMyTraceLight(
+  (env: Env) => ({ dsn: env.MYTRACELIGHT_DSN, tracesSampleRate: 1.0 }),
   MyWorkflowImpl,
 );

@@ -1,8 +1,8 @@
 {
   "imports": {
-    "@sentry/deno": "npm:@sentry/deno",
-    "@sentry/deno/import": "./node_modules/@sentry/deno/build/import.mjs",
-    "@sentry/core": "npm:@sentry/core",
+    "@mytracelight/deno": "npm:@mytracelight/deno",
+    "@mytracelight/deno/import": "./node_modules/@mytracelight/deno/build/import.mjs",
+    "@mytracelight/core": "npm:@mytracelight/core",
     "@opentelemetry/api": "npm:@opentelemetry/api@^1.9.0",
     "ai": "npm:ai@^3.0.0",
     "ai/test": "npm:ai@^3.0.0/test",

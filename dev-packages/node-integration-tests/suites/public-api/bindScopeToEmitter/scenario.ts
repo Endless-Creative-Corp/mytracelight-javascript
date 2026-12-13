@@ -1,10 +1,10 @@
 import { EventEmitter } from 'node:events';
-import type { Span } from '@sentry/core';
-import * as Sentry from '@sentry/node';
-import { loggingTransport } from '@sentry-internal/node-integration-tests';
+import type { Span } from '@mytracelight/core';
+import * as MyTraceLight from '@mytracelight/node';
+import { loggingTransport } from '@mytracelight-internal/node-integration-tests';
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   release: '1.0',
   tracesSampleRate: 1.0,
   integrations: [],
@@ -16,20 +16,20 @@ const unboundEmitter = new EventEmitter();
 
 let parentSpan: Span;
 
-Sentry.startSpanManual({ name: 'parent' }, span => {
+MyTraceLight.startSpanManual({ name: 'parent' }, span => {
   parentSpan = span;
 
   // Bind the current (parent) scope to the emitter. Listeners registered afterwards should run
   // with the parent span active, even when they fire in a different async context.
-  Sentry.bindScopeToEmitter(boundEmitter);
+  MyTraceLight.bindScopeToEmitter(boundEmitter);
 
   boundEmitter.on('data', () => {
-    Sentry.startSpan({ name: 'child-bound' }, () => undefined);
+    MyTraceLight.startSpan({ name: 'child-bound' }, () => undefined);
   });
 
   // The unbound emitter is the control: its listener should NOT see the parent span.
   unboundEmitter.on('data', () => {
-    Sentry.startSpan({ name: 'child-unbound' }, () => undefined);
+    MyTraceLight.startSpan({ name: 'child-unbound' }, () => undefined);
   });
 });
 
@@ -40,5 +40,5 @@ setTimeout(() => {
   boundEmitter.emit('data');
   parentSpan.end();
   // eslint-disable-next-line @typescript-eslint/no-floating-promises
-  Sentry.flush();
+  MyTraceLight.flush();
 }, 10);

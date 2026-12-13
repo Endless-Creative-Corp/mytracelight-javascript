@@ -1,9 +1,9 @@
-import { sentryWebpackPlugin as nodeWebpackPlugin } from '@sentry/node/webpack';
+import { mytracelightWebpackPlugin as nodeWebpackPlugin } from '@mytracelight/node/webpack';
 import { describe, expect, it } from 'vitest';
-import { sentryWebpackPlugin } from '../src/bundler-plugin/webpack';
+import { mytracelightWebpackPlugin } from '../src/bundler-plugin/webpack';
 
-describe('@sentry/nestjs bundler plugin', () => {
-  it('re-exports the @sentry/node webpack plugin', () => {
-    expect(sentryWebpackPlugin).toBe(nodeWebpackPlugin);
+describe('@mytracelight/nestjs bundler plugin', () => {
+  it('re-exports the @mytracelight/node webpack plugin', () => {
+    expect(mytracelightWebpackPlugin).toBe(nodeWebpackPlugin);
   });
 });

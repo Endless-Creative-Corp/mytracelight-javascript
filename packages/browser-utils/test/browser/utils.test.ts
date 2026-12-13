@@ -1,11 +1,11 @@
-import { getMainCarrier, SentrySpan, setCurrentClient, spanToJSON } from '@sentry/core';
+import { getMainCarrier, MyTraceLightSpan, setCurrentClient, spanToJSON } from '@mytracelight/core';
 import { beforeEach, describe, expect, it, test } from 'vitest';
 import { extractNetworkProtocol, startAndEndSpan } from '../../src/performance/utils';
 import { getDefaultClientOptions, TestClient } from '../utils/TestClient';
 
 describe('startAndEndSpan()', () => {
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
 
     const client = new TestClient(
       getDefaultClientOptions({
@@ -17,21 +17,21 @@ describe('startAndEndSpan()', () => {
   });
 
   it('creates a span with given properties', () => {
-    const parentSpan = new SentrySpan({ name: 'test', sampled: true });
+    const parentSpan = new MyTraceLightSpan({ name: 'test', sampled: true });
     const span = startAndEndSpan(parentSpan, 100, 200, {
       name: 'evaluation',
       op: 'script',
     })!;
 
     expect(span).toBeDefined();
-    expect(span).toBeInstanceOf(SentrySpan);
+    expect(span).toBeInstanceOf(MyTraceLightSpan);
     expect(spanToJSON(span).name).toBe('evaluation');
     expect(spanToJSON(span).attributes['sentry.op']).toBe('script');
     expect(spanToJSON(span).attributes['sentry.op']).toBe('script');
   });
 
   it('adjusts the start timestamp if child span starts before transaction', () => {
-    const parentSpan = new SentrySpan({ name: 'test', startTimestamp: 123, sampled: true });
+    const parentSpan = new MyTraceLightSpan({ name: 'test', startTimestamp: 123, sampled: true });
     const span = startAndEndSpan(parentSpan, 100, 200, {
       name: 'script.js',
       op: 'resource',
@@ -43,7 +43,7 @@ describe('startAndEndSpan()', () => {
   });
 
   it('does not adjust start timestamp if child span starts after transaction', () => {
-    const parentSpan = new SentrySpan({ name: 'test', startTimestamp: 123, sampled: true });
+    const parentSpan = new MyTraceLightSpan({ name: 'test', startTimestamp: 123, sampled: true });
     const span = startAndEndSpan(parentSpan, 150, 200, {
       name: 'script.js',
       op: 'resource',

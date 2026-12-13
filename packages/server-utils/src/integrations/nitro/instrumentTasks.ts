@@ -1,4 +1,4 @@
-import { getActiveSpan, startNewTrace, withIsolationScope } from '@sentry/core';
+import { getActiveSpan, startNewTrace, withIsolationScope } from '@mytracelight/core';
 import { captureNitroTaskError } from './captureErrors';
 import type { NitroTaskEvent, NitroTaskRegistry } from './nitroTypes';
 

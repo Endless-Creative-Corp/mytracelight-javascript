@@ -1,5 +1,5 @@
-import type { FeedbackFormData, FeedbackModalIntegration, IntegrationFn, User } from '@sentry/core';
-import { defineIntegration, getClient, getCurrentScope, getGlobalScope, getIsolationScope } from '@sentry/core';
+import type { FeedbackFormData, FeedbackModalIntegration, IntegrationFn, User } from '@mytracelight/core';
+import { defineIntegration, getClient, getCurrentScope, getGlobalScope, getIsolationScope } from '@mytracelight/core';
 import { h, render } from 'preact';
 import * as hooks from 'preact/hooks';
 import { DOCUMENT } from '../constants';
@@ -25,7 +25,7 @@ const _feedbackModalIntegration = ((): FeedbackModalIntegration => {
     setupOnce() {},
     createDialog: ({ options, screenshotIntegration, sendFeedback, shadow }) => {
       const shadowRoot = shadow as ShadowRoot;
-      const userKey = options.useSentryUser;
+      const userKey = options.useMyTraceLightUser;
       const user = getUser();
 
       const el = DOCUMENT.createElement('div');

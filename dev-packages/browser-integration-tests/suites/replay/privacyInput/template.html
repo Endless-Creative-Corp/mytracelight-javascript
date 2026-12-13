@@ -5,15 +5,15 @@
   </head>
   <body>
     <input id="input" />
-    <input id="input-masked" data-sentry-mask />
-    <input id="input-ignore" data-sentry-ignore />
+    <input id="input-masked" data-mytracelight-mask />
+    <input id="input-ignore" data-mytracelight-ignore />
 
     <textarea id="textarea"></textarea>
-    <textarea id="textarea-masked" data-sentry-mask></textarea>
-    <textarea id="textarea-ignore" data-sentry-ignore></textarea>
-    <input data-sentry-unmask autocomplete="cc-number" id="should-still-be-masked" />
+    <textarea id="textarea-masked" data-mytracelight-mask></textarea>
+    <textarea id="textarea-ignore" data-mytracelight-ignore></textarea>
+    <input data-mytracelight-unmask autocomplete="cc-number" id="should-still-be-masked" />
 
     <input type="submit" value="Submit form" />
-    <input data-sentry-unmask type="submit" value="Unmasked button" />
+    <input data-mytracelight-unmask type="submit" value="Unmasked button" />
   </body>
 </html>

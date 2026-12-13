@@ -101,7 +101,7 @@
                   "type": 2,
                   "tagName": "div",
                   "attributes": {
-                    "data-sentry-unmask": ""
+                    "data-mytracelight-unmask": ""
                   },
                   "childNodes": [
                     {

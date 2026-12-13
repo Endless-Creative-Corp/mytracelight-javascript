@@ -1,5 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
-import * as Sentry from '@sentry/nestjs';
+import * as MyTraceLight from '@mytracelight/nestjs';
 import { ExampleException } from './example.exception';
 
 @Controller('example-module')
@@ -18,8 +18,8 @@ export class ExampleController {
 
   @Get('/transaction')
   testTransaction() {
-    Sentry.startSpan({ name: 'test-span' }, () => {
-      Sentry.startSpan({ name: 'child-span' }, () => {});
+    MyTraceLight.startSpan({ name: 'test-span' }, () => {
+      MyTraceLight.startSpan({ name: 'child-span' }, () => {});
     });
   }
 }

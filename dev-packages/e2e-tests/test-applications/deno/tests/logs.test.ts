@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { waitForEnvelopeItem } from '@sentry-internal/test-utils';
-import type { SerializedLogContainer } from '@sentry/core';
+import { waitForEnvelopeItem } from '@mytracelight-internal/test-utils';
+import type { SerializedLogContainer } from '@mytracelight/core';
 
-test('should send logs via Sentry.logger', async ({ baseURL }) => {
+test('should send logs via MyTraceLight.logger', async ({ baseURL }) => {
   const logEnvelopePromise = waitForEnvelopeItem('deno', envelope => {
     return envelope[0].type === 'log' && (envelope[1] as SerializedLogContainer).items[0]?.level === 'debug';
   });

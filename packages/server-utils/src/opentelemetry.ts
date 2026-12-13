@@ -1,6 +1,6 @@
 import { isSpanContextValid, trace } from '@opentelemetry/api';
-import type { IntegrationFn } from '@sentry/core';
-import { defineIntegration, dsnFromString, SENTRY_API_VERSION, registerExternalPropagationContext } from '@sentry/core';
+import type { IntegrationFn } from '@mytracelight/core';
+import { defineIntegration, dsnFromString, MYTRACELIGHT_API_VERSION, registerExternalPropagationContext } from '@mytracelight/core';
 
 const INTEGRATION_NAME = 'OpenTelemetry' as const;
 
@@ -17,7 +17,7 @@ const _openTelemetryIntegration = (() => {
 
         // OpenTelemetry hands out a span wrapping `INVALID_SPAN_CONTEXT` when tracing is suppressed,
         // or when a span is started before a tracer provider is registered. Its ids are all zeroes,
-        // so fall back to the Sentry scope rather than stamping that onto everything we send.
+        // so fall back to the MyTraceLight scope rather than stamping that onto everything we send.
         const spanContext = activeSpan.spanContext();
         if (!isSpanContextValid(spanContext)) {
           return undefined;
@@ -31,23 +31,23 @@ const _openTelemetryIntegration = (() => {
 }) satisfies IntegrationFn;
 
 /**
- * Connects Sentry to an existing OpenTelemetry setup.
+ * Connects MyTraceLight to an existing OpenTelemetry setup.
  *
- * Everything Sentry sends that carries trace information (errors, logs, metrics and check-ins) is
+ * Everything MyTraceLight sends that carries trace information (errors, logs, metrics and check-ins) is
  * attached to the OpenTelemetry span that is active when it happens, so it shows up on the same
  * trace as the spans your OpenTelemetry SDK exports. Outgoing request propagation is left to your
  * OpenTelemetry propagator.
  *
- * An active Sentry span still takes precedence, so this only changes what happens when Sentry has no
+ * An active MyTraceLight span still takes precedence, so this only changes what happens when MyTraceLight has no
  * span of its own, which is the usual setup when OpenTelemetry owns tracing.
  *
- * This does not export any spans. Configure your own span exporter and point it at Sentry using
+ * This does not export any spans. Configure your own span exporter and point it at MyTraceLight using
  * {@link getOtlpTracesEndpoint}.
  */
 export const openTelemetryIntegration = /* @__PURE__ */ defineIntegration(_openTelemetryIntegration);
 
 /**
- * Builds the URL and auth headers for Sentry's OTLP traces endpoint, to configure an
+ * Builds the URL and auth headers for MyTraceLight's OTLP traces endpoint, to configure an
  * `OTLPTraceExporter` with.
  *
  * Returns `undefined` if the DSN cannot be parsed.
@@ -61,15 +61,15 @@ export const openTelemetryIntegration = /* @__PURE__ */ defineIntegration(_openT
  *
  * const provider = new NodeTracerProvider({
  *   spanProcessors: [
- *     new BatchSpanProcessor(new OTLPTraceExporter(Sentry.getOtlpTracesEndpoint('__DSN__'))),
+ *     new BatchSpanProcessor(new OTLPTraceExporter(MyTraceLight.getOtlpTracesEndpoint('__DSN__'))),
  *   ],
  * });
  *
  * provider.register();
  *
- * Sentry.init({
+ * MyTraceLight.init({
  *   dsn: '__DSN__',
- *   integrations: [Sentry.openTelemetryIntegration()],
+ *   integrations: [MyTraceLight.openTelemetryIntegration()],
  * });
  * ```
  */
@@ -86,7 +86,7 @@ export function getOtlpTracesEndpoint(dsn: string): { url: string; headers: Reco
   return {
     url: `${protocol}://${host}${portSuffix}${basePath}/api/${projectId}/integration/otlp/v1/traces/`,
     headers: {
-      'X-Sentry-Auth': `Sentry sentry_version=${SENTRY_API_VERSION}, sentry_key=${publicKey}`,
+      'X-Sentry-Auth': `Sentry sentry_version=${MYTRACELIGHT_API_VERSION}, sentry_key=${publicKey}`,
     },
   };
 }

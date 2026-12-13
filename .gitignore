@@ -17,10 +17,10 @@ scratch/
 *.tsbuildinfo
 # side effects of running AWS lambda layer zip action locally
 dist-serverless/
-sentry-node-serverless-*.zip
+mytracelight-node-serverless-*.zip
 # node tarballs
-packages/*/sentry-*.tgz
-dev-packages/test-utils/sentry-*.tgz
+packages/*/mytracelight-*.tgz
+dev-packages/test-utils/mytracelight-*.tgz
 .nxcache
 
 # logs

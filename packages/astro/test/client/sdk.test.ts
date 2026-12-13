@@ -1,18 +1,18 @@
-import type { BrowserClient } from '@sentry/browser';
-import { browserTracingIntegration, getActiveSpan, getClient, SDK_VERSION } from '@sentry/browser';
-import { getMainCarrier } from '@sentry/core';
-import * as SentryBrowser from '@sentry/browser';
+import type { BrowserClient } from '@mytracelight/browser';
+import { browserTracingIntegration, getActiveSpan, getClient, SDK_VERSION } from '@mytracelight/browser';
+import { getMainCarrier } from '@mytracelight/core';
+import * as MyTraceLightBrowser from '@mytracelight/browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { init } from '../../src/client/sdk';
 
-const browserInit = vi.spyOn(SentryBrowser, 'init');
+const browserInit = vi.spyOn(MyTraceLightBrowser, 'init');
 
-describe('Sentry client SDK', () => {
+describe('MyTraceLight client SDK', () => {
   describe('init', () => {
     afterEach(() => {
       vi.clearAllMocks();
 
-      getMainCarrier().__SENTRY__ = undefined;
+      getMainCarrier().__MYTRACELIGHT__ = undefined;
     });
 
     it('adds Astro metadata to the SDK options', () => {
@@ -26,11 +26,11 @@ describe('Sentry client SDK', () => {
           _metadata: {
             optionsSetByUser: [],
             sdk: {
-              name: 'sentry.javascript.astro',
+              name: 'mytracelight.javascript.astro',
               version: SDK_VERSION,
               packages: [
-                { name: 'npm:@sentry/astro', version: SDK_VERSION },
-                { name: 'npm:@sentry/browser', version: SDK_VERSION },
+                { name: 'npm:@mytracelight/astro', version: SDK_VERSION },
+                { name: 'npm:@mytracelight/browser', version: SDK_VERSION },
               ],
               settings: {
                 infer_ip: 'auto',
@@ -48,7 +48,7 @@ describe('Sentry client SDK', () => {
         ['no tracing option set', {}],
       ])('adds browserTracingIntegration if tracing is enabled via %s', (_, tracingOptions) => {
         init({
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
           ...tracingOptions,
         });
 
@@ -59,11 +59,11 @@ describe('Sentry client SDK', () => {
         expect(browserTracing).toBeDefined();
       });
 
-      it("doesn't add browserTracingIntegration if `__SENTRY_TRACING__` is set to false", () => {
-        (globalThis as any).__SENTRY_TRACING__ = false;
+      it("doesn't add browserTracingIntegration if `__MYTRACELIGHT_TRACING__` is set to false", () => {
+        (globalThis as any).__MYTRACELIGHT_TRACING__ = false;
 
         init({
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
           tracesSampleRate: 1,
         });
 
@@ -73,12 +73,12 @@ describe('Sentry client SDK', () => {
         expect(integrationsToInit).not.toContainEqual(expect.objectContaining({ name: 'BrowserTracing' }));
         expect(browserTracing).toBeUndefined();
 
-        delete (globalThis as any).__SENTRY_TRACING__;
+        delete (globalThis as any).__MYTRACELIGHT_TRACING__;
       });
 
       it('Overrides the automatically default browserTracingIntegration instance with a a user-provided browserTracingIntegration instance', () => {
         init({
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
           integrations: [
             browserTracingIntegration({ finalTimeout: 10, instrumentNavigation: false, instrumentPageLoad: false }),
           ],
@@ -94,14 +94,14 @@ describe('Sentry client SDK', () => {
     });
 
     it('passes the Astro route provider unless the user passed one', () => {
-      init({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+      init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
       expect(browserInit).toHaveBeenLastCalledWith(
         expect.objectContaining({ routeProvider: expect.objectContaining({ resolveRoute: expect.any(Function) }) }),
       );
 
-      getMainCarrier().__SENTRY__ = undefined;
+      getMainCarrier().__MYTRACELIGHT__ = undefined;
       const routeProvider = { resolveRoute: () => '/custom', resolveCurrentRoute: () => '/custom' };
-      init({ dsn: 'https://public@dsn.ingest.sentry.io/1337', routeProvider });
+      init({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', routeProvider });
       expect(browserInit).toHaveBeenLastCalledWith(expect.objectContaining({ routeProvider }));
     });
 

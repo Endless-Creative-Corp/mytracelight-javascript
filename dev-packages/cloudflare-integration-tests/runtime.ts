@@ -1,4 +1,4 @@
-import { parseSemver } from '@sentry/core';
+import { parseSemver } from '@mytracelight/core';
 import { createRequire } from 'module';
 
 // `wrangler dev` runs the workerd that its own miniflare depends on.

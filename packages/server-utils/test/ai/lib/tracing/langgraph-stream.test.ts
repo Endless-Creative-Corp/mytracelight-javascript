@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getMainCarrier, setCurrentClient, spanToStaticSpanJSON, startSpan } from '@sentry/core';
-import type { Span } from '@sentry/core';
+import { getMainCarrier, setCurrentClient, spanToStaticSpanJSON, startSpan } from '@mytracelight/core';
+import type { Span } from '@mytracelight/core';
 import { GEN_AI_RESPONSE_STREAMING, GEN_AI_RESPONSE_TEXT } from '@sentry/conventions/attributes';
 import { GEN_AI_INVOKE_AGENT } from '@sentry/conventions/op';
 import {
@@ -56,9 +56,9 @@ describe('LangGraph stream() agent span', () => {
   let endedSpans: Span[];
 
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
     const client = new TestClient(
-      getDefaultTestClientOptions({ dsn: 'https://public@dsn.ingest.sentry.io/1337', tracesSampleRate: 1 }),
+      getDefaultTestClientOptions({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', tracesSampleRate: 1 }),
     );
     setCurrentClient(client);
     client.init();
@@ -67,11 +67,11 @@ describe('LangGraph stream() agent span', () => {
   });
 
   afterEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
-  function instrument<T extends object>(graph: T, options = {}, sentryCallbackHandler?: unknown): T {
-    instrumentCompiledGraph(graph, { name: 'weather_graph' }, options, undefined, sentryCallbackHandler);
+  function instrument<T extends object>(graph: T, options = {}, mytracelightCallbackHandler?: unknown): T {
+    instrumentCompiledGraph(graph, { name: 'weather_graph' }, options, undefined, mytracelightCallbackHandler);
     return graph;
   }
 
@@ -338,7 +338,7 @@ describe('LangGraph stream() agent span', () => {
     expect(agentSpans()).toHaveLength(1);
   });
 
-  it('leaves the caller config untouched in invoke() and stream() when the Sentry handler is injected', async () => {
+  it('leaves the caller config untouched in invoke() and stream() when the MyTraceLight handler is injected', async () => {
     const graph = instrument(
       {
         ...createGraph(emit => {
@@ -355,7 +355,7 @@ describe('LangGraph stream() agent span', () => {
         },
       },
       {},
-      { name: 'SentryCallbackHandler' },
+      { name: 'MyTraceLightCallbackHandler' },
     );
     const config = { configurable: { thread_id: 't1' } };
 

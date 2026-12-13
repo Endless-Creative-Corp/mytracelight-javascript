@@ -1,4 +1,4 @@
-import { _INTERNAL_getReleaseMetaTag as getReleaseMetaTag } from '@sentry/core/server';
+import { _INTERNAL_getReleaseMetaTag as getReleaseMetaTag } from '@mytracelight/core/server';
 
 const HEAD_OPENING_TAG = /<head(?:\s[^>]*)?>/i;
 

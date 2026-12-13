@@ -1,4 +1,4 @@
-import type * as Rewriter from '@sentry/bundler-plugins/rewriter';
+import type * as Rewriter from '@mytracelight/bundler-plugins/rewriter';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ComponentAnnotationLoaderOptions } from '../../../src/config/loaders/componentAnnotationLoader';
 import componentAnnotationLoader from '../../../src/config/loaders/componentAnnotationLoader';
@@ -6,14 +6,14 @@ import type { LoaderThis } from '../../../src/config/loaders/types';
 
 const { createCallSiteRewriterSpy } = vi.hoisted(() => ({ createCallSiteRewriterSpy: vi.fn() }));
 
-vi.mock('@sentry/bundler-plugins/rewriter', async importOriginal => {
+vi.mock('@mytracelight/bundler-plugins/rewriter', async importOriginal => {
   const actual = await importOriginal<typeof Rewriter>();
   createCallSiteRewriterSpy.mockImplementation(actual.createCallSiteRewriter);
   return { ...actual, createCallSiteRewriter: createCallSiteRewriterSpy };
 });
 
 const COMPONENT = 'export function Button() {\n  return <div>hello</div>;\n}\n';
-const ANNOTATED_DIV = '<div data-sentry-component="Button" data-sentry-source-file="Button.tsx">';
+const ANNOTATED_DIV = '<div data-mytracelight-component="Button" data-mytracelight-source-file="Button.tsx">';
 
 type LoaderContext = LoaderThis<ComponentAnnotationLoaderOptions> & {
   callback: ReturnType<typeof vi.fn>;
@@ -121,7 +121,7 @@ describe('componentAnnotationLoader', () => {
     expect(createCallSiteRewriterSpy).toHaveBeenCalledTimes(2);
     expect(second.callback).toHaveBeenCalledWith(
       null,
-      expect.stringContaining('data-sentry-source-file="Other.tsx"'),
+      expect.stringContaining('data-mytracelight-source-file="Other.tsx"'),
       expect.anything(),
     );
   });

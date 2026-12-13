@@ -1,6 +1,6 @@
 import type { AnyExportedHandler } from '../../types';
 import type { env as cloudflareEnv, WorkerEntrypoint } from 'cloudflare:workers';
-import { captureException, withIsolationScope } from '@sentry/core';
+import { captureException, withIsolationScope } from '@mytracelight/core';
 import type { CloudflareOptions } from '../../client';
 import { flushAndDispose } from '../../flush';
 import { ensureInstrumented } from '../../instrument';
@@ -9,7 +9,7 @@ import { addCloudResourceContext } from '../../scope-utils';
 import { init } from '../../sdk';
 import { instrumentContext } from '../../utils/instrumentContext';
 import { setInvocationState } from '../../utils/invocationContext';
-import { type UncheckedMethod } from '../../wrapMethodWithSentry';
+import { type UncheckedMethod } from '../../wrapMethodWithMyTraceLight';
 import { instrumentEnv } from './instrumentEnv';
 
 type TailMethod = 'tail' | 'trace' | 'tailStream';
@@ -24,7 +24,7 @@ const MECHANISM_TYPES: Record<TailMethod, string> = {
 };
 
 /**
- * Core tail handler logic - wraps execution with Sentry instrumentation.
+ * Core tail handler logic - wraps execution with MyTraceLight instrumentation.
  * Note: tail handlers don't create spans, just error capture.
  */
 function wrapTailHandler(

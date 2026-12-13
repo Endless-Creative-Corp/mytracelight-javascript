@@ -1,12 +1,12 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { getReplaySnapshot, shouldSkipReplayTest, waitForReplayRequest } from '../../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest('sets up canvas when adding ReplayCanvas integration first', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('sets up canvas when adding ReplayCanvas integration first', async ({ getLocalTestUrl, page }) => {
   if ((process.env.PW_BUNDLE || '').startsWith('bundle')) {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
   const reqPromise0 = waitForReplayRequest(page, 0);

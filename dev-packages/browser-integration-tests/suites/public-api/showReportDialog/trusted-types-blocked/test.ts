@@ -1,10 +1,10 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 
-sentryTest(
+mytracelightTest(
   'calls `onError` instead of throwing when the Trusted Types policy is not allowed',
   async ({ browserName, getLocalTestUrl, page }) => {
-    sentryTest.skip(browserName !== 'chromium', 'Not all tested browser versions enforce Trusted Types');
+    mytracelightTest.skip(browserName !== 'chromium', 'Not all tested browser versions enforce Trusted Types');
 
     const url = await getLocalTestUrl({ testDir: __dirname });
 

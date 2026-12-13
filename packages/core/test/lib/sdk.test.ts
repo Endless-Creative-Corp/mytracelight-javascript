@@ -25,7 +25,7 @@ export class MockIntegration implements Integration {
 
 describe('SDK', () => {
   beforeEach(() => {
-    global.__SENTRY__ = {};
+    global.__MYTRACELIGHT__ = {};
     installedIntegrations.splice(0);
   });
 
@@ -123,7 +123,7 @@ describe('SDK', () => {
         const second = initAndBind(TestClient, getDefaultTestClientOptions({ dsn: PUBLIC_DSN }));
 
         expect(warnSpy).toHaveBeenCalledTimes(1);
-        expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('`Sentry.init()` was called more than once'));
+        expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('`MyTraceLight.init()` was called more than once'));
         expect(second).not.toBe(first);
         expect(getClient()).toBe(second);
       });
@@ -161,7 +161,7 @@ describe('SDK', () => {
 
 describe('isClientClosed', () => {
   beforeEach(() => {
-    global.__SENTRY__ = {};
+    global.__MYTRACELIGHT__ = {};
   });
 
   test('returns false for a client that was not closed', () => {
@@ -212,7 +212,7 @@ describe('isClientClosed', () => {
 
 describe('close', () => {
   beforeEach(() => {
-    global.__SENTRY__ = {};
+    global.__MYTRACELIGHT__ = {};
   });
 
   test('unbinds the closed client', async () => {

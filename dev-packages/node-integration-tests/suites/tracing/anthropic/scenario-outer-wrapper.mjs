@@ -1,7 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
-import { anthropicMessageStream, startMockServer, streamSseEvents } from '@sentry-internal/node-integration-tests';
+import { anthropicMessageStream, startMockServer, streamSseEvents } from '@mytracelight-internal/node-integration-tests';
 
 function startMockAnthropicServer() {
   const app = express();
@@ -33,7 +33,7 @@ function wrapClient(client) {
           }
           const originalCreate = Reflect.get(messages, messagesProp, messagesReceiver);
           return function (...args) {
-            Sentry.captureMessage('third-party wrapper observed messages.create');
+            MyTraceLight.captureMessage('third-party wrapper observed messages.create');
             return originalCreate.apply(this, args);
           };
         },
@@ -45,7 +45,7 @@ function wrapClient(client) {
 async function run() {
   const server = await startMockAnthropicServer();
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     const client = wrapClient(
       new Anthropic({
         apiKey: 'mock-api-key',
@@ -62,7 +62,7 @@ async function run() {
     }
   });
 
-  await Sentry.flush(2000);
+  await MyTraceLight.flush(2000);
 
   server.close();
 }

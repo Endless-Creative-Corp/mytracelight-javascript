@@ -4,7 +4,7 @@ import { Scope } from '../scope';
 import { SUPPRESS_TRACING_KEY } from '../tracing/constants';
 import { chainAndCopyPromiseLike } from '../utils/chain-and-copy-promiselike';
 import { isThenable } from '../utils/is';
-import { getMainCarrier, getSentryCarrier } from './../carrier';
+import { getMainCarrier, getMyTraceLightCarrier } from './../carrier';
 import type { AsyncContextStrategy } from './types';
 
 interface Layer {
@@ -121,9 +121,9 @@ export class AsyncContextStack {
  */
 function getAsyncContextStack(): AsyncContextStack {
   const registry = getMainCarrier();
-  const sentry = getSentryCarrier(registry);
+  const mytracelight = getMyTraceLightCarrier(registry);
 
-  return (sentry.stack = sentry.stack || new AsyncContextStack(getDefaultCurrentScope(), getDefaultIsolationScope()));
+  return (mytracelight.stack = mytracelight.stack || new AsyncContextStack(getDefaultCurrentScope(), getDefaultIsolationScope()));
 }
 
 function withScope<T>(callback: (scope: Scope) => T): T {

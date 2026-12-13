@@ -1,9 +1,9 @@
 import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequest, shouldSkipTracingTest } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
 async function mockSupabaseRoute(page: Page) {
   await page.route('**/rest/v1/todos**', route => {
@@ -22,10 +22,10 @@ async function mockSupabaseRoute(page: Page) {
 const bundle = process.env.PW_BUNDLE || '';
 // We only want to run this in non-CDN bundle mode
 if (bundle.startsWith('bundle')) {
-  sentryTest.skip();
+  mytracelightTest.skip();
 }
 
-sentryTest('should capture Supabase database operation breadcrumbs', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should capture Supabase database operation breadcrumbs', async ({ getLocalTestUrl, page }) => {
   await mockSupabaseRoute(page);
 
   const url = await getLocalTestUrl({ testDir: __dirname });
@@ -46,7 +46,7 @@ sentryTest('should capture Supabase database operation breadcrumbs', async ({ ge
   });
 });
 
-sentryTest('should capture multiple Supabase operations in sequence', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should capture multiple Supabase operations in sequence', async ({ getLocalTestUrl, page }) => {
   await mockSupabaseRoute(page);
 
   const url = await getLocalTestUrl({ testDir: __dirname });
@@ -58,7 +58,7 @@ sentryTest('should capture multiple Supabase operations in sequence', async ({ g
   expect(supabaseBreadcrumbs?.map(breadcrumb => breadcrumb.category)).toEqual(['db.insert', 'db.select']);
 });
 
-sentryTest('should include correct data payload in Supabase breadcrumbs', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should include correct data payload in Supabase breadcrumbs', async ({ getLocalTestUrl, page }) => {
   await mockSupabaseRoute(page);
 
   const url = await getLocalTestUrl({ testDir: __dirname });

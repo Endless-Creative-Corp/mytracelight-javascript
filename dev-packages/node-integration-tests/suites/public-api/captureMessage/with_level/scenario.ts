@@ -1,16 +1,16 @@
-import * as Sentry from '@sentry/node';
-import { loggingTransport } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { loggingTransport } from '@mytracelight-internal/node-integration-tests';
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   release: '1.0',
   transport: loggingTransport,
   attachStacktrace: false,
 });
 
-Sentry.captureMessage('debug_message', 'debug');
-Sentry.captureMessage('info_message', 'info');
-Sentry.captureMessage('warning_message', 'warning');
-Sentry.captureMessage('error_message', 'error');
-Sentry.captureMessage('fatal_message', 'fatal');
-Sentry.captureMessage('log_message', 'log');
+MyTraceLight.captureMessage('debug_message', 'debug');
+MyTraceLight.captureMessage('info_message', 'info');
+MyTraceLight.captureMessage('warning_message', 'warning');
+MyTraceLight.captureMessage('error_message', 'error');
+MyTraceLight.captureMessage('fatal_message', 'fatal');
+MyTraceLight.captureMessage('log_message', 'log');

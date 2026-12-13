@@ -1,4 +1,4 @@
-import { loadModule } from '@sentry/core/server';
+import { loadModule } from '@mytracelight/core/server';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -10,9 +10,9 @@ import {
   stripSourceMappingURLComments,
 } from '../../src/config/handleRunAfterProductionCompile';
 import { setSdkDeletesSourceMaps } from '../../src/config/sourceMapOptions';
-import type { SentryBuildOptions } from '../../src/config/types';
+import type { MyTraceLightBuildOptions } from '../../src/config/types';
 
-vi.mock('@sentry/core/server', async importOriginal => ({
+vi.mock('@mytracelight/core/server', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   loadModule: vi.fn(),
 }));
@@ -26,8 +26,8 @@ vi.mock('../../src/config/getBuildPluginOptions', () => ({
 }));
 
 describe('handleRunAfterProductionCompile', () => {
-  const mockCreateSentryBuildPluginManager = vi.fn();
-  const mockSentryBuildPluginManager = {
+  const mockCreateMyTraceLightBuildPluginManager = vi.fn();
+  const mockMyTraceLightBuildPluginManager = {
     telemetry: {
       emitBundlerPluginExecutionSignal: vi.fn().mockResolvedValue(undefined),
     },
@@ -37,7 +37,7 @@ describe('handleRunAfterProductionCompile', () => {
     deleteArtifacts: vi.fn().mockResolvedValue(undefined),
   };
 
-  const mockSentryBuildOptions: SentryBuildOptions = {
+  const mockMyTraceLightBuildOptions: MyTraceLightBuildOptions = {
     org: 'test-org',
     project: 'test-project',
     authToken: 'test-token',
@@ -45,9 +45,9 @@ describe('handleRunAfterProductionCompile', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    mockCreateSentryBuildPluginManager.mockReturnValue(mockSentryBuildPluginManager);
+    mockCreateMyTraceLightBuildPluginManager.mockReturnValue(mockMyTraceLightBuildPluginManager);
     (loadModule as any).mockReturnValue({
-      createSentryBuildPluginManager: mockCreateSentryBuildPluginManager,
+      createMyTraceLightBuildPluginManager: mockCreateMyTraceLightBuildPluginManager,
     });
   });
 
@@ -59,29 +59,29 @@ describe('handleRunAfterProductionCompile', () => {
           distDir: '/path/to/.next',
           buildTool: 'turbopack',
         },
-        mockSentryBuildOptions,
+        mockMyTraceLightBuildOptions,
       );
 
-      expect(mockSentryBuildPluginManager.telemetry.emitBundlerPluginExecutionSignal).toHaveBeenCalledTimes(1);
-      expect(mockSentryBuildPluginManager.createRelease).toHaveBeenCalledTimes(1);
-      expect(mockSentryBuildPluginManager.injectDebugIds).toHaveBeenCalledWith(['/path/to/.next']);
-      expect(mockSentryBuildPluginManager.uploadSourcemaps).toHaveBeenCalledWith(['/path/to/.next'], {
+      expect(mockMyTraceLightBuildPluginManager.telemetry.emitBundlerPluginExecutionSignal).toHaveBeenCalledTimes(1);
+      expect(mockMyTraceLightBuildPluginManager.createRelease).toHaveBeenCalledTimes(1);
+      expect(mockMyTraceLightBuildPluginManager.injectDebugIds).toHaveBeenCalledWith(['/path/to/.next']);
+      expect(mockMyTraceLightBuildPluginManager.uploadSourcemaps).toHaveBeenCalledWith(['/path/to/.next'], {
         prepareArtifacts: false,
       });
-      expect(mockSentryBuildPluginManager.deleteArtifacts).toHaveBeenCalledTimes(1);
+      expect(mockMyTraceLightBuildPluginManager.deleteArtifacts).toHaveBeenCalledTimes(1);
     });
 
-    it('calls createSentryBuildPluginManager with correct options', async () => {
+    it('calls createMyTraceLightBuildPluginManager with correct options', async () => {
       await handleRunAfterProductionCompile(
         {
           releaseName: 'test-release',
           distDir: '/path/to/.next',
           buildTool: 'turbopack',
         },
-        mockSentryBuildOptions,
+        mockMyTraceLightBuildOptions,
       );
 
-      expect(mockCreateSentryBuildPluginManager).toHaveBeenCalledWith(
+      expect(mockCreateMyTraceLightBuildPluginManager).toHaveBeenCalledWith(
         expect.objectContaining({
           org: 'test-org',
           project: 'test-project',
@@ -89,7 +89,7 @@ describe('handleRunAfterProductionCompile', () => {
         }),
         {
           buildTool: 'turbopack',
-          loggerPrefix: '[@sentry/nextjs - After Production Compile]',
+          loggerPrefix: '[@mytracelight/nextjs - After Production Compile]',
         },
       );
     });
@@ -98,7 +98,7 @@ describe('handleRunAfterProductionCompile', () => {
       const consoleSpy = vi.spyOn(console, 'debug').mockImplementation(() => {});
 
       const debugOptions = {
-        ...mockSentryBuildOptions,
+        ...mockMyTraceLightBuildOptions,
         debug: true,
       };
 
@@ -111,7 +111,7 @@ describe('handleRunAfterProductionCompile', () => {
         debugOptions,
       );
 
-      expect(consoleSpy).toHaveBeenCalledWith('[@sentry/nextjs] Running runAfterProductionCompile logic.');
+      expect(consoleSpy).toHaveBeenCalledWith('[@mytracelight/nextjs] Running runAfterProductionCompile logic.');
 
       consoleSpy.mockRestore();
     });
@@ -125,23 +125,23 @@ describe('handleRunAfterProductionCompile', () => {
           distDir: '/path/to/.next',
           buildTool: 'webpack',
         },
-        mockSentryBuildOptions,
+        mockMyTraceLightBuildOptions,
       );
 
-      expect(mockSentryBuildPluginManager.telemetry.emitBundlerPluginExecutionSignal).toHaveBeenCalledTimes(1);
-      expect(mockSentryBuildPluginManager.createRelease).toHaveBeenCalledTimes(1);
-      expect(mockSentryBuildPluginManager.injectDebugIds).toHaveBeenCalledWith(['/path/to/.next']);
-      expect(mockSentryBuildPluginManager.uploadSourcemaps).toHaveBeenCalledWith(['/path/to/.next'], {
+      expect(mockMyTraceLightBuildPluginManager.telemetry.emitBundlerPluginExecutionSignal).toHaveBeenCalledTimes(1);
+      expect(mockMyTraceLightBuildPluginManager.createRelease).toHaveBeenCalledTimes(1);
+      expect(mockMyTraceLightBuildPluginManager.injectDebugIds).toHaveBeenCalledWith(['/path/to/.next']);
+      expect(mockMyTraceLightBuildPluginManager.uploadSourcemaps).toHaveBeenCalledWith(['/path/to/.next'], {
         prepareArtifacts: false,
       });
-      expect(mockSentryBuildPluginManager.deleteArtifacts).toHaveBeenCalledTimes(1);
+      expect(mockMyTraceLightBuildPluginManager.deleteArtifacts).toHaveBeenCalledTimes(1);
     });
 
     it('logs debug message for webpack builds when debug is enabled', async () => {
       const consoleSpy = vi.spyOn(console, 'debug').mockImplementation(() => {});
 
       const debugOptions = {
-        ...mockSentryBuildOptions,
+        ...mockMyTraceLightBuildOptions,
         debug: true,
       };
 
@@ -154,7 +154,7 @@ describe('handleRunAfterProductionCompile', () => {
         debugOptions,
       );
 
-      expect(consoleSpy).toHaveBeenCalledWith('[@sentry/nextjs] Running runAfterProductionCompile logic.');
+      expect(consoleSpy).toHaveBeenCalledWith('[@mytracelight/nextjs] Running runAfterProductionCompile logic.');
 
       consoleSpy.mockRestore();
     });
@@ -171,18 +171,18 @@ describe('handleRunAfterProductionCompile', () => {
           distDir: '/path/to/.next',
           buildTool: 'turbopack',
         },
-        mockSentryBuildOptions,
+        mockMyTraceLightBuildOptions,
       );
 
       expect(consoleWarnSpy).toHaveBeenCalledWith(
-        '[@sentry/nextjs] Could not load build manager package. Will not run runAfterProductionCompile logic.',
+        '[@mytracelight/nextjs] Could not load build manager package. Will not run runAfterProductionCompile logic.',
       );
-      expect(mockCreateSentryBuildPluginManager).not.toHaveBeenCalled();
+      expect(mockCreateMyTraceLightBuildPluginManager).not.toHaveBeenCalled();
 
       consoleWarnSpy.mockRestore();
     });
 
-    it('handles missing createSentryBuildPluginManager export gracefully', async () => {
+    it('handles missing createMyTraceLightBuildPluginManager export gracefully', async () => {
       (loadModule as any).mockReturnValue({});
       const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
@@ -192,20 +192,20 @@ describe('handleRunAfterProductionCompile', () => {
           distDir: '/path/to/.next',
           buildTool: 'turbopack',
         },
-        mockSentryBuildOptions,
+        mockMyTraceLightBuildOptions,
       );
 
       expect(consoleWarnSpy).toHaveBeenCalledWith(
-        '[@sentry/nextjs] Could not load build manager package. Will not run runAfterProductionCompile logic.',
+        '[@mytracelight/nextjs] Could not load build manager package. Will not run runAfterProductionCompile logic.',
       );
-      expect(mockCreateSentryBuildPluginManager).not.toHaveBeenCalled();
+      expect(mockCreateMyTraceLightBuildPluginManager).not.toHaveBeenCalled();
 
       consoleWarnSpy.mockRestore();
     });
 
     it('propagates errors from build plugin manager operations', async () => {
       const mockError = new Error('Test error');
-      mockSentryBuildPluginManager.createRelease.mockRejectedValue(mockError);
+      mockMyTraceLightBuildPluginManager.createRelease.mockRejectedValue(mockError);
 
       await expect(
         handleRunAfterProductionCompile(
@@ -214,7 +214,7 @@ describe('handleRunAfterProductionCompile', () => {
             distDir: '/path/to/.next',
             buildTool: 'turbopack',
           },
-          mockSentryBuildOptions,
+          mockMyTraceLightBuildOptions,
         ),
       ).rejects.toThrow('Test error');
     });
@@ -224,19 +224,19 @@ describe('handleRunAfterProductionCompile', () => {
     it('executes build steps in correct order', async () => {
       const executionOrder: string[] = [];
 
-      mockSentryBuildPluginManager.telemetry.emitBundlerPluginExecutionSignal.mockImplementation(async () => {
+      mockMyTraceLightBuildPluginManager.telemetry.emitBundlerPluginExecutionSignal.mockImplementation(async () => {
         executionOrder.push('telemetry');
       });
-      mockSentryBuildPluginManager.createRelease.mockImplementation(async () => {
+      mockMyTraceLightBuildPluginManager.createRelease.mockImplementation(async () => {
         executionOrder.push('createRelease');
       });
-      mockSentryBuildPluginManager.injectDebugIds.mockImplementation(async () => {
+      mockMyTraceLightBuildPluginManager.injectDebugIds.mockImplementation(async () => {
         executionOrder.push('injectDebugIds');
       });
-      mockSentryBuildPluginManager.uploadSourcemaps.mockImplementation(async () => {
+      mockMyTraceLightBuildPluginManager.uploadSourcemaps.mockImplementation(async () => {
         executionOrder.push('uploadSourcemaps');
       });
-      mockSentryBuildPluginManager.deleteArtifacts.mockImplementation(async () => {
+      mockMyTraceLightBuildPluginManager.deleteArtifacts.mockImplementation(async () => {
         executionOrder.push('deleteArtifacts');
       });
 
@@ -246,7 +246,7 @@ describe('handleRunAfterProductionCompile', () => {
           distDir: '/path/to/.next',
           buildTool: 'turbopack',
         },
-        mockSentryBuildOptions,
+        mockMyTraceLightBuildOptions,
       );
 
       expect(executionOrder).toEqual([
@@ -261,8 +261,8 @@ describe('handleRunAfterProductionCompile', () => {
 
   describe('sourcemaps disabled', () => {
     it('skips debug ID injection when sourcemaps.disable is true', async () => {
-      const optionsWithDisabledSourcemaps: SentryBuildOptions = {
-        ...mockSentryBuildOptions,
+      const optionsWithDisabledSourcemaps: MyTraceLightBuildOptions = {
+        ...mockMyTraceLightBuildOptions,
         sourcemaps: {
           disable: true,
         },
@@ -277,13 +277,13 @@ describe('handleRunAfterProductionCompile', () => {
         optionsWithDisabledSourcemaps,
       );
 
-      expect(mockSentryBuildPluginManager.injectDebugIds).not.toHaveBeenCalled();
-      expect(mockSentryBuildPluginManager.uploadSourcemaps).toHaveBeenCalled();
+      expect(mockMyTraceLightBuildPluginManager.injectDebugIds).not.toHaveBeenCalled();
+      expect(mockMyTraceLightBuildPluginManager.uploadSourcemaps).toHaveBeenCalled();
     });
 
     it('still injects debug IDs when sourcemaps.disable is false', async () => {
-      const optionsWithEnabledSourcemaps: SentryBuildOptions = {
-        ...mockSentryBuildOptions,
+      const optionsWithEnabledSourcemaps: MyTraceLightBuildOptions = {
+        ...mockMyTraceLightBuildOptions,
         sourcemaps: {
           disable: false,
         },
@@ -298,7 +298,7 @@ describe('handleRunAfterProductionCompile', () => {
         optionsWithEnabledSourcemaps,
       );
 
-      expect(mockSentryBuildPluginManager.injectDebugIds).toHaveBeenCalledWith(['/path/to/.next']);
+      expect(mockMyTraceLightBuildPluginManager.injectDebugIds).toHaveBeenCalledWith(['/path/to/.next']);
     });
 
     it('still injects debug IDs when sourcemaps option is undefined', async () => {
@@ -308,10 +308,10 @@ describe('handleRunAfterProductionCompile', () => {
           distDir: '/path/to/.next',
           buildTool: 'turbopack',
         },
-        mockSentryBuildOptions,
+        mockMyTraceLightBuildOptions,
       );
 
-      expect(mockSentryBuildPluginManager.injectDebugIds).toHaveBeenCalledWith(['/path/to/.next']);
+      expect(mockMyTraceLightBuildPluginManager.injectDebugIds).toHaveBeenCalledWith(['/path/to/.next']);
     });
   });
 
@@ -337,7 +337,7 @@ describe('handleRunAfterProductionCompile', () => {
           buildTool: 'turbopack',
         },
         {
-          ...mockSentryBuildOptions,
+          ...mockMyTraceLightBuildOptions,
           sourcemaps: { deleteSourcemapsAfterUpload: true },
         },
       );
@@ -349,8 +349,8 @@ describe('handleRunAfterProductionCompile', () => {
     });
 
     it('strips sourceMappingURL comments for turbopack builds when the SDK turned deletion on', async () => {
-      const sentryBuildOptions: SentryBuildOptions = { ...mockSentryBuildOptions, sourcemaps: {} };
-      setSdkDeletesSourceMaps(sentryBuildOptions);
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = { ...mockMyTraceLightBuildOptions, sourcemaps: {} };
+      setSdkDeletesSourceMaps(mytracelightBuildOptions);
 
       await handleRunAfterProductionCompile(
         {
@@ -358,7 +358,7 @@ describe('handleRunAfterProductionCompile', () => {
           distDir: '/path/to/.next',
           buildTool: 'turbopack',
         },
-        sentryBuildOptions,
+        mytracelightBuildOptions,
       );
 
       expect(readdirSpy).toHaveBeenCalledWith(
@@ -375,7 +375,7 @@ describe('handleRunAfterProductionCompile', () => {
           buildTool: 'webpack',
         },
         {
-          ...mockSentryBuildOptions,
+          ...mockMyTraceLightBuildOptions,
           sourcemaps: { deleteSourcemapsAfterUpload: true },
         },
       );
@@ -391,7 +391,7 @@ describe('handleRunAfterProductionCompile', () => {
           buildTool: 'turbopack',
         },
         {
-          ...mockSentryBuildOptions,
+          ...mockMyTraceLightBuildOptions,
           sourcemaps: { deleteSourcemapsAfterUpload: false },
         },
       );
@@ -406,7 +406,7 @@ describe('handleRunAfterProductionCompile', () => {
           distDir: '/path/to/.next',
           buildTool: 'turbopack',
         },
-        mockSentryBuildOptions,
+        mockMyTraceLightBuildOptions,
       );
 
       expect(readdirSpy).not.toHaveBeenCalled();
@@ -421,7 +421,7 @@ describe('handleRunAfterProductionCompile', () => {
           sriEnabled: true,
         },
         {
-          ...mockSentryBuildOptions,
+          ...mockMyTraceLightBuildOptions,
           // user-provided assets skip the uncovered-source-map check, which also reads the static dir
           sourcemaps: { deleteSourcemapsAfterUpload: true, assets: ['.next/static'] },
         },
@@ -439,7 +439,7 @@ describe('handleRunAfterProductionCompile', () => {
           sriEnabled: false,
         },
         {
-          ...mockSentryBuildOptions,
+          ...mockMyTraceLightBuildOptions,
           sourcemaps: { deleteSourcemapsAfterUpload: true },
         },
       );
@@ -484,7 +484,7 @@ describe('handleRunAfterProductionCompile', () => {
           buildTool: 'turbopack',
         },
         {
-          ...mockSentryBuildOptions,
+          ...mockMyTraceLightBuildOptions,
           sourcemaps: { deleteSourcemapsAfterUpload: true },
         },
       );
@@ -503,7 +503,7 @@ describe('handleRunAfterProductionCompile', () => {
           buildTool: 'turbopack',
         },
         {
-          ...mockSentryBuildOptions,
+          ...mockMyTraceLightBuildOptions,
           sourcemaps: { deleteSourcemapsAfterUpload: true },
         },
       );
@@ -521,7 +521,7 @@ describe('handleRunAfterProductionCompile', () => {
           buildTool: 'turbopack',
         },
         {
-          ...mockSentryBuildOptions,
+          ...mockMyTraceLightBuildOptions,
           sourcemaps: { deleteSourcemapsAfterUpload: true },
         },
       );
@@ -539,7 +539,7 @@ describe('handleRunAfterProductionCompile', () => {
           buildTool: 'turbopack',
         },
         {
-          ...mockSentryBuildOptions,
+          ...mockMyTraceLightBuildOptions,
           sourcemaps: { deleteSourcemapsAfterUpload: false },
         },
       );
@@ -557,7 +557,7 @@ describe('handleRunAfterProductionCompile', () => {
           buildTool: 'webpack',
         },
         {
-          ...mockSentryBuildOptions,
+          ...mockMyTraceLightBuildOptions,
           sourcemaps: { deleteSourcemapsAfterUpload: true },
         },
       );
@@ -585,7 +585,7 @@ describe('handleRunAfterProductionCompile', () => {
           buildTool: 'turbopack',
         },
         {
-          ...mockSentryBuildOptions,
+          ...mockMyTraceLightBuildOptions,
           sourcemaps: { deleteSourcemapsAfterUpload: true },
         },
       );
@@ -603,7 +603,7 @@ describe('handleRunAfterProductionCompile', () => {
           buildTool: 'turbopack',
         },
         {
-          ...mockSentryBuildOptions,
+          ...mockMyTraceLightBuildOptions,
           sourcemaps: {
             deleteSourcemapsAfterUpload: true,
             assets: ['.next/server', '.next/static'],
@@ -625,11 +625,11 @@ describe('handleRunAfterProductionCompile', () => {
           distDir: customDistDir,
           buildTool: 'turbopack',
         },
-        mockSentryBuildOptions,
+        mockMyTraceLightBuildOptions,
       );
 
-      expect(mockSentryBuildPluginManager.injectDebugIds).toHaveBeenCalledWith([customDistDir]);
-      expect(mockSentryBuildPluginManager.uploadSourcemaps).toHaveBeenCalledWith([customDistDir], {
+      expect(mockMyTraceLightBuildPluginManager.injectDebugIds).toHaveBeenCalledWith([customDistDir]);
+      expect(mockMyTraceLightBuildPluginManager.uploadSourcemaps).toHaveBeenCalledWith([customDistDir], {
         prepareArtifacts: false,
       });
     });
@@ -643,11 +643,11 @@ describe('handleRunAfterProductionCompile', () => {
           distDir: relativeDistDir,
           buildTool: 'turbopack',
         },
-        mockSentryBuildOptions,
+        mockMyTraceLightBuildOptions,
       );
 
-      expect(mockSentryBuildPluginManager.injectDebugIds).toHaveBeenCalledWith([relativeDistDir]);
-      expect(mockSentryBuildPluginManager.uploadSourcemaps).toHaveBeenCalledWith([relativeDistDir], {
+      expect(mockMyTraceLightBuildPluginManager.injectDebugIds).toHaveBeenCalledWith([relativeDistDir]);
+      expect(mockMyTraceLightBuildPluginManager.uploadSourcemaps).toHaveBeenCalledWith([relativeDistDir], {
         prepareArtifacts: false,
       });
     });
@@ -658,7 +658,7 @@ describe('stripSourceMappingURLComments', () => {
   let tmpDir: string;
 
   beforeEach(async () => {
-    tmpDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'sentry-test-'));
+    tmpDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'mytracelight-test-'));
     await fs.promises.mkdir(path.join(tmpDir, 'chunks'), { recursive: true });
   });
 

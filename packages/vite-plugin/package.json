@@ -1,13 +1,13 @@
 {
-  "name": "@sentry/vite-plugin",
+  "name": "@mytracelight/vite-plugin",
   "version": "11.27.0",
-  "description": "Official Sentry Vite plugin",
-  "repository": "git://github.com/getsentry/sentry-javascript.git",
-  "homepage": "https://github.com/getsentry/sentry-javascript/tree/develop/packages/vite-plugin",
-  "author": "Sentry",
+  "description": "Official MyTraceLight Vite plugin",
+  "repository": "git://github.com/enrichoalkalas01/mytracelight-javascript.git",
+  "homepage": "https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/vite-plugin",
+  "author": "MyTraceLight",
   "license": "MIT",
   "keywords": [
-    "Sentry",
+    "MyTraceLight",
     "Vite",
     "bundler",
     "plugin"
@@ -38,16 +38,16 @@
     "build:transpile": "rolldown -c rollup.npm.config.mjs",
     "build:types": "tsc -p tsconfig.types.json",
     "build:tarball": "pnpm pack",
-    "clean": "node ../../scripts/rm.mjs build coverage sentry-vite-plugin-*.tgz",
+    "clean": "node ../../scripts/rm.mjs build coverage mytracelight-vite-plugin-*.tgz",
     "lint": "oxlint . --type-aware",
     "lint:fix": "oxlint . --fix --type-aware",
     "test": "vitest run",
     "test:unit": "vitest run"
   },
   "dependencies": {
-    "@sentry/bundler-plugins": "11.27.0"
+    "@mytracelight/bundler-plugins": "11.27.0"
   },
   "devDependencies": {
-    "@sentry-internal/rollup-utils": "11.27.0"
+    "@mytracelight-internal/rollup-utils": "11.27.0"
   }
 }

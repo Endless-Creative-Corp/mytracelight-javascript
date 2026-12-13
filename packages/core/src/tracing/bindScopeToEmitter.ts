@@ -30,7 +30,7 @@ const ADD_LISTENER_METHODS = [
 const REMOVE_LISTENER_METHODS = ['removeListener', 'off', 'removeEventListener'] as const;
 
 /** Symbol under which the patch map is stashed on a bound emitter. */
-const SCOPE_BOUND_LISTENERS = Symbol('SentryScopeBoundListeners');
+const SCOPE_BOUND_LISTENERS = Symbol('MyTraceLightScopeBoundListeners');
 
 /**
  * Minimal structural type for a Node.js-style `EventEmitter` or DOM `EventTarget`. We intentionally

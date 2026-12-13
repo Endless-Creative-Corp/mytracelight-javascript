@@ -1,5 +1,5 @@
-import type { Client, EventHint, WrappedFunction } from '@sentry/core';
-import { getCurrentScope } from '@sentry/core';
+import type { Client, EventHint, WrappedFunction } from '@mytracelight/core';
+import { getCurrentScope } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ignoreNextOnErrorMatching, shouldIgnoreOnError, wrap } from '../src/helpers';
 
@@ -33,7 +33,7 @@ describe('internal wrap()', () => {
   it('passes an error created in its catch block, so the third-party error filter can find the wrapper frame', () => {
     let catchSiteStack: string | undefined;
     const captureException = vi.fn((_exception: unknown, hint: EventHint) => {
-      catchSiteStack = hint.sentryWrappedCatchSite?.stack;
+      catchSiteStack = hint.mytracelightWrappedCatchSite?.stack;
     });
     getCurrentScope().setClient({ captureException } as unknown as Client);
     const error = new Error('boom');
@@ -50,11 +50,11 @@ describe('internal wrap()', () => {
 
     expect(captureException).toHaveBeenCalledWith(
       error,
-      expect.objectContaining({ sentryWrappedCatchSite: expect.any(Error) }),
+      expect.objectContaining({ mytracelightWrappedCatchSite: expect.any(Error) }),
       expect.anything(),
     );
     // The top frame must be the wrapper itself, not a callback inside it.
-    expect(catchSiteStack?.split('\n')[1]).toMatch(/^\s+at sentryWrapped /);
+    expect(catchSiteStack?.split('\n')[1]).toMatch(/^\s+at mytracelightWrapped /);
   });
 
   it('should preserve correct function name when accessed', () => {

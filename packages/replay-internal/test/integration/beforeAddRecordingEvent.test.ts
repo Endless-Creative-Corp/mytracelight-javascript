@@ -3,9 +3,9 @@
  */
 
 import '../utils/mock-internal-setTimeout';
-import type { Transport } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
-import * as SentryBrowserUtils from '@sentry/browser-utils';
+import type { Transport } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
+import * as MyTraceLightBrowserUtils from '@mytracelight/browser-utils';
 import type { MockedFunction, MockInstance } from 'vitest';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Replay } from '../../src/integration';
@@ -30,7 +30,7 @@ describe('Integration | beforeAddRecordingEvent', () => {
   beforeAll(async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(BASE_TIMESTAMP));
-    vi.spyOn(SentryBrowserUtils, 'addClickKeypressInstrumentationHandler').mockImplementation(handler => {
+    vi.spyOn(MyTraceLightBrowserUtils, 'addClickKeypressInstrumentationHandler').mockImplementation(handler => {
       domHandler = handler;
     });
 
@@ -71,7 +71,7 @@ describe('Integration | beforeAddRecordingEvent', () => {
     mockSendReplayRequest = vi.spyOn(SendReplayRequest, 'sendReplayRequest');
 
     vi.runAllTimers();
-    mockTransportSend = SentryCore.getClient()?.getTransport()?.send as MockTransportSend;
+    mockTransportSend = MyTraceLightCore.getClient()?.getTransport()?.send as MockTransportSend;
   });
 
   beforeEach(() => {
@@ -146,7 +146,7 @@ describe('Integration | beforeAddRecordingEvent', () => {
       replay,
       createPerformanceEntries([
         {
-          name: 'https://sentry.io/foo.js',
+          name: 'https://mytracelight.my.id/foo.js',
           entryType: 'resource',
           startTime: 176.59999990463257,
           duration: 5.600000023841858,

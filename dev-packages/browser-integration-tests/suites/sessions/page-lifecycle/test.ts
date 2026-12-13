@@ -1,14 +1,14 @@
 import { expect } from '@playwright/test';
-import type { SerializedSession } from '@sentry/core';
-import { sentryTest } from '../../../utils/fixtures';
+import type { SerializedSession } from '@mytracelight/core';
+import { mytracelightTest } from '../../../utils/fixtures';
 import {
   envelopeRequestParser,
-  getMultipleSentryEnvelopeRequests,
+  getMultipleMyTraceLightEnvelopeRequests,
   waitForErrorRequest,
   waitForSession,
 } from '../../../utils/helpers';
 
-sentryTest('starts a session on pageload with page lifecycle (default).', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('starts a session on pageload with page lifecycle (default).', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const sessionPromise = waitForSession(page, s => !!s.init && s.status === 'ok');
@@ -32,12 +32,12 @@ sentryTest('starts a session on pageload with page lifecycle (default).', async 
   });
 });
 
-sentryTest(
+mytracelightTest(
   "doesn't start a new session on pushState navigation with page lifecycle (default).",
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
 
-    const sessionsPromise = getMultipleSentryEnvelopeRequests<SerializedSession>(page, 10, {
+    const sessionsPromise = getMultipleMyTraceLightEnvelopeRequests<SerializedSession>(page, 10, {
       url,
       envelopeType: 'session',
       timeout: 4000,
@@ -73,7 +73,7 @@ sentryTest(
   },
 );
 
-sentryTest('Updates the session when an error is thrown', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('Updates the session when an error is thrown', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const initialSessionPromise = waitForSession(page, s => !!s.init && s.status === 'ok');

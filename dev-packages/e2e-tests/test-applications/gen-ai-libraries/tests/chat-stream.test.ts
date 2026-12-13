@@ -6,8 +6,8 @@ import {
   GEN_AI_USAGE_OUTPUT_TOKENS,
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
-import { collectStreamedSpans } from '@sentry-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
+import { collectStreamedSpans } from '@mytracelight-internal/test-utils';
 import { APP } from './constants';
 import type { LibraryUnderTest } from './utils';
 import { attr, describeTree, expectCommonChatAttributes, isModelCallSpan, LIBRARIES } from './utils';

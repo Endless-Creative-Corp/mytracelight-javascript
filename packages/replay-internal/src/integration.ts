@@ -1,6 +1,6 @@
 import { SENTRY_REPLAY_ID } from '@sentry/conventions/attributes';
-import type { Client, Integration, IntegrationFn, ReplayRecordingMode, StreamedSpanJSON } from '@sentry/core';
-import type { BrowserClientReplayOptions } from '@sentry/core/browser';
+import type { Client, Integration, IntegrationFn, ReplayRecordingMode, StreamedSpanJSON } from '@mytracelight/core';
+import type { BrowserClientReplayOptions } from '@mytracelight/core/browser';
 import {
   defineIntegration,
   consoleSandbox,
@@ -8,7 +8,7 @@ import {
   isBrowser,
   parseSampleRate,
   safeSetSpanJSONAttributes,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import {
   DEFAULT_FLUSH_MAX_DELAY,
   DEFAULT_FLUSH_MIN_DELAY,
@@ -52,7 +52,7 @@ export function _INTERNAL_instrumentRequestInterface(): void {
   const OriginalRequest = Request;
 
   try {
-    const SentryRequest = function (input: RequestInfo | URL, init?: RequestInit): Request {
+    const MyTraceLightRequest = function (input: RequestInfo | URL, init?: RequestInit): Request {
       const request = new OriginalRequest(input, init);
       if (init?.body != null) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any,@typescript-eslint/no-unsafe-member-access
@@ -61,10 +61,10 @@ export function _INTERNAL_instrumentRequestInterface(): void {
       return request;
     };
 
-    SentryRequest.prototype = OriginalRequest.prototype;
+    MyTraceLightRequest.prototype = OriginalRequest.prototype;
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any,@typescript-eslint/no-unsafe-member-access
-    (GLOBAL_OBJ as any).Request = SentryRequest;
+    (GLOBAL_OBJ as any).Request = MyTraceLightRequest;
 
     _isRequestInstrumented = true;
   } catch {
@@ -77,16 +77,16 @@ const _replayIntegration = ((options?: ReplayConfiguration) => {
 }) satisfies IntegrationFn;
 
 /**
- * Sentry integration for [Session Replay](https://sentry.io/for/session-replay/).
+ * MyTraceLight integration for [Session Replay](https://mytracelight.my.id/for/session-replay/).
  *
- * See the [Replay documentation](https://docs.sentry.io/platforms/javascript/guides/session-replay/) for more information.
+ * See the [Replay documentation](https://docs.mytracelight.my.id/platforms/javascript/guides/session-replay/) for more information.
  *
  * @example
  *
  * ```
- * Sentry.init({
+ * MyTraceLight.init({
  *   dsn: '__DSN__',
- *   integrations: [Sentry.replayIntegration()],
+ *   integrations: [MyTraceLight.replayIntegration()],
  * });
  * ```
  */
@@ -188,7 +188,7 @@ export class Replay implements Integration {
       inlineStylesheet: true,
       // Disable inline images as it will increase segment/replay size
       inlineImages: false,
-      // collect fonts, but be aware that `sentry.io` needs to be an allowed
+      // collect fonts, but be aware that `mytracelight.my.id` needs to be an allowed
       // origin for playback
       collectFonts: true,
       errorHandler: (err: Error & { __rrweb__?: boolean }) => {
@@ -241,7 +241,7 @@ export class Replay implements Integration {
     }
 
     if (this._isInitialized && isBrowser()) {
-      throw new Error('Multiple Sentry Session Replay instances are not supported');
+      throw new Error('Multiple MyTraceLight Session Replay instances are not supported');
     }
 
     this._isInitialized = true;
@@ -278,7 +278,7 @@ export class Replay implements Integration {
    * create a new session. Will log a message if replay is already in progress.
    *
    * Creates or loads a session, attaches listeners to varying events (DOM,
-   * PerformanceObserver, Recording, Sentry SDK, etc)
+   * PerformanceObserver, Recording, MyTraceLight SDK, etc)
    */
   public start(): void {
     if (!this._replay) {
@@ -300,7 +300,7 @@ export class Replay implements Integration {
   }
 
   /**
-   * Currently, this needs to be manually called (e.g. for tests). Sentry SDK
+   * Currently, this needs to be manually called (e.g. for tests). MyTraceLight SDK
    * does not support a teardown
    *
    * @param options.flush - Whether to flush the pending replay segment when stopping.

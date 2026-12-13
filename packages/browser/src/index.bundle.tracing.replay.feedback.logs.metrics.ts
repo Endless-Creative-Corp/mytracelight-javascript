@@ -13,8 +13,8 @@ export {
   consoleLoggingIntegration,
   metrics,
   spanStreamingIntegration,
-} from '@sentry/core';
-export { startSpan, startInactiveSpan, startSpanManual } from '@sentry/core/browser';
+} from '@mytracelight/core';
+export { startSpan, startInactiveSpan, startSpanManual } from '@mytracelight/core/browser';
 
 export {
   browserTracingCoreIntegration,
@@ -22,8 +22,8 @@ export {
   startBrowserTracingNavigationSpan,
   startBrowserTracingPageLoadSpan,
 } from './tracing/browserTracingIntegration';
-export { isBotUserAgent } from '@sentry/browser-utils';
-export { elementTimingIntegration } from '@sentry/browser-utils';
+export { isBotUserAgent } from '@mytracelight/browser-utils';
+export { elementTimingIntegration } from '@mytracelight/browser-utils';
 export { reportPageLoaded } from './tracing/reportPageLoaded';
 export { setActiveSpanInBrowser } from './tracing/setActiveSpan';
 
@@ -35,8 +35,8 @@ export { fetchTracingIntegration } from './integrations/fetchTracing';
 export { xhrTracingIntegration } from './integrations/xhrTracing';
 export { linkedTracesIntegration } from './integrations/linkedTraces';
 
-export { getFeedback, sendFeedback } from '@sentry/feedback';
+export { getFeedback, sendFeedback } from '@mytracelight/feedback';
 
 export { feedbackAsyncIntegration as feedbackAsyncIntegration, feedbackAsyncIntegration as feedbackIntegration };
 
-export { replayIntegration, getReplay } from '@sentry/replay';
+export { replayIntegration, getReplay } from '@mytracelight/replay';

@@ -1,19 +1,19 @@
-import type { Client } from '@sentry/core';
-import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata, debug, getClient } from '@sentry/core';
-import { init as initNode } from '@sentry/node';
+import type { Client } from '@mytracelight/core';
+import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata, debug, getClient } from '@mytracelight/core';
+import { init as initNode } from '@mytracelight/node';
 import type { HonoNodeOptions } from './middleware';
 import { buildFilteredIntegrations } from '../shared/buildFilteredIntegrations';
 import { LOW_QUALITY_TRANSACTION_PATTERNS } from '../shared/lowQualityTransactionPatterns';
 
 /**
- * Initializes Sentry for Hono running in a Node runtime environment.
+ * Initializes MyTraceLight for Hono running in a Node runtime environment.
  *
- * This function should be called in an `instrument.ts` file loaded via `--import` to set up Sentry globally for the application.
+ * This function should be called in an `instrument.ts` file loaded via `--import` to set up MyTraceLight globally for the application.
  */
 export function init(options: HonoNodeOptions): Client | undefined {
   const existingClient = getClient();
   if (existingClient) {
-    existingClient.getOptions().debug && debug.log('Sentry is already initialized, skipping re-initialization.');
+    existingClient.getOptions().debug && debug.log('MyTraceLight is already initialized, skipping re-initialization.');
     return existingClient;
   }
 

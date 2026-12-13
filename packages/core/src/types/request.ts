@@ -2,7 +2,7 @@ import type { HTTP_REQUEST_METHOD, URL_FRAGMENT, URL_QUERY } from '@sentry/conve
 import type { WebFetchHeaders } from './webfetchapi';
 
 /**
- * Request data included in an event as sent to Sentry.
+ * Request data included in an event as sent to MyTraceLight.
  */
 export interface RequestEventData {
   url?: string;
@@ -24,7 +24,7 @@ export type QueryParams = string | { [key: string]: string } | Array<[string, st
 export type SanitizedRequestData = {
   /**
    * The sanitized URL. Named `url` rather than `url.full` because this shape is also used for
-   * `http` breadcrumb data, where `url` is the field the Sentry UI renders (see
+   * `http` breadcrumb data, where `url` is the field the MyTraceLight UI renders (see
    * {@link FetchBreadcrumbData}). Span attributes use `url.full` instead.
    */
   url: string;

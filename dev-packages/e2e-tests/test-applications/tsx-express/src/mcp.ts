@@ -4,7 +4,7 @@ import { McpServer, ResourceTemplate } from '@modelcontextprotocol/sdk/server/mc
 import { SSEServerTransport } from '@modelcontextprotocol/sdk/server/sse.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { z } from 'zod';
-import { wrapMcpServerWithSentry } from '@sentry/node';
+import { wrapMcpServerWithMyTraceLight } from '@mytracelight/node';
 
 // Helper to check if request is an initialize request (compatible with all MCP SDK versions)
 function isInitializeRequest(body: unknown): boolean {
@@ -13,7 +13,7 @@ function isInitializeRequest(body: unknown): boolean {
 
 const mcpRouter = express.Router();
 
-const server = wrapMcpServerWithSentry(
+const server = wrapMcpServerWithMyTraceLight(
   new McpServer({
     name: 'Echo',
     version: '1.0.0',
@@ -88,7 +88,7 @@ mcpRouter.post('/messages', async (req, res) => {
 // =============================================================================
 
 // Create a separate wrapped server for streamable HTTP (to test independent of SSE)
-const streamableServer = wrapMcpServerWithSentry(
+const streamableServer = wrapMcpServerWithMyTraceLight(
   new McpServer({
     name: 'Echo-Streamable',
     version: '1.0.0',

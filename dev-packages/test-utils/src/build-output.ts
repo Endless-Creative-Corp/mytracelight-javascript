@@ -39,7 +39,7 @@ function* walkFiles(outputDir: string, extensions?: string[]): Generator<string>
       continue;
     }
     // Dependencies a server build traces into its output are not the app's bundles. Some ship debug
-    // IDs of their own, for example the `sentry` package.
+    // IDs of their own, for example the `mytracelight` package.
     if (path.relative(outputDir, entry.parentPath).split(path.sep).includes('node_modules')) {
       continue;
     }

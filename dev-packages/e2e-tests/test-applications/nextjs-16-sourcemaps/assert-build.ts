@@ -10,11 +10,11 @@ import {
   findSourceMapFiles,
   findSourceMappingUrlComments,
   getRuntime,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 
 const requests = loadMockServerResults();
 
-console.log(`Captured ${requests.length} requests to mock Sentry server:\n`);
+console.log(`Captured ${requests.length} requests to mock MyTraceLight server:\n`);
 for (const req of requests) {
   console.log(`  ${req.method} ${req.url} (${req.bodySize} bytes)`);
 }
@@ -32,7 +32,7 @@ assert.ok(
   'Expected at least one chunk upload with a non-empty body',
 );
 
-// The `sentry` CLI adds the runtime that runs it to its User-Agent, for example `bun/1.4.2`.
+// The `mytracelight` CLI adds the runtime that runs it to its User-Agent, for example `bun/1.4.2`.
 const runtime = getRuntime();
 for (const req of chunkPosts) {
   assert.match(req.requestHeaders['user-agent'] ?? '', new RegExp(` ${runtime}/`), `Expected ${runtime} to upload`);

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpans } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpans } from '@mytracelight-internal/test-utils';
 
 test('captures Vercel AI v7 spans with nodejs_compat using tracing channels', async ({ baseURL }) => {
   const genAiSpansPromise = waitForStreamedSpans('cloudflare-vercelai-v7-compat', spans =>

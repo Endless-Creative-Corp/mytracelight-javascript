@@ -1,8 +1,8 @@
-import { sentryVitePlugin } from "@sentry/bundler-plugins/vite";
+import { mytracelightVitePlugin } from "@mytracelight/bundler-plugins/vite";
 import { defineConfig } from "vite";
 import { getErrorHandlingConfig } from "../configs/errorhandling.config.js";
 
-const FAKE_SENTRY_PORT = process.env.FAKE_SENTRY_PORT || "9876";
+const FAKE_MYTRACELIGHT_PORT = process.env.FAKE_MYTRACELIGHT_PORT || "9876";
 
 export default defineConfig({
   build: {
@@ -17,5 +17,5 @@ export default defineConfig({
       },
     },
   },
-  plugins: [sentryVitePlugin(getErrorHandlingConfig(FAKE_SENTRY_PORT))],
+  plugins: [mytracelightVitePlugin(getErrorHandlingConfig(FAKE_MYTRACELIGHT_PORT))],
 });

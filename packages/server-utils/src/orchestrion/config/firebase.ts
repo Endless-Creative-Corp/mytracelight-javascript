@@ -4,7 +4,7 @@ import { getModuleNames } from './module-names';
 
 // firebase 9+ ships firestore as `@firebase/firestore` (matches the OTel integration's range). Only the
 // `lite` SDK exposes the free `addDoc`/`getDocs`/`setDoc`/`deleteDoc` functions we trace, and only the
-// `node` entry points (CJS `require`, ESM `import`) are reachable from `@sentry/node`; the
+// `node` entry points (CJS `require`, ESM `import`) are reachable from `@mytracelight/node`; the
 // browser/react-native builds are irrelevant here. `addDoc` & co. are top-level `function <name>`
 // declarations, so `functionName` matches; they return promises, so `Auto` settles the span on
 // `asyncEnd`. firebase <12.8 declares them in `index.node.{cjs.js,mjs}`; firebase >=12.8 (firestore

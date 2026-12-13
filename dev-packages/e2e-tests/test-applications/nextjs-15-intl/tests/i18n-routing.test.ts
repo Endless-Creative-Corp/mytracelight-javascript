@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('should create consistent parameterized span for default locale without prefix', async ({ page }) => {
   const spanPromise = waitForStreamedSpan('nextjs-15-intl', span => {

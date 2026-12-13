@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpansUntilSegment } from '@sentry-internal/test-utils';
+import { collectStreamedSpansUntilSegment } from '@mytracelight-internal/test-utils';
 import { MONGOOSE_UNSUPPORTED, RUNTIME } from './runtime';
 
 test.skip(RUNTIME === 'cloudflare', MONGOOSE_UNSUPPORTED);

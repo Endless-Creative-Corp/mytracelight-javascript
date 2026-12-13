@@ -1,19 +1,19 @@
-import { setTunnelDefaults } from '@sentry/core/server';
+import { setTunnelDefaults } from '@mytracelight/core/server';
 import type { NitroModule } from 'nitro/types';
-import type { SentryNitroOptions } from './config';
+import type { MyTraceLightNitroOptions } from './config';
 import { setIsNitroDevServer } from './devServer';
 import { instrumentServer } from './instruments/instrumentServer';
 import { setupSourceMaps } from './sourceMaps';
 
 /**
- * Creates a Nitro module to setup the Sentry SDK.
+ * Creates a Nitro module to setup the MyTraceLight SDK.
  */
-export function createNitroModule(sentryOptions?: SentryNitroOptions, sentryEnabledSourcemaps?: boolean): NitroModule {
+export function createNitroModule(mytracelightOptions?: MyTraceLightNitroOptions, mytracelightEnabledSourcemaps?: boolean): NitroModule {
   return {
-    name: 'sentry',
+    name: 'mytracelight',
     setup: nitro => {
       instrumentServer(nitro);
-      setupSourceMaps(nitro, sentryOptions, sentryEnabledSourcemaps);
+      setupSourceMaps(nitro, mytracelightOptions, mytracelightEnabledSourcemaps);
 
       // In dev, this process runs the dev server (Vite's for `vite dev`), which takes each request before Nitro handles
       // it. The SDK `--import` sets up its client, and the runtime plugin only reaches the client where Nitro runs.
@@ -25,8 +25,8 @@ export function createNitroModule(sentryOptions?: SentryNitroOptions, sentryEnab
           setIsNitroDevServer();
         }
 
-        // `sentryTunnelBasePath` is set by `@sentry/solidstart`, whose app is served under Vite's `base`.
-        const tunnelBasePath = nitro.options.runtimeConfig.sentryTunnelBasePath as string | undefined;
+        // `mytracelightTunnelBasePath` is set by `@mytracelight/solidstart`, whose app is served under Vite's `base`.
+        const tunnelBasePath = nitro.options.runtimeConfig.mytracelightTunnelBasePath as string | undefined;
         setTunnelDefaults({ basePath: tunnelBasePath || nitro.options.baseURL });
       }
     },

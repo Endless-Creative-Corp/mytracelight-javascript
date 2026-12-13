@@ -1,6 +1,6 @@
 // <reference lib="deno.ns" />
 
-import { denoServeIntegration, flush, init } from '@sentry/deno';
+import { denoServeIntegration, flush, init } from '@mytracelight/deno';
 import { assertEquals } from 'https://deno.land/std@0.212.0/assert/assert_equals.ts';
 import { getSpanOp, resetGlobals, spanSink, withTimeout } from '../../src/index.ts';
 

@@ -1,16 +1,16 @@
-import { debug, GLOBAL_OBJ } from '@sentry/core';
+import { debug, GLOBAL_OBJ } from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flueIntegration } from '../../src/integrations/flue';
 
 function setProvidedFlue(instrument: unknown): void {
-  const marker = (GLOBAL_OBJ.__SENTRY_ORCHESTRION__ ??= {} as NonNullable<typeof GLOBAL_OBJ.__SENTRY_ORCHESTRION__>);
+  const marker = (GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ ??= {} as NonNullable<typeof GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__>);
   (marker as { providedModules?: Record<string, unknown> }).providedModules = {
     '@flue/runtime': { instrument },
   };
 }
 
 function clearMarker(): void {
-  delete (GLOBAL_OBJ as { __SENTRY_ORCHESTRION__?: unknown }).__SENTRY_ORCHESTRION__;
+  delete (GLOBAL_OBJ as { __MYTRACELIGHT_ORCHESTRION__?: unknown }).__MYTRACELIGHT_ORCHESTRION__;
 }
 
 /** Flue's own error for a duplicate `instrument()`, which sets `name` on the instance. */
@@ -89,7 +89,7 @@ describe('flueIntegration', () => {
   });
 
   it('warns but never throws when registration fails for any other reason', () => {
-    // `setup()` runs inside `Sentry.init()`, which core calls unguarded — throwing would take
+    // `setup()` runs inside `MyTraceLight.init()`, which core calls unguarded — throwing would take
     // down the Cloudflare request handler.
     const warn = vi.spyOn(debug, 'warn').mockImplementation(() => undefined);
     const error = new TypeError('instrument is not a function');

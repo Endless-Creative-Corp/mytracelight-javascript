@@ -1,13 +1,13 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   'instrumentation should pass on headers from fetch options instead of init request, if set',
   async ({ getLocalTestUrl, page }) => {
-    const requestPromise = page.waitForRequest('http://sentry-test-site.example/api/test/');
+    const requestPromise = page.waitForRequest('http://mytracelight-test-site.example/api/test/');
 
     const url = await getLocalTestUrl({ testDir: __dirname });
 

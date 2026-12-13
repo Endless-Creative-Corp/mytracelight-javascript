@@ -62,7 +62,7 @@ const embeddingsConfig = /* @__PURE__ */ (() =>
   ))();
 
 // `TypeSafeClassifier` (`@langchain/typesafe`) is a plain `Runnable`, not a chat model, so the chat-model
-// hooks never add the Sentry callback handler to its runs.
+// hooks never add the MyTraceLight callback handler to its runs.
 const typesafeClassifierConfig = /* @__PURE__ */ (() =>
   ['dist/classifier.cjs', 'dist/classifier.js'].map(filePath => ({
     channelName: 'typesafeClassifierInvoke',

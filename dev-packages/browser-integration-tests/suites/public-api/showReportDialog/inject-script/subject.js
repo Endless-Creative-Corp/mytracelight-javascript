@@ -1,7 +1,7 @@
-Sentry.showReportDialog({
+MyTraceLight.showReportDialog({
   eventId: 'test_id',
   user: {
-    email: 'foo@bar.sentry.io',
+    email: 'foo@bar.mytracelight.my.id',
     name: 'test',
   },
   lang: 'en-nz',

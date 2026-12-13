@@ -11,8 +11,8 @@
  */
 
 import * as http from 'node:http';
-import type { TransactionEvent } from '@sentry/core';
-import { getIsolationScope, getMainCarrier } from '@sentry/core';
+import type { TransactionEvent } from '@mytracelight/core';
+import { getIsolationScope, getMainCarrier } from '@mytracelight/core';
 import { assert } from 'https://deno.land/std@0.212.0/assert/assert.ts';
 import { assertEquals } from 'https://deno.land/std@0.212.0/assert/assert_equals.ts';
 import type { DenoClient } from '../build/esm/index.js';
@@ -24,7 +24,7 @@ import { denoHttpIntegration, init, startSpan } from '../build/esm/index.js';
  * indistinguishable from tracing being off.
  */
 function initWithSpansDisabled(transactions: TransactionEvent[]): DenoClient {
-  getMainCarrier().__SENTRY__ = undefined;
+  getMainCarrier().__MYTRACELIGHT__ = undefined;
   return init({
     dsn: 'https://username@domain/123',
     tracesSampleRate: 1,
@@ -50,11 +50,11 @@ Deno.test({
     const listening = new Promise(resolve => (onListen = resolve));
     // Captured so we can tell "spans were disabled" apart from "the client
     // was never instrumented at all" -- header injection survives spans: false.
-    let sentryTraceHeader: string | null = null;
+    let mytracelightTraceHeader: string | null = null;
     const target = Deno.serve(
       { port: 0, signal: abortController.signal, onListen, hostname: '127.0.0.1' },
       (request: Request) => {
-        sentryTraceHeader = request.headers.get('sentry-trace');
+        mytracelightTraceHeader = request.headers.get('sentry-trace');
         return new Response('pong');
       },
     );
@@ -81,7 +81,7 @@ Deno.test({
 
     // The parent span proves tracing itself is live, so an absent
     // http.client span is the option working rather than tracing being off.
-    assert(sentryTraceHeader, 'expected an injected sentry-trace header, so the client was instrumented');
+    assert(mytracelightTraceHeader, 'expected an injected sentry-trace header, so the client was instrumented');
     const parent = transactions.find(t => t.transaction === 'parent');
     assert(parent, `expected the 'parent' transaction, got: ${transactions.map(t => t.transaction).join(', ')}`);
     const childOps = parent!.spans?.map(s => s.op) ?? [];

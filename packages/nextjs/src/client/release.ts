@@ -1,8 +1,8 @@
-import { WINDOW } from '@sentry/react';
+import { WINDOW } from '@mytracelight/react';
 import { RELEASE_SERVER_TIMING_NAME } from '../common/utils/releaseServerTiming';
 
 /**
- * Reads the release from the `Server-Timing` header of the document response, which `withSentryConfig` adds with
+ * Reads the release from the `Server-Timing` header of the document response, which `withMyTraceLightConfig` adds with
  * `release.inject: false`.
  */
 export function getServerTimingRelease(): string | undefined {

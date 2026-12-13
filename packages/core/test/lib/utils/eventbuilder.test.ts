@@ -266,7 +266,7 @@ describe('eventFromMessage', () => {
       // Original error message should still be accessible
       expect(error.message).toBe('Failed to fetch');
 
-      // But Sentry exception should have enhanced message
+      // But MyTraceLight exception should have enhanced message
       const exception = exceptionFromError(stackParser, error);
       expect(exception.value).toBe('Failed to fetch (api.example.com)');
     });

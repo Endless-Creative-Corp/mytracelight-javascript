@@ -1,45 +1,37 @@
-<p align="center">
-  <a href="https://sentry.io/?utm_source=github&utm_medium=logo" target="_blank">
-    <picture>
-      <source srcset="https://sentry-brand.storage.googleapis.com/sentry-logo-white.png" media="(prefers-color-scheme: dark)" />
-      <source srcset="https://sentry-brand.storage.googleapis.com/sentry-wordmark-dark-280x84.png" media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)" />
-      <img src="https://sentry-brand.storage.googleapis.com/sentry-wordmark-dark-280x84.png" alt="Sentry" width="280">
-    </picture>
-  </a>
-</p>
+<p align="center"><strong>MyTraceLight</strong></p>
 
-# Sentry Helpers for MCP Servers
+# MyTraceLight Helpers for MCP Servers
 
-[![npm version](https://img.shields.io/npm/v/@sentry/mcp.svg)](https://www.npmjs.com/package/@sentry/mcp)
-[![npm dm](https://img.shields.io/npm/dm/@sentry/mcp.svg)](https://www.npmjs.com/package/@sentry/mcp)
-[![npm dt](https://img.shields.io/npm/dt/@sentry/mcp.svg)](https://www.npmjs.com/package/@sentry/mcp)
+[![npm version](https://img.shields.io/npm/v/@mytracelight/mcp.svg)](https://www.npmjs.com/package/@mytracelight/mcp)
+[![npm dm](https://img.shields.io/npm/dm/@mytracelight/mcp.svg)](https://www.npmjs.com/package/@mytracelight/mcp)
+[![npm dt](https://img.shields.io/npm/dt/@mytracelight/mcp.svg)](https://www.npmjs.com/package/@mytracelight/mcp)
 
-Helpers for MCP servers instrumented with a Sentry SDK. Works with `@modelcontextprotocol/sdk` 1.23.0 or newer and
+Helpers for MCP servers instrumented with a MyTraceLight SDK. Works with `@modelcontextprotocol/sdk` 1.23.0 or newer and
 `@modelcontextprotocol/server` v2. Older v1 versions can't read the feedback tool's zod v4 schema, so agents can't call
 it.
 
 > NOTICE: This package is in beta state and may be subject to breaking changes.
 
-Keep it on the same version as your other `@sentry/*` packages.
+Keep it on the same version as your other `@mytracelight/*` packages.
 
 ## Feedback tool
 
 `mcpFeedbackIntegration` adds a tool that lets agents report friction with your server's tools: a missing tool, a tool
-that failed, a confusing tool, or an idea. Each report is sent to Sentry as User Feedback, tagged with `feedback.kind`,
+that failed, a confusing tool, or an idea. Each report is sent to MyTraceLight as User Feedback, tagged with `feedback.kind`,
 `feedback.impact` and `feedback.tool`, and linked to the trace of the tool call.
 
 ```js
-import * as Sentry from '@sentry/node';
-import { mcpFeedbackIntegration } from '@sentry/mcp';
+import * as MyTraceLight from '@mytracelight/node';
+import { mcpFeedbackIntegration } from '@mytracelight/mcp';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: '__DSN__',
   integrations: [mcpFeedbackIntegration({ serverName: 'Acme' })],
 });
 ```
 
-The tool is added to every MCP SDK `McpServer` that Sentry wraps: automatically when tracing is on in Node, or when you
-call `Sentry.wrapMcpServerWithSentry(server)`, as on Cloudflare. A server wrapped before `Sentry.init()` gets the tool
+The tool is added to every MCP SDK `McpServer` that MyTraceLight wraps: automatically when tracing is on in Node, or when you
+call `MyTraceLight.wrapMcpServerWithMyTraceLight(server)`, as on Cloudflare. A server wrapped before `MyTraceLight.init()` gets the tool
 once `init` runs. Without a DSN, no tool is added.
 
 The tool is called `submit_feedback` unless you pass `name`, and `serverName` defaults to the server's title or name. A
@@ -51,7 +43,7 @@ If your server registers tools through its own catalog, or doesn't use the MCP S
 like your other tools:
 
 ```js
-import { createFeedbackTool } from '@sentry/mcp';
+import { createFeedbackTool } from '@mytracelight/mcp';
 
 const tool = createFeedbackTool({ serverName: 'Acme' });
 
@@ -66,7 +58,7 @@ yourself. For a handler of your own, use `captureAgentFeedback`.
 Agents that are stuck rarely go looking for a feedback tool, so `mcpFeedbackIntegration` also adds a hint to the errors of
 your other tools: "If this keeps failing after you adjust your request, report it to this server's team with `submit_feedback`." The hint is
 an extra text block in the error result, whether the tool returned it, threw, or returned output that fails its
-`outputSchema`. Thrown errors are not modified, so Sentry records them as they are, and `structuredContent` is never
+`outputSchema`. Thrown errors are not modified, so MyTraceLight records them as they are, and `structuredContent` is never
 touched. Successful results are never modified, and errors that already mention
 the feedback tool don't get a second hint.
 
@@ -77,7 +69,7 @@ them instead so the filter can see them. Build on the default to skip more, retu
 condition for a failure, or turn the hints off:
 
 ```js
-import { mcpFeedbackIntegration, shouldHintFeedback } from '@sentry/mcp';
+import { mcpFeedbackIntegration, shouldHintFeedback } from '@mytracelight/mcp';
 
 mcpFeedbackIntegration({
   errorHints: context => {
@@ -96,10 +88,10 @@ mcpFeedbackIntegration({ errorHints: false });
 
 Some results aren't errors but still suggest a problem, like a search that comes back empty. Add the hint to those
 yourself with `withFeedbackHint`. It uses the feedback tool's name and `serverName`, and leaves the result unchanged
-until Sentry has a client:
+until MyTraceLight has a client:
 
 ```js
-import { withFeedbackHint } from '@sentry/mcp';
+import { withFeedbackHint } from '@mytracelight/mcp';
 
 server.registerTool('search_orders', { ... }, async ({ query }) => {
   const orders = await searchOrders(query);
@@ -118,5 +110,5 @@ throw new Error(`Index is rebuilding. ${feedbackHint('If this keeps failing afte
 
 ## Support
 
-- [Report a bug](https://github.com/getsentry/sentry-javascript/issues/new/choose)
-- [Contributing](https://github.com/getsentry/sentry-javascript/blob/develop/CONTRIBUTING.md)
+- [Report a bug](https://github.com/enrichoalkalas01/mytracelight-javascript/issues/new/choose)
+- [Contributing](https://github.com/enrichoalkalas01/mytracelight-javascript/blob/main/CONTRIBUTING.md)

@@ -1,12 +1,12 @@
-import type * as S from '@sentry/node';
-const Sentry = require('@sentry/node') as typeof S;
+import type * as S from '@mytracelight/node';
+const MyTraceLight = require('@mytracelight/node') as typeof S;
 
 // Fail the app on any SDK warning
 console.warn = new Proxy(console.warn, {
   apply: function (target, thisArg, argumentsList) {
     const msg = argumentsList[0];
-    if (typeof msg === 'string' && msg.startsWith('[Sentry]')) {
-      console.error(`Sentry warning was triggered: ${msg}`);
+    if (typeof msg === 'string' && msg.startsWith('[MyTraceLight]')) {
+      console.error(`MyTraceLight warning was triggered: ${msg}`);
       process.exit(1);
     }
 
@@ -14,11 +14,11 @@ console.warn = new Proxy(console.warn, {
   },
 });
 
-Sentry.init({
+MyTraceLight.init({
   environment: 'qa', // dynamic sampling bias to keep transactions
   dsn: process.env.E2E_TEST_DSN,
   integrations: [
-    Sentry.fastifyIntegration({
+    MyTraceLight.fastifyIntegration({
       shouldHandleError: (_error, request, _reply) => {
         if (request.routeOptions?.url?.includes('/test-error-not-captured')) {
           return false;
@@ -40,7 +40,7 @@ Sentry.init({
 import type * as H from 'http';
 import type * as F from 'fastify';
 
-// Fastify must load after Sentry.init()
+// Fastify must load after MyTraceLight.init()
 const { fastify } = require('fastify') as typeof F;
 const http = require('http') as typeof H;
 
@@ -78,17 +78,17 @@ app.get<{ Params: { id: string } }>('/test-outgoing-fetch/:id', async function (
 });
 
 app.get('/test-transaction', async function (req, res) {
-  Sentry.startSpan({ name: 'test-span' }, () => {
-    Sentry.startSpan({ name: 'child-span' }, () => {});
+  MyTraceLight.startSpan({ name: 'test-span' }, () => {
+    MyTraceLight.startSpan({ name: 'child-span' }, () => {});
   });
 
   res.send({});
 });
 
 app.get('/test-error', async function (req, res) {
-  const exceptionId = Sentry.captureException(new Error('This is an error'));
+  const exceptionId = MyTraceLight.captureException(new Error('This is an error'));
 
-  await Sentry.flush(2000);
+  await MyTraceLight.flush(2000);
 
   res.send({ exceptionId });
 });
@@ -143,7 +143,7 @@ app.post('/test-post', function (req, res) {
 });
 
 app.get('/flush', async function (_req, res) {
-  await Sentry.flush();
+  await MyTraceLight.flush();
   res.send({ ok: true });
 });
 

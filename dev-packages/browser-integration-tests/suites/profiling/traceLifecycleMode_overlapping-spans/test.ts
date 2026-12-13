@@ -1,8 +1,8 @@
 import { expect } from '@playwright/test';
-import type { Event, Profile, ProfileChunkEnvelope } from '@sentry/core';
-import { sentryTest } from '../../../utils/fixtures';
+import type { Event, Profile, ProfileChunkEnvelope } from '@mytracelight/core';
+import { mytracelightTest } from '../../../utils/fixtures';
 import {
-  getMultipleSentryEnvelopeRequests,
+  getMultipleMyTraceLightEnvelopeRequests,
   properEnvelopeRequestParser,
   properFullEnvelopeRequestParser,
   shouldSkipTracingTest,
@@ -10,14 +10,14 @@ import {
 } from '../../../utils/helpers';
 import { validateProfile, validateProfilePayloadMetadata } from '../test-utils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   'does not send profile envelope when document-policy is not set',
   async ({ page, getLocalTestUrl, browserName }) => {
     if (browserName !== 'chromium') {
       // Profiling only works when tracing is enabled
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const url = await getLocalTestUrl({ testDir: __dirname });
@@ -32,21 +32,21 @@ sentryTest(
   },
 );
 
-sentryTest(
+mytracelightTest(
   'sends profile envelope in trace mode (single chunk for overlapping spans)',
   async ({ page, getLocalTestUrl, browserName }) => {
     if (browserName !== 'chromium') {
       // Profiling only works when tracing is enabled
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     // JS self-profiling + chunk flush is slow and highly variable under CI load (locally observed ~9–25s),
     // so give this test headroom beyond the 30s default to avoid hitting the per-test timeout.
-    sentryTest.slow();
+    mytracelightTest.slow();
 
     const url = await getLocalTestUrl({ testDir: __dirname, responseHeaders: { 'Document-Policy': 'js-profiling' } });
 
-    const profileChunkEnvelopes = await getMultipleSentryEnvelopeRequests<ProfileChunkEnvelope>(
+    const profileChunkEnvelopes = await getMultipleMyTraceLightEnvelopeRequests<ProfileChunkEnvelope>(
       page,
       1,
       { url, envelopeType: 'profile_chunk', timeout: 20_000 },
@@ -79,9 +79,9 @@ sentryTest(
   },
 );
 
-sentryTest('attaches thread data to child spans (trace mode)', async ({ page, getLocalTestUrl, browserName }) => {
+mytracelightTest('attaches thread data to child spans (trace mode)', async ({ page, getLocalTestUrl, browserName }) => {
   if (browserName !== 'chromium') {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
   const url = await getLocalTestUrl({ testDir: __dirname, responseHeaders: { 'Document-Policy': 'js-profiling' } });

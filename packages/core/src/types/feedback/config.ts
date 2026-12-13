@@ -12,7 +12,7 @@ export interface FeedbackGeneralConfiguration {
   id: string;
 
   /**
-   * Show the Sentry branding
+   * Show the MyTraceLight branding
    */
   showBranding: boolean;
 
@@ -33,12 +33,12 @@ export interface FeedbackGeneralConfiguration {
   isNameRequired: boolean;
 
   /**
-   * Should the email input field be visible? Note: email will still be collected if set via `Sentry.setUser()`
+   * Should the email input field be visible? Note: email will still be collected if set via `MyTraceLight.setUser()`
    */
   showEmail: boolean;
 
   /**
-   * Should the name input field be visible? Note: name will still be collected if set via `Sentry.setUser()`
+   * Should the name input field be visible? Note: name will still be collected if set via `MyTraceLight.setUser()`
    */
   showName: boolean;
 
@@ -49,10 +49,10 @@ export interface FeedbackGeneralConfiguration {
   enableScreenshot: boolean;
 
   /**
-   * Fill in email/name input fields with Sentry user context if it exists.
+   * Fill in email/name input fields with MyTraceLight user context if it exists.
    * The value of the email/name keys represent the properties of your user context.
    */
-  useSentryUser: {
+  useMyTraceLightUser: {
     email: string;
     name: string;
   };
@@ -198,7 +198,7 @@ export interface FeedbackTextConfiguration {
   errorEmptyMessageText: string;
 
   /**
-   * Error text shown when the Sentry client is not set up
+   * Error text shown when the MyTraceLight client is not set up
    */
   errorNoClientText: string;
 

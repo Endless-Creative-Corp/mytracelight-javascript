@@ -1,9 +1,9 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import amqp from 'amqplib';
 
 const queueName = 'queue1';
-const amqpUsername = 'sentry';
-const amqpPassword = 'sentry';
+const amqpUsername = 'mytracelight';
+const amqpPassword = 'mytracelight';
 
 const AMQP_URL = `amqp://${amqpUsername}:${amqpPassword}@localhost:5672/`;
 const ACKNOWLEDGEMENT = { noAck: false };
@@ -24,7 +24,7 @@ const QUEUE_OPTIONS = {
 
   const consumeMessagePromise = consumeMessageFromQueue(queueName, channel);
 
-  await Sentry.startSpan({ name: 'root span' }, async () => {
+  await MyTraceLight.startSpan({ name: 'root span' }, async () => {
     sendMessageToQueue(queueName, channel, JSON.stringify({ foo: 'bar01' }));
   });
 
@@ -39,7 +39,7 @@ async function connectToRabbitMQ() {
   // (`rabbitmq-diagnostics -q ping`) reports the broker ready before AMQP
   // handshakes actually succeed, so the first connect can race with broker
   // boot and reject with "Socket closed abruptly during opening handshake".
-  // That rejection becomes an unhandled rejection captured by Sentry and
+  // That rejection becomes an unhandled rejection captured by MyTraceLight and
   // sent as an error envelope, which the runner sees ahead of the expected
   // transaction and reports as "Expected envelope item type 'transaction'
   // but got 'event'" (the flake reported in the issue).

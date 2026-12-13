@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getSpanOp } from '@sentry-internal/test-utils';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp } from '@mytracelight-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
 import { waitForNavigationSpan } from './navigation-helpers';
 
 test('Creates a navigation span in the trace of the server request it triggers', async ({ page }) => {

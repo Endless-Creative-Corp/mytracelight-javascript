@@ -12,8 +12,8 @@ import {
   DB_CONNECTION_STRING,
 } from '@sentry/conventions/attributes';
 import { DB } from '@sentry/conventions/op';
-import type { Span, SpanAttributes } from '@sentry/core';
-import { getActiveSpan, getClient, hasSpanStreamingEnabled, isObjectLike, startInactiveSpan } from '@sentry/core';
+import type { Span, SpanAttributes } from '@mytracelight/core';
+import { getActiveSpan, getClient, hasSpanStreamingEnabled, isObjectLike, startInactiveSpan } from '@mytracelight/core';
 
 const DB_SYSTEM_VALUE_MONGODB = 'mongodb';
 

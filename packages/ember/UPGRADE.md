@@ -1,4 +1,4 @@
-# Upgrading @sentry/ember from v1 to v2
+# Upgrading @mytracelight/ember from v1 to v2
 
 This guide covers migrating from the v1 Ember addon format to the v2 addon format.
 
@@ -8,7 +8,7 @@ The v2 addon is a modern [Ember v2 addon](https://rfcs.emberjs.com/id/0507-embro
 
 | Feature                     | v1 Addon                    | v2 Addon                                                     |
 | --------------------------- | --------------------------- | ------------------------------------------------------------ |
-| Configuration               | `config/environment.js`     | Direct `Sentry.init()` call                                  |
+| Configuration               | `config/environment.js`     | Direct `MyTraceLight.init()` call                                  |
 | Performance instrumentation | Auto-registered initializer | Manual instance-initializer with `browserTracingIntegration` |
 | Build compatibility         | Classic builds only         | Embroider & Vite compatible                                  |
 
@@ -21,8 +21,8 @@ The v2 addon is a modern [Ember v2 addon](https://rfcs.emberjs.com/id/0507-embro
 module.exports = function (environment) {
   const ENV = {
     // ...
-    '@sentry/ember': {
-      sentry: {
+    '@mytracelight/ember': {
+      mytracelight: {
         dsn: 'YOUR_DSN_HERE',
         tracesSampleRate: 1.0,
         // ...
@@ -45,13 +45,13 @@ import Application from '@ember/application';
 import Resolver from 'ember-resolver';
 import loadInitializers from 'ember-load-initializers';
 import config from 'your-app/config/environment';
-import * as Sentry from '@sentry/ember';
+import * as MyTraceLight from '@mytracelight/ember';
 
-// Initialize Sentry BEFORE the Application class
-Sentry.init({
+// Initialize MyTraceLight BEFORE the Application class
+MyTraceLight.init({
   dsn: 'YOUR_DSN_HERE',
   tracesSampleRate: 1.0,
-  // All Sentry browser options are supported
+  // All MyTraceLight browser options are supported
 });
 
 export default class App extends Application {
@@ -63,17 +63,17 @@ export default class App extends Application {
 loadInitializers(App, config.modulePrefix);
 ```
 
-Remove the `@sentry/ember` section from `config/environment.js`.
+Remove the `@mytracelight/ember` section from `config/environment.js`.
 
 ## Step 2: Set Up Performance Instrumentation (Optional)
 
 In v1, performance instrumentation was automatic. In v2, create an instance-initializer.
 
-### Create `app/instance-initializers/sentry-performance.ts`
+### Create `app/instance-initializers/mytracelight-performance.ts`
 
 ```typescript
 import type ApplicationInstance from '@ember/application/instance';
-import { instrumentAppInstancePerformance } from '@sentry/ember';
+import { instrumentAppInstancePerformance } from '@mytracelight/ember';
 
 export function initialize(appInstance: ApplicationInstance): void {
   instrumentAppInstancePerformance(appInstance);
@@ -88,7 +88,7 @@ export default {
 
 ```typescript
 import type ApplicationInstance from '@ember/application/instance';
-import { instrumentAppInstancePerformance } from '@sentry/ember';
+import { instrumentAppInstancePerformance } from '@mytracelight/ember';
 
 export function initialize(appInstance: ApplicationInstance): void {
   instrumentAppInstancePerformance(appInstance, {
@@ -128,7 +128,7 @@ This works the same in v1 and v2:
 ```typescript
 // app/routes/my-route.ts
 import Route from '@ember/routing/route';
-import { instrumentRoutePerformance } from '@sentry/ember';
+import { instrumentRoutePerformance } from '@mytracelight/ember';
 
 class MyRoute extends Route {
   async model() {
@@ -147,15 +147,15 @@ Most imports remain the same, but check for these changes:
 
 ```typescript
 // v2 - new import for browserTracingIntegration
-import { addIntegration, browserTracingIntegration, instrumentAppInstancePerformance } from '@sentry/ember';
+import { addIntegration, browserTracingIntegration, instrumentAppInstancePerformance } from '@mytracelight/ember';
 
 // v2 - same for instrumentRoutePerformance
-import { instrumentRoutePerformance } from '@sentry/ember';
+import { instrumentRoutePerformance } from '@mytracelight/ember';
 ```
 
-### All @sentry/browser Exports
+### All @mytracelight/browser Exports
 
-All exports from `@sentry/browser` are re-exported from `@sentry/ember`:
+All exports from `@mytracelight/browser` are re-exported from `@mytracelight/ember`:
 
 ```typescript
 import {
@@ -177,7 +177,7 @@ import {
   // Ember-specific
   browserTracingIntegration,
   instrumentRoutePerformance,
-} from '@sentry/ember';
+} from '@mytracelight/ember';
 ```
 
 ## Complete Migration Example
@@ -191,14 +191,14 @@ app/
 ├── routes/
 │   └── posts.js
 config/
-└── environment.js (with @sentry/ember config)
+└── environment.js (with @mytracelight/ember config)
 ```
 
 **app/app.js:**
 
 ```javascript
 import Application from '@ember/application';
-// Sentry was auto-initialized from config
+// MyTraceLight was auto-initialized from config
 ```
 
 **config/environment.js:**
@@ -206,8 +206,8 @@ import Application from '@ember/application';
 ```javascript
 module.exports = function (environment) {
   return {
-    '@sentry/ember': {
-      sentry: {
+    '@mytracelight/ember': {
+      mytracelight: {
         dsn: 'YOUR_DSN',
         tracesSampleRate: 1.0,
       },
@@ -222,11 +222,11 @@ module.exports = function (environment) {
 app/
 ├── app.ts
 ├── instance-initializers/
-│   └── sentry-performance.ts
+│   └── mytracelight-performance.ts
 ├── routes/
 │   └── posts.ts
 config/
-└── environment.js (no @sentry/ember config)
+└── environment.js (no @mytracelight/ember config)
 ```
 
 **app/app.ts:**
@@ -236,9 +236,9 @@ import Application from '@ember/application';
 import Resolver from 'ember-resolver';
 import loadInitializers from 'ember-load-initializers';
 import config from 'my-app/config/environment';
-import * as Sentry from '@sentry/ember';
+import * as MyTraceLight from '@mytracelight/ember';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: 'YOUR_DSN',
   tracesSampleRate: 1.0,
 });
@@ -252,11 +252,11 @@ export default class App extends Application {
 loadInitializers(App, config.modulePrefix);
 ```
 
-**app/instance-initializers/sentry-performance.ts:**
+**app/instance-initializers/mytracelight-performance.ts:**
 
 ```typescript
 import type ApplicationInstance from '@ember/application/instance';
-import { instrumentAppInstancePerformance } from '@sentry/ember';
+import { instrumentAppInstancePerformance } from '@mytracelight/ember';
 
 export function initialize(appInstance: ApplicationInstance): void {
   instrumentAppInstancePerformance(appInstance);
@@ -267,18 +267,18 @@ export default { initialize };
 
 ## Troubleshooting
 
-### "Cannot find module" when importing Sentry utilities
+### "Cannot find module" when importing MyTraceLight utilities
 
-All exports — including the Ember-specific `init`, `browserTracingIntegration`, `instrumentAppInstancePerformance` and `instrumentRoutePerformance` — come from the top-level `@sentry/ember` entry point. There are no subpath imports:
+All exports — including the Ember-specific `init`, `browserTracingIntegration`, `instrumentAppInstancePerformance` and `instrumentRoutePerformance` — come from the top-level `@mytracelight/ember` entry point. There are no subpath imports:
 
 ```typescript
-import { browserTracingIntegration, instrumentAppInstancePerformance } from '@sentry/ember';
+import { browserTracingIntegration, instrumentAppInstancePerformance } from '@mytracelight/ember';
 ```
 
 ### Performance spans not appearing
 
-1. Ensure `Sentry.init()` is called before app boots
-2. Verify the instance-initializer is created at `app/instance-initializers/sentry-performance.ts`
+1. Ensure `MyTraceLight.init()` is called before app boots
+2. Verify the instance-initializer is created at `app/instance-initializers/mytracelight-performance.ts`
 3. Check that `tracesSampleRate` is set (e.g., `1.0` for 100%)
 
 ### FastBoot / SSR
@@ -295,5 +295,5 @@ The following v1-specific features are no longer available:
 
 ## Questions?
 
-- [Sentry Ember Documentation](https://docs.sentry.io/platforms/javascript/guides/ember/)
-- [GitHub Issues](https://github.com/getsentry/sentry-javascript/issues)
+- [MyTraceLight Ember Documentation](https://docs.mytracelight.my.id/platforms/javascript/guides/ember/)
+- [GitHub Issues](https://github.com/enrichoalkalas01/mytracelight-javascript/issues)

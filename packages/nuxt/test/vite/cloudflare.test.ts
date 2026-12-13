@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { rollup, type RollupLog } from 'rollup';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { setupCloudflareEntry, wrapCloudflareEntryWithSentry } from '../../src/vite/cloudflare';
+import { setupCloudflareEntry, wrapCloudflareEntryWithMyTraceLight } from '../../src/vite/cloudflare';
 
 vi.mock('@nuxt/kit', () => ({
   createResolver: () => ({ resolve: (input: string) => input }),
@@ -12,17 +12,17 @@ vi.mock('@nuxt/kit', () => ({
 
 type HookCallback = (arg: unknown) => void;
 
-describe('wrapCloudflareEntryWithSentry', () => {
+describe('wrapCloudflareEntryWithMyTraceLight', () => {
   let dir: string;
   let entry: string;
   let optionsFile: string;
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'sentry-nuxt-cloudflare-'));
+    dir = mkdtempSync(join(tmpdir(), 'mytracelight-nuxt-cloudflare-'));
     // Like the entry of Nitro, without a file extension.
     entry = join(dir, 'entry');
-    optionsFile = join(dir, 'sentry.cloudflare.config.mjs');
-    writeFileSync(optionsFile, "export default () => ({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });\n");
+    optionsFile = join(dir, 'mytracelight.cloudflare.config.mjs');
+    writeFileSync(optionsFile, "export default () => ({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });\n");
   });
 
   afterEach(() => {
@@ -38,17 +38,17 @@ describe('wrapCloudflareEntryWithSentry', () => {
     const bundle = await rollup({
       input: entry,
       plugins: [
-        wrapCloudflareEntryWithSentry(entry, optionsFile, '/shop/_nuxt/'),
+        wrapCloudflareEntryWithMyTraceLight(entry, optionsFile, '/shop/_nuxt/'),
         {
           name: 'wrapper-stub',
           resolveId: source => (source === './runtime/utils/wrapCloudflareEntry' ? '\0wrapper-stub' : null),
           load: id =>
             id === '\0wrapper-stub'
               ? [
-                  'export function wrapNitroCloudflareEntryWithSentry(optionsCallback, handler, buildAssetsPath) {',
+                  'export function wrapNitroCloudflareEntryWithMyTraceLight(optionsCallback, handler, buildAssetsPath) {',
                   '  return { optionsCallback, handler, buildAssetsPath };',
                   '}',
-                  'export function wrapNitroDurableObjectWithSentry(optionsCallback, DurableObjectClass) {',
+                  'export function wrapNitroDurableObjectWithMyTraceLight(optionsCallback, DurableObjectClass) {',
                   '  return { optionsCallback, DurableObjectClass };',
                   '}',
                 ].join('\n')
@@ -63,20 +63,20 @@ describe('wrapCloudflareEntryWithSentry', () => {
 
     expect(output[0].exports).toEqual(['$DurableObject', 'default', 'other']);
     expect(exports.default.handler.fetch()).toBe('response');
-    expect(exports.default.optionsCallback()).toEqual({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+    expect(exports.default.optionsCallback()).toEqual({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
     expect(exports.default.buildAssetsPath).toBe('/shop/_nuxt/');
     expect(exports.$DurableObject.DurableObjectClass.name).toBe('$DurableObject');
     expect(exports.$DurableObject.optionsCallback).toBe(exports.default.optionsCallback);
     expect(exports.other).toBe('value');
   });
 
-  it('does not import `wrapNitroDurableObjectWithSentry` for an entry without `$DurableObject`', async () => {
+  it('does not import `wrapNitroDurableObjectWithMyTraceLight` for an entry without `$DurableObject`', async () => {
     writeFileSync(`${entry}.mjs`, 'export default {};\n');
 
     const bundle = await rollup({
       input: entry,
       plugins: [
-        wrapCloudflareEntryWithSentry(entry, optionsFile),
+        wrapCloudflareEntryWithMyTraceLight(entry, optionsFile),
         {
           name: 'wrapper-external',
           resolveId: source =>
@@ -86,8 +86,8 @@ describe('wrapCloudflareEntryWithSentry', () => {
     });
     const { output } = await bundle.generate({ format: 'es' });
 
-    expect(output[0].code).toContain('wrapNitroCloudflareEntryWithSentry(');
-    expect(output[0].code).not.toContain('wrapNitroDurableObjectWithSentry');
+    expect(output[0].code).toContain('wrapNitroCloudflareEntryWithMyTraceLight(');
+    expect(output[0].code).not.toContain('wrapNitroDurableObjectWithMyTraceLight');
   });
 
   it('wraps an entry that another plugin resolves first, as the Vite builder of Nitro 3 does', async () => {
@@ -110,23 +110,23 @@ describe('wrapCloudflareEntryWithSentry', () => {
           resolveId: (source, importer) =>
             source === entry && !importer
               ? `${entry}.mjs`
-              : source.endsWith('?sentry-cloudflare-original')
+              : source.endsWith('?mytracelight-cloudflare-original')
                 ? source
                 : null,
           load: id =>
-            id.endsWith('?sentry-cloudflare-original') ? readFileSync(id.slice(0, id.indexOf('?')), 'utf8') : null,
+            id.endsWith('?mytracelight-cloudflare-original') ? readFileSync(id.slice(0, id.indexOf('?')), 'utf8') : null,
         },
-        wrapCloudflareEntryWithSentry(entry, optionsFile),
+        wrapCloudflareEntryWithMyTraceLight(entry, optionsFile),
         {
           name: 'wrapper-stub',
           resolveId: source => (source === './runtime/utils/wrapCloudflareEntry' ? '\0wrapper-stub' : null),
           load: id =>
             id === '\0wrapper-stub'
               ? [
-                  'export function wrapNitroCloudflareEntryWithSentry(optionsCallback, handler) {',
+                  'export function wrapNitroCloudflareEntryWithMyTraceLight(optionsCallback, handler) {',
                   '  return { optionsCallback, handler };',
                   '}',
-                  'export function wrapNitroDurableObjectWithSentry(optionsCallback, DurableObjectClass) {',
+                  'export function wrapNitroDurableObjectWithMyTraceLight(optionsCallback, DurableObjectClass) {',
                   '  return { optionsCallback, DurableObjectClass };',
                   '}',
                 ].join('\n')
@@ -141,7 +141,7 @@ describe('wrapCloudflareEntryWithSentry', () => {
 
     expect(output[0].exports).toEqual(['$DurableObject', 'default']);
     expect(exports.default.handler.fetch()).toBe('response');
-    expect(exports.default.optionsCallback()).toEqual({ dsn: 'https://public@dsn.ingest.sentry.io/1337' });
+    expect(exports.default.optionsCallback()).toEqual({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' });
     expect(exports.$DurableObject.DurableObjectClass.name).toBe('$DurableObject');
   });
 
@@ -151,12 +151,12 @@ describe('wrapCloudflareEntryWithSentry', () => {
 
     const bundle = await rollup({
       input: entry,
-      plugins: [wrapCloudflareEntryWithSentry(entry, optionsFile)],
+      plugins: [wrapCloudflareEntryWithMyTraceLight(entry, optionsFile)],
       onwarn: warning => warnings.push(warning),
     });
     const { output } = await bundle.generate({ format: 'es' });
 
-    expect(output[0].code).not.toContain('wrapNitroCloudflareEntryWithSentry');
+    expect(output[0].code).not.toContain('wrapNitroCloudflareEntryWithMyTraceLight');
     expect(warnings).toEqual([
       expect.objectContaining({ message: expect.stringContaining('The Nitro entry has no default export') }),
     ]);
@@ -173,13 +173,13 @@ describe('wrapCloudflareEntryWithSentry', () => {
           name: 'resolve-like-vite',
           resolveId: (source, importer) => (source === entry && !importer ? `${entry}.mjs` : null),
         },
-        wrapCloudflareEntryWithSentry(entry, optionsFile),
+        wrapCloudflareEntryWithMyTraceLight(entry, optionsFile),
       ],
       onwarn: warning => warnings.push(warning),
     });
     const { output } = await bundle.generate({ format: 'es' });
 
-    expect(output[0].code).not.toContain('wrapNitroCloudflareEntryWithSentry');
+    expect(output[0].code).not.toContain('wrapNitroCloudflareEntryWithMyTraceLight');
     expect(warnings).toEqual([
       expect.objectContaining({ message: expect.stringContaining('The Nitro entry has no default export') }),
     ]);
@@ -189,10 +189,10 @@ describe('wrapCloudflareEntryWithSentry', () => {
     const otherEntry = join(dir, 'other.mjs');
     writeFileSync(otherEntry, 'export default {};\n');
 
-    const bundle = await rollup({ input: otherEntry, plugins: [wrapCloudflareEntryWithSentry(entry, optionsFile)] });
+    const bundle = await rollup({ input: otherEntry, plugins: [wrapCloudflareEntryWithMyTraceLight(entry, optionsFile)] });
     const { output } = await bundle.generate({ format: 'es' });
 
-    expect(output[0].code).not.toContain('wrapNitroCloudflareEntryWithSentry');
+    expect(output[0].code).not.toContain('wrapNitroCloudflareEntryWithMyTraceLight');
   });
 });
 
@@ -215,21 +215,21 @@ describe('setupCloudflareEntry', () => {
       options: {
         preset: 'cloudflare-module',
         entry: '/app/entry.mjs',
-        plugins: ['/app/server/plugins/sentry.ts'],
+        plugins: ['/app/server/plugins/mytracelight.ts'],
         virtual: {},
         database: {},
       },
       hooks: { hook: vi.fn() },
     };
 
-    setupCloudflareEntry(nuxt as unknown as Nuxt, '/app/sentry.cloudflare.config.ts');
+    setupCloudflareEntry(nuxt as unknown as Nuxt, '/app/mytracelight.cloudflare.config.ts');
     callbacks.forEach(callback => callback(nitro));
 
     expect(nitro.options).toEqual({
       preset: 'cloudflare-module',
       entry: '/app/entry.mjs',
-      plugins: ['./runtime/plugins/cloudflare-entry.server', '/app/server/plugins/sentry.ts'],
-      rollupConfig: { output: {}, plugins: [expect.objectContaining({ name: 'sentry-nuxt-cloudflare-entry' })] },
+      plugins: ['./runtime/plugins/cloudflare-entry.server', '/app/server/plugins/mytracelight.ts'],
+      rollupConfig: { output: {}, plugins: [expect.objectContaining({ name: 'mytracelight-nuxt-cloudflare-entry' })] },
       virtual: {},
       database: {},
     });
@@ -250,15 +250,15 @@ describe('setupCloudflareEntry', () => {
       },
       hooks: { hook: (name: string, callback: HookCallback) => (nitroHooks[name] = callback) },
     };
-    const prerenderConfig = { plugins: ['/app/server/plugins/sentry.ts'] };
+    const prerenderConfig = { plugins: ['/app/server/plugins/mytracelight.ts'] };
 
-    setupCloudflareEntry(nuxt as unknown as Nuxt, '/app/sentry.cloudflare.config.ts');
+    setupCloudflareEntry(nuxt as unknown as Nuxt, '/app/mytracelight.cloudflare.config.ts');
     callbacks.forEach(callback => callback(nitro));
     nitroHooks['prerender:config']?.(prerenderConfig);
 
     expect(prerenderConfig.plugins).toEqual([
       './runtime/plugins/cloudflare-entry.server',
-      '/app/server/plugins/sentry.ts',
+      '/app/server/plugins/mytracelight.ts',
     ]);
   });
 
@@ -270,7 +270,7 @@ describe('setupCloudflareEntry', () => {
         preset: 'cloudflare-module',
         entry: '/app/entry.mjs',
         plugins: [] as string[],
-        virtual: { '#sentry/database-config.mjs': () => 'export const databaseConfig = {};' },
+        virtual: { '#mytracelight/database-config.mjs': () => 'export const databaseConfig = {};' },
         database: {
           default: { connector: 'cloudflare-d1', options: { bindingName: 'DB' } },
           hyperdrive: { connector: 'postgresql', options: { url: 'postgresql://localhost' } },
@@ -279,10 +279,10 @@ describe('setupCloudflareEntry', () => {
       hooks: { hook: vi.fn() },
     };
 
-    setupCloudflareEntry(nuxt as unknown as Nuxt, '/app/sentry.cloudflare.config.ts');
+    setupCloudflareEntry(nuxt as unknown as Nuxt, '/app/mytracelight.cloudflare.config.ts');
     callbacks.forEach(callback => callback(nitro));
 
-    expect(nitro.options.virtual['#sentry/database-config.mjs']()).toBe(
+    expect(nitro.options.virtual['#mytracelight/database-config.mjs']()).toBe(
       'export const databaseConfig = {"hyperdrive":{"connector":"postgresql","options":{"url":"postgresql://localhost"}}};',
     );
   });
@@ -292,7 +292,7 @@ describe('setupCloudflareEntry', () => {
     const nuxt = { options: { app }, hook: (_name: string, callback: HookCallback) => callbacks.push(callback) };
     const nitro = { options: { preset: 'node-server', entry: '/app/entry.mjs', plugins: [] as string[] } };
 
-    setupCloudflareEntry(nuxt as unknown as Nuxt, '/app/sentry.cloudflare.config.ts');
+    setupCloudflareEntry(nuxt as unknown as Nuxt, '/app/mytracelight.cloudflare.config.ts');
     callbacks.forEach(callback => callback(nitro));
 
     expect(nitro.options).toEqual({ preset: 'node-server', entry: '/app/entry.mjs', plugins: [] });
@@ -305,30 +305,30 @@ describe('setupCloudflareEntry', () => {
       options: { preset: 'cloudflare-dev', dev: true, entry: '/app/nitro-dev.mjs', plugins: [] as string[] },
     };
 
-    setupCloudflareEntry(nuxt as unknown as Nuxt, '/app/sentry.cloudflare.config.ts');
+    setupCloudflareEntry(nuxt as unknown as Nuxt, '/app/mytracelight.cloudflare.config.ts');
     callbacks.forEach(callback => callback(nitro));
 
     expect(nitro.options).toEqual({ preset: 'cloudflare-dev', dev: true, entry: '/app/nitro-dev.mjs', plugins: [] });
     expect(consoleWarnSpy).not.toHaveBeenCalled();
   });
 
-  it('warns and leaves a `sentryCloudflareNitroPlugin` of the app on with the `cloudflare-worker` preset', () => {
+  it('warns and leaves a `mytracelightCloudflareNitroPlugin` of the app on with the `cloudflare-worker` preset', () => {
     const callbacks: HookCallback[] = [];
     const nuxt = { options: { app }, hook: (_name: string, callback: HookCallback) => callbacks.push(callback) };
     const nitro = {
-      options: { preset: 'cloudflare-worker', entry: '/app/entry.mjs', plugins: ['/app/server/plugins/sentry.ts'] },
+      options: { preset: 'cloudflare-worker', entry: '/app/entry.mjs', plugins: ['/app/server/plugins/mytracelight.ts'] },
     };
 
-    setupCloudflareEntry(nuxt as unknown as Nuxt, '/app/sentry.cloudflare.config.ts');
+    setupCloudflareEntry(nuxt as unknown as Nuxt, '/app/mytracelight.cloudflare.config.ts');
     callbacks.forEach(callback => callback(nitro));
 
     expect(nitro.options).toEqual({
       preset: 'cloudflare-worker',
       entry: '/app/entry.mjs',
-      plugins: ['/app/server/plugins/sentry.ts'],
+      plugins: ['/app/server/plugins/mytracelight.ts'],
     });
     expect(consoleWarnSpy).toHaveBeenCalledWith(
-      '[Sentry] The Worker of the `cloudflare-worker` preset has no default export, so Sentry cannot wrap it with `withSentry`. Use the `cloudflare-module` preset to set up the SDK from `sentry.cloudflare.config.ts`.',
+      '[MyTraceLight] The Worker of the `cloudflare-worker` preset has no default export, so MyTraceLight cannot wrap it with `withMyTraceLight`. Use the `cloudflare-module` preset to set up the SDK from `mytracelight.cloudflare.config.ts`.',
     );
   });
 
@@ -340,7 +340,7 @@ describe('setupCloudflareEntry', () => {
     };
     const nitro = { options: { preset: 'cloudflare-module', entry: '/app/entry.mjs', plugins: [] as string[] } };
 
-    setupCloudflareEntry(nuxt as unknown as Nuxt, '/app/sentry.cloudflare.config.ts');
+    setupCloudflareEntry(nuxt as unknown as Nuxt, '/app/mytracelight.cloudflare.config.ts');
     callbacks.forEach(callback => callback(nitro));
 
     expect(nitro.options).toEqual({ preset: 'cloudflare-module', entry: '/app/entry.mjs', plugins: [] });

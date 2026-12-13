@@ -1,6 +1,6 @@
 import * as diagnosticsChannel from '../../utils/diagnosticsChannel';
-import type { IntegrationFn } from '@sentry/core';
-import { defineIntegration } from '@sentry/core';
+import type { IntegrationFn } from '@mytracelight/core';
+import { defineIntegration } from '@mytracelight/core';
 import type { OrchestrionChannelContext } from '../../orchestrion/types';
 import { CHANNELS } from '../../orchestrion/channels';
 import { hapiModuleNames } from '../../orchestrion/config/hapi';
@@ -15,7 +15,7 @@ const INTEGRATION_NAME = 'Hapi' as const;
 
 interface HapiIntegrationOptions {
   /**
-   * Callback deciding whether an error should be captured and sent to Sentry.
+   * Callback deciding whether an error should be captured and sent to MyTraceLight.
    *
    * By default, 5xx errors (and errors without a resolvable status) are sent,
    * while 3xx and 4xx errors are not. The hapi request's `response` carries the
@@ -24,9 +24,9 @@ interface HapiIntegrationOptions {
    * @example
    *
    * ```javascript
-   * Sentry.init({
+   * MyTraceLight.init({
    *   integrations: [
-   *     Sentry.hapiIntegration({
+   *     MyTraceLight.hapiIntegration({
    *       shouldHandleError(_error, request) {
    *         return (request.response?.output?.statusCode ?? request.response?.statusCode ?? 500) >= 500;
    *       },
@@ -118,12 +118,12 @@ function instrumentHapi(shouldHandleError?: HapiShouldHandleError): void {
 /**
  * Diagnostics-channel-based hapi integration. Subscribes to the
  * `orchestrion:@hapi/hapi:route` / `:ext` channels injected into `@hapi/hapi`'s
- * `lib/server.js`. Requires the Sentry runtime hook or bundler plugin.
+ * `lib/server.js`. Requires the MyTraceLight runtime hook or bundler plugin.
  */
 export const hapiIntegration = /* @__PURE__ */ defineIntegration(_hapiIntegration);
 
 /**
- * Add a Hapi plugin to capture errors to Sentry.
+ * Add a Hapi plugin to capture errors to MyTraceLight.
  *
  * @deprecated The error handler is now registered automatically when the Hapi
  * server starts (via the orchestrion `@hapi/hapi` instrumentation), so calling

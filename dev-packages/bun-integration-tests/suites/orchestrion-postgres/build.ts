@@ -6,12 +6,12 @@
 
 // @ts-ignore -- subpath export resolved by Bun at runtime; the package
 // tsconfig's node module resolution can't see `exports` subpaths.
-import { sentryBunPlugin } from '@sentry/bun/plugin';
+import { mytracelightBunPlugin } from '@mytracelight/bun/plugin';
 import { tmpdir } from 'os';
 import { join } from 'path';
 
 void (async () => {
-  const outdir = join(tmpdir(), `sentry-bun-orchestrion-pg-${process.pid}-${Date.now()}`);
+  const outdir = join(tmpdir(), `mytracelight-bun-orchestrion-pg-${process.pid}-${Date.now()}`);
   const result = await Bun.build({
     entrypoints: [join(__dirname, 'scenario.ts')],
     target: 'bun',
@@ -22,7 +22,7 @@ void (async () => {
     // must strip instrumented packages back out of `external` so they get
     // bundled (and thus transformed).
     external: ['pg'],
-    plugins: [sentryBunPlugin()],
+    plugins: [mytracelightBunPlugin()],
   });
 
   if (!result.success) {

@@ -1,1 +1,1 @@
-Sentry.diagnoseSdkConnectivity().then(res => console.log('SDK connectivity:', res));
+MyTraceLight.diagnoseSdkConnectivity().then(res => console.log('SDK connectivity:', res));

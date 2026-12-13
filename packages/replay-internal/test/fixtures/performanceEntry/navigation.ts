@@ -1,7 +1,7 @@
 export function PerformanceEntryNavigation(obj?: Partial<PerformanceNavigationTiming>): PerformanceNavigationTiming {
   const entry = {
     activationStart: 0,
-    name: 'https://sentry.io/organizations/sentry/discover/',
+    name: 'https://mytracelight.my.id/organizations/mytracelight/discover/',
     entryType: 'navigation',
     startTime: 0,
     duration: 682.6999999284744,

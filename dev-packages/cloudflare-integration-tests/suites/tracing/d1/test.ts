@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import type { Envelope, SerializedStreamedSpan } from '@sentry/core';
-import { SDK_VERSION } from '@sentry/core';
+import type { Envelope, SerializedStreamedSpan } from '@mytracelight/core';
+import { SDK_VERSION } from '@mytracelight/core';
 import {
   CLOUDFLARE_D1_DURATION,
   CLOUDFLARE_D1_ROWS_READ,
@@ -42,7 +42,7 @@ function getD1Spans(envelope: Envelope): {
 function commonAttributes(segmentSpan: SerializedStreamedSpan): SerializedStreamedSpan['attributes'] {
   return {
     [SENTRY_TRACE_LIFECYCLE]: { type: 'string', value: 'stream' },
-    [SENTRY_SDK_NAME]: { type: 'string', value: 'sentry.javascript.cloudflare' },
+    [SENTRY_SDK_NAME]: { type: 'string', value: 'mytracelight.javascript.cloudflare' },
     [SENTRY_SDK_VERSION]: { type: 'string', value: SDK_VERSION },
     [SENTRY_SEGMENT_ID]: { type: 'string', value: segmentSpan.span_id },
     [SENTRY_SEGMENT_NAME]: { type: 'string', value: segmentSpan.name },

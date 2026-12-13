@@ -1,17 +1,17 @@
 import { expect, test } from '@playwright/test';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
 import {
   collectStreamedSpansUntilSegment,
   getSpanOp,
   waitForStreamedSpan,
   waitForStreamedSpans,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 
 const APP_NAME = 'remix-hydrogen';
 
 test.describe.configure({ mode: 'serial' });
 
-test('Sends a parameterized span name to Sentry', async ({ page }) => {
+test('Sends a parameterized span name to MyTraceLight', async ({ page }) => {
   const spanPromise = waitForStreamedSpan(APP_NAME, span => {
     // The span name is parameterized (route pattern, not the actual URL).
     return getSpanOp(span) === 'http.server' && span.is_segment && span.name === 'GET /user/:id';
@@ -24,7 +24,7 @@ test('Sends a parameterized span name to Sentry', async ({ page }) => {
   expect(span.attributes['sentry.segment.name.source']?.value).toBe('route');
 });
 
-test('Sends a low cardinality documentRequest span to Sentry', async ({ page }) => {
+test('Sends a low cardinality documentRequest span to MyTraceLight', async ({ page }) => {
   // Another test hits `/user/:id` too, and `collectStreamedSpans` evaluates one trace at a time, so
   // a unique path is what keeps this assertion on the request under test.
   const path = `/user/${crypto.randomUUID()}`;
@@ -47,7 +47,7 @@ test('Sends a low cardinality documentRequest span to Sentry', async ({ page }) 
   expect(documentRequestSpan!.attributes['sentry.description']?.value).toBe(segment.name);
 });
 
-test('Sends two linked spans (server & client) to Sentry', async ({ page }) => {
+test('Sends two linked spans (server & client) to MyTraceLight', async ({ page }) => {
   // Streamed spans are buffered before they flush, so spans from an earlier page load can still be
   // arriving here. The document advertises its own trace in the `sentry-trace` meta tag, so that is
   // what tells this page load's spans apart rather than the op or the URL.
@@ -59,8 +59,8 @@ test('Sends two linked spans (server & client) to Sentry', async ({ page }) => {
 
   await page.goto('/');
 
-  const sentryTrace = await page.getAttribute('meta[name="sentry-trace"]', 'content');
-  const [traceId] = (sentryTrace ?? '').split('-');
+  const mytracelightTrace = await page.getAttribute('meta[name="sentry-trace"]', 'content');
+  const [traceId] = (mytracelightTrace ?? '').split('-');
   expect(traceId).toMatch(/^[a-f0-9]{32}$/);
 
   const findServerSegmentSpan = () =>

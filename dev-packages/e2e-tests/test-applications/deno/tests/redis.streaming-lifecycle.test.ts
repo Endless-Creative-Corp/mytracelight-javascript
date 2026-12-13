@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getSpanOp } from '@sentry-internal/test-utils';
-import type { SerializedStreamedSpan } from '@sentry/core';
+import { collectStreamedSpans, getSpanOp } from '@mytracelight-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight/core';
 
 import { expectedCommandName, isRedisCommand, isSegmentFor } from './utils';
 
 test('GET command emits an http.server segment containing a db.query child span', async ({ baseURL }) => {
-  // Each incoming request gets a Sentry http.server segment span (via the
+  // Each incoming request gets a MyTraceLight http.server segment span (via the
   // default denoServeIntegration); the redis command runs inside it, so the
   // child span joins that trace.
   const spansPromise = collectStreamedSpans(

@@ -13,7 +13,7 @@ export default function ServerActionPage({ actionData }: Route.ComponentProps) {
     <div>
       <h1>Server Action Page</h1>
       <Form method="post">
-        <input type="text" name="name" defaultValue="sentry" />
+        <input type="text" name="name" defaultValue="mytracelight" />
         <button type="submit">Submit</button>
       </Form>
       {actionData?.success && <div>Action completed for: {actionData.name}</div>}

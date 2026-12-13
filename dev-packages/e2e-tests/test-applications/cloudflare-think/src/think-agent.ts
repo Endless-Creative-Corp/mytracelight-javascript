@@ -1,14 +1,14 @@
 import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 import { Think } from '@cloudflare/think';
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import type { LanguageModel, ToolSet } from 'ai';
 import { tool } from 'ai';
 import DataLoader from 'dataloader';
 import { z } from 'zod';
 
 /**
- * Not wrapped by hand: `@sentry/cloudflare/vite` detects `extends Think` and rewrites the worker
- * entry's export of this class into `instrumentAgentWithSentry(...)` at build time. Wrapping it
+ * Not wrapped by hand: `@mytracelight/cloudflare/vite` detects `extends Think` and rewrites the worker
+ * entry's export of this class into `instrumentAgentWithMyTraceLight(...)` at build time. Wrapping it
  * here would prove nothing about the zero-config path.
  *
  * The class deliberately lives outside the worker entry, which only re-exports it. That is the
@@ -42,7 +42,7 @@ export class ThinkAgent extends Think<Env> {
         execute: async ({ location }: { location: string }) => {
           // A manual span raised inside a tool must nest under that tool's `gen_ai.execute_tool`
           // span, which only holds if Think runs the tool inside the SDK's async context.
-          return Sentry.startSpan({ name: 'lookup-forecast', op: 'gen_ai.tool.manual' }, async () => {
+          return MyTraceLight.startSpan({ name: 'lookup-forecast', op: 'gen_ai.tool.manual' }, async () => {
             // `dataloader` is instrumented through the orchestrion module transform rather than by
             // patching a global, so its spans are the probe for whether channel injection reached
             // this bundled worker at all.

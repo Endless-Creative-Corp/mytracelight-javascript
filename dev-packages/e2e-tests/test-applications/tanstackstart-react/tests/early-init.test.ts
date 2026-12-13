@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 
 test('should capture errors thrown in client entry before hydration', async ({ page }) => {
   const errorEventPromise = waitForError('tanstackstart-react', errorEvent => {

@@ -8,7 +8,7 @@ globalThis.strictModePreserved =
 console.log(
   JSON.stringify({
     strictModePreserved: globalThis.strictModePreserved,
-    releaseInjected: globalThis.SENTRY_RELEASE?.id === "strict-mode-release",
+    releaseInjected: globalThis.MYTRACELIGHT_RELEASE?.id === "strict-mode-release",
     debugIdInjected: Object.keys(globalThis._sentryDebugIds || {}).length === 1,
   })
 );

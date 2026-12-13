@@ -1,15 +1,15 @@
-import type { Client, MonitorConfig } from '@sentry/core';
-import { debug, getClient, stringMatchesSomePattern } from '@sentry/core';
+import type { Client, MonitorConfig } from '@mytracelight/core';
+import { debug, getClient, stringMatchesSomePattern } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../debug-build';
 import { nestCronOptionsToMonitorConfig } from '../decorators';
-import { getCronOptions, isSentryCronMethod, markSentryCronMethod } from './helpers';
+import { getCronOptions, isMyTraceLightCronMethod, markMyTraceLightCronMethod } from './helpers';
 
 export interface NestCronMonitoringOptions {
   /**
    * Send check-ins for every `@Cron()` method of `@nestjs/schedule`. The monitor slug is the `name`
-   * option of `@Cron()`, or `ClassName.methodName`. Methods with `@SentryCron()` keep their own slug.
-   * Methods whose schedule Sentry can't represent, like every 10 seconds, are not monitored.
-   * Sentry cuts slugs off at 50 characters, so give `@Cron()` a `name` if the class and method names are long.
+   * option of `@Cron()`, or `ClassName.methodName`. Methods with `@MyTraceLightCron()` keep their own slug.
+   * Methods whose schedule MyTraceLight can't represent, like every 10 seconds, are not monitored.
+   * MyTraceLight cuts slugs off at 50 characters, so give `@Cron()` a `name` if the class and method names are long.
    *
    * Defaults to `false`.
    */
@@ -39,7 +39,7 @@ const CRON_MONITORS = new WeakMap<object, (method: object) => CronMonitor | unde
 
 /**
  * Sets up `monitorCronJobs` for a method `@Cron()` just decorated, keyed by its `@Cron()` options, which
- * decorators above it copy. A `@SentryCron()` below marks the options instead, so the method keeps its own slug.
+ * decorators above it copy. A `@MyTraceLightCron()` below marks the options instead, so the method keeps its own slug.
  */
 export function registerCronMonitor(
   method: object,
@@ -49,8 +49,8 @@ export function registerCronMonitor(
   propertyKey: string | symbol | undefined,
   scheduleVersion?: string,
 ): void {
-  if (isSentryCronMethod(handler)) {
-    markSentryCronMethod(method);
+  if (isMyTraceLightCronMethod(handler)) {
+    markMyTraceLightCronMethod(method);
     return;
   }
   const options = getCronOptions(method);
@@ -82,7 +82,7 @@ function makeCronMonitorResolver(
 
     if (monitor === undefined) {
       try {
-        monitor = isSentryCronMethod(method) ? null : getCronMonitor(cronArgs, target, propertyKey, scheduleVersion);
+        monitor = isMyTraceLightCronMethod(method) ? null : getCronMonitor(cronArgs, target, propertyKey, scheduleVersion);
       } catch (e) {
         DEBUG_BUILD && debug.error('[Nest] Failed to set up the cron monitor:', e);
         monitor = null;
@@ -123,7 +123,7 @@ function getCronMonitor(
 
   const config = nestCronOptionsToMonitorConfig({ ...options, cronTime }, scheduleVersion);
   if (!config) {
-    DEBUG_BUILD && debug.log(`[Nest] Not monitoring ${slug}: Sentry can't represent its schedule.`);
+    DEBUG_BUILD && debug.log(`[Nest] Not monitoring ${slug}: MyTraceLight can't represent its schedule.`);
     return null;
   }
 

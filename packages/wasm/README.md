@@ -1,27 +1,19 @@
-<p align="center">
-  <a href="https://sentry.io/?utm_source=github&utm_medium=logo" target="_blank">
-    <picture>
-      <source srcset="https://sentry-brand.storage.googleapis.com/sentry-logo-white.png" media="(prefers-color-scheme: dark)" />
-      <source srcset="https://sentry-brand.storage.googleapis.com/sentry-wordmark-dark-280x84.png" media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)" />
-      <img src="https://sentry-brand.storage.googleapis.com/sentry-wordmark-dark-280x84.png" alt="Sentry" width="280">
-    </picture>
-  </a>
-</p>
+<p align="center"><strong>MyTraceLight</strong></p>
 
-# Sentry JavaScript WebAssembly Support
+# MyTraceLight JavaScript WebAssembly Support
 
-[![npm version](https://img.shields.io/npm/v/@sentry/wasm.svg)](https://www.npmjs.com/package/@sentry/wasm)
-[![npm dm](https://img.shields.io/npm/dm/@sentry/wasm.svg)](https://www.npmjs.com/package/@sentry/wasm)
-[![npm dt](https://img.shields.io/npm/dt/@sentry/wasm.svg)](https://www.npmjs.com/package/@sentry/wasm)
+[![npm version](https://img.shields.io/npm/v/@mytracelight/wasm.svg)](https://www.npmjs.com/package/@mytracelight/wasm)
+[![npm dm](https://img.shields.io/npm/dm/@mytracelight/wasm.svg)](https://www.npmjs.com/package/@mytracelight/wasm)
+[![npm dt](https://img.shields.io/npm/dt/@mytracelight/wasm.svg)](https://www.npmjs.com/package/@mytracelight/wasm)
 
-WebAssembly stack-trace support for the Sentry JavaScript SDK.
+WebAssembly stack-trace support for the MyTraceLight JavaScript SDK.
 
 ## Documentation
 
-- [Getting started](https://docs.sentry.io/platforms/javascript/guides/wasm/)
-- [Configuration](https://docs.sentry.io/platforms/javascript/guides/wasm/configuration/)
+- [Getting started](https://docs.mytracelight.my.id/platforms/javascript/guides/wasm/)
+- [Configuration](https://docs.mytracelight.my.id/platforms/javascript/guides/wasm/configuration/)
 
 ## Support
 
-- [Report a bug](https://github.com/getsentry/sentry-javascript/issues/new/choose)
-- [Contributing](https://github.com/getsentry/sentry-javascript/blob/develop/CONTRIBUTING.md)
+- [Report a bug](https://github.com/enrichoalkalas01/mytracelight-javascript/issues/new/choose)
+- [Contributing](https://github.com/enrichoalkalas01/mytracelight-javascript/blob/main/CONTRIBUTING.md)

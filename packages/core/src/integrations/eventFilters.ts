@@ -41,13 +41,13 @@ const INTEGRATION_NAME = 'EventFilters' as const;
  *
  * - (Errors) A curated list of known low-value or irrelevant errors (see {@link DEFAULT_IGNORE_ERRORS})
  * - (Errors) A list of error messages or urls/filenames passed in via
- *   - Top level Sentry.init options (`ignoreErrors`, `denyUrls`, `allowUrls`)
+ *   - Top level MyTraceLight.init options (`ignoreErrors`, `denyUrls`, `allowUrls`)
  *   - The same options passed to the integration directly via @param options
  * - (Transactions/Spans) A list of root span (transaction) names passed in via
- *   - Top level Sentry.init option (`ignoreTransactions`)
+ *   - Top level MyTraceLight.init option (`ignoreTransactions`)
  *   - The same option passed to the integration directly via @param options
  *
- * Events filtered by this integration will not be sent to Sentry.
+ * Events filtered by this integration will not be sent to MyTraceLight.
  */
 export const eventFiltersIntegration = defineIntegration((options: Partial<EventFiltersOptions> = {}) => {
   let mergedOptions: Partial<EventFiltersOptions> | undefined;

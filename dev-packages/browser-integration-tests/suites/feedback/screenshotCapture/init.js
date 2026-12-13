@@ -1,7 +1,7 @@
-import * as Sentry from '@sentry/browser';
-import { feedbackIntegration } from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
+import { feedbackIntegration } from '@mytracelight/browser';
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   integrations: [feedbackIntegration({ colorScheme: 'light' })],
 });

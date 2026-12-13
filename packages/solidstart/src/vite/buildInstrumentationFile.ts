@@ -1,22 +1,22 @@
-import { consoleSandbox, stringifyForCodeInjection } from '@sentry/core';
+import { consoleSandbox, stringifyForCodeInjection } from '@mytracelight/core';
 import * as fs from 'fs';
 import * as path from 'path';
 import type { Plugin, UserConfig } from 'vite';
 import { TUNNEL_BASE_PATH_GLOBAL } from '../common/tunnel';
-import type { SentrySolidStartPluginOptions } from './types';
+import type { MyTraceLightSolidStartPluginOptions } from './types';
 
 /**
- * A Sentry plugin for SolidStart to build the server
+ * A MyTraceLight plugin for SolidStart to build the server
  * `instrument.server.ts` file.
  */
-export function makeBuildInstrumentationFilePlugin(options: SentrySolidStartPluginOptions = {}, basePath = ''): Plugin {
+export function makeBuildInstrumentationFilePlugin(options: MyTraceLightSolidStartPluginOptions = {}, basePath = ''): Plugin {
   let instrumentationFile: string | undefined;
 
   return {
-    name: 'sentry-solidstart-build-instrumentation-file',
+    name: 'mytracelight-solidstart-build-instrumentation-file',
     apply: 'build',
     enforce: 'post',
-    // `node --import` loads this file before the server bundle, so the file sets the base path for `Sentry.init` itself.
+    // `node --import` loads this file before the server bundle, so the file sets the base path for `MyTraceLight.init` itself.
     banner(chunk) {
       // Vite reports module IDs with forward slashes, also on Windows.
       const isInstrumentationFile =
@@ -46,7 +46,7 @@ export function makeBuildInstrumentationFilePlugin(options: SentrySolidStartPlug
       } catch (error) {
         consoleSandbox(() => {
           console.warn(
-            `[Sentry SolidStart Plugin] Could not access \`${instrumentationFilePath}\`, please make sure it exists.`,
+            `[MyTraceLight SolidStart Plugin] Could not access \`${instrumentationFilePath}\`, please make sure it exists.`,
             error,
           );
         });

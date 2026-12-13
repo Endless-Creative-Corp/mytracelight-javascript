@@ -9,7 +9,7 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { CACHE_GET, CACHE_PUT, CACHE_REMOVE } from '@sentry/conventions/op';
-import type { IntegrationFn, Span, StartSpanOptions } from '@sentry/core';
+import type { IntegrationFn, Span, StartSpanOptions } from '@mytracelight/core';
 import {
   CACHE_OPERATION_NAMES,
   debug,
@@ -19,7 +19,7 @@ import {
   startInactiveSpan,
   startSpan,
   waitForTracingChannelBinding,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { DEBUG_BUILD } from '../debug-build';
 import type { OrchestrionChannelContext } from '../orchestrion/types';
 import type { ChannelName } from '../orchestrion/channels';
@@ -204,8 +204,8 @@ function startInactiveSpanFor(loader: DataLoaderInstance | undefined, operation:
 /**
  * Diagnostics-channel-based `dataloader` integration.
  *
- * Subscribes to the `orchestrion:dataloader:*` diagnostics_channels that Sentry's code
- * transform injects into `dataloader`'s constructor and prototype methods. Requires the Sentry
+ * Subscribes to the `orchestrion:dataloader:*` diagnostics_channels that MyTraceLight's code
+ * transform injects into `dataloader`'s constructor and prototype methods. Requires the MyTraceLight
  * runtime hook or bundler plugin to be active.
  */
 export const dataloaderIntegration = /* @__PURE__ */ defineIntegration(_dataloaderIntegration);

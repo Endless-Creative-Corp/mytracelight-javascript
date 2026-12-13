@@ -39,7 +39,7 @@ export interface MastraErrorInfo {
   message: string;
 }
 
-/** Fields that map onto a Sentry convention attribute. Everything else Mastra sets is ignored. */
+/** Fields that map onto a MyTraceLight convention attribute. Everything else Mastra sets is ignored. */
 export interface MastraSpanAttributes {
   // model_generation / rag_embedding
   model?: string;
@@ -76,7 +76,7 @@ export interface MastraExportedSpan {
   id: string;
   traceId?: string;
   parentSpanId?: string;
-  /** Mastra's own name; unused for Sentry span names. */
+  /** Mastra's own name; unused for MyTraceLight span names. */
   name: string;
   type: MastraSpanType;
   startTime: Date;

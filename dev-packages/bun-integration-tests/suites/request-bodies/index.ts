@@ -1,24 +1,24 @@
-import { sendPortToRunner } from '@sentry-internal/node-integration-tests';
-import * as Sentry from '@sentry/bun';
+import { sendPortToRunner } from '@mytracelight-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/bun';
 
 // One scenario per process; the test picks the SDK setup through this variable.
 const mode = process.env.BODY_MODE;
 
-Sentry.init({
-  dsn: process.env.SENTRY_DSN,
+MyTraceLight.init({
+  dsn: process.env.MYTRACELIGHT_DSN,
   tracesSampleRate: 1.0,
   ...(mode === 'explicit-small' && {
     dataCollection: { httpBodies: [] },
     integrations: integrations => [
       ...integrations.filter(integration => integration.name !== 'BunServer'),
-      Sentry.bunServerIntegration({ maxRequestBodySize: 'small' }),
+      MyTraceLight.bunServerIntegration({ maxRequestBodySize: 'small' }),
     ],
   }),
   ...(mode === 'explicit-none' && {
     dataCollection: { httpBodies: ['incomingRequest'] },
     integrations: integrations => [
       ...integrations.filter(integration => integration.name !== 'BunServer'),
-      Sentry.bunServerIntegration({ maxRequestBodySize: 'none' }),
+      MyTraceLight.bunServerIntegration({ maxRequestBodySize: 'none' }),
     ],
   }),
 });

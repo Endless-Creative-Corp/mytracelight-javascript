@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import loader from '../../src/orchestrion/bundler/webpack-loader';
-import { getSentryInstrumentations, serializeInstrumentations } from '../../src/orchestrion/bundler/webpack';
+import { getMyTraceLightInstrumentations, serializeInstrumentations } from '../../src/orchestrion/bundler/webpack';
 
 // Runs the real factory-built loader end-to-end: the loader must transform
 // instrumented files (and splice the module-injected snippet) from nothing but
@@ -42,7 +42,7 @@ function runLoader(resourcePath: string, code: string, options: Record<string, u
 describe('orchestrion webpack/Turbopack loader', () => {
   let root: string;
   // The JSON-safe form Turbopack loader options must use (RegExp `filePath`s encoded).
-  const instrumentations = JSON.parse(JSON.stringify(serializeInstrumentations(getSentryInstrumentations())));
+  const instrumentations = JSON.parse(JSON.stringify(serializeInstrumentations(getMyTraceLightInstrumentations())));
 
   beforeAll(() => {
     root = mkdtempSync(join(tmpdir(), 'orch-webpack-loader-'));
@@ -63,7 +63,7 @@ describe('orchestrion webpack/Turbopack loader', () => {
     expect(error).toBeNull();
     expect(code).toContain('orchestrion:mysql:query');
     expect(code).toMatch(
-      /const\s*\{\s*orchestrionModuleInjected,\s*mysqlIntegration\s*\}\s*=\s*require\(["']@sentry\/server-utils["']\)/,
+      /const\s*\{\s*orchestrionModuleInjected,\s*mysqlIntegration\s*\}\s*=\s*require\(["']@mytracelight\/server-utils["']\)/,
     );
     expect(code).toContain('orchestrionModuleInjected("mysql", () => mysqlIntegration())');
   });
@@ -75,20 +75,20 @@ describe('orchestrion webpack/Turbopack loader', () => {
     });
 
     expect(code).toContain('require("my-custom-server-utils")');
-    expect(code).not.toContain('require("@sentry/server-utils")');
+    expect(code).not.toContain('require("@mytracelight/server-utils")');
   });
 
   it('derives a per-file relative specifier from importHelperPath (Turbopack)', () => {
     // Turbopack rejects absolute-path imports and bare specifiers that don't
     // resolve from the importing file, so the snippet import must be relative.
-    const importHelperPath = join(root, 'node_modules/@sentry/server-utils/build/cjs/index.js');
+    const importHelperPath = join(root, 'node_modules/@mytracelight/server-utils/build/cjs/index.js');
     const { code } = runLoader(join(root, 'node_modules/mysql/lib/Connection.js'), MYSQL_CONNECTION_SOURCE, {
       instrumentations,
       importHelperPath,
     });
 
-    expect(code).toContain('require("../../@sentry/server-utils/build/cjs/index.js")');
-    expect(code).not.toContain('require("@sentry/server-utils")');
+    expect(code).toContain('require("../../@mytracelight/server-utils/build/cjs/index.js")');
+    expect(code).not.toContain('require("@mytracelight/server-utils")');
   });
 
   it('passes through files of packages that are not instrumented', () => {
@@ -115,7 +115,7 @@ describe('orchestrion webpack/Turbopack loader', () => {
 
     expect(error).toBeNull();
     expect(code).toContain('orchestrion:@mastra/core:mastraConstructor');
-    expect(code).toContain('import {orchestrionModuleInjected, mastraIntegration} from "@sentry/server-utils"');
+    expect(code).toContain('import {orchestrionModuleInjected, mastraIntegration} from "@mytracelight/server-utils"');
     expect(code).toContain('orchestrionModuleInjected("@mastra/core", () => mastraIntegration())');
   });
 
@@ -126,7 +126,7 @@ describe('orchestrion webpack/Turbopack loader', () => {
 
     expect(error).toBeNull();
     expect(code).toContain('orchestrion:@mastra/core:mastraConstructor');
-    expect(code).toContain('import {orchestrionModuleInjected, mastraIntegration} from "@sentry/server-utils"');
+    expect(code).toContain('import {orchestrionModuleInjected, mastraIntegration} from "@mytracelight/server-utils"');
     expect(code).toContain('orchestrionModuleInjected("@mastra/core", () => mastraIntegration())');
   });
 

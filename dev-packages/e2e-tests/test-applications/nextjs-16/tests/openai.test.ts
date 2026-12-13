@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForStreamedSpans } from '@sentry-internal/test-utils';
+import { waitForStreamedSpans } from '@mytracelight-internal/test-utils';
 import { isVinext } from './isVinext';
 
 test.skip(isVinext, 'vinext does not run the webpack or Turbopack loader that injects the OpenAI channel');

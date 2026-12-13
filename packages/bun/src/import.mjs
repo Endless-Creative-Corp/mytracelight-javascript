@@ -9,11 +9,11 @@
  * For example:
  *
  * ```bash
- * $ bun --preload @sentry/bun/import app.ts
+ * $ bun --preload @mytracelight/bun/import app.ts
  * ```
  *
  * @module
  */
-import { registerBunRuntimeInjection } from '@sentry/server-runtime-injection/bun';
+import { registerBunRuntimeInjection } from '@mytracelight/server-runtime-injection/bun';
 
 registerBunRuntimeInjection();

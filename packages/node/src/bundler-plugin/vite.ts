@@ -1,12 +1,12 @@
-import { sentryVitePlugin as sentryViteBundlerPlugin } from '@sentry/bundler-plugins/vite';
-import type { SentryVitePluginOptions as SentryVitePluginOptionsBase } from '@sentry/bundler-plugins/vite';
-import type { InstrumentationConfig } from '@sentry/server-utils';
-import { sentryOrchestrionPlugin } from '@sentry/server-utils/orchestrion/vite';
-import type { VitePlugin } from '@sentry/server-utils/orchestrion/vite';
-import { sentryNitroVitePlugins } from '@sentry/server-utils/nitro/vite';
-import type { SentryNitroVitePluginOptions } from '@sentry/server-utils/nitro/vite';
+import { mytracelightVitePlugin as mytracelightViteBundlerPlugin } from '@mytracelight/bundler-plugins/vite';
+import type { MyTraceLightVitePluginOptions as MyTraceLightVitePluginOptionsBase } from '@mytracelight/bundler-plugins/vite';
+import type { InstrumentationConfig } from '@mytracelight/server-utils';
+import { mytracelightOrchestrionPlugin } from '@mytracelight/server-utils/orchestrion/vite';
+import type { VitePlugin } from '@mytracelight/server-utils/orchestrion/vite';
+import { mytracelightNitroVitePlugins } from '@mytracelight/server-utils/nitro/vite';
+import type { MyTraceLightNitroVitePluginOptions } from '@mytracelight/server-utils/nitro/vite';
 
-export type SentryVitePluginOptions = SentryVitePluginOptionsBase & {
+export type MyTraceLightVitePluginOptions = MyTraceLightVitePluginOptionsBase & {
   /**
    * @ignore This is for internal use only when this plugin is consumed by a framework SDK
    */
@@ -24,29 +24,29 @@ export type SentryVitePluginOptions = SentryVitePluginOptionsBase & {
   /**
    * Options for a Nitro app (`nitro/vite`). Other apps ignore them.
    */
-  nitro?: SentryNitroVitePluginOptions;
+  nitro?: MyTraceLightNitroVitePluginOptions;
 };
 
 /**
- * Vite plugin that bundles the Sentry Vite bundler plugin (source maps, release
+ * Vite plugin that bundles the MyTraceLight Vite bundler plugin (source maps, release
  * injection, bundle size optimizations, …) together with the code
  * transformer (build-time `diagnostics_channel` instrumentation for Node
  * libraries).
  *
- * It is a drop-in replacement for `@sentry/bundler-plugins/vite` and accepts the
+ * It is a drop-in replacement for `@mytracelight/bundler-plugins/vite` and accepts the
  * same options.
  *
- * In a Nitro app (`nitro/vite`), it also sets up Sentry on the Nitro server, so the app needs no `sentryNitro()`
+ * In a Nitro app (`nitro/vite`), it also sets up MyTraceLight on the Nitro server, so the app needs no `mytracelightNitro()`
  * module in its Nitro config.
  *
  * @example
  * ```ts
  * // vite.config.ts
- * import { sentryVitePlugin } from '@sentry/node/vite';
- * export default { plugins: [sentryVitePlugin({ org: '…', project: '…' })] };
+ * import { mytracelightVitePlugin } from '@mytracelight/node/vite';
+ * export default { plugins: [mytracelightVitePlugin({ org: '…', project: '…' })] };
  * ```
  */
-export function sentryVitePlugin(options?: SentryVitePluginOptions): VitePlugin[] {
-  const bundlerPlugins = sentryViteBundlerPlugin(options);
-  return [...bundlerPlugins, sentryOrchestrionPlugin(options), ...sentryNitroVitePlugins(options?.nitro)];
+export function mytracelightVitePlugin(options?: MyTraceLightVitePluginOptions): VitePlugin[] {
+  const bundlerPlugins = mytracelightViteBundlerPlugin(options);
+  return [...bundlerPlugins, mytracelightOrchestrionPlugin(options), ...mytracelightNitroVitePlugins(options?.nitro)];
 }

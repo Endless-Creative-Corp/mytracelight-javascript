@@ -23,5 +23,5 @@ const decodeBlob = function () {
 try {
   decodeBlob();
 } catch (err) {
-  Sentry.captureException(err);
+  MyTraceLight.captureException(err);
 }

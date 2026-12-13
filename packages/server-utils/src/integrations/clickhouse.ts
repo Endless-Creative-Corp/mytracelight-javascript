@@ -13,8 +13,8 @@ import {
   SERVER_PORT,
 } from '@sentry/conventions/attributes';
 import { DB } from '@sentry/conventions/op';
-import type { IntegrationFn, SpanAttributes } from '@sentry/core';
-import { defineIntegration, startInactiveSpan } from '@sentry/core';
+import type { IntegrationFn, SpanAttributes } from '@mytracelight/core';
+import { defineIntegration, startInactiveSpan } from '@mytracelight/core';
 import type { OrchestrionChannelContext } from '../orchestrion/types';
 import { CHANNELS } from '../orchestrion/channels';
 import { clickhouseModuleNames } from '../orchestrion/config/clickhouse';
@@ -150,8 +150,8 @@ function getServerPort(url: URL): number {
 /**
  * Diagnostics-channel-based `@clickhouse/client` and `@clickhouse/client-web` integration.
  *
- * Subscribes to the channels Sentry's code transform injects into `ClickHouseClient`'s `query`,
- * `command`, `exec` and `insert` methods, and emits a `db` span for each call. Requires the Sentry
+ * Subscribes to the channels MyTraceLight's code transform injects into `ClickHouseClient`'s `query`,
+ * `command`, `exec` and `insert` methods, and emits a `db` span for each call. Requires the MyTraceLight
  * runtime hook or bundler plugin to be active.
  */
 export const clickhouseIntegration = /* @__PURE__ */ defineIntegration(_clickhouseIntegration);

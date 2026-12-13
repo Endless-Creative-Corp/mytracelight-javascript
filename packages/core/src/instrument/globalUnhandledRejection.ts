@@ -36,5 +36,5 @@ function instrumentUnhandledRejection(): void {
     return true;
   };
 
-  GLOBAL_OBJ.onunhandledrejection.__SENTRY_INSTRUMENTED__ = true;
+  GLOBAL_OBJ.onunhandledrejection.__MYTRACELIGHT_INSTRUMENTED__ = true;
 }

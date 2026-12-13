@@ -1,21 +1,21 @@
 import { expect } from '@playwright/test';
-import type { MetricEnvelope } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
+import type { MetricEnvelope } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import {
-  getFirstSentryEnvelopeRequest,
+  getFirstMyTraceLightEnvelopeRequest,
   properFullEnvelopeRequestParser,
   shouldSkipMetricsTest,
   shouldSkipTracingTest,
 } from '../../../../utils/helpers';
 
 // Only run this for npm package exports and CDN bundles with metrics and tracing
-// (the test uses Sentry.startSpan which requires tracing)
-sentryTest.skip(shouldSkipTracingTest() || shouldSkipMetricsTest());
+// (the test uses MyTraceLight.startSpan which requires tracing)
+mytracelightTest.skip(shouldSkipTracingTest() || shouldSkipMetricsTest());
 
-sentryTest('should capture all metric types', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should capture all metric types', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
-  const event = await getFirstSentryEnvelopeRequest<MetricEnvelope>(page, url, properFullEnvelopeRequestParser);
+  const event = await getFirstMyTraceLightEnvelopeRequest<MetricEnvelope>(page, url, properFullEnvelopeRequestParser);
   const envelopeItems = event[1];
 
   expect(envelopeItems[0]).toEqual([
@@ -38,7 +38,7 @@ sentryTest('should capture all metric types', async ({ getLocalTestUrl, page }) 
             endpoint: { value: '/api/test', type: 'string' },
             'sentry.release': { value: '1.0.0', type: 'string' },
             'sentry.environment': { value: 'test', type: 'string' },
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
           },
@@ -54,7 +54,7 @@ sentryTest('should capture all metric types', async ({ getLocalTestUrl, page }) 
             server: { value: 'test-1', type: 'string' },
             'sentry.release': { value: '1.0.0', type: 'string' },
             'sentry.environment': { value: 'test', type: 'string' },
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
           },
@@ -70,7 +70,7 @@ sentryTest('should capture all metric types', async ({ getLocalTestUrl, page }) 
             priority: { value: 'high', type: 'string' },
             'sentry.release': { value: '1.0.0', type: 'string' },
             'sentry.environment': { value: 'test', type: 'string' },
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
           },
@@ -86,7 +86,7 @@ sentryTest('should capture all metric types', async ({ getLocalTestUrl, page }) 
             operation: { value: 'test', type: 'string' },
             'sentry.release': { value: '1.0.0', type: 'string' },
             'sentry.environment': { value: 'test', type: 'string' },
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
           },
@@ -104,7 +104,7 @@ sentryTest('should capture all metric types', async ({ getLocalTestUrl, page }) 
             'user.name': { value: 'testuser', type: 'string' },
             'sentry.release': { value: '1.0.0', type: 'string' },
             'sentry.environment': { value: 'test', type: 'string' },
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
           },
@@ -143,7 +143,7 @@ sentryTest('should capture all metric types', async ({ getLocalTestUrl, page }) 
             },
             'sentry.sdk.name': {
               type: 'string',
-              value: 'sentry.javascript.browser',
+              value: 'mytracelight.javascript.browser',
             },
             'sentry.sdk.version': {
               type: 'string',

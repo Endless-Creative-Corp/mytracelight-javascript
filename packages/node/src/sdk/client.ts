@@ -2,23 +2,23 @@ import { SERVER_ADDRESS } from '@sentry/conventions/attributes';
 import * as os from 'node:os';
 import type { Tracer } from '@opentelemetry/api';
 import { trace } from '@opentelemetry/api';
-import type { ServerRuntimeClientOptions } from '@sentry/core/server';
+import type { ServerRuntimeClientOptions } from '@mytracelight/core/server';
 import {
   _INTERNAL_clearAiProviderSkips,
   _INTERNAL_setDeferSegmentSpanCapture,
   applySdkMetadata,
   debug,
   SDK_VERSION,
-} from '@sentry/core';
-import { ServerRuntimeClient } from '@sentry/core/server';
+} from '@mytracelight/core';
+import { ServerRuntimeClient } from '@mytracelight/core/server';
 import {
   type AsyncLocalStorageLookup,
   registerPrepareSpanScope,
-  type SentryTracerProvider,
+  type MyTraceLightTracerProvider,
   setOpenTelemetryContextAsyncContextStrategy,
-} from '@sentry/opentelemetry';
-import { registerDiagnosticsChannelInjection } from '@sentry/server-runtime-injection/register';
-import { setAsyncLocalStorageAsyncContextStrategy } from '@sentry/server-utils';
+} from '@mytracelight/opentelemetry';
+import { registerDiagnosticsChannelInjection } from '@mytracelight/server-runtime-injection/register';
+import { setAsyncLocalStorageAsyncContextStrategy } from '@mytracelight/server-utils';
 import { isMainThread, threadId } from 'worker_threads';
 import { DEBUG_BUILD } from '../debug-build';
 import type { NodeClientOptions } from '../types';
@@ -26,12 +26,12 @@ import type { NodeClientOptions } from '../types';
 const DEFAULT_CLIENT_REPORT_FLUSH_INTERVAL_MS = 60_000; // 60s was chosen arbitrarily
 
 // Treeshakable guard to remove all code related to runtime diagnostics-channel injection. Set to
-// `false` at build time by the Sentry bundler plugins' `bundleSizeOptimizations.excludeChannelInjection`.
-declare const __SENTRY_CHANNEL_INJECTION__: boolean | undefined;
+// `false` at build time by the MyTraceLight bundler plugins' `bundleSizeOptimizations.excludeChannelInjection`.
+declare const __MYTRACELIGHT_CHANNEL_INJECTION__: boolean | undefined;
 
-/** A client for using Sentry with Node & OpenTelemetry. */
+/** A client for using MyTraceLight with Node & OpenTelemetry. */
 export class NodeClient extends ServerRuntimeClient<NodeClientOptions> {
-  public traceProvider: SentryTracerProvider | undefined;
+  public traceProvider: MyTraceLightTracerProvider | undefined;
   public asyncLocalStorageLookup: AsyncLocalStorageLookup | undefined;
 
   private _tracer: Tracer | undefined;
@@ -43,7 +43,7 @@ export class NodeClient extends ServerRuntimeClient<NodeClientOptions> {
     const serverName =
       options.includeServerName === false
         ? undefined
-        : options.serverName || global.process.env.SENTRY_NAME || os.hostname();
+        : options.serverName || global.process.env.MYTRACELIGHT_NAME || os.hostname();
 
     const clientOptions: ServerRuntimeClientOptions = {
       ...options,
@@ -55,7 +55,7 @@ export class NodeClient extends ServerRuntimeClient<NodeClientOptions> {
 
     applySdkMetadata(clientOptions, 'node');
 
-    debug.log(`Initializing Sentry: process: ${process.pid}, thread: ${isMainThread ? 'main' : `worker-${threadId}`}.`);
+    debug.log(`Initializing MyTraceLight: process: ${process.pid}, thread: ${isMainThread ? 'main' : `worker-${threadId}`}.`);
 
     super(clientOptions);
 
@@ -78,11 +78,11 @@ export class NodeClient extends ServerRuntimeClient<NodeClientOptions> {
 
     // Enable deferred segment-span transaction capture here, in the constructor, rather than in
     // `initOtel`. Every client runs its constructor exactly once, whereas `initOtel` only runs on
-    // `Sentry.init()` and only fully wires up the first client (a second `init` loses the
+    // `MyTraceLight.init()` and only fully wires up the first client (a second `init` loses the
     // `setGlobalTracerProvider` race and bails early, and a manually constructed `NodeClient` never
     // runs `initOtel` at all). Anchoring on the constructor means every client — first, second, or
     // manual — defers correctly. It's unconditional and cheap: clients on the OpenTelemetry SDK
-    // provider path produce OTel spans that never reach `SentrySpan`, so the strategy is simply never
+    // provider path produce OTel spans that never reach `MyTraceLightSpan`, so the strategy is simply never
     // consulted for them.
     _INTERNAL_setDeferSegmentSpanCapture(this);
 
@@ -99,7 +99,7 @@ export class NodeClient extends ServerRuntimeClient<NodeClientOptions> {
     // false`, or at build time via the bundler plugins'
     // `bundleSizeOptimizations.excludeChannelInjection` (which tree-shakes this whole block away).
     if (
-      (typeof __SENTRY_CHANNEL_INJECTION__ === 'undefined' || __SENTRY_CHANNEL_INJECTION__) &&
+      (typeof __MYTRACELIGHT_CHANNEL_INJECTION__ === 'undefined' || __MYTRACELIGHT_CHANNEL_INJECTION__) &&
       options.enableRuntimeChannelInjection !== false
     ) {
       registerDiagnosticsChannelInjection();
@@ -125,7 +125,7 @@ export class NodeClient extends ServerRuntimeClient<NodeClientOptions> {
       return this._tracer;
     }
 
-    const name = '@sentry/node';
+    const name = '@mytracelight/node';
     const version = SDK_VERSION;
     const tracer = trace.getTracer(name, version);
     this._tracer = tracer;
@@ -175,7 +175,7 @@ export class NodeClient extends ServerRuntimeClient<NodeClientOptions> {
   // constructor, is that if users periodically and unboundedly create new clients, we will create more and more
   // intervals and beforeExit listeners, thus leaking memory. In these situations, users are required to call
   // `client.close()` in order to dispose of the acquired resources.
-  // We assume that calling this method in Sentry.init() is a sensible default, because calling Sentry.init() over and
+  // We assume that calling this method in MyTraceLight.init() is a sensible default, because calling MyTraceLight.init() over and
   // over again would also result in memory leaks.
   // Note: We have experimented with using `FinalizationRegisty` to clear the interval when the client is garbage
   // collected, but it did not work, because the cleanup function never got called.

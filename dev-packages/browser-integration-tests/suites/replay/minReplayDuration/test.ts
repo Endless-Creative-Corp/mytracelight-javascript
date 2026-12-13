@@ -1,13 +1,13 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { getExpectedReplayEvent } from '../../../utils/replayEventTemplates';
 import { getReplayEvent, shouldSkipReplayTest, waitForReplayRequest } from '../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
 const MIN_DURATION = 2000;
 
-sentryTest('doest not send replay before min. duration', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('doest not send replay before min. duration', async ({ getLocalTestUrl, page }) => {
   let counter = 0;
   const reqPromise0 = waitForReplayRequest(page, () => {
     counter++;

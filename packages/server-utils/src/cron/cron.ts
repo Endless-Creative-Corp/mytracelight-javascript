@@ -1,4 +1,4 @@
-import { addNonEnumerableProperty, captureException, withMonitor } from '@sentry/core';
+import { addNonEnumerableProperty, captureException, withMonitor } from '@mytracelight/core';
 import { getCronMonitorConfig } from './common';
 
 export type CronJobParams = {
@@ -56,13 +56,13 @@ const MONITORED = Symbol.for('sentry.cron.monitored');
 const ERROR_TEXT = 'Automatic instrumentation of CronJob only supports crontab string';
 
 /**
- * Instruments the `cron` library to send a check-in event to Sentry for each job execution.
+ * Instruments the `cron` library to send a check-in event to MyTraceLight for each job execution.
  *
  * ```ts
- * import * as Sentry from '@sentry/node';
+ * import * as MyTraceLight from '@mytracelight/node';
  * import { CronJob } from 'cron';
  *
- * const CronJobWithCheckIn = Sentry.cron.instrumentCron(CronJob, 'my-cron-job');
+ * const CronJobWithCheckIn = MyTraceLight.cron.instrumentCron(CronJob, 'my-cron-job');
  *
  * // use the constructor
  * const job = new CronJobWithCheckIn('* * * * *', () => {

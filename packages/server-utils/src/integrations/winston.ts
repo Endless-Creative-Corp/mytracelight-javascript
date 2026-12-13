@@ -1,7 +1,7 @@
 import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 /* eslint-disable @typescript-eslint/ban-ts-comment */
-import type { LogSeverityLevel } from '@sentry/core';
-import { captureLogEvent, debug, isObjectLike } from '@sentry/core';
+import type { LogSeverityLevel } from '@mytracelight/core';
+import { captureLogEvent, debug, isObjectLike } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../debug-build';
 
 const DEFAULT_CAPTURED_LEVELS: Array<LogSeverityLevel> = ['trace', 'debug', 'info', 'warn', 'error', 'fatal'];
@@ -12,7 +12,7 @@ const MESSAGE_SYMBOL = Symbol.for('message');
 const SPLAT_SYMBOL = Symbol.for('splat');
 
 /**
- * Options for the Sentry Winston transport.
+ * Options for the MyTraceLight Winston transport.
  */
 interface WinstonTransportOptions {
   /**
@@ -20,7 +20,7 @@ interface WinstonTransportOptions {
    *
    * @example
    * ```ts
-   * const SentryWinstonTransport = Sentry.createSentryWinstonTransport(Transport, {
+   * const MyTraceLightWinstonTransport = MyTraceLight.createMyTraceLightWinstonTransport(Transport, {
    *   // Only capture error and warn logs
    *   levels: ['error', 'warn'],
    * });
@@ -29,11 +29,11 @@ interface WinstonTransportOptions {
   levels?: Array<LogSeverityLevel>;
 
   /**
-   * Use this option to map custom levels to Sentry log severity levels.
+   * Use this option to map custom levels to MyTraceLight log severity levels.
    *
    * @example
    * ```ts
-   * const SentryWinstonTransport = Sentry.createSentryWinstonTransport(Transport, {
+   * const MyTraceLightWinstonTransport = MyTraceLight.createMyTraceLightWinstonTransport(Transport, {
    *   customLevelMap: {
    *     myCustomLevel: 'info',
    *     customError: 'error',
@@ -45,7 +45,7 @@ interface WinstonTransportOptions {
 }
 
 /**
- * Creates a new Sentry Winston transport that fowards logs to Sentry.
+ * Creates a new MyTraceLight Winston transport that fowards logs to MyTraceLight.
  *
  * Supports Winston 3.x.x.
  *
@@ -57,34 +57,34 @@ interface WinstonTransportOptions {
  * const winston = require('winston');
  * const Transport = require('winston-transport');
  *
- * const SentryWinstonTransport = Sentry.createSentryWinstonTransport(Transport);
+ * const MyTraceLightWinstonTransport = MyTraceLight.createMyTraceLightWinstonTransport(Transport);
  *
  * const logger = winston.createLogger({
- *   transports: [new SentryWinstonTransport()],
+ *   transports: [new MyTraceLightWinstonTransport()],
  * });
  * ```
  */
-export function createSentryWinstonTransport<TransportStreamInstance extends object>(
+export function createMyTraceLightWinstonTransport<TransportStreamInstance extends object>(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   TransportClass: new (options?: any) => TransportStreamInstance,
-  sentryWinstonOptions?: WinstonTransportOptions,
+  mytracelightWinstonOptions?: WinstonTransportOptions,
 ): typeof TransportClass {
-  // @ts-ignore - We know this is safe because SentryWinstonTransport extends TransportClass
-  class SentryWinstonTransport extends TransportClass {
+  // @ts-ignore - We know this is safe because MyTraceLightWinstonTransport extends TransportClass
+  class MyTraceLightWinstonTransport extends TransportClass {
     private _levels: Set<LogSeverityLevel>;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     public constructor(options?: any) {
       super(options);
-      this._levels = new Set(sentryWinstonOptions?.levels ?? DEFAULT_CAPTURED_LEVELS);
+      this._levels = new Set(mytracelightWinstonOptions?.levels ?? DEFAULT_CAPTURED_LEVELS);
     }
 
     /**
-     * Forwards a winston log to the Sentry SDK.
+     * Forwards a winston log to the MyTraceLight SDK.
      */
     public log(info: unknown, callback: () => void): void {
       try {
         setImmediate(() => {
-          // @ts-ignore - We know this is safe because SentryWinstonTransport extends TransportClass
+          // @ts-ignore - We know this is safe because MyTraceLightWinstonTransport extends TransportClass
           this.emit('logged', info);
         });
 
@@ -102,7 +102,7 @@ export function createSentryWinstonTransport<TransportStreamInstance extends obj
         attributes[MESSAGE_SYMBOL] = undefined;
         attributes[SPLAT_SYMBOL] = undefined;
 
-        const customLevel = sentryWinstonOptions?.customLevelMap?.[levelFromSymbol as string];
+        const customLevel = mytracelightWinstonOptions?.customLevelMap?.[levelFromSymbol as string];
         const winstonLogLevel = WINSTON_LEVEL_TO_LOG_SEVERITY_LEVEL_MAP[levelFromSymbol as string];
         const logSeverityLevel = customLevel ?? winstonLogLevel ?? 'info';
 
@@ -118,7 +118,7 @@ export function createSentryWinstonTransport<TransportStreamInstance extends obj
         } else if (!customLevel && !winstonLogLevel) {
           DEBUG_BUILD &&
             debug.log(
-              `Winston log level ${levelFromSymbol} is not captured by Sentry. Please add ${levelFromSymbol} to the "customLevelMap" option of the Sentry Winston transport.`,
+              `Winston log level ${levelFromSymbol} is not captured by MyTraceLight. Please add ${levelFromSymbol} to the "customLevelMap" option of the MyTraceLight Winston transport.`,
             );
         }
       } catch {
@@ -131,7 +131,7 @@ export function createSentryWinstonTransport<TransportStreamInstance extends obj
     }
   }
 
-  return SentryWinstonTransport as typeof TransportClass;
+  return MyTraceLightWinstonTransport as typeof TransportClass;
 }
 
 // npm

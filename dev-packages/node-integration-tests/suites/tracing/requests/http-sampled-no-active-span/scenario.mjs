@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import * as http from 'http';
 
 async function run() {
@@ -7,7 +7,7 @@ async function run() {
   await makeHttpRequest(`${process.env.SERVER_URL}/api/v2`);
   await makeHttpRequest(`${process.env.SERVER_URL}/api/v3`);
 
-  Sentry.captureException(new Error('foo'));
+  MyTraceLight.captureException(new Error('foo'));
 }
 
 run();

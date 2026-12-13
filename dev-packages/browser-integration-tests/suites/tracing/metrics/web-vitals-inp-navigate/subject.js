@@ -30,8 +30,8 @@ const simulateNavigationChangeDOM = e => {
 
   const navigationHTML =
     '    <nav id="navigation">\n' +
-    '      <a href="#page1" data-test-id="nav-link-keepDOM" data-sentry-element="NavigationLink">Go to Page 1</a>\n' +
-    '      <a href="#page2" data-test-id="nav-link-changeDOM" data-sentry-element="NavigationLink">Go to Page 2</a>\n' +
+    '      <a href="#page1" data-test-id="nav-link-keepDOM" data-mytracelight-element="NavigationLink">Go to Page 1</a>\n' +
+    '      <a href="#page2" data-test-id="nav-link-changeDOM" data-mytracelight-element="NavigationLink">Go to Page 2</a>\n' +
     '    </nav>';
 
   const body = document.querySelector('body');

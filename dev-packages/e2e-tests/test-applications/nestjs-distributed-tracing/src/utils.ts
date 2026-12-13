@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/nestjs';
+import * as MyTraceLight from '@mytracelight/nestjs';
 import * as http from 'http';
 
 export function makeHttpRequest(url) {
@@ -31,13 +31,13 @@ export function makeHttpRequest(url) {
  * holds from these attributes on the enclosing segment span instead.
  */
 export function reportIsolationScopeOnSpan() {
-  const activeSpan = Sentry.getActiveSpan();
+  const activeSpan = MyTraceLight.getActiveSpan();
   if (!activeSpan) {
     return;
   }
 
-  const scopeData = Sentry.getIsolationScope().getScopeData();
-  Sentry.getRootSpan(activeSpan).setAttributes({
+  const scopeData = MyTraceLight.getIsolationScope().getScopeData();
+  MyTraceLight.getRootSpan(activeSpan).setAttributes({
     'isolation_scope.tag_keys': Object.keys(scopeData.tags),
     'isolation_scope.breadcrumb_messages': scopeData.breadcrumbs.map(breadcrumb => breadcrumb.message ?? ''),
   });

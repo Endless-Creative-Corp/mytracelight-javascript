@@ -2,7 +2,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { McpServer, ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
 
-// Intentionally NOT wrapped with `wrapMcpServerWithSentry`: the `mcpServer` integration
+// Intentionally NOT wrapped with `wrapMcpServerWithMyTraceLight`: the `mcpServer` integration
 // auto-instruments the `McpServer` constructor via orchestrion, so spans must appear anyway.
 const server = new McpServer({ name: 'Echo', version: '1.0.0' });
 

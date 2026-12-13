@@ -7,15 +7,15 @@ import {
   URL_TEMPLATE,
 } from '@sentry/conventions/attributes';
 import { PAGELOAD } from '@sentry/conventions/op';
-import type { Client, Span, StartSpanOptions } from '@sentry/core';
+import type { Client, Span, StartSpanOptions } from '@mytracelight/core';
 import {
   filterCollectedUrl,
   getCurrentScope,
   hasSpanStreamingEnabled,
   PAGELOAD_SPAN_NAME_FALLBACK,
-} from '@sentry/core';
-import { _INTERNAL_withCacheOrigin } from '@sentry/core/browser';
-import { resolveCurrentRoute, startBrowserTracingPageLoadSpan, WINDOW } from '@sentry/react';
+} from '@mytracelight/core';
+import { _INTERNAL_withCacheOrigin } from '@mytracelight/core/browser';
+import { resolveCurrentRoute, startBrowserTracingPageLoadSpan, WINDOW } from '@mytracelight/react';
 import { stripTrailingSlash } from '../../common/utils/parameterization';
 import type { TraceMetaTagValues, TraceMetaTagWait } from './traceMetaTags';
 import {

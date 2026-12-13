@@ -1,5 +1,5 @@
-import type { Event, IntegrationFn, StackFrame } from '@sentry/core';
-import { defineIntegration, GLOBAL_OBJ } from '@sentry/core';
+import type { Event, IntegrationFn, StackFrame } from '@mytracelight/core';
+import { defineIntegration, GLOBAL_OBJ } from '@mytracelight/core';
 import { uniqueImageForSyntheticFilename } from './matchSyntheticWasmFilename';
 import { patchWebAssembly } from './patchWebAssembly';
 import { getImage, getImages, registerModule, toProtocolDebugImage, type RegisteredWasmImage } from './registry';

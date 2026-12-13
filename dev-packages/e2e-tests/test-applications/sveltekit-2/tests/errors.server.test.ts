@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 
 test.describe('server-side errors', () => {
   test('captures universal load error', async ({ page }) => {
@@ -88,7 +88,7 @@ test.describe('server-side errors', () => {
     });
   });
 
-  test('captures error() thrown in server route with `wrapServerRouteWithSentry`', async ({ page }) => {
+  test('captures error() thrown in server route with `wrapServerRouteWithMyTraceLight`', async ({ page }) => {
     const errorEventPromise = waitForError('sveltekit-2', errorEvent => {
       return errorEvent?.exception?.values?.[0]?.value === "'HttpError' captured as exception with keys: body, status";
     });

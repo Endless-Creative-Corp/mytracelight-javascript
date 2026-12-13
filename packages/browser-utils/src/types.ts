@@ -1,6 +1,6 @@
-import type { FetchBreadcrumbHint, HandlerDataFetch } from '@sentry/core';
-import type { XhrBreadcrumbHint } from '@sentry/core/browser';
-import { GLOBAL_OBJ } from '@sentry/core';
+import type { FetchBreadcrumbHint, HandlerDataFetch } from '@mytracelight/core';
+import type { XhrBreadcrumbHint } from '@mytracelight/core/browser';
+import { GLOBAL_OBJ } from '@mytracelight/core';
 
 export const WINDOW = GLOBAL_OBJ as typeof GLOBAL_OBJ &
   // document is not available in all browser environments (webworkers). We make it optional so you have to explicitly check for it
@@ -18,7 +18,7 @@ export type NetworkMetaWarning =
 type RequestBody = null | Blob | BufferSource | FormData | URLSearchParams | string;
 
 export type XhrHint = XhrBreadcrumbHint & {
-  xhr: XMLHttpRequest & SentryWrappedXMLHttpRequest;
+  xhr: XMLHttpRequest & MyTraceLightWrappedXMLHttpRequest;
   input?: RequestBody;
 };
 export type FetchHint = FetchBreadcrumbHint & {
@@ -30,8 +30,8 @@ export type FetchHint = FetchBreadcrumbHint & {
 // But since not all of those are available in node, we just use `unknown` here for now
 type XHRSendInput = unknown;
 
-export interface SentryWrappedXMLHttpRequest {
-  __sentry_xhr_v3__?: SentryXhrData;
+export interface MyTraceLightWrappedXMLHttpRequest {
+  __sentry_xhr_v3__?: MyTraceLightXhrData;
   __sentry_own_request__?: boolean;
   // span id for the xhr request
   __sentry_xhr_span_id__?: string;
@@ -39,8 +39,8 @@ export interface SentryWrappedXMLHttpRequest {
   getResponseHeader?: (key: string) => string | null;
 }
 
-// WARNING: When the shape of this type is changed bump the version in `SentryWrappedXMLHttpRequest`
-export interface SentryXhrData {
+// WARNING: When the shape of this type is changed bump the version in `MyTraceLightWrappedXMLHttpRequest`
+export interface MyTraceLightXhrData {
   method: string;
   url: string;
   status_code?: number;
@@ -51,7 +51,7 @@ export interface SentryXhrData {
 }
 
 export interface HandlerDataXhr {
-  xhr: SentryWrappedXMLHttpRequest;
+  xhr: MyTraceLightWrappedXMLHttpRequest;
   startTimestamp?: number;
   endTimestamp?: number;
   error?: unknown;

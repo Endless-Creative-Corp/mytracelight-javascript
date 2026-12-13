@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
-import { collectStreamedSpansUntilSegment } from '@sentry-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
+import { collectStreamedSpansUntilSegment } from '@mytracelight-internal/test-utils';
 
 const APP_NAME = 'nestjs-with-submodules-decorator';
 
@@ -86,7 +86,7 @@ test('Sends streamed spans for an API route from module', async ({ baseURL }) =>
   }
 });
 
-test('API route trace includes exception filter span for global filter in module registered after Sentry', async ({
+test('API route trace includes exception filter span for global filter in module registered after MyTraceLight', async ({
   baseURL,
 }) => {
   const spansPromise = collectStreamedSpansUntilSegment(APP_NAME, 'GET /example-module/expected-exception');
@@ -106,7 +106,7 @@ test('API route trace includes exception filter span for global filter in module
   });
 });
 
-test('API route trace includes exception filter span for local filter in module registered after Sentry', async ({
+test('API route trace includes exception filter span for local filter in module registered after MyTraceLight', async ({
   baseURL,
 }) => {
   const spansPromise = collectStreamedSpansUntilSegment(
@@ -129,7 +129,7 @@ test('API route trace includes exception filter span for local filter in module 
   });
 });
 
-test('API route trace includes exception filter span for global filter in module registered before Sentry', async ({
+test('API route trace includes exception filter span for global filter in module registered before MyTraceLight', async ({
   baseURL,
 }) => {
   const spansPromise = collectStreamedSpansUntilSegment(

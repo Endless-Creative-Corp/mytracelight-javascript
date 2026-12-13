@@ -1,7 +1,7 @@
 // import/export got a false positive, and affects most of our index barrel files
 // can be removed once following issue is fixed: https://github.com/import-js/eslint-plugin-import/issues/703
 /* eslint-disable import/export */
-import type { Scope } from '@sentry/core';
+import type { Scope } from '@mytracelight/core';
 import {
   _INTERNAL_captureOptionsSetByUser,
   applySdkMetadata,
@@ -11,11 +11,11 @@ import {
   getVercelEnv,
   GLOBAL_OBJ,
   isClientClosed,
-} from '@sentry/core';
-import type { NodeClient, NodeOptions } from '@sentry/node';
-import { addServerTimingTraceHeader, getDefaultIntegrations, httpIntegration, init as nodeInit } from '@sentry/node';
-import { forwardTunnelRequest, setTunnelDefaults } from '@sentry/core/server';
-import { instrumentTunnelServers } from '@sentry/server-utils';
+} from '@mytracelight/core';
+import type { NodeClient, NodeOptions } from '@mytracelight/node';
+import { addServerTimingTraceHeader, getDefaultIntegrations, httpIntegration, init as nodeInit } from '@mytracelight/node';
+import { forwardTunnelRequest, setTunnelDefaults } from '@mytracelight/core/server';
+import { instrumentTunnelServers } from '@mytracelight/server-utils';
 import { DEBUG_BUILD } from '../common/debug-build';
 import { getInjectedBasePath } from '../common/utils/basePath';
 import { devErrorSymbolicationEventProcessor } from '../common/devErrorSymbolicationEventProcessor';
@@ -30,15 +30,15 @@ import {
   setCloudflareWorkerRelease,
 } from '../common/utils/responseEnd';
 import { distDirRewriteFramesIntegration } from './distDirRewriteFramesIntegration';
-import { registerNextSentryPropagator } from './nextSentryPropagator';
+import { registerNextMyTraceLightPropagator } from './nextMyTraceLightPropagator';
 import { addNextjsServerSpanHooks, NEXTJS_SERVER_IGNORE_SPANS } from './serverSpanHooks';
 import { prepareSafeIdGeneratorContext } from './prepareSafeIdGeneratorContext';
 import { nextjsUseCacheIntegration } from './useCacheInstrumentation';
 
-export * from '@sentry/node';
+export * from '@mytracelight/node';
 
 // Explicitly re-export so these are statically detectable by turbopack
-export { pinoIntegration, vercelAIIntegration } from '@sentry/node';
+export { pinoIntegration, vercelAIIntegration } from '@mytracelight/node';
 export { serveTunnelIntegration } from './serveTunnel';
 
 export { captureUnderscoreErrorException } from '../common/pages-router-instrumentation/_error';
@@ -73,7 +73,7 @@ export const ErrorBoundary = (props: React.PropsWithChildren<unknown>): React.Re
 };
 
 /**
- * A passthrough redux enhancer for the server that doesn't depend on anything from the `@sentry/react` package.
+ * A passthrough redux enhancer for the server that doesn't depend on anything from the `@mytracelight/react` package.
  */
 export function createReduxEnhancer() {
   return (createStore: unknown) => createStore;
@@ -109,7 +109,7 @@ function getCloudflareRuntimeConfig(): { runtime: { name: string } } | undefined
   return undefined;
 }
 
-/** Inits the Sentry NextJS SDK on node. */
+/** Inits the MyTraceLight NextJS SDK on node. */
 // eslint-disable-next-line complexity
 export function init(userOptions: NodeOptions): NodeClient | undefined {
   prepareSafeIdGeneratorContext();
@@ -123,7 +123,7 @@ export function init(userOptions: NodeOptions): NodeClient | undefined {
     // TODO(v12): Remove the `webpack.treeshake` mention together with that option
     // oxlint-disable-next-line sdk/no-unsandboxed-console -- runs before `init()` instruments the console
     console.warn(
-      '[@sentry/nextjs] You have enabled `debug: true`, but Sentry debug logging was removed from your bundle (likely via `bundleSizeOptimizations.excludeDebugStatements: true` or `webpack.treeshake.removeDebugLogging: true`). Set that option to `false` to see Sentry debug output.',
+      '[@mytracelight/nextjs] You have enabled `debug: true`, but MyTraceLight debug logging was removed from your bundle (likely via `bundleSizeOptimizations.excludeDebugStatements: true` or `webpack.treeshake.removeDebugLogging: true`). Set that option to `false` to see MyTraceLight debug output.',
     );
   }
 
@@ -156,10 +156,10 @@ export function init(userOptions: NodeOptions): NodeClient | undefined {
   const cloudflareConfig = getCloudflareRuntimeConfig();
 
   const opts: NodeOptions = {
-    environment: options.environment || process.env.SENTRY_ENVIRONMENT || getVercelEnv() || process.env.NODE_ENV,
+    environment: options.environment || process.env.MYTRACELIGHT_ENVIRONMENT || getVercelEnv() || process.env.NODE_ENV,
     release: process.env._sentryRelease || globalWithInjectedValues._sentryRelease,
     defaultIntegrations: customDefaultIntegrations,
-    // Next.js emits its own OpenTelemetry spans, so it defaults to registering the Sentry tracer
+    // Next.js emits its own OpenTelemetry spans, so it defaults to registering the MyTraceLight tracer
     // provider (unlike most Node-based SDKs). A user-provided value still overrides this via `...options`.
     enableOpenTelemetrySetup: true,
     ...options,
@@ -185,7 +185,7 @@ export function init(userOptions: NodeOptions): NodeClient | undefined {
 
   DEBUG_BUILD && debug.log('Initializing SDK...');
 
-  // The client of `withSentry` from `@sentry/cloudflare` handles this request, so `init` creates none. The global
+  // The client of `withMyTraceLight` from `@mytracelight/cloudflare` handles this request, so `init` creates none. The global
   // parts below still apply.
   const isOwnedByCloudflare = isAsyncContextOwnedByCloudflare();
   const existingClient = getClient<NodeClient>();
@@ -209,17 +209,17 @@ export function init(userOptions: NodeOptions): NodeClient | undefined {
   }
 
   // Next.js reads the trace meta tags of a document through the global propagator. Only the setup the
-  // Node SDK owns gets the Next.js-aware one here; `withSentry` of `@sentry/nextjs/cloudflare` applies it
+  // Node SDK owns gets the Next.js-aware one here; `withMyTraceLight` of `@mytracelight/nextjs/cloudflare` applies it
   // to its own setup, and another OpenTelemetry setup (for example `@vercel/otel`) keeps its own tracer
   // provider and propagator.
   if (client?.traceProvider) {
-    registerNextSentryPropagator(client.traceProvider);
+    registerNextMyTraceLightPropagator(client.traceProvider);
   }
 
   // On the client, not the global scope, so a later `init()` after
-  // `close()` does not stack another copy. In a request of `withSentry` on
+  // `close()` does not stack another copy. In a request of `withMyTraceLight` on
   // Workers, `init` creates no client, so the global scope gets them, which
-  // reaches every client of `withSentry`, unless an earlier `init` added them.
+  // reaches every client of `withMyTraceLight`, unless an earlier `init` added them.
   let eventProcessorTarget: NodeClient | Scope | undefined = client;
   if (isOwnedByCloudflare) {
     const globalScope = getGlobalScope();
@@ -228,7 +228,7 @@ export function init(userOptions: NodeOptions): NodeClient | undefined {
       .eventProcessors.some(processor => processor.id === 'DropReactControlFlowErrors');
     eventProcessorTarget = isAdded ? undefined : globalScope;
   }
-  // Each client of `withSentry` from `@sentry/nextjs/cloudflare` gets the processor from its `Nextjs` integration.
+  // Each client of `withMyTraceLight` from `@mytracelight/nextjs/cloudflare` gets the processor from its `Nextjs` integration.
   if (!isAsyncContextOwnedByNextjsCloudflare()) {
     eventProcessorTarget?.addEventProcessor(dropReactControlFlowErrorsEventProcessor);
   }
@@ -251,7 +251,7 @@ export function init(userOptions: NodeOptions): NodeClient | undefined {
   if (isOwnedByCloudflare) {
     DEBUG_BUILD &&
       debug.log(
-        'The client of `withSentry` handles this Worker, so `init` creates no client and only applies `release`. Set the other options in `withSentry`.',
+        'The client of `withMyTraceLight` handles this Worker, so `init` creates no client and only applies `release`. Set the other options in `withMyTraceLight`.',
       );
   } else {
     DEBUG_BUILD && debug.log('SDK successfully initialized');
@@ -262,9 +262,9 @@ export function init(userOptions: NodeOptions): NodeClient | undefined {
 
 export * from '../common';
 
-export { wrapApiHandlerWithSentry } from '../common/pages-router-instrumentation/wrapApiHandlerWithSentry';
+export { wrapApiHandlerWithMyTraceLight } from '../common/pages-router-instrumentation/wrapApiHandlerWithMyTraceLight';
 
 // For apps that set up OpenTelemetry themselves (`enableOpenTelemetrySetup: false`), which otherwise
 // write the trace meta tags of a prerendered shell with the propagator they registered.
-export { NextSentryPropagator } from './nextSentryPropagator';
+export { NextMyTraceLightPropagator } from './nextMyTraceLightPropagator';
 export { markPrerendersOnTracerProvider } from './prerenderContext';

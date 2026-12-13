@@ -1,4 +1,4 @@
-import { withSentryConfig } from '@sentry/nextjs/config';
+import { withMyTraceLightConfig } from '@mytracelight/nextjs/config';
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
@@ -8,6 +8,6 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: __dirname,
 };
 
-export default withSentryConfig(nextConfig, {
+export default withMyTraceLightConfig(nextConfig, {
   silent: true,
 });

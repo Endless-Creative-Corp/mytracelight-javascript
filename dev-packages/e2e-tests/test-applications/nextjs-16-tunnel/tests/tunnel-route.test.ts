@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { HTTP_REQUEST_METHOD, URL_FULL } from '@sentry/conventions/attributes';
-import { getSpanOp, waitForRequest, waitForStreamedSpan, waitForStreamedSpans } from '@sentry-internal/test-utils';
-import type { Event, SerializedStreamedSpan } from '@sentry/core';
+import { getSpanOp, waitForRequest, waitForStreamedSpan, waitForStreamedSpans } from '@mytracelight-internal/test-utils';
+import type { Event, SerializedStreamedSpan } from '@mytracelight/core';
 
 test.skip(
   process.env.NEXT_PUBLIC_E2E_TEST_TUNNEL_MODE === 'managed',
@@ -69,7 +69,7 @@ test('forwards events without the cookies of the browser', async ({ page, contex
   );
 
   await page.goto('/');
-  await page.waitForFunction(() => typeof (window as { __SENTRY__?: unknown }).__SENTRY__ === 'object');
+  await page.waitForFunction(() => typeof (window as { __MYTRACELIGHT__?: unknown }).__MYTRACELIGHT__ === 'object');
   const tunnelRequestPromise = page.waitForRequest(
     request =>
       request.method() === 'POST' &&

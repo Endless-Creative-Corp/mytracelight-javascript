@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/browser';
-import { userTimingIntegration } from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
+import { userTimingIntegration } from '@mytracelight/browser';
 // Create measures BEFORE SDK initializes
 
 // Create a measure with detail
@@ -19,11 +19,11 @@ Object.defineProperty(measure, 'detail', {
   enumerable: true,
 });
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
-  integrations: [Sentry.browserTracingIntegration(), userTimingIntegration()],
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
+  integrations: [MyTraceLight.browserTracingIntegration(), userTimingIntegration()],
   tracesSampleRate: 1,
 });
 

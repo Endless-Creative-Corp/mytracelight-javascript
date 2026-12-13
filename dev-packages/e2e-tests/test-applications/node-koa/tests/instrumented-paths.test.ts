@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, collectStreamedSpansUntilSegment } from '@sentry-internal/test-utils';
+import { getSpanOp, collectStreamedSpansUntilSegment } from '@mytracelight-internal/test-utils';
 
 test('instruments RegExp router routes', async ({ baseURL }) => {
   const segmentPromise = collectStreamedSpansUntilSegment(

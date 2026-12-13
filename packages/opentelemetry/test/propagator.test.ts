@@ -1,15 +1,15 @@
 import { context, defaultTextMapGetter, defaultTextMapSetter, ROOT_CONTEXT, trace } from '@opentelemetry/api';
-import { suppressTracing, withScope } from '@sentry/core';
+import { suppressTracing, withScope } from '@mytracelight/core';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { SENTRY_BAGGAGE_HEADER, SENTRY_TRACE_HEADER } from '../src/constants';
-import { SentryPropagator } from '../src/propagator';
+import { MYTRACELIGHT_BAGGAGE_HEADER, MYTRACELIGHT_TRACE_HEADER } from '../src/constants';
+import { MyTraceLightPropagator } from '../src/propagator';
 import { mockSdkInit } from './helpers/mockSdkInit';
 
 const TRACE_ID = 'd4cda95b652f4a1592b449d5929fda1b';
 const PARENT_SPAN_ID = '6e0c63257de34c93';
 
-describe('SentryPropagator', () => {
-  const propagator = new SentryPropagator();
+describe('MyTraceLightPropagator', () => {
+  const propagator = new MyTraceLightPropagator();
 
   beforeEach(() => {
     mockSdkInit({
@@ -21,7 +21,7 @@ describe('SentryPropagator', () => {
   });
 
   it('returns fields set', () => {
-    expect(propagator.fields()).toEqual([SENTRY_TRACE_HEADER, SENTRY_BAGGAGE_HEADER, 'traceparent']);
+    expect(propagator.fields()).toEqual([MYTRACELIGHT_TRACE_HEADER, MYTRACELIGHT_BAGGAGE_HEADER, 'traceparent']);
   });
 
   describe('inject', () => {
@@ -39,9 +39,9 @@ describe('SentryPropagator', () => {
         propagator.inject(context.active(), carrier, defaultTextMapSetter);
       });
 
-      expect(carrier[SENTRY_TRACE_HEADER]).toMatch(new RegExp(`^${TRACE_ID}-[a-f0-9]{16}-1$`));
-      expect(carrier[SENTRY_BAGGAGE_HEADER]).toContain(`sentry-trace_id=${TRACE_ID}`);
-      expect(carrier[SENTRY_BAGGAGE_HEADER]).toContain('sentry-environment=production');
+      expect(carrier[MYTRACELIGHT_TRACE_HEADER]).toMatch(new RegExp(`^${TRACE_ID}-[a-f0-9]{16}-1$`));
+      expect(carrier[MYTRACELIGHT_BAGGAGE_HEADER]).toContain(`sentry-trace_id=${TRACE_ID}`);
+      expect(carrier[MYTRACELIGHT_BAGGAGE_HEADER]).toContain('sentry-environment=production');
     });
 
     it('injects the trace data of an active span', () => {
@@ -58,7 +58,7 @@ describe('SentryPropagator', () => {
         propagator.inject(context.active(), carrier, defaultTextMapSetter);
       });
 
-      expect(carrier[SENTRY_TRACE_HEADER]).toBe(`${TRACE_ID}-6e0c63257de34c92-1`);
+      expect(carrier[MYTRACELIGHT_TRACE_HEADER]).toBe(`${TRACE_ID}-6e0c63257de34c92-1`);
     });
 
     it('does not inject anything when tracing is suppressed', () => {
@@ -77,16 +77,16 @@ describe('SentryPropagator', () => {
         });
       });
 
-      expect(carrier[SENTRY_TRACE_HEADER]).toBeUndefined();
-      expect(carrier[SENTRY_BAGGAGE_HEADER]).toBeUndefined();
+      expect(carrier[MYTRACELIGHT_TRACE_HEADER]).toBeUndefined();
+      expect(carrier[MYTRACELIGHT_BAGGAGE_HEADER]).toBeUndefined();
     });
   });
 
   describe('extract', () => {
     it('continues an incoming trace as a remote active span', () => {
       const carrier = {
-        [SENTRY_TRACE_HEADER]: `${TRACE_ID}-${PARENT_SPAN_ID}-1`,
-        [SENTRY_BAGGAGE_HEADER]: 'sentry-environment=production,sentry-public_key=abc',
+        [MYTRACELIGHT_TRACE_HEADER]: `${TRACE_ID}-${PARENT_SPAN_ID}-1`,
+        [MYTRACELIGHT_BAGGAGE_HEADER]: 'sentry-environment=production,sentry-public_key=abc',
       };
 
       const extractedContext = propagator.extract(context.active(), carrier, defaultTextMapGetter);
@@ -99,7 +99,7 @@ describe('SentryPropagator', () => {
 
     it('handles an array-valued sentry-trace header', () => {
       const carrier = {
-        [SENTRY_TRACE_HEADER]: [`${TRACE_ID}-${PARENT_SPAN_ID}-1`],
+        [MYTRACELIGHT_TRACE_HEADER]: [`${TRACE_ID}-${PARENT_SPAN_ID}-1`],
       };
 
       const getter = {

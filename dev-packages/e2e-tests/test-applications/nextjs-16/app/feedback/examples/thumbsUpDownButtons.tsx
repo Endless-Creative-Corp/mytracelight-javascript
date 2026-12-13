@@ -1,13 +1,13 @@
 'use client';
 
-import * as Sentry from '@sentry/nextjs';
+import * as MyTraceLight from '@mytracelight/nextjs';
 import { Fragment, useEffect, useState } from 'react';
 
 export default function ThumbsUpDownButtons() {
-  const [feedback, setFeedback] = useState<ReturnType<typeof Sentry.getFeedback>>();
+  const [feedback, setFeedback] = useState<ReturnType<typeof MyTraceLight.getFeedback>>();
   // Read `getFeedback` on the client only, to avoid hydration errors when server rendering
   useEffect(() => {
-    setFeedback(Sentry.getFeedback());
+    setFeedback(MyTraceLight.getFeedback());
   }, []);
 
   return (

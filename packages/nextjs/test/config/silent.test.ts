@@ -3,15 +3,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getBuildLogger } from '../../src/config/buildLogger';
 import { createRouteManifest } from '../../src/config/manifest/createRouteManifest';
 import type { NextConfigObject } from '../../src/config/types';
-import { withSentryConfig } from '../../src/config/withSentryConfig';
-import type { BundlerInfo } from '../../src/config/withSentryConfig/getFinalConfigObjectBundlerUtils';
+import { withMyTraceLightConfig } from '../../src/config/withMyTraceLightConfig';
+import type { BundlerInfo } from '../../src/config/withMyTraceLightConfig/getFinalConfigObjectBundlerUtils';
 import {
   maybeEnableTurbopackSourcemaps,
   maybeWarnAboutTurbopackModuleMetadata,
   maybeWarnAboutUnsupportedRunAfterProductionCompileHook,
   maybeWarnAboutUnsupportedTurbopack,
-} from '../../src/config/withSentryConfig/getFinalConfigObjectBundlerUtils';
-import { maybeSetClientTraceMetadataOption } from '../../src/config/withSentryConfig/getFinalConfigObjectUtils';
+} from '../../src/config/withMyTraceLightConfig/getFinalConfigObjectBundlerUtils';
+import { maybeSetClientTraceMetadataOption } from '../../src/config/withMyTraceLightConfig/getFinalConfigObjectUtils';
 
 const TURBOPACK_UNSUPPORTED: BundlerInfo = { isTurbopack: true, isWebpack: false, isTurbopackSupported: false };
 const TURBOPACK_SUPPORTED: BundlerInfo = { isTurbopack: true, isWebpack: false, isTurbopackSupported: true };
@@ -22,14 +22,14 @@ const WEBPACK: BundlerInfo = { isTurbopack: false, isWebpack: true, isTurbopackS
 const NOT_A_DIRECTORY = { silent: __filename, notSilent: path.join(__dirname, 'testUtils.ts') };
 
 beforeEach(() => {
-  delete process.env.__SENTRY_UNSUPPORTED_TURBOPACK_WARNING_SHOWN__;
-  vi.stubEnv('SENTRY_AUTH_TOKEN', 'token');
-  vi.stubEnv('SENTRY_ORG', 'org');
-  vi.stubEnv('SENTRY_PROJECT', 'project');
+  delete process.env.__MYTRACELIGHT_UNSUPPORTED_TURBOPACK_WARNING_SHOWN__;
+  vi.stubEnv('MYTRACELIGHT_AUTH_TOKEN', 'token');
+  vi.stubEnv('MYTRACELIGHT_ORG', 'org');
+  vi.stubEnv('MYTRACELIGHT_PROJECT', 'project');
 });
 
 afterEach(() => {
-  delete process.env.__SENTRY_UNSUPPORTED_TURBOPACK_WARNING_SHOWN__;
+  delete process.env.__MYTRACELIGHT_UNSUPPORTED_TURBOPACK_WARNING_SHOWN__;
   vi.unstubAllEnvs();
 });
 
@@ -80,7 +80,7 @@ describe('`silent` build option', () => {
       'removed build options',
       (silent?: boolean) =>
         // @ts-expect-error - removed in v11, but JS configs get no type checking
-        withSentryConfig({}, { silent, unstable_sentryWebpackPluginOptions: {} }),
+        withMyTraceLightConfig({}, { silent, unstable_sentryWebpackPluginOptions: {} }),
     ],
     [
       'unsupported turbopack version',

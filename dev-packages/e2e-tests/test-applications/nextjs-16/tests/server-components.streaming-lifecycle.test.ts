@@ -6,7 +6,7 @@ import {
   getSpanOp,
   waitForError,
   waitForStreamedSpan,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 import { isTurbopackDevMode } from './isDevMode';
 import { isVinext } from './isVinext';
 
@@ -16,7 +16,7 @@ const nextjsSpan = { op: undefined, description: undefined, codeFunctionName: un
 
 test('Sends a span for a request to app router with URL', async ({ page }) => {
   test.skip(isTurbopackDevMode, 'Turbopack intermittently returns 404 for nested dynamic routes in dev mode');
-  test.skip(getRuntime() === 'cloudflare', 'On Workers the segment is the request span of `withSentry`');
+  test.skip(getRuntime() === 'cloudflare', 'On Workers the segment is the request span of `withMyTraceLight`');
 
   const spansPromise = collectStreamedSpansUntilSegment(
     'nextjs-16',
@@ -57,10 +57,10 @@ test('Sends a span for a request to app router with URL', async ({ page }) => {
   expect(spans.filter(span => getSpanOp(span) === 'http.server')).toEqual([segmentSpan]);
 });
 
-// `withSentry` from `@sentry/nextjs/cloudflare` wraps the Worker entry, so the segment is its `http.server` span with
-// the attributes of `@sentry/cloudflare`, named after the route Next.js resolved.
+// `withMyTraceLight` from `@mytracelight/nextjs/cloudflare` wraps the Worker entry, so the segment is its `http.server` span with
+// the attributes of `@mytracelight/cloudflare`, named after the route Next.js resolved.
 test('Sends the request span of the Worker for a request to app router with URL', async ({ page }) => {
-  test.skip(getRuntime() !== 'cloudflare', 'Only on Workers the request span of `withSentry` is the segment');
+  test.skip(getRuntime() !== 'cloudflare', 'Only on Workers the request span of `withMyTraceLight` is the segment');
 
   const spansPromise = collectStreamedSpansUntilSegment(
     'nextjs-16',
@@ -320,11 +320,11 @@ test('Should capture an error and spans for a app router page', async ({ page })
   expect(errorEvent.tags?.['my-isolated-tag']).toBe(true);
   expect(errorEvent.tags?.['my-global-scope-isolated-tag']).not.toBeDefined();
 
-  // `@sentry/cloudflare` has no modules integration
+  // `@mytracelight/cloudflare` has no modules integration
   if (getRuntime() !== 'cloudflare') {
     expect(errorEvent.modules).toEqual(
       expect.objectContaining({
-        '@sentry/nextjs': expect.any(String),
+        '@mytracelight/nextjs': expect.any(String),
         '@playwright/test': expect.any(String),
       }),
     );

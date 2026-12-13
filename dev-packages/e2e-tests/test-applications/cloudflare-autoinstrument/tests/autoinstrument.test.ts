@@ -4,17 +4,17 @@ import {
   collectStreamedSpansUntilSegment,
   getSpanOp,
   waitForStreamedSpan,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 import { callRpc } from './agent-socket';
 
-// The worker entry (`src/index.ts`) contains no Sentry calls at all — every
+// The worker entry (`src/index.ts`) contains no MyTraceLight calls at all — every
 // wrapper below was injected by the Vite auto-instrument plugin at build time.
 // Any span arriving here therefore proves the injection happened.
 //
 // With span streaming, URL-sourced `http.server` spans are named by method only, so the
 // `/plain-do` request segment is identified by its `url.path` attribute.
 
-test('wraps the default export with withSentry (options from instrument.server.ts)', async ({ baseURL }) => {
+test('wraps the default export with withMyTraceLight (options from instrument.server.ts)', async ({ baseURL }) => {
   const spanPromise = waitForStreamedSpan(
     'cloudflare-autoinstrument',
     span => getSpanOp(span) === 'http.server' && span.is_segment && span.attributes['url.path']?.value === '/plain-do',
@@ -36,8 +36,8 @@ test('wraps the default export with withSentry (options from instrument.server.t
 // Each of these three classes is registered in wrangler.jsonc exactly like the
 // plain Durable Object below — only the base-class chain marks them as Agents.
 // An `rpc` span with origin `auto.faas.cloudflare.agents` is produced solely by
-// `instrumentAgentWithSentry`, so its presence is what distinguishes a correct
-// agent upgrade from a plain `instrumentDurableObjectWithSentry` wrap.
+// `instrumentAgentWithMyTraceLight`, so its presence is what distinguishes a correct
+// agent upgrade from a plain `instrumentDurableObjectWithMyTraceLight` wrap.
 for (const { title, binding, agentClass } of [
   {
     title: 'an Agent subclass declared in the entry',

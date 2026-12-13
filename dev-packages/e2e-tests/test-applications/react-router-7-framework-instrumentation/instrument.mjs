@@ -1,6 +1,6 @@
-import * as Sentry from '@sentry/react-router';
+import * as MyTraceLight from '@mytracelight/react-router';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: 'https://username@domain/123',
   environment: 'qa', // dynamic sampling bias to keep transactions
   tracesSampleRate: 1.0,

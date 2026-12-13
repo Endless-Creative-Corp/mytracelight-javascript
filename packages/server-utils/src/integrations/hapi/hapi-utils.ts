@@ -5,7 +5,7 @@
  * origins, attributes) is kept close to that instrumentation — except the
  * span ops, which are normalized to cross-framework ops (`handler` for plugin
  * routes, `router` for routes, `middleware` for server extensions); span
- * creation goes through the `@sentry/core` API and the OTel active-span guard
+ * creation goes through the `@mytracelight/core` API and the OTel active-span guard
  * is replaced with `getActiveSpan()`.
  */
 
@@ -17,7 +17,7 @@ import {
   REQUEST_HANDLER_SPAN_NAME_FALLBACK,
   ROUTER_SPAN_NAME_FALLBACK,
   startSpan,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import {
   HAPI_EXT_TYPE,
   HAPI_PLUGIN_NAME,
@@ -44,7 +44,7 @@ import { handlerPatched, HapiLayerType, HapiLifecycleMethodNames } from './hapi-
 import { setHttpServerSpanRouteAttribute } from '../../utils/setHttpServerSpanRouteAttribute';
 
 /**
- * Default function deciding whether an error should be sent to Sentry.
+ * Default function deciding whether an error should be sent to MyTraceLight.
  *
  * Captures 5xx errors and any error whose status can't be resolved; skips 3xx
  * and 4xx (client errors / redirects) and 2xx-and-below outliers are captured

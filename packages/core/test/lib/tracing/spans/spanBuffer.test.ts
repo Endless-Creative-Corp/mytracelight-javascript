@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Client, StreamedSpanEnvelope } from '../../../../src';
 import {
-  SentrySpan,
+  MyTraceLightSpan,
   setCurrentClient,
   SpanBuffer,
   startInactiveSpan,
@@ -47,8 +47,8 @@ describe('SpanBuffer', () => {
   it('flushes all traces on drain()', () => {
     const buffer = new SpanBuffer(client);
 
-    const segmentSpan1 = new SentrySpan({ name: 'segment', sampled: true, traceId: 'trace123' });
-    const segmentSpan2 = new SentrySpan({ name: 'segment', sampled: true, traceId: 'trace456' });
+    const segmentSpan1 = new MyTraceLightSpan({ name: 'segment', sampled: true, traceId: 'trace123' });
+    const segmentSpan2 = new MyTraceLightSpan({ name: 'segment', sampled: true, traceId: 'trace456' });
 
     buffer.add({
       trace_id: 'trace123',
@@ -85,7 +85,7 @@ describe('SpanBuffer', () => {
   it('flushes trace after per-trace timeout', () => {
     const buffer = new SpanBuffer(client, { flushInterval: 1000 });
 
-    const segmentSpan1 = new SentrySpan({ name: 'segment', sampled: true });
+    const segmentSpan1 = new MyTraceLightSpan({ name: 'segment', sampled: true });
     const span1 = {
       trace_id: 'trace123',
       span_id: 'span1',
@@ -98,7 +98,7 @@ describe('SpanBuffer', () => {
       _segmentSpan: segmentSpan1,
     };
 
-    const segmentSpan2 = new SentrySpan({ name: 'segment2', sampled: true });
+    const segmentSpan2 = new MyTraceLightSpan({ name: 'segment2', sampled: true });
     const span2 = {
       trace_id: 'trace123',
       span_id: 'span2',
@@ -128,7 +128,7 @@ describe('SpanBuffer', () => {
   it('flushes when maxSpanLimit is reached', () => {
     const buffer = new SpanBuffer(client, { maxSpanLimit: 2 });
 
-    const segmentSpan = new SentrySpan({ name: 'segment', sampled: true });
+    const segmentSpan = new MyTraceLightSpan({ name: 'segment', sampled: true });
 
     buffer.add({
       trace_id: 'trace123',
@@ -181,7 +181,7 @@ describe('SpanBuffer', () => {
   it('flushes on client flush event', () => {
     const buffer = new SpanBuffer(client);
 
-    const segmentSpan = new SentrySpan({ name: 'segment', sampled: true });
+    const segmentSpan = new MyTraceLightSpan({ name: 'segment', sampled: true });
 
     buffer.add({
       trace_id: 'trace123',
@@ -205,8 +205,8 @@ describe('SpanBuffer', () => {
   it('groups spans by traceId', () => {
     const buffer = new SpanBuffer(client);
 
-    const segmentSpan1 = new SentrySpan({ name: 'segment1', sampled: true });
-    const segmentSpan2 = new SentrySpan({ name: 'segment2', sampled: true });
+    const segmentSpan1 = new MyTraceLightSpan({ name: 'segment1', sampled: true });
+    const segmentSpan2 = new MyTraceLightSpan({ name: 'segment2', sampled: true });
 
     buffer.add({
       trace_id: 'trace1',
@@ -241,8 +241,8 @@ describe('SpanBuffer', () => {
   it('flushes a specific trace on flush(traceId)', () => {
     const buffer = new SpanBuffer(client);
 
-    const segmentSpan1 = new SentrySpan({ name: 'segment1', sampled: true });
-    const segmentSpan2 = new SentrySpan({ name: 'segment2', sampled: true });
+    const segmentSpan1 = new MyTraceLightSpan({ name: 'segment1', sampled: true });
+    const segmentSpan2 = new MyTraceLightSpan({ name: 'segment2', sampled: true });
 
     buffer.add({
       trace_id: 'trace1',
@@ -286,7 +286,7 @@ describe('SpanBuffer', () => {
     function makeSpan(
       traceId: string,
       spanId: string,
-      segmentSpan: InstanceType<typeof SentrySpan>,
+      segmentSpan: InstanceType<typeof MyTraceLightSpan>,
       overrides: Partial<SerializedStreamedSpanWithSegmentSpan> = {},
     ): SerializedStreamedSpanWithSegmentSpan {
       return {
@@ -306,7 +306,7 @@ describe('SpanBuffer', () => {
     it('flushes a trace when its weight limit is exceeded', () => {
       // Use a very small weight threshold so a single span with attributes tips it over
       const buffer = new SpanBuffer(client, { maxTraceWeightInBytes: 200 });
-      const segmentSpan = new SentrySpan({ name: 'segment', sampled: true });
+      const segmentSpan = new MyTraceLightSpan({ name: 'segment', sampled: true });
 
       // First span: small, under threshold
       buffer.add(makeSpan('trace1', 'span1', segmentSpan, { name: 'a' }));
@@ -319,7 +319,7 @@ describe('SpanBuffer', () => {
 
     it('does not flush when weight stays below the threshold', () => {
       const buffer = new SpanBuffer(client, { maxTraceWeightInBytes: 10_000 });
-      const segmentSpan = new SentrySpan({ name: 'segment', sampled: true });
+      const segmentSpan = new MyTraceLightSpan({ name: 'segment', sampled: true });
 
       buffer.add(makeSpan('trace1', 'span1', segmentSpan));
       buffer.add(makeSpan('trace1', 'span2', segmentSpan));
@@ -333,7 +333,7 @@ describe('SpanBuffer', () => {
       // - small span (name 'b'):  152 + 1*2  = 154 bytes
       // - two small spans combined: 308 bytes < 400 → no second flush
       const buffer = new SpanBuffer(client, { maxTraceWeightInBytes: 400 });
-      const segmentSpan = new SentrySpan({ name: 'segment', sampled: true });
+      const segmentSpan = new MyTraceLightSpan({ name: 'segment', sampled: true });
 
       buffer.add(makeSpan('trace1', 'span1', segmentSpan, { name: 'a'.repeat(200) }));
       expect(sendEnvelopeSpy).toHaveBeenCalledTimes(1);
@@ -345,8 +345,8 @@ describe('SpanBuffer', () => {
 
     it('tracks weight independently per trace', () => {
       const buffer = new SpanBuffer(client, { maxTraceWeightInBytes: 200 });
-      const segmentSpan1 = new SentrySpan({ name: 'segment1', sampled: true });
-      const segmentSpan2 = new SentrySpan({ name: 'segment2', sampled: true });
+      const segmentSpan1 = new MyTraceLightSpan({ name: 'segment1', sampled: true });
+      const segmentSpan2 = new MyTraceLightSpan({ name: 'segment2', sampled: true });
 
       // trace1 gets a heavy span that exceeds the limit
       buffer.add(makeSpan('trace1', 'span1', segmentSpan1, { name: 'a'.repeat(80) }));
@@ -363,7 +363,7 @@ describe('SpanBuffer', () => {
     it('estimates spans with attributes as heavier than bare spans', () => {
       // Use a threshold that a bare span cannot reach but an attributed span can
       const buffer = new SpanBuffer(client, { maxTraceWeightInBytes: 300 });
-      const segmentSpan = new SentrySpan({ name: 'segment', sampled: true });
+      const segmentSpan = new MyTraceLightSpan({ name: 'segment', sampled: true });
 
       // A span with many string attributes should tip it over
       buffer.add(

@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getRuntime } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getRuntime } from '@mytracelight-internal/test-utils';
 
 test('Continues an incoming trace in the segment of the request', async ({ request }) => {
-  // On Workers the segment is the request span of `withSentry`, on the other runtimes the request span of Next.js.
+  // On Workers the segment is the request span of `withMyTraceLight`, on the other runtimes the request span of Next.js.
   const segmentOrigin = getRuntime() === 'cloudflare' ? 'auto.http.cloudflare' : 'auto';
   const traceId = crypto.randomUUID().replace(/-/g, '');
   const parentSpanId = traceId.slice(0, 16);

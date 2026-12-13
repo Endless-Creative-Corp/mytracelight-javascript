@@ -1,10 +1,10 @@
-import type { Envelope } from '@sentry/core';
+import type { Envelope } from '@mytracelight/core';
 import { expect, it } from 'vitest';
 import { createRunner } from '../../../runner';
 import { getSpanOp, getSpansFromEnvelope } from '../../../spanUtils';
 
 // Regression test for https://github.com/getsentry/sentry-javascript/issues/20030
-// When a Durable Object method calls Sentry.startSpan multiple times, those spans
+// When a Durable Object method calls MyTraceLight.startSpan multiple times, those spans
 // must appear as children of the DO segment span. The first invocation always worked;
 // the second invocation on the same DO instance previously lost its child spans
 // because the client was disposed after the first call.

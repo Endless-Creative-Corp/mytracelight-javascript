@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpansUntilSegment, getSpanOp, waitForError } from '@sentry-internal/test-utils';
+import { collectStreamedSpansUntilSegment, getSpanOp, waitForError } from '@mytracelight-internal/test-utils';
 import { APP_NAME } from './constants';
 
 const TRACE_ID = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
@@ -65,7 +65,7 @@ test('propagates the trace to an outgoing fetch request', async ({ request }) =>
   const spansPromise = collectStreamedSpansUntilSegment(APP_NAME, 'GET /outgoing-fetch');
 
   const response = await request.get('/outgoing-fetch');
-  const receivedHeaders = (await response.json()) as { sentryTrace: string | null; baggage: string | null };
+  const receivedHeaders = (await response.json()) as { mytracelightTrace: string | null; baggage: string | null };
 
   const spans = await spansPromise;
   const segmentSpan = spans.find(span => span.is_segment)!;
@@ -77,7 +77,7 @@ test('propagates the trace to an outgoing fetch request', async ({ request }) =>
   expect(fetchSpan!.trace_id).toBe(segmentSpan.trace_id);
   expect(fetchSpan!.attributes['http.request.method']).toEqual({ type: 'string', value: 'GET' });
 
-  expect(receivedHeaders.sentryTrace).toBe(`${segmentSpan.trace_id}-${fetchSpan!.span_id}-1`);
+  expect(receivedHeaders.mytracelightTrace).toBe(`${segmentSpan.trace_id}-${fetchSpan!.span_id}-1`);
   expect(receivedHeaders.baggage).toContain(`sentry-trace_id=${segmentSpan.trace_id}`);
   expect(receivedHeaders.baggage).toContain('sentry-environment=qa');
 });

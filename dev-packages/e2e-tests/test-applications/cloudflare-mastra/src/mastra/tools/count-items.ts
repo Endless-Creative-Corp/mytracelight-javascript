@@ -3,7 +3,7 @@ import DataLoader from 'dataloader';
 import { z } from 'zod';
 
 // Uses the orchestrion-instrumented `dataloader` inside a tool, to prove the build-time
-// orchestrion transform (via `@sentry/cloudflare/vite`) works for a non-Mastra package
+// orchestrion transform (via `@mytracelight/cloudflare/vite`) works for a non-Mastra package
 // driven through the agent's tool-call flow.
 export const countItemsTool = createTool({
   id: 'count_items',

@@ -19,12 +19,12 @@ function astQueryInstrumentation(config: {
 
 /**
  * NestJS is different from the other instrumentations here. It's a standalone
- * metaframework SDK (`@sentry/nestjs`), so its channel LISTENER lives in that
+ * metaframework SDK (`@mytracelight/nestjs`), so its channel LISTENER lives in that
  * package rather than in `server-utils`. Only the code-transform config (and
  * the channel names below) live here, so `@nestjs/*` is transformed whenever
  * orchestrion is enabled, same as every other library.
  *
- * `@sentry/nestjs` imports {@link nestjsChannels} to subscribe, and picks the
+ * `@mytracelight/nestjs` imports {@link nestjsChannels} to subscribe, and picks the
  * channel-vs-OTel path based on the global injection flag.
  */
 export const nestjsConfig = /* @__PURE__ */ (() =>
@@ -46,7 +46,7 @@ export const nestjsConfig = /* @__PURE__ */ (() =>
       // `astQuery` can target it. The subscriber's `start` receives the
       // decorated class as `arguments[0]` and patches its prototype
       // use/canActivate/transform/intercept methods, reproducing the
-      // vendored `SentryNestInstrumentation` middleware/guard/pipe/interceptor
+      // vendored `MyTraceLightNestInstrumentation` middleware/guard/pipe/interceptor
       // spans. No span on the decorator itself, so `kind: 'Sync'`.
       channelName: 'injectableDecorator',
       module: {
@@ -64,7 +64,7 @@ export const nestjsConfig = /* @__PURE__ */ (() =>
       // `start` patches the exception filter's prototype `catch` method to
       // open an `exception_filter` span.
       //
-      // Mirrors the vendored `SentryNestInstrumentation` `@Catch` wrap.
+      // Mirrors the vendored `MyTraceLightNestInstrumentation` `@Catch` wrap.
       channelName: 'catchDecorator',
       module: { name: '@nestjs/common', versionRange: '>=8.0.0 <13', filePath: 'decorators/core/catch.decorator.js' },
       astQuery: 'FunctionDeclaration[id.name="Catch"] ReturnStatement > ArrowFunctionExpression',
@@ -76,7 +76,7 @@ export const nestjsConfig = /* @__PURE__ */ (() =>
     // factory function and reassign `data.result` in `end` to wrap the
     // decorator it returns (which rewrites the user handler `descriptor.value`
     // with isolation-scope + error capture).
-    // Mirrors `SentryNestScheduleInstrumentation`, whose supported range we
+    // Mirrors `MyTraceLightNestScheduleInstrumentation`, whose supported range we
     // match so opting in doesn't drop coverage the OTel path had. The compiled
     // `function Cron(...)` declaration is unchanged across 2.x–5.x.
     {
@@ -109,7 +109,7 @@ export const nestjsConfig = /* @__PURE__ */ (() =>
       // `OnEvent` is an arrow assigned to a const, so `expressionName`. `end`
       // reassigns `data.result` to wrap the returned decorator, which rewrites
       // the handler to open an `event.nestjs` span.
-      // Mirrors `SentryNestEventInstrumentation`; the `const OnEvent = (...) =>`
+      // Mirrors `MyTraceLightNestEventInstrumentation`; the `const OnEvent = (...) =>`
       // shape is unchanged across 2.x–3.x.
       channelName: 'onEventDecorator',
       module: {
@@ -125,7 +125,7 @@ export const nestjsConfig = /* @__PURE__ */ (() =>
       // The factory arg carries the queue name, so we match the factory and
       // reassign `data.result` in `end` to wrap the returned class decorator
       // (which patches `target.prototype.process`).
-      // Mirrors `SentryNestBullMQInstrumentation`; the `function Processor(...)`
+      // Mirrors `MyTraceLightNestBullMQInstrumentation`; the `function Processor(...)`
       // declaration is unchanged across
       // 10.x–11.x.
       channelName: 'processorDecorator',

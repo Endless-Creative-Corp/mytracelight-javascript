@@ -1,6 +1,6 @@
 import * as diagnosticsChannel from '../utils/diagnosticsChannel';
-import type { IntegrationFn } from '@sentry/core';
-import { debug, defineIntegration, isObjectLike } from '@sentry/core';
+import type { IntegrationFn } from '@mytracelight/core';
+import { debug, defineIntegration, isObjectLike } from '@mytracelight/core';
 import type { PiDurableOptions } from '../ai/pi-durable';
 import { endRunsOnClose, instrumentPiDurableHarnessOptions } from '../ai/pi-durable';
 import { PI_DURABLE_INTEGRATION_NAME } from '../ai/pi-durable/constants';
@@ -58,7 +58,7 @@ function instrumentPiDurable(options: PiDurableOptions): void {
  * Diagnostics-channel-based integration for pi-durable (`@earendil-works/pi-durable` >= 1.0.0 < 2,
  * whose API is experimental). Subscribes to the `orchestrion:@earendil-works/pi-durable:harnessOpen`
  * channel injected into `Harness.open()` and to the `codingTool` channel injected into the built-in
- * tool factories, so it requires the Sentry runtime hook or bundler plugin.
+ * tool factories, so it requires the MyTraceLight runtime hook or bundler plugin.
  *
  * Traces one `gen_ai.invoke_agent` span per run, with its tool calls as `gen_ai.execute_tool`
  * children. Its model requests become `gen_ai.chat` children through `piAiIntegration`, since

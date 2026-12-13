@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { EventType } from '@sentry/rrweb';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import {
   collectReplayRequests,
   getReplayBreadcrumbs,
@@ -10,13 +10,13 @@ import {
   waitForReplayRequest,
 } from '../../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest(
+mytracelightTest(
   'handles large mutations by stopping replay when `mutationLimit` configured',
   async ({ getLocalTestUrl, page, forceFlushReplay, browserName }) => {
     if (browserName === 'webkit') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const url = await getLocalTestUrl({ testDir: __dirname });

@@ -8,7 +8,7 @@ beforeAll(async () => {
   await loadParser();
 });
 
-const IMPORT = "import { wrap } from 'sentry';";
+const IMPORT = "import { wrap } from 'mytracelight';";
 
 function withImport(code: string): string {
   const ast = parseModule(code, 'module.ts');
@@ -46,14 +46,14 @@ describe('addImport', () => {
 
 describe('hasImport', () => {
   it.each([
-    ["import { wrap } from 'sentry';", true],
-    ["import { other, wrap } from 'sentry';", true],
-    ["import { wrap as alias } from 'sentry';", false],
+    ["import { wrap } from 'mytracelight';", true],
+    ["import { other, wrap } from 'mytracelight';", true],
+    ["import { wrap as alias } from 'mytracelight';", false],
     ["import { wrap } from 'elsewhere';", false],
-    ["import type { wrap } from 'sentry';", false],
-    ["import { type wrap } from 'sentry';", false],
-    ["import * as wrap from 'sentry';", false],
+    ["import type { wrap } from 'mytracelight';", false],
+    ["import { type wrap } from 'mytracelight';", false],
+    ["import * as wrap from 'mytracelight';", false],
   ])('%s → %s', (code, expected) => {
-    expect(hasImport(parseModule(code, 'module.ts'), 'sentry', 'wrap')).toBe(expected);
+    expect(hasImport(parseModule(code, 'module.ts'), 'mytracelight', 'wrap')).toBe(expected);
   });
 });

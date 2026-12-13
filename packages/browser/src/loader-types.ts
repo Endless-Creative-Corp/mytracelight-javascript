@@ -1,4 +1,4 @@
-import type { addBreadcrumb, captureEvent, captureException, captureMessage, Scope } from '@sentry/core';
+import type { addBreadcrumb, captureEvent, captureException, captureMessage, Scope } from '@mytracelight/core';
 import type { showReportDialog } from './report-dialog';
 import type { forceLoad, init, onLoad } from './sdk';
 
@@ -6,33 +6,33 @@ import type { forceLoad, init, onLoad } from './sdk';
 type Queued<Fn> = Fn extends (...args: infer Args) => unknown ? (...args: Args) => void : never;
 
 /**
- * The subset of the Sentry browser API that is safe to call on the CDN loader's
- * `window.Sentry` stub before the full SDK has loaded.
+ * The subset of the MyTraceLight browser API that is safe to call on the CDN loader's
+ * `window.MyTraceLight` stub before the full SDK has loaded.
  *
- * Any other SDK API needs to be wrapped in `Sentry.onLoad()`. Inside the callback, the full SDK is
- * loaded, so `window.Sentry` can be cast to the full SDK type.
+ * Any other SDK API needs to be wrapped in `MyTraceLight.onLoad()`. Inside the callback, the full SDK is
+ * loaded, so `window.MyTraceLight` can be cast to the full SDK type.
  *
  * @example
  * ```ts
- * import type * as SentryBrowser from '@sentry/browser';
- * import type { LoaderSentry } from '@sentry/browser';
+ * import type * as MyTraceLightBrowser from '@mytracelight/browser';
+ * import type { LoaderMyTraceLight } from '@mytracelight/browser';
  *
  * declare global {
  *   interface Window {
- *     Sentry: LoaderSentry;
+ *     MyTraceLight: LoaderMyTraceLight;
  *   }
  * }
  *
- * window.Sentry.captureException(new Error('Something went wrong'));
+ * window.MyTraceLight.captureException(new Error('Something went wrong'));
  *
- * window.Sentry.onLoad(() => {
- *   const Sentry = window.Sentry as typeof SentryBrowser;
- *   Sentry.init({ release: 'my-app@1.0.0' });
- *   Sentry.addIntegration(Sentry.replayIntegration());
+ * window.MyTraceLight.onLoad(() => {
+ *   const MyTraceLight = window.MyTraceLight as typeof MyTraceLightBrowser;
+ *   MyTraceLight.init({ release: 'my-app@1.0.0' });
+ *   MyTraceLight.addIntegration(MyTraceLight.replayIntegration());
  * });
  * ```
  */
-export interface LoaderSentry {
+export interface LoaderMyTraceLight {
   init: Queued<typeof init>;
   addBreadcrumb: Queued<typeof addBreadcrumb>;
   captureMessage: Queued<typeof captureMessage>;

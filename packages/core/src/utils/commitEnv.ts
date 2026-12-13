@@ -94,7 +94,7 @@ export type PlaceholderCommitEnvVarHandler = (name: string) => void;
 function warnAboutPlaceholderCommitEnvVar(name: string): void {
   consoleSandbox(() => {
     console.warn(
-      `[Sentry] Ignoring the ${name} environment variable as a release name, because its value is its own name. Set the release explicitly, or fix the variable in your build environment.`,
+      `[MyTraceLight] Ignoring the ${name} environment variable as a release name, because its value is its own name. Set the release explicitly, or fix the variable in your build environment.`,
     );
   });
 }

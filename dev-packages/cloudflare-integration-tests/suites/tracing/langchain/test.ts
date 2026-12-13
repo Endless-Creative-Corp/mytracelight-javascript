@@ -18,7 +18,7 @@ import {
   SENTRY_TRACE_LIFECYCLE,
   SENTRY_ENVIRONMENT,
 } from '@sentry/conventions/attributes';
-import { SDK_VERSION } from '@sentry/core';
+import { SDK_VERSION } from '@mytracelight/core';
 import { GEN_AI_RESPONSE_STOP_REASON_ATTRIBUTE } from '../../../../../packages/server-utils/src/ai/core/gen-ai-attributes';
 import { createRunner } from '../../../runner';
 import { getSpanOp, getSpansFromEnvelope } from '../../../spanUtils';
@@ -66,7 +66,7 @@ it('traces a LangChain chat model invocation', async ({ signal }) => {
           [SENTRY_TRACE_LIFECYCLE]: { value: 'stream', type: 'string' },
           [SENTRY_SEGMENT_NAME]: { value: segmentSpan!.name, type: 'string' },
           [SENTRY_SEGMENT_ID]: { value: segmentSpan!.span_id, type: 'string' },
-          [SENTRY_SDK_NAME]: { value: 'sentry.javascript.cloudflare', type: 'string' },
+          [SENTRY_SDK_NAME]: { value: 'mytracelight.javascript.cloudflare', type: 'string' },
           [SENTRY_SDK_VERSION]: { value: SDK_VERSION, type: 'string' },
           [SENTRY_ENVIRONMENT]: { value: 'production', type: 'string' },
         },

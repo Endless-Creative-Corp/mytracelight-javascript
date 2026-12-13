@@ -1,5 +1,5 @@
-import { addNonEnumerableProperty, getClient, hasSpanStreamingEnabled, startSpan } from '@sentry/core';
-import { flushIfServerless } from '@sentry/core/server';
+import { addNonEnumerableProperty, getClient, hasSpanStreamingEnabled, startSpan } from '@mytracelight/core';
+import { flushIfServerless } from '@mytracelight/core/server';
 import {
   SENTRY_SEGMENT_NAME_SOURCE,
   CODE_FUNCTION_NAME,
@@ -12,12 +12,12 @@ import {
 } from '@sentry/conventions/attributes';
 import { FUNCTION } from '@sentry/conventions/op';
 import type { LoadEvent, ServerLoadEvent } from '@sveltejs/kit';
-import type { SentryWrappedFlag } from '../common/utils';
+import type { MyTraceLightWrappedFlag } from '../common/utils';
 import { getPathname, getRouteId } from '../common/utils';
-import { sendErrorToSentry } from './utils';
+import { sendErrorToMyTraceLight } from './utils';
 
-type PatchedLoadEvent = LoadEvent & SentryWrappedFlag;
-type PatchedServerLoadEvent = ServerLoadEvent & SentryWrappedFlag;
+type PatchedLoadEvent = LoadEvent & MyTraceLightWrappedFlag;
+type PatchedServerLoadEvent = ServerLoadEvent & MyTraceLightWrappedFlag;
 
 /**
  * @inheritdoc
@@ -27,11 +27,11 @@ type PatchedServerLoadEvent = ServerLoadEvent & SentryWrappedFlag;
 // because SvelteKit generates the narrowed down `PageLoad` or `LayoutLoad` types
 // at build time for every route.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function wrapLoadWithSentry<T extends (...args: any) => any>(origLoad: T): T {
+export function wrapLoadWithMyTraceLight<T extends (...args: any) => any>(origLoad: T): T {
   return new Proxy(origLoad, {
     apply: async (wrappingTarget, thisArg, args: Parameters<T>) => {
       // Type casting here because `T` cannot extend `Load` (see comment above function signature)
-      // Also, this event possibly already has a sentry wrapped flag attached
+      // Also, this event possibly already has a mytracelight wrapped flag attached
       const event = args[0] as PatchedLoadEvent;
 
       if (event.__sentry_wrapped__) {
@@ -66,7 +66,7 @@ export function wrapLoadWithSentry<T extends (...args: any) => any>(origLoad: T)
           () => wrappingTarget.apply(thisArg, args),
         );
       } catch (e) {
-        sendErrorToSentry(e, 'load');
+        sendErrorToMyTraceLight(e, 'load');
         throw e;
       } finally {
         await flushIfServerless();
@@ -76,16 +76,16 @@ export function wrapLoadWithSentry<T extends (...args: any) => any>(origLoad: T)
 }
 
 /**
- * Wrap a server-only load function (e.g. +page.server.js or +layout.server.js) with Sentry functionality
+ * Wrap a server-only load function (e.g. +page.server.js or +layout.server.js) with MyTraceLight functionality
  *
  * Usage:
  *
  * ```js
  * // +page.serverjs
  *
- * import { wrapServerLoadWithSentry }
+ * import { wrapServerLoadWithMyTraceLight }
  *
- * export const load = wrapServerLoadWithSentry((event) => {
+ * export const load = wrapServerLoadWithMyTraceLight((event) => {
  *   // your load code
  * });
  * ```
@@ -97,11 +97,11 @@ export function wrapLoadWithSentry<T extends (...args: any) => any>(origLoad: T)
 // because SvelteKit generates the narrowed down `PageServerLoad` or `LayoutServerLoad` types
 // at build time for every route.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function wrapServerLoadWithSentry<T extends (...args: any) => any>(origServerLoad: T): T {
+export function wrapServerLoadWithMyTraceLight<T extends (...args: any) => any>(origServerLoad: T): T {
   return new Proxy(origServerLoad, {
     apply: async (wrappingTarget, thisArg, args: Parameters<T>) => {
       // Type casting here because `T` cannot extend `ServerLoad` (see comment above function signature)
-      // Also, this event possibly already has a sentry wrapped flag attached
+      // Also, this event possibly already has a mytracelight wrapped flag attached
       const event = args[0] as PatchedServerLoadEvent;
 
       if (event.__sentry_wrapped__) {
@@ -141,7 +141,7 @@ export function wrapServerLoadWithSentry<T extends (...args: any) => any>(origSe
           () => wrappingTarget.apply(thisArg, args),
         );
       } catch (e: unknown) {
-        sendErrorToSentry(e, 'load');
+        sendErrorToMyTraceLight(e, 'load');
         throw e;
       } finally {
         await flushIfServerless();

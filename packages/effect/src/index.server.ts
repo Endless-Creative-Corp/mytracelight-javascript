@@ -1,4 +1,4 @@
-export * from '@sentry/node';
+export * from '@mytracelight/node';
 
 export { layer, init } from './server/index';
 export type { EffectServerLayerOptions } from './server/index';

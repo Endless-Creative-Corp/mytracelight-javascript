@@ -1,8 +1,8 @@
-const { loggingTransport } = require('@sentry-internal/node-integration-tests');
-const Sentry = require('@sentry/node');
+const { loggingTransport } = require('@mytracelight-internal/node-integration-tests');
+const MyTraceLight = require('@mytracelight/node');
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   release: '1.0',
   transport: loggingTransport,
 });
@@ -15,4 +15,4 @@ require('@bun-isolated/scoped-package');
 // Another version of `pnpm-isolated-package`, loaded last as a dependency of the app would load it
 require('./node_modules/.pnpm/pnpm-isolated-package@1.0.0/node_modules/pnpm-isolated-package');
 
-Sentry.captureException(new Error('error_1'));
+MyTraceLight.captureException(new Error('error_1'));

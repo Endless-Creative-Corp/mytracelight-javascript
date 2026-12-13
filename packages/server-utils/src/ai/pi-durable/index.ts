@@ -1,4 +1,4 @@
-import type { Scope } from '@sentry/core';
+import type { Scope } from '@mytracelight/core';
 import {
   addNonEnumerableProperty,
   captureException,
@@ -7,7 +7,7 @@ import {
   SPAN_STATUS_ERROR,
   startNewTrace,
   withActiveSpan,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { GEN_AI_CONVERSATION_ID } from '@sentry/conventions/attributes';
 import type { GenAiSpanHooks } from '../core/span-hooks';
 import type { GenAiCallOptions } from '../core/utils';
@@ -15,7 +15,7 @@ import { setPiAiDriverOptions } from '../pi-ai/recording';
 import type { PiAssistantMessage } from '../pi-ai/types';
 import { PI_DURABLE_ORIGIN, PI_TASK } from './constants';
 import type { PiRuns } from './runs';
-import { createRuns, endRun, observeRunControl, readProviderSessionId, startRun, toSentryConversationId } from './runs';
+import { createRuns, endRun, observeRunControl, readProviderSessionId, startRun, toMyTraceLightConversationId } from './runs';
 import { getTraceCarrier, piDurableTelemetry } from './telemetry';
 import { instrumentTool, instrumentToolPhase } from './tools';
 import type {
@@ -255,7 +255,7 @@ function runPhase(
         run.span.setAttribute(GEN_AI_CONVERSATION_ID, sessionId);
       }
     }
-    scope.setConversationId(sessionId ?? toSentryConversationId(runs, conversationId));
+    scope.setConversationId(sessionId ?? toMyTraceLightConversationId(runs, conversationId));
     setPiAiDriverOptions(scope, options, { operation: 'chat', runtime, context });
     try {
       return await phase();

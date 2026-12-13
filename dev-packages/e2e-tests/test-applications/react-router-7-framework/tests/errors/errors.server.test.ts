@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 import { APP_NAME } from '../constants';
 
 test.describe('server-side errors', () => {
@@ -37,7 +37,7 @@ test.describe('server-side errors', () => {
       environment: 'qa',
       sdk: {
         integrations: expect.any(Array<string>),
-        name: 'sentry.javascript.react-router',
+        name: 'mytracelight.javascript.react-router',
         version: expect.any(String),
       },
       tags: { runtime: 'node' },
@@ -85,7 +85,7 @@ test.describe('server-side errors', () => {
       environment: 'qa',
       sdk: {
         integrations: expect.any(Array<string>),
-        name: 'sentry.javascript.react-router',
+        name: 'mytracelight.javascript.react-router',
         version: expect.any(String),
       },
       tags: { runtime: 'node' },

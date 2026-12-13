@@ -1,10 +1,10 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import amqp from 'amqplib';
 
 // Dedicated queue so the unconsumed confirm message doesn't leak into other scenarios sharing the broker.
 const queueName = 'queue-confirm';
-const amqpUsername = 'sentry';
-const amqpPassword = 'sentry';
+const amqpUsername = 'mytracelight';
+const amqpPassword = 'mytracelight';
 
 const AMQP_URL = `amqp://${amqpUsername}:${amqpPassword}@localhost:5672/`;
 
@@ -22,7 +22,7 @@ const QUEUE_OPTIONS = {
   const { connection, channel } = await connectToRabbitMQ();
   await channel.assertQueue(queueName, QUEUE_OPTIONS);
 
-  await Sentry.startSpan({ name: 'root span' }, async () => {
+  await MyTraceLight.startSpan({ name: 'root span' }, async () => {
     await new Promise((resolve, reject) => {
       // On a confirm channel, sendToQueue delegates to publish and registers a broker-confirm
       // callback. The producer span ends when the broker confirms.

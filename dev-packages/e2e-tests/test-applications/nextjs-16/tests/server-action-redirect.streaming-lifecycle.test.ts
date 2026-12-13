@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { getRuntime, waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getRuntime, waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 import { isVinext } from './isVinext';
 
 test('Should handle server action redirect without capturing errors', async ({ page, request }) => {
   test.skip(
     isVinext && getRuntime() === 'bun',
-    'Server actions of vinext fail on Bun 1.3.14 with `ReadableStream is locked`, also without Sentry',
+    'Server actions of vinext fail on Bun 1.3.14 with `ReadableStream is locked`, also without MyTraceLight',
   );
 
   // Wait for the initial pageload span

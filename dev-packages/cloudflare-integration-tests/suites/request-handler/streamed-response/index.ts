@@ -1,7 +1,7 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
 const SHELL = '<div>shell</div>';
@@ -22,7 +22,7 @@ export default {
           controller.enqueue(encoder.encode(SHELL));
           // Waits for a later task, so the suspended part renders after the handler has returned.
           await new Promise(resolve => setTimeout(resolve, 0));
-          Sentry.startSpan({ name: 'render' }, () => {
+          MyTraceLight.startSpan({ name: 'render' }, () => {
             controller.enqueue(encoder.encode(SUSPENDED));
           });
           controller.close();
@@ -32,7 +32,7 @@ export default {
       return new Response(body, { headers: { 'content-type': contentType } });
     }
 
-    const html = Sentry.startSpan({ name: 'render' }, () => SHELL + SUSPENDED);
+    const html = MyTraceLight.startSpan({ name: 'render' }, () => SHELL + SUSPENDED);
     const headers = new Headers({ 'content-type': contentType });
     if (url.searchParams.get('body') === 'string-with-content-length') {
       headers.set('content-length', String(new TextEncoder().encode(html).byteLength));

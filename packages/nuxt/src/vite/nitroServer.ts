@@ -1,11 +1,11 @@
 import { addNitroPlugin, createResolver } from '@nuxt/kit';
 import type { Nuxt } from '@nuxt/schema';
-import { consoleSandbox } from '@sentry/core';
+import { consoleSandbox } from '@mytracelight/core';
 import type { Nitro } from 'nitropack/types';
-import type { SentryNuxtModuleOptions } from '../common/types';
+import type { MyTraceLightNuxtModuleOptions } from '../common/types';
 import {
   addDynamicImportEntryFileWrapper,
-  addSentryTopImport,
+  addMyTraceLightTopImport,
   addServerConfigPlugin,
   addServerConfigShimWithWarning,
   addServerConfigToBuild,
@@ -15,14 +15,14 @@ import { addMiddlewareImports, addMiddlewareInstrumentation } from './middleware
 import { addCacheStorageInstrumentation, addStorageInstrumentation } from './storageConfig';
 import { addRuntimeInjectionTraceDep, type ServerApi } from './utils';
 
-type NitroModuleOptions = Omit<SentryNuxtModuleOptions, 'experimental_entrypointWrappedFunctions'> &
-  Required<Pick<SentryNuxtModuleOptions, 'experimental_entrypointWrappedFunctions'>>;
+type NitroModuleOptions = Omit<MyTraceLightNuxtModuleOptions, 'experimental_entrypointWrappedFunctions'> &
+  Required<Pick<MyTraceLightNuxtModuleOptions, 'experimental_entrypointWrappedFunctions'>>;
 
 /**
  * Sets up the server SDK on the Nitro side: the server config plugin, the server plugins, and the
  * middleware, storage and database instrumentation.
  *
- * Without a `serverConfigFile` (on Cloudflare, `withSentry` initializes the SDK), it sets up everything except the
+ * Without a `serverConfigFile` (on Cloudflare, `withMyTraceLight` initializes the SDK), it sets up everything except the
  * server config.
  */
 export function setupNitroServer(
@@ -35,7 +35,7 @@ export function setupNitroServer(
   const isNitroV3 = serverApi === 'nitro3';
   const moduleDirResolver = createResolver(import.meta.url);
   // oxlint-disable-next-line typescript/no-deprecated -- supported until removal
-  const injectMode = moduleOptions.autoInjectServerSentry;
+  const injectMode = moduleOptions.autoInjectServerMyTraceLight;
   // The deprecated inject modes replace the default in-bundle initialization until their removal
   const deprecatedInjectMode =
     injectMode === 'top-level-import' || injectMode === 'experimental_dynamic-import' ? injectMode : undefined;
@@ -54,7 +54,7 @@ export function setupNitroServer(
 
   addTunnelPlugin(serverApi);
 
-  addNitroPlugin(moduleDirResolver.resolve('./runtime/plugins/sentry.server'));
+  addNitroPlugin(moduleDirResolver.resolve('./runtime/plugins/mytracelight.server'));
 
   // Preps the middleware instrumentation module.
   addMiddlewareImports();
@@ -87,7 +87,7 @@ export function setupNitroServer(
     if (moduleOptions.debug) {
       consoleSandbox(() => {
         console.log(
-          `[Sentry] Bundled \`${serverConfigFile}\` into the Nitro server build. The SDK initializes itself at server startup — no \`node --import\` preload needed.`,
+          `[MyTraceLight] Bundled \`${serverConfigFile}\` into the Nitro server build. The SDK initializes itself at server startup — no \`node --import\` preload needed.`,
         );
       });
     }
@@ -103,7 +103,7 @@ function setupDeprecatedInjectMode(
 ): void {
   consoleSandbox(() => {
     console.warn(
-      `[Sentry] \`autoInjectServerSentry: '${injectMode}'\` is deprecated and will be removed in a future major version. The Sentry server config is bundled into the Nitro server build by default now. Remove the option to use the default behavior.`,
+      `[MyTraceLight] \`autoInjectServerMyTraceLight: '${injectMode}'\` is deprecated and will be removed in a future major version. The MyTraceLight server config is bundled into the Nitro server build by default now. Remove the option to use the default behavior.`,
     );
   });
 
@@ -112,7 +112,7 @@ function setupDeprecatedInjectMode(
     if (!(isNitroV3 && nitro.options.dev)) {
       addServerConfigToBuild(moduleOptions, nitro, serverConfigFile);
     }
-    addSentryTopImport(moduleOptions, nitro);
+    addMyTraceLightTopImport(moduleOptions, nitro);
   }
 
   if (injectMode === 'experimental_dynamic-import') {
@@ -121,7 +121,7 @@ function setupDeprecatedInjectMode(
     if (moduleOptions.debug) {
       consoleSandbox(() => {
         console.log(
-          '[Sentry] Wrapping the server entry file with a dynamic `import()`, so Sentry can be preloaded before the server initializes.',
+          '[MyTraceLight] Wrapping the server entry file with a dynamic `import()`, so MyTraceLight can be preloaded before the server initializes.',
         );
       });
     }

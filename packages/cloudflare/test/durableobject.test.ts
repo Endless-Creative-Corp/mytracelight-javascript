@@ -1,12 +1,12 @@
 import type { ExecutionContext } from '@cloudflare/workers-types';
-import type { Event } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import type { Event } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
-import { instrumentAgentWithSentry, instrumentDurableObjectWithSentry } from '../src';
+import { instrumentAgentWithMyTraceLight, instrumentDurableObjectWithMyTraceLight } from '../src';
 import { _INTERNAL_wrapUnlessInstrumented, getInstrumented } from '../src/instrument';
 import { resetSdk } from './testUtils';
 
-describe('instrumentDurableObjectWithSentry', () => {
+describe('instrumentDurableObjectWithMyTraceLight', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     resetSdk();
@@ -14,7 +14,7 @@ describe('instrumentDurableObjectWithSentry', () => {
 
   it('Generic functionality', () => {
     const options = vi.fn().mockReturnValue({});
-    const instrumented = instrumentDurableObjectWithSentry(options, vi.fn());
+    const instrumented = instrumentDurableObjectWithMyTraceLight(options, vi.fn());
     expect(instrumented).toBeTypeOf('function');
     expect(() => Reflect.construct(instrumented, [])).not.toThrow();
     expect(options).toHaveBeenCalledOnce();
@@ -26,7 +26,7 @@ describe('instrumentDurableObjectWithSentry', () => {
         return 'sync-result';
       }
     };
-    const obj = Reflect.construct(instrumentDurableObjectWithSentry(vi.fn().mockReturnValue({}), testClass as any), []);
+    const obj = Reflect.construct(instrumentDurableObjectWithMyTraceLight(vi.fn().mockReturnValue({}), testClass as any), []);
     expect(obj.method).toBe(obj.method);
 
     const result = obj.method();
@@ -40,7 +40,7 @@ describe('instrumentDurableObjectWithSentry', () => {
         return 'async-result';
       }
     };
-    const obj = Reflect.construct(instrumentDurableObjectWithSentry(vi.fn().mockReturnValue({}), testClass as any), []);
+    const obj = Reflect.construct(instrumentDurableObjectWithMyTraceLight(vi.fn().mockReturnValue({}), testClass as any), []);
     expect(obj.asyncMethod).toBe(obj.asyncMethod);
 
     const result = obj.asyncMethod();
@@ -53,8 +53,8 @@ describe('instrumentDurableObjectWithSentry', () => {
       waitUntil: vi.fn(),
     } as any;
     const mockEnv = {} as any; // Environment mock
-    const initCore = vi.spyOn(SentryCore, 'initAndBind');
-    vi.spyOn(SentryCore, 'getClient').mockReturnValue(undefined);
+    const initCore = vi.spyOn(MyTraceLightCore, 'initAndBind');
+    vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue(undefined);
     const options = vi
       .fn()
       .mockReturnValueOnce({
@@ -68,15 +68,15 @@ describe('instrumentDurableObjectWithSentry', () => {
     const testClass = class {
       method() {}
     };
-    // RPC spans are only created when Sentry RPC metadata is present on the call
+    // RPC spans are only created when MyTraceLight RPC metadata is present on the call
     const rpcMeta = { __sentry_rpc_meta__: { 'sentry-trace': 'trace-data' } };
-    const instance1 = Reflect.construct(instrumentDurableObjectWithSentry(options, testClass as any), [
+    const instance1 = Reflect.construct(instrumentDurableObjectWithMyTraceLight(options, testClass as any), [
       mockContext,
       mockEnv,
     ]);
     instance1.method(rpcMeta);
 
-    const instance2 = Reflect.construct(instrumentDurableObjectWithSentry(options, testClass as any), [
+    const instance2 = Reflect.construct(instrumentDurableObjectWithMyTraceLight(options, testClass as any), [
       mockContext,
       mockEnv,
     ]);
@@ -96,8 +96,8 @@ describe('instrumentDurableObjectWithSentry', () => {
       waitUntil: vi.fn(),
     } as any;
     const mockEnv = {} as any;
-    const initCore = vi.spyOn(SentryCore, 'initAndBind');
-    vi.spyOn(SentryCore, 'getClient').mockReturnValue(undefined);
+    const initCore = vi.spyOn(MyTraceLightCore, 'initAndBind');
+    vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue(undefined);
     const options = vi
       .fn()
       .mockReturnValueOnce({ orgId: 1, cacheClient: false })
@@ -106,7 +106,7 @@ describe('instrumentDurableObjectWithSentry', () => {
     const testClass = class {
       webSocketMessage() {}
     };
-    const Instrumented = instrumentDurableObjectWithSentry(options, testClass as any);
+    const Instrumented = instrumentDurableObjectWithMyTraceLight(options, testClass as any);
 
     const instance1 = Reflect.construct(Instrumented, [mockContext, mockEnv]);
     const instance2 = Reflect.construct(Instrumented, [mockContext, mockEnv]);
@@ -122,15 +122,15 @@ describe('instrumentDurableObjectWithSentry', () => {
   });
 
   it('does not create RPC spans without metadata', () => {
-    const startSpanSpy = vi.spyOn(SentryCore, 'startSpan');
-    vi.spyOn(SentryCore, 'getClient').mockReturnValue(undefined);
+    const startSpanSpy = vi.spyOn(MyTraceLightCore, 'startSpan');
+    vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue(undefined);
 
     const testClass = class {
       rpcMethod() {
         return 'result';
       }
     };
-    const instrumented = instrumentDurableObjectWithSentry(vi.fn().mockReturnValue({}), testClass as any);
+    const instrumented = instrumentDurableObjectWithMyTraceLight(vi.fn().mockReturnValue({}), testClass as any);
     const obj = Reflect.construct(instrumented, []);
 
     expect(obj.rpcMethod()).toBe('result');
@@ -143,7 +143,7 @@ describe('instrumentDurableObjectWithSentry', () => {
         return this;
       }
     };
-    const instrumented = instrumentDurableObjectWithSentry(vi.fn().mockReturnValue({}), testClass as any);
+    const instrumented = instrumentDurableObjectWithMyTraceLight(vi.fn().mockReturnValue({}), testClass as any);
     const obj = Reflect.construct(instrumented, []);
 
     // The instance is not proxied, so the receiver is the instance itself — this is what keeps
@@ -171,21 +171,21 @@ describe('instrumentDurableObjectWithSentry', () => {
     const testClass = class {
       webSocketMessage(_ws: unknown, message: string) {
         if (message === 'seed') {
-          SentryCore.setTag('seeded_tag', 'from-seeding-message');
-          SentryCore.setUser({ id: 'user-from-seeding-message' });
+          MyTraceLightCore.setTag('seeded_tag', 'from-seeding-message');
+          MyTraceLightCore.setUser({ id: 'user-from-seeding-message' });
         }
 
-        SentryCore.captureMessage(message);
+        MyTraceLightCore.captureMessage(message);
       }
 
       alarm() {
-        SentryCore.captureMessage('alarm');
+        MyTraceLightCore.captureMessage('alarm');
       }
     };
     const obj = Reflect.construct(
-      instrumentDurableObjectWithSentry(
+      instrumentDurableObjectWithMyTraceLight(
         () => ({
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
           beforeSend(event: Event) {
             events.push(event);
             return null;
@@ -239,17 +239,17 @@ describe('instrumentDurableObjectWithSentry', () => {
 
       webSocketMessage(_ws: unknown, message: string) {
         if (message === 'seed') {
-          SentryCore.setTag('seeded_tag', 'from-seeding-message');
-          SentryCore.setUser({ id: 'user-from-seeding-message' });
+          MyTraceLightCore.setTag('seeded_tag', 'from-seeding-message');
+          MyTraceLightCore.setUser({ id: 'user-from-seeding-message' });
         }
 
-        SentryCore.captureMessage(message);
+        MyTraceLightCore.captureMessage(message);
       }
     };
     const obj = Reflect.construct(
-      instrumentDurableObjectWithSentry(
+      instrumentDurableObjectWithMyTraceLight(
         () => ({
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
           beforeSend(event: Event) {
             events.push(event);
             return null;
@@ -281,12 +281,12 @@ describe('instrumentDurableObjectWithSentry', () => {
     let constructorClient: unknown;
     const testClass = class {
       constructor() {
-        constructorClient = SentryCore.getClient();
+        constructorClient = MyTraceLightCore.getClient();
       }
     };
     Reflect.construct(
-      instrumentDurableObjectWithSentry(
-        () => ({ dsn: 'https://public@dsn.ingest.sentry.io/1337', cacheClient }),
+      instrumentDurableObjectWithMyTraceLight(
+        () => ({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', cacheClient }),
         testClass as any,
       ),
       [{ waitUntil: vi.fn() }, {}],
@@ -306,22 +306,22 @@ describe('instrumentDurableObjectWithSentry', () => {
 
     const testClass = class {
       constructor() {
-        SentryCore.setTag('constructor_tag', 'from-constructor');
-        SentryCore.setUser({ id: 'user-from-constructor' });
+        MyTraceLightCore.setTag('constructor_tag', 'from-constructor');
+        MyTraceLightCore.setUser({ id: 'user-from-constructor' });
       }
 
       alarm() {
-        SentryCore.captureMessage('alarm');
+        MyTraceLightCore.captureMessage('alarm');
       }
 
       rpcMethod() {
-        SentryCore.captureMessage('rpc');
+        MyTraceLightCore.captureMessage('rpc');
       }
     };
     const obj = Reflect.construct(
-      instrumentDurableObjectWithSentry(
+      instrumentDurableObjectWithMyTraceLight(
         () => ({
-          dsn: 'https://public@dsn.ingest.sentry.io/1337',
+          dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
           beforeSend(event: Event) {
             events.push(event);
             return null;
@@ -353,7 +353,7 @@ describe('instrumentDurableObjectWithSentry', () => {
 
       webSocketError() {}
     };
-    const instrumented = instrumentDurableObjectWithSentry(vi.fn().mockReturnValue({}), testClass as any);
+    const instrumented = instrumentDurableObjectWithMyTraceLight(vi.fn().mockReturnValue({}), testClass as any);
     const obj = Reflect.construct(instrumented, []);
 
     // Built-in DO methods are always instrumented
@@ -363,7 +363,7 @@ describe('instrumentDurableObjectWithSentry', () => {
   });
 
   it.each(['webSocketMessage', 'webSocketClose', 'webSocketError'])('%s creates a websocket span', async methodName => {
-    const startSpanSpy = vi.spyOn(SentryCore, 'startSpan');
+    const startSpanSpy = vi.spyOn(MyTraceLightCore, 'startSpan');
     const testClass = class {
       webSocketMessage() {}
 
@@ -371,7 +371,7 @@ describe('instrumentDurableObjectWithSentry', () => {
 
       webSocketError() {}
     };
-    const instrumented = instrumentDurableObjectWithSentry(vi.fn().mockReturnValue({}), testClass as any);
+    const instrumented = instrumentDurableObjectWithMyTraceLight(vi.fn().mockReturnValue({}), testClass as any);
     const obj = Reflect.construct(instrumented, [{ waitUntil: vi.fn() }, {}]);
 
     await (obj as any)[methodName]();
@@ -400,7 +400,7 @@ describe('instrumentDurableObjectWithSentry', () => {
         return 'rpc';
       }
     };
-    const instrumented = instrumentDurableObjectWithSentry(vi.fn().mockReturnValue({}), testClass as any);
+    const instrumented = instrumentDurableObjectWithMyTraceLight(vi.fn().mockReturnValue({}), testClass as any);
     const obj = Reflect.construct(instrumented, []);
 
     // Built-in DO methods are set as own properties (not on prototype)
@@ -421,7 +421,7 @@ describe('instrumentDurableObjectWithSentry', () => {
         return 'result';
       }
     };
-    const instrumented = instrumentDurableObjectWithSentry(vi.fn().mockReturnValue({}), testClass as any);
+    const instrumented = instrumentDurableObjectWithMyTraceLight(vi.fn().mockReturnValue({}), testClass as any);
     const obj = Reflect.construct(instrumented, []);
 
     // constructor must remain the original class reference for identity/type checks
@@ -436,7 +436,7 @@ describe('instrumentDurableObjectWithSentry', () => {
 
       alarm() {}
     };
-    const instrumented = instrumentDurableObjectWithSentry(vi.fn().mockReturnValue({}), testClass as any);
+    const instrumented = instrumentDurableObjectWithMyTraceLight(vi.fn().mockReturnValue({}), testClass as any);
 
     // Dev tooling such as wrangler or `@cloudflare/vitest-pool-workers` subclasses the exported
     // (instrumented) class, so the construct trap is invoked with the subclass as `newTarget`.
@@ -465,7 +465,7 @@ describe('instrumentDurableObjectWithSentry', () => {
         return 'result';
       }
     };
-    const instrumented = instrumentDurableObjectWithSentry(vi.fn().mockReturnValue({}), testClass as any);
+    const instrumented = instrumentDurableObjectWithMyTraceLight(vi.fn().mockReturnValue({}), testClass as any);
     const obj = Reflect.construct(instrumented, []);
 
     expect(getInstrumented(obj.rpcMethod)).toBeTruthy();
@@ -490,7 +490,7 @@ describe('instrumentDurableObjectWithSentry', () => {
     });
     const originalSealedMethod = testClass.prototype.sealedMethod;
 
-    const instrumented = instrumentDurableObjectWithSentry(vi.fn().mockReturnValue({}), testClass as any);
+    const instrumented = instrumentDurableObjectWithMyTraceLight(vi.fn().mockReturnValue({}), testClass as any);
 
     let obj: any;
     expect(() => {
@@ -520,7 +520,7 @@ describe('instrumentDurableObjectWithSentry', () => {
       }
     };
 
-    const instrumented = instrumentDurableObjectWithSentry(vi.fn().mockReturnValue({}), testClass as any);
+    const instrumented = instrumentDurableObjectWithMyTraceLight(vi.fn().mockReturnValue({}), testClass as any);
 
     let obj: any;
     expect(() => {
@@ -546,7 +546,7 @@ describe('instrumentDurableObjectWithSentry', () => {
       }
     };
 
-    const instrumented = instrumentDurableObjectWithSentry(vi.fn().mockReturnValue({}), testClass as any);
+    const instrumented = instrumentDurableObjectWithMyTraceLight(vi.fn().mockReturnValue({}), testClass as any);
 
     let obj: any;
     expect(() => {
@@ -566,10 +566,10 @@ describe('instrumentDurableObjectWithSentry', () => {
     // Capture the original before construction wraps the prototype
     const originalRpcMethod = testClass.prototype.rpcMethod;
 
-    const instrumented = instrumentDurableObjectWithSentry(vi.fn().mockReturnValue({}), testClass as any);
+    const instrumented = instrumentDurableObjectWithMyTraceLight(vi.fn().mockReturnValue({}), testClass as any);
     const obj = Reflect.construct(instrumented, []);
 
-    // Object.prototype methods should NOT be wrapped with Sentry tracing.
+    // Object.prototype methods should NOT be wrapped with MyTraceLight tracing.
     expect(obj.toString()).toBe('[object Object]');
     expect(obj.hasOwnProperty('rpcMethod')).toBe(false); // It's on prototype, not own
     // The instance is not proxied, so valueOf returns the instance itself
@@ -612,7 +612,7 @@ describe('instrumentDurableObjectWithSentry', () => {
 
       const originalFetchData = FrameworkLike.prototype.fetchData;
 
-      const instrumented = instrumentDurableObjectWithSentry(vi.fn().mockReturnValue({}), FrameworkLike as any);
+      const instrumented = instrumentDurableObjectWithMyTraceLight(vi.fn().mockReturnValue({}), FrameworkLike as any);
       const obj = Reflect.construct(instrumented, []) as FrameworkLike;
 
       // Left as the framework installed it, so its identity-keyed dispatch keeps resolving
@@ -646,7 +646,7 @@ describe('instrumentDurableObjectWithSentry', () => {
         }
       }
 
-      const instrumented = instrumentDurableObjectWithSentry(vi.fn().mockReturnValue({}), FrameworkLike as any);
+      const instrumented = instrumentDurableObjectWithMyTraceLight(vi.fn().mockReturnValue({}), FrameworkLike as any);
 
       Reflect.construct(instrumented, []);
       const second = Reflect.construct(instrumented, []) as FrameworkLike;
@@ -683,7 +683,7 @@ describe('instrumentDurableObjectWithSentry', () => {
         }
       }
 
-      const instrumented = instrumentDurableObjectWithSentry(vi.fn().mockReturnValue({}), FrameworkLike as any);
+      const instrumented = instrumentDurableObjectWithMyTraceLight(vi.fn().mockReturnValue({}), FrameworkLike as any);
 
       expect(() => Reflect.construct(instrumented, [])).toThrow('storage initialization failed');
 
@@ -761,14 +761,14 @@ describe('instrumentDurableObjectWithSentry', () => {
         }
         callables.add(MyAgent.prototype.greet);
 
-        const instrumented = instrumentAgentWithSentry(vi.fn().mockReturnValue({}), MyAgent as any);
+        const instrumented = instrumentAgentWithMyTraceLight(vi.fn().mockReturnValue({}), MyAgent as any);
         const obj = Reflect.construct(instrumented, [{ waitUntil: vi.fn() }, {}]) as MyAgent;
 
         return { obj, prototype: Object.getPrototypeOf(obj), asyncMethods };
       }
 
       it('does not capture an error that an Agent method handles from an inherited base method', async () => {
-        const captureExceptionSpy = vi.spyOn(SentryCore, 'captureException');
+        const captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException');
         const { obj, prototype } = createAgent();
 
         await expect(Reflect.apply(prototype.proxy, obj, [])).resolves.toBe('handled');
@@ -806,7 +806,7 @@ describe('instrumentDurableObjectWithSentry', () => {
       }
     };
 
-    const instrumented = instrumentDurableObjectWithSentry(vi.fn().mockReturnValue({}), testClass as any);
+    const instrumented = instrumentDurableObjectWithMyTraceLight(vi.fn().mockReturnValue({}), testClass as any);
     Reflect.construct(instrumented, []);
 
     expect(testClass.prototype.rpcMethod.name).toBe('rpcMethod');
@@ -838,7 +838,7 @@ describe('instrumentDurableObjectWithSentry', () => {
       rpcMethod: testClass.prototype.rpcMethod,
     };
 
-    const instrumented = instrumentDurableObjectWithSentry(vi.fn().mockReturnValue({}), testClass as any);
+    const instrumented = instrumentDurableObjectWithMyTraceLight(vi.fn().mockReturnValue({}), testClass as any);
     Reflect.construct(instrumented, []);
 
     expect(testClass.prototype.connect).toBe(originals.connect);
@@ -868,7 +868,7 @@ describe('instrumentDurableObjectWithSentry', () => {
         }
       }
 
-      const instrumented = instrumentAgentWithSentry(vi.fn().mockReturnValue({}), PartyServerLike as any);
+      const instrumented = instrumentAgentWithMyTraceLight(vi.fn().mockReturnValue({}), PartyServerLike as any);
       const obj = Reflect.construct(instrumented, []) as PartyServerLike;
 
       // This is how native RPC invokes the method: resolved on the prototype, called with the
@@ -879,8 +879,8 @@ describe('instrumentDurableObjectWithSentry', () => {
     });
 
     it('preserves the instance receiver on the traced RPC path so native private fields work', () => {
-      const startSpanSpy = vi.spyOn(SentryCore, 'startSpan').mockImplementation((_, callback) => callback({} as any));
-      vi.spyOn(SentryCore, 'getClient').mockReturnValue(undefined);
+      const startSpanSpy = vi.spyOn(MyTraceLightCore, 'startSpan').mockImplementation((_, callback) => callback({} as any));
+      vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue(undefined);
 
       class WithSecret {
         #secret = 42;
@@ -890,7 +890,7 @@ describe('instrumentDurableObjectWithSentry', () => {
         }
       }
 
-      const instrumented = instrumentDurableObjectWithSentry(vi.fn().mockReturnValue({}), WithSecret as any);
+      const instrumented = instrumentDurableObjectWithMyTraceLight(vi.fn().mockReturnValue({}), WithSecret as any);
       const obj = Reflect.construct(instrumented, []) as WithSecret;
 
       const rpcMeta = {
@@ -909,7 +909,7 @@ describe('instrumentDurableObjectWithSentry', () => {
   // Callers only attach RPC metadata when they are instrumented, have an active trace and got the
   // stub from an instrumented binding, so a Durable Object regularly serves calls without it.
   describe('RPC calls without trace metadata', () => {
-    const DSN = 'https://public@dsn.ingest.sentry.io/1337';
+    const DSN = 'https://public@dsn.ingest.mytracelight.my.id/1337';
     const TRACE_ID = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 
     function setup<C extends new (...args: any[]) => any>(testClass: C) {
@@ -924,7 +924,7 @@ describe('instrumentDurableObjectWithSentry', () => {
       const blockConcurrencyWhile = (callback: () => Promise<unknown>): Promise<unknown> =>
         Promise.resolve().then(callback);
 
-      const instrumented = instrumentDurableObjectWithSentry(
+      const instrumented = instrumentDurableObjectWithMyTraceLight(
         () => ({
           dsn: DSN,
           tracesSampleRate: 1,
@@ -958,7 +958,7 @@ describe('instrumentDurableObjectWithSentry', () => {
       const { obj, events, metricNames, settle } = setup(
         class {
           async rpcMethod(): Promise<never> {
-            SentryCore.metrics.count('do.rpc_called', 1);
+            MyTraceLightCore.metrics.count('do.rpc_called', 1);
             throw new Error('RPC failed');
           }
         },
@@ -1001,7 +1001,7 @@ describe('instrumentDurableObjectWithSentry', () => {
         class {
           async rpcMethod(label: string): Promise<void> {
             await gate;
-            SentryCore.captureMessage(label);
+            MyTraceLightCore.captureMessage(label);
           }
         },
       );
@@ -1025,7 +1025,7 @@ describe('instrumentDurableObjectWithSentry', () => {
           }
 
           async helper(): Promise<string> {
-            SentryCore.captureMessage('from helper');
+            MyTraceLightCore.captureMessage('from helper');
             return 'helper-result';
           }
         },
@@ -1060,7 +1060,7 @@ describe('instrumentDurableObjectWithSentry', () => {
 
           async ping(): Promise<string> {
             const status = this.failure ? 'degraded' : 'ok';
-            SentryCore.captureMessage(`ping: ${status}`);
+            MyTraceLightCore.captureMessage(`ping: ${status}`);
             return status;
           }
         },
@@ -1078,7 +1078,7 @@ describe('instrumentDurableObjectWithSentry', () => {
       const { obj, events, transactions, settle } = setup(
         class {
           async rpcMethod(arg: string): Promise<string> {
-            SentryCore.captureMessage('traced');
+            MyTraceLightCore.captureMessage('traced');
             return arg;
           }
         },
@@ -1099,7 +1099,7 @@ describe('instrumentDurableObjectWithSentry', () => {
 
   it('flush performs after all waitUntil promises are finished', async () => {
     // Spy on Client.prototype.flush and mock it to resolve immediately to avoid timeout issues with fake timers
-    const flush = vi.spyOn(SentryCore.Client.prototype, 'flush').mockResolvedValue(true);
+    const flush = vi.spyOn(MyTraceLightCore.Client.prototype, 'flush').mockResolvedValue(true);
     vi.useFakeTimers();
     onTestFinished(() => {
       vi.useRealTimers();
@@ -1119,7 +1119,7 @@ describe('instrumentDurableObjectWithSentry', () => {
         },
       };
     });
-    const instrumented = instrumentDurableObjectWithSentry(vi.fn(), testClass as any);
+    const instrumented = instrumentDurableObjectWithMyTraceLight(vi.fn(), testClass as any);
     const context = {
       waitUntil,
     } as unknown as ExecutionContext;
@@ -1153,7 +1153,7 @@ describe('instrumentDurableObjectWithSentry', () => {
   // recognize a hand-wrapped class and hand it back instead of nesting a second wrapper.
   it('marks returned classes so auto-instrumentation does not wrap them again', () => {
     const optionsCallback = vi.fn().mockReturnValue({});
-    for (const wrap of [instrumentDurableObjectWithSentry, instrumentAgentWithSentry]) {
+    for (const wrap of [instrumentDurableObjectWithMyTraceLight, instrumentAgentWithMyTraceLight]) {
       const HandWrapped = wrap(optionsCallback, class {} as any);
       expect(_INTERNAL_wrapUnlessInstrumented(wrap as any, optionsCallback, HandWrapped)).toBe(HandWrapped);
     }

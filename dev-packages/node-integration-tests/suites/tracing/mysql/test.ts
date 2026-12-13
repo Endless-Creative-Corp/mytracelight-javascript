@@ -145,9 +145,9 @@ describe('mysql auto instrumentation', () => {
 
   const CHANNEL_ORIGIN = 'auto.db.mysql';
 
-  // Channel-based (orchestrion diagnostics-channel) instrumentation is the default: `Sentry.init()`
+  // Channel-based (orchestrion diagnostics-channel) instrumentation is the default: `MyTraceLight.init()`
   // injects and subscribes to the channels synchronously. We test it both with the channels installed
-  // purely from `init()` and via the `node --import @sentry/node/import` preload. `flags` are extra
+  // purely from `init()` and via the `node --import @mytracelight/node/import` preload. `flags` are extra
   // Node CLI flags; the instrument file is always loaded via `--import` by the runner.
   const CASES = [
     {
@@ -158,9 +158,9 @@ describe('mysql auto instrumentation', () => {
       failsOnEsm: false,
     },
     {
-      label: 'diagnostics-channel (--import @sentry/node/import)',
+      label: 'diagnostics-channel (--import @mytracelight/node/import)',
       env: {},
-      flags: ['--import', '@sentry/node/import'],
+      flags: ['--import', '@mytracelight/node/import'],
       origin: CHANNEL_ORIGIN,
       failsOnEsm: false,
     },

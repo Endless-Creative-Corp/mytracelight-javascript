@@ -14,7 +14,7 @@ import {
   URL_FULL,
   URL_QUERY,
 } from '@sentry/conventions/attributes';
-import { createTestServer } from '@sentry-internal/test-utils';
+import { createTestServer } from '@mytracelight-internal/test-utils';
 import { afterAll, describe, expect } from 'vitest';
 import { LOOPBACK_ADDRESS } from '../../../../utils/assertions';
 import { cleanupChildProcesses, createCjsTests } from '../../../../utils/runner';

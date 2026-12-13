@@ -1,5 +1,5 @@
-import type { ProfilingIntegration, Transport } from '@sentry/core';
-import * as Sentry from '@sentry/node';
+import type { ProfilingIntegration, Transport } from '@mytracelight/core';
+import * as MyTraceLight from '@mytracelight/node';
 import { CpuProfilerBindings } from '@sentry/node-cpu-profiler';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { _nodeProfilingIntegration } from '../src/integration';
@@ -13,18 +13,18 @@ vi.mock('worker_threads', () => {
 });
 vi.setConfig({ testTimeout: 10_000 });
 
-function makeClient(options: Partial<Sentry.NodeOptions> = {}): [Sentry.NodeClient, Transport] {
+function makeClient(options: Partial<MyTraceLight.NodeOptions> = {}): [MyTraceLight.NodeClient, Transport] {
   const integration = _nodeProfilingIntegration();
-  const client = new Sentry.NodeClient({
-    stackParser: Sentry.defaultStackParser,
+  const client = new MyTraceLight.NodeClient({
+    stackParser: MyTraceLight.defaultStackParser,
     tracesSampleRate: 1,
     debug: true,
     environment: 'test-environment',
-    dsn: 'https://7fa19397baaf433f919fbe02228d5470@o1137848.ingest.sentry.io/6625302',
+    dsn: 'https://7fa19397baaf433f919fbe02228d5470@o1137848.ingest.mytracelight.my.id/6625302',
     integrations: [integration],
     transport: _opts =>
-      Sentry.makeNodeTransport({
-        url: 'https://7fa19397baaf433f919fbe02228d5470@o1137848.ingest.sentry.io/6625302',
+      MyTraceLight.makeNodeTransport({
+        url: 'https://7fa19397baaf433f919fbe02228d5470@o1137848.ingest.mytracelight.my.id/6625302',
         recordDroppedEvent: () => {
           return undefined;
         },
@@ -44,7 +44,7 @@ describe('worker threads', () => {
     const startProfilingSpy = vi.spyOn(CpuProfilerBindings, 'startProfiling');
 
     const [client] = makeClient({ profileSessionSampleRate: 1 });
-    Sentry.setCurrentClient(client);
+    MyTraceLight.setCurrentClient(client);
     client.init();
 
     const integration = client.getIntegrationByName<ProfilingIntegration<any>>('ProfilingIntegration');
@@ -55,7 +55,7 @@ describe('worker threads', () => {
     // Calling start should be a no-op in a worker thread
     integration._profiler.start();
 
-    const transaction = Sentry.startInactiveSpan({ forceTransaction: true, name: 'profile_hub' });
+    const transaction = MyTraceLight.startInactiveSpan({ forceTransaction: true, name: 'profile_hub' });
     transaction.end();
 
     // The native profiler should never have been called
@@ -71,10 +71,10 @@ describe('worker threads', () => {
       profileSessionSampleRate: 1.0,
       profileLifecycle: 'trace',
     });
-    Sentry.setCurrentClient(client);
+    MyTraceLight.setCurrentClient(client);
     client.init();
 
-    const transaction = Sentry.startInactiveSpan({ forceTransaction: true, name: 'profile_hub' });
+    const transaction = MyTraceLight.startInactiveSpan({ forceTransaction: true, name: 'profile_hub' });
     transaction.end();
 
     // The native profiler should never have been called

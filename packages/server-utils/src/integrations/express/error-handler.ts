@@ -1,4 +1,4 @@
-import { captureException, getIsolationScope, httpRequestToRequestData } from '@sentry/core';
+import { captureException, getIsolationScope, httpRequestToRequestData } from '@mytracelight/core';
 import { isExpressErrorHandled } from './error-handled';
 import type { ExpressRequest, ExpressResponse, MiddlewareError } from './types';
 import { defaultShouldHandleError } from './utils';
@@ -31,7 +31,7 @@ function setSDKProcessingMetadata(request: ExpressRequest): void {
  * will be removed in the next major version. Migrate to the `expressIntegration` to filter with `shouldHandleError`.
  */
 export function expressErrorHandler(): ExpressErrorMiddleware {
-  return function sentryErrorMiddleware(error, request, res, next): void {
+  return function mytracelightErrorMiddleware(error, request, res, next): void {
     // When an error happens, the request handler middleware does not run, so we set it here too.
     setSDKProcessingMetadata(request);
 
@@ -51,7 +51,7 @@ export function expressErrorHandler(): ExpressErrorMiddleware {
       const eventId = captureException(error, {
         mechanism: { type: 'auto.middleware.express', handled: false },
       });
-      (res as { sentry?: string }).sentry = eventId;
+      (res as { mytracelight?: string }).mytracelight = eventId;
     }
 
     next(error);
@@ -59,14 +59,14 @@ export function expressErrorHandler(): ExpressErrorMiddleware {
 }
 
 function expressRequestHandler(): ExpressMiddleware {
-  return function sentryRequestMiddleware(request, _res, next): void {
+  return function mytracelightRequestMiddleware(request, _res, next): void {
     setSDKProcessingMetadata(request);
     next();
   };
 }
 
 /**
- * Add an Express error handler to capture errors to Sentry.
+ * Add an Express error handler to capture errors to MyTraceLight.
  *
  * The error handler must be before any other middleware and after all controllers.
  *

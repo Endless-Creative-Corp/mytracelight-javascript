@@ -2,7 +2,7 @@ import webpack from 'webpack';
 import MagicString from 'magic-string';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
-import { sentryWebpackPlugin } from '../../src/webpack';
+import { mytracelightWebpackPlugin } from '../../src/webpack';
 
 interface TestChunk {
   files: string[];
@@ -14,7 +14,7 @@ function runWebpackSourceInjection(
   source: webpack.sources.Source,
   chunks: TestChunk[] = [{ files: [assetName] }],
 ): webpack.sources.Source {
-  const webpackPlugin = sentryWebpackPlugin({
+  const webpackPlugin = mytracelightWebpackPlugin({
     release: { inject: false },
     telemetry: false,
   });
@@ -67,7 +67,7 @@ function runWebpackInjection(assetName: string, code: string, chunks?: TestChunk
   return runWebpackSourceInjection(assetName, new webpack.sources.RawSource(code), chunks).source().toString();
 }
 
-describe('sentryWebpackPlugin', () => {
+describe('mytracelightWebpackPlugin', () => {
   it('preserves a top-level strict mode directive', () => {
     const code = '"use strict";\nglobalThis.strictModePreserved = (function () { return this; })() === undefined;';
     const output = runWebpackInjection('120.js', code);

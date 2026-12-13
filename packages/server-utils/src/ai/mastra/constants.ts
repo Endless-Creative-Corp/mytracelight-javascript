@@ -15,14 +15,14 @@ export const MAX_TRACKED_MASTRA_SPANS = 1000;
 export const MASTRA_ORIGIN = 'auto.ai.mastra';
 
 /** Not `sentry` — that is the community `@mastra/sentry` exporter name. */
-export const MASTRA_EXPORTER_NAME = 'sentry-sdk';
+export const MASTRA_EXPORTER_NAME = 'mytracelight-sdk';
 
 /** Name used by the community `@mastra/sentry` package. */
-export const COMMUNITY_MASTRA_SENTRY_EXPORTER_NAME = 'sentry';
+export const COMMUNITY_MASTRA_MYTRACELIGHT_EXPORTER_NAME = 'sentry';
 
 /**
  * Distinguishes our exporter from the community one. `Symbol.for` so the check still matches if
- * two copies of `@sentry/server-utils` are loaded (`instanceof` would not).
+ * two copies of `@mytracelight/server-utils` are loaded (`instanceof` would not).
  */
 export const MASTRA_EXPORTER_BRAND = Symbol.for('sentry.mastra.exporter');
 

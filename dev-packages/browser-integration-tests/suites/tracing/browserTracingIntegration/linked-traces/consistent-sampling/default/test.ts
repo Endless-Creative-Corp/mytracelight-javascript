@@ -1,17 +1,17 @@
 import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
-import { SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE, extractTraceparentData, parseBaggageHeader } from '@sentry/core';
-import { sentryTest } from '../../../../../../utils/fixtures';
+import { SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE, extractTraceparentData, parseBaggageHeader } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../../../utils/fixtures';
 import { shouldSkipTracingTest, waitForTracingHeadersOnUrl } from '../../../../../../utils/helpers';
 import { getSpanOp, waitForStreamedSpanEnvelope } from '../../../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest.describe('When `consistentTraceSampling` is `true`', () => {
-  sentryTest('continues sampling decision from initial pageload span', async ({ getLocalTestUrl, page }) => {
+mytracelightTest.describe('When `consistentTraceSampling` is `true`', () => {
+  mytracelightTest('continues sampling decision from initial pageload span', async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
 
-    const { pageloadSpan, pageloadSampleRand } = await sentryTest.step('Initial pageload', async () => {
+    const { pageloadSpan, pageloadSampleRand } = await mytracelightTest.step('Initial pageload', async () => {
       const pageloadEnvelopePromise = waitForStreamedSpanEnvelope(
         page,
         env => !!env[1][0][1].items.find(s => getSpanOp(s) === 'pageload'),
@@ -22,7 +22,7 @@ sentryTest.describe('When `consistentTraceSampling` is `true`', () => {
       const pageloadSampleRand = Number(envelope[0].trace?.sample_rand);
       const pageloadSpan = envelope[1][0][1].items.find(s => getSpanOp(s) === 'pageload')!;
 
-      expect(pageloadSpan.attributes[SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]?.value).toBe(1);
+      expect(pageloadSpan.attributes[SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]?.value).toBe(1);
       expect(Number.isNaN(pageloadSampleRand)).toBe(false);
       expect(pageloadSampleRand).toBeGreaterThanOrEqual(0);
       expect(pageloadSampleRand).toBeLessThanOrEqual(1);
@@ -30,7 +30,7 @@ sentryTest.describe('When `consistentTraceSampling` is `true`', () => {
       return { pageloadSpan, pageloadSampleRand };
     });
 
-    const customTraceSpan = await sentryTest.step('Custom trace', async () => {
+    const customTraceSpan = await mytracelightTest.step('Custom trace', async () => {
       const customEnvelopePromise = waitForStreamedSpanEnvelope(
         page,
         env => !!env[1][0][1].items.find(s => getSpanOp(s) === 'custom'),
@@ -49,7 +49,7 @@ sentryTest.describe('When `consistentTraceSampling` is `true`', () => {
       return span;
     });
 
-    await sentryTest.step('Navigation', async () => {
+    await mytracelightTest.step('Navigation', async () => {
       const navigationEnvelopePromise = waitForStreamedSpanEnvelope(
         page,
         env => !!env[1][0][1].items.find(s => getSpanOp(s) === 'navigation'),
@@ -80,10 +80,10 @@ sentryTest.describe('When `consistentTraceSampling` is `true`', () => {
     });
   });
 
-  sentryTest('Propagates continued sampling decision to outgoing requests', async ({ page, getLocalTestUrl }) => {
+  mytracelightTest('Propagates continued sampling decision to outgoing requests', async ({ page, getLocalTestUrl }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
 
-    const { pageloadSpan, pageloadSampleRand } = await sentryTest.step('Initial pageload', async () => {
+    const { pageloadSpan, pageloadSampleRand } = await mytracelightTest.step('Initial pageload', async () => {
       const pageloadEnvelopePromise = waitForStreamedSpanEnvelope(
         page,
         env => !!env[1][0][1].items.find(s => getSpanOp(s) === 'pageload'),
@@ -99,21 +99,21 @@ sentryTest.describe('When `consistentTraceSampling` is `true`', () => {
 
       const pageloadSpan = envelope[1][0][1].items.find(s => getSpanOp(s) === 'pageload')!;
 
-      expect(pageloadSpan.attributes[SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]?.value).toBe(1);
+      expect(pageloadSpan.attributes[SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]?.value).toBe(1);
 
       return { pageloadSpan, pageloadSampleRand };
     });
 
-    await sentryTest.step('Make fetch request', async () => {
+    await mytracelightTest.step('Make fetch request', async () => {
       const fetchEnvelopePromise = waitForStreamedSpanEnvelope(
         page,
         env => !!env[1][0][1].items.find(s => getSpanOp(s) === 'custom'),
       );
-      const tracingHeadersPromise = waitForTracingHeadersOnUrl(page, 'http://sentry-test-external.io');
+      const tracingHeadersPromise = waitForTracingHeadersOnUrl(page, 'http://mytracelight-test-external.io');
 
       await page.locator('#btn2').click();
 
-      const { baggage, sentryTrace } = await tracingHeadersPromise;
+      const { baggage, mytracelightTrace } = await tracingHeadersPromise;
       const fetchEnvelope = await fetchEnvelopePromise;
 
       const fetchTraceSampleRand = Number(fetchEnvelope[0].trace?.sample_rand);
@@ -123,15 +123,15 @@ sentryTest.describe('When `consistentTraceSampling` is `true`', () => {
 
       expect(fetchTraceSampleRand).toBe(pageloadSampleRand);
 
-      expect(fetchTraceSpan.attributes[SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]?.value).toEqual(
-        pageloadSpan.attributes[SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]?.value,
+      expect(fetchTraceSpan.attributes[SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]?.value).toEqual(
+        pageloadSpan.attributes[SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]?.value,
       );
       expect(fetchTraceSpan.trace_id).not.toEqual(pageloadSpan.trace_id);
 
-      expect(sentryTrace).toBeDefined();
+      expect(mytracelightTrace).toBeDefined();
       expect(baggage).toBeDefined();
 
-      expect(extractTraceparentData(sentryTrace)).toEqual({
+      expect(extractTraceparentData(mytracelightTrace)).toEqual({
         traceId: fetchTraceSpan.trace_id,
         parentSpanId: httpClientSpan?.span_id,
         parentSampled: true,

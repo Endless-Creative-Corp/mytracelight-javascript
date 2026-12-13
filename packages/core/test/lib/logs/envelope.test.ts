@@ -118,7 +118,7 @@ describe('createLogEnvelope', () => {
 
     const metadata: SdkMetadata = {
       sdk: {
-        name: 'sentry.javascript.node',
+        name: 'mytracelight.javascript.node',
         version: '7.0.0',
       },
     };
@@ -127,7 +127,7 @@ describe('createLogEnvelope', () => {
 
     expect(result[0]).toEqual({
       sdk: {
-        name: 'sentry.javascript.node',
+        name: 'mytracelight.javascript.node',
         version: '7.0.0',
       },
     });
@@ -143,7 +143,7 @@ describe('createLogEnvelope', () => {
     ];
 
     const dsn: DsnComponents = {
-      host: 'example.sentry.io',
+      host: 'example.mytracelight.my.id',
       path: '/',
       projectId: '123',
       port: '',

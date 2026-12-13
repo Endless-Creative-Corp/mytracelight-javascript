@@ -1,11 +1,11 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 import { collectStreamedSpans, waitForStreamedSpan } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   'nested calls to setActiveSpanInBrowser with parentSpanIsAlwaysRootSpan=false result in correct parenting',
   async ({ getLocalTestUrl, page }) => {
     const checkoutSpans = collectStreamedSpans(page);
@@ -16,7 +16,7 @@ sentryTest(
     await page.goto(url);
 
     await Promise.all([checkoutPromise, postCheckoutPromise]);
-    await page.evaluate(() => (window as any).Sentry.flush());
+    await page.evaluate(() => (window as any).MyTraceLight.flush());
 
     const checkoutSpan = checkoutSpans.find(s => s.name === 'checkout-flow');
     const postCheckoutSpan = checkoutSpans.find(s => s.name === 'post-checkout');

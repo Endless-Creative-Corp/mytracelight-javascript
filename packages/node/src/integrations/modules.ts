@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { Module } from 'node:module';
-import { defineIntegration, type IntegrationFn } from '@sentry/core';
-import { collectInstalledModules } from '@sentry/core/server';
+import { defineIntegration, type IntegrationFn } from '@mytracelight/core';
+import { collectInstalledModules } from '@mytracelight/core/server';
 
 type ModuleInfo = Record<string, string>;
 
@@ -9,14 +9,14 @@ let moduleCache: ModuleInfo | undefined;
 
 const INTEGRATION_NAME = 'Modules' as const;
 
-declare const __SENTRY_SERVER_MODULES__: Record<string, string> | string;
+declare const __MYTRACELIGHT_SERVER_MODULES__: Record<string, string> | string;
 
 /** Reads the module versions that a bundler injected at build time. */
 function getServerModules(): Record<string, string> {
   let serverModules: Record<string, string> | string | undefined;
   try {
     // The only reference to the placeholder, so a bundler that replaces it inlines the versions once.
-    serverModules = __SENTRY_SERVER_MODULES__;
+    serverModules = __MYTRACELIGHT_SERVER_MODULES__;
   } catch {
     // Not replaced at build time
     return {};

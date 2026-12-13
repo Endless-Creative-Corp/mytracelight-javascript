@@ -1,7 +1,7 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import * as path from 'path';
 import * as url from 'url';
-import { waitForDebuggerReady } from '@sentry-internal/test-utils';
+import { waitForDebuggerReady } from '@mytracelight-internal/test-utils';
 
 global._sentryDebugIds = { [new Error().stack]: 'aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaa' };
 
@@ -11,14 +11,14 @@ setTimeout(() => {
   process.exit();
 }, 10000);
 
-Sentry.init({
-  dsn: process.env.SENTRY_DSN,
+MyTraceLight.init({
+  dsn: process.env.MYTRACELIGHT_DSN,
   release: '1.0',
-  integrations: [Sentry.anrIntegration({ captureStackTrace: true, anrThreshold: 100, appRootPath: __dirname })],
+  integrations: [MyTraceLight.anrIntegration({ captureStackTrace: true, anrThreshold: 100, appRootPath: __dirname })],
 });
 
-Sentry.setUser({ email: 'person@home.com' });
-Sentry.addBreadcrumb({ message: 'important message!' });
+MyTraceLight.setUser({ email: 'person@home.com' });
+MyTraceLight.addBreadcrumb({ message: 'important message!' });
 
 function longWork() {
   // Busy-block the event loop with pure-JS work. The ANR worker samples the main thread via the

@@ -1,7 +1,7 @@
 /** Shared, state-free helpers for the Vercel AI (`ai`) channel subscribers, plus the streamed model-call tap. */
 
-import type { Span } from '@sentry/core';
-import { isObjectLike } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
+import { isObjectLike } from '@mytracelight/core';
 import { recordTimeToFirstChunk } from '../../ai/core/time-to-first-chunk';
 
 /** Narrow to a string, or `undefined` for anything else. */

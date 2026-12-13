@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getBuildPluginOptions } from '../../src/config/getBuildPluginOptions';
-import type { SentryBuildOptions } from '../../src/config/types';
+import type { MyTraceLightBuildOptions } from '../../src/config/types';
 
 vi.mock('fs', async importOriginal => {
   const actual = await importOriginal<typeof fs>();
@@ -22,14 +22,14 @@ describe('getBuildPluginOptions', () => {
 
   describe('basic functionality', () => {
     it('returns correct build plugin options with minimal configuration for after-production-compile-webpack', () => {
-      const sentryBuildOptions: SentryBuildOptions = {
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = {
         org: 'test-org',
         project: 'test-project',
         authToken: 'test-token',
       };
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions,
+        mytracelightBuildOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'after-production-compile-webpack',
@@ -65,7 +65,7 @@ describe('getBuildPluginOptions', () => {
           finalize: undefined,
         },
         _metaOptions: {
-          loggerPrefixOverride: '[@sentry/nextjs - After Production Compile (Webpack)]',
+          loggerPrefixOverride: '[@mytracelight/nextjs - After Production Compile (Webpack)]',
           telemetry: {
             metaFramework: 'nextjs',
           },
@@ -76,12 +76,12 @@ describe('getBuildPluginOptions', () => {
     });
 
     it('forwards applicationKey to plugin options', () => {
-      const sentryBuildOptions: SentryBuildOptions = {
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = {
         applicationKey: 'my-app-key',
       };
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions,
+        mytracelightBuildOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'after-production-compile-webpack',
@@ -92,7 +92,7 @@ describe('getBuildPluginOptions', () => {
 
     it('passes the raw `autoInstrument` option to the plugin', () => {
       const result = getBuildPluginOptions({
-        sentryBuildOptions: { autoInstrument: false },
+        mytracelightBuildOptions: { autoInstrument: false },
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'webpack-client',
@@ -103,7 +103,7 @@ describe('getBuildPluginOptions', () => {
 
     it.each(['webpack-nodejs', 'webpack-edge'] as const)('does not forward applicationKey for %s builds', buildTool => {
       const result = getBuildPluginOptions({
-        sentryBuildOptions: { applicationKey: 'my-app-key' },
+        mytracelightBuildOptions: { applicationKey: 'my-app-key' },
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool,
@@ -114,13 +114,13 @@ describe('getBuildPluginOptions', () => {
 
     it('normalizes Windows paths to posix for glob patterns in after-production-compile builds', () => {
       const windowsPath = 'C:\\Users\\test\\.next';
-      const sentryBuildOptions: SentryBuildOptions = {
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = {
         org: 'test-org',
         project: 'test-project',
       };
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions,
+        mytracelightBuildOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: windowsPath,
         buildTool: 'after-production-compile-webpack',
@@ -135,13 +135,13 @@ describe('getBuildPluginOptions', () => {
 
     it('normalizes Windows paths to posix for webpack builds', () => {
       const windowsPath = 'C:\\Users\\test\\.next';
-      const sentryBuildOptions: SentryBuildOptions = {
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = {
         org: 'test-org',
         project: 'test-project',
       };
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions,
+        mytracelightBuildOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: windowsPath,
         buildTool: 'webpack-client',
@@ -155,20 +155,20 @@ describe('getBuildPluginOptions', () => {
   });
 
   describe('build tool specific behavior', () => {
-    const baseSentryOptions: SentryBuildOptions = {
+    const baseMyTraceLightOptions: MyTraceLightBuildOptions = {
       org: 'test-org',
       project: 'test-project',
     };
 
     it('configures webpack-client build correctly', () => {
       const result = getBuildPluginOptions({
-        sentryBuildOptions: baseSentryOptions,
+        mytracelightBuildOptions: baseMyTraceLightOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'webpack-client',
       });
 
-      expect(result._metaOptions?.loggerPrefixOverride).toBe('[@sentry/nextjs - Client]');
+      expect(result._metaOptions?.loggerPrefixOverride).toBe('[@mytracelight/nextjs - Client]');
       expect(result.sourcemaps?.assets).toEqual([
         '/path/to/.next/static/chunks/pages/**',
         '/path/to/.next/static/chunks/app/**',
@@ -192,8 +192,8 @@ describe('getBuildPluginOptions', () => {
 
     it('configures webpack-client build with widenClientFileUpload correctly', () => {
       const result = getBuildPluginOptions({
-        sentryBuildOptions: {
-          ...baseSentryOptions,
+        mytracelightBuildOptions: {
+          ...baseMyTraceLightOptions,
           widenClientFileUpload: true,
         },
         releaseName: mockReleaseName,
@@ -219,13 +219,13 @@ describe('getBuildPluginOptions', () => {
 
     it('configures webpack-nodejs build correctly', () => {
       const result = getBuildPluginOptions({
-        sentryBuildOptions: baseSentryOptions,
+        mytracelightBuildOptions: baseMyTraceLightOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'webpack-nodejs',
       });
 
-      expect(result._metaOptions?.loggerPrefixOverride).toBe('[@sentry/nextjs - Node.js]');
+      expect(result._metaOptions?.loggerPrefixOverride).toBe('[@mytracelight/nextjs - Node.js]');
       expect(result.sourcemaps?.assets).toEqual(['/path/to/.next/server/**', '/path/to/.next/serverless/**']);
       expect(result.sourcemaps?.ignore).toEqual([
         '/path/to/.next/static/chunks/main-*',
@@ -246,13 +246,13 @@ describe('getBuildPluginOptions', () => {
 
     it('configures webpack-edge build correctly', () => {
       const result = getBuildPluginOptions({
-        sentryBuildOptions: baseSentryOptions,
+        mytracelightBuildOptions: baseMyTraceLightOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'webpack-edge',
       });
 
-      expect(result._metaOptions?.loggerPrefixOverride).toBe('[@sentry/nextjs - Edge]');
+      expect(result._metaOptions?.loggerPrefixOverride).toBe('[@mytracelight/nextjs - Edge]');
       expect(result.sourcemaps?.assets).toEqual(['/path/to/.next/server/**', '/path/to/.next/serverless/**']);
       expect(result.sourcemaps?.ignore).toEqual([
         '/path/to/.next/static/chunks/main-*',
@@ -273,13 +273,13 @@ describe('getBuildPluginOptions', () => {
 
     it('configures after-production-compile-webpack build correctly', () => {
       const result = getBuildPluginOptions({
-        sentryBuildOptions: baseSentryOptions,
+        mytracelightBuildOptions: baseMyTraceLightOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'after-production-compile-webpack',
       });
 
-      expect(result._metaOptions?.loggerPrefixOverride).toBe('[@sentry/nextjs - After Production Compile (Webpack)]');
+      expect(result._metaOptions?.loggerPrefixOverride).toBe('[@mytracelight/nextjs - After Production Compile (Webpack)]');
       expect(result.sourcemaps?.assets).toEqual([
         '/path/to/.next/server',
         '/path/to/.next/static/chunks/pages',
@@ -306,13 +306,13 @@ describe('getBuildPluginOptions', () => {
       mockExistingDirectories(['/path/to/.next/static/chunks']);
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions: baseSentryOptions,
+        mytracelightBuildOptions: baseMyTraceLightOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'after-production-compile-turbopack',
       });
 
-      expect(result._metaOptions?.loggerPrefixOverride).toBe('[@sentry/nextjs - After Production Compile (Turbopack)]');
+      expect(result._metaOptions?.loggerPrefixOverride).toBe('[@mytracelight/nextjs - After Production Compile (Turbopack)]');
       expect(result.sourcemaps?.assets).toEqual([
         '/path/to/.next/server',
         '/path/to/.next/static/chunks', // Turbopack uses broader pattern
@@ -338,7 +338,7 @@ describe('getBuildPluginOptions', () => {
       mockExistingDirectories(['/path/to/.next/static/chunks', '/path/to/.next/static/immutable/chunks']);
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions: baseSentryOptions,
+        mytracelightBuildOptions: baseMyTraceLightOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'after-production-compile-turbopack',
@@ -355,7 +355,7 @@ describe('getBuildPluginOptions', () => {
       mockExistingDirectories(['/path/to/.next/static/chunks']);
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions: baseSentryOptions,
+        mytracelightBuildOptions: baseMyTraceLightOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'after-production-compile-turbopack',
@@ -368,7 +368,7 @@ describe('getBuildPluginOptions', () => {
       mockExistingDirectories(['/path/to/.next/static/immutable/chunks']);
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions: baseSentryOptions,
+        mytracelightBuildOptions: baseMyTraceLightOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'after-production-compile-turbopack',
@@ -381,7 +381,7 @@ describe('getBuildPluginOptions', () => {
       mockExistingDirectories([]);
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions: baseSentryOptions,
+        mytracelightBuildOptions: baseMyTraceLightOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'after-production-compile-turbopack',
@@ -392,7 +392,7 @@ describe('getBuildPluginOptions', () => {
   });
 
   describe('useRunAfterProductionCompileHook functionality', () => {
-    const baseSentryOptions: SentryBuildOptions = {
+    const baseMyTraceLightOptions: MyTraceLightBuildOptions = {
       org: 'test-org',
       project: 'test-project',
     };
@@ -404,7 +404,7 @@ describe('getBuildPluginOptions', () => {
 
       webpackBuildTools.forEach(buildTool => {
         const result = getBuildPluginOptions({
-          sentryBuildOptions: baseSentryOptions,
+          mytracelightBuildOptions: baseMyTraceLightOptions,
           releaseName: mockReleaseName,
           distDirAbsPath: mockDistDirAbsPath,
           buildTool,
@@ -424,7 +424,7 @@ describe('getBuildPluginOptions', () => {
 
       afterProductionCompileBuildTools.forEach(buildTool => {
         const result = getBuildPluginOptions({
-          sentryBuildOptions: baseSentryOptions,
+          mytracelightBuildOptions: baseMyTraceLightOptions,
           releaseName: mockReleaseName,
           distDirAbsPath: mockDistDirAbsPath,
           buildTool,
@@ -437,7 +437,7 @@ describe('getBuildPluginOptions', () => {
 
     it('passes the source map features on unchanged when useRunAfterProductionCompileHook is false', () => {
       const result = getBuildPluginOptions({
-        sentryBuildOptions: baseSentryOptions,
+        mytracelightBuildOptions: baseMyTraceLightOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'webpack-client',
@@ -450,7 +450,7 @@ describe('getBuildPluginOptions', () => {
 
   describe('sourcemap configuration', () => {
     it('configures file deletion when deleteSourcemapsAfterUpload is enabled for after-production-compile-webpack', () => {
-      const sentryBuildOptions: SentryBuildOptions = {
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = {
         org: 'test-org',
         project: 'test-project',
         sourcemaps: {
@@ -459,7 +459,7 @@ describe('getBuildPluginOptions', () => {
       };
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions,
+        mytracelightBuildOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'after-production-compile-webpack',
@@ -474,7 +474,7 @@ describe('getBuildPluginOptions', () => {
     });
 
     it('configures file deletion when deleteSourcemapsAfterUpload is enabled for after-production-compile-turbopack', () => {
-      const sentryBuildOptions: SentryBuildOptions = {
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = {
         org: 'test-org',
         project: 'test-project',
         sourcemaps: {
@@ -483,7 +483,7 @@ describe('getBuildPluginOptions', () => {
       };
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions,
+        mytracelightBuildOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'after-production-compile-turbopack',
@@ -499,7 +499,7 @@ describe('getBuildPluginOptions', () => {
 
     it('has the webpack plugin delete the client source maps instead of a glob', () => {
       const result = getBuildPluginOptions({
-        sentryBuildOptions: {
+        mytracelightBuildOptions: {
           org: 'test-org',
           project: 'test-project',
           sourcemaps: { deleteSourcemapsAfterUpload: true },
@@ -518,7 +518,7 @@ describe('getBuildPluginOptions', () => {
 
     it.each([false, undefined])('has the webpack plugin keep the client source maps when the option is %s', option => {
       const result = getBuildPluginOptions({
-        sentryBuildOptions: {
+        mytracelightBuildOptions: {
           org: 'test-org',
           project: 'test-project',
           sourcemaps: { deleteSourcemapsAfterUpload: option },
@@ -536,7 +536,7 @@ describe('getBuildPluginOptions', () => {
 
     it('does not delete client source maps in the webpack plugin with useRunAfterProductionCompileHook', () => {
       const result = getBuildPluginOptions({
-        sentryBuildOptions: {
+        mytracelightBuildOptions: {
           org: 'test-org',
           project: 'test-project',
           sourcemaps: { deleteSourcemapsAfterUpload: true },
@@ -558,7 +558,7 @@ describe('getBuildPluginOptions', () => {
       'does not delete source maps of %s builds even when deleteSourcemapsAfterUpload is enabled',
       buildTool => {
         const result = getBuildPluginOptions({
-          sentryBuildOptions: {
+          mytracelightBuildOptions: {
             org: 'test-org',
             project: 'test-project',
             sourcemaps: { deleteSourcemapsAfterUpload: true },
@@ -579,7 +579,7 @@ describe('getBuildPluginOptions', () => {
       'leaves sdkDeleteSourceMaps unset for %s builds',
       buildTool => {
         const result = getBuildPluginOptions({
-          sentryBuildOptions: {
+          mytracelightBuildOptions: {
             org: 'test-org',
             project: 'test-project',
             sourcemaps: { deleteSourcemapsAfterUpload: true },
@@ -598,7 +598,7 @@ describe('getBuildPluginOptions', () => {
       'sets sdkDeleteSourceMaps to the client delete option (deleteSourcemapsAfterUpload: %s)',
       option => {
         const result = getBuildPluginOptions({
-          sentryBuildOptions: {
+          mytracelightBuildOptions: {
             org: 'test-org',
             project: 'test-project',
             sourcemaps: { deleteSourcemapsAfterUpload: option },
@@ -614,7 +614,7 @@ describe('getBuildPluginOptions', () => {
     );
 
     it('uses custom filesToDeleteAfterUpload string when provided', () => {
-      const sentryBuildOptions: SentryBuildOptions = {
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = {
         org: 'test-org',
         project: 'test-project',
         sourcemaps: {
@@ -623,7 +623,7 @@ describe('getBuildPluginOptions', () => {
       };
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions,
+        mytracelightBuildOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'webpack-client',
@@ -634,7 +634,7 @@ describe('getBuildPluginOptions', () => {
     });
 
     it('uses custom filesToDeleteAfterUpload array when provided', () => {
-      const sentryBuildOptions: SentryBuildOptions = {
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = {
         org: 'test-org',
         project: 'test-project',
         sourcemaps: {
@@ -643,7 +643,7 @@ describe('getBuildPluginOptions', () => {
       };
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions,
+        mytracelightBuildOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'webpack-client',
@@ -656,7 +656,7 @@ describe('getBuildPluginOptions', () => {
     });
 
     it('filesToDeleteAfterUpload overrides deleteSourcemapsAfterUpload default pattern', () => {
-      const sentryBuildOptions: SentryBuildOptions = {
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = {
         org: 'test-org',
         project: 'test-project',
         sourcemaps: {
@@ -666,7 +666,7 @@ describe('getBuildPluginOptions', () => {
       };
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions,
+        mytracelightBuildOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'webpack-client',
@@ -677,7 +677,7 @@ describe('getBuildPluginOptions', () => {
     });
 
     it('filesToDeleteAfterUpload bypasses server build guard', () => {
-      const sentryBuildOptions: SentryBuildOptions = {
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = {
         org: 'test-org',
         project: 'test-project',
         sourcemaps: {
@@ -686,7 +686,7 @@ describe('getBuildPluginOptions', () => {
       };
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions,
+        mytracelightBuildOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'webpack-nodejs',
@@ -697,7 +697,7 @@ describe('getBuildPluginOptions', () => {
 
     it('uses custom sourcemap assets when provided', () => {
       const customAssets = ['custom/path/**', 'another/path/**'];
-      const sentryBuildOptions: SentryBuildOptions = {
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = {
         org: 'test-org',
         project: 'test-project',
         sourcemaps: {
@@ -706,7 +706,7 @@ describe('getBuildPluginOptions', () => {
       };
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions,
+        mytracelightBuildOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'webpack-client',
@@ -717,7 +717,7 @@ describe('getBuildPluginOptions', () => {
 
     it('merges custom sourcemap ignore patterns with defaults', () => {
       const customIgnore = ['**/vendor/**', '**/node_modules/**'];
-      const sentryBuildOptions: SentryBuildOptions = {
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = {
         org: 'test-org',
         project: 'test-project',
         sourcemaps: {
@@ -726,7 +726,7 @@ describe('getBuildPluginOptions', () => {
       };
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions,
+        mytracelightBuildOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'webpack-client',
@@ -753,7 +753,7 @@ describe('getBuildPluginOptions', () => {
 
     it('handles single string custom sourcemap ignore pattern', () => {
       const customIgnore = '**/vendor/**';
-      const sentryBuildOptions: SentryBuildOptions = {
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = {
         org: 'test-org',
         project: 'test-project',
         sourcemaps: {
@@ -762,7 +762,7 @@ describe('getBuildPluginOptions', () => {
       };
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions,
+        mytracelightBuildOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'webpack-client',
@@ -793,7 +793,7 @@ describe('getBuildPluginOptions', () => {
       'deletes the static source maps next to the user files for %s with `delete: true`',
       (buildTool, deleteOption, userFiles) => {
         const result = getBuildPluginOptions({
-          sentryBuildOptions: { sourcemaps: { delete: deleteOption, filesToDeleteAfterUpload: [...userFiles] } },
+          mytracelightBuildOptions: { sourcemaps: { delete: deleteOption, filesToDeleteAfterUpload: [...userFiles] } },
           releaseName: mockReleaseName,
           distDirAbsPath: mockDistDirAbsPath,
           buildTool,
@@ -811,7 +811,7 @@ describe('getBuildPluginOptions', () => {
 
     it('deletes only the user files with `delete: false`', () => {
       const result = getBuildPluginOptions({
-        sentryBuildOptions: {
+        mytracelightBuildOptions: {
           sourcemaps: { delete: false, deleteSourcemapsAfterUpload: true, filesToDeleteAfterUpload: 'custom/**/*.map' },
         },
         releaseName: mockReleaseName,
@@ -827,7 +827,7 @@ describe('getBuildPluginOptions', () => {
       'keeps the source maps of %s with `delete: true`',
       buildTool => {
         const result = getBuildPluginOptions({
-          sentryBuildOptions: { sourcemaps: { delete: true } },
+          mytracelightBuildOptions: { sourcemaps: { delete: true } },
           releaseName: mockReleaseName,
           distDirAbsPath: mockDistDirAbsPath,
           buildTool,
@@ -839,7 +839,7 @@ describe('getBuildPluginOptions', () => {
     );
 
     it('disables sourcemaps when disable flag is set', () => {
-      const sentryBuildOptions: SentryBuildOptions = {
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = {
         org: 'test-org',
         project: 'test-project',
         sourcemaps: {
@@ -848,7 +848,7 @@ describe('getBuildPluginOptions', () => {
       };
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions,
+        mytracelightBuildOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'webpack-client',
@@ -860,13 +860,13 @@ describe('getBuildPluginOptions', () => {
 
   describe('source rewriting functionality', () => {
     it('rewrites webpack sources correctly', () => {
-      const sentryBuildOptions: SentryBuildOptions = {
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = {
         org: 'test-org',
         project: 'test-project',
       };
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions,
+        mytracelightBuildOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'webpack-client',
@@ -892,7 +892,7 @@ describe('getBuildPluginOptions', () => {
 
     it('allows user to override rewriteSources', () => {
       const customRewrite = (source: string) => source.replace(/^custom\//, '');
-      const sentryBuildOptions: SentryBuildOptions = {
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = {
         org: 'test-org',
         project: 'test-project',
         sourcemaps: {
@@ -901,7 +901,7 @@ describe('getBuildPluginOptions', () => {
       };
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions,
+        mytracelightBuildOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'webpack-client',
@@ -913,7 +913,7 @@ describe('getBuildPluginOptions', () => {
 
   describe('release configuration', () => {
     it('configures release with injection disabled when release name is provided', () => {
-      const sentryBuildOptions: SentryBuildOptions = {
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = {
         org: 'test-org',
         project: 'test-project',
         release: {
@@ -924,7 +924,7 @@ describe('getBuildPluginOptions', () => {
       };
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions,
+        mytracelightBuildOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'webpack-client',
@@ -940,13 +940,13 @@ describe('getBuildPluginOptions', () => {
     });
 
     it('configures release as disabled when no release name is provided', () => {
-      const sentryBuildOptions: SentryBuildOptions = {
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = {
         org: 'test-org',
         project: 'test-project',
       };
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions,
+        mytracelightBuildOptions,
         releaseName: undefined,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'webpack-client',
@@ -960,7 +960,7 @@ describe('getBuildPluginOptions', () => {
     });
 
     it('passes release options through to the plugin', () => {
-      const sentryBuildOptions: SentryBuildOptions = {
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = {
         org: 'test-org',
         project: 'test-project',
         release: {
@@ -976,7 +976,7 @@ describe('getBuildPluginOptions', () => {
       };
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions,
+        mytracelightBuildOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'webpack-client',
@@ -990,7 +990,7 @@ describe('getBuildPluginOptions', () => {
 
   describe('react component annotation', () => {
     it('forwards the top-level option to the webpack plugin', () => {
-      const sentryBuildOptions: SentryBuildOptions = {
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = {
         org: 'test-org',
         project: 'test-project',
         reactComponentAnnotation: {
@@ -1000,7 +1000,7 @@ describe('getBuildPluginOptions', () => {
       };
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions,
+        mytracelightBuildOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'webpack-client',
@@ -1013,7 +1013,7 @@ describe('getBuildPluginOptions', () => {
     });
 
     it('lets the deprecated webpack-scoped option override the top-level one', () => {
-      const sentryBuildOptions: SentryBuildOptions = {
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = {
         org: 'test-org',
         project: 'test-project',
         reactComponentAnnotation: {
@@ -1028,7 +1028,7 @@ describe('getBuildPluginOptions', () => {
       };
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions,
+        mytracelightBuildOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'webpack-client',
@@ -1042,7 +1042,7 @@ describe('getBuildPluginOptions', () => {
     });
 
     it('passes react component annotation options through for webpack builds', () => {
-      const sentryBuildOptions: SentryBuildOptions = {
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = {
         org: 'test-org',
         project: 'test-project',
         webpack: {
@@ -1054,7 +1054,7 @@ describe('getBuildPluginOptions', () => {
       };
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions,
+        mytracelightBuildOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'webpack-client',
@@ -1065,7 +1065,7 @@ describe('getBuildPluginOptions', () => {
     });
 
     it('sets react component annotation to undefined for after-production-compile builds', () => {
-      const sentryBuildOptions: SentryBuildOptions = {
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = {
         org: 'test-org',
         project: 'test-project',
         webpack: {
@@ -1082,7 +1082,7 @@ describe('getBuildPluginOptions', () => {
 
       afterProductionCompileBuildTools.forEach(buildTool => {
         const result = getBuildPluginOptions({
-          sentryBuildOptions,
+          mytracelightBuildOptions,
           releaseName: mockReleaseName,
           distDirAbsPath: mockDistDirAbsPath,
           buildTool,
@@ -1095,7 +1095,7 @@ describe('getBuildPluginOptions', () => {
 
   describe('other configuration options', () => {
     it('passes through all standard configuration options', () => {
-      const sentryBuildOptions: SentryBuildOptions = {
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = {
         org: 'test-org',
         project: 'test-project',
         authToken: 'test-token',
@@ -1104,14 +1104,14 @@ describe('getBuildPluginOptions', () => {
         debug: true,
         errorHandler: vi.fn(),
         silent: true,
-        sentryUrl: 'https://custom.sentry.io',
+        mytracelightUrl: 'https://custom.mytracelight.my.id',
         bundleSizeOptimizations: {
           excludeDebugStatements: true,
         },
       };
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions,
+        mytracelightBuildOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'webpack-client',
@@ -1124,9 +1124,9 @@ describe('getBuildPluginOptions', () => {
         project: 'test-project',
         telemetry: false,
         debug: true,
-        errorHandler: sentryBuildOptions.errorHandler,
+        errorHandler: mytracelightBuildOptions.errorHandler,
         silent: true,
-        url: 'https://custom.sentry.io',
+        url: 'https://custom.mytracelight.my.id',
         bundleSizeOptimizations: {
           excludeDebugStatements: true,
         },
@@ -1135,7 +1135,7 @@ describe('getBuildPluginOptions', () => {
 
     it('passes top-level applicationKey, moduleMetadata and sourcemaps through to the plugin', () => {
       const resolveSourceMap = (artifactPath: string): string => `${artifactPath}.map`;
-      const sentryBuildOptions: SentryBuildOptions = {
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = {
         org: 'test-org',
         project: 'test-project',
         applicationKey: 'test-app-key',
@@ -1147,7 +1147,7 @@ describe('getBuildPluginOptions', () => {
       };
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions,
+        mytracelightBuildOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'webpack-client',
@@ -1166,13 +1166,13 @@ describe('getBuildPluginOptions', () => {
 
   describe('edge cases', () => {
     it('handles undefined release name gracefully', () => {
-      const sentryBuildOptions: SentryBuildOptions = {
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = {
         org: 'test-org',
         project: 'test-project',
       };
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions,
+        mytracelightBuildOptions,
         releaseName: undefined,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'webpack-client',
@@ -1186,14 +1186,14 @@ describe('getBuildPluginOptions', () => {
     });
 
     it('handles empty sourcemaps configuration', () => {
-      const sentryBuildOptions: SentryBuildOptions = {
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = {
         org: 'test-org',
         project: 'test-project',
         sourcemaps: {},
       };
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions,
+        mytracelightBuildOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: mockDistDirAbsPath,
         buildTool: 'after-production-compile-webpack',
@@ -1224,7 +1224,7 @@ describe('getBuildPluginOptions', () => {
     it('handles complex nested path structures', () => {
       const complexPath = '/very/deep/nested/path/with/multiple/segments/.next';
       mockExistingDirectories([`${complexPath}/static/chunks`]);
-      const sentryBuildOptions: SentryBuildOptions = {
+      const mytracelightBuildOptions: MyTraceLightBuildOptions = {
         org: 'test-org',
         project: 'test-project',
         sourcemaps: {
@@ -1233,7 +1233,7 @@ describe('getBuildPluginOptions', () => {
       };
 
       const result = getBuildPluginOptions({
-        sentryBuildOptions,
+        mytracelightBuildOptions,
         releaseName: mockReleaseName,
         distDirAbsPath: complexPath,
         buildTool: 'after-production-compile-turbopack',

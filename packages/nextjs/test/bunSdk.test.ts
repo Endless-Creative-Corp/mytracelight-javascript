@@ -1,5 +1,5 @@
-import type { Integration } from '@sentry/core';
-import { GLOBAL_OBJ, getMainCarrier } from '@sentry/core';
+import type { Integration } from '@mytracelight/core';
+import { GLOBAL_OBJ, getMainCarrier } from '@mytracelight/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { init } from '../src/index.bun';
 
@@ -12,7 +12,7 @@ const originalVersions = Object.getOwnPropertyDescriptor(process, 'versions')!;
 describe('Bun init()', () => {
   afterEach(() => {
     Object.defineProperty(process, 'versions', originalVersions);
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   it('reports Bun as the runtime', () => {

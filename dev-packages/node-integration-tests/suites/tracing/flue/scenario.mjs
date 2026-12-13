@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { __flueBindAgentModule, init, instrument, useModel, useTool } from '@flue/runtime';
 import { start } from '@flue/runtime/node';
 import { fauxAssistantMessage, fauxProvider, fauxToolCall } from '@earendil-works/pi-ai/providers/faux';
@@ -6,7 +6,7 @@ import * as v from 'valibot';
 
 const recording = process.env.FLUE_RECORDING === 'on';
 instrument(
-  Sentry.createFlueInstrumentation(
+  MyTraceLight.createFlueInstrumentation(
     process.env.FLUE_RECORDING ? { recordInputs: recording, recordOutputs: recording } : undefined,
   ),
 );
@@ -36,7 +36,7 @@ function Hello() {
 }
 __flueBindAgentModule(Hello, { identity: 'Hello' });
 
-await Sentry.startSpan({ name: 'flue-test', op: 'function' }, async () => {
+await MyTraceLight.startSpan({ name: 'flue-test', op: 'function' }, async () => {
   const flue = await start({ agents: [Hello], providers: [faux.provider] });
   const agent = init(Hello, { id: 'e2e' });
   const receipt = await agent.dispatch('What is the weather in Berlin?');
@@ -44,4 +44,4 @@ await Sentry.startSpan({ name: 'flue-test', op: 'function' }, async () => {
   await flue[Symbol.asyncDispose]?.();
 });
 
-await Sentry.flush(2000);
+await MyTraceLight.flush(2000);

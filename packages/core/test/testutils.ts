@@ -17,5 +17,5 @@ export const testOnlyIfNodeVersionAtLeast = (minVersion: number): Function => {
 };
 
 export function resetGlobals(): void {
-  getMainCarrier().__SENTRY__ = undefined;
+  getMainCarrier().__MYTRACELIGHT__ = undefined;
 }

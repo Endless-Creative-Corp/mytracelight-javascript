@@ -1,2 +1,2 @@
-Sentry.setContext('foo', { bar: 'baz' });
-Sentry.captureMessage('simple_context_object');
+MyTraceLight.setContext('foo', { bar: 'baz' });
+MyTraceLight.captureMessage('simple_context_object');

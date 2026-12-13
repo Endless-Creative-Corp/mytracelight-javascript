@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/node';
-import { startExpressServerAndSendPortToRunner } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { startExpressServerAndSendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 import express from 'express';
 
 const app = express();
@@ -16,12 +16,12 @@ app.get('/:request', async (req, res) => {
     releaseFirst();
   }
 
-  Sentry.captureException(new Error(req.params.request));
-  Sentry.logger.info('Request handled');
-  Sentry.metrics.count('request_count', 1);
+  MyTraceLight.captureException(new Error(req.params.request));
+  MyTraceLight.logger.info('Request handled');
+  MyTraceLight.metrics.count('request_count', 1);
   res.send({ ok: true });
   setImmediate(() => {
-    void Sentry.flush();
+    void MyTraceLight.flush();
   });
 });
 

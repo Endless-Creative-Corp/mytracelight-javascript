@@ -8,7 +8,7 @@ import {
   setRouteProvider,
 } from '../src/routing';
 import type { RouteProvider } from '../src/routing';
-import { debug, getCurrentScope, GLOBAL_OBJ, setCurrentClient } from '@sentry/core';
+import { debug, getCurrentScope, GLOBAL_OBJ, setCurrentClient } from '@mytracelight/core';
 import { getDefaultClientOptions, TestClient } from './utils/TestClient';
 
 function setLocationHref(href: string): void {
@@ -16,7 +16,7 @@ function setLocationHref(href: string): void {
 }
 
 function makeClient(): TestClient {
-  const client = new TestClient(getDefaultClientOptions({ dsn: 'https://public@dsn.ingest.sentry.io/1337' }));
+  const client = new TestClient(getDefaultClientOptions({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337' }));
   setCurrentClient(client);
   client.init();
 

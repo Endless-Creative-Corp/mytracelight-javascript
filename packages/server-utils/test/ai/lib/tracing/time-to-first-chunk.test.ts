@@ -1,5 +1,5 @@
 import { GEN_AI_RESPONSE_TIME_TO_FIRST_CHUNK } from '@sentry/conventions/attributes';
-import type { Span } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
 import { describe, expect, it } from 'vitest';
 import { instrumentAsyncIterableStream as instrumentAnthropicStream } from '../../../../src/ai/anthropic-ai/streaming';
 import { instrumentStream as instrumentGoogleStream } from '../../../../src/ai/google-genai/streaming';

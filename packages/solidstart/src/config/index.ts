@@ -1,1 +1,1 @@
-export * from './withSentry';
+export * from './withMyTraceLight';

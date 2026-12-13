@@ -14,10 +14,10 @@ it('drops spans emitted through @opentelemetry/api when `enableOpenTelemetrySetu
 
       expect(segmentSpan?.name).toBe('GET /');
 
-      // Only the Sentry span survives. It re-parents onto the segment span, because the noop OTel
+      // Only the MyTraceLight span survives. It re-parents onto the segment span, because the noop OTel
       // span it was nested under never became a real parent.
       expect(childSpans).toHaveLength(1);
-      expect(childSpans[0]?.name).toBe('sentry child');
+      expect(childSpans[0]?.name).toBe('mytracelight child');
       expect(childSpans[0]?.parent_span_id).toBe(segmentSpan?.span_id);
       expect(childSpans[0]?.trace_id).toBe(segmentSpan?.trace_id);
       expect(childSpans[0]?.status).toBe('ok');

@@ -1,5 +1,5 @@
 import { URL_PATH } from '@sentry/conventions/attributes';
-import { getTunnelPath } from '@sentry/core';
+import { getTunnelPath } from '@mytracelight/core';
 import * as http from 'http';
 import type { AddressInfo } from 'net';
 import * as net from 'net';
@@ -8,9 +8,9 @@ import { cleanupChildProcesses, createEsmAndCjsTests } from '../../../utils/runn
 
 interface FakeIngest {
   port: number;
-  /** Uploads the tunnel started to Sentry. */
+  /** Uploads the tunnel started to MyTraceLight. */
   uploads: number;
-  /** Envelopes Sentry received in full and answered. */
+  /** Envelopes MyTraceLight received in full and answered. */
   delivered: string[];
   /** Uploads that broke off before the whole envelope arrived. */
   brokenUploads: number;
@@ -18,7 +18,7 @@ interface FakeIngest {
 }
 
 /**
- * A Sentry ingest that answers late, so the browser can leave while the tunnel waits on it.
+ * A MyTraceLight ingest that answers late, so the browser can leave while the tunnel waits on it.
  */
 async function startFakeIngest(): Promise<FakeIngest> {
   const delivered: string[] = [];
@@ -63,7 +63,7 @@ async function startFakeIngest(): Promise<FakeIngest> {
 
 /**
  * Posts the first `sentLength` characters of `body` to the tunnel like a browser would, then leaves once the tunnel
- * started the upload to Sentry, before it answers.
+ * started the upload to MyTraceLight, before it answers.
  */
 async function postAndLeave(
   port: number,
@@ -79,7 +79,7 @@ async function postAndLeave(
     `POST ${path} HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/x-sentry-envelope\r\nContent-Length: ${Buffer.byteLength(body)}\r\n\r\n`,
   );
   socket.write(body.slice(0, sentLength));
-  // Leaving earlier would only test the tunnel rejecting a body that broke off before it contacted Sentry.
+  // Leaving earlier would only test the tunnel rejecting a body that broke off before it contacted MyTraceLight.
   await vi.waitUntil(() => ingest.uploads > 0, { timeout: 5_000 });
   socket.destroy();
 }
@@ -106,7 +106,7 @@ describe('managed tunnel', () => {
         .start();
 
       // The tunnel rejects the empty body. The app would have answered with a 200.
-      await runner.makeRequest('post', getTunnelPath('https://public@dsn.ingest.sentry.io/1337')!, {
+      await runner.makeRequest('post', getTunnelPath('https://public@dsn.ingest.mytracelight.my.id/1337')!, {
         expectError: true,
       });
       await runner.makeRequest('get', '/after-tunnel');
@@ -230,7 +230,7 @@ describe('managed tunnel', () => {
           })
           .start();
 
-        await runner.makeRequest('post', getTunnelPath('https://public@dsn.ingest.sentry.io/1337')!);
+        await runner.makeRequest('post', getTunnelPath('https://public@dsn.ingest.mytracelight.my.id/1337')!);
         await runner.makeRequest('get', '/after-tunnel');
 
         await runner.completed();

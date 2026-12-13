@@ -16,8 +16,8 @@ import {
   MESSAGING_SYSTEM,
 } from '@sentry/conventions/attributes';
 import { QUEUE_PROCESS } from '@sentry/conventions/op';
-import type { SpanLink } from '@sentry/core';
-import { captureException, startSpan, withIsolationScope } from '@sentry/core';
+import type { SpanLink } from '@mytracelight/core';
+import { captureException, startSpan, withIsolationScope } from '@mytracelight/core';
 import type { CloudflareOptions } from '../../client';
 import { flushAndDispose } from '../../flush';
 import { ensureInstrumented } from '../../instrument';
@@ -63,7 +63,7 @@ function extractQueueTraceLinks(batch: MessageBatch): SpanLink[] {
 }
 
 /**
- * Core queue handler logic - wraps execution with Sentry instrumentation.
+ * Core queue handler logic - wraps execution with MyTraceLight instrumentation.
  */
 function wrapQueueHandler(
   batch: MessageBatch,

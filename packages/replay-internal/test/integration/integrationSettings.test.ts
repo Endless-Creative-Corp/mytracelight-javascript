@@ -16,7 +16,7 @@ describe('Integration | integrationSettings', () => {
       const { replay } = await mockSdk({ replayOptions: { blockAllMedia: false } });
 
       expect(replay['_recordingOptions'].blockSelector).toBe(
-        '.sentry-block,[data-sentry-block],base,iframe[srcdoc]:not([src])',
+        '.mytracelight-block,[data-mytracelight-block],base,iframe[srcdoc]:not([src])',
       );
     });
   });
@@ -33,14 +33,14 @@ describe('Integration | integrationSettings', () => {
     });
 
     it('works with defining settings in SDK', async () => {
-      const { replay } = await mockSdk({ sentryOptions: { replaysSessionSampleRate: 0.5 }, replayOptions: {} });
+      const { replay } = await mockSdk({ mytracelightOptions: { replaysSessionSampleRate: 0.5 }, replayOptions: {} });
 
       expect(replay.getOptions().sessionSampleRate).toBe(0.5);
       expect(mockConsole).toBeCalledTimes(0);
     });
 
     it('works with defining 0 in SDK', async () => {
-      const { replay } = await mockSdk({ sentryOptions: { replaysSessionSampleRate: 0 }, replayOptions: {} });
+      const { replay } = await mockSdk({ mytracelightOptions: { replaysSessionSampleRate: 0 }, replayOptions: {} });
 
       expect(replay.getOptions().sessionSampleRate).toBe(0);
       expect(mockConsole).toBeCalledTimes(0);
@@ -48,7 +48,7 @@ describe('Integration | integrationSettings', () => {
 
     it('works with defining a string rate in SDK', async () => {
       const { replay } = await mockSdk({
-        sentryOptions: {
+        mytracelightOptions: {
           // @ts-expect-error We want to test setting a string here
           replaysSessionSampleRate: '0.5',
         },
@@ -72,14 +72,14 @@ describe('Integration | integrationSettings', () => {
     });
 
     it('works with defining settings in SDK', async () => {
-      const { replay } = await mockSdk({ sentryOptions: { replaysOnErrorSampleRate: 0.5 }, replayOptions: {} });
+      const { replay } = await mockSdk({ mytracelightOptions: { replaysOnErrorSampleRate: 0.5 }, replayOptions: {} });
 
       expect(replay.getOptions().errorSampleRate).toBe(0.5);
       expect(mockConsole).toBeCalledTimes(0);
     });
 
     it('works with defining 0 in SDK', async () => {
-      const { replay } = await mockSdk({ sentryOptions: { replaysOnErrorSampleRate: 0 }, replayOptions: {} });
+      const { replay } = await mockSdk({ mytracelightOptions: { replaysOnErrorSampleRate: 0 }, replayOptions: {} });
 
       expect(replay.getOptions().errorSampleRate).toBe(0);
       expect(mockConsole).toBeCalledTimes(0);
@@ -87,7 +87,7 @@ describe('Integration | integrationSettings', () => {
 
     it('works with defining a string rate in SDK', async () => {
       const { replay } = await mockSdk({
-        sentryOptions: {
+        mytracelightOptions: {
           // @ts-expect-error We want to test setting a string here
           replaysOnErrorSampleRate: '0.5',
         },
@@ -112,7 +112,7 @@ describe('Integration | integrationSettings', () => {
 
     it('logs warning if no sample rates are set', async () => {
       const { replay } = await mockSdk({
-        sentryOptions: { replaysOnErrorSampleRate: undefined, replaysSessionSampleRate: undefined },
+        mytracelightOptions: { replaysOnErrorSampleRate: undefined, replaysSessionSampleRate: undefined },
         replayOptions: {},
       });
 
@@ -146,7 +146,7 @@ describe('Integration | integrationSettings', () => {
     it('works with defining _experiments in integration', async () => {
       const { replay } = await mockSdk({
         replayOptions: { _experiments: { captureExceptions: true } },
-        sentryOptions: {},
+        mytracelightOptions: {},
       });
 
       expect(replay.getOptions()._experiments).toEqual({ captureExceptions: true });
@@ -155,7 +155,7 @@ describe('Integration | integrationSettings', () => {
     it('works without defining _experiments in integration', async () => {
       const { replay } = await mockSdk({
         replayOptions: {},
-        sentryOptions: {},
+        mytracelightOptions: {},
       });
 
       expect(replay.getOptions()._experiments).toEqual({});

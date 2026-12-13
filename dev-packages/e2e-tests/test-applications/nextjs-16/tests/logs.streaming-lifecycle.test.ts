@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { getRuntime, waitForEnvelopeItem, waitForStreamedSpan } from '@sentry-internal/test-utils';
-import type { SerializedLogContainer } from '@sentry/core';
+import { getRuntime, waitForEnvelopeItem, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
+import type { SerializedLogContainer } from '@mytracelight/core';
 
 test('Sends a log of a route handler in the trace of the request', async ({ request }) => {
-  // Workers have no hostname, so the client of `@sentry/cloudflare` has no `serverName` and its logs no
+  // Workers have no hostname, so the client of `@mytracelight/cloudflare` has no `serverName` and its logs no
   // `server.address`. The other runtimes take `os.hostname()`.
   const serverAddressType = getRuntime() === 'cloudflare' ? undefined : 'string';
 
@@ -33,7 +33,7 @@ test('Sends a log of a route handler in the trace of the request', async ({ requ
   expect(logs[0]!.severity_number).toBe(9);
   expect(logs[0]!.attributes?.['e2e.attr']).toEqual({ value: 'value', type: 'string' });
   expect(logs[0]!.attributes?.['sentry.environment']).toEqual({ value: 'qa', type: 'string' });
-  expect(logs[0]!.attributes?.['sentry.sdk.name']).toEqual({ value: 'sentry.javascript.nextjs', type: 'string' });
+  expect(logs[0]!.attributes?.['sentry.sdk.name']).toEqual({ value: 'mytracelight.javascript.nextjs', type: 'string' });
   expect(logs[0]!.attributes?.['sentry.trace.parent_span_id']?.value).toMatch(/^[a-f0-9]{16}$/);
   expect(logs[0]!.attributes?.['server.address']?.type).toBe(serverAddressType);
 });

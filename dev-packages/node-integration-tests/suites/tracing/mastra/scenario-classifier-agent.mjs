@@ -1,11 +1,11 @@
 import express from 'express';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { z } from 'zod';
 import { Mastra } from '@mastra/core';
 import { Agent } from '@mastra/core/agent';
 import { createTool } from '@mastra/core/tools';
 import { Observability } from '@mastra/observability';
-import { SentryMastraExporter } from '@sentry/node';
+import { MyTraceLightMastraExporter } from '@mytracelight/node';
 import { Classifier } from '@mastra/core/classifier';
 
 function startMockProvider(responses) {
@@ -107,12 +107,12 @@ async function run() {
     classifiers: { inTool, inApproval },
     logger: false,
     observability: new Observability({
-      configs: { default: { serviceName: 'mastra-test', exporters: [new SentryMastraExporter()] } },
+      configs: { default: { serviceName: 'mastra-test', exporters: [new MyTraceLightMastraExporter()] } },
     }),
   });
 
   try {
-    await Sentry.startSpan({ op: 'function', name: 'mastra-test' }, async () => {
+    await MyTraceLight.startSpan({ op: 'function', name: 'mastra-test' }, async () => {
       await mastra.getAgent('weather_agent').generate('Weather in Berlin?', {
         maxSteps: 3,
         requireToolApproval: async ({ toolName }) => {

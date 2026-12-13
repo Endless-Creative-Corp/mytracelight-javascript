@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { HAPI_EXT_TYPE, HAPI_TYPE, SERVER_EXT_TYPE } from '@sentry/conventions/attributes';
-import { waitForStreamedSpan, getSpanOp, collectStreamedSpansUntilSegment } from '@sentry-internal/test-utils';
+import { waitForStreamedSpan, getSpanOp, collectStreamedSpansUntilSegment } from '@mytracelight-internal/test-utils';
 import { RUNTIME } from './constants';
 
 test('Sends successful span', async ({ baseURL }) => {
@@ -113,7 +113,7 @@ test('Sends successful span', async ({ baseURL }) => {
   ]);
 });
 
-test('Sends parameterized spans to Sentry', async ({ baseURL }) => {
+test('Sends parameterized spans to MyTraceLight', async ({ baseURL }) => {
   const pageloadSegmentEventPromise = waitForStreamedSpan(
     'hapi-21',
     segment => segment.is_segment && getSpanOp(segment) === 'http.server' && segment.name === 'GET /test-param/{param}',

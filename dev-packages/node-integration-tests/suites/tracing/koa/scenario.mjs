@@ -1,5 +1,5 @@
 import Router from '@koa/router';
-import { sendPortToRunner } from '@sentry-internal/node-integration-tests';
+import { sendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 import Koa from 'koa';
 
 const app = new Koa();
@@ -23,7 +23,7 @@ router.get('/test-param/:id', ctx => {
 });
 
 router.get('/error', () => {
-  throw new Error('Sentry Test Error');
+  throw new Error('MyTraceLight Test Error');
 });
 
 app.use(router.routes()).use(router.allowedMethods());

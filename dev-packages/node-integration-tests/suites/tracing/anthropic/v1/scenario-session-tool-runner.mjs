@@ -1,8 +1,8 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { SessionToolRunner } from '@anthropic-ai/sdk/resources/beta/sessions/events';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
-import { startMockServer, streamSseEvents } from '@sentry-internal/node-integration-tests';
+import { startMockServer, streamSseEvents } from '@mytracelight-internal/node-integration-tests';
 
 const STREAM_EVENTS = {
   sesn_weather: [
@@ -44,7 +44,7 @@ async function drain(runner) {
 async function run() {
   const server = await startMockSessionsServer();
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     const client = new Anthropic({
       apiKey: 'mock-api-key',
       baseURL: `${server.url}/anthropic`,
@@ -86,7 +86,7 @@ async function run() {
     );
   });
 
-  await Sentry.flush(2000);
+  await MyTraceLight.flush(2000);
 
   server.close();
 }

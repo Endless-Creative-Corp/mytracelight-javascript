@@ -14,21 +14,21 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Client, HandlerDataFetch } from '../../src';
 import { _INTERNAL_getTracingHeadersForFetchRequest, instrumentFetchRequest } from '../../src/fetch';
-import { SentryNonRecordingSpan } from '../../src/tracing/sentryNonRecordingSpan';
+import { MyTraceLightNonRecordingSpan } from '../../src/tracing/mytracelightNonRecordingSpan';
 import type { Span } from '../../src/types/span';
 import * as tracing from '../../src/tracing/trace';
 import * as currentScopes from '../../src/currentScopes';
 import * as spanUtils from '../../src/utils/spanUtils';
 import * as traceData from '../../src/utils/traceData';
 
-const { DEFAULT_SENTRY_TRACE, DEFAULT_BAGGAGE, hasSpansEnabled } = vi.hoisted(() => ({
-  DEFAULT_SENTRY_TRACE: 'defaultTraceId-defaultSpanId-1',
+const { DEFAULT_MYTRACELIGHT_TRACE, DEFAULT_BAGGAGE, hasSpansEnabled } = vi.hoisted(() => ({
+  DEFAULT_MYTRACELIGHT_TRACE: 'defaultTraceId-defaultSpanId-1',
   DEFAULT_BAGGAGE: 'sentry-trace_id=defaultTraceId,sentry-sampled=true,sentry-sample_rate=0.5,sentry-sample_rand=0.232',
   hasSpansEnabled: vi.fn(),
 }));
 
-const CUSTOM_SENTRY_TRACE = '123-abc-1';
-// adding in random spaces here to ensure they are trimmed and our sentry baggage item detection logic works.
+const CUSTOM_MYTRACELIGHT_TRACE = '123-abc-1';
+// adding in random spaces here to ensure they are trimmed and our mytracelight baggage item detection logic works.
 // Spaces between items are allowed by the baggage spec.
 const CUSTOM_BAGGAGE = ' sentry-trace_id=123 , sentry-sampled=true';
 
@@ -36,7 +36,7 @@ vi.mock('../../src/utils/traceData', () => {
   return {
     getTraceData: vi.fn(() => {
       return {
-        'sentry-trace': DEFAULT_SENTRY_TRACE,
+        'sentry-trace': DEFAULT_MYTRACELIGHT_TRACE,
         baggage: DEFAULT_BAGGAGE,
       };
     }),
@@ -64,20 +64,20 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
         {
           options: { headers: {} },
         },
-      ])('attaches sentry headers (options: $options)', ({ options }) => {
+      ])('attaches mytracelight headers (options: $options)', ({ options }) => {
         expect(_INTERNAL_getTracingHeadersForFetchRequest('/api/test', options)).toEqual({
-          'sentry-trace': DEFAULT_SENTRY_TRACE,
+          'sentry-trace': DEFAULT_MYTRACELIGHT_TRACE,
           baggage: DEFAULT_BAGGAGE,
         });
       });
     });
 
     describe('and request headers are set in options', () => {
-      it('attaches sentry headers to headers object', () => {
+      it('attaches mytracelight headers to headers object', () => {
         expect(
           _INTERNAL_getTracingHeadersForFetchRequest('/api/test', { headers: { 'custom-header': 'custom-value' } }),
         ).toEqual({
-          'sentry-trace': DEFAULT_SENTRY_TRACE,
+          'sentry-trace': DEFAULT_MYTRACELIGHT_TRACE,
           baggage: DEFAULT_BAGGAGE,
           'custom-header': 'custom-value',
         });
@@ -85,7 +85,7 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
 
       it('omits baggage from headers object when no baggage is available', () => {
         vi.mocked(traceData.getTraceData).mockReturnValueOnce({
-          'sentry-trace': DEFAULT_SENTRY_TRACE,
+          'sentry-trace': DEFAULT_MYTRACELIGHT_TRACE,
         });
 
         const returnedHeaders = _INTERNAL_getTracingHeadersForFetchRequest('/api/test', {
@@ -93,12 +93,12 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
         });
 
         expect(returnedHeaders).toStrictEqual({
-          'sentry-trace': DEFAULT_SENTRY_TRACE,
+          'sentry-trace': DEFAULT_MYTRACELIGHT_TRACE,
           'custom-header': 'custom-value',
         });
       });
 
-      it('attaches sentry headers to a Headers instance', () => {
+      it('attaches mytracelight headers to a Headers instance', () => {
         const returnedHeaders = _INTERNAL_getTracingHeadersForFetchRequest('/api/test', {
           headers: new Headers({ 'custom-header': 'custom-value' }),
         });
@@ -107,13 +107,13 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
 
         // @ts-expect-error -- we know it's a Headers instance and entries() exists
         expect(Object.fromEntries(returnedHeaders!.entries())).toEqual({
-          'sentry-trace': DEFAULT_SENTRY_TRACE,
+          'sentry-trace': DEFAULT_MYTRACELIGHT_TRACE,
           baggage: DEFAULT_BAGGAGE,
           'custom-header': 'custom-value',
         });
       });
 
-      it('attaches sentry headers to headers array', () => {
+      it('attaches mytracelight headers to headers array', () => {
         const returnedHeaders = _INTERNAL_getTracingHeadersForFetchRequest('/api/test', {
           headers: [['custom-header', 'custom-value']],
         });
@@ -121,7 +121,7 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
         expect(Array.isArray(returnedHeaders)).toBe(true);
         expect(returnedHeaders).toEqual([
           ['custom-header', 'custom-value'],
-          ['sentry-trace', DEFAULT_SENTRY_TRACE],
+          ['sentry-trace', DEFAULT_MYTRACELIGHT_TRACE],
           ['baggage', DEFAULT_BAGGAGE],
         ]);
       });
@@ -136,14 +136,14 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
         expect(returnedHeaders).toEqual({
           '0': 'not-a-tuple',
           '1': 'also-not-a-tuple',
-          'sentry-trace': DEFAULT_SENTRY_TRACE,
+          'sentry-trace': DEFAULT_MYTRACELIGHT_TRACE,
           baggage: DEFAULT_BAGGAGE,
         });
       });
     });
 
     describe('and 3rd party baggage header is set', () => {
-      it('adds additional sentry baggage values to Headers instance', () => {
+      it('adds additional mytracelight baggage values to Headers instance', () => {
         const returnedHeaders = _INTERNAL_getTracingHeadersForFetchRequest('/api/test', {
           headers: new Headers({
             baggage: 'custom-baggage=1,someVal=bar',
@@ -154,12 +154,12 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
 
         // @ts-expect-error -- we know it's a Headers instance and entries() exists
         expect(Object.fromEntries(returnedHeaders!.entries())).toEqual({
-          'sentry-trace': DEFAULT_SENTRY_TRACE,
+          'sentry-trace': DEFAULT_MYTRACELIGHT_TRACE,
           baggage: `custom-baggage=1,someVal=bar,${DEFAULT_BAGGAGE}`,
         });
       });
 
-      it('adds additional sentry baggage values to headers array', () => {
+      it('adds additional mytracelight baggage values to headers array', () => {
         const returnedHeaders = _INTERNAL_getTracingHeadersForFetchRequest('/api/test', {
           headers: [['baggage', 'custom-baggage=1,someVal=bar']],
         });
@@ -168,12 +168,12 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
 
         expect(returnedHeaders).toEqual([
           ['baggage', 'custom-baggage=1,someVal=bar'],
-          ['sentry-trace', DEFAULT_SENTRY_TRACE],
+          ['sentry-trace', DEFAULT_MYTRACELIGHT_TRACE],
           ['baggage', DEFAULT_BAGGAGE],
         ]);
       });
 
-      it('adds additional sentry baggage values to headers object', () => {
+      it('adds additional mytracelight baggage values to headers object', () => {
         const returnedHeaders = _INTERNAL_getTracingHeadersForFetchRequest('/api/test', {
           headers: {
             baggage: 'custom-baggage=1,someVal=bar',
@@ -183,12 +183,12 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
         expect(typeof returnedHeaders).toBe('object');
 
         expect(returnedHeaders).toEqual({
-          'sentry-trace': DEFAULT_SENTRY_TRACE,
+          'sentry-trace': DEFAULT_MYTRACELIGHT_TRACE,
           baggage: `custom-baggage=1,someVal=bar,${DEFAULT_BAGGAGE}`,
         });
       });
 
-      it('adds additional sentry baggage values to headers object with arrays', () => {
+      it('adds additional mytracelight baggage values to headers object with arrays', () => {
         const returnedHeaders = _INTERNAL_getTracingHeadersForFetchRequest('/api/test', {
           headers: {
             baggage: ['custom-baggage=1,someVal=bar', 'other-vendor-key=value'],
@@ -198,17 +198,17 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
         expect(typeof returnedHeaders).toBe('object');
 
         expect(returnedHeaders).toEqual({
-          'sentry-trace': DEFAULT_SENTRY_TRACE,
+          'sentry-trace': DEFAULT_MYTRACELIGHT_TRACE,
           baggage: `custom-baggage=1,someVal=bar,other-vendor-key=value,${DEFAULT_BAGGAGE}`,
         });
       });
     });
 
-    describe('and Sentry values are already set', () => {
+    describe('and MyTraceLight values are already set', () => {
       it('does not override them (Headers instance)', () => {
         const returnedHeaders = _INTERNAL_getTracingHeadersForFetchRequest('/api/test', {
           headers: new Headers({
-            'sentry-trace': CUSTOM_SENTRY_TRACE,
+            'sentry-trace': CUSTOM_MYTRACELIGHT_TRACE,
             baggage: CUSTOM_BAGGAGE,
             'custom-header': 'custom-value',
           }),
@@ -219,7 +219,7 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
         // @ts-expect-error -- we know it's a Headers instance and entries() exists
         expect(Object.fromEntries(returnedHeaders!.entries())).toEqual({
           'custom-header': 'custom-value',
-          'sentry-trace': CUSTOM_SENTRY_TRACE,
+          'sentry-trace': CUSTOM_MYTRACELIGHT_TRACE,
           baggage: CUSTOM_BAGGAGE.trim(),
         });
       });
@@ -227,7 +227,7 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
       it('does not override them (headers array)', () => {
         const returnedHeaders = _INTERNAL_getTracingHeadersForFetchRequest('/api/test', {
           headers: [
-            ['sentry-trace', CUSTOM_SENTRY_TRACE],
+            ['sentry-trace', CUSTOM_MYTRACELIGHT_TRACE],
             ['baggage', CUSTOM_BAGGAGE],
             ['custom-header', 'custom-value'],
           ],
@@ -236,7 +236,7 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
         expect(Array.isArray(returnedHeaders)).toBe(true);
 
         expect(returnedHeaders).toEqual([
-          ['sentry-trace', CUSTOM_SENTRY_TRACE],
+          ['sentry-trace', CUSTOM_MYTRACELIGHT_TRACE],
           ['baggage', CUSTOM_BAGGAGE],
           ['custom-header', 'custom-value'],
         ]);
@@ -245,7 +245,7 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
       it('does not override them (headers object)', () => {
         const returnedHeaders = _INTERNAL_getTracingHeadersForFetchRequest('/api/test', {
           headers: {
-            'sentry-trace': CUSTOM_SENTRY_TRACE,
+            'sentry-trace': CUSTOM_MYTRACELIGHT_TRACE,
             baggage: CUSTOM_BAGGAGE,
             'custom-header': 'custom-value',
           },
@@ -254,7 +254,7 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
         expect(typeof returnedHeaders).toBe('object');
 
         expect(returnedHeaders).toEqual({
-          'sentry-trace': CUSTOM_SENTRY_TRACE,
+          'sentry-trace': CUSTOM_MYTRACELIGHT_TRACE,
           baggage: CUSTOM_BAGGAGE,
           'custom-header': 'custom-value',
         });
@@ -264,7 +264,7 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
 
   describe('when request is a Request instance', () => {
     describe('and no request headers are set', () => {
-      it('attaches sentry headers', () => {
+      it('attaches mytracelight headers', () => {
         const request = new Request('http://locahlost:3000/api/test');
         const returnedHeaders = _INTERNAL_getTracingHeadersForFetchRequest(request, {});
 
@@ -272,14 +272,14 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
 
         // @ts-expect-error -- we know it's a Headers instance and entries() exists
         expect(Object.fromEntries(returnedHeaders!.entries())).toEqual({
-          'sentry-trace': DEFAULT_SENTRY_TRACE,
+          'sentry-trace': DEFAULT_MYTRACELIGHT_TRACE,
           baggage: DEFAULT_BAGGAGE,
         });
       });
     });
 
     describe('and request headers are set in options', () => {
-      it('attaches sentry headers to headers instance', () => {
+      it('attaches mytracelight headers to headers instance', () => {
         const request = new Request('http://locahlost:3000/api/test', {
           headers: new Headers({ 'custom-header': 'custom-value' }),
         });
@@ -290,13 +290,13 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
 
         // @ts-expect-error -- we know it's a Headers instance and entries() exists
         expect(Object.fromEntries(returnedHeaders!.entries())).toEqual({
-          'sentry-trace': DEFAULT_SENTRY_TRACE,
+          'sentry-trace': DEFAULT_MYTRACELIGHT_TRACE,
           baggage: DEFAULT_BAGGAGE,
           'custom-header': 'custom-value',
         });
       });
 
-      it('attaches sentry headers to headers object', () => {
+      it('attaches mytracelight headers to headers object', () => {
         const request = new Request('http://locahlost:3000/api/test', {
           headers: { 'custom-header': 'custom-value' },
         });
@@ -307,13 +307,13 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
 
         // @ts-expect-error -- we know it's a Headers instance and entries() exists
         expect(Object.fromEntries(returnedHeaders!.entries())).toEqual({
-          'sentry-trace': DEFAULT_SENTRY_TRACE,
+          'sentry-trace': DEFAULT_MYTRACELIGHT_TRACE,
           baggage: DEFAULT_BAGGAGE,
           'custom-header': 'custom-value',
         });
       });
 
-      it('attaches sentry headers to headers array', () => {
+      it('attaches mytracelight headers to headers array', () => {
         const request = new Request('http://locahlost:3000/api/test', {
           headers: [['custom-header', 'custom-value']],
         });
@@ -324,7 +324,7 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
 
         // @ts-expect-error -- we know it's a Headers instance and entries() exists
         expect(Object.fromEntries(returnedHeaders!.entries())).toEqual({
-          'sentry-trace': DEFAULT_SENTRY_TRACE,
+          'sentry-trace': DEFAULT_MYTRACELIGHT_TRACE,
           baggage: DEFAULT_BAGGAGE,
           'custom-header': 'custom-value',
         });
@@ -332,7 +332,7 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
     });
 
     describe('and 3rd party baggage header is set', () => {
-      it('adds additional sentry baggage values to Headers instance', () => {
+      it('adds additional mytracelight baggage values to Headers instance', () => {
         const request = new Request('http://locahlost:3000/api/test', {
           headers: new Headers({
             baggage: 'custom-baggage=1,someVal=bar',
@@ -347,12 +347,12 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
         // @ts-expect-error -- we know it's a Headers instance and entries() exists
         expect(Object.fromEntries(returnedHeaders!.entries())).toEqual({
           'custom-header': 'custom-value',
-          'sentry-trace': DEFAULT_SENTRY_TRACE,
+          'sentry-trace': DEFAULT_MYTRACELIGHT_TRACE,
           baggage: `custom-baggage=1,someVal=bar,${DEFAULT_BAGGAGE}`,
         });
       });
 
-      it('adds additional sentry baggage values to headers array', () => {
+      it('adds additional mytracelight baggage values to headers array', () => {
         const request = new Request('http://locahlost:3000/api/test', {
           headers: [['baggage', 'custom-baggage=1,someVal=bar']],
         });
@@ -363,12 +363,12 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
 
         // @ts-expect-error -- we know it's a Headers instance and entries() exists
         expect(Object.fromEntries(returnedHeaders!.entries())).toEqual({
-          'sentry-trace': DEFAULT_SENTRY_TRACE,
+          'sentry-trace': DEFAULT_MYTRACELIGHT_TRACE,
           baggage: `custom-baggage=1,someVal=bar,${DEFAULT_BAGGAGE}`,
         });
       });
 
-      it('adds additional sentry baggage values to headers object', () => {
+      it('adds additional mytracelight baggage values to headers object', () => {
         const request = new Request('http://locahlost:3000/api/test', {
           headers: {
             baggage: 'custom-baggage=1,someVal=bar',
@@ -381,12 +381,12 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
 
         // @ts-expect-error -- we know it's a Headers instance and entries() exists
         expect(Object.fromEntries(returnedHeaders!.entries())).toEqual({
-          'sentry-trace': DEFAULT_SENTRY_TRACE,
+          'sentry-trace': DEFAULT_MYTRACELIGHT_TRACE,
           baggage: `custom-baggage=1,someVal=bar,${DEFAULT_BAGGAGE}`,
         });
       });
 
-      it('adds additional sentry baggage values to headers object with arrays', () => {
+      it('adds additional mytracelight baggage values to headers object with arrays', () => {
         const request = new Request('http://locahlost:3000/api/test', {
           headers: {
             baggage: ['custom-baggage=1,someVal=bar', 'other-vendor-key=value'],
@@ -399,17 +399,17 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
 
         // @ts-expect-error -- we know it's a Headers instance and entries() exists
         expect(Object.fromEntries(returnedHeaders!.entries())).toEqual({
-          'sentry-trace': DEFAULT_SENTRY_TRACE,
+          'sentry-trace': DEFAULT_MYTRACELIGHT_TRACE,
           baggage: `custom-baggage=1,someVal=bar,other-vendor-key=value,${DEFAULT_BAGGAGE}`,
         });
       });
     });
 
-    describe('and Sentry values are already set', () => {
+    describe('and MyTraceLight values are already set', () => {
       it('does not override them (Headers instance)', () => {
         const request = new Request('http://locahlost:3000/api/test', {
           headers: new Headers({
-            'sentry-trace': CUSTOM_SENTRY_TRACE,
+            'sentry-trace': CUSTOM_MYTRACELIGHT_TRACE,
             baggage: CUSTOM_BAGGAGE,
             'custom-header': 'custom-value',
           }),
@@ -422,7 +422,7 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
         // @ts-expect-error -- we know it's a Headers instance and entries() exists
         expect(Object.fromEntries(returnedHeaders!.entries())).toEqual({
           'custom-header': 'custom-value',
-          'sentry-trace': CUSTOM_SENTRY_TRACE,
+          'sentry-trace': CUSTOM_MYTRACELIGHT_TRACE,
           baggage: CUSTOM_BAGGAGE.trim(),
         });
       });
@@ -430,7 +430,7 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
       it('does not override them (headers array)', () => {
         const request = new Request('http://locahlost:3000/api/test', {
           headers: [
-            ['sentry-trace', CUSTOM_SENTRY_TRACE],
+            ['sentry-trace', CUSTOM_MYTRACELIGHT_TRACE],
             ['baggage', CUSTOM_BAGGAGE],
             ['custom-header', 'custom-value'],
           ],
@@ -443,7 +443,7 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
         // @ts-expect-error -- we know it's a Headers instance and entries() exists
         expect(Object.fromEntries(returnedHeaders!.entries())).toEqual({
           'custom-header': 'custom-value',
-          'sentry-trace': CUSTOM_SENTRY_TRACE,
+          'sentry-trace': CUSTOM_MYTRACELIGHT_TRACE,
           baggage: CUSTOM_BAGGAGE.trim(),
         });
       });
@@ -451,7 +451,7 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
       it('does not override them (headers object)', () => {
         const request = new Request('http://locahlost:3000/api/test', {
           headers: {
-            'sentry-trace': CUSTOM_SENTRY_TRACE,
+            'sentry-trace': CUSTOM_MYTRACELIGHT_TRACE,
             baggage: CUSTOM_BAGGAGE,
             'custom-header': 'custom-value',
           },
@@ -464,7 +464,7 @@ describe('_INTERNAL_getTracingHeadersForFetchRequest', () => {
         // @ts-expect-error -- we know it's a Headers instance and entries() exists
         expect(Object.fromEntries(returnedHeaders!.entries())).toEqual({
           'custom-header': 'custom-value',
-          'sentry-trace': CUSTOM_SENTRY_TRACE,
+          'sentry-trace': CUSTOM_MYTRACELIGHT_TRACE,
           baggage: CUSTOM_BAGGAGE.trim(),
         });
       });
@@ -480,8 +480,8 @@ describe('instrumentFetchRequest', () => {
 
     it('sets url attributes for absolute URLs', () => {
       const url = 'https://api.example.com/users/42?include=profile#bio';
-      const activeSpan = new SentryNonRecordingSpan();
-      const fetchSpan = new SentryNonRecordingSpan();
+      const activeSpan = new MyTraceLightNonRecordingSpan();
+      const fetchSpan = new MyTraceLightNonRecordingSpan();
       hasSpansEnabled.mockReturnValue(true);
       vi.spyOn(spanUtils, 'getActiveSpan').mockReturnValue(activeSpan);
       const startInactiveSpanSpy = vi.spyOn(tracing, 'startInactiveSpan').mockReturnValue(fetchSpan);
@@ -529,13 +529,13 @@ describe('instrumentFetchRequest', () => {
       urlBase?: string,
     ): ReturnType<typeof vi.spyOn> {
       hasSpansEnabled.mockReturnValue(true);
-      vi.spyOn(spanUtils, 'getActiveSpan').mockReturnValue(new SentryNonRecordingSpan());
+      vi.spyOn(spanUtils, 'getActiveSpan').mockReturnValue(new MyTraceLightNonRecordingSpan());
       vi.spyOn(currentScopes, 'getClient').mockReturnValue({
         getOptions: () => ({ traceLifecycle }),
         getDataCollectionOptions: () => ({ urlQueryParams: true }),
         emit: () => {},
       } as unknown as Client);
-      const startInactiveSpanSpy = vi.spyOn(tracing, 'startInactiveSpan').mockReturnValue(new SentryNonRecordingSpan());
+      const startInactiveSpanSpy = vi.spyOn(tracing, 'startInactiveSpan').mockReturnValue(new MyTraceLightNonRecordingSpan());
 
       instrumentFetchRequest(
         { fetchData: { url, method: 'GET' }, args: [url], startTimestamp: Date.now() },
@@ -601,9 +601,9 @@ describe('instrumentFetchRequest', () => {
     });
 
     it('uses the active propagation context for an ignored child span', () => {
-      const activeSpan = new SentryNonRecordingSpan();
+      const activeSpan = new MyTraceLightNonRecordingSpan();
       hasSpansEnabled.mockReturnValue(true);
-      const ignoredSpan = new SentryNonRecordingSpan({ dropReason: 'ignored' });
+      const ignoredSpan = new MyTraceLightNonRecordingSpan({ dropReason: 'ignored' });
       vi.spyOn(spanUtils, 'getActiveSpan').mockReturnValue(activeSpan);
       vi.spyOn(tracing, 'startInactiveSpan').mockReturnValue(ignoredSpan);
 

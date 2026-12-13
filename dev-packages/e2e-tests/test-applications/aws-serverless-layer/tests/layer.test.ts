@@ -1,4 +1,4 @@
-import { waitForTransaction, waitForError, waitForRequest } from '@sentry-internal/test-utils';
+import { waitForTransaction, waitForError, waitForRequest } from '@mytracelight-internal/test-utils';
 import { InvokeCommand } from '@aws-sdk/client-lambda';
 import * as http from 'node:http';
 import * as net from 'node:net';
@@ -119,7 +119,7 @@ test.describe('Lambda layer', () => {
 
     // shows that the SDK source is correctly detected
     expect(transactionEvent.sdk?.packages).toContainEqual(
-      expect.objectContaining({ name: 'aws-lambda-layer:@sentry/aws-serverless' }),
+      expect.objectContaining({ name: 'aws-lambda-layer:@mytracelight/aws-serverless' }),
     );
   });
 
@@ -190,7 +190,7 @@ test.describe('Lambda layer', () => {
 
     // shows that the SDK source is correctly detected
     expect(transactionEvent.sdk?.packages).toContainEqual(
-      expect.objectContaining({ name: 'aws-lambda-layer:@sentry/aws-serverless' }),
+      expect.objectContaining({ name: 'aws-lambda-layer:@mytracelight/aws-serverless' }),
     );
   });
 
@@ -524,8 +524,8 @@ test.describe('Lambda layer', () => {
     expect(missingDsnResult.responseBody).toContain('missing DSN');
   });
 
-  test('extension tunnel forwards requests when SENTRY_DSN is missing', async ({ lambdaClient }) => {
-    const marker = `extension-tunnel-no-sentry-dsn-${Date.now()}`;
+  test('extension tunnel forwards requests when MYTRACELIGHT_DSN is missing', async ({ lambdaClient }) => {
+    const marker = `extension-tunnel-no-mytracelight-dsn-${Date.now()}`;
     const noDsnRequestPromise = waitForRequest('aws-serverless-layer', requestData => {
       return requestData.rawProxyRequestBody.includes(marker);
     });

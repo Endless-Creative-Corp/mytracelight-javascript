@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError, waitForStreamedSpan, getSpanOp } from '@sentry-internal/test-utils';
+import { waitForError, waitForStreamedSpan, getSpanOp } from '@mytracelight-internal/test-utils';
 
 test('Sends correct error event', async ({ page, baseURL }) => {
   const errorEventPromise = waitForError('react-router-7-spa-streaming', event => {

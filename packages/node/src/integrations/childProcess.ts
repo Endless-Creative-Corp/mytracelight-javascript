@@ -1,6 +1,6 @@
 import type { ChildProcess } from 'node:child_process';
-import { addBreadcrumb, defineIntegration, isObjectLike } from '@sentry/core';
-import { subscribeDiagnosticsChannel } from '@sentry/server-utils';
+import { addBreadcrumb, defineIntegration, isObjectLike } from '@mytracelight/core';
+import { subscribeDiagnosticsChannel } from '@mytracelight/server-utils';
 
 interface Options {
   /**
@@ -36,7 +36,7 @@ function captureChildProcessEvents(child: ChildProcess, options: Options): void 
 
   child
     .on('spawn', () => {
-      // This is Sentry getting macOS OS context
+      // This is MyTraceLight getting macOS OS context
       if (child.spawnfile === '/usr/bin/sw_vers') {
         hasExited = true;
         return;

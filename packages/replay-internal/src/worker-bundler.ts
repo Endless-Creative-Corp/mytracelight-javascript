@@ -1,1 +1,1 @@
-import '@sentry-internal/replay-worker/worker-bundler';
+import '@mytracelight-internal/replay-worker/worker-bundler';

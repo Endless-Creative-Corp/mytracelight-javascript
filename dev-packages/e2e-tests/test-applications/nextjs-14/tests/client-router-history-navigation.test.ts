@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('Creates a navigation span for `router.back()`', async ({ page }) => {
   const navigationSpanPromise = waitForStreamedSpan('nextjs-14', span => {

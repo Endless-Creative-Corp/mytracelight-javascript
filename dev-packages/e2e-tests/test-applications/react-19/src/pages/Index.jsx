@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { withProfiler } from '@sentry/react';
+import { withProfiler } from '@mytracelight/react';
 
 function ProfilerTestComponent() {
   return <div id="profiler-test">withProfiler works</div>;

@@ -1,9 +1,9 @@
-const Sentry = require('@sentry/node');
+const MyTraceLight = require('@mytracelight/node');
 const { expectProcessToExit } = require('../../../utils/expect-process-to-exit');
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
-  integrations: [Sentry.onUnhandledRejectionIntegration({ mode: 'none' })],
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
+  integrations: [MyTraceLight.onUnhandledRejectionIntegration({ mode: 'none' })],
 });
 
 expectProcessToExit();

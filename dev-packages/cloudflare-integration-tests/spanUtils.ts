@@ -1,6 +1,6 @@
-import type { Envelope, SerializedStreamedSpan, SerializedStreamedSpanContainer } from '@sentry/core';
+import type { Envelope, SerializedStreamedSpan, SerializedStreamedSpanContainer } from '@mytracelight/core';
 
-export { getSpanOp } from '@sentry-internal/test-utils';
+export { getSpanOp } from '@mytracelight-internal/test-utils';
 
 /**
  * The span v2 container of an envelope, or `undefined` when the envelope carries no span item.

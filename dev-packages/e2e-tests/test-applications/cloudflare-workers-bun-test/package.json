@@ -10,7 +10,7 @@
     "test:assert": "pnpm test"
   },
   "dependencies": {
-    "@sentry/cloudflare": "file:../../packed/sentry-cloudflare-packed.tgz"
+    "@mytracelight/cloudflare": "file:../../packed/mytracelight-cloudflare-packed.tgz"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20240725.0",

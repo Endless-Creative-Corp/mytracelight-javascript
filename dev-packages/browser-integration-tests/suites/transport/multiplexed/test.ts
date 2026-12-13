@@ -1,11 +1,11 @@
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../utils/fixtures';
-import { getMultipleSentryEnvelopeRequests } from '../../../utils/helpers';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../utils/fixtures';
+import { getMultipleMyTraceLightEnvelopeRequests } from '../../../utils/helpers';
 
-sentryTest('sends event to DSNs specified in makeMultiplexedTransport', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('sends event to DSNs specified in makeMultiplexedTransport', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
-  const errorEvents = await getMultipleSentryEnvelopeRequests<Event>(page, 2, { envelopeType: 'event', url });
+  const errorEvents = await getMultipleMyTraceLightEnvelopeRequests<Event>(page, 2, { envelopeType: 'event', url });
 
   expect(errorEvents).toHaveLength(2);
 

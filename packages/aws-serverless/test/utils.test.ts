@@ -17,7 +17,7 @@ const mockEvent = {
 };
 
 describe('getTraceData', () => {
-  test('gets sentry trace data from the context', () => {
+  test('gets mytracelight trace data from the context', () => {
     // @ts-expect-error, a partial context object is fine here
     const traceData = getAwsTraceData({}, mockContext);
 
@@ -25,7 +25,7 @@ describe('getTraceData', () => {
     expect(traceData.baggage).toEqual('sentry-environment=production');
   });
 
-  test('gets sentry trace data from the context even if event has data', () => {
+  test('gets mytracelight trace data from the context even if event has data', () => {
     // @ts-expect-error, a partial context object is fine here
     const traceData = getAwsTraceData(mockEvent, mockContext);
 
@@ -33,14 +33,14 @@ describe('getTraceData', () => {
     expect(traceData.baggage).toEqual('sentry-environment=production');
   });
 
-  test('gets sentry trace data from the event if no context is passed', () => {
+  test('gets mytracelight trace data from the event if no context is passed', () => {
     const traceData = getAwsTraceData(mockEvent);
 
     expect(traceData['sentry-trace']).toEqual('12345678901234567890123456789012-1234567890123456-2');
     expect(traceData.baggage).toEqual('sentry-environment=staging');
   });
 
-  test('gets sentry trace data from the event if the context sentry trace is undefined', () => {
+  test('gets mytracelight trace data from the event if the context mytracelight trace is undefined', () => {
     const traceData = getAwsTraceData(mockEvent, {
       // @ts-expect-error, a partial context object is fine here
       clientContext: { custom: { 'sentry-trace': undefined, baggage: '' } },

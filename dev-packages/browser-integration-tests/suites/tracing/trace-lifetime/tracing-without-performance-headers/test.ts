@@ -1,19 +1,19 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import {
   eventAndTraceHeaderRequestParser,
   shouldSkipTracingTest,
   waitForErrorRequest,
 } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
 const META_TAG_TRACE_ID = '12345678901234567890123456789012';
 const META_TAG_PARENT_SPAN_ID = '1234567890123456';
 const META_TAG_BAGGAGE =
   'sentry-trace_id=12345678901234567890123456789012,sentry-public_key=public,sentry-release=1.0.0,sentry-environment=prod,sentry-sample_rand=0.42';
 
-sentryTest('error on initial page has traceId from server timing headers', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('error on initial page has traceId from server timing headers', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({
     testDir: __dirname,
     responseHeaders: {

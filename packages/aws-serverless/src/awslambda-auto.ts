@@ -1,6 +1,6 @@
 // Important: This file cannot import anything other than the index file below.
 // This is the entry point to the lambda layer, which only contains the entire SDK bundled into the index file
-import * as Sentry from './index';
+import * as MyTraceLight from './index';
 
 const lambdaTaskRoot = process.env.LAMBDA_TASK_ROOT;
 if (lambdaTaskRoot) {
@@ -9,15 +9,15 @@ if (lambdaTaskRoot) {
     throw Error(`LAMBDA_TASK_ROOT is non-empty(${lambdaTaskRoot}) but _HANDLER is not set`);
   }
 
-  Sentry.init({
+  MyTraceLight.init({
     // We want to load the performance integrations here, if the tracesSampleRate is set for the layer in env vars
-    // Sentry node's `getDefaultIntegrations` will load them if tracing is enabled,
+    // MyTraceLight node's `getDefaultIntegrations` will load them if tracing is enabled,
     // which is the case if `tracesSampleRate` is set.
     // We can safely add all the node default integrations
-    integrations: Sentry.getDefaultIntegrations(
-      process.env.SENTRY_TRACES_SAMPLE_RATE
+    integrations: MyTraceLight.getDefaultIntegrations(
+      process.env.MYTRACELIGHT_TRACES_SAMPLE_RATE
         ? {
-            tracesSampleRate: parseFloat(process.env.SENTRY_TRACES_SAMPLE_RATE),
+            tracesSampleRate: parseFloat(process.env.MYTRACELIGHT_TRACES_SAMPLE_RATE),
           }
         : {},
     ),

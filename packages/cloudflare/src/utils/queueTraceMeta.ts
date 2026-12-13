@@ -1,6 +1,6 @@
-import { extractTraceparentData } from '@sentry/core';
+import { extractTraceparentData } from '@mytracelight/core';
 
-const SENTRY_QUEUE_TRACE_KEY = '__sentry_queue_trace__';
+const MYTRACELIGHT_QUEUE_TRACE_KEY = '__sentry_queue_trace__';
 
 function isQueueTraceCarrier(body: unknown): body is Record<string, unknown> {
   if (typeof body !== 'object' || body === null || Array.isArray(body)) {
@@ -13,11 +13,11 @@ function isQueueTraceCarrier(body: unknown): body is Record<string, unknown> {
   return prototype === Object.prototype || prototype === null;
 }
 
-export function addQueueTraceContext(body: unknown, sentryTrace: string | undefined): unknown {
+export function addQueueTraceContext(body: unknown, mytracelightTrace: string | undefined): unknown {
   if (
     !isQueueTraceCarrier(body) ||
-    !sentryTrace ||
-    Object.prototype.hasOwnProperty.call(body, SENTRY_QUEUE_TRACE_KEY)
+    !mytracelightTrace ||
+    Object.prototype.hasOwnProperty.call(body, MYTRACELIGHT_QUEUE_TRACE_KEY)
   ) {
     return body;
   }
@@ -26,7 +26,7 @@ export function addQueueTraceContext(body: unknown, sentryTrace: string | undefi
   // and the field adds about 80 bytes, so a payload right under the limit can start failing to send.
   // Span links only need `sentry-trace`, so baggage would only cost more of that budget. Copy instead
   // of mutating, because callers may reuse a payload after enqueueing it.
-  return { ...body, [SENTRY_QUEUE_TRACE_KEY]: sentryTrace };
+  return { ...body, [MYTRACELIGHT_QUEUE_TRACE_KEY]: mytracelightTrace };
 }
 
 export function extractQueueTraceContext(
@@ -36,21 +36,21 @@ export function extractQueueTraceContext(
     return undefined;
   }
 
-  if (!Object.prototype.hasOwnProperty.call(body, SENTRY_QUEUE_TRACE_KEY)) {
+  if (!Object.prototype.hasOwnProperty.call(body, MYTRACELIGHT_QUEUE_TRACE_KEY)) {
     return undefined;
   }
 
-  const sentryTrace = body[SENTRY_QUEUE_TRACE_KEY];
+  const mytracelightTrace = body[MYTRACELIGHT_QUEUE_TRACE_KEY];
 
   // The key is reserved transport metadata, so strip it even if its value is not a valid trace.
   // Unlike `delete`, this returns false instead of throwing on frozen bodies, which keep the field.
-  Reflect.deleteProperty(body, SENTRY_QUEUE_TRACE_KEY);
+  Reflect.deleteProperty(body, MYTRACELIGHT_QUEUE_TRACE_KEY);
 
-  if (typeof sentryTrace !== 'string') {
+  if (typeof mytracelightTrace !== 'string') {
     return undefined;
   }
 
-  const traceparentData = extractTraceparentData(sentryTrace);
+  const traceparentData = extractTraceparentData(mytracelightTrace);
   if (!traceparentData?.traceId || !traceparentData.parentSpanId) {
     return undefined;
   }

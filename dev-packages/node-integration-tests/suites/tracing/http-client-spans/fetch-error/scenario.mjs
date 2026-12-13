@@ -1,5 +1,5 @@
 import { createServer } from 'http';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 
 // Bind and immediately release a port so we have an address that reliably refuses the connection.
 // A refused outgoing request fires the `undici:request:error` channel, exercising the error path.
@@ -19,7 +19,7 @@ function getRefusedPort() {
 async function run() {
   const port = await getRefusedPort();
 
-  await Sentry.startSpan({ name: 'test_transaction' }, async () => {
+  await MyTraceLight.startSpan({ name: 'test_transaction' }, async () => {
     await fetch(`http://localhost:${port}/api/v0`).catch(() => {
       // Ignore the expected connection error
     });

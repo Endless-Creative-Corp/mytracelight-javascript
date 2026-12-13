@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { expect, test } from '@playwright/test';
-import { waitForError, waitForSession } from '@sentry-internal/test-utils';
+import { waitForError, waitForSession } from '@mytracelight-internal/test-utils';
 import { isViteServer, NITRO_ONLY } from './isViteServer';
 import { getServerCommand, NO_PROCESS, RUNTIME } from './runtime';
 
@@ -22,7 +22,7 @@ function spawnCrashingServer(env: Record<string, string>): Promise<number | null
     const [command, args] = getServerCommand();
     const child = spawn(command, args, {
       // Session tracking needs a release
-      env: { ...process.env, SENTRY_RELEASE: 'startup-error-test', ...env },
+      env: { ...process.env, MYTRACELIGHT_RELEASE: 'startup-error-test', ...env },
     });
     child.on('error', reject);
     child.on('exit', code => resolve(code));
@@ -33,7 +33,7 @@ test('captures error and crashed session when a nitro plugin throws during start
   const errorPromise = waitForError('nuxt-4', event => event.exception?.values?.[0]?.value === 'startup-crash-test');
   const sessionPromise = waitForSession('nuxt-4', session => session.status === 'crashed');
 
-  const exitCode = await spawnCrashingServer({ SENTRY_TEST_STARTUP_CRASH: '1', PORT: '3077' });
+  const exitCode = await spawnCrashingServer({ MYTRACELIGHT_TEST_STARTUP_CRASH: '1', PORT: '3077' });
 
   const [errorEvent, session] = await Promise.all([errorPromise, sessionPromise]);
 
@@ -47,7 +47,7 @@ test('captures error and crashed session when a nitro plugin throws during start
 test('captures error when a server module throws during bundle evaluation', async () => {
   const errorPromise = waitForError('nuxt-4', event => event.exception?.values?.[0]?.value === 'eval-crash-test');
 
-  const exitCode = await spawnCrashingServer({ SENTRY_TEST_EVAL_CRASH: '1', PORT: '3078' });
+  const exitCode = await spawnCrashingServer({ MYTRACELIGHT_TEST_EVAL_CRASH: '1', PORT: '3078' });
 
   const errorEvent = await errorPromise;
 

@@ -1,4 +1,4 @@
-import { startExpressServerAndSendPortToRunner } from '@sentry-internal/node-integration-tests';
+import { startExpressServerAndSendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 import express from 'express';
 import * as fs from 'fs';
 import { readFileSync } from 'fs';

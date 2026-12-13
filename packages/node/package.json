@@ -1,10 +1,10 @@
 {
-  "name": "@sentry/node",
+  "name": "@mytracelight/node",
   "version": "11.27.0",
-  "description": "Sentry Node SDK using OpenTelemetry for performance instrumentation",
-  "repository": "git://github.com/getsentry/sentry-javascript.git",
-  "homepage": "https://github.com/getsentry/sentry-javascript/tree/master/packages/node",
-  "author": "Sentry",
+  "description": "MyTraceLight Node SDK using OpenTelemetry for performance instrumentation",
+  "repository": "git://github.com/enrichoalkalas01/mytracelight-javascript.git",
+  "homepage": "https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/node",
+  "author": "MyTraceLight",
   "license": "MIT",
   "engines": {
     "node": ">=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0"
@@ -121,14 +121,14 @@
   "dependencies": {
     "@opentelemetry/api": "^1.9.1",
     "@sentry/conventions": "^0.38.0",
-    "@sentry/core": "11.27.0",
-    "@sentry/opentelemetry": "11.27.0",
-    "@sentry/server-runtime-injection": "11.27.0",
-    "@sentry/server-utils": "11.27.0",
-    "@sentry/bundler-plugins": "11.27.0"
+    "@mytracelight/core": "11.27.0",
+    "@mytracelight/opentelemetry": "11.27.0",
+    "@mytracelight/server-runtime-injection": "11.27.0",
+    "@mytracelight/server-utils": "11.27.0",
+    "@mytracelight/bundler-plugins": "11.27.0"
   },
   "devDependencies": {
-    "@sentry-internal/rollup-utils": "11.27.0",
+    "@mytracelight-internal/rollup-utils": "11.27.0",
     "@types/node": "^20.19.0"
   },
   "scripts": {
@@ -137,7 +137,7 @@
     "build:transpile": "rolldown -c rollup.npm.config.mjs",
     "build:types": "tsc -p tsconfig.types.json",
     "build:tarball": "pnpm pack",
-    "clean": "node ../../scripts/rm.mjs build coverage sentry-node-*.tgz",
+    "clean": "node ../../scripts/rm.mjs build coverage mytracelight-node-*.tgz",
     "lint:fix": "oxlint . --fix --type-aware",
     "lint": "oxlint . --type-aware",
     "lint:types": "oxlint src --type-aware --type-check",

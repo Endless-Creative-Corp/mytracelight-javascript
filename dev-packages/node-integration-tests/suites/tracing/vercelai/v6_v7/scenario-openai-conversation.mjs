@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { generateText, tool } from 'ai';
 import { MockLanguageModelV3 } from 'ai/test';
 import { z } from 'zod';
@@ -30,7 +30,7 @@ const toolCallModel = new MockLanguageModelV3({
 });
 
 async function run() {
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     // A turn of an OpenAI Conversations API conversation.
     await generateText({
       experimental_telemetry: { isEnabled: true },
@@ -62,7 +62,7 @@ async function run() {
     });
 
     // An id set through the SDK API wins over the provider option. Last, since it stays on the scope.
-    Sentry.setConversationId('conv-from-api');
+    MyTraceLight.setConversationId('conv-from-api');
     await generateText({
       experimental_telemetry: { isEnabled: true },
       model: textModel,

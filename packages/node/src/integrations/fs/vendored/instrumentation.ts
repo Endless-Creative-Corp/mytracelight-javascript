@@ -2,13 +2,13 @@
  * Copyright The OpenTelemetry Authors
  * SPDX-License-Identifier: Apache-2.0
  *
- * NOTICE from the Sentry authors:
+ * NOTICE from the MyTraceLight authors:
  * - Vendored from: https://github.com/open-telemetry/opentelemetry-js-contrib/tree/15ef7506553f631ea4181391e0c5725a56f0d082/packages/instrumentation-fs
  * - Upstream version: @opentelemetry/instrumentation-fs@0.37.0
  * - Minor TypeScript strictness adjustments for this repository's compiler settings
- * - The OpenTelemetry tracer APIs were replaced with Sentry's `startSpan`/`startInactiveSpan`/`suppressTracing`
+ * - The OpenTelemetry tracer APIs were replaced with MyTraceLight's `startSpan`/`startInactiveSpan`/`suppressTracing`
  *   and the configurable `createHook`/`endHook`/`requireParentSpan` options were removed in favor of inlined,
- *   Sentry-specific span attributes.
+ *   MyTraceLight-specific span attributes.
  * - Completely reworked to no longer reference OpenTelemetry.
  * - The upstream `fs_error` span attribute (the error message) was replaced with the conventions-backed
  *   `error.type` (the syscall error code, e.g. `ENOENT`).
@@ -20,7 +20,7 @@
 
 import { ERROR_TYPE, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { FILE } from '@sentry/conventions/op';
-import type { Span, SpanAttributes } from '@sentry/core';
+import type { Span, SpanAttributes } from '@mytracelight/core';
 import {
   SPAN_STATUS_ERROR,
   getActiveSpan,
@@ -28,7 +28,7 @@ import {
   startSpan,
   suppressTracing,
   withActiveSpan,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import fs from 'fs';
 import * as moduleNamespace from 'module';
 import { promisify } from 'util';
@@ -46,7 +46,7 @@ const SPAN_ORIGIN = 'auto.file.fs';
 const SPAN_OP = FILE;
 
 // The following lists categorize `fs` functions by the shape of their leading path arguments, so we can
-// record meaningful span attributes for them. These are Sentry-specific additions (not part of upstream).
+// record meaningful span attributes for them. These are MyTraceLight-specific additions (not part of upstream).
 const FS_OPERATIONS_WITH_OLD_PATH_NEW_PATH = ['rename', 'renameSync'];
 const FS_OPERATIONS_WITH_SRC_DEST = ['copyFile', 'cp', 'copyFileSync', 'cpSync'];
 const FS_OPERATIONS_WITH_EXISTING_PATH_NEW_PATH = ['link', 'linkSync'];

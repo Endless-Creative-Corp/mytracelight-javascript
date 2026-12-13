@@ -1,14 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { waitForStreamedSpan, getSpanOp } from '@sentry-internal/test-utils';
+import { waitForStreamedSpan, getSpanOp } from '@mytracelight-internal/test-utils';
 
 test('Includes sentry-trace and baggage in response headers', async ({ baseURL }) => {
   const response = await fetch(`${baseURL}/test-success`);
 
-  const sentryTrace = response.headers.get('sentry-trace');
+  const mytracelightTrace = response.headers.get('sentry-trace');
   const baggage = response.headers.get('baggage');
 
-  expect(sentryTrace).toMatch(/[a-f0-9]{32}-[a-f0-9]{16}-[01]/);
+  expect(mytracelightTrace).toMatch(/[a-f0-9]{32}-[a-f0-9]{16}-[01]/);
   expect(baggage).toContain('sentry-environment=qa');
   expect(baggage).toContain('sentry-trace_id=');
 });
@@ -41,10 +41,10 @@ test.fixme('Propagates trace for outgoing fetch requests', async ({ baseURL }) =
   expect(traceId).toEqual(expect.any(String));
 
   // Verify sentry-trace header was propagated to the inbound request
-  const inboundHeaderSentryTrace = data.headers?.['sentry-trace'];
+  const inboundHeaderMyTraceLightTrace = data.headers?.['sentry-trace'];
   const inboundHeaderBaggage = data.headers?.['baggage'];
 
-  expect(inboundHeaderSentryTrace).toMatch(new RegExp(`^${traceId}-[a-f0-9]{16}-1$`));
+  expect(inboundHeaderMyTraceLightTrace).toMatch(new RegExp(`^${traceId}-[a-f0-9]{16}-1$`));
   expect(inboundHeaderBaggage).toBeDefined();
 
   const baggage = (inboundHeaderBaggage || '').split(',');

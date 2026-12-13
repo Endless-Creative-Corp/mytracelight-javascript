@@ -1,4 +1,4 @@
-const { withSentryConfig } = require('@sentry/nextjs/config');
+const { withMyTraceLightConfig } = require('@mytracelight/nextjs/config');
 const createNextIntlPlugin = require('next-intl/plugin');
 
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
@@ -6,6 +6,6 @@ const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
 /** @type {import('next').NextConfig} */
 const nextConfig = {};
 
-module.exports = withSentryConfig(withNextIntl(nextConfig), {
+module.exports = withMyTraceLightConfig(withNextIntl(nextConfig), {
   silent: true,
 });

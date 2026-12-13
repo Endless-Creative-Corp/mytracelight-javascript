@@ -4,7 +4,7 @@ import {
   DB_RESPONSE_STATUS_CODE,
   ERROR_TYPE,
 } from '@sentry/conventions/attributes';
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   _reconstructQuery,
@@ -99,7 +99,7 @@ describe('PostgresJs portable instrumentation', () => {
 
   describe('_wrapQuerySettlement', () => {
     const createSpan = () =>
-      ({ end: vi.fn(), setAttribute: vi.fn(), setStatus: vi.fn() }) as unknown as SentryCore.Span;
+      ({ end: vi.fn(), setAttribute: vi.fn(), setStatus: vi.fn() }) as unknown as MyTraceLightCore.Span;
 
     it('ends the span with the server-reported command on resolve', () => {
       const span = createSpan();
@@ -190,7 +190,7 @@ describe('PostgresJs portable instrumentation', () => {
       _wrapQuerySettlement(query, span, 'SELECT', onSettle);
       const result = query.reject(error);
 
-      expect(span.setStatus).toHaveBeenCalledWith({ code: SentryCore.SPAN_STATUS_ERROR, message: 'boom' });
+      expect(span.setStatus).toHaveBeenCalledWith({ code: MyTraceLightCore.SPAN_STATUS_ERROR, message: 'boom' });
       expect(span.setAttribute).toHaveBeenCalledWith(DB_RESPONSE_STATUS_CODE, '42P01');
       expect(span.setAttribute).toHaveBeenCalledWith(ERROR_TYPE, 'PostgresError');
       expect(span.end).toHaveBeenCalledTimes(1);
@@ -206,7 +206,7 @@ describe('PostgresJs portable instrumentation', () => {
       _wrapQuerySettlement(query, span, undefined);
       query.reject(undefined);
 
-      expect(span.setStatus).toHaveBeenCalledWith({ code: SentryCore.SPAN_STATUS_ERROR, message: 'unknown_error' });
+      expect(span.setStatus).toHaveBeenCalledWith({ code: MyTraceLightCore.SPAN_STATUS_ERROR, message: 'unknown_error' });
       expect(span.setAttribute).toHaveBeenCalledWith(DB_RESPONSE_STATUS_CODE, 'unknown');
       expect(span.setAttribute).toHaveBeenCalledWith(ERROR_TYPE, 'unknown');
     });
@@ -348,7 +348,7 @@ describe('PostgresJs portable instrumentation', () => {
     describe('span creation', () => {
       beforeEach(() => {
         // By default, mock getActiveSpan to return undefined (no parent)
-        vi.spyOn(SentryCore, 'getActiveSpan').mockReturnValue(undefined);
+        vi.spyOn(MyTraceLightCore, 'getActiveSpan').mockReturnValue(undefined);
       });
 
       afterEach(() => {
@@ -397,7 +397,7 @@ describe('PostgresJs portable instrumentation', () => {
       it('only creates one span even when handle() is called multiple times', async () => {
         const mockSpan = { setAttribute: vi.fn(), setAttributes: vi.fn(), end: vi.fn() };
         const startSpanManualSpy = vi
-          .spyOn(SentryCore, 'startSpanManual')
+          .spyOn(MyTraceLightCore, 'startSpanManual')
           .mockImplementation((_opts, callback) => callback(mockSpan as any, () => {}));
 
         const originalHandle = vi.fn().mockResolvedValue([]);

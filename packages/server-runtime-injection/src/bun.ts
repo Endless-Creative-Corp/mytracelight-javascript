@@ -1,8 +1,8 @@
-import { debug, GLOBAL_OBJ, parseSemver } from '@sentry/core';
+import { debug, GLOBAL_OBJ, parseSemver } from '@mytracelight/core';
 import { readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { SENTRY_RUNTIME_INSTRUMENTATIONS } from '@sentry/server-utils/orchestrion/config';
+import { MYTRACELIGHT_RUNTIME_INSTRUMENTATIONS } from '@mytracelight/server-utils/orchestrion/config';
 import { create } from '@apm-js-collab/code-transformer';
 import { emitDiagnostics } from '@apm-js-collab/tracing-hooks/lib/diagnostics.js';
 import getPackageVersion from '@apm-js-collab/tracing-hooks/lib/get-package-version.js';
@@ -35,19 +35,19 @@ function hasBunRuntimePlugins(bunVersion: string): boolean {
  * transform runs in a runtime `Bun.plugin()`, and each module it transforms reports itself through
  * the same diagnostics hook as on Node.
  *
- * `@sentry/bun` calls this in `init()`, where it only reaches modules imported after `init()`, and
- * in its `@sentry/bun/import` preload, which also reaches the static imports of the entry module.
+ * `@mytracelight/bun` calls this in `init()`, where it only reaches modules imported after `init()`, and
+ * in its `@mytracelight/bun/import` preload, which also reaches the static imports of the entry module.
  * It does nothing outside of Bun, before Bun 1.4.6, and after the first call.
  */
 export function registerBunRuntimeInjection(): void {
-  const marker = (GLOBAL_OBJ.__SENTRY_ORCHESTRION__ ??= {});
+  const marker = (GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ ??= {});
   const bun = (globalThis as { Bun?: BunRuntime }).Bun;
   if (!bun || marker.runtime || marker.runtimeUnavailable) {
     return;
   }
 
   // `detectOrchestrionSetup()` warns at `init()` when no channels are injected at all, which is not
-  // the case for an app built with `@sentry/bun/plugin`.
+  // the case for an app built with `@mytracelight/bun/plugin`.
   if (!hasBunRuntimePlugins(bun.version)) {
     marker.runtimeUnavailable = true;
     debug.log('This Bun version cannot instrument modules at runtime; skipping diagnostics-channel injection.');
@@ -69,15 +69,15 @@ export function registerBunRuntimeInjection(): void {
 }
 
 function registerBunPlugin(bun: BunRuntime): void {
-  const matcher = create(SENTRY_RUNTIME_INSTRUMENTATIONS);
-  const names = [...new Set(SENTRY_RUNTIME_INSTRUMENTATIONS.map(config => config.module.name))].map(name =>
+  const matcher = create(MYTRACELIGHT_RUNTIME_INSTRUMENTATIONS);
+  const names = [...new Set(MYTRACELIGHT_RUNTIME_INSTRUMENTATIONS.map(config => config.module.name))].map(name =>
     name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
   );
   // oxlint-disable-next-line sdk/no-regexp-constructor -- built from escaped config values, not end user input
   const filter = new RegExp(`node_modules[/\\\\](?:${names.join('|')})[/\\\\].*\\.[cm]?js$`);
 
   bun.plugin({
-    name: 'sentry-orchestrion',
+    name: 'mytracelight-orchestrion',
     setup(build) {
       build.onLoad({ filter }, ({ path }) => {
         const url = pathToFileURL(path).href;

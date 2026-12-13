@@ -1,10 +1,10 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
 /**
- * This simulates an relatively new v7 SDK setting acs on the __SENTRY__ carrier.
+ * This simulates an relatively new v7 SDK setting acs on the __MYTRACELIGHT__ carrier.
  * see: https://github.com/getsentry/sentry-javascript/issues/12054
  */
-window.__SENTRY__ = {
+window.__MYTRACELIGHT__ = {
   acs: {
     getCurrentScope: () => {
       return 'scope';
@@ -12,8 +12,8 @@ window.__SENTRY__ = {
   },
 };
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
 });

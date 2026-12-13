@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
-test('Sends a pageload span to Sentry', async ({ page }) => {
+test('Sends a pageload span to MyTraceLight', async ({ page }) => {
   const requestStart = Number(process.hrtime.bigint());
   await page.goto('/');
   const traceId = (await page.locator('meta[name="sentry-trace"]').getAttribute('content'))?.split('-')[0];
@@ -17,7 +17,7 @@ test('Sends a pageload span to Sentry', async ({ page }) => {
   expect(await spanPromise).toBeDefined();
 });
 
-test('Sends a navigation span to Sentry', async ({ page }) => {
+test('Sends a navigation span to MyTraceLight', async ({ page }) => {
   const requestStart = Number(process.hrtime.bigint());
   await page.goto('/');
   const traceId = (await page.locator('meta[name="sentry-trace"]').getAttribute('content'))?.split('-')[0];
@@ -51,27 +51,27 @@ test('Sends a navigation span to Sentry', async ({ page }) => {
 test('Renders `sentry-trace` and `baggage` meta tags for the root route', async ({ page }) => {
   await page.goto('/');
 
-  const sentryTraceMetaTag = await page.waitForSelector('meta[name="sentry-trace"]', {
+  const mytracelightTraceMetaTag = await page.waitForSelector('meta[name="sentry-trace"]', {
     state: 'attached',
   });
   const baggageMetaTag = await page.waitForSelector('meta[name="baggage"]', {
     state: 'attached',
   });
 
-  expect(sentryTraceMetaTag).toBeTruthy();
+  expect(mytracelightTraceMetaTag).toBeTruthy();
   expect(baggageMetaTag).toBeTruthy();
 });
 
 test('Renders `sentry-trace` and `baggage` meta tags for a sub-route', async ({ page }) => {
   await page.goto('/user/123');
 
-  const sentryTraceMetaTag = await page.waitForSelector('meta[name="sentry-trace"]', {
+  const mytracelightTraceMetaTag = await page.waitForSelector('meta[name="sentry-trace"]', {
     state: 'attached',
   });
   const baggageMetaTag = await page.waitForSelector('meta[name="baggage"]', {
     state: 'attached',
   });
 
-  expect(sentryTraceMetaTag).toBeTruthy();
+  expect(mytracelightTraceMetaTag).toBeTruthy();
   expect(baggageMetaTag).toBeTruthy();
 });

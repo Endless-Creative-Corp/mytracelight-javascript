@@ -4,13 +4,13 @@ import {
   waitForStreamedSpan,
   getSpanOp,
   collectStreamedSpansUntilSegment,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 import { APP_NAME } from './constants';
 
 test.describe('route handler errors', () => {
   test('captures error with mechanism and trace correlation', async ({ baseURL }) => {
     const errorPromise = waitForError(APP_NAME, event => {
-      return event.exception?.values?.[0]?.value === 'This is a test error for Sentry!';
+      return event.exception?.values?.[0]?.value === 'This is a test error for MyTraceLight!';
     });
 
     const segmentPromise = waitForStreamedSpan(
@@ -29,7 +29,7 @@ test.describe('route handler errors', () => {
     expect(errorEvent.exception?.values).toHaveLength(1);
 
     const exception = errorEvent.exception?.values?.[0];
-    expect(exception?.value).toBe('This is a test error for Sentry!');
+    expect(exception?.value).toBe('This is a test error for MyTraceLight!');
     expect(exception?.mechanism).toEqual({
       handled: false,
       type: 'auto.http.hono.context_error',

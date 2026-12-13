@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { waitForTransaction } from '@sentry-internal/test-utils';
-import type { Span } from '@sentry/nuxt';
+import { waitForTransaction } from '@mytracelight-internal/test-utils';
+import type { Span } from '@mytracelight/nuxt';
 
 test('sends a pageload root span with a parameterized URL', async ({ page }) => {
   const transactionPromise = waitForTransaction('nuxt-4', async transactionEvent => {

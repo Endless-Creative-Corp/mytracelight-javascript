@@ -1,4 +1,4 @@
-import type { Span, WrappedFunction } from '@sentry/core';
+import type { Span, WrappedFunction } from '@mytracelight/core';
 import {
   captureException,
   fill,
@@ -15,7 +15,7 @@ import {
   startSpanManual,
   stringify,
   withScope,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import {
   GEN_AI_CONVERSATION_ID,
   GEN_AI_OPERATION_NAME,
@@ -124,7 +124,7 @@ function startSession(
   const start = (): { span: Span; firstResult: Promise<IteratorResult<unknown>> } =>
     withScope(scope => {
       // A tool shared between runners can't tell its session, so the id reaches its spans through the scope, unless
-      // the app set one with `Sentry.setConversationId()`.
+      // the app set one with `MyTraceLight.setConversationId()`.
       if (sessionId && !scope.getScopeData().conversationId && !getIsolationScope().getScopeData().conversationId) {
         scope.setConversationId(sessionId);
       }

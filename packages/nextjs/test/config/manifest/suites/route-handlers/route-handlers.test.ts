@@ -1,5 +1,5 @@
 import path from 'path';
-import { GLOBAL_OBJ } from '@sentry/core';
+import { GLOBAL_OBJ } from '@mytracelight/core';
 import { afterEach, describe, expect, test } from 'vitest';
 import { maybeParameterizeRoute } from '../../../../../src/common/utils/parameterization';
 import { createRouteManifest, getClientRouteManifest } from '../../../../../src/config/manifest/createRouteManifest';

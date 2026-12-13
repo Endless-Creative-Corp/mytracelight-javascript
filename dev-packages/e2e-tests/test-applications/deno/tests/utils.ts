@@ -1,5 +1,5 @@
-import { collectStreamedSpans, getSpanOp } from '@sentry-internal/test-utils';
-import type { SerializedStreamedSpan } from '@sentry/core';
+import { collectStreamedSpans, getSpanOp } from '@mytracelight-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight/core';
 
 // `Deno.serve` has no route information, so with span streaming the http.server segment is
 // named after the method only; the path lives in `url.path`.

@@ -1,6 +1,6 @@
-import type { SpanJSON } from '@sentry/core';
+import type { SpanJSON } from '@mytracelight/core';
 import { afterAll, expect, test } from 'vitest';
-import { assertSentryTransaction } from '../../../../utils/assertions';
+import { assertMyTraceLightTransaction } from '../../../../utils/assertions';
 import { cleanupChildProcesses, createRunner } from '../../../../utils/runner';
 
 afterAll(() => {
@@ -17,7 +17,7 @@ test('should report finished spans as children of the root transaction.', async 
         expect(rootSpanId).toEqual(expect.any(String));
         expect(span3Id).toEqual(expect.any(String));
 
-        assertSentryTransaction(transaction, {
+        assertMyTraceLightTransaction(transaction, {
           transaction: 'root_span',
           spans: [
             {

@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
-import { getSpanOp, waitForStreamedSpan, waitForStreamedSpans } from '@sentry-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan, waitForStreamedSpans } from '@mytracelight-internal/test-utils';
 
 const APP_NAME = 'create-remix-app-v2-non-vite';
 
 test.describe.configure({ mode: 'serial' });
 
-test('Sends a parameterized span name to Sentry', async ({ page }) => {
+test('Sends a parameterized span name to MyTraceLight', async ({ page }) => {
   const spanPromise = waitForStreamedSpan(APP_NAME, span => {
     return getSpanOp(span) === 'http.server' && span.is_segment && span.name === 'GET user/:id';
   });
@@ -18,7 +18,7 @@ test('Sends a parameterized span name to Sentry', async ({ page }) => {
   expect(span.attributes['http.route']?.value).toBe('user/:id');
 });
 
-test('Sends two linked spans (server & client) to Sentry', async ({ page }) => {
+test('Sends two linked spans (server & client) to MyTraceLight', async ({ page }) => {
   // Streamed spans are buffered before they flush, so spans from an earlier page load can still be
   // arriving here. The document advertises its own trace in the `sentry-trace` meta tag, so that is
   // what tells this page load's spans apart rather than the op or the URL.
@@ -31,8 +31,8 @@ test('Sends two linked spans (server & client) to Sentry', async ({ page }) => {
   await page.goto('/');
 
   // Remix injects the meta tag from inside the root loader, so the span it names is the loader span.
-  const sentryTrace = await page.getAttribute('meta[name="sentry-trace"]', 'content');
-  const [traceId, loaderSpanId] = (sentryTrace ?? '').split('-');
+  const mytracelightTrace = await page.getAttribute('meta[name="sentry-trace"]', 'content');
+  const [traceId, loaderSpanId] = (mytracelightTrace ?? '').split('-');
   expect(traceId).toMatch(/^[a-f0-9]{32}$/);
   expect(loaderSpanId).toMatch(/^[a-f0-9]{16}$/);
 

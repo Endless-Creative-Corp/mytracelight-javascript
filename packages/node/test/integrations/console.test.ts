@@ -2,18 +2,18 @@
 process.env.LAMBDA_TASK_ROOT = '/var/task';
 
 import { afterAll, describe, expect, it, vi } from 'vitest';
-import type { WrappedFunction } from '@sentry/core';
+import type { WrappedFunction } from '@mytracelight/core';
 import {
   addConsoleInstrumentationHandler,
   consoleSandbox,
   markFunctionWrapped,
   originalConsoleMethods,
   GLOBAL_OBJ,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { consoleIntegration } from '../../src/integrations/console';
 
 // Capture the real native method before any patches are installed.
-// This simulates external code doing `const log = console.log` before Sentry init.
+// This simulates external code doing `const log = console.log` before MyTraceLight init.
 // oxlint-disable-next-line no-console
 const nativeConsoleLog = console.log;
 
@@ -246,7 +246,7 @@ describe('consoleIntegration in Lambda (patchWithDefineProperty)', () => {
       handler.mockClear();
 
       // Simulate external code restoring a native method reference it captured
-      // before Sentry init — this should NOT clobber the wrapper.
+      // before MyTraceLight init — this should NOT clobber the wrapper.
       GLOBAL_OBJ.console.log = nativeConsoleLog;
 
       GLOBAL_OBJ.console.log('after restore to original');

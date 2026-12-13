@@ -1,4 +1,4 @@
-import { defineCloudflareOptions } from '@sentry/cloudflare';
+import { defineCloudflareOptions } from '@mytracelight/cloudflare';
 
 export default defineCloudflareOptions({
   dsn: 'https://username@domain/123',

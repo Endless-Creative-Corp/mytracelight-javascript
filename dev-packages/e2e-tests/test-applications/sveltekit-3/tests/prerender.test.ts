@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 import {
   PAGE_SERVER_RENDERING_AGE,
   PAGE_SERVER_RENDERING_TYPE,
@@ -12,30 +12,30 @@ function expectedRenderAge(pageloadStart: number, renderStart: number): number {
 }
 
 async function getRenderStart(page: Page): Promise<number> {
-  return Number(await page.locator('meta[name="sentry-render-start"]').getAttribute('content'));
+  return Number(await page.locator('meta[name="mytracelight-render-start"]').getAttribute('content'));
 }
 
-function sentryMetaTagNames(html: string): string[] {
+function mytracelightMetaTagNames(html: string): string[] {
   return [...html.matchAll(/<meta name="(sentry-[\w-]+|baggage)"/g)].map(match => match[1] ?? '');
 }
 
 const VERCEL_ISR_HEADERS = { 'x-vercel-isr': '1' };
 
 [
-  { path: '/prerendered', kind: 'a prerendered page', expected: ['sentry-cache-origin', 'sentry-render-start'] },
+  { path: '/prerendered', kind: 'a prerendered page', expected: ['mytracelight-cache-origin', 'mytracelight-render-start'] },
   { path: '/prerendered-shell', kind: 'a prerendered client-side shell', expected: [] },
   { path: '/', kind: 'a server-rendered page', expected: ['sentry-trace', 'baggage'] },
   {
     path: '/',
     headers: VERCEL_ISR_HEADERS,
     kind: 'a Vercel ISR render',
-    expected: ['sentry-cache-origin', 'sentry-render-start'],
+    expected: ['mytracelight-cache-origin', 'mytracelight-render-start'],
   },
 ].forEach(({ path, headers, kind, expected }) => {
-  test(`writes the expected Sentry meta tags into ${kind} (${path})`, async ({ request }) => {
+  test(`writes the expected MyTraceLight meta tags into ${kind} (${path})`, async ({ request }) => {
     const html = await (await request.get(path, { headers })).text();
 
-    expect(sentryMetaTagNames(html)).toEqual(expected);
+    expect(mytracelightMetaTagNames(html)).toEqual(expected);
   });
 });
 
@@ -103,7 +103,7 @@ test('marks the pageload of a Vercel ISR page as statically rendered and links t
     route => route.continue({ headers: { ...route.request().headers(), ...VERCEL_ISR_HEADERS } }),
   );
   await page.goto('/?test=vercel-isr');
-  const cacheOrigin = await page.locator('meta[name="sentry-cache-origin"]').getAttribute('content');
+  const cacheOrigin = await page.locator('meta[name="mytracelight-cache-origin"]').getAttribute('content');
   const [originTraceId, originSpanId] = cacheOrigin?.split('-') ?? [];
   const renderStart = await getRenderStart(page);
   const [originSpan, pageloadSpan] = await Promise.all([

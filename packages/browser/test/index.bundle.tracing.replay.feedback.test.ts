@@ -1,4 +1,4 @@
-import { consoleLoggingIntegrationShim, loggerShim, metricsShim } from '@sentry-internal/integration-shims';
+import { consoleLoggingIntegrationShim, loggerShim, metricsShim } from '@mytracelight-internal/integration-shims';
 import { describe, expect, it } from 'vitest';
 import {
   browserTracingCoreIntegration,

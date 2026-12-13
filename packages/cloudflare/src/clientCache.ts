@@ -1,7 +1,7 @@
-import { GLOBAL_OBJ } from '@sentry/core';
+import { GLOBAL_OBJ } from '@mytracelight/core';
 import type { CloudflareClient } from './client';
 
-const GLOBAL_CLIENT_KEY = '__SENTRY_CLOUDFLARE_CLIENT__' as const;
+const GLOBAL_CLIENT_KEY = '__MYTRACELIGHT_CLOUDFLARE_CLIENT__' as const;
 
 type GlobalWithCloudflareClient = typeof GLOBAL_OBJ & {
   [GLOBAL_CLIENT_KEY]?: CloudflareClient;

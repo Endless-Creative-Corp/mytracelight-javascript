@@ -1,4 +1,4 @@
-import { consoleSandbox, defineIntegration, isBrowser } from '@sentry/core';
+import { consoleSandbox, defineIntegration, isBrowser } from '@mytracelight/core';
 
 /**
  * This is a shim for the LaunchDarkly integration.
@@ -27,7 +27,7 @@ export function buildLaunchDarklyFlagUsedHandlerShim(): unknown {
   }
 
   return {
-    name: 'sentry-flag-auditor',
+    name: 'mytracelight-flag-auditor',
     type: 'flag-used',
     synchronous: true,
     method: () => null,

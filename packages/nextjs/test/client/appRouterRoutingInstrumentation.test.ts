@@ -7,16 +7,16 @@ import {
   URL_PATH,
 } from '@sentry/conventions/attributes';
 import { PAGELOAD } from '@sentry/conventions/op';
-import type { Client } from '@sentry/core';
-import type * as SentryCore from '@sentry/core';
-import type * as SentryReact from '@sentry/react';
+import type { Client } from '@mytracelight/core';
+import type * as MyTraceLightCore from '@mytracelight/core';
+import type * as MyTraceLightReact from '@mytracelight/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // Loaded for their side effect: `setup()` re-imports these for every test, and the first of
-// those imports also pays for transforming the whole `@sentry/react` graph. Charged to a test
+// those imports also pays for transforming the whole `@mytracelight/react` graph. Charged to a test
 // that ran into the 5s timeout on a loaded CI runner; charged to collection it is untimed.
 // Later imports only re-evaluate an already transformed graph, which is cheap.
-import '@sentry/core';
-import '@sentry/react';
+import '@mytracelight/core';
+import '@mytracelight/react';
 import '../../src/client/routing/appRouterRoutingInstrumentation';
 import '../../src/client/routing/appRouterPageloadInstrumentation';
 import type * as AppRouterInstrumentation from '../../src/client/routing/appRouterRoutingInstrumentation';
@@ -24,8 +24,8 @@ import type * as AppRouterPageload from '../../src/client/routing/appRouterPagel
 import type * as RouteProvider from '../../src/client/routing/routeProvider';
 import type { RouteManifest } from '../../src/config/manifest/types';
 
-type Core = typeof SentryCore;
-type React = typeof SentryReact;
+type Core = typeof MyTraceLightCore;
+type React = typeof MyTraceLightReact;
 type Instrumentation = typeof AppRouterInstrumentation;
 type PageloadInstrumentation = typeof AppRouterPageload;
 type RouteProviderModule = typeof RouteProvider;
@@ -79,11 +79,11 @@ async function setup(traceLifecycle: 'stream' | 'static'): Promise<{
   pageload: PageloadInstrumentation;
 }> {
   vi.resetModules();
-  const core: Core = await import('@sentry/core');
+  const core: Core = await import('@mytracelight/core');
   // The scopes live on a global carrier that `vi.resetModules()` keeps, so the active span of an
   // earlier test would otherwise become the parent of the spans of this one.
-  core.getMainCarrier().__SENTRY__ = undefined;
-  const react: React = await import('@sentry/react');
+  core.getMainCarrier().__MYTRACELIGHT__ = undefined;
+  const react: React = await import('@mytracelight/react');
   const instrumentation: Instrumentation = await import('../../src/client/routing/appRouterRoutingInstrumentation');
   const pageload: PageloadInstrumentation = await import('../../src/client/routing/appRouterPageloadInstrumentation');
   const routeProvider: RouteProviderModule = await import('../../src/client/routing/routeProvider');
@@ -314,7 +314,7 @@ describe('appRouterInstrumentNavigation with basePath', () => {
 describe('appRouterInstrumentPageLoad', () => {
   const originalReadyState = Object.getOwnPropertyDescriptor(Document.prototype, 'readyState');
   const PRERENDER_TRACE_ID = '11111111111111111111111111111111';
-  const PRERENDER_SENTRY_TRACE = `${PRERENDER_TRACE_ID}-1111111111111111-1`;
+  const PRERENDER_MYTRACELIGHT_TRACE = `${PRERENDER_TRACE_ID}-1111111111111111-1`;
   const PRERENDER_LINK = {
     trace_id: PRERENDER_TRACE_ID,
     span_id: '1111111111111111',
@@ -405,7 +405,7 @@ describe('appRouterInstrumentPageLoad', () => {
   it('starts a new trace for a static page and links the prerender as cache origin', async () => {
     const { core, pageload } = await setup('static');
     setReadyState('complete');
-    appendMeta(document.head, 'sentry-cache-origin', PRERENDER_SENTRY_TRACE);
+    appendMeta(document.head, 'mytracelight-cache-origin', PRERENDER_MYTRACELIGHT_TRACE);
 
     pageload.appRouterInstrumentPageLoad(core.getClient()!);
 
@@ -421,7 +421,7 @@ describe('appRouterInstrumentPageLoad', () => {
   it('continues the server trace of a resumed cached shell and links the prerender as cache origin', async () => {
     const { core, pageload } = await setup('static');
     setReadyState('complete');
-    appendMeta(document.head, 'sentry-cache-origin', PRERENDER_SENTRY_TRACE);
+    appendMeta(document.head, 'mytracelight-cache-origin', PRERENDER_MYTRACELIGHT_TRACE);
     appendMeta(document.body, 'sentry-trace', '22222222222222222222222222222222-2222222222222222-1');
 
     pageload.appRouterInstrumentPageLoad(core.getClient()!);
@@ -435,7 +435,7 @@ describe('appRouterInstrumentPageLoad', () => {
 
   it('links the prerender without a type when a navigation starts the pageload before the resumed part', async () => {
     const { core, pageload } = await setup('static');
-    appendMeta(document.head, 'sentry-cache-origin', PRERENDER_SENTRY_TRACE);
+    appendMeta(document.head, 'mytracelight-cache-origin', PRERENDER_MYTRACELIGHT_TRACE);
 
     pageload.appRouterInstrumentPageLoad(core.getClient()!);
     pageload.settlePendingPageloadWait();
@@ -455,7 +455,7 @@ describe('appRouterInstrumentPageLoad', () => {
         ],
       } as unknown as PerformanceEntry,
     ]);
-    appendMeta(document.head, 'sentry-cache-origin', PRERENDER_SENTRY_TRACE);
+    appendMeta(document.head, 'mytracelight-cache-origin', PRERENDER_MYTRACELIGHT_TRACE);
 
     pageload.appRouterInstrumentPageLoad(core.getClient()!);
 
@@ -482,7 +482,7 @@ describe('appRouterInstrumentPageLoad', () => {
         ],
       } as unknown as PerformanceEntry,
     ]);
-    appendMeta(document.head, 'sentry-cache-origin', PRERENDER_SENTRY_TRACE);
+    appendMeta(document.head, 'mytracelight-cache-origin', PRERENDER_MYTRACELIGHT_TRACE);
 
     pageload.appRouterInstrumentPageLoad(core.getClient()!);
     const span = core.getActiveSpan()!;

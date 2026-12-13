@@ -3,12 +3,12 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { CACHE_GET, CACHE_PUT, CACHE_REMOVE, HANDLER, HTTP_SERVER, MIDDLEWARE } from '@sentry/conventions/op';
-import type { Client, StreamedSpanJSON } from '@sentry/core';
-import { createTransport, getCurrentScope, spanToJSON, startNewTrace, startSpan } from '@sentry/core';
+import type { Client, StreamedSpanJSON } from '@mytracelight/core';
+import { createTransport, getCurrentScope, spanToJSON, startNewTrace, startSpan } from '@mytracelight/core';
 import { defineHandler, H3 } from 'nitro/h3';
 import type { Driver, Storage } from 'unstorage';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { wrapMiddlewareHandlerWithSentry } from '../../src/runtime/hooks/wrapMiddlewareHandler';
+import { wrapMiddlewareHandlerWithMyTraceLight } from '../../src/runtime/hooks/wrapMiddlewareHandler';
 import { createStoragePlugin } from '../../src/runtime/utils/instrumentStorage';
 import { init } from '../../src/server';
 
@@ -69,7 +69,7 @@ describe('Nuxt server SDK with the Nitro v3 tracing channels on', () => {
     );
 
     const nuxtClient = init({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       tracesSampleRate: 1,
       transport: () => createTransport({ recordDroppedEvent: () => undefined }, () => Promise.resolve({})),
     });
@@ -86,7 +86,7 @@ describe('Nuxt server SDK with the Nitro v3 tracing channels on', () => {
 
     app = new H3();
     tracingPlugin()(app);
-    app.use(defineHandler(wrapMiddlewareHandlerWithSentry(() => undefined, 'auth')));
+    app.use(defineHandler(wrapMiddlewareHandlerWithMyTraceLight(() => undefined, 'auth')));
     app.get('/api/sessions/:id', async event => {
       const key = `sessions:${event.context.params?.id}`;
       await tracedStorage.setItem(key, { user: 'ada' });

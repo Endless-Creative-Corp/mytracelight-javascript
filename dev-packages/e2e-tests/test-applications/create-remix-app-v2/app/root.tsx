@@ -10,32 +10,32 @@ import {
   useLoaderData,
   useRouteError,
 } from '@remix-run/react';
-import { captureRemixErrorBoundaryError, withSentry } from '@sentry/remix';
-import type { SentryMetaArgs } from '@sentry/remix';
+import { captureRemixErrorBoundaryError, withMyTraceLight } from '@mytracelight/remix';
+import type { MyTraceLightMetaArgs } from '@mytracelight/remix';
 
 export const links: LinksFunction = () => [...(cssBundleHref ? [{ rel: 'stylesheet', href: cssBundleHref }] : [])];
 
 export const loader = () => {
   return json({
     ENV: {
-      SENTRY_DSN: process.env.E2E_TEST_DSN,
+      MYTRACELIGHT_DSN: process.env.E2E_TEST_DSN,
       E2E_TEST_TRACE_LIFECYCLE: process.env.E2E_TEST_TRACE_LIFECYCLE,
     },
   });
 };
 
-export const meta = ({ data }: SentryMetaArgs<MetaFunction<typeof loader>>) => {
+export const meta = ({ data }: MyTraceLightMetaArgs<MetaFunction<typeof loader>>) => {
   return [
     {
       env: data.ENV,
     },
     {
       name: 'sentry-trace',
-      content: data.sentryTrace,
+      content: data.mytracelightTrace,
     },
     {
       name: 'baggage',
-      content: data.sentryBaggage,
+      content: data.mytracelightBaggage,
     },
   ];
 };
@@ -53,7 +53,7 @@ export function ErrorBoundary() {
 }
 
 function App() {
-  const { ENV } = useLoaderData() as { ENV: { SENTRY_DSN: string } };
+  const { ENV } = useLoaderData() as { ENV: { MYTRACELIGHT_DSN: string } };
 
   return (
     <html lang="en">
@@ -78,4 +78,4 @@ function App() {
   );
 }
 
-export default withSentry(App);
+export default withMyTraceLight(App);

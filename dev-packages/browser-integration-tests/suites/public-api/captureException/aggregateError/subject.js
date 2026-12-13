@@ -9,5 +9,5 @@ try {
 
   throw aggregateError;
 } catch (err) {
-  Sentry.captureException(err);
+  MyTraceLight.captureException(err);
 }

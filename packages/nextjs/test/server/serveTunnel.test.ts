@@ -1,4 +1,4 @@
-import * as SentryNode from '@sentry/node';
+import * as MyTraceLightNode from '@mytracelight/node';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { serveTunnelIntegration } from '../../src/server';
 
@@ -16,7 +16,7 @@ describe('serveTunnelIntegration', () => {
   ] as const)('sets interception correctly for %s', (_description, vercel, environment, options, intercept) => {
     vi.stubEnv('VERCEL', vercel);
     vi.stubEnv('VERCEL_ENV', environment);
-    const nodeServeTunnelIntegration = vi.spyOn(SentryNode, 'serveTunnelIntegration');
+    const nodeServeTunnelIntegration = vi.spyOn(MyTraceLightNode, 'serveTunnelIntegration');
 
     serveTunnelIntegration(options);
 

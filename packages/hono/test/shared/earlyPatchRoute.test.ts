@@ -1,10 +1,10 @@
-import * as SentryCore from '@sentry/core';
-import { applyHonoPatches as applyPatches, earlyPatchHono } from '@sentry/server-utils';
+import * as MyTraceLightCore from '@mytracelight/core';
+import { applyHonoPatches as applyPatches, earlyPatchHono } from '@mytracelight/server-utils';
 import { Hono } from 'hono';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@sentry/core', async () => {
-  const actual = await vi.importActual('@sentry/core');
+vi.mock('@mytracelight/core', async () => {
+  const actual = await vi.importActual('@mytracelight/core');
   return {
     ...actual,
     startInactiveSpan: vi.fn((_opts: unknown) => ({
@@ -16,13 +16,13 @@ vi.mock('@sentry/core', async () => {
   };
 });
 
-const startSpanMock = SentryCore.startSpan as ReturnType<typeof vi.fn>;
+const startSpanMock = MyTraceLightCore.startSpan as ReturnType<typeof vi.fn>;
 
 const honoBaseProto = Object.getPrototypeOf(Hono.prototype) as { route: (path: string, app: unknown) => unknown };
 const originalRoute = honoBaseProto.route;
 
 // `earlyPatchHono` installs the `HonoBase.prototype.route` hook at import time, before any
-// `sentry()`/`applyHonoPatches` runs, so sub-apps mounted early are still collected.
+// `mytracelight()`/`applyHonoPatches` runs, so sub-apps mounted early are still collected.
 earlyPatchHono(Hono);
 
 describe('earlyPatchHono (two-phase prototype hook)', () => {

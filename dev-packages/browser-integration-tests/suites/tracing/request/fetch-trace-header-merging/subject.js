@@ -7,12 +7,12 @@ fetchPojo.addEventListener('click', () => {
   };
 
   // Make two fetch requests that reuse the same fetch object
-  Sentry.startSpan({ name: 'does-not-matter-1' }, () =>
-    fetch('http://sentry-test-site.example/fetch-pojo', fetchOptions)
+  MyTraceLight.startSpan({ name: 'does-not-matter-1' }, () =>
+    fetch('http://mytracelight-test-site.example/fetch-pojo', fetchOptions)
       .then(res => res.text())
       .then(() =>
-        Sentry.startSpan({ name: 'does-not-matter-2' }, () =>
-          fetch('http://sentry-test-site.example/fetch-pojo', fetchOptions),
+        MyTraceLight.startSpan({ name: 'does-not-matter-2' }, () =>
+          fetch('http://mytracelight-test-site.example/fetch-pojo', fetchOptions),
         ),
       ),
   );
@@ -27,12 +27,12 @@ fetchArray.addEventListener('click', () => {
   };
 
   // Make two fetch requests that reuse the same fetch object
-  Sentry.startSpan({ name: 'does-not-matter-1' }, () =>
-    fetch('http://sentry-test-site.example/fetch-array', fetchOptions)
+  MyTraceLight.startSpan({ name: 'does-not-matter-1' }, () =>
+    fetch('http://mytracelight-test-site.example/fetch-array', fetchOptions)
       .then(res => res.text())
       .then(() =>
-        Sentry.startSpan({ name: 'does-not-matter-2' }, () =>
-          fetch('http://sentry-test-site.example/fetch-array', fetchOptions),
+        MyTraceLight.startSpan({ name: 'does-not-matter-2' }, () =>
+          fetch('http://mytracelight-test-site.example/fetch-array', fetchOptions),
         ),
       ),
   );
@@ -47,12 +47,12 @@ fetchHeaders.addEventListener('click', () => {
   };
 
   // Make two fetch requests that reuse the same fetch object
-  Sentry.startSpan({ name: 'does-not-matter-1' }, () =>
-    fetch('http://sentry-test-site.example/fetch-headers', fetchOptions)
+  MyTraceLight.startSpan({ name: 'does-not-matter-1' }, () =>
+    fetch('http://mytracelight-test-site.example/fetch-headers', fetchOptions)
       .then(res => res.text())
       .then(() =>
-        Sentry.startSpan({ name: 'does-not-matter-2' }, () =>
-          fetch('http://sentry-test-site.example/fetch-headers', fetchOptions),
+        MyTraceLight.startSpan({ name: 'does-not-matter-2' }, () =>
+          fetch('http://mytracelight-test-site.example/fetch-headers', fetchOptions),
         ),
       ),
   );

@@ -60,7 +60,7 @@ describe('createVueRouteProvider', () => {
     expect(provider.resolveRoute(new URL('https://example.com/users/42'))).toBe('/users/:id');
   });
 
-  it('picks the router up late, since `app.use(router)` may run after `Sentry.init`', () => {
+  it('picks the router up late, since `app.use(router)` may run after `MyTraceLight.init`', () => {
     let router: ReturnType<typeof v4Router> | undefined;
     const provider = createVueRouteProvider(() => router);
 

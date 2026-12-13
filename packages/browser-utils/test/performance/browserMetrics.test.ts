@@ -1,6 +1,6 @@
 import { _HTTP_RESPONSE_DELIVERY_TYPE, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import type { Span, SpanAttributes } from '@sentry/core';
-import { getClient, getMainCarrier, SentrySpan, setCurrentClient, spanToJSON } from '@sentry/core';
+import type { Span, SpanAttributes } from '@mytracelight/core';
+import { getClient, getMainCarrier, MyTraceLightSpan, setCurrentClient, spanToJSON } from '@mytracelight/core';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   _addNavigationSpans,
@@ -43,7 +43,7 @@ function mockPerformanceResourceTiming(
 describe('addWebVitalsToSpan', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
 
     const client = new TestClient(
       getDefaultClientOptions({
@@ -114,7 +114,7 @@ describe('addWebVitalsToSpan', () => {
     cleanupWebVitals();
 
     vi.stubGlobal('addEventListener', undefined);
-    const spanWithPendingMeasurements = new SentrySpan({ op: 'pageload', name: '/', sampled: true });
+    const spanWithPendingMeasurements = new MyTraceLightSpan({ op: 'pageload', name: '/', sampled: true });
     addWebVitalsToSpan(spanWithPendingMeasurements, {
       recordClsOnPageloadSpan: true,
       recordLcpOnPageloadSpan: true,
@@ -123,7 +123,7 @@ describe('addWebVitalsToSpan', () => {
 
     vi.stubGlobal('addEventListener', vi.fn());
 
-    const nextPageloadSpan = new SentrySpan({ op: 'pageload', name: '/', sampled: true });
+    const nextPageloadSpan = new MyTraceLightSpan({ op: 'pageload', name: '/', sampled: true });
     addWebVitalsToSpan(nextPageloadSpan, {
       recordClsOnPageloadSpan: true,
       recordLcpOnPageloadSpan: true,
@@ -136,7 +136,7 @@ describe('addWebVitalsToSpan', () => {
 });
 
 describe('_addResourceSpans', () => {
-  const span = new SentrySpan({ op: 'pageload', name: '/', sampled: true });
+  const span = new MyTraceLightSpan({ op: 'pageload', name: '/', sampled: true });
 
   beforeAll(() => {
     setGlobalLocation(mockWindowLocation);
@@ -147,7 +147,7 @@ describe('_addResourceSpans', () => {
   });
 
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
 
     const client = new TestClient(
       getDefaultClientOptions({
@@ -639,7 +639,7 @@ describe('_addResourceSpans', () => {
 });
 
 describe('_addNavigationSpans', () => {
-  const pageloadSpan = new SentrySpan({ op: 'pageload', name: '/', sampled: true });
+  const pageloadSpan = new MyTraceLightSpan({ op: 'pageload', name: '/', sampled: true });
 
   beforeAll(() => {
     setGlobalLocation(mockWindowLocation);
@@ -650,7 +650,7 @@ describe('_addNavigationSpans', () => {
   });
 
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
 
     const client = new TestClient(
       getDefaultClientOptions({
@@ -861,10 +861,10 @@ describe('_addNavigationSpans', () => {
 });
 
 describe('_addPaintSpan', () => {
-  const pageloadSpan = new SentrySpan({ op: 'pageload', name: '/', sampled: true });
+  const pageloadSpan = new MyTraceLightSpan({ op: 'pageload', name: '/', sampled: true });
 
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
 
     const client = new TestClient(getDefaultClientOptions({ tracesSampleRate: 1 }));
     setCurrentClient(client);

@@ -1,4 +1,4 @@
-import { setCurrentClient, spanToJSON } from '@sentry/core';
+import { setCurrentClient, spanToJSON } from '@mytracelight/core';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createSpanFromMessage } from '../../../src/integrations/vercel-ai/vercel-ai-dc-subscriber';
 import { getDefaultTestClientOptions, TestClient } from '../../mocks/client';
@@ -6,7 +6,7 @@ import { getDefaultTestClientOptions, TestClient } from '../../mocks/client';
 function setupClient(traceLifecycle: 'static' | 'stream'): void {
   const client = new TestClient(
     getDefaultTestClientOptions({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       tracesSampleRate: 1,
       traceLifecycle,
     }),

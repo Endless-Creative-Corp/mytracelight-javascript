@@ -1,4 +1,4 @@
-import { getPlaywrightConfig } from '@sentry-internal/test-utils';
+import { getPlaywrightConfig } from '@mytracelight-internal/test-utils';
 import { RUNTIME, type Runtime } from './tests/constants';
 
 const testEnv = process.env.TEST_ENV;

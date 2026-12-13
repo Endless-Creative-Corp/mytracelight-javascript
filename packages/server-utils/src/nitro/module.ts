@@ -1,21 +1,21 @@
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { BuildTimeOptionsBase } from '@sentry/core';
-import { stringifyForCodeInjection } from '@sentry/core';
-import { sentryOrchestrionPlugin } from '../orchestrion/bundler/rollup';
+import type { BuildTimeOptionsBase } from '@mytracelight/core';
+import { stringifyForCodeInjection } from '@mytracelight/core';
+import { mytracelightOrchestrionPlugin } from '../orchestrion/bundler/rollup';
 import type { CreateNitroBuildPluginManager } from './sourceMaps';
 import { setupNitroSourceMaps } from './sourceMaps';
 
 /**
- * Options of the Sentry Nitro module. `Sentry.init()` options go in `sentry.server.config.ts`.
+ * Options of the MyTraceLight Nitro module. `MyTraceLight.init()` options go in `mytracelight.server.config.ts`.
  */
-export type SentryNitroOptions = Pick<
+export type MyTraceLightNitroOptions = Pick<
   BuildTimeOptionsBase,
   | 'org'
   | 'project'
   | 'authToken'
-  | 'sentryUrl'
+  | 'mytracelightUrl'
   | 'headers'
   | 'telemetry'
   | 'silent'
@@ -26,11 +26,11 @@ export type SentryNitroOptions = Pick<
   | 'buildTimeInstrumentation'
 > & {
   /**
-   * The file that calls `Sentry.init()` on the server, relative to Nitro's root directory. The module imports it
+   * The file that calls `MyTraceLight.init()` on the server, relative to Nitro's root directory. The module imports it
    * from a Nitro plugin that runs before every other plugin. Set to `false` to import nothing, for example when
-   * `Sentry.init()` runs elsewhere.
+   * `MyTraceLight.init()` runs elsewhere.
    *
-   * @default `sentry.server.config.{ts,js,mjs,cjs,mts,cts}` in Nitro's root directory, when it exists
+   * @default `mytracelight.server.config.{ts,js,mjs,cjs,mts,cts}` in Nitro's root directory, when it exists
    */
   serverConfigFile?: string | false;
 };
@@ -59,7 +59,7 @@ export interface NitroLike {
     output: { serverDir: string };
     // The result of c12's `loadConfig`, which Nitro loads its config with: one layer per config source, such as the
     // overrides passed to `createNitro`, `nitro.config.ts` and presets, before Nitro merges in its defaults.
-    // A narrower `config` type fails TypeScript's weak type check for the `Nitro` that `@sentry/nuxt` passes in.
+    // A narrower `config` type fails TypeScript's weak type check for the `Nitro` that `@mytracelight/nuxt` passes in.
     _c12?: { layers?: Array<{ config?: object | null }> };
   };
   meta?: { version?: string };
@@ -72,50 +72,50 @@ export interface NitroLike {
 }
 
 /** A Nitro module, in the shape Nitro installs from `modules` or from the `nitro` property of a Vite plugin. */
-export interface SentryNitroModule {
+export interface MyTraceLightNitroModule {
   name: string;
   setup: (nitro: NitroLike) => void;
 }
 
-interface CreateSentryNitroModuleOptions {
+interface CreateMyTraceLightNitroModuleOptions {
   /**
-   * Set by `sentryVitePlugin`, whose instance wins over the ones in `modules`, and which adds the transform itself.
+   * Set by `mytracelightVitePlugin`, whose instance wins over the ones in `modules`, and which adds the transform itself.
    */
   installedBy?: 'module' | 'vite';
   /**
-   * `createSentryBuildPluginManager` from `@sentry/bundler-plugins/core`, which the module uploads source maps with.
-   * Without it, the module leaves source maps alone, as `sentryVitePlugin` needs, because it uploads them itself.
+   * `createMyTraceLightBuildPluginManager` from `@mytracelight/bundler-plugins/core`, which the module uploads source maps with.
+   * Without it, the module leaves source maps alone, as `mytracelightVitePlugin` needs, because it uploads them itself.
    */
   createBuildPluginManager?: CreateNitroBuildPluginManager;
 }
 
-interface SentryNitroInstance {
+interface MyTraceLightNitroInstance {
   // Nitro deep-clones its config, and with it the instances in `modules`, so they are told apart by this id.
   id: symbol;
   installedBy: 'module' | 'vite';
 }
 
 // `Symbol.for`, so that instances from different copies of the SDK recognize each other.
-const SENTRY_NITRO_INSTANCE = Symbol.for('sentry.nitro.instance');
+const MYTRACELIGHT_NITRO_INSTANCE = Symbol.for('sentry.nitro.instance');
 
-const RUNTIME_PLUGIN_ID = '#sentry/nitro-plugin';
-const SERVER_CONFIG_FILE_NAME = 'sentry.server.config';
+const RUNTIME_PLUGIN_ID = '#mytracelight/nitro-plugin';
+const SERVER_CONFIG_FILE_NAME = 'mytracelight.server.config';
 const SERVER_CONFIG_FILE_EXTENSIONS = ['ts', 'js', 'mjs', 'cjs', 'mts', 'cts'];
-// The names `sentryOrchestrionPlugin` returns, with and without `buildTimeInstrumentation`.
-const ORCHESTRION_PLUGIN_NAMES = ['code-transformer', 'sentry-orchestrion-disabled'];
+// The names `mytracelightOrchestrionPlugin` returns, with and without `buildTimeInstrumentation`.
+const ORCHESTRION_PLUGIN_NAMES = ['code-transformer', 'mytracelight-orchestrion-disabled'];
 
 /**
- * Creates the Sentry Nitro module. In one Nitro app, only one instance does anything; see {@link getActiveInstance}.
+ * Creates the MyTraceLight Nitro module. In one Nitro app, only one instance does anything; see {@link getActiveInstance}.
  */
-export function createSentryNitroModule(
-  options: SentryNitroOptions,
-  { installedBy = 'module', createBuildPluginManager }: CreateSentryNitroModuleOptions = {},
-): SentryNitroModule {
-  const instance: SentryNitroInstance = { id: Symbol('sentry.nitro.instance'), installedBy };
+export function createMyTraceLightNitroModule(
+  options: MyTraceLightNitroOptions,
+  { installedBy = 'module', createBuildPluginManager }: CreateMyTraceLightNitroModuleOptions = {},
+): MyTraceLightNitroModule {
+  const instance: MyTraceLightNitroInstance = { id: Symbol('sentry.nitro.instance'), installedBy };
 
   return {
-    name: 'sentry',
-    [SENTRY_NITRO_INSTANCE]: instance,
+    name: 'mytracelight',
+    [MYTRACELIGHT_NITRO_INSTANCE]: instance,
     setup(nitro) {
       const activeInstance = getActiveInstance(nitro, instance);
       if (activeInstance.id !== instance.id) {
@@ -134,22 +134,22 @@ export function createSentryNitroModule(
         setupNitroSourceMaps(nitro, options, createBuildPluginManager);
       }
     },
-  } as SentryNitroModule;
+  } as MyTraceLightNitroModule;
 }
 
-function getInstance(mod: unknown): SentryNitroInstance | undefined {
+function getInstance(mod: unknown): MyTraceLightNitroInstance | undefined {
   if (!mod || (typeof mod !== 'object' && typeof mod !== 'function')) {
     return undefined;
   }
-  return (mod as { [SENTRY_NITRO_INSTANCE]?: SentryNitroInstance })[SENTRY_NITRO_INSTANCE];
+  return (mod as { [MYTRACELIGHT_NITRO_INSTANCE]?: MyTraceLightNitroInstance })[MYTRACELIGHT_NITRO_INSTANCE];
 }
 
 /**
- * The instance that sets Sentry up for this Nitro app: the one a Vite plugin installed, otherwise the first one in
+ * The instance that sets MyTraceLight up for this Nitro app: the one a Vite plugin installed, otherwise the first one in
  * `modules`. Nitro's Vite plugin appends the `nitro` module of each Vite plugin to `modules` before Nitro installs
  * any, so every instance sees all of them. Options are never merged.
  */
-function getActiveInstance(nitro: NitroLike, self: SentryNitroInstance): SentryNitroInstance {
+function getActiveInstance(nitro: NitroLike, self: MyTraceLightNitroInstance): MyTraceLightNitroInstance {
   const instances = (nitro.options.modules ?? []).map(getInstance).filter(instance => instance !== undefined);
   if (!instances.some(instance => instance.id === self.id)) {
     instances.push(self);
@@ -157,13 +157,13 @@ function getActiveInstance(nitro: NitroLike, self: SentryNitroInstance): SentryN
   return instances.find(instance => instance.installedBy === 'vite') ?? instances[0] ?? self;
 }
 
-function duplicateInstanceWarning(active: SentryNitroInstance, self: SentryNitroInstance): string {
-  const activeName = active.installedBy === 'vite' ? '`sentryVitePlugin`' : 'the first `sentryNitro()` in `modules`';
+function duplicateInstanceWarning(active: MyTraceLightNitroInstance, self: MyTraceLightNitroInstance): string {
+  const activeName = active.installedBy === 'vite' ? '`mytracelightVitePlugin`' : 'the first `mytracelightNitro()` in `modules`';
   const removeHint =
     active.installedBy === 'vite' && self.installedBy === 'module'
-      ? ' Remove `sentryNitro()` from `modules` in your Nitro config.'
+      ? ' Remove `mytracelightNitro()` from `modules` in your Nitro config.'
       : '';
-  return `[Sentry] Sentry is set up more than once in this Nitro app. Only ${activeName} sets it up, with its own options; this instance does nothing.${removeHint}`;
+  return `[MyTraceLight] MyTraceLight is set up more than once in this Nitro app. Only ${activeName} sets it up, with its own options; this instance does nothing.${removeHint}`;
 }
 
 /**
@@ -184,7 +184,7 @@ function enableNitroTracingChannels(nitro: NitroLike): void {
 }
 
 /**
- * Registers the Sentry runtime plugin as the first Nitro plugin. It imports the server config, so `Sentry.init()`
+ * Registers the MyTraceLight runtime plugin as the first Nitro plugin. It imports the server config, so `MyTraceLight.init()`
  * runs before the other plugins load, and then captures the errors of the app and its tasks.
  *
  * The plugin is a virtual module, so it is always bundled and can import Nitro's virtual modules. The server config
@@ -198,9 +198,9 @@ function registerRuntimePlugin(nitro: NitroLike, serverConfigFile: string | fals
     [
       importedConfigFile ? `import ${stringifyForCodeInjection(importedConfigFile)};` : '',
       'import { tasks } from "#nitro/virtual/tasks";',
-      `import { setupSentryNitroApp } from ${stringifyForCodeInjection(getRuntimePluginPath())};`,
-      'export default function sentryNitroPlugin(nitroApp) {',
-      '  setupSentryNitroApp(nitroApp, tasks);',
+      `import { setupMyTraceLightNitroApp } from ${stringifyForCodeInjection(getRuntimePluginPath())};`,
+      'export default function mytracelightNitroPlugin(nitroApp) {',
+      '  setupMyTraceLightNitroApp(nitroApp, tasks);',
       '}',
       '',
     ].join('\n');
@@ -208,7 +208,7 @@ function registerRuntimePlugin(nitro: NitroLike, serverConfigFile: string | fals
 }
 
 // An absolute path, because the app depends on an SDK package, and under pnpm it can't resolve the transitive
-// `@sentry/server-utils` from its root.
+// `@mytracelight/server-utils` from its root.
 function getRuntimePluginPath(): string {
   return resolve(dirname(fileURLToPath(import.meta.url)), '../integrations/nitro/runtimePlugin.js').replace(/\\/g, '/');
 }
@@ -227,7 +227,7 @@ function findServerConfigFile(nitro: NitroLike, serverConfigFile: string | undef
   }
 
   nitro.logger.warn(
-    `[Sentry] The \`serverConfigFile\` option points to \`${serverConfigFile}\`, but there is no file at \`${file}\`. Sentry will not be initialized on the server.`,
+    `[MyTraceLight] The \`serverConfigFile\` option points to \`${serverConfigFile}\`, but there is no file at \`${file}\`. MyTraceLight will not be initialized on the server.`,
   );
   return undefined;
 }
@@ -250,7 +250,7 @@ function addOrchestrionTransform(nitro: NitroLike): void {
     bundlerConfig => addOrchestrionPlugin(nitro, bundlerConfig),
     builder =>
       nitro.logger.warn(
-        `[Sentry] Sentry's code transform supports only the \`rollup\` and \`rolldown\` builders, so with the \`${builder}\` builder, the dependencies bundled into the server are not instrumented.`,
+        `[MyTraceLight] MyTraceLight's code transform supports only the \`rollup\` and \`rolldown\` builders, so with the \`${builder}\` builder, the dependencies bundled into the server are not instrumented.`,
       ),
   );
 }
@@ -291,12 +291,12 @@ function addOrchestrionPlugin(nitro: NitroLike, bundlerConfig: NitroBundlerConfi
   if (plugins.some(isOrchestrionPlugin)) {
     // A file transformed twice fails the build.
     nitro.logger.warn(
-      "[Sentry] Nitro's bundler config already has Sentry's code transform, for example from `sentryRollupPlugin` in `rollupConfig.plugins`. The `sentryNitro()` module does not add it again. Using `sentryNitro()` together with `sentryRollupPlugin` is not supported.",
+      "[MyTraceLight] Nitro's bundler config already has MyTraceLight's code transform, for example from `mytracelightRollupPlugin` in `rollupConfig.plugins`. The `mytracelightNitro()` module does not add it again. Using `mytracelightNitro()` together with `mytracelightRollupPlugin` is not supported.",
     );
     return;
   }
 
-  bundlerConfig.plugins = [...plugins, sentryOrchestrionPlugin()];
+  bundlerConfig.plugins = [...plugins, mytracelightOrchestrionPlugin()];
 }
 
 function flattenPlugins(plugins: unknown): unknown[] {

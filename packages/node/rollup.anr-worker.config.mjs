@@ -1,4 +1,4 @@
-import { makeBaseBundleConfig } from '@sentry-internal/rollup-utils';
+import { makeBaseBundleConfig } from '@mytracelight-internal/rollup-utils';
 
 export function createWorkerCodeBuilder(entry, outDir) {
   let base64Code;
@@ -7,7 +7,7 @@ export function createWorkerCodeBuilder(entry, outDir) {
     makeBaseBundleConfig({
       bundleType: 'node-worker',
       entrypoints: [entry],
-      licenseTitle: '@sentry/node',
+      licenseTitle: '@mytracelight/node',
       outputFileBase: () => 'worker-script.js',
       packageSpecificConfig: {
         output: {

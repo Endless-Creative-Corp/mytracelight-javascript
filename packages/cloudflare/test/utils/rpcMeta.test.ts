@@ -1,4 +1,4 @@
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { appendRpcMeta, extractRpcMeta } from '../../src/utils/rpcMeta';
 
@@ -9,7 +9,7 @@ describe('rpcMeta', () => {
 
   describe('appendRpcMeta', () => {
     it('appends meta with trace data when active trace exists', () => {
-      vi.spyOn(SentryCore, 'getTraceData').mockReturnValue({
+      vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
         'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
         baggage: 'sentry-environment=production',
       });
@@ -29,7 +29,7 @@ describe('rpcMeta', () => {
     });
 
     it('returns original args when no active trace', () => {
-      vi.spyOn(SentryCore, 'getTraceData').mockReturnValue({});
+      vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({});
 
       const args = ['arg1', 'arg2'];
       const result = appendRpcMeta(args);
@@ -38,7 +38,7 @@ describe('rpcMeta', () => {
     });
 
     it('returns original args when sentry-trace is empty', () => {
-      vi.spyOn(SentryCore, 'getTraceData').mockReturnValue({ 'sentry-trace': '' });
+      vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({ 'sentry-trace': '' });
 
       const args = ['arg1'];
       const result = appendRpcMeta(args);
@@ -47,7 +47,7 @@ describe('rpcMeta', () => {
     });
 
     it('appends meta to empty args', () => {
-      vi.spyOn(SentryCore, 'getTraceData').mockReturnValue({
+      vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
         'sentry-trace': 'abc-def-1',
         baggage: 'sentry-sample_rate=1.0',
       });
@@ -61,7 +61,7 @@ describe('rpcMeta', () => {
     });
 
     it('does not mutate original args array', () => {
-      vi.spyOn(SentryCore, 'getTraceData').mockReturnValue({
+      vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
         'sentry-trace': 'abc-def-1',
       });
 
@@ -138,7 +138,7 @@ describe('rpcMeta', () => {
     });
 
     it('round-trips with appendRpcMeta', () => {
-      vi.spyOn(SentryCore, 'getTraceData').mockReturnValue({
+      vi.spyOn(MyTraceLightCore, 'getTraceData').mockReturnValue({
         'sentry-trace': '12345678901234567890123456789012-1234567890123456-1',
         baggage: 'sentry-environment=production',
       });

@@ -1,7 +1,7 @@
 import { SENTRY_MESSAGE_TEMPLATE } from '@sentry/conventions/attributes';
 import { format } from 'node:util';
-import type { Log, LogSeverityLevel, ParameterizedString, Scope } from '@sentry/core';
-import { captureLogEvent } from '@sentry/core';
+import type { Log, LogSeverityLevel, ParameterizedString, Scope } from '@mytracelight/core';
+import { captureLogEvent } from '@mytracelight/core';
 
 /**
  * Additional metadata to capture the log with.

@@ -1,5 +1,5 @@
 import { DB_RESPONSE_RETURNED_ROWS } from '@sentry/conventions/attributes';
-import type { Span } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
 import { describe, expect, it, vi } from 'vitest';
 import { setMysqlReturnedRows } from '../../src/utils/returned-rows';
 

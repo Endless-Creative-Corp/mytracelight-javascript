@@ -1,5 +1,5 @@
-import { captureException, SPAN_STATUS_ERROR } from '@sentry/core';
-import type { Span } from '@sentry/core';
+import { captureException, SPAN_STATUS_ERROR } from '@mytracelight/core';
+import type { Span } from '@mytracelight/core';
 import type { GenAiSpanResult } from '../core/span-hooks';
 import { endStreamSpan, getErrorStatus } from '../core/utils';
 import { recordTimeToFirstChunk } from '../core/time-to-first-chunk';

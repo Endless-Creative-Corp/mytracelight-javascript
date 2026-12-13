@@ -17,19 +17,19 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.1",
     "@modelcontextprotocol/server": "2.3.1",
-    "@sentry/cloudflare": "file:../../packed/sentry-cloudflare-packed.tgz",
-    "@sentry/mcp": "file:../../packed/sentry-mcp-packed.tgz",
+    "@mytracelight/cloudflare": "file:../../packed/mytracelight-cloudflare-packed.tgz",
+    "@mytracelight/mcp": "file:../../packed/mytracelight-mcp-packed.tgz",
     "agents": "0.31.0",
     "zod": "^4.3.6"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260426.0",
     "@playwright/test": "1.64.1",
-    "@sentry-internal/test-utils": "file:../../packed/sentry-internal-test-utils-packed.tgz",
+    "@mytracelight-internal/test-utils": "file:../../packed/mytracelight-internal-test-utils-packed.tgz",
     "typescript": "^6.0.3",
     "wrangler": "^4.86.0"
   },
-  "sentryTest": {
+  "mytracelightTest": {
     "canaryVariants": [
       {
         "build-command": "pnpm test:build-canary",

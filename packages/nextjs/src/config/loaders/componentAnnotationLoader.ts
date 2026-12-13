@@ -3,7 +3,7 @@ import {
   componentAnnotationRule,
   createCallSiteRewriter,
   createTransformLoader,
-} from '@sentry/bundler-plugins/rewriter';
+} from '@mytracelight/bundler-plugins/rewriter';
 import type { LoaderThis } from './types';
 
 export type ComponentAnnotationLoaderOptions = {
@@ -25,10 +25,10 @@ const transformLoader = createTransformLoader<ComponentAnnotationLoaderOptions>(
 });
 
 /**
- * Turbopack loader that annotates React components with `data-sentry-component`,
- * `data-sentry-element`, and `data-sentry-source-file` attributes.
+ * Turbopack loader that annotates React components with `data-mytracelight-component`,
+ * `data-mytracelight-element`, and `data-mytracelight-source-file` attributes.
  *
- * This is the Turbopack equivalent of what `@sentry/bundler-plugins/webpack` does
+ * This is the Turbopack equivalent of what `@mytracelight/bundler-plugins/webpack` does
  * via the `reactComponentAnnotation` option.
  *
  * Options:

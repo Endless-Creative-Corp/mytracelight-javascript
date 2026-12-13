@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test';
-import { waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
 test.describe('Trace propagation', () => {
   test('should inject metatags in ssr pageload', async ({ page }) => {
     await page.goto('/');
 
-    const sentryTraceContent = await page.getAttribute('meta[name="sentry-trace"]', 'content');
-    expect(sentryTraceContent).toBeDefined();
-    expect(sentryTraceContent).toMatch(/^[a-f0-9]{32}-[a-f0-9]{16}-[01]$/);
+    const mytracelightTraceContent = await page.getAttribute('meta[name="sentry-trace"]', 'content');
+    expect(mytracelightTraceContent).toBeDefined();
+    expect(mytracelightTraceContent).toMatch(/^[a-f0-9]{32}-[a-f0-9]{16}-[01]$/);
 
     const baggageContent = await page.getAttribute('meta[name="baggage"]', 'content');
     expect(baggageContent).toBeDefined();

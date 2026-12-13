@@ -1,4 +1,4 @@
-const { withSentryConfig } = require('@sentry/nextjs/config');
+const { withMyTraceLightConfig } = require('@mytracelight/nextjs/config');
 
 // Simulate Vercel environment for cron monitoring tests
 process.env.VERCEL = '1';
@@ -6,7 +6,7 @@ process.env.VERCEL = '1';
 /** @type {import('next').NextConfig} */
 const nextConfig = {};
 
-module.exports = withSentryConfig(nextConfig, {
+module.exports = withMyTraceLightConfig(nextConfig, {
   silent: true,
   release: {
     name: 'foobar123',

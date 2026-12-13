@@ -1,12 +1,12 @@
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/browser';
-import { sentryTest } from '../../../../../utils/fixtures';
-import { getFirstSentryEnvelopeRequest } from '../../../../../utils/helpers';
+import type { Event } from '@mytracelight/browser';
+import { mytracelightTest } from '../../../../../utils/fixtures';
+import { getFirstMyTraceLightEnvelopeRequest } from '../../../../../utils/helpers';
 
-sentryTest('should record history changes as navigation breadcrumbs', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should record history changes as navigation breadcrumbs', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
-  const eventData = await getFirstSentryEnvelopeRequest<Event>(page, url);
+  const eventData = await getFirstMyTraceLightEnvelopeRequest<Event>(page, url);
 
   expect(eventData.breadcrumbs).toEqual([
     {

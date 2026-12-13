@@ -1,11 +1,11 @@
 import * as assert from 'node:assert/strict';
-import type { Envelope, ProfileChunkEnvelope } from '@sentry/core';
-import * as Sentry from '@sentry/node';
-import { nodeProfilingIntegration } from '@sentry/profiling-node';
+import type { Envelope, ProfileChunkEnvelope } from '@mytracelight/core';
+import * as MyTraceLight from '@mytracelight/node';
+import { nodeProfilingIntegration } from '@mytracelight/profiling-node';
 
 const sentEnvelopes: Envelope[] = [];
 
-Sentry.init({
+MyTraceLight.init({
   dsn: 'https://public@example.com/1',
   integrations: [nodeProfilingIntegration()],
   tracesSampleRate: 1,
@@ -21,10 +21,10 @@ Sentry.init({
 });
 
 async function main(): Promise<void> {
-  await Sentry.startSpan({ name: 'Precompile test' }, async () => {
+  await MyTraceLight.startSpan({ name: 'Precompile test' }, async () => {
     await new Promise(resolve => setTimeout(resolve, 1_000));
   });
-  await Sentry.flush(2_000);
+  await MyTraceLight.flush(2_000);
 
   const profileChunkEnvelopes = sentEnvelopes.filter(
     (envelope): envelope is ProfileChunkEnvelope => envelope[1][0]?.[0].type === 'profile_chunk',

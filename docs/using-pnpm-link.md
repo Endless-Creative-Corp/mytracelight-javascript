@@ -9,7 +9,7 @@ Angular), use [`yalc`](./using-yalc.md) instead.
 Build the SDK package and the packages it depends on. Run this in the root of the repo:
 
 ```sh
-pnpm run build:dev:filter @sentry/node # or any other SDK package
+pnpm run build:dev:filter @mytracelight/node # or any other SDK package
 ```
 
 ## Linking packages
@@ -17,12 +17,12 @@ pnpm run build:dev:filter @sentry/node # or any other SDK package
 In your test project, run `pnpm link` with the path to the SDK package:
 
 ```sh
-pnpm link /path/to/sentry-javascript/packages/node
+pnpm link /path/to/mytracelight-javascript/packages/node
 ```
 
-You only need to link the SDK package that your project imports. Its dependencies (e.g. `@sentry/core`) resolve from
+You only need to link the SDK package that your project imports. Its dependencies (e.g. `@mytracelight/core`) resolve from
 the monorepo, so they are also the local versions. If your project also imports a dependency directly (e.g.
-`@sentry/core`), that import still uses the version from the registry. Link that package too.
+`@mytracelight/core`), that import still uses the version from the registry. Link that package too.
 
 `pnpm link` adds a `link:` override to the `pnpm-workspace.yaml` of your test project. If the file does not exist,
 `pnpm link` creates it. Do not commit this override.
@@ -43,7 +43,7 @@ In your test project, run `pnpm unlink` with the package name. This removes the 
 registry version again.
 
 ```sh
-pnpm unlink @sentry/node
+pnpm unlink @mytracelight/node
 ```
 
 In pnpm 10, `pnpm unlink` shows "Nothing to unlink" and does not remove the override. Remove the override
@@ -53,10 +53,10 @@ for the package from `pnpm-workspace.yaml` manually, then run `pnpm install`.
 
 ### My test project still uses the registry version
 
-Make sure that `node_modules/@sentry/node` in your test project is a symlink to the monorepo:
+Make sure that `node_modules/@mytracelight/node` in your test project is a symlink to the monorepo:
 
 ```sh
-ls -la node_modules/@sentry/node
+ls -la node_modules/@mytracelight/node
 ```
 
 If you run Node.js or your bundler with `--preserve-symlinks`, dependencies resolve from the `node_modules` of your

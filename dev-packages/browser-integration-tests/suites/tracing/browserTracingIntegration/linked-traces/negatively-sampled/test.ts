@@ -1,21 +1,21 @@
 import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
 
-import { sentryTest } from '../../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../../utils/helpers';
 import { getSpanOp, waitForStreamedSpan } from '../../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('includes a span link to a previously negatively sampled span', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('includes a span link to a previously negatively sampled span', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
-  await sentryTest.step('Initial pageload', async () => {
+  await mytracelightTest.step('Initial pageload', async () => {
     // No span envelope expected here because this pageload span is sampled negatively!
     await page.goto(url);
   });
 
-  await sentryTest.step('Navigation', async () => {
+  await mytracelightTest.step('Navigation', async () => {
     const navigationSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'navigation');
     await page.goto(`${url}#foo`);
     const navigationSpan = await navigationSpanPromise;

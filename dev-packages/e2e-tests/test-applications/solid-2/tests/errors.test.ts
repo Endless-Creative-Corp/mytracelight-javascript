@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 
 test('captures an uncaught error', async ({ page }) => {
   const errorPromise = waitForError('solid-2', errorEvent => {

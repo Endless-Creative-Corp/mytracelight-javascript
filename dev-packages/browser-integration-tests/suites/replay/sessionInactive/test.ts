@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { getExpectedReplayEvent } from '../../../utils/replayEventTemplates';
 import {
   getFullRecordingSnapshots,
@@ -10,16 +10,16 @@ import {
   waitForReplayRequest,
 } from '../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
 // Session should be paused after 2s - keep in sync with init.js
 const SESSION_PAUSED = 2000;
 
-sentryTest('handles an inactive session', async ({ getLocalTestUrl, page, browserName }) => {
+mytracelightTest('handles an inactive session', async ({ getLocalTestUrl, page, browserName }) => {
   // webkit is a bit flakey here, the ids are sometimes off by <number of total
   // nodes>, so seems like there is a race condition with checkout?
   if (browserName === 'webkit') {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
   const reqPromise0 = waitForReplayRequest(page, 0);

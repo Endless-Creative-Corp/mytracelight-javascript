@@ -7,7 +7,7 @@ import type { InstrumentationConfig } from '../apmTypes';
  * `tracingChannelImport`, ...), which the custom-transforms map overrides by
  * name.
  */
-export const MODULE_REGISTRATION_TRANSFORM = 'sentryModuleRegistration';
+export const MODULE_REGISTRATION_TRANSFORM = 'mytracelightModuleRegistration';
 
 /**
  * Build a registration-only config for one file of a library whose tracing

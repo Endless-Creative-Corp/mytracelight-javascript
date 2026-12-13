@@ -5,12 +5,12 @@ import { getAbsoluteUrl } from '../../src/instrumentation/location';
 describe('getAbsoluteUrl', () => {
   beforeEach(() => {
     vi.stubGlobal('location', {
-      origin: 'https://sentry.io',
+      origin: 'https://mytracelight.my.id',
     });
   });
 
   it('returns the absolute URL when handed a relative URL', () => {
-    expect(getAbsoluteUrl('/foo')).toBe('https://sentry.io/foo');
+    expect(getAbsoluteUrl('/foo')).toBe('https://mytracelight.my.id/foo');
   });
 
   it('returns the original URL when handed a full URL', () => {
@@ -18,16 +18,16 @@ describe('getAbsoluteUrl', () => {
   });
 
   it('returns query params', () => {
-    expect(getAbsoluteUrl('/foo?bar=baz')).toBe('https://sentry.io/foo?bar=baz');
+    expect(getAbsoluteUrl('/foo?bar=baz')).toBe('https://mytracelight.my.id/foo?bar=baz');
   });
 
   it('returns fragments', () => {
-    expect(getAbsoluteUrl('/foo#bar')).toBe('https://sentry.io/foo#bar');
+    expect(getAbsoluteUrl('/foo#bar')).toBe('https://mytracelight.my.id/foo#bar');
   });
 
   it.each([
-    ['//foo/bar', 'https://sentry.io//foo/bar'],
-    ['//foo/bar?x=1#h', 'https://sentry.io//foo/bar?x=1#h'],
+    ['//foo/bar', 'https://mytracelight.my.id//foo/bar'],
+    ['//foo/bar?x=1#h', 'https://mytracelight.my.id//foo/bar?x=1#h'],
   ])('keeps the current origin for a path starting with `//` (%s)', (path, expected) => {
     expect(getAbsoluteUrl(path)).toBe(expected);
   });

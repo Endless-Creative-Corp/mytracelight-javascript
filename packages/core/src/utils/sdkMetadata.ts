@@ -86,9 +86,9 @@ export function applySdkMetadata(options: CoreOptions, name: string, names = [na
   const sdk = ((options._metadata = options._metadata || {}).sdk = options._metadata.sdk || {});
 
   if (!sdk.name) {
-    sdk.name = `sentry.javascript.${name}`;
+    sdk.name = `mytracelight.javascript.${name}`;
     sdk.packages = names.map(name => ({
-      name: `${source}:@sentry/${name}`,
+      name: `${source}:@mytracelight/${name}`,
       version: SDK_VERSION,
     }));
     sdk.version = SDK_VERSION;

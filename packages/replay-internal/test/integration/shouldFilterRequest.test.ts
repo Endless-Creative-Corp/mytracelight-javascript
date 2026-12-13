@@ -11,13 +11,13 @@ describe('Integration | shouldFilterRequest', () => {
     vi.resetModules();
   });
 
-  it('should not filter requests from non-Sentry ingest URLs', async () => {
+  it('should not filter requests from non-MyTraceLight ingest URLs', async () => {
     const { replay } = await mockSdk();
 
     expect(shouldFilterRequest(replay, 'https://example.com/foo')).toBe(false);
   });
 
-  it('should filter requests for Sentry ingest URLs', async () => {
+  it('should filter requests for MyTraceLight ingest URLs', async () => {
     const { replay } = await mockSdk();
 
     expect(shouldFilterRequest(replay, 'https://03031aa.ingest.f00.f00/api/129312/?sentry_key=123')).toBe(true);

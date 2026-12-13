@@ -4,7 +4,7 @@ import { resolveDataCollectionOptions } from '../../../../src/utils/data-collect
 import { vi } from 'vitest';
 
 /**
- * Creates a mock Sentry client with getDataCollectionOptions for use in MCP server tests.
+ * Creates a mock MyTraceLight client with getDataCollectionOptions for use in MCP server tests.
  * @param userInfo - Whether user identity data (IP, port) is collected. Default: true
  * @param mcp - The `dataCollection.mcp` setting. Defaults to match userInfo.
  * @param traceLifecycle - Whether spans are streamed or sent as transactions. Default: 'static'
@@ -37,7 +37,7 @@ export function createMockClient(
 }
 
 /**
- * Creates a mock Sentry client whose data collection options are resolved from `dataCollection`, as the real client does.
+ * Creates a mock MyTraceLight client whose data collection options are resolved from `dataCollection`, as the real client does.
  */
 export function createMockClientWithDataCollection(dataCollection: DataCollection): Client {
   return {
@@ -66,7 +66,7 @@ export function createMockMcpServer() {
 
 /**
  * Create a mock MCP server that simulates already having tools/resources/prompts registered
- * (i.e. wrapMcpServerWithSentry is called after registration). Mirrors the internal shape
+ * (i.e. wrapMcpServerWithMyTraceLight is called after registration). Mirrors the internal shape
  * used by McpServer v2: tools have an `executor`, resources/prompts have `readCallback`/`handler`.
  */
 export function createMockMcpServerWithPreregisteredHandlers() {
@@ -166,7 +166,7 @@ export function createMockSseTransport() {
  *
  * NodeStreamableHTTPServerTransport wraps WebStandardStreamableHTTPServerTransport and proxies
  * onmessage, onclose, onerror via getters/setters, while send delegates to the inner transport.
- * This causes the Sentry instrumentation to see different `this` values in onmessage vs send,
+ * This causes the MyTraceLight instrumentation to see different `this` values in onmessage vs send,
  * which is the bug we're testing the fix for.
  *
  * @see https://github.com/getsentry/sentry-mcp/issues/767

@@ -1,10 +1,10 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { envelopeRequestParser, shouldSkipTracingTest, waitForTransactionRequest } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('sets an inactive span active and adds child spans to it', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('sets an inactive span active and adds child spans to it', async ({ getLocalTestUrl, page }) => {
   const req = waitForTransactionRequest(page, e => e.transaction === 'checkout-flow');
 
   const url = await getLocalTestUrl({ testDir: __dirname });

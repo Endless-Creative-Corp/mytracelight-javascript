@@ -3,12 +3,12 @@ import { createORPCClient } from '@orpc/client';
 import { RPCLink } from '@orpc/client/fetch';
 import { createRouterClient, ORPCError, os } from '@orpc/server';
 import { RPCHandler } from '@orpc/server/node';
-import { sendPortToRunner } from '@sentry-internal/node-integration-tests';
+import { sendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 
 const find = os.handler(({ input }) => ({ name: input.name }));
 
 const flaky = os.handler(() => {
-  throw new Error('Sentry Handled Error');
+  throw new Error('MyTraceLight Handled Error');
 });
 
 const serverClient = createRouterClient({ planet: { find, flaky } });
@@ -25,14 +25,14 @@ const router = {
       }
     }),
     crash: os.handler(() => {
-      throw new Error('Sentry Test Error');
+      throw new Error('MyTraceLight Test Error');
     }),
     missing: os.handler(() => {
       throw new ORPCError('NOT_FOUND');
     }),
     stream: os.handler(async function* () {
       yield { count: 1 };
-      throw new Error('Sentry Stream Error');
+      throw new Error('MyTraceLight Stream Error');
     }),
   },
 };

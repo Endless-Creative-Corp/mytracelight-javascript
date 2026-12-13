@@ -15,10 +15,10 @@ const pluginViteTypesFixtureDir = join(fixturesDir, "vite6");
 
 const configSource = `
 import { defineConfig } from "vite";
-import { sentryVitePlugin } from "@sentry/bundler-plugins/vite";
+import { mytracelightVitePlugin } from "@mytracelight/bundler-plugins/vite";
 
 export default defineConfig({
-  plugins: [sentryVitePlugin()],
+  plugins: [mytracelightVitePlugin()],
 });
 `;
 
@@ -37,7 +37,7 @@ function assertFixtureViteVersion(fixtureDir: string, expectedMajor: string): vo
 
 function getDiagnosticsForFixture(fixtureName: string, expectedMajor: string): string[] {
   const fixtureDir = join(fixturesDir, fixtureName);
-  const fileName = join(fixtureDir, "sentry-vite-plugin-type-compat.mts");
+  const fileName = join(fixtureDir, "mytracelight-vite-plugin-type-compat.mts");
   const isVirtualConfigFile = (path: string) => normalize(path) === normalize(fileName);
 
   assertFixtureViteVersion(fixtureDir, expectedMajor);
@@ -66,7 +66,7 @@ function getDiagnosticsForFixture(fixtureName: string, expectedMajor: string): s
       : getSourceFile(path, languageVersion, onError, shouldCreateNewSourceFile);
   host.resolveModuleNames = (moduleNames, containingFile) =>
     moduleNames.map((moduleName) => {
-      if (moduleName === "@sentry/bundler-plugins/vite") {
+      if (moduleName === "@mytracelight/bundler-plugins/vite") {
         return {
           resolvedFileName: pluginTypesFile,
           extension: ts.Extension.Dts,
@@ -108,7 +108,7 @@ function getDiagnosticsForFixture(fixtureName: string, expectedMajor: string): s
     .filter((message) => !message.includes("The current file is a CommonJS module"));
 }
 
-describe("sentryVitePlugin type compatibility", () => {
+describe("mytracelightVitePlugin type compatibility", () => {
   it.each([
     ["vite6", "6"],
     ["vite7", "7"],

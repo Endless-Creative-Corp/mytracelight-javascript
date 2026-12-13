@@ -1,5 +1,5 @@
 // Based on Kamil Ogórek's work on:
-// https://github.com/supabase-community/sentry-integration-js
+// https://github.com/supabase-community/mytracelight-integration-js
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable max-lines */
@@ -146,13 +146,13 @@ export interface PostgRESTProtoThenable {
   ) => Promise<T>;
 }
 
-type SentryInstrumented<T> = T & {
-  __SENTRY_INSTRUMENTED__?: boolean;
+type MyTraceLightInstrumented<T> = T & {
+  __MYTRACELIGHT_INSTRUMENTED__?: boolean;
 };
 
 function markAsInstrumented<T>(fn: T): void {
   try {
-    (fn as SentryInstrumented<T>).__SENTRY_INSTRUMENTED__ = true;
+    (fn as MyTraceLightInstrumented<T>).__MYTRACELIGHT_INSTRUMENTED__ = true;
   } catch {
     // ignore errors here
   }
@@ -160,7 +160,7 @@ function markAsInstrumented<T>(fn: T): void {
 
 function isInstrumented<T>(fn: T): boolean | undefined {
   try {
-    return (fn as SentryInstrumented<T>).__SENTRY_INSTRUMENTED__;
+    return (fn as MyTraceLightInstrumented<T>).__MYTRACELIGHT_INSTRUMENTED__;
   } catch {
     return false;
   }
@@ -638,7 +638,7 @@ interface SupabaseIntegrationOptions {
   supabaseClient: any;
   /**
    * Whether to attach PostgREST query filters and mutation body payloads
-   * to Sentry telemetry.
+   * to MyTraceLight telemetry.
    *
    * Falls back to `dataCollection.databaseQueryData` when not set.
    * @default undefined

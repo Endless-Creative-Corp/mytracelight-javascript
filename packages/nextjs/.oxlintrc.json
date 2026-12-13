@@ -4,7 +4,7 @@
   "jsPlugins": [
     {
       "name": "sdk",
-      "specifier": "@sentry/eslint-plugin-sdk"
+      "specifier": "@mytracelight/eslint-plugin-sdk"
     }
   ],
   "plugins": ["react"],

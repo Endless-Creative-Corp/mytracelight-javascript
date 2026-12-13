@@ -1,9 +1,9 @@
 import { ChatAnthropic } from '@langchain/anthropic';
 import { modelRouterMiddleware } from '@langchain/typesafe/middleware';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
 import { createAgent } from 'langchain';
-import { anthropicMessage, startMockServer } from '@sentry-internal/node-integration-tests';
+import { anthropicMessage, startMockServer } from '@mytracelight-internal/node-integration-tests';
 
 function startMockApi() {
   const app = express();
@@ -38,7 +38,7 @@ async function run() {
 
   const model = name => new ChatAnthropic({ model: name, apiKey: 'mock-api-key', clientOptions: { baseURL: baseUrl } });
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     const agent = createAgent({
       name: 'support_agent',
       model: model('claude-3-5-sonnet-20241022'),

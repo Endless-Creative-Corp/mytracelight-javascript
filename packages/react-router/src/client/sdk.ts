@@ -1,6 +1,6 @@
-import type { BrowserOptions } from '@sentry/browser';
-import { init as browserInit } from '@sentry/browser';
-import type { Client } from '@sentry/core';
+import type { BrowserOptions } from '@mytracelight/browser';
+import { init as browserInit } from '@mytracelight/browser';
+import type { Client } from '@mytracelight/core';
 import {
   _INTERNAL_captureOptionsSetByUser,
   applySdkMetadata,
@@ -8,7 +8,7 @@ import {
   consoleSandbox,
   GLOBAL_OBJ,
   setTag,
-} from '@sentry/core';
+} from '@mytracelight/core';
 
 const BROWSER_TRACING_INTEGRATION_ID = 'BrowserTracing';
 
@@ -32,7 +32,7 @@ export function init(userOptions: BrowserOptions): Client | undefined {
     if (hasBrowserTracing) {
       consoleSandbox(() => {
         console.warn(
-          'browserTracingIntegration is not fully compatible with @sentry/react-router. Please use reactRouterTracingIntegration instead.',
+          'browserTracingIntegration is not fully compatible with @mytracelight/react-router. Please use reactRouterTracingIntegration instead.',
         );
       });
     }

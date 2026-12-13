@@ -1,5 +1,5 @@
-// `instrument.node.ts` is preloaded via `node --import`, so Sentry is already initialised here.
-import * as Sentry from '@sentry/node';
+// `instrument.node.ts` is preloaded via `node --import`, so MyTraceLight is already initialised here.
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
 import { libraries } from './libraries';
 
@@ -16,7 +16,7 @@ const app = express();
 for (const library of libraries) {
   app.get(`/${library.id}/chat`, async (_req, res, next) => {
     try {
-      const answer = await Sentry.startSpan({ name: 'ai-workflow', op: 'function' }, () => library.chat(apiKey));
+      const answer = await MyTraceLight.startSpan({ name: 'ai-workflow', op: 'function' }, () => library.chat(apiKey));
       res.send({ answer });
     } catch (error) {
       next(error);
@@ -25,7 +25,7 @@ for (const library of libraries) {
 
   app.get(`/${library.id}/tools`, async (_req, res, next) => {
     try {
-      const toolCalls = await Sentry.startSpan({ name: 'ai-tool-workflow', op: 'function' }, () =>
+      const toolCalls = await MyTraceLight.startSpan({ name: 'ai-tool-workflow', op: 'function' }, () =>
         library.tools(apiKey),
       );
       res.send({ toolCalls });
@@ -38,7 +38,7 @@ for (const library of libraries) {
   if (chatStream) {
     app.get(`/${library.id}/chat-stream`, async (_req, res, next) => {
       try {
-        const answer = await Sentry.startSpan({ name: 'ai-workflow', op: 'function' }, () => chatStream(apiKey));
+        const answer = await MyTraceLight.startSpan({ name: 'ai-workflow', op: 'function' }, () => chatStream(apiKey));
         res.send({ answer });
       } catch (error) {
         next(error);
@@ -47,7 +47,7 @@ for (const library of libraries) {
   }
 }
 
-Sentry.setupExpressErrorHandler(app);
+MyTraceLight.setupExpressErrorHandler(app);
 
 app.use((error: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   res.status(500).send({ message: error.message });

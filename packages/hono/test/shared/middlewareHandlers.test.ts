@@ -8,8 +8,8 @@ import {
   NETWORK_TYPE,
   SENTRY_SEGMENT_NAME_SOURCE,
 } from '@sentry/conventions/attributes';
-import * as SentryCore from '@sentry/core';
-import { createHonoRequestMiddleware } from '@sentry/server-utils';
+import * as MyTraceLightCore from '@mytracelight/core';
+import { createHonoRequestMiddleware } from '@mytracelight/server-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // These exercise the request/response handlers via the public `createHonoRequestMiddleware`, which
@@ -26,8 +26,8 @@ const mockRootSpan = {
   updateName: vi.fn(),
 };
 
-vi.mock('@sentry/core', async () => {
-  const actual = await vi.importActual('@sentry/core');
+vi.mock('@mytracelight/core', async () => {
+  const actual = await vi.importActual('@mytracelight/core');
   return {
     ...actual,
     getActiveSpan: vi.fn(() => null),
@@ -43,10 +43,10 @@ vi.mock('@sentry/core', async () => {
   };
 });
 
-const getClientMock = SentryCore.getClient as ReturnType<typeof vi.fn>;
-const captureExceptionMock = SentryCore.captureException as ReturnType<typeof vi.fn>;
-const getActiveSpanMock = SentryCore.getActiveSpan as ReturnType<typeof vi.fn>;
-const getRootSpanMock = SentryCore.getRootSpan as ReturnType<typeof vi.fn>;
+const getClientMock = MyTraceLightCore.getClient as ReturnType<typeof vi.fn>;
+const captureExceptionMock = MyTraceLightCore.captureException as ReturnType<typeof vi.fn>;
+const getActiveSpanMock = MyTraceLightCore.getActiveSpan as ReturnType<typeof vi.fn>;
+const getRootSpanMock = MyTraceLightCore.getRootSpan as ReturnType<typeof vi.fn>;
 
 // `event` throws on access so `hasFetchEvent` reports `false` (the Node/Bun/Deno path), which makes
 // the request handler read request data from `req.raw` rather than a Cloudflare fetch event.
@@ -222,12 +222,12 @@ describe('responseHandler (via createHonoRequestMiddleware)', () => {
 });
 
 describe('requestHandler — connection info (via createHonoRequestMiddleware)', () => {
-  let rootSpan: SentryCore.SentrySpan;
+  let rootSpan: MyTraceLightCore.MyTraceLightSpan;
 
   beforeEach(() => {
     vi.clearAllMocks();
     mockGetUser.mockReturnValue({});
-    rootSpan = new SentryCore.SentrySpan({ name: 'GET /test' });
+    rootSpan = new MyTraceLightCore.MyTraceLightSpan({ name: 'GET /test' });
     getActiveSpanMock.mockReturnValue(rootSpan);
     getRootSpanMock.mockReturnValue(rootSpan);
   });
@@ -237,7 +237,7 @@ describe('requestHandler — connection info (via createHonoRequestMiddleware)',
   });
 
   function getRootSpanAttributes(): Record<string, unknown> {
-    return SentryCore.spanToJSON(rootSpan).attributes ?? {};
+    return MyTraceLightCore.spanToJSON(rootSpan).attributes ?? {};
   }
 
   function mockUserInfo(userInfo: boolean): void {

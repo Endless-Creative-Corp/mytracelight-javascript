@@ -22,8 +22,8 @@ import {
   startSpan,
   updateSpanName,
   filterCollectedUrl,
-} from '@sentry/core';
-import { flushIfServerless } from '@sentry/core/server';
+} from '@mytracelight/core';
+import { flushIfServerless } from '@mytracelight/core/server';
 import type { ServerInstrumentation } from 'react-router';
 import { DEBUG_BUILD } from '../common/debug-build';
 import { captureInstrumentationError, getPathFromRequest, getPattern, normalizeRoutePath } from '../common/utils';
@@ -32,7 +32,7 @@ import { markInstrumentationApiUsed } from './serverGlobals';
 
 // Per-request middleware counters, keyed by the request's root span (the one transaction all of a
 // request's middlewares run under). The root span is the same instance across those middleware hooks
-// whether or not a Sentry OpenTelemetry tracer provider is set up, unlike the OTel context the counter
+// whether or not a MyTraceLight OpenTelemetry tracer provider is set up, unlike the OTel context the counter
 // used to live on (which does not propagate without a provider).
 const middlewareCountersByRootSpan = new WeakMap<object, Record<string, number>>();
 
@@ -40,9 +40,9 @@ const middlewareCountersByRootSpan = new WeakMap<object, Record<string, number>>
 export { isInstrumentationApiUsed } from './serverGlobals';
 
 /**
- * Options for creating Sentry server instrumentation.
+ * Options for creating MyTraceLight server instrumentation.
  */
-export interface CreateSentryServerInstrumentationOptions {
+export interface CreateMyTraceLightServerInstrumentationOptions {
   /**
    * Whether to capture errors from loaders/actions automatically.
    * @default true
@@ -51,10 +51,10 @@ export interface CreateSentryServerInstrumentationOptions {
 }
 
 /**
- * Creates a Sentry server instrumentation for React Router's instrumentation API.
+ * Creates a MyTraceLight server instrumentation for React Router's instrumentation API.
  */
-export function createSentryServerInstrumentation(
-  options: CreateSentryServerInstrumentationOptions = {},
+export function createMyTraceLightServerInstrumentation(
+  options: CreateMyTraceLightServerInstrumentationOptions = {},
 ): ServerInstrumentation {
   const { captureErrors = true } = options;
 

@@ -9,7 +9,7 @@ import {
   USER_AGENT_ORIGINAL,
 } from '@sentry/conventions/attributes';
 import { HTTP_SERVER } from '@sentry/conventions/op';
-import type { Client, Mechanism, Scope, SpanAttributes } from '@sentry/core';
+import type { Client, Mechanism, Scope, SpanAttributes } from '@mytracelight/core';
 import {
   captureBodyFromWinterCGRequest,
   captureException,
@@ -29,15 +29,15 @@ import {
   winterCGRequestToRequestData,
   withIsolationScope,
   withScope,
-} from '@sentry/core';
-import type { ServerRequestOptions } from '@sentry/core/server';
+} from '@mytracelight/core';
+import type { ServerRequestOptions } from '@mytracelight/core/server';
 import {
   isServedTunnelRequest,
   classifyResponseStreaming,
   getClientIPAddress,
   isStaticAssetRequest,
   startRequestSession,
-} from '@sentry/core/server';
+} from '@mytracelight/core/server';
 import { DEBUG_BUILD } from '../debug-build';
 import { monitorStream } from './monitorStream';
 import { withServerTimingTraceHeader } from './serverTimingTraceHeader';
@@ -177,7 +177,7 @@ export async function wrapServerRequestHandler<R extends Response | undefined = 
 
   return continueTrace(
     {
-      sentryTrace: request.headers.get('sentry-trace') || '',
+      mytracelightTrace: request.headers.get('sentry-trace') || '',
       baggage: request.headers.get('baggage'),
     },
     async () => {

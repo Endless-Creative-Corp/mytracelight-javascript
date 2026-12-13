@@ -2,8 +2,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import {
   QUERY_END_INDICATOR,
-  SENTRY_REEXPORTED_FUNCTIONS,
-  SENTRY_WRAPPED_ENTRY,
+  MYTRACELIGHT_REEXPORTED_FUNCTIONS,
+  MYTRACELIGHT_WRAPPED_ENTRY,
   toResolvablePath,
   wrapServerEntryWithDynamicImport,
 } from '../../src/config/wrapServerEntryWithDynamicImport';
@@ -42,7 +42,7 @@ describe('wrapServerEntryWithDynamicImport', () => {
   const { resolveId, load } = plugin;
 
   it('emits file:// URLs from load() so Node resolves them on Windows', () => {
-    const code = load.call({}, `\0raw${entryPath}${SENTRY_WRAPPED_ENTRY}${QUERY_END_INDICATOR}`);
+    const code = load.call({}, `\0raw${entryPath}${MYTRACELIGHT_WRAPPED_ENTRY}${QUERY_END_INDICATOR}`);
 
     expect(code).toContain(`import ${JSON.stringify(pathToFileURL(configPath).href)}`);
     expect(code).toContain(`import(${JSON.stringify(pathToFileURL(entryPath).href)})`);
@@ -50,7 +50,7 @@ describe('wrapServerEntryWithDynamicImport', () => {
   });
 
   it('uses file:// URLs for re-exported functions', () => {
-    const id = `\0raw${entryPath}${SENTRY_WRAPPED_ENTRY}${SENTRY_REEXPORTED_FUNCTIONS}handler${QUERY_END_INDICATOR}`;
+    const id = `\0raw${entryPath}${MYTRACELIGHT_WRAPPED_ENTRY}${MYTRACELIGHT_REEXPORTED_FUNCTIONS}handler${QUERY_END_INDICATOR}`;
     const code = load.call({}, id);
 
     expect(code).toContain(`export { handler } from ${JSON.stringify(pathToFileURL(entryPath).href)}`);
@@ -102,8 +102,8 @@ describe('wrapServerEntryWithDynamicImport', () => {
       isEntry: true,
     });
 
-    expect(result).toContain(SENTRY_WRAPPED_ENTRY);
-    expect(result).toContain('?sentry-query-wrapped-functions=handler');
+    expect(result).toContain(MYTRACELIGHT_WRAPPED_ENTRY);
+    expect(result).toContain('?mytracelight-query-wrapped-functions=handler');
     expect(result?.startsWith('\0raw')).toBe(true);
   });
 });

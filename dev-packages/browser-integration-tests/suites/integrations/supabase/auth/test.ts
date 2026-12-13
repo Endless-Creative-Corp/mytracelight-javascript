@@ -1,10 +1,10 @@
 import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { getSpanOp, waitForStreamedSpan } from '../../../../utils/spanUtils';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequest, shouldSkipTracingTest } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
 async function mockSupabaseAuthRoutesSuccess(page: Page) {
   await page.route(/\/auth\/v1\/token\?grant_type=password/, route => {
@@ -77,10 +77,10 @@ async function mockSupabaseAuthRoutesFailure(page: Page) {
 const bundle = process.env.PW_BUNDLE || '';
 // We only want to run this in non-CDN bundle mode
 if (bundle.startsWith('bundle')) {
-  sentryTest.skip();
+  mytracelightTest.skip();
 }
 
-sentryTest('should capture Supabase authentication spans', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should capture Supabase authentication spans', async ({ getLocalTestUrl, page }) => {
   await mockSupabaseAuthRoutesSuccess(page);
 
   const url = await getLocalTestUrl({ testDir: __dirname });
@@ -129,7 +129,7 @@ sentryTest('should capture Supabase authentication spans', async ({ getLocalTest
   });
 });
 
-sentryTest('should capture Supabase authentication errors', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should capture Supabase authentication errors', async ({ getLocalTestUrl, page }) => {
   await mockSupabaseAuthRoutesFailure(page);
 
   const url = await getLocalTestUrl({ testDir: __dirname });

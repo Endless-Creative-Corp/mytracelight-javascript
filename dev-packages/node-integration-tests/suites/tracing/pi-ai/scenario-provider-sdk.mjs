@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { createServer } from 'node:http';
 import { openAICompletionsApi } from '@earendil-works/pi-ai/api/openai-completions.lazy';
 import { createModels, createProvider } from '@earendil-works/pi-ai/models';
@@ -66,7 +66,7 @@ const sendWithPiAi = async request => {
   }
 };
 
-await Sentry.startSpan({ name: 'pi-ai-provider-test' }, async () => {
+await MyTraceLight.startSpan({ name: 'pi-ai-provider-test' }, async () => {
   await sendWithPiAi(models.complete(model, context));
   // A direct call after pi-ai has sent a request, and one alongside a request in flight.
   await callOpenAi();

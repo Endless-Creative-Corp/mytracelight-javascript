@@ -1,4 +1,4 @@
-import type { MaybeWeakRef, Scope, Span, SpanStatus } from '@sentry/core';
+import type { MaybeWeakRef, Scope, Span, SpanStatus } from '@mytracelight/core';
 import {
   continueTrace,
   debug,
@@ -9,7 +9,7 @@ import {
   startInactiveSpan,
   startNewTrace,
   uuid4,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { GEN_AI_CONVERSATION_ID, GEN_AI_OPERATION_NAME, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { GEN_AI_INVOKE_AGENT } from '@sentry/conventions/op';
 import { DEBUG_BUILD } from '../../debug-build';
@@ -61,7 +61,7 @@ export interface PiRuns {
   /**
    * Random id of this Harness, prefixed to `gen_ai.conversation.id` until the provider session id of
    * the conversation is known. pi-durable numbers conversations per storage from 1, so the bare id
-   * would merge the root conversations of every Harness into one Sentry conversation.
+   * would merge the root conversations of every Harness into one MyTraceLight conversation.
    */
   harnessId: string;
   active: Map<unknown, PiRun>;
@@ -87,8 +87,8 @@ export interface PiOwner {
    */
   span: MaybeWeakRef<Span>;
   /** The `sentry-trace` value of the span, used to continue its trace once that trace has ended. */
-  sentryTrace: string;
-  /** The `baggage` value of the span, used together with `sentryTrace`. */
+  mytracelightTrace: string;
+  /** The `baggage` value of the span, used together with `mytracelightTrace`. */
   baggage: string | undefined;
 }
 
@@ -116,7 +116,7 @@ export function createRuns(): PiRuns {
   };
 }
 
-export function toSentryConversationId(runs: PiRuns, conversationId: unknown): string {
+export function toMyTraceLightConversationId(runs: PiRuns, conversationId: unknown): string {
   return runs.active.get(conversationId)?.sessionId ?? `${runs.harnessId}:${String(conversationId)}`;
 }
 
@@ -167,16 +167,16 @@ export function startRun(conversationId: unknown, runs: PiRuns, carrier?: PiTele
       attributes: {
         [SENTRY_ORIGIN]: PI_DURABLE_ORIGIN,
         [GEN_AI_OPERATION_NAME]: 'invoke_agent',
-        [GEN_AI_CONVERSATION_ID]: toSentryConversationId(runs, conversationId),
+        [GEN_AI_CONVERSATION_ID]: toMyTraceLightConversationId(runs, conversationId),
       },
     });
   const span = withCleanScopes(isolationScope, () => {
     if (parentSpan) {
       return startRunSpan();
     }
-    const incoming = owner ?? (carrier && { sentryTrace: carrier['sentry-trace'], baggage: carrier.baggage });
+    const incoming = owner ?? (carrier && { mytracelightTrace: carrier['sentry-trace'], baggage: carrier.baggage });
     return incoming
-      ? continueTrace({ sentryTrace: incoming.sentryTrace, baggage: incoming.baggage }, startRunSpan)
+      ? continueTrace({ mytracelightTrace: incoming.mytracelightTrace, baggage: incoming.baggage }, startRunSpan)
       : startNewTrace(startRunSpan);
   });
 

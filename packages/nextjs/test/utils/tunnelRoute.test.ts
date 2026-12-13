@@ -1,8 +1,8 @@
-import type { BrowserOptions } from '@sentry/react';
+import type { BrowserOptions } from '@mytracelight/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyTunnelRouteOption } from '../../src/client/tunnelRoute';
 
-const DSN = 'https://11111111111111111111111111111111@o2222222.ingest.sentry.io/3333333';
+const DSN = 'https://11111111111111111111111111111111@o2222222.ingest.mytracelight.my.id/3333333';
 
 const globalWithInjectedValues = global as typeof global & {
   _sentryTunnelRoute?: string;

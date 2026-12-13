@@ -1,4 +1,4 @@
-export const sentryConfig = {
+export const mytracelightConfig = {
   telemetry: false,
   bundleSizeOptimizations: {
     excludeDebugStatements: true,

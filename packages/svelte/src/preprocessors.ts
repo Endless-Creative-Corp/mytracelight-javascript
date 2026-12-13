@@ -2,10 +2,10 @@ import MagicString from 'magic-string';
 import type {
   ComponentTrackingInitOptions,
   PreprocessorGroup,
-  SentryPreprocessorGroup,
+  MyTraceLightPreprocessorGroup,
   TrackComponentOptions,
 } from './types';
-import { stringifyForCodeInjection } from '@sentry/core';
+import { stringifyForCodeInjection } from '@mytracelight/core';
 
 export const defaultComponentTrackingOptions: Required<ComponentTrackingInitOptions> = {
   trackComponents: true,
@@ -16,7 +16,7 @@ export const defaultComponentTrackingOptions: Required<ComponentTrackingInitOpti
 export const FIRST_PASS_COMPONENT_TRACKING_PREPROC_ID = 'FIRST_PASS_COMPONENT_TRACKING_PREPROCESSOR';
 
 /**
- * Svelte Preprocessor to inject Sentry performance monitoring related code
+ * Svelte Preprocessor to inject MyTraceLight performance monitoring related code
  * into Svelte components.
  */
 export function componentTrackingPreprocessor(options?: ComponentTrackingInitOptions): PreprocessorGroup {
@@ -64,7 +64,7 @@ export function componentTrackingPreprocessor(options?: ComponentTrackingInitOpt
         componentName: getBaseName(finalFilename),
       };
 
-      const importStmt = 'import { trackComponent } from "@sentry/svelte";\n';
+      const importStmt = 'import { trackComponent } from "@mytracelight/svelte";\n';
       const functionCall = `trackComponent(${stringifyForCodeInjection(trackComponentOptions)});\n`;
 
       const s = new MagicString(content);
@@ -77,12 +77,12 @@ export function componentTrackingPreprocessor(options?: ComponentTrackingInitOpt
     },
   };
 
-  const sentryPreprocessor: SentryPreprocessorGroup = {
+  const mytracelightPreprocessor: MyTraceLightPreprocessorGroup = {
     ...preprocessor,
-    sentryId: FIRST_PASS_COMPONENT_TRACKING_PREPROC_ID,
+    mytracelightId: FIRST_PASS_COMPONENT_TRACKING_PREPROC_ID,
   };
 
-  return sentryPreprocessor;
+  return mytracelightPreprocessor;
 }
 
 function shouldInjectFunction(

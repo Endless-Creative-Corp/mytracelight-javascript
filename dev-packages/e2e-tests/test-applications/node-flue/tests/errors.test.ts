@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, waitForError } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, waitForError } from '@mytracelight-internal/test-utils';
 import { newConversationId, runAgentTurn } from './utils';
 
 const APP = 'node-flue';

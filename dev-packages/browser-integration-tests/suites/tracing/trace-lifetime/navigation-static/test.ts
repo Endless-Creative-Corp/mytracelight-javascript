@@ -1,27 +1,27 @@
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import type { EventAndTraceHeader } from '../../../../utils/helpers';
 import {
   eventAndTraceHeaderRequestParser,
-  getFirstSentryEnvelopeRequest,
-  getMultipleSentryEnvelopeRequests,
+  getFirstMyTraceLightEnvelopeRequest,
+  getMultipleMyTraceLightEnvelopeRequests,
   shouldSkipTracingTest,
 } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('creates a new trace and sample_rand on each navigation', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('creates a new trace and sample_rand on each navigation', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
-  await getFirstSentryEnvelopeRequest(page, url);
+  await getFirstMyTraceLightEnvelopeRequest(page, url);
 
-  const [navigation1Event, navigation1TraceHeader] = await getFirstSentryEnvelopeRequest<EventAndTraceHeader>(
+  const [navigation1Event, navigation1TraceHeader] = await getFirstMyTraceLightEnvelopeRequest<EventAndTraceHeader>(
     page,
     `${url}#foo`,
     eventAndTraceHeaderRequestParser,
   );
-  const [navigation2Event, navigation2TraceHeader] = await getFirstSentryEnvelopeRequest<EventAndTraceHeader>(
+  const [navigation2Event, navigation2TraceHeader] = await getFirstMyTraceLightEnvelopeRequest<EventAndTraceHeader>(
     page,
     `${url}#bar`,
     eventAndTraceHeaderRequestParser,
@@ -69,13 +69,13 @@ sentryTest('creates a new trace and sample_rand on each navigation', async ({ ge
   expect(navigation1TraceHeader?.sample_rand).not.toEqual(navigation2TraceHeader?.sample_rand);
 });
 
-sentryTest('error after navigation has navigation traceId', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('error after navigation has navigation traceId', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   // ensure pageload transaction is finished
-  await getFirstSentryEnvelopeRequest<Event>(page, url);
+  await getFirstMyTraceLightEnvelopeRequest<Event>(page, url);
 
-  const [navigationEvent, navigationTraceHeader] = await getFirstSentryEnvelopeRequest<EventAndTraceHeader>(
+  const [navigationEvent, navigationTraceHeader] = await getFirstMyTraceLightEnvelopeRequest<EventAndTraceHeader>(
     page,
     `${url}#foo`,
     eventAndTraceHeaderRequestParser,
@@ -100,7 +100,7 @@ sentryTest('error after navigation has navigation traceId', async ({ getLocalTes
     sample_rand: expect.any(String),
   });
 
-  const errorEventPromise = getFirstSentryEnvelopeRequest<EventAndTraceHeader>(
+  const errorEventPromise = getFirstMyTraceLightEnvelopeRequest<EventAndTraceHeader>(
     page,
     undefined,
     eventAndTraceHeaderRequestParser,
@@ -125,13 +125,13 @@ sentryTest('error after navigation has navigation traceId', async ({ getLocalTes
   });
 });
 
-sentryTest('error during navigation has new navigation traceId', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('error during navigation has new navigation traceId', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   // ensure pageload transaction is finished
-  await getFirstSentryEnvelopeRequest<Event>(page, url);
+  await getFirstMyTraceLightEnvelopeRequest<Event>(page, url);
 
-  const envelopeRequestsPromise = getMultipleSentryEnvelopeRequests<EventAndTraceHeader>(
+  const envelopeRequestsPromise = getMultipleMyTraceLightEnvelopeRequests<EventAndTraceHeader>(
     page,
     2,
     undefined,
@@ -181,12 +181,12 @@ sentryTest('error during navigation has new navigation traceId', async ({ getLoc
   });
 });
 
-sentryTest(
+mytracelightTest(
   'outgoing fetch request during navigation has navigation traceId in headers',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
 
-    await page.route('http://sentry-test-site.example/**', route => {
+    await page.route('http://mytracelight-test-site.example/**', route => {
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -195,14 +195,14 @@ sentryTest(
     });
 
     // ensure pageload transaction is finished
-    await getFirstSentryEnvelopeRequest<Event>(page, url);
+    await getFirstMyTraceLightEnvelopeRequest<Event>(page, url);
 
-    const navigationEventPromise = getFirstSentryEnvelopeRequest<EventAndTraceHeader>(
+    const navigationEventPromise = getFirstMyTraceLightEnvelopeRequest<EventAndTraceHeader>(
       page,
       undefined,
       eventAndTraceHeaderRequestParser,
     );
-    const requestPromise = page.waitForRequest('http://sentry-test-site.example/*');
+    const requestPromise = page.waitForRequest('http://mytracelight-test-site.example/*');
     await page.goto(`${url}#foo`);
     await page.locator('#fetchBtn').click();
     const [[navigationEvent, navigationTraceHeader], request] = await Promise.all([
@@ -240,12 +240,12 @@ sentryTest(
   },
 );
 
-sentryTest(
+mytracelightTest(
   'outgoing XHR request during navigation has navigation traceId in headers',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname });
 
-    await page.route('http://sentry-test-site.example/**', route => {
+    await page.route('http://mytracelight-test-site.example/**', route => {
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -254,14 +254,14 @@ sentryTest(
     });
 
     // ensure navigation transaction is finished
-    await getFirstSentryEnvelopeRequest(page, url);
+    await getFirstMyTraceLightEnvelopeRequest(page, url);
 
-    const navigationEventPromise = getFirstSentryEnvelopeRequest<EventAndTraceHeader>(
+    const navigationEventPromise = getFirstMyTraceLightEnvelopeRequest<EventAndTraceHeader>(
       page,
       undefined,
       eventAndTraceHeaderRequestParser,
     );
-    const requestPromise = page.waitForRequest('http://sentry-test-site.example/*');
+    const requestPromise = page.waitForRequest('http://mytracelight-test-site.example/*');
     await page.goto(`${url}#foo`);
     await page.locator('#xhrBtn').click();
     const [[navigationEvent, navigationTraceHeader], request] = await Promise.all([
@@ -299,15 +299,15 @@ sentryTest(
   },
 );
 
-sentryTest(
+mytracelightTest(
   'user feedback event after navigation has navigation traceId in headers',
   async ({ getLocalTestUrl, page }) => {
     const url = await getLocalTestUrl({ testDir: __dirname, handleLazyLoadedFeedback: true });
 
     // ensure pageload transaction is finished
-    await getFirstSentryEnvelopeRequest<Event>(page, url);
+    await getFirstMyTraceLightEnvelopeRequest<Event>(page, url);
 
-    const navigationEvent = await getFirstSentryEnvelopeRequest<Event>(page, `${url}#foo`);
+    const navigationEvent = await getFirstMyTraceLightEnvelopeRequest<Event>(page, `${url}#foo`);
 
     const navigationTraceContext = navigationEvent.contexts?.trace;
     expect(navigationTraceContext).toMatchObject({
@@ -317,14 +317,14 @@ sentryTest(
     });
     expect(navigationTraceContext).not.toHaveProperty('parent_span_id');
 
-    const feedbackEventsPromise = getMultipleSentryEnvelopeRequests<Event>(page, 1, { envelopeType: 'feedback' });
+    const feedbackEventsPromise = getMultipleMyTraceLightEnvelopeRequests<Event>(page, 1, { envelopeType: 'feedback' });
 
     await page.getByText('Report a Bug').click();
     expect(await page.locator(':visible:text-is("Report a Bug")').count()).toEqual(1);
     await page.locator('[name="name"]').fill('Jane Doe');
     await page.locator('[name="email"]').fill('janedoe@example.org');
     await page.locator('[name="message"]').fill('my example feedback');
-    await page.locator('[data-sentry-feedback] .btn--primary').click();
+    await page.locator('[data-mytracelight-feedback] .btn--primary').click();
 
     const [feedbackEvent] = await feedbackEventsPromise;
 

@@ -16,11 +16,11 @@ import {
 import { GEN_AI_EXTRACT } from '@sentry/conventions/op';
 import {
   getMainCarrier,
-  SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE,
   setCurrentClient,
   spanToStaticSpanJSON,
-} from '@sentry/core';
-import type { Span } from '@sentry/core';
+} from '@mytracelight/core';
+import type { Span } from '@mytracelight/core';
 import { createSpanFromMessage, enrichSpanOnEnd } from '../../../src/integrations/vercel-ai/vercel-ai-dc-subscriber';
 import { getDefaultTestClientOptions, TestClient } from '../../mocks/client';
 
@@ -33,10 +33,10 @@ describe('Vercel AI extract spans', () => {
   let endedSpans: Span[];
 
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
     const client = new TestClient(
       getDefaultTestClientOptions({
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
         tracesSampleRate: 1,
       }),
     );
@@ -47,7 +47,7 @@ describe('Vercel AI extract spans', () => {
   });
 
   afterEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   function runExtract(event: Message['event'], result: Message['result']): ReturnType<typeof spanToStaticSpanJSON> {
@@ -82,7 +82,7 @@ describe('Vercel AI extract spans', () => {
       [SENTRY_ORIGIN]: 'auto.ai.vercelai',
       [SENTRY_OP]: GEN_AI_EXTRACT,
       [SENTRY_SEGMENT_NAME_SOURCE]: 'custom',
-      [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: 1,
+      [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 1,
       [GEN_AI_OPERATION_NAME]: 'extract',
       [GEN_AI_PROVIDER_NAME]: 'gateway',
       'vercel.ai.model.provider': 'gateway',

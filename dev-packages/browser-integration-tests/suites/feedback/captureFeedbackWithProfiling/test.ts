@@ -1,15 +1,15 @@
 import { expect } from '@playwright/test';
 import { getSpanOp, waitForStreamedSpan } from '../../../utils/spanUtils';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { envelopeRequestParser, getEnvelopeType, shouldSkipTracingTest } from '../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   'feedback should have trace_id when profiling is enabled and idle span has ended',
   async ({ getLocalTestUrl, page, browserName }) => {
     if (browserName !== 'chromium') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const url = await getLocalTestUrl({
@@ -45,7 +45,7 @@ sentryTest(
     await page.locator('[name="name"]').fill('Jane Doe');
     await page.locator('[name="email"]').fill('janedoe@example.org');
     await page.locator('[name="message"]').fill('feedback after idle span ended');
-    await page.locator('[data-sentry-feedback] .btn--primary').click();
+    await page.locator('[data-mytracelight-feedback] .btn--primary').click();
 
     const feedbackEvent = envelopeRequestParser((await feedbackRequestPromise).request());
 

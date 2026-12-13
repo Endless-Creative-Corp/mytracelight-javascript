@@ -4,8 +4,8 @@ import type {
   EventItem,
   InternalBaseTransportOptions,
   TransportMakeRequestResponse,
-} from '@sentry/core';
-import { createEnvelope, createTransport } from '@sentry/core';
+} from '@mytracelight/core';
+import { createEnvelope, createTransport } from '@mytracelight/core';
 import { TextDecoder, TextEncoder } from 'util';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createStore, makeBrowserOfflineTransport, push, shift, unshift } from '../../src/transports/offline';
@@ -57,7 +57,7 @@ function delay(ms: number): Promise<void> {
 
 describe('makeOfflineTransport', () => {
   beforeAll(async () => {
-    await deleteDatabase('sentry');
+    await deleteDatabase('mytracelight');
     (global as any).TextEncoder = TextEncoder;
     (global as any).TextDecoder = TextDecoder;
     (global as any).addEventListener = () => {};

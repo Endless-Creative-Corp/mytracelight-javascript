@@ -2,20 +2,20 @@
 // Although this is not ideal, this is the best we can do until we have a better way to test cloudflare workers.
 
 import type { ExecutionContext, TailStream, TraceItem } from '@cloudflare/workers-types';
-import type { Event } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import type { Event } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { CloudflareClient } from '../../../src/client';
-import { withSentry } from '../../../src/withSentry';
+import { withMyTraceLight } from '../../../src/withMyTraceLight';
 import { resetSdk } from '../../testUtils';
 
 const MOCK_ENV = {
-  SENTRY_DSN: 'https://public@dsn.ingest.sentry.io/1337',
-  SENTRY_RELEASE: '1.1.1',
+  MYTRACELIGHT_DSN: 'https://public@dsn.ingest.mytracelight.my.id/1337',
+  MYTRACELIGHT_RELEASE: '1.1.1',
 };
 
 const MOCK_ENV_WITHOUT_DSN = {
-  SENTRY_RELEASE: '1.1.1',
+  MYTRACELIGHT_RELEASE: '1.1.1',
 };
 
 function createMockExecutionContext(): ExecutionContext {
@@ -62,18 +62,18 @@ describe('instrumentTail', () => {
     resetSdk();
   });
 
-  test('does not double-wrap when withSentry is called twice', async () => {
+  test('does not double-wrap when withMyTraceLight is called twice', async () => {
     const originalTail = vi.fn();
     const handler = {
       tail: originalTail,
     } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-    const optionsCallback = vi.fn().mockReturnValue({ dsn: MOCK_ENV.SENTRY_DSN });
+    const optionsCallback = vi.fn().mockReturnValue({ dsn: MOCK_ENV.MYTRACELIGHT_DSN });
 
-    const wrappedHandler1 = withSentry(optionsCallback, handler);
+    const wrappedHandler1 = withMyTraceLight(optionsCallback, handler);
     const firstTail = wrappedHandler1.tail;
 
-    const wrappedHandler2 = withSentry(optionsCallback, handler);
+    const wrappedHandler2 = withMyTraceLight(optionsCallback, handler);
     const secondTail = wrappedHandler2.tail;
 
     expect(firstTail).toBe(secondTail);
@@ -88,7 +88,7 @@ describe('instrumentTail', () => {
 
     const optionsCallback = vi.fn().mockReturnValue({});
 
-    const wrappedHandler = withSentry(optionsCallback, handler);
+    const wrappedHandler = withMyTraceLight(optionsCallback, handler);
     await wrappedHandler.tail?.(createMockTailEvent(), MOCK_ENV, createMockExecutionContext());
 
     expect(optionsCallback).toHaveBeenCalledTimes(1);
@@ -98,17 +98,17 @@ describe('instrumentTail', () => {
   test('merges options from env and callback', async () => {
     const handler = {
       tail(_event, _env, _context) {
-        SentryCore.captureMessage('cloud_resource');
+        MyTraceLightCore.captureMessage('cloud_resource');
         return;
       },
     } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-    let sentryEvent: Event = {};
-    const wrappedHandler = withSentry(
+    let mytracelightEvent: Event = {};
+    const wrappedHandler = withMyTraceLight(
       env => ({
-        dsn: env.SENTRY_DSN,
+        dsn: env.MYTRACELIGHT_DSN,
         beforeSend(event) {
-          sentryEvent = event;
+          mytracelightEvent = event;
           return null;
         },
       }),
@@ -116,24 +116,24 @@ describe('instrumentTail', () => {
     );
     await wrappedHandler.tail?.(createMockTailEvent(), MOCK_ENV, createMockExecutionContext());
 
-    expect(sentryEvent.release).toBe('1.1.1');
+    expect(mytracelightEvent.release).toBe('1.1.1');
   });
 
   test('callback options take precedence over env options', async () => {
     const handler = {
       tail(_event, _env, _context) {
-        SentryCore.captureMessage('cloud_resource');
+        MyTraceLightCore.captureMessage('cloud_resource');
         return;
       },
     } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-    let sentryEvent: Event = {};
-    const wrappedHandler = withSentry(
+    let mytracelightEvent: Event = {};
+    const wrappedHandler = withMyTraceLight(
       env => ({
-        dsn: env.SENTRY_DSN,
+        dsn: env.MYTRACELIGHT_DSN,
         release: '2.0.0',
         beforeSend(event) {
-          sentryEvent = event;
+          mytracelightEvent = event;
           return null;
         },
       }),
@@ -141,7 +141,7 @@ describe('instrumentTail', () => {
     );
     await wrappedHandler.tail?.(createMockTailEvent(), MOCK_ENV, createMockExecutionContext());
 
-    expect(sentryEvent.release).toEqual('2.0.0');
+    expect(mytracelightEvent.release).toEqual('2.0.0');
   });
 
   test('flushes the event after the handler is done using the cloudflare context.waitUntil', async () => {
@@ -153,7 +153,7 @@ describe('instrumentTail', () => {
 
     const context = createMockExecutionContext();
     const waitUntilSpy = vi.spyOn(context, 'waitUntil');
-    const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN }), handler);
+    const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN }), handler);
     await wrappedHandler.tail?.(createMockTailEvent(), MOCK_ENV, context);
 
     expect(waitUntilSpy).toHaveBeenCalledTimes(1);
@@ -161,14 +161,14 @@ describe('instrumentTail', () => {
   });
 
   test('creates a cloudflare client and sets it on the handler', async () => {
-    const initAndBindSpy = vi.spyOn(SentryCore, 'initAndBind');
+    const initAndBindSpy = vi.spyOn(MyTraceLightCore, 'initAndBind');
     const handler = {
       tail(_event, _env, _context) {
         return;
       },
     } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-    const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN }), handler);
+    const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN }), handler);
     await wrappedHandler.tail?.(createMockTailEvent(), MOCK_ENV, createMockExecutionContext());
 
     expect(initAndBindSpy).toHaveBeenCalledTimes(1);
@@ -179,17 +179,17 @@ describe('instrumentTail', () => {
     test('adds cloud resource context', async () => {
       const handler = {
         tail(_event, _env, _context) {
-          SentryCore.captureMessage('cloud_resource');
+          MyTraceLightCore.captureMessage('cloud_resource');
           return;
         },
       } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-      let sentryEvent: Event = {};
-      const wrappedHandler = withSentry(
+      let mytracelightEvent: Event = {};
+      const wrappedHandler = withMyTraceLight(
         env => ({
-          dsn: env.SENTRY_DSN,
+          dsn: env.MYTRACELIGHT_DSN,
           beforeSend(event) {
-            sentryEvent = event;
+            mytracelightEvent = event;
             return null;
           },
         }),
@@ -197,13 +197,13 @@ describe('instrumentTail', () => {
       );
       await wrappedHandler.tail?.(createMockTailEvent(), MOCK_ENV, createMockExecutionContext());
 
-      expect(sentryEvent.contexts?.cloud_resource).toEqual({ 'cloud.provider': 'cloudflare' });
+      expect(mytracelightEvent.contexts?.cloud_resource).toEqual({ 'cloud.provider': 'cloudflare' });
     });
   });
 
   describe('error instrumentation', () => {
     test('captures errors thrown by the handler', async () => {
-      const captureExceptionSpy = vi.spyOn(SentryCore, 'captureException');
+      const captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException');
       const error = new Error('test');
 
       expect(captureExceptionSpy).not.toHaveBeenCalled();
@@ -214,7 +214,7 @@ describe('instrumentTail', () => {
         },
       } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-      const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN }), handler);
+      const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN }), handler);
       try {
         await wrappedHandler.tail?.(createMockTailEvent(), MOCK_ENV, createMockExecutionContext());
       } catch {
@@ -235,7 +235,7 @@ describe('instrumentTail', () => {
         },
       } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-      const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN }), handler);
+      const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN }), handler);
 
       let thrownError: Error | undefined;
       try {
@@ -249,7 +249,7 @@ describe('instrumentTail', () => {
   });
 
   test('flush must be called when all waitUntil are done', async () => {
-    const flush = vi.spyOn(SentryCore.Client.prototype, 'flush');
+    const flush = vi.spyOn(MyTraceLightCore.Client.prototype, 'flush');
     vi.useFakeTimers();
     onTestFinished(() => {
       vi.useRealTimers();
@@ -262,7 +262,7 @@ describe('instrumentTail', () => {
       },
     } satisfies ExportedHandler<typeof MOCK_ENV_WITHOUT_DSN>;
 
-    const wrappedHandler = withSentry(() => ({ cacheClient: false }), handler);
+    const wrappedHandler = withMyTraceLight(() => ({ cacheClient: false }), handler);
     const waits: Promise<unknown>[] = [];
     const waitUntil = vi.fn(promise => waits.push(promise));
     await wrappedHandler.tail?.(createMockTailEvent(), MOCK_ENV_WITHOUT_DSN, {
@@ -283,7 +283,7 @@ describe('tail handler detection', () => {
       get: (t, prop) => t[prop as keyof typeof t] ?? (() => undefined),
     });
 
-    withSentry(() => ({}), handler);
+    withMyTraceLight(() => ({}), handler);
 
     expect(Object.keys(target)).toEqual(['fetch']);
   });
@@ -296,14 +296,14 @@ describe('instrumentTrace', () => {
   });
 
   test('creates a cloudflare client', async () => {
-    const initAndBindSpy = vi.spyOn(SentryCore, 'initAndBind');
+    const initAndBindSpy = vi.spyOn(MyTraceLightCore, 'initAndBind');
     const handler = {
       trace(_traces, _env, _context) {
         return;
       },
     } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-    const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN }), handler);
+    const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN }), handler);
     await wrappedHandler.trace?.(createMockTailEvent(), MOCK_ENV, createMockExecutionContext());
 
     expect(initAndBindSpy).toHaveBeenCalledTimes(1);
@@ -311,7 +311,7 @@ describe('instrumentTrace', () => {
   });
 
   test('captures and re-throws errors thrown by the handler', async () => {
-    const captureExceptionSpy = vi.spyOn(SentryCore, 'captureException');
+    const captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException');
     const error = new Error('test');
     const handler = {
       trace(_traces, _env, _context) {
@@ -319,7 +319,7 @@ describe('instrumentTrace', () => {
       },
     } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-    const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN }), handler);
+    const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN }), handler);
 
     let thrownError: unknown;
     try {
@@ -346,7 +346,7 @@ describe('instrumentTailStream', () => {
   });
 
   test('captures and re-throws errors thrown by the handler', async () => {
-    const captureExceptionSpy = vi.spyOn(SentryCore, 'captureException');
+    const captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException');
     const error = new Error('test');
     const handler = {
       tailStream(_event, _env, _context) {
@@ -354,7 +354,7 @@ describe('instrumentTailStream', () => {
       },
     } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-    const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN }), handler);
+    const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN }), handler);
 
     let thrownError: unknown;
     try {
@@ -371,7 +371,7 @@ describe('instrumentTailStream', () => {
   });
 
   test('passes events to the returned event handler with a client for each call', async () => {
-    const initAndBindSpy = vi.spyOn(SentryCore, 'initAndBind');
+    const initAndBindSpy = vi.spyOn(MyTraceLightCore, 'initAndBind');
     const eventHandler = vi.fn();
     const handler = {
       tailStream(_event, _env, _context) {
@@ -380,7 +380,7 @@ describe('instrumentTailStream', () => {
     } satisfies ExportedHandler<typeof MOCK_ENV>;
 
     // A per-invocation client makes every instrumented call visible as its own init.
-    const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN, cacheClient: false }), handler);
+    const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN, cacheClient: false }), handler);
     const returned = (await wrappedHandler.tailStream?.(
       onsetEvent,
       MOCK_ENV,
@@ -393,7 +393,7 @@ describe('instrumentTailStream', () => {
   });
 
   test('captures and re-throws errors thrown by the returned event handler function', async () => {
-    const captureExceptionSpy = vi.spyOn(SentryCore, 'captureException');
+    const captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException');
     const error = new Error('test');
     const handler = {
       tailStream(_event, _env, _context) {
@@ -403,7 +403,7 @@ describe('instrumentTailStream', () => {
       },
     } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-    const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN }), handler);
+    const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN }), handler);
     const returned = (await wrappedHandler.tailStream?.(
       onsetEvent,
       MOCK_ENV,
@@ -439,7 +439,7 @@ describe('instrumentTailStream', () => {
       },
     } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-    const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN }), handler);
+    const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN }), handler);
     const returned = (await wrappedHandler.tailStream?.(
       onsetEvent,
       MOCK_ENV,
@@ -450,7 +450,7 @@ describe('instrumentTailStream', () => {
   });
 
   test('does not start a nested invocation when an event handler method calls another method', async () => {
-    const initAndBindSpy = vi.spyOn(SentryCore, 'initAndBind');
+    const initAndBindSpy = vi.spyOn(MyTraceLightCore, 'initAndBind');
     const handler = {
       tailStream(_event, _env, _context) {
         return {
@@ -463,7 +463,7 @@ describe('instrumentTailStream', () => {
     } satisfies ExportedHandler<typeof MOCK_ENV>;
 
     // A per-invocation client makes every instrumented call visible as its own init.
-    const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN, cacheClient: false }), handler);
+    const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN, cacheClient: false }), handler);
     const returned = (await wrappedHandler.tailStream?.(
       onsetEvent,
       MOCK_ENV,
@@ -475,7 +475,7 @@ describe('instrumentTailStream', () => {
   });
 
   test('captures and re-throws errors thrown by methods of the returned event handler object', async () => {
-    const captureExceptionSpy = vi.spyOn(SentryCore, 'captureException');
+    const captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException');
     const error = new Error('test');
     const handler = {
       tailStream(_event, _env, _context) {
@@ -487,7 +487,7 @@ describe('instrumentTailStream', () => {
       },
     } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-    const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN }), handler);
+    const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN }), handler);
     const returned = (await wrappedHandler.tailStream?.(
       onsetEvent,
       MOCK_ENV,

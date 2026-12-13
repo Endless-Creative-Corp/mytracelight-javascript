@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, collectStreamedSpansUntilSegment, getSpanOp } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, collectStreamedSpansUntilSegment, getSpanOp } from '@mytracelight-internal/test-utils';
 import { isViteServer, NITRO_ONLY } from './isViteServer';
 import { MONGOOSE_UNSUPPORTED, RUNTIME } from './runtime';
 
@@ -21,7 +21,7 @@ async function collectRequestSpans(path: string) {
 
 test('Instruments ioredis automatically', async ({ baseURL }) => {
   // ioredis 5.10.x has no native channels, so dev needs runtime injection — but the dev bundle hoists
-  // its import above the inlined `Sentry.init`, so it loads before injection is active. (ioredis >=5.11
+  // its import above the inlined `MyTraceLight.init`, so it loads before injection is active. (ioredis >=5.11
   // publishes native channels and does work in dev; mysql requires its file lazily, after init.)
   test.skip(process.env.TEST_ENV === 'development', 'ioredis <5.11 loads before runtime injection is active in dev');
 
@@ -150,7 +150,7 @@ test('Instruments mysql automatically', async ({ baseURL }) => {
   const spans = await spansPromise;
 
   const rootSpan = spans.find(span => span.is_segment);
-  expect(rootSpan!.attributes['sentry.sdk.name']).toEqual({ type: 'string', value: 'sentry.javascript.nuxt' });
+  expect(rootSpan!.attributes['sentry.sdk.name']).toEqual({ type: 'string', value: 'mytracelight.javascript.nuxt' });
 
   // Neither query has a FROM target, so the low-cardinality summary (and streamed
   // span name) is just the operation. The raw SQL stays on `db.query.text`.

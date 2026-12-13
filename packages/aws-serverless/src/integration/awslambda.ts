@@ -1,10 +1,10 @@
-import type { IntegrationFn } from '@sentry/core';
-import { debug, defineIntegration, getCurrentScope, safeSetSpanJSONAttributes } from '@sentry/core';
+import type { IntegrationFn } from '@mytracelight/core';
+import { debug, defineIntegration, getCurrentScope, safeSetSpanJSONAttributes } from '@mytracelight/core';
 import { createRequire } from 'node:module';
 import { DEBUG_BUILD } from '../debug-build';
 import { parseHandlerString, resolveHandlerFile } from '../handlerResolution';
 
-const SHIM_MODULE_ID = '@sentry/aws-serverless/run-lambda-handler';
+const SHIM_MODULE_ID = '@mytracelight/aws-serverless/run-lambda-handler';
 
 function resolveShimFile(): string | undefined {
   try {
@@ -20,11 +20,11 @@ function resolveShimFile(): string | undefined {
 }
 
 /**
- * Redirects the Lambda runtime to a Sentry handler shim by rewriting the `_HANDLER`
+ * Redirects the Lambda runtime to a MyTraceLight handler shim by rewriting the `_HANDLER`
  * environment variable. The runtime reads `_HANDLER` only after all `--import`/`--require`
- * preloads (and thus `Sentry.init()`) have run, so it loads the shim instead of the user's
+ * preloads (and thus `MyTraceLight.init()`) have run, so it loads the shim instead of the user's
  * handler. The shim (`run-lambda-handler.mjs`) then loads the module referenced by
- * `SENTRY_ORIGINAL_HANDLER`, wraps the user's handler and exports the wrapped version.
+ * `MYTRACELIGHT_ORIGINAL_HANDLER`, wraps the user's handler and exports the wrapped version.
  *
  * Because the shim wraps the handler *value* (whatever the export resolves to), this also
  * covers handlers that are re-exported, wrapped (e.g. middy), bundled, or streaming.
@@ -41,8 +41,8 @@ export function redirectLambdaHandler(): void {
   }
 
   // Already redirected (e.g. `init()` ran twice, or the user redirected manually).
-  if (process.env.SENTRY_ORIGINAL_HANDLER) {
-    DEBUG_BUILD && debug.log('Skipping lambda handler redirect: SENTRY_ORIGINAL_HANDLER is already set.');
+  if (process.env.MYTRACELIGHT_ORIGINAL_HANDLER) {
+    DEBUG_BUILD && debug.log('Skipping lambda handler redirect: MYTRACELIGHT_ORIGINAL_HANDLER is already set.');
     return;
   }
 
@@ -74,7 +74,7 @@ export function redirectLambdaHandler(): void {
     return;
   }
 
-  process.env.SENTRY_ORIGINAL_HANDLER = handlerString;
+  process.env.MYTRACELIGHT_ORIGINAL_HANDLER = handlerString;
   process.env._HANDLER = `${shimFile.replace(/\.mjs$/, '')}.handler`;
 
   DEBUG_BUILD &&

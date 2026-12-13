@@ -1,4 +1,4 @@
-import { sentryVitePlugin } from '@sentry/node/vite';
+import { mytracelightVitePlugin } from '@mytracelight/node/vite';
 import solid from '@solidjs/vite-plugin';
 import { defineConfig } from 'vite';
 
@@ -15,7 +15,7 @@ export default defineConfig({
       observe: process.env.SOLID_OBSERVE === '1',
     }),
     // Instruments the dependencies the server build bundles, such as `graphql`. No auth token, so nothing is uploaded.
-    sentryVitePlugin({
+    mytracelightVitePlugin({
       telemetry: false,
       sourcemaps: { disable: true },
       release: { create: false, finalize: false, inject: false },

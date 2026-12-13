@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import type { SerializedStreamedSpan } from '@sentry-internal/test-utils';
-import { collectStreamedSpansUntilSegment, getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import type { SerializedStreamedSpan } from '@mytracelight-internal/test-utils';
+import { collectStreamedSpansUntilSegment, getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 import { APP_NAME, BROWSER_ACCEPT_ENCODING } from './constants';
 
 test.describe('tracing in static routes with server islands', () => {
@@ -20,8 +20,8 @@ test.describe('tracing in static routes with server islands', () => {
       span => getSpanOp(span) === 'pageload' && span.is_segment && span.name === '/server-island',
     )!;
 
-    const sentryTraceMetaTags = await page.locator('meta[name="sentry-trace"]').count();
-    expect(sentryTraceMetaTags).toBe(0);
+    const mytracelightTraceMetaTags = await page.locator('meta[name="sentry-trace"]').count();
+    expect(mytracelightTraceMetaTags).toBe(0);
 
     const baggageMetaTags = await page.locator('meta[name="baggage"]').count();
     expect(baggageMetaTags).toBe(0);

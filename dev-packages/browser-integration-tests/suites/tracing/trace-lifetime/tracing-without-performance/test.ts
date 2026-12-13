@@ -1,21 +1,21 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import type { EventAndTraceHeader } from '../../../../utils/helpers';
 import {
   eventAndTraceHeaderRequestParser,
-  getFirstSentryEnvelopeRequest,
+  getFirstMyTraceLightEnvelopeRequest,
   shouldSkipTracingTest,
   waitForErrorRequest,
 } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
 const META_TAG_TRACE_ID = '12345678901234567890123456789012';
 const META_TAG_PARENT_SPAN_ID = '1234567890123456';
 const META_TAG_BAGGAGE =
   'sentry-trace_id=12345678901234567890123456789012,sentry-public_key=public,sentry-release=1.0.0,sentry-environment=prod,sentry-sample_rand=0.42';
 
-sentryTest('error on initial page has traceId from meta tag', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('error on initial page has traceId from meta tag', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
   await page.goto(url);
 
@@ -40,7 +40,7 @@ sentryTest('error on initial page has traceId from meta tag', async ({ getLocalT
   });
 });
 
-sentryTest('error has new traceId after navigation', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('error has new traceId after navigation', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
   await page.goto(url);
 
@@ -63,7 +63,7 @@ sentryTest('error has new traceId after navigation', async ({ getLocalTestUrl, p
     sample_rand: expect.any(String),
   });
 
-  const errorEventPromise2 = getFirstSentryEnvelopeRequest<EventAndTraceHeader>(
+  const errorEventPromise2 = getFirstMyTraceLightEnvelopeRequest<EventAndTraceHeader>(
     page,
     `${url}#navigation`,
     eventAndTraceHeaderRequestParser,
@@ -85,10 +85,10 @@ sentryTest('error has new traceId after navigation', async ({ getLocalTestUrl, p
   expect(errorEvent2.contexts?.trace?.trace_id).not.toBe(META_TAG_TRACE_ID);
 });
 
-sentryTest('outgoing fetch requests have new traceId after navigation', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('outgoing fetch requests have new traceId after navigation', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
-  await page.route('http://sentry-test-site.example/**', route => {
+  await page.route('http://mytracelight-test-site.example/**', route => {
     return route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -98,7 +98,7 @@ sentryTest('outgoing fetch requests have new traceId after navigation', async ({
 
   await page.goto(url);
 
-  const requestPromise = page.waitForRequest('http://sentry-test-site.example/*');
+  const requestPromise = page.waitForRequest('http://mytracelight-test-site.example/*');
   await page.locator('#fetchBtn').click();
   const request = await requestPromise;
   const headers = request.headers();
@@ -110,7 +110,7 @@ sentryTest('outgoing fetch requests have new traceId after navigation', async ({
 
   await page.goto(`${url}#navigation`);
 
-  const requestPromise2 = page.waitForRequest('http://sentry-test-site.example/*');
+  const requestPromise2 = page.waitForRequest('http://mytracelight-test-site.example/*');
   await page.locator('#fetchBtn').click();
   const request2 = await requestPromise2;
   const headers2 = request2.headers();
@@ -124,10 +124,10 @@ sentryTest('outgoing fetch requests have new traceId after navigation', async ({
   expect(headers2['baggage']).not.toContain(`sentry-trace_id=${META_TAG_TRACE_ID}`);
 });
 
-sentryTest('outgoing XHR requests have new traceId after navigation', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('outgoing XHR requests have new traceId after navigation', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
-  await page.route('http://sentry-test-site.example/**', route => {
+  await page.route('http://mytracelight-test-site.example/**', route => {
     return route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -137,7 +137,7 @@ sentryTest('outgoing XHR requests have new traceId after navigation', async ({ g
 
   await page.goto(url);
 
-  const requestPromise = page.waitForRequest('http://sentry-test-site.example/*');
+  const requestPromise = page.waitForRequest('http://mytracelight-test-site.example/*');
   await page.locator('#xhrBtn').click();
   const request = await requestPromise;
   const headers = request.headers();
@@ -149,7 +149,7 @@ sentryTest('outgoing XHR requests have new traceId after navigation', async ({ g
 
   await page.goto(`${url}#navigation`);
 
-  const requestPromise2 = page.waitForRequest('http://sentry-test-site.example/*');
+  const requestPromise2 = page.waitForRequest('http://mytracelight-test-site.example/*');
   await page.locator('#xhrBtn').click();
   const request2 = await requestPromise2;
   const headers2 = request2.headers();

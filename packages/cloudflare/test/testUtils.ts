@@ -1,11 +1,11 @@
 import { context, propagation, trace } from '@opentelemetry/api';
-import { getMainCarrier, setCurrentClient } from '@sentry/core';
+import { getMainCarrier, setCurrentClient } from '@mytracelight/core';
 import { vi } from 'vitest';
 import { CloudflareClient, type CloudflareClientOptions } from '../src/client';
 import { _clearGlobalClientCache } from '../src/clientCache';
 
 function resetGlobals(): void {
-  getMainCarrier().__SENTRY__ = undefined;
+  getMainCarrier().__MYTRACELIGHT__ = undefined;
 }
 
 function cleanupOtel(): void {
@@ -29,7 +29,7 @@ export function initTestClient(options: Partial<CloudflareClientOptions> = {}): 
   resetSdk();
 
   const client = new CloudflareClient({
-    dsn: 'https://123@sentry.io/42',
+    dsn: 'https://123@mytracelight.my.id/42',
     stackParser: () => [],
     integrations: [],
     transport: () => ({

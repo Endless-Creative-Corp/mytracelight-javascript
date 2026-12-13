@@ -1,7 +1,7 @@
 import type { Span } from '@opentelemetry/api';
 import { context, trace } from '@opentelemetry/api';
-import type { Scope } from '@sentry/core';
-import { _INTERNAL_setSpanForScope, getCurrentScope } from '@sentry/core';
+import type { Scope } from '@mytracelight/core';
+import { _INTERNAL_setSpanForScope, getCurrentScope } from '@mytracelight/core';
 
 /**
  * Forks the current scope and sets the provided span as active span in the context of the provided callback. Can be
@@ -17,7 +17,7 @@ export function withActiveSpan<T>(span: Span | null, callback: (scope: Scope) =>
 
   return context.with(newContextWithActiveSpan, () => {
     const scope = getCurrentScope();
-    // Keep the scope's span in sync with the context, like `SentryTracer.startActiveSpan` does.
+    // Keep the scope's span in sync with the context, like `MyTraceLightTracer.startActiveSpan` does.
     _INTERNAL_setSpanForScope(scope, span ?? undefined);
     return callback(scope);
   });

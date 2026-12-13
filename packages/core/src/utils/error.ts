@@ -1,10 +1,10 @@
 import type { ConsoleLevel } from '../types/instrument';
 
 /**
- * An error emitted by Sentry SDKs and related utilities.
+ * An error emitted by MyTraceLight SDKs and related utilities.
  * @deprecated This class is no longer used and will be removed in a future version. Use `Error` instead.
  */
-export class SentryError extends Error {
+export class MyTraceLightError extends Error {
   public logLevel: ConsoleLevel;
 
   public constructor(

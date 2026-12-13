@@ -2,7 +2,7 @@
 // can be removed once following issue is fixed: https://github.com/import-js/eslint-plugin-import/issues/703
 /* eslint-disable import/export */
 
-import type { Integration, Options, StackParser } from '@sentry/core';
+import type { Integration, Options, StackParser } from '@mytracelight/core';
 import type * as clientSdk from './client';
 import type * as serverSdk from './server';
 
@@ -10,7 +10,7 @@ import type * as serverSdk from './server';
 export * from './client';
 export * from './server';
 
-/** Initializes Sentry React Router SDK */
+/** Initializes MyTraceLight React Router SDK */
 export declare function init(options: Options | clientSdk.BrowserOptions | serverSdk.NodeOptions): void;
 
 export declare const contextLinesIntegration: typeof clientSdk.contextLinesIntegration;

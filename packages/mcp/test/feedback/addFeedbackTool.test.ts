@@ -1,16 +1,16 @@
-import { captureFeedback, getClient } from '@sentry/core';
-import { wrapMcpServerWithSentry } from '@sentry/core/server';
+import { captureFeedback, getClient } from '@mytracelight/core';
+import { wrapMcpServerWithMyTraceLight } from '@mytracelight/core/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addFeedbackTool } from '../../src/feedback/addFeedbackTool';
 import type { FeedbackToolDefinition } from '../../src/feedback/createFeedbackTool';
 import { feedbackHint, feedbackInputSchema, withFeedbackHint } from '../../src/feedback/captureFeedback';
 
-vi.mock('@sentry/core', async importOriginal => {
+vi.mock('@mytracelight/core', async importOriginal => {
   const actual = await importOriginal<Record<string, unknown>>();
   return { ...actual, captureFeedback: vi.fn(() => 'event-id'), getClient: vi.fn() };
 });
 
-vi.mock('@sentry/core/server', () => ({ wrapMcpServerWithSentry: vi.fn((server: object) => server) }));
+vi.mock('@mytracelight/core/server', () => ({ wrapMcpServerWithMyTraceLight: vi.fn((server: object) => server) }));
 
 // Like an MCP SDK `McpServer`: `registerTool` stores the tool in `_registeredTools`.
 function createServer() {
@@ -41,14 +41,14 @@ describe('addFeedbackTool', () => {
     vi.clearAllMocks();
   });
 
-  it('wraps the server with wrapMcpServerWithSentry before it registers the tool', () => {
+  it('wraps the server with wrapMcpServerWithMyTraceLight before it registers the tool', () => {
     const server = createServer();
     const { registerTool } = server;
 
     addFeedbackTool(server);
 
-    expect(wrapMcpServerWithSentry).toHaveBeenCalledWith(server);
-    expect(vi.mocked(wrapMcpServerWithSentry).mock.invocationCallOrder[0]).toBeLessThan(
+    expect(wrapMcpServerWithMyTraceLight).toHaveBeenCalledWith(server);
+    expect(vi.mocked(wrapMcpServerWithMyTraceLight).mock.invocationCallOrder[0]).toBeLessThan(
       registerTool.mock.invocationCallOrder[0]!,
     );
   });
@@ -56,7 +56,7 @@ describe('addFeedbackTool', () => {
   it('skips its tool when wrapping registered one with the same name, as mcpFeedbackIntegration does', () => {
     const server = createServer();
     const { registerTool } = server;
-    vi.mocked(wrapMcpServerWithSentry).mockImplementationOnce(wrapped => {
+    vi.mocked(wrapMcpServerWithMyTraceLight).mockImplementationOnce(wrapped => {
       registerTool('submit_feedback', {}, () => ({ isError: true, content: [] }));
 
       return wrapped;
@@ -123,7 +123,7 @@ describe('addFeedbackTool', () => {
     });
   });
 
-  it('withFeedbackHint returns the result unchanged before a tool is registered or while Sentry has no client', async () => {
+  it('withFeedbackHint returns the result unchanged before a tool is registered or while MyTraceLight has no client', async () => {
     const result = { content: [{ type: 'text', text: '[]' }] };
     vi.resetModules();
     const fresh = {
@@ -180,7 +180,7 @@ describe('addFeedbackTool', () => {
   });
 
   // On Cloudflare the client only exists inside a request, so the tool can be added before it.
-  it('registers the tool before Sentry has a client and sends reports once it has one', () => {
+  it('registers the tool before MyTraceLight has a client and sends reports once it has one', () => {
     const client = getClient();
     vi.mocked(getClient).mockReturnValue(undefined);
     const server = createServer();

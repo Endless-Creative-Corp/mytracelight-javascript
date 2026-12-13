@@ -1,6 +1,6 @@
-import { sentryRollupPlugin } from "@sentry/bundler-plugins/rollup";
+import { mytracelightRollupPlugin } from "@mytracelight/bundler-plugins/rollup";
 import { defineConfig } from "rolldown";
-import { getSentryConfig } from "../configs/after-upload-deletion-promise.config.js";
+import { getMyTraceLightConfig } from "../configs/after-upload-deletion-promise.config.js";
 
 const outDir = "out/after-upload-deletion-promise";
 
@@ -10,5 +10,5 @@ export default defineConfig({
     file: `${outDir}/basic.js`,
     sourcemap: true,
   },
-  plugins: [sentryRollupPlugin(getSentryConfig(outDir))],
+  plugins: [mytracelightRollupPlugin(getMyTraceLightConfig(outDir))],
 });

@@ -1,4 +1,4 @@
-import { makeBaseNPMConfig, makeNPMConfigVariants } from '@sentry-internal/rollup-utils';
+import { makeBaseNPMConfig, makeNPMConfigVariants } from '@mytracelight-internal/rollup-utils';
 
 export default makeNPMConfigVariants(
   makeBaseNPMConfig({
@@ -8,7 +8,7 @@ export default makeNPMConfigVariants(
       'src/index.worker.ts',
       'src/index.workerd.ts',
       'src/client/index.ts',
-      // Browser-tracing variants, kept as standalone entrypoints so the `sentrySvelteKit()` plugin
+      // Browser-tracing variants, kept as standalone entrypoints so the `mytracelightSvelteKit()` plugin
       // (or the `exports` fallback) can select one per SvelteKit version.
       'src/client/svelte4BrowserTracing.ts',
       'src/client/svelte5BrowserTracing.ts',
@@ -19,12 +19,12 @@ export default makeNPMConfigVariants(
     ],
     packageSpecificConfig: {
       // Keep the variant subpath external so the transpiled output preserves the import for the
-      // consumer to resolve (via `exports` or the `sentrySvelteKit()` plugin).
+      // consumer to resolve (via `exports` or the `mytracelightSvelteKit()` plugin).
       external: [
         'svelte',
         '$app/state',
         '$app/stores',
-        '@sentry/sveltekit/browser-tracing-variant',
+        '@mytracelight/sveltekit/browser-tracing-variant',
         'cloudflare:workers',
       ],
       output: {

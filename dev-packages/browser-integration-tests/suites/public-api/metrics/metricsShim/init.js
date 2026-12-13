@@ -1,12 +1,12 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
 });
 
 // These should not actually work, but still not error out
-Sentry.metrics.count('test.counter', 1);
-Sentry.metrics.gauge('test.gauge', 42);
-Sentry.metrics.distribution('test.distribution', 200);
+MyTraceLight.metrics.count('test.counter', 1);
+MyTraceLight.metrics.gauge('test.gauge', 42);
+MyTraceLight.metrics.distribution('test.distribution', 200);

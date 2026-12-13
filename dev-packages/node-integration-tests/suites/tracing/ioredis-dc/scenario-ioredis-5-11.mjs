@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 
 async function run() {
   const { default: Redis } = await import('ioredis-5');
@@ -6,7 +6,7 @@ async function run() {
 
   await redisClient.connect();
 
-  await Sentry.startSpan(
+  await MyTraceLight.startSpan(
     {
       name: 'Test Span IORedis DC',
       op: 'test-span-ioredis-dc',

@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import mysql from 'mysql';
 
 const connection = mysql.createConnection({
@@ -7,7 +7,7 @@ const connection = mysql.createConnection({
   password: 'docker',
 });
 
-Sentry.startSpanManual(
+MyTraceLight.startSpanManual(
   {
     op: 'transaction',
     name: 'Test Transaction',

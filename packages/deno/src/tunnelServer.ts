@@ -1,5 +1,5 @@
-import { debug } from '@sentry/core';
-import { handleServedTunnelRequest } from '@sentry/core/server';
+import { debug } from '@mytracelight/core';
+import { handleServedTunnelRequest } from '@mytracelight/core/server';
 
 type ServeHandler = (request: Request, info: Deno.ServeHandlerInfo<Deno.Addr>) => Response | Promise<Response>;
 
@@ -29,7 +29,7 @@ export function patchDenoServe(): void {
     });
     hasPatchedDenoServe = true;
   } catch (error) {
-    debug.warn('Sentry tunnel: could not patch Deno.serve', error);
+    debug.warn('MyTraceLight tunnel: could not patch Deno.serve', error);
   }
 }
 
@@ -52,7 +52,7 @@ function withTunnelHandler(args: unknown[]): unknown[] {
       return [{ ...options, handler: wrapHandler(options.handler as ServeHandler) }, ...rest];
     }
   } catch (error) {
-    debug.warn('Sentry tunnel: could not wrap the Deno.serve handler', error);
+    debug.warn('MyTraceLight tunnel: could not wrap the Deno.serve handler', error);
   }
 
   return args;

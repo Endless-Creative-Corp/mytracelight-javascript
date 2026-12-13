@@ -3,7 +3,7 @@ import type { VercelCronsConfig } from '../../common/types';
 import { getClientRouteManifest } from '../manifest/createRouteManifest';
 import type { RouteManifest } from '../manifest/types';
 import type { JSONValue, TurbopackMatcherWithRule } from '../types';
-import type { TunnelRouteInjectedValues } from '../withSentryConfig/tunnel';
+import type { TunnelRouteInjectedValues } from '../withMyTraceLightConfig/tunnel';
 import { supportsTurbopackRuleCondition } from '../util';
 
 /**

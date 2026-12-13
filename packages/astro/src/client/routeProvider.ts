@@ -1,12 +1,12 @@
-import type { RouteProvider } from '@sentry/browser';
-import { WINDOW } from '@sentry/browser';
+import type { RouteProvider } from '@mytracelight/browser';
+import { WINDOW } from '@mytracelight/browser';
 
 /**
  * Reads the parameterized route the Astro middleware injects into the document it rendered.
  */
 function readRouteNameFromMeta(): string | undefined {
   const optionalDocument = WINDOW.document as (typeof WINDOW)['document'] | undefined;
-  const content = optionalDocument?.querySelector('meta[name=sentry-route-name]')?.getAttribute('content');
+  const content = optionalDocument?.querySelector('meta[name=mytracelight-route-name]')?.getAttribute('content');
   if (!content) {
     return undefined;
   }
@@ -20,7 +20,7 @@ function readRouteNameFromMeta(): string | undefined {
 }
 
 /**
- * A route provider backed by the `sentry-route-name` meta tag the Astro middleware injects.
+ * A route provider backed by the `mytracelight-route-name` meta tag the Astro middleware injects.
  *
  * Unlike a manifest-backed provider this is not a matcher: the document only ever describes the page
  * it rendered, so a URL other than the current one resolves to `undefined` rather than a guess.

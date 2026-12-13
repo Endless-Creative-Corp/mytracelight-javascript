@@ -5,7 +5,7 @@ import { rollup } from 'rollup';
 import type { Plugin } from 'rollup';
 import { rolldown } from 'rolldown';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { _createRollupPluginInternals, sentryRollupPlugin } from '../../src/rollup';
+import { _createRollupPluginInternals, mytracelightRollupPlugin } from '../../src/rollup';
 import type { InternalOptions, Options } from '../../src/core';
 
 const { mockSourcemapUpload, mockReleaseCreate } = vi.hoisted(() => ({
@@ -13,8 +13,8 @@ const { mockSourcemapUpload, mockReleaseCreate } = vi.hoisted(() => ({
   mockReleaseCreate: vi.fn(),
 }));
 
-vi.mock('sentry', () => ({
-  createSentrySDK: () => ({
+vi.mock('../../src/core/mytracelight-cli', () => ({
+  createMyTraceLightSDK: () => ({
     release: { create: mockReleaseCreate, finalize: vi.fn(), 'set-commits': vi.fn(), deploy: vi.fn() },
     sourcemap: { upload: mockSourcemapUpload, inject: vi.fn() },
     run: vi.fn(),
@@ -51,7 +51,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
       uploads.push({ directory, files });
     });
 
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-rollup-delete-maps-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-rollup-delete-maps-'));
     entry = path.join(tmpDir, 'entry.js');
     outDir = path.join(tmpDir, 'dist');
     fs.writeFileSync(entry, 'export const answer = 42;\nconsole.log(answer);\n');
@@ -87,7 +87,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
     ['rolldown', rolldown],
   ])('%s', (_, bundle) => {
     it('enables hidden source maps, uploads them and leaves none in the output when the setting is unset', async () => {
-      const build = await bundle({ input: entry, plugins: [sentryRollupPlugin(credentials)] });
+      const build = await bundle({ input: entry, plugins: [mytracelightRollupPlugin(credentials)] });
       await build.write({ dir: outDir });
 
       expect(fs.readdirSync(outDir)).toEqual(['entry.js']);
@@ -99,7 +99,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
     });
 
     it('stages chunks whose debug ID the bundler injects itself', async () => {
-      const build = await bundle({ input: entry, plugins: [sentryRollupPlugin(credentials)] });
+      const build = await bundle({ input: entry, plugins: [mytracelightRollupPlugin(credentials)] });
       await build.write({ dir: outDir, sourcemapDebugIds: true });
 
       expect(fs.readdirSync(outDir)).toEqual(['entry.js']);
@@ -112,7 +112,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
     it('switches visible source maps to hidden and removes them when the option is true', async () => {
       const build = await bundle({
         input: entry,
-        plugins: [sentryRollupPlugin({ ...credentials, sourcemaps: { deleteSourcemapsAfterUpload: true } })],
+        plugins: [mytracelightRollupPlugin({ ...credentials, sourcemaps: { deleteSourcemapsAfterUpload: true } })],
       });
       await build.write({ dir: outDir, sourcemap: true });
 
@@ -126,7 +126,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
   });
 
   it('keeps hidden source maps the user enabled and uploads them from disk', async () => {
-    const build = await rollup({ input: entry, plugins: [sentryRollupPlugin(credentials)] });
+    const build = await rollup({ input: entry, plugins: [mytracelightRollupPlugin(credentials)] });
     await build.write({ dir: outDir, sourcemap: 'hidden' });
 
     expect(fs.readdirSync(outDir).sort()).toEqual(['entry.js', 'entry.js.map']);
@@ -137,7 +137,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
   it('removes hidden source maps the user enabled when the option is true', async () => {
     const build = await rollup({
       input: entry,
-      plugins: [sentryRollupPlugin({ ...credentials, sourcemaps: { deleteSourcemapsAfterUpload: true } })],
+      plugins: [mytracelightRollupPlugin({ ...credentials, sourcemaps: { deleteSourcemapsAfterUpload: true } })],
     });
     await build.write({ dir: outDir, sourcemap: 'hidden' });
 
@@ -146,7 +146,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
   });
 
   it('keeps visible source maps when the option is unset', async () => {
-    const build = await rollup({ input: entry, plugins: [sentryRollupPlugin(credentials)] });
+    const build = await rollup({ input: entry, plugins: [mytracelightRollupPlugin(credentials)] });
     await build.write({ dir: outDir, sourcemap: true });
 
     expect(fs.readdirSync(outDir).sort()).toEqual(['entry.js', 'entry.js.map']);
@@ -156,7 +156,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
   it('enables hidden source maps but keeps them when the option is false', async () => {
     const build = await rollup({
       input: entry,
-      plugins: [sentryRollupPlugin({ ...credentials, sourcemaps: { deleteSourcemapsAfterUpload: false } })],
+      plugins: [mytracelightRollupPlugin({ ...credentials, sourcemaps: { deleteSourcemapsAfterUpload: false } })],
     });
     await build.write({ dir: outDir });
 
@@ -171,7 +171,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
     fs.writeFileSync(vendor, 'console.log("vendor");\n');
     const build = await rollup({
       input: [entry, vendor],
-      plugins: [sentryRollupPlugin({ ...credentials, sourcemaps: { ignore: ['**/vendor.js'] } })],
+      plugins: [mytracelightRollupPlugin({ ...credentials, sourcemaps: { ignore: ['**/vendor.js'] } })],
     });
     await build.write({ dir: outDir });
 
@@ -187,7 +187,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
     const build = await rollup({
       input: [entry, vendor],
       plugins: [
-        sentryRollupPlugin({
+        mytracelightRollupPlugin({
           ...credentials,
           sourcemaps: { ignore: ['**/vendor.js'], deleteSourcemapsAfterUpload: true },
         }),
@@ -205,7 +205,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
     fs.writeFileSync(vendor, 'console.log("vendor");\n');
     const build = await rollup({
       input: [entry, vendor],
-      plugins: [sentryRollupPlugin({ ...credentials, sourcemaps: { assets: [path.join(outDir, 'entry.js')] } })],
+      plugins: [mytracelightRollupPlugin({ ...credentials, sourcemaps: { assets: [path.join(outDir, 'entry.js')] } })],
     });
     await build.write({ dir: outDir });
 
@@ -217,7 +217,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
 
   it('warns when source maps are turned off', async () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const build = await rollup({ input: entry, plugins: [sentryRollupPlugin({ ...credentials, silent: false })] });
+    const build = await rollup({ input: entry, plugins: [mytracelightRollupPlugin({ ...credentials, silent: false })] });
     await build.write({ dir: outDir, sourcemap: false });
 
     expect(fs.readdirSync(outDir)).toEqual(['entry.js']);
@@ -229,7 +229,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
     const build = await rollup({
       input: entry,
       plugins: [
-        sentryRollupPlugin({ ...credentials, silent: false, sourcemaps: { deleteSourcemapsAfterUpload: true } }),
+        mytracelightRollupPlugin({ ...credentials, silent: false, sourcemaps: { deleteSourcemapsAfterUpload: true } }),
       ],
     });
     await build.write({ dir: outDir, sourcemap: 'inline' });
@@ -242,7 +242,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
     const mkdtempSpy = vi.spyOn(fs.promises, 'mkdtemp');
     const build = await rollup({
       input: entry,
-      plugins: [sentryRollupPlugin({ ...credentials, authToken: undefined })],
+      plugins: [mytracelightRollupPlugin({ ...credentials, authToken: undefined })],
     });
     await build.write({ dir: outDir });
 
@@ -256,7 +256,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
     const build = await rollup({
       input: entry,
       plugins: [
-        sentryRollupPlugin({ ...credentials, authToken: undefined, sourcemaps: { deleteSourcemapsAfterUpload: true } }),
+        mytracelightRollupPlugin({ ...credentials, authToken: undefined, sourcemaps: { deleteSourcemapsAfterUpload: true } }),
       ],
     });
     await build.write({ dir: outDir, sourcemap: 'hidden' });
@@ -273,7 +273,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
     const build = await rollup({
       input: entry,
       plugins: [
-        sentryRollupPlugin({ ...credentials, sourcemaps: { ...sourcemaps, deleteSourcemapsAfterUpload: true } }),
+        mytracelightRollupPlugin({ ...credentials, sourcemaps: { ...sourcemaps, deleteSourcemapsAfterUpload: true } }),
       ],
     });
     await build.write({ dir: outDir, sourcemap: 'hidden' });
@@ -285,7 +285,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
   it('keeps hidden source maps without an upload when the option is unset', async () => {
     const build = await rollup({
       input: entry,
-      plugins: [sentryRollupPlugin({ ...credentials, authToken: undefined })],
+      plugins: [mytracelightRollupPlugin({ ...credentials, authToken: undefined })],
     });
     await build.write({ dir: outDir, sourcemap: 'hidden' });
 
@@ -296,7 +296,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
     const build = await rollup({
       input: entry,
       plugins: [
-        sentryRollupPlugin({
+        mytracelightRollupPlugin({
           ...credentials,
           authToken: undefined,
           sourcemaps: { ignore: ['**/entry.js'], deleteSourcemapsAfterUpload: true },
@@ -312,7 +312,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
     const build = await rollup({
       input: entry,
       plugins: [
-        sentryRollupPlugin(credentials),
+        mytracelightRollupPlugin(credentials),
         {
           name: 'css',
           generateBundle() {
@@ -331,7 +331,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
     const build = await rollup({
       input: entry,
       plugins: [
-        sentryRollupPlugin({ ...credentials, sourcemaps: { delete: true } }),
+        mytracelightRollupPlugin({ ...credentials, sourcemaps: { delete: true } }),
         {
           name: 'css',
           generateBundle() {
@@ -347,7 +347,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
   });
 
   describe('with source maps the SDK turned on', () => {
-    // `sentryRollupPlugin` only takes the public options.
+    // `mytracelightRollupPlugin` only takes the public options.
     function sdkRollupPlugin(options: InternalOptions): Plugin[] {
       const { main, post } = _createRollupPluginInternals({ ...credentials, ...options }, 'rollup');
       return (post ? [main, post] : [main]) as Plugin[];
@@ -415,7 +415,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
   it('returns no source maps from generate() and does not log or stage', async () => {
     const infoSpy = vi.spyOn(console, 'info').mockImplementation(() => undefined);
     const mkdtempSpy = vi.spyOn(fs.promises, 'mkdtemp');
-    const build = await rollup({ input: entry, plugins: [sentryRollupPlugin({ ...credentials, silent: false })] });
+    const build = await rollup({ input: entry, plugins: [mytracelightRollupPlugin({ ...credentials, silent: false })] });
     const { output } = await build.generate({ dir: outDir });
 
     expect(output.map(file => file.fileName)).toEqual(['entry.js']);
@@ -428,7 +428,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
     ['visible output first', false],
     ['unset output first', true],
   ])('decides for each output when two write into one directory at once (%s)', async (_label, reversed) => {
-    const build = await rollup({ input: entry, plugins: [sentryRollupPlugin(credentials)] });
+    const build = await rollup({ input: entry, plugins: [mytracelightRollupPlugin(credentials)] });
     const visible = { dir: outDir, format: 'es' as const, entryFileNames: '[name].mjs', sourcemap: true };
     const unset = { dir: outDir, format: 'cjs' as const, entryFileNames: '[name].cjs' };
     const outputs = reversed ? [unset, visible] : [visible, unset];
@@ -446,7 +446,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
   });
 
   it('tells a file output apart from a dir output written into the same directory at once', async () => {
-    const build = await rollup({ input: entry, plugins: [sentryRollupPlugin(credentials)] });
+    const build = await rollup({ input: entry, plugins: [mytracelightRollupPlugin(credentials)] });
     await Promise.all([
       build.write({ dir: outDir, format: 'es' }),
       build.write({ file: path.join(outDir, 'bundle.js'), sourcemap: true }),
@@ -457,7 +457,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
   });
 
   it('tells a preserveModules output apart from a bundled one written into the same directory', async () => {
-    const build = await rollup({ input: entry, plugins: [sentryRollupPlugin(credentials)] });
+    const build = await rollup({ input: entry, plugins: [mytracelightRollupPlugin(credentials)] });
     await Promise.all([
       build.write({ dir: outDir, preserveModules: true, sourcemap: true }),
       build.write({ dir: outDir, entryFileNames: 'bundle.js' }),
@@ -472,7 +472,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
     const build = await rollup({
       input: entry,
       plugins: [
-        sentryRollupPlugin({
+        mytracelightRollupPlugin({
           ...credentials,
           sourcemaps: {
             rewriteSources: (source: string, _map: unknown, context?: { mapDir: string }) => {
@@ -492,7 +492,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
 
   it('uploads each output on its own', async () => {
     const otherOutDir = path.join(tmpDir, 'dist-other');
-    const build = await rollup({ input: entry, plugins: [sentryRollupPlugin(credentials)] });
+    const build = await rollup({ input: entry, plugins: [mytracelightRollupPlugin(credentials)] });
     await build.write({ dir: outDir });
     await build.write({ dir: otherOutDir, entryFileNames: 'other.js' });
 
@@ -508,7 +508,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
     const build = await rollup({
       input: entry,
       plugins: [
-        sentryRollupPlugin(credentials),
+        mytracelightRollupPlugin(credentials),
         {
           name: 'observer',
           writeBundle(_options: unknown, bundle: Record<string, unknown>) {
@@ -529,7 +529,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
     const build = await rollup({
       input: entry,
       plugins: [
-        sentryRollupPlugin({
+        mytracelightRollupPlugin({
           ...credentials,
           silent: false,
           release: { name: 'test-release', create: true, finalize: false },
@@ -547,7 +547,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
       expect(uploads).toHaveLength(0);
       expect(createdFolders).toHaveLength(1);
       expect(fs.existsSync(createdFolders[0]!)).toBe(true);
-      expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining(`sentry sourcemap upload ${createdFolders[0]}`));
+      expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining(`mytracelight sourcemap upload ${createdFolders[0]}`));
     } finally {
       fs.rmSync(createdFolders[0]!, { recursive: true, force: true });
     }
@@ -555,7 +555,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
 
   it('does not upload a staging left behind by a write that never finished', async () => {
     const createdFolders = trackStagingFolders();
-    const plugins = sentryRollupPlugin(credentials);
+    const plugins = mytracelightRollupPlugin(credentials);
     let fail = true;
     const failingPlugin = {
       name: 'failing-post-plugin',
@@ -589,7 +589,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
       path.join(outDir, 'entry.js.map'),
       JSON.stringify({ version: 3, sources: ['stale.ts'], mappings: '' }),
     );
-    const build = await rollup({ input: entry, plugins: [sentryRollupPlugin(credentials)] });
+    const build = await rollup({ input: entry, plugins: [mytracelightRollupPlugin(credentials)] });
     await build.write({ dir: outDir });
 
     expect(uploads).toHaveLength(1);
@@ -599,7 +599,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
 
   it('uploads from disk when writeBundle is called with output options only', async () => {
     // SvelteKit defers the main plugin's writeBundle to closeBundle and calls it without a bundle.
-    const [main, post] = sentryRollupPlugin({ ...credentials, sourcemaps: { deleteSourcemapsAfterUpload: false } });
+    const [main, post] = mytracelightRollupPlugin({ ...credentials, sourcemaps: { deleteSourcemapsAfterUpload: false } });
     const build = await rollup({ input: entry, plugins: [{ ...main, writeBundle: undefined }, post] });
     await build.write({ dir: outDir, sourcemap: 'hidden' });
     expect(uploads).toHaveLength(0);
@@ -615,12 +615,12 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
     const createdFolders = trackStagingFolders();
     const writeFile = fs.promises.writeFile;
     vi.spyOn(fs.promises, 'writeFile').mockImplementation(async (...args: Parameters<typeof writeFile>) => {
-      if (String(args[0]).includes('sentry-bundler-plugin-upload-')) {
+      if (String(args[0]).includes('mytracelight-bundler-plugin-upload-')) {
         throw new Error('disk full');
       }
       return writeFile(...args);
     });
-    const build = await rollup({ input: entry, plugins: [sentryRollupPlugin(credentials)] });
+    const build = await rollup({ input: entry, plugins: [mytracelightRollupPlugin(credentials)] });
 
     await expect(build.write({ dir: outDir })).rejects.toThrow('disk full');
 
@@ -638,7 +638,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const build = await rollup({
       input: entry,
-      plugins: [foreignDebugIdPlugin, sentryRollupPlugin({ ...credentials, silent: false })],
+      plugins: [foreignDebugIdPlugin, mytracelightRollupPlugin({ ...credentials, silent: false })],
     });
     await build.write({ dir: outDir });
 
@@ -653,7 +653,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
       input: entry,
       plugins: [
         foreignDebugIdPlugin,
-        sentryRollupPlugin({ ...credentials, silent: false, sourcemaps: { deleteSourcemapsAfterUpload: true } }),
+        mytracelightRollupPlugin({ ...credentials, silent: false, sourcemaps: { deleteSourcemapsAfterUpload: true } }),
       ],
     });
     await build.write({ dir: outDir, sourcemap: 'hidden' });
@@ -665,7 +665,7 @@ describe('sourcemaps.deleteSourcemapsAfterUpload (rollup / rolldown)', () => {
   it('leaves "disable-upload" builds untouched', async () => {
     const build = await rollup({
       input: entry,
-      plugins: [sentryRollupPlugin({ ...credentials, sourcemaps: { disable: 'disable-upload' } })],
+      plugins: [mytracelightRollupPlugin({ ...credentials, sourcemaps: { disable: 'disable-upload' } })],
     });
     await build.write({ dir: outDir, sourcemap: true });
 

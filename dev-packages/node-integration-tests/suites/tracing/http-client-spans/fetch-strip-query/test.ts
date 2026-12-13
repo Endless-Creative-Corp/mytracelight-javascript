@@ -15,7 +15,7 @@ import {
   URL_SCHEME,
   USER_AGENT_ORIGINAL,
 } from '@sentry/conventions/attributes';
-import { createTestServer } from '@sentry-internal/test-utils';
+import { createTestServer } from '@mytracelight-internal/test-utils';
 import { afterAll, describe, expect } from 'vitest';
 import { EXPECTED_FETCH_SPAN_ORIGIN, INSTRUMENTS_UNDICI_FETCH } from '../../../../utils';
 import { cleanupChildProcesses, createCjsTests } from '../../../../utils/runner';

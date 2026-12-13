@@ -1,6 +1,6 @@
 import { Controller, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
 import { MessagePattern } from '@nestjs/microservices';
-import * as Sentry from '@sentry/nestjs';
+import * as MyTraceLight from '@mytracelight/nestjs';
 import { ExampleGuard } from './example.guard';
 import { ExampleInterceptor } from './example.interceptor';
 import { ExamplePipe } from './example.pipe';
@@ -9,7 +9,7 @@ import { ExamplePipe } from './example.pipe';
 export class MicroserviceController {
   @MessagePattern({ cmd: 'sum' })
   sum(data: { numbers: number[] }): number {
-    return Sentry.startSpan({ name: 'microservice-sum-operation' }, () => {
+    return MyTraceLight.startSpan({ name: 'microservice-sum-operation' }, () => {
       return data.numbers.reduce((a, b) => a + b, 0);
     });
   }
@@ -24,7 +24,7 @@ export class MicroserviceController {
     try {
       throw new Error('Manually captured microservice error');
     } catch (e) {
-      Sentry.captureException(e);
+      MyTraceLight.captureException(e);
     }
     return { success: true };
   }

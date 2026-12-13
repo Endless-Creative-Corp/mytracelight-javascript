@@ -1,15 +1,15 @@
-import { sentry } from '@sentry/hono/cloudflare';
+import { mytracelight } from '@mytracelight/hono/cloudflare';
 import { Hono } from 'hono';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
 const app = new Hono<{ Bindings: Env }>();
 
 app.use(
-  sentry(app, {
-    dsn: process.env.SENTRY_DSN,
+  mytracelight(app, {
+    dsn: process.env.MYTRACELIGHT_DSN,
     tracesSampleRate: 1.0,
   }),
 );

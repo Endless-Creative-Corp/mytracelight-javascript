@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as currentScopes from '../../../../src/currentScopes';
-import { wrapMcpServerWithSentry } from '../../../../src/integrations/mcp-server';
+import { wrapMcpServerWithMyTraceLight } from '../../../../src/integrations/mcp-server';
 import { filterMcpPiiFromSpanData } from '../../../../src/integrations/mcp-server/piiFiltering';
 import * as tracingModule from '../../../../src/tracing/trace';
 import { createMockClient, createMockMcpServer, createMockTransport } from './testUtils';
@@ -26,7 +26,7 @@ describe('MCP Server PII Filtering', () => {
     it('should include network PII when dataCollection.userInfo is true', async () => {
       getClientSpy.mockReturnValue(createMockClient(true));
 
-      const wrappedMcpServer = wrapMcpServerWithSentry(mockMcpServer);
+      const wrappedMcpServer = wrapMcpServerWithMyTraceLight(mockMcpServer);
       await wrappedMcpServer.connect(mockTransport);
 
       const jsonRpcRequest = {
@@ -59,7 +59,7 @@ describe('MCP Server PII Filtering', () => {
     it('should exclude network PII when dataCollection.userInfo is false', async () => {
       getClientSpy.mockReturnValue(createMockClient(false));
 
-      const wrappedMcpServer = wrapMcpServerWithSentry(mockMcpServer);
+      const wrappedMcpServer = wrapMcpServerWithMyTraceLight(mockMcpServer);
       await wrappedMcpServer.connect(mockTransport);
 
       const jsonRpcRequest = {

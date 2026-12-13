@@ -1,7 +1,7 @@
 import { generateText } from 'ai';
 import { MockLanguageModelV1 } from 'ai/test';
 import { z } from 'zod';
-import * as Sentry from '@sentry/nextjs';
+import * as MyTraceLight from '@mytracelight/nextjs';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,7 +38,7 @@ async function runAITest() {
 }
 
 export default async function Page() {
-  await Sentry.startSpan({ op: 'function', name: 'ai-error-test' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'ai-error-test' }, async () => {
     return await runAITest();
   });
 

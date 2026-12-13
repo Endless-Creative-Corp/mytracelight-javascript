@@ -19,7 +19,7 @@ vi.mock('../../src/vendor/server-template', () => ({
 }));
 
 const APP_ROOT = '/my/app';
-const SERVER_CONFIG = `${APP_ROOT}/sentry.server.config.ts`;
+const SERVER_CONFIG = `${APP_ROOT}/mytracelight.server.config.ts`;
 const MODULE_OPTIONS = { experimental_entrypointWrappedFunctions: ['default', 'handler', 'server'] };
 
 type HookCallback = (arg: unknown) => void;
@@ -70,11 +70,11 @@ describe('setupNitroServer', () => {
       setupNitroServer(nuxt, serverApi, SERVER_CONFIG, MODULE_OPTIONS, false);
 
       expect(addNitroPluginMock).toHaveBeenCalledTimes(6);
-      expect(addNitroPluginMock).toHaveBeenNthCalledWith(1, `${APP_ROOT}/.nuxt/sentry-server-config-plugin.mjs`);
+      expect(addNitroPluginMock).toHaveBeenNthCalledWith(1, `${APP_ROOT}/.nuxt/mytracelight-server-config-plugin.mjs`);
       expect(addNitroPluginMock).toHaveBeenNthCalledWith(2, `./runtime/plugins/${handler}`);
       expect(addNitroPluginMock).toHaveBeenNthCalledWith(3, `./runtime/plugins/${updateRouteName}`);
       expect(addNitroPluginMock).toHaveBeenNthCalledWith(4, `./runtime/plugins/${tunnel}`);
-      expect(addNitroPluginMock).toHaveBeenNthCalledWith(5, './runtime/plugins/sentry.server');
+      expect(addNitroPluginMock).toHaveBeenNthCalledWith(5, './runtime/plugins/mytracelight.server');
       expect(addNitroPluginMock).toHaveBeenNthCalledWith(6, `./runtime/plugins/${storage}`);
     },
   );
@@ -96,7 +96,7 @@ describe('setupNitroServer', () => {
     expect(addNitroPluginMock).toHaveBeenNthCalledWith(1, './runtime/plugins/handler-legacy.server');
     expect(addNitroPluginMock).toHaveBeenNthCalledWith(2, './runtime/plugins/update-route-name-legacy.server');
     expect(addNitroPluginMock).toHaveBeenNthCalledWith(3, './runtime/plugins/tunnel-legacy.server');
-    expect(addNitroPluginMock).toHaveBeenNthCalledWith(4, './runtime/plugins/sentry.server');
+    expect(addNitroPluginMock).toHaveBeenNthCalledWith(4, './runtime/plugins/mytracelight.server');
     expect(addNitroPluginMock).toHaveBeenNthCalledWith(5, './runtime/plugins/storage-legacy.server');
     expect(addTemplateMock).not.toHaveBeenCalled();
     expect(nitro.hooks.hook).toHaveBeenCalledTimes(1);

@@ -1,4 +1,4 @@
-import type { SpanAttributes } from '@sentry/core';
+import type { SpanAttributes } from '@mytracelight/core';
 import {
   BROWSER_WEB_VITAL_LCP_ELEMENT_RENDER_DELAY,
   BROWSER_WEB_VITAL_LCP_RESOURCE_LOAD_DELAY,

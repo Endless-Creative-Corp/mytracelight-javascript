@@ -1,5 +1,5 @@
-import type { RouteProvider } from '@sentry/react';
-import { createUrlRouteProvider } from '@sentry/react';
+import type { RouteProvider } from '@mytracelight/react';
+import { createUrlRouteProvider } from '@mytracelight/react';
 import { maybeParameterizeRoute, stripBasePath, stripTrailingSlash } from '../../common/utils/parameterization';
 import { getNextRouteFromPathname } from './pagesRouterRoutingInstrumentation';
 
@@ -18,7 +18,7 @@ function resolveNextRoute(url: { pathname: string }): string | undefined {
 /**
  * A route provider backed by the route manifests Next.js injects at build time.
  *
- * Both manifests are on the global object before `Sentry.init` runs, so this needs no router and no
+ * Both manifests are on the global object before `MyTraceLight.init` runs, so this needs no router and no
  * tracing integration: registering it is what lets anything else in the SDK name a route.
  */
 export function createNextRouteProvider(): RouteProvider {

@@ -1,5 +1,5 @@
-import type { IntegrationFn, MonitorConfig } from '@sentry/core';
-import { defineIntegration } from '@sentry/core';
+import type { IntegrationFn, MonitorConfig } from '@mytracelight/core';
+import { defineIntegration } from '@mytracelight/core';
 import { CHANNELS } from '../orchestrion/channels';
 import { nodeCronModuleNames } from '../orchestrion/config/node-cron';
 import { invokeOrchestrionInstrumentation } from '../orchestrion/instrumentation';
@@ -32,7 +32,7 @@ const _nodeCronIntegration = ((options: NodeCronIntegrationOptions = {}) => {
 
 /**
  * Sends Crons check-ins for every named `node-cron` task, with its schedule as the monitor config.
- * The monitor slug is the task's `name` option. Tasks without a name, or with a schedule Sentry can't express, are not
+ * The monitor slug is the task's `name` option. Tasks without a name, or with a schedule MyTraceLight can't express, are not
  * monitored.
  */
 export const nodeCronIntegration = /* @__PURE__ */ defineIntegration(_nodeCronIntegration);

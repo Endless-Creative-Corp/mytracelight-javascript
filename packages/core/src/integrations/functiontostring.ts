@@ -38,7 +38,7 @@ const _functionToStringIntegration = (() => {
               unwrappedFunction = getOriginalFunction(this);
             }
           } catch {
-            // Reading the Sentry carrier off `getClient()` can throw a `SecurityError` when `this` (or the global
+            // Reading the MyTraceLight carrier off `getClient()` can throw a `SecurityError` when `this` (or the global
             // object) is a `WindowProxy` whose browsing context was navigated cross-origin, and Proxy traps on
             // `this` can throw too. The native `toString` never throws here, so fall back to it to avoid turning
             // harmless introspection into noise.
@@ -60,7 +60,7 @@ const _functionToStringIntegration = (() => {
  * Patch toString calls to return proper name for wrapped functions.
  *
  * ```js
- * Sentry.init({
+ * MyTraceLight.init({
  *   integrations: [
  *     functionToStringIntegration(),
  *   ],

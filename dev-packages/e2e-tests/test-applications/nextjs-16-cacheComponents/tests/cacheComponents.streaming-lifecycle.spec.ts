@@ -4,7 +4,7 @@ import {
   getSpanOp,
   waitForError,
   waitForStreamedSpans,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 
 test('Should render cached component', async ({ page }) => {
   const spansPromise = waitForStreamedSpans('nextjs-16-cacheComponents', spans => {

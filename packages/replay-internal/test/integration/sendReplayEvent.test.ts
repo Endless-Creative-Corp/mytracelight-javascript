@@ -3,9 +3,9 @@
  */
 
 import '../utils/mock-internal-setTimeout';
-import type { Transport } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
-import * as SentryBrowserUtils from '@sentry/browser-utils';
+import type { Transport } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
+import * as MyTraceLightBrowserUtils from '@mytracelight/browser-utils';
 import type { MockedFunction, MockInstance } from 'vitest';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_FLUSH_MIN_DELAY, WINDOW } from '../../src/constants';
@@ -30,7 +30,7 @@ describe('Integration | sendReplayEvent', () => {
   beforeAll(async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(BASE_TIMESTAMP));
-    vi.spyOn(SentryBrowserUtils, 'addClickKeypressInstrumentationHandler').mockImplementation(handler => {
+    vi.spyOn(MyTraceLightBrowserUtils, 'addClickKeypressInstrumentationHandler').mockImplementation(handler => {
       domHandler = handler;
     });
 
@@ -49,7 +49,7 @@ describe('Integration | sendReplayEvent', () => {
     mockSendReplayRequest = vi.spyOn(SendReplayRequest, 'sendReplayRequest');
 
     await vi.runAllTimersAsync();
-    mockTransportSend = SentryCore.getClient()?.getTransport()?.send as MockTransportSend;
+    mockTransportSend = MyTraceLightCore.getClient()?.getTransport()?.send as MockTransportSend;
   });
 
   beforeEach(() => {
@@ -361,7 +361,7 @@ describe('Integration | sendReplayEvent', () => {
     const TEST_EVENT = getTestEventIncremental({ timestamp: BASE_TIMESTAMP });
     const ERROR = new Error('Something bad happened');
 
-    const spyHandleException = vi.spyOn(SentryCore, 'captureException');
+    const spyHandleException = vi.spyOn(MyTraceLightCore, 'captureException');
 
     // Suppress console.errors
     const mockConsole = vi.spyOn(console, 'error').mockImplementation(vi.fn());

@@ -1,21 +1,21 @@
 import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 import { collectStreamedSpans, getSpanOp, waitForStreamedSpan } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   'captures measure details when another measure denies access',
   async ({ getLocalTestUrl, page, browserName }) => {
-    sentryTest.skip(browserName === 'webkit');
+    mytracelightTest.skip(browserName === 'webkit');
     const spans = collectStreamedSpans(page);
     const pageloadPromise = waitForStreamedSpan(page, span => span.is_segment && getSpanOp(span) === 'pageload');
     const url = await getLocalTestUrl({ testDir: __dirname });
     await page.goto(url);
     const pageload = await pageloadPromise;
-    await page.evaluate(() => (window as any).Sentry.flush());
+    await page.evaluate(() => (window as any).MyTraceLight.flush());
 
     const measures = spans.filter(span => getSpanOp(span) === 'measure');
     expect(measures).toHaveLength(3);

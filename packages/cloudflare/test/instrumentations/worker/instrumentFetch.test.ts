@@ -2,19 +2,19 @@
 // Although this is not ideal, this is the best we can do until we have a better way to test cloudflare workers.
 
 import type { ExecutionContext } from '@cloudflare/workers-types';
-import type { Event } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import type { Event } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
-import { withSentry } from '../../../src/withSentry';
+import { withMyTraceLight } from '../../../src/withMyTraceLight';
 import { resetSdk } from '../../testUtils';
 
 const MOCK_ENV = {
-  SENTRY_DSN: 'https://public@dsn.ingest.sentry.io/1337',
-  SENTRY_RELEASE: '1.1.1',
+  MYTRACELIGHT_DSN: 'https://public@dsn.ingest.mytracelight.my.id/1337',
+  MYTRACELIGHT_RELEASE: '1.1.1',
 };
 
 const MOCK_ENV_WITHOUT_DSN = {
-  SENTRY_RELEASE: '1.1.1',
+  MYTRACELIGHT_RELEASE: '1.1.1',
 };
 
 function createMockExecutionContext(): ExecutionContext {
@@ -34,20 +34,20 @@ describe('instrumentFetch', () => {
     resetSdk();
   });
 
-  test('does not double-wrap when withSentry is called twice', async () => {
+  test('does not double-wrap when withMyTraceLight is called twice', async () => {
     const originalFetch = vi.fn().mockReturnValue(new Response('test'));
     const handler = {
       fetch: originalFetch,
     } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-    const optionsCallback = vi.fn().mockReturnValue({ dsn: MOCK_ENV.SENTRY_DSN });
+    const optionsCallback = vi.fn().mockReturnValue({ dsn: MOCK_ENV.MYTRACELIGHT_DSN });
 
     // First call instruments the handler
-    const wrappedHandler1 = withSentry(optionsCallback, handler);
+    const wrappedHandler1 = withMyTraceLight(optionsCallback, handler);
     const firstFetch = wrappedHandler1.fetch;
 
     // Second call should reuse the instrumented version
-    const wrappedHandler2 = withSentry(optionsCallback, handler);
+    const wrappedHandler2 = withMyTraceLight(optionsCallback, handler);
     const secondFetch = wrappedHandler2.fetch;
 
     expect(firstFetch).toBe(secondFetch);
@@ -62,7 +62,7 @@ describe('instrumentFetch', () => {
 
     const optionsCallback = vi.fn().mockReturnValue({});
 
-    const wrappedHandler = withSentry(optionsCallback, handler);
+    const wrappedHandler = withMyTraceLight(optionsCallback, handler);
     await wrappedHandler.fetch?.(new Request('https://example.com'), MOCK_ENV, createMockExecutionContext());
 
     expect(optionsCallback).toHaveBeenCalledTimes(1);
@@ -77,7 +77,7 @@ describe('instrumentFetch', () => {
       },
     } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-    const wrappedHandler = withSentry(env => ({ dsn: env.SENTRY_DSN }), handler);
+    const wrappedHandler = withMyTraceLight(env => ({ dsn: env.MYTRACELIGHT_DSN }), handler);
     const result = await wrappedHandler.fetch?.(
       new Request('https://example.com'),
       MOCK_ENV,
@@ -97,13 +97,13 @@ describe('instrumentFetch', () => {
       },
     } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-    let sentryEvent: Event = {};
+    let mytracelightEvent: Event = {};
 
-    const wrappedHandler = withSentry(
+    const wrappedHandler = withMyTraceLight(
       env => ({
-        dsn: env.SENTRY_DSN,
+        dsn: env.MYTRACELIGHT_DSN,
         beforeSend(event) {
-          sentryEvent = event;
+          mytracelightEvent = event;
           return null;
         },
       }),
@@ -116,7 +116,7 @@ describe('instrumentFetch', () => {
       // ignore
     }
 
-    expect(sentryEvent.release).toEqual('1.1.1');
+    expect(mytracelightEvent.release).toEqual('1.1.1');
   });
 
   test('callback options take precedence over env options', async () => {
@@ -126,14 +126,14 @@ describe('instrumentFetch', () => {
       },
     } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-    let sentryEvent: Event = {};
+    let mytracelightEvent: Event = {};
 
-    const wrappedHandler = withSentry(
+    const wrappedHandler = withMyTraceLight(
       env => ({
-        dsn: env.SENTRY_DSN,
+        dsn: env.MYTRACELIGHT_DSN,
         release: '2.0.0',
         beforeSend(event) {
-          sentryEvent = event;
+          mytracelightEvent = event;
           return null;
         },
       }),
@@ -146,11 +146,11 @@ describe('instrumentFetch', () => {
       // ignore
     }
 
-    expect(sentryEvent.release).toEqual('2.0.0');
+    expect(mytracelightEvent.release).toEqual('2.0.0');
   });
 
   test('flush must be called when all waitUntil are done', async () => {
-    const flush = vi.spyOn(SentryCore.Client.prototype, 'flush');
+    const flush = vi.spyOn(MyTraceLightCore.Client.prototype, 'flush');
     vi.useFakeTimers();
     onTestFinished(() => {
       vi.useRealTimers();
@@ -162,7 +162,7 @@ describe('instrumentFetch', () => {
       },
     } satisfies ExportedHandler<typeof MOCK_ENV_WITHOUT_DSN>;
 
-    const wrappedHandler = withSentry(() => ({ cacheClient: false }), handler);
+    const wrappedHandler = withMyTraceLight(() => ({ cacheClient: false }), handler);
     const waits: Promise<unknown>[] = [];
     const waitUntil = vi.fn(promise => waits.push(promise));
     await wrappedHandler
@@ -183,9 +183,9 @@ describe('instrumentFetch', () => {
       fetch: originalFetch,
     } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-    const optionsCallback = vi.fn().mockReturnValue({ dsn: MOCK_ENV.SENTRY_DSN });
+    const optionsCallback = vi.fn().mockReturnValue({ dsn: MOCK_ENV.MYTRACELIGHT_DSN });
 
-    const wrappedHandler = withSentry(optionsCallback, handler);
+    const wrappedHandler = withMyTraceLight(optionsCallback, handler);
     const result = await wrappedHandler.fetch?.(
       new Request('https://example.com', { method: 'OPTIONS' }),
       MOCK_ENV,
@@ -206,9 +206,9 @@ describe('instrumentFetch', () => {
       fetch: originalFetch,
     } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-    const optionsCallback = vi.fn().mockReturnValue({ dsn: MOCK_ENV.SENTRY_DSN });
+    const optionsCallback = vi.fn().mockReturnValue({ dsn: MOCK_ENV.MYTRACELIGHT_DSN });
 
-    const wrappedHandler = withSentry(optionsCallback, handler);
+    const wrappedHandler = withMyTraceLight(optionsCallback, handler);
     const result = await wrappedHandler.fetch?.(
       new Request('https://example.com', { method: 'HEAD' }),
       MOCK_ENV,
@@ -226,9 +226,9 @@ describe('instrumentFetch', () => {
       fetch: originalFetch,
     } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-    const optionsCallback = vi.fn().mockReturnValue({ dsn: MOCK_ENV.SENTRY_DSN });
+    const optionsCallback = vi.fn().mockReturnValue({ dsn: MOCK_ENV.MYTRACELIGHT_DSN });
 
-    const wrappedHandler = withSentry(optionsCallback, handler);
+    const wrappedHandler = withMyTraceLight(optionsCallback, handler);
     await wrappedHandler.fetch?.(
       new Request('https://example.com', { method: 'GET' }),
       MOCK_ENV,
@@ -245,9 +245,9 @@ describe('instrumentFetch', () => {
       fetch: originalFetch,
     } satisfies ExportedHandler<typeof MOCK_ENV>;
 
-    const optionsCallback = vi.fn().mockReturnValue({ dsn: MOCK_ENV.SENTRY_DSN });
+    const optionsCallback = vi.fn().mockReturnValue({ dsn: MOCK_ENV.MYTRACELIGHT_DSN });
 
-    const wrappedHandler = withSentry(optionsCallback, handler);
+    const wrappedHandler = withMyTraceLight(optionsCallback, handler);
     await wrappedHandler.fetch?.(
       new Request('https://example.com', { method: 'POST' }),
       MOCK_ENV,

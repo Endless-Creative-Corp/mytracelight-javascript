@@ -1,6 +1,6 @@
-import { getCodeInjectionPosition } from '@sentry/bundler-plugins/loader-utils';
+import { getCodeInjectionPosition } from '@mytracelight/bundler-plugins/loader-utils';
 import type { LoaderThis } from './types';
-import { stringifyForCodeInjection } from '@sentry/core';
+import { stringifyForCodeInjection } from '@mytracelight/core';
 
 export type ValueInjectionLoaderOptions = {
   values: Record<string, unknown>;

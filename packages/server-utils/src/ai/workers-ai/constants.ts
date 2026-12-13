@@ -5,7 +5,7 @@
 export const WORKERS_AI_PROVIDER_NAME = 'cloudflare.workers_ai';
 
 /**
- * The Sentry origin for spans created by the Workers AI instrumentation.
+ * The MyTraceLight origin for spans created by the Workers AI instrumentation.
  */
 export const WORKERS_AI_ORIGIN = 'auto.ai.cloudflare.workers_ai';
 

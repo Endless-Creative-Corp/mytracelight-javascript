@@ -1,8 +1,8 @@
 import { NAVIGATION, PAGELOAD } from '@sentry/conventions/op';
-import type { Client, StartSpanOptions } from '@sentry/core';
+import type { Client, StartSpanOptions } from '@mytracelight/core';
 import type { isNuxtError as nuxtIsNuxtError, NuxtApp } from 'nuxt/app';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import clientPlugin from '../../../src/runtime/plugins/sentry.client';
+import clientPlugin from '../../../src/runtime/plugins/mytracelight.client';
 import * as utils from '../../../src/runtime/utils';
 
 const getClient = vi.hoisted(() => vi.fn<() => Client | undefined>());
@@ -21,7 +21,7 @@ const globalObj = vi.hoisted(() => ({
   _sentryNuxtVueIntegrationOptions: nuxtVueOptions,
 }));
 
-vi.mock(import('@sentry/core'), async importOriginal => {
+vi.mock(import('@mytracelight/core'), async importOriginal => {
   const mod = await importOriginal();
   return {
     ...mod,
@@ -30,12 +30,12 @@ vi.mock(import('@sentry/core'), async importOriginal => {
   };
 });
 
-vi.mock(import('@sentry/core/browser'), async importOriginal => ({
+vi.mock(import('@mytracelight/core/browser'), async importOriginal => ({
   ...(await importOriginal()),
   _INTERNAL_withCacheOrigin: withCacheOriginMock,
 }));
 
-vi.mock(import('@sentry/vue'), async importOriginal => {
+vi.mock(import('@mytracelight/vue'), async importOriginal => {
   const mod = await importOriginal();
   return {
     ...mod,
@@ -70,7 +70,7 @@ function makeNuxtApp(router?: unknown): MockNuxtApp {
   return (router === undefined ? { hook: vi.fn() } : { $router: router, hook: vi.fn() }) as unknown as MockNuxtApp;
 }
 
-describe('Sentry Nuxt client plugin', () => {
+describe('MyTraceLight Nuxt client plugin', () => {
   afterEach(() => {
     vi.resetAllMocks();
   });

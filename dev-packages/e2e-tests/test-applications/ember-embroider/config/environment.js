@@ -19,7 +19,7 @@ module.exports = function (environment) {
     },
   };
 
-  ENV.sentryDsn = process.env.E2E_TEST_DSN;
+  ENV.mytracelightDsn = process.env.E2E_TEST_DSN;
 
   if (environment === 'development') {
     // ENV.APP.LOG_RESOLVER = true;

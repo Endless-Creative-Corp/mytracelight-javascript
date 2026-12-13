@@ -1,7 +1,7 @@
 import { afterAll, expect, test } from 'vitest';
 import { join } from 'path';
 import { cleanupChildProcesses, createRunner } from '../../../utils/runner';
-import type { SessionAggregates } from '@sentry/core';
+import type { SessionAggregates } from '@mytracelight/core';
 
 afterAll(() => {
   cleanupChildProcesses();

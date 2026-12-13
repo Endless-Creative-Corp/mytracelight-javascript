@@ -8,8 +8,8 @@ import {
   getReportDialogEndpoint,
   lastEventId,
   SDK_VERSION,
-} from '@sentry/core';
-import * as utils from '@sentry/core';
+} from '@mytracelight/core';
+import * as utils from '@mytracelight/core';
 import type { Mock } from 'vitest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -32,23 +32,23 @@ import {
 import { getDefaultBrowserClientOptions } from './helper/browser-client-options';
 import { makeSimpleTransport } from './mocks/simpletransport';
 
-const dsn = 'https://53039209a22b4ec1bcc296a3c9fdecd6@sentry.io/4291';
+const dsn = 'https://53039209a22b4ec1bcc296a3c9fdecd6@mytracelight.my.id/4291';
 
 // eslint-disable-next-line no-var
 declare var global: any;
 
-vi.mock('@sentry/core', async requireActual => {
+vi.mock('@mytracelight/core', async requireActual => {
   return {
     ...((await requireActual()) as any),
     getReportDialogEndpoint: vi.fn(),
   };
 });
 
-describe('SentryBrowser', () => {
+describe('MyTraceLightBrowser', () => {
   const beforeSend = vi.fn(event => event);
 
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
 
     init({
       beforeSend,
@@ -390,16 +390,16 @@ describe('SentryBrowser', () => {
   });
 });
 
-describe('SentryBrowser initialization', () => {
+describe('MyTraceLightBrowser initialization', () => {
   beforeEach(() => {
     getCurrentScope().setClient(undefined);
   });
 
-  it('should use window.SENTRY_RELEASE to set release on initialization if available', () => {
-    global.SENTRY_RELEASE = { id: 'foobar' };
+  it('should use window.MYTRACELIGHT_RELEASE to set release on initialization if available', () => {
+    global.MYTRACELIGHT_RELEASE = { id: 'foobar' };
     init({ dsn });
     expect(getClient()?.getOptions().release).toBe('foobar');
-    delete global.SENTRY_RELEASE;
+    delete global.MYTRACELIGHT_RELEASE;
   });
 
   it('should use initialScope', () => {
@@ -425,32 +425,32 @@ describe('SentryBrowser initialization', () => {
     expect(getCurrentScope().getScopeData().tags).toEqual({ a: 'b' });
   });
 
-  it('should have initialization proceed as normal if window.SENTRY_RELEASE is not set', () => {
+  it('should have initialization proceed as normal if window.MYTRACELIGHT_RELEASE is not set', () => {
     // This is mostly a happy-path test to ensure that the initialization doesn't throw an error.
     init({ dsn });
     expect(getClient()?.getOptions().release).toBeUndefined();
   });
 
   describe('SDK metadata', () => {
-    it('should set SDK data when Sentry.init() is called', () => {
+    it('should set SDK data when MyTraceLight.init() is called', () => {
       init({ dsn });
 
       const sdkData = getClient()?.getOptions()._metadata?.sdk || {};
 
-      expect(sdkData.name).toBe('sentry.javascript.browser');
-      expect(sdkData.packages?.[0]?.name).toBe('npm:@sentry/browser');
+      expect(sdkData.name).toBe('mytracelight.javascript.browser');
+      expect(sdkData.packages?.[0]?.name).toBe('npm:@mytracelight/browser');
       expect(sdkData.packages?.[0]?.version).toBe(SDK_VERSION);
       expect(sdkData.version).toBe(SDK_VERSION);
     });
 
     it('uses SDK source from window for package name', () => {
-      global.SENTRY_SDK_SOURCE = 'loader';
+      global.MYTRACELIGHT_SDK_SOURCE = 'loader';
       init({ dsn });
 
       const sdkData = getClient()?.getOptions()._metadata?.sdk || {};
 
-      expect(sdkData.packages?.[0]?.name).toBe('loader:@sentry/browser');
-      delete global.SENTRY_SDK_SOURCE;
+      expect(sdkData.packages?.[0]?.name).toBe('loader:@mytracelight/browser');
+      delete global.MYTRACELIGHT_SDK_SOURCE;
     });
 
     it('uses SDK source from global for package name', () => {
@@ -459,7 +459,7 @@ describe('SentryBrowser initialization', () => {
 
       const sdkData = getClient()?.getOptions()._metadata?.sdk || {};
 
-      expect(sdkData.packages?.[0]?.name).toBe('cdn:@sentry/browser');
+      expect(sdkData.packages?.[0]?.name).toBe('cdn:@mytracelight/browser');
       expect(utils.getSDKSource).toBeCalledTimes(1);
       spy.mockRestore();
     });
@@ -470,13 +470,13 @@ describe('SentryBrowser initialization', () => {
 
       const sdkData = client.getOptions()._metadata?.sdk as any;
 
-      expect(sdkData.name).toBe('sentry.javascript.browser');
-      expect(sdkData.packages[0]?.name).toBe('npm:@sentry/browser');
+      expect(sdkData.name).toBe('mytracelight.javascript.browser');
+      expect(sdkData.packages[0]?.name).toBe('npm:@mytracelight/browser');
       expect(sdkData.packages[0]?.version).toBe(SDK_VERSION);
       expect(sdkData.version).toBe(SDK_VERSION);
     });
 
-    // wrapper packages (like @sentry/angular and @sentry/react) set their SDK data in their `init` methods, which are
+    // wrapper packages (like @mytracelight/angular and @mytracelight/react) set their SDK data in their `init` methods, which are
     // called before the client is instantiated, and we don't want to clobber that data
     it("shouldn't overwrite SDK data that's already there", () => {
       init({
@@ -484,10 +484,10 @@ describe('SentryBrowser initialization', () => {
         // this would normally be set by the wrapper SDK in init()
         _metadata: {
           sdk: {
-            name: 'sentry.javascript.angular',
+            name: 'mytracelight.javascript.angular',
             packages: [
               {
-                name: 'npm:@sentry/angular',
+                name: 'npm:@mytracelight/angular',
                 version: SDK_VERSION,
               },
             ],
@@ -498,8 +498,8 @@ describe('SentryBrowser initialization', () => {
 
       const sdkData = getClient()?.getOptions()._metadata?.sdk || {};
 
-      expect(sdkData.name).toBe('sentry.javascript.angular');
-      expect(sdkData.packages?.[0]?.name).toBe('npm:@sentry/angular');
+      expect(sdkData.name).toBe('mytracelight.javascript.angular');
+      expect(sdkData.packages?.[0]?.name).toBe('npm:@mytracelight/angular');
       expect(sdkData.packages?.[0]?.version).toBe(SDK_VERSION);
       expect(sdkData.version).toBe(SDK_VERSION);
     });

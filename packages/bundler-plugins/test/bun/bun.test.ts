@@ -6,8 +6,8 @@ import type * as DebugIdUpload from '../../src/core/debug-id-upload';
 
 const { uploadSpy } = vi.hoisted(() => ({ uploadSpy: vi.fn() }));
 
-vi.mock('sentry', () => ({
-  createSentrySDK: () => ({
+vi.mock('../../src/core/mytracelight-cli', () => ({
+  createMyTraceLightSDK: () => ({
     release: { create: vi.fn(), finalize: vi.fn(), 'set-commits': vi.fn(), deploy: vi.fn() },
     sourcemap: { upload: vi.fn(), inject: vi.fn() },
     run: vi.fn(),
@@ -19,10 +19,10 @@ vi.mock('../../src/core/debug-id-upload', async importOriginal => ({
   createDebugIdUploadFunction: () => uploadSpy,
 }));
 
-import { sentryBunPlugin } from '../../src/bun';
+import { mytracelightBunPlugin } from '../../src/bun';
 
 const DEBUG_ID_MARKER = /sentry-dbid-([0-9a-f-]{36})/;
-const PLACEHOLDER = 'sentry-bun-debug-id-placeholder-0000';
+const PLACEHOLDER = 'mytracelight-bun-debugid-placeholder';
 const BUN_DEBUG_ID = '0217B9855BFB77DF64756E2164756E21';
 const UUID = '0217b985-5bfb-77df-6475-6e2164756e21';
 
@@ -56,13 +56,13 @@ function setupPlugin(plugin: BunPlugin, config: Config | undefined) {
   };
 }
 
-describe('sentryBunPlugin', () => {
+describe('mytracelightBunPlugin', () => {
   let outDir: string;
 
   beforeEach(() => {
     uploadSpy.mockReset();
     uploadSpy.mockResolvedValue({ uploaded: true, uploadedSourceMapPaths: [] });
-    outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-bun-plugin-'));
+    outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-bun-plugin-'));
   });
 
   afterEach(() => {
@@ -79,11 +79,11 @@ describe('sentryBunPlugin', () => {
   }
 
   it('returns a Bun plugin', () => {
-    expect(sentryBunPlugin({ telemetry: false })).toEqual({ name: 'sentry-bun-plugin', setup: expect.any(Function) });
+    expect(mytracelightBunPlugin({ telemetry: false })).toEqual({ name: 'mytracelight-bun-plugin', setup: expect.any(Function) });
   });
 
   it('does nothing when Bun runs it as a runtime plugin, which has no build config', () => {
-    const { onEnd } = setupPlugin(sentryBunPlugin({ telemetry: false }) as BunPlugin, undefined);
+    const { onEnd } = setupPlugin(mytracelightBunPlugin({ telemetry: false }) as BunPlugin, undefined);
     expect(onEnd).toBeUndefined();
   });
 
@@ -91,9 +91,9 @@ describe('sentryBunPlugin', () => {
     'injects module versions into builds with %j',
     buildConfig => {
       const config: Config = { ...buildConfig };
-      setupPlugin(sentryBunPlugin({ telemetry: false }) as BunPlugin, config);
+      setupPlugin(mytracelightBunPlugin({ telemetry: false }) as BunPlugin, config);
 
-      expect(config.define?.__SENTRY_SERVER_MODULES__).toContain('"@sentry/core"');
+      expect(config.define?.__MYTRACELIGHT_SERVER_MODULES__).toContain('"@mytracelight/core"');
     },
   );
 
@@ -101,15 +101,15 @@ describe('sentryBunPlugin', () => {
     'does not inject module versions into builds with %j',
     buildConfig => {
       const config: Config = { ...buildConfig };
-      setupPlugin(sentryBunPlugin({ telemetry: false }) as BunPlugin, config);
+      setupPlugin(mytracelightBunPlugin({ telemetry: false }) as BunPlugin, config);
 
-      expect(config.define?.__SENTRY_SERVER_MODULES__).toBeUndefined();
+      expect(config.define?.__MYTRACELIGHT_SERVER_MODULES__).toBeUndefined();
     },
   );
 
   it('adds the debug ID snippet to the banner when Bun emits source maps', () => {
     const config: Config = { banner: '// existing', sourcemap: 'external', outdir: outDir };
-    setupPlugin(sentryBunPlugin({ telemetry: false }) as BunPlugin, config);
+    setupPlugin(mytracelightBunPlugin({ telemetry: false }) as BunPlugin, config);
 
     expect(config.banner).toMatch(/^\/\/ existing\n/);
     expect(config.banner).toContain(PLACEHOLDER);
@@ -117,38 +117,38 @@ describe('sentryBunPlugin', () => {
 
   it.each([undefined, 'none', false])('does not add the debug ID snippet when `sourcemap` is %s', sourcemap => {
     const config: Config = { sourcemap, outdir: outDir };
-    setupPlugin(sentryBunPlugin({ telemetry: false }) as BunPlugin, config);
+    setupPlugin(mytracelightBunPlugin({ telemetry: false }) as BunPlugin, config);
 
     expect(config.banner ?? '').not.toContain('sentry-dbid-');
   });
 
   it('does not add the debug ID snippet when Bun keeps the output in memory', () => {
     const config: Config = { sourcemap: 'external' };
-    setupPlugin(sentryBunPlugin({ telemetry: false }) as BunPlugin, config);
+    setupPlugin(mytracelightBunPlugin({ telemetry: false }) as BunPlugin, config);
 
     expect(config.banner ?? '').not.toContain('sentry-dbid-');
   });
 
   it('injects the release into the banner', () => {
     const config: Config = { outdir: outDir };
-    setupPlugin(sentryBunPlugin({ telemetry: false, release: { name: '1.2.3' } }) as BunPlugin, config);
+    setupPlugin(mytracelightBunPlugin({ telemetry: false, release: { name: '1.2.3' } }) as BunPlugin, config);
 
-    expect(config.banner).toContain('SENTRY_RELEASE={id:"1.2.3"}');
+    expect(config.banner).toContain('MYTRACELIGHT_RELEASE={id:"1.2.3"}');
   });
 
   it('defines the bundle size optimization flags', () => {
     const config: Config = { define: { FOO: '"bar"' }, outdir: outDir };
     setupPlugin(
-      sentryBunPlugin({ telemetry: false, bundleSizeOptimizations: { excludeDebugStatements: true } }) as BunPlugin,
+      mytracelightBunPlugin({ telemetry: false, bundleSizeOptimizations: { excludeDebugStatements: true } }) as BunPlugin,
       config,
     );
 
-    expect(config.define).toEqual({ FOO: '"bar"', __SENTRY_DEBUG__: 'false' });
+    expect(config.define).toEqual({ FOO: '"bar"', __MYTRACELIGHT_DEBUG__: 'false' });
   });
 
   it('stamps each emitted bundle with the debug ID Bun wrote into it', async () => {
     const config: Config = { sourcemap: 'external', outdir: outDir };
-    const { end } = setupPlugin(sentryBunPlugin({ telemetry: false }) as BunPlugin, config);
+    const { end } = setupPlugin(mytracelightBunPlugin({ telemetry: false }) as BunPlugin, config);
 
     const entry = writeBundle('index.js', config.banner!);
     const chunk = writeBundle('chunk-abc.js', config.banner!, 'DC1E64A3985F409564756E2164756E21');
@@ -173,7 +173,7 @@ describe('sentryBunPlugin', () => {
 
   it('stamps a bundle that has a source map URL after the debug ID', async () => {
     const config: Config = { sourcemap: 'linked', outdir: outDir };
-    const { end } = setupPlugin(sentryBunPlugin({ telemetry: false }) as BunPlugin, config);
+    const { end } = setupPlugin(mytracelightBunPlugin({ telemetry: false }) as BunPlugin, config);
 
     const entry = path.join(outDir, 'index.js');
     fs.writeFileSync(
@@ -188,7 +188,7 @@ describe('sentryBunPlugin', () => {
 
   it('leaves a bundle without a Bun debug ID unchanged', async () => {
     const config: Config = { sourcemap: 'external', outdir: outDir };
-    const { end } = setupPlugin(sentryBunPlugin({ telemetry: false }) as BunPlugin, config);
+    const { end } = setupPlugin(mytracelightBunPlugin({ telemetry: false }) as BunPlugin, config);
 
     const entry = writeBundle('index.js', config.banner!, null);
     const before = fs.readFileSync(entry, 'utf8');
@@ -200,7 +200,7 @@ describe('sentryBunPlugin', () => {
 
   it('uploads the emitted bundles', async () => {
     const config: Config = { sourcemap: 'external', outdir: outDir };
-    const { end } = setupPlugin(sentryBunPlugin({ telemetry: false }) as BunPlugin, config);
+    const { end } = setupPlugin(mytracelightBunPlugin({ telemetry: false }) as BunPlugin, config);
 
     const entry = writeBundle('index.js', config.banner!);
     const chunk = writeBundle('chunk-abc.js', config.banner!);
@@ -217,7 +217,7 @@ describe('sentryBunPlugin', () => {
   it('stamps but does not upload with `sourcemaps.disable: "disable-upload"`', async () => {
     const config: Config = { sourcemap: 'external', outdir: outDir };
     const { end } = setupPlugin(
-      sentryBunPlugin({ telemetry: false, sourcemaps: { disable: 'disable-upload' } }) as BunPlugin,
+      mytracelightBunPlugin({ telemetry: false, sourcemaps: { disable: 'disable-upload' } }) as BunPlugin,
       config,
     );
 
@@ -232,7 +232,7 @@ describe('sentryBunPlugin', () => {
   it('stamps but does not upload with `sourcemaps.upload: false`', async () => {
     const config: Config = { sourcemap: 'external', outdir: outDir };
     const { end } = setupPlugin(
-      sentryBunPlugin({ telemetry: false, sourcemaps: { upload: false } }) as BunPlugin,
+      mytracelightBunPlugin({ telemetry: false, sourcemaps: { upload: false } }) as BunPlugin,
       config,
     );
 
@@ -247,7 +247,7 @@ describe('sentryBunPlugin', () => {
   it('does not inject or upload with `sourcemaps.injectDebugIds: false`', async () => {
     const config: Config = { sourcemap: 'external', outdir: outDir };
     const { end } = setupPlugin(
-      sentryBunPlugin({ telemetry: false, sourcemaps: { injectDebugIds: false } }) as BunPlugin,
+      mytracelightBunPlugin({ telemetry: false, sourcemaps: { injectDebugIds: false } }) as BunPlugin,
       config,
     );
 
@@ -280,7 +280,7 @@ describe('sentryBunPlugin', () => {
 
     it('turns on hidden source maps and deletes them after the upload when `sourcemap` is unset', async () => {
       const config: Config = { outdir: outDir };
-      const { end } = setupPlugin(sentryBunPlugin(uploadOptions) as BunPlugin, config);
+      const { end } = setupPlugin(mytracelightBunPlugin(uploadOptions) as BunPlugin, config);
 
       expect(config.sourcemap).toBe('external');
 
@@ -294,7 +294,7 @@ describe('sentryBunPlugin', () => {
     it('keeps the hidden source maps it turns on with `sourcemaps.delete: false`', async () => {
       const config: Config = { outdir: outDir };
       const { end } = setupPlugin(
-        sentryBunPlugin({ ...uploadOptions, sourcemaps: { delete: false } }) as BunPlugin,
+        mytracelightBunPlugin({ ...uploadOptions, sourcemaps: { delete: false } }) as BunPlugin,
         config,
       );
 
@@ -309,7 +309,7 @@ describe('sentryBunPlugin', () => {
     it('switches linked source maps to hidden ones and deletes them with `sourcemaps.delete: true`', async () => {
       const config: Config = { sourcemap: 'linked', outdir: outDir };
       const { end } = setupPlugin(
-        sentryBunPlugin({ ...uploadOptions, sourcemaps: { delete: true } }) as BunPlugin,
+        mytracelightBunPlugin({ ...uploadOptions, sourcemaps: { delete: true } }) as BunPlugin,
         config,
       );
 
@@ -324,7 +324,7 @@ describe('sentryBunPlugin', () => {
     it('deletes the source maps with `sourcemaps.delete: true` when no upload can run', async () => {
       const config: Config = { sourcemap: 'external', outdir: outDir };
       const { end } = setupPlugin(
-        sentryBunPlugin({ telemetry: false, sourcemaps: { delete: true } }) as BunPlugin,
+        mytracelightBunPlugin({ telemetry: false, sourcemaps: { delete: true } }) as BunPlugin,
         config,
       );
 
@@ -338,7 +338,7 @@ describe('sentryBunPlugin', () => {
       uploadSpy.mockRejectedValue(new Error('upload failed'));
       const config: Config = { sourcemap: 'external', outdir: outDir };
       const { end } = setupPlugin(
-        sentryBunPlugin({ ...uploadOptions, sourcemaps: { delete: true } }) as BunPlugin,
+        mytracelightBunPlugin({ ...uploadOptions, sourcemaps: { delete: true } }) as BunPlugin,
         config,
       );
 
@@ -350,7 +350,7 @@ describe('sentryBunPlugin', () => {
 
     it('keeps source maps the user turned on when `sourcemaps.delete` is unset', async () => {
       const config: Config = { sourcemap: 'linked', outdir: outDir };
-      const { end } = setupPlugin(sentryBunPlugin(uploadOptions) as BunPlugin, config);
+      const { end } = setupPlugin(mytracelightBunPlugin(uploadOptions) as BunPlugin, config);
 
       expect(config.sourcemap).toBe('linked');
 
@@ -364,7 +364,7 @@ describe('sentryBunPlugin', () => {
       uploadSpy.mockResolvedValue({ uploaded: false, uploadedSourceMapPaths: [] });
       const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
       const config: Config = { outdir: outDir };
-      const { end } = setupPlugin(sentryBunPlugin(uploadOptions) as BunPlugin, config);
+      const { end } = setupPlugin(mytracelightBunPlugin(uploadOptions) as BunPlugin, config);
 
       const { entry, outputs } = writeBuild(config.banner!);
       await end(outputs);
@@ -376,7 +376,7 @@ describe('sentryBunPlugin', () => {
 
     it('does not change the source map setting when Bun keeps the output in memory', () => {
       const config: Config = {};
-      setupPlugin(sentryBunPlugin({ ...uploadOptions, sourcemaps: { delete: true } }) as BunPlugin, config);
+      setupPlugin(mytracelightBunPlugin({ ...uploadOptions, sourcemaps: { delete: true } }) as BunPlugin, config);
 
       expect(config.sourcemap).toBeUndefined();
     });
@@ -385,7 +385,7 @@ describe('sentryBunPlugin', () => {
   it('does not inject or upload with `sourcemaps.disable: true`', async () => {
     const config: Config = { sourcemap: 'external', outdir: outDir };
     const { end } = setupPlugin(
-      sentryBunPlugin({ telemetry: false, sourcemaps: { disable: true } }) as BunPlugin,
+      mytracelightBunPlugin({ telemetry: false, sourcemaps: { disable: true } }) as BunPlugin,
       config,
     );
 

@@ -1,4 +1,4 @@
-fetch('http://sentry-test.io/foo', {
+fetch('http://mytracelight-test.io/foo', {
   method: 'POST',
   body: '{"my":"body"}',
   headers: {
@@ -7,5 +7,5 @@ fetch('http://sentry-test.io/foo', {
     Cache: 'no-cache',
   },
 }).then(() => {
-  Sentry.captureException('test error');
+  MyTraceLight.captureException('test error');
 });

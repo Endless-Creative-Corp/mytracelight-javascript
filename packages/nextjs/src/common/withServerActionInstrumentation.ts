@@ -1,4 +1,4 @@
-import type { RequestEventData } from '@sentry/core';
+import type { RequestEventData } from '@mytracelight/core';
 import {
   captureException,
   continueTrace,
@@ -13,7 +13,7 @@ import {
   SPAN_STATUS_OK,
   startSpan,
   withIsolationScope,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { flushSafelyWithTimeout, waitUntil } from '../common/utils/responseEnd';
 import { DEBUG_BUILD } from './debug-build';
 import {
@@ -63,7 +63,7 @@ export function withServerActionInstrumentation<A extends (...args: any[]) => an
 ): Promise<ReturnType<A>>;
 
 /**
- * Wraps a Next.js Server Action implementation with Sentry Error and Performance instrumentation.
+ * Wraps a Next.js Server Action implementation with MyTraceLight Error and Performance instrumentation.
  */
 export function withServerActionInstrumentation<A extends (...args: unknown[]) => unknown>(
   ...args: [string, Options, A] | [string, A]
@@ -87,12 +87,12 @@ async function withServerActionInstrumentationImplementation<A extends (...args:
   return withIsolationScope(async isolationScope => {
     const shouldRecordResponse = getClient()?.getDataCollectionOptions().httpBodies.includes('outgoingResponse');
 
-    let sentryTraceHeader;
+    let mytracelightTraceHeader;
     let baggageHeader;
     const fullHeadersObject: Record<string, string> = {};
     try {
       const awaitedHeaders: Headers = await options.headers;
-      sentryTraceHeader = awaitedHeaders?.get('sentry-trace') ?? undefined;
+      mytracelightTraceHeader = awaitedHeaders?.get('sentry-trace') ?? undefined;
       baggageHeader = awaitedHeaders?.get('baggage');
       awaitedHeaders?.forEach((value, key) => {
         fullHeadersObject[key] = value;
@@ -100,7 +100,7 @@ async function withServerActionInstrumentationImplementation<A extends (...args:
     } catch {
       DEBUG_BUILD &&
         debug.warn(
-          "Sentry wasn't able to extract the tracing headers for a server action. Will not trace this request.",
+          "MyTraceLight wasn't able to extract the tracing headers for a server action. Will not trace this request.",
         );
     }
 
@@ -119,7 +119,7 @@ async function withServerActionInstrumentationImplementation<A extends (...args:
 
     return continueTraceIfNoActiveSpan(
       {
-        sentryTrace: sentryTraceHeader,
+        mytracelightTrace: mytracelightTraceHeader,
         baggage: baggageHeader,
       },
       async () => {
@@ -136,7 +136,7 @@ async function withServerActionInstrumentationImplementation<A extends (...args:
                 [SENTRY_KIND]: 'server',
                 [SENTRY_OP]: FUNCTION,
                 // Overriding span description inference in Relay, because we can't express the serverAction/ prefix
-                // as a sentry-conventions span name rule for `function` spans.
+                // as a mytracelight-conventions span name rule for `function` spans.
                 [SENTRY_DESCRIPTION]: description,
                 [CODE_FUNCTION_NAME]: serverActionName,
                 [SENTRY_SEGMENT_NAME_SOURCE]: 'route',

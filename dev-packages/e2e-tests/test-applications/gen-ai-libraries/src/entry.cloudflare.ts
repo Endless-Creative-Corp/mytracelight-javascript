@@ -1,6 +1,6 @@
 // The Cloudflare variant: the same libraries and routes as the Node entry, but instrumented by the
-// `@sentry/cloudflare/vite` bundler plugin (build-time channel injection) and run on workerd.
-import * as Sentry from '@sentry/cloudflare';
+// `@mytracelight/cloudflare/vite` bundler plugin (build-time channel injection) and run on workerd.
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import type { Library } from './libraries';
 import { libraries } from './libraries';
 
@@ -19,7 +19,7 @@ function getCall(library: Library, action: string | undefined): ((apiKey: string
   }
 }
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
     dsn: env.E2E_TEST_DSN,
     environment: 'qa',
@@ -44,7 +44,7 @@ export default Sentry.withSentry(
 
       try {
         const spanName = action === 'tools' ? 'ai-tool-workflow' : 'ai-workflow';
-        const result = await Sentry.startSpan({ name: spanName, op: 'function' }, () => call(apiKey));
+        const result = await MyTraceLight.startSpan({ name: spanName, op: 'function' }, () => call(apiKey));
         return Response.json({ result });
       } catch (error) {
         return Response.json({ message: (error as Error).message }, { status: 500 });

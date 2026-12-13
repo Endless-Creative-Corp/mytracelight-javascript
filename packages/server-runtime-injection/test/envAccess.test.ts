@@ -35,7 +35,7 @@ describe.each([
     const script = `${lockEnv}
 const { registerDiagnosticsChannelInjection } = ${load};
 registerDiagnosticsChannelInjection();
-console.log(JSON.stringify(globalThis.__SENTRY_ORCHESTRION__));
+console.log(JSON.stringify(globalThis.__MYTRACELIGHT_ORCHESTRION__));
 `;
 
     const out = execFileSync(process.execPath, ['--input-type=module', '--eval', script], {

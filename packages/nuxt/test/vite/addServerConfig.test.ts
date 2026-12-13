@@ -10,12 +10,12 @@ import {
 } from '../../src/vite/addServerConfig';
 import {
   QUERY_END_INDICATOR,
-  SENTRY_REEXPORTED_FUNCTIONS,
-  SENTRY_WRAPPED_ENTRY,
+  MYTRACELIGHT_REEXPORTED_FUNCTIONS,
+  MYTRACELIGHT_WRAPPED_ENTRY,
   toResolvablePath,
 } from '../../src/vite/utils';
 
-const configPath = '/project/sentry.server.config.ts';
+const configPath = '/project/mytracelight.server.config.ts';
 const entryPath = '/project/.nuxt/entry.mjs';
 
 describe('toResolvablePath', () => {
@@ -38,7 +38,7 @@ describe('toResolvablePath', () => {
 
 describe('wrapEntryWithDynamicImport', () => {
   const plugin = wrapEntryWithDynamicImport({
-    resolvedSentryConfigPath: configPath,
+    resolvedMyTraceLightConfigPath: configPath,
     experimental_entrypointWrappedFunctions: ['handler'],
   }) as unknown as {
     resolveId: (source: string, importer: string | undefined, options: { isEntry?: boolean }) => Promise<unknown>;
@@ -47,7 +47,7 @@ describe('wrapEntryWithDynamicImport', () => {
   const { resolveId, load } = plugin;
 
   it('emits file:// URLs from load() so Node resolves them on Windows', () => {
-    const code = load.call({}, `\0raw${entryPath}${SENTRY_WRAPPED_ENTRY}${QUERY_END_INDICATOR}`);
+    const code = load.call({}, `\0raw${entryPath}${MYTRACELIGHT_WRAPPED_ENTRY}${QUERY_END_INDICATOR}`);
 
     expect(code).toContain(`import ${JSON.stringify(pathToFileURL(configPath).href)}`);
     expect(code).toContain(`import(${JSON.stringify(pathToFileURL(entryPath).href)})`);
@@ -55,7 +55,7 @@ describe('wrapEntryWithDynamicImport', () => {
   });
 
   it('uses file:// URLs for re-exported functions', () => {
-    const id = `\0raw${entryPath}${SENTRY_WRAPPED_ENTRY}${SENTRY_REEXPORTED_FUNCTIONS}handler${QUERY_END_INDICATOR}`;
+    const id = `\0raw${entryPath}${MYTRACELIGHT_WRAPPED_ENTRY}${MYTRACELIGHT_REEXPORTED_FUNCTIONS}handler${QUERY_END_INDICATOR}`;
     const code = load.call({}, id);
 
     expect(code).toContain(`export { handler } from ${JSON.stringify(pathToFileURL(entryPath).href)}`);
@@ -74,8 +74,8 @@ describe('wrapEntryWithDynamicImport', () => {
     expect(result).toEqual({ id: configPath, moduleSideEffects: true });
   });
 
-  it('does not mark backup or test config files as the Sentry server config', async () => {
-    const backupPath = '/project/sentry.server.config.backup.ts';
+  it('does not mark backup or test config files as the MyTraceLight server config', async () => {
+    const backupPath = '/project/mytracelight.server.config.backup.ts';
     const result = await resolveId.call({ resolve: vi.fn(), load: vi.fn() }, backupPath, undefined, { isEntry: false });
 
     expect(result).toBeNull();
@@ -107,8 +107,8 @@ describe('wrapEntryWithDynamicImport', () => {
       isEntry: true,
     });
 
-    expect(result).toContain(SENTRY_WRAPPED_ENTRY);
-    expect(result).toContain('?sentry-query-wrapped-functions=handler');
+    expect(result).toContain(MYTRACELIGHT_WRAPPED_ENTRY);
+    expect(result).toContain('?mytracelight-query-wrapped-functions=handler');
     expect(result?.startsWith('\0raw')).toBe(true);
   });
 });
@@ -128,11 +128,11 @@ vi.mock('@nuxt/kit', () => ({
 
 const APP_ROOT = '/my/monorepo/apps/web';
 // `findDefaultSdkInitFile` always returns an absolute path, built from the layer's own `cwd`.
-const APP_CONFIG = `${APP_ROOT}/sentry.server.config.ts`;
+const APP_CONFIG = `${APP_ROOT}/mytracelight.server.config.ts`;
 
 describe('addServerConfigPlugin', () => {
-  const flagsDst = `${APP_ROOT}/.nuxt/sentry-runtime-flags.mjs`;
-  const pluginDst = `${APP_ROOT}/.nuxt/sentry-server-config-plugin.mjs`;
+  const flagsDst = `${APP_ROOT}/.nuxt/mytracelight-runtime-flags.mjs`;
+  const pluginDst = `${APP_ROOT}/.nuxt/mytracelight-server-config-plugin.mjs`;
 
   function createFakeNuxt(): {
     nuxt: Parameters<typeof addServerConfigPlugin>[0];
@@ -176,7 +176,7 @@ describe('addServerConfigPlugin', () => {
 
     addServerConfigPlugin(nuxt, APP_CONFIG, true, false);
 
-    expect(templateContents('sentry-server-config-plugin.mjs', nuxt)).toBe(
+    expect(templateContents('mytracelight-server-config-plugin.mjs', nuxt)).toBe(
       `import ${JSON.stringify(flagsDst)};\nimport ${JSON.stringify(APP_CONFIG)};\nexport default () => {};\n`,
     );
     expect(addNitroPluginMock).toHaveBeenCalledWith(pluginDst);
@@ -187,10 +187,10 @@ describe('addServerConfigPlugin', () => {
 
     addServerConfigPlugin(nuxt, APP_CONFIG, true, false);
 
-    const contents = templateContents('sentry-runtime-flags.mjs', nuxt);
-    expect(contents).toContain('globalThis.__SENTRY_NUXT_DEV_MODE__ = import.meta.dev === true;');
-    expect(contents).toContain('globalThis.__SENTRY_NUXT_PRERENDER__ = import.meta.prerender === true;');
-    expect(contents).toContain('globalThis.__SENTRY_NUXT_NITRO_PRESET__ = import.meta.preset;');
+    const contents = templateContents('mytracelight-runtime-flags.mjs', nuxt);
+    expect(contents).toContain('globalThis.__MYTRACELIGHT_NUXT_DEV_MODE__ = import.meta.dev === true;');
+    expect(contents).toContain('globalThis.__MYTRACELIGHT_NUXT_PRERENDER__ = import.meta.prerender === true;');
+    expect(contents).toContain('globalThis.__MYTRACELIGHT_NUXT_NITRO_PRESET__ = import.meta.preset;');
   });
 
   it('passes the configured `app.baseURL` and `app.buildAssetsDir` to the server SDK', () => {
@@ -200,7 +200,7 @@ describe('addServerConfigPlugin', () => {
 
     addServerConfigPlugin(nuxt, APP_CONFIG, true, false);
 
-    const contents = templateContents('sentry-runtime-flags.mjs', nuxt);
+    const contents = templateContents('mytracelight-runtime-flags.mjs', nuxt);
     expect(contents).toContain('globalThis.__sentry_nuxt_base_path = "/shop/";');
     expect(contents).toContain('globalThis.__sentry_nuxt_build_assets_dir = "/assets/";');
   });
@@ -214,7 +214,7 @@ describe('addServerConfigPlugin', () => {
     hooks['nitro:init']!(nitro as never);
 
     expect(getNitroPublicFilePathsMock).toHaveBeenCalledWith(nitro, nuxt);
-    expect(templateContents('sentry-runtime-flags.mjs', nuxt)).toContain(
+    expect(templateContents('mytracelight-runtime-flags.mjs', nuxt)).toContain(
       'globalThis.__sentry_nuxt_public_files = ["/humans.txt","/docs/guide.pdf"];',
     );
   });
@@ -240,11 +240,11 @@ describe('addServerConfigPlugin', () => {
   it('inlines the config and both templates so the dev bundle transpiles them', () => {
     const { nuxt, hooks } = createFakeNuxt();
     addServerConfigPlugin(nuxt, APP_CONFIG, true, false);
-    const nitroConfig: NitroConfig = { externals: { inline: ['@sentry/'] } };
+    const nitroConfig: NitroConfig = { externals: { inline: ['@mytracelight/'] } };
 
     hooks['nitro:config']!(nitroConfig);
 
-    expect(nitroConfig.externals?.inline).toEqual(['@sentry/', APP_CONFIG, pluginDst, flagsDst]);
+    expect(nitroConfig.externals?.inline).toEqual(['@mytracelight/', APP_CONFIG, pluginDst, flagsDst]);
   });
 
   it('leaves `externals` alone on Nitro v3, which has no such option', () => {
@@ -292,12 +292,12 @@ describe('addServerConfigPlugin', () => {
 
     expect(nitro.options.plugins).toEqual(['other-plugin.mjs']);
     expect(consoleWarnSpy).toHaveBeenCalledWith(
-      '[Sentry] Found `sentry.server.config.ts`, but the Nitro preset targets Cloudflare, where this file is not used. Set up the SDK in `sentry.cloudflare.config.ts` instead: https://docs.sentry.io/platforms/javascript/guides/nuxt/install/cloudflare-workers/',
+      '[MyTraceLight] Found `mytracelight.server.config.ts`, but the Nitro preset targets Cloudflare, where this file is not used. Set up the SDK in `mytracelight.cloudflare.config.ts` instead: https://docs.mytracelight.my.id/platforms/javascript/guides/nuxt/install/cloudflare-workers/',
     );
     consoleWarnSpy.mockRestore();
   });
 
-  it('removes the plugin without a warning on Cloudflare when the app also has a `sentry.cloudflare.config` file', () => {
+  it('removes the plugin without a warning on Cloudflare when the app also has a `mytracelight.cloudflare.config` file', () => {
     const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { nuxt, hooks } = createFakeNuxt();
     addServerConfigPlugin(nuxt, APP_CONFIG, true, true);
@@ -372,7 +372,7 @@ describe('addImportCompatShim', () => {
     await runCloseHook();
 
     expect(writeFileSpy).toHaveBeenCalledWith(
-      `${APP_ROOT}/.output/server/sentry.server.config.mjs`,
+      `${APP_ROOT}/.output/server/mytracelight.server.config.mjs`,
       expect.stringContaining('no longer needed'),
       'utf8',
     );

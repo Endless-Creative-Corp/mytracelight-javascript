@@ -1,5 +1,5 @@
 import { Controller, Get, Param, UseFilters } from '@nestjs/common';
-import { flush } from '@sentry/nestjs';
+import { flush } from '@mytracelight/nestjs';
 import { AppService } from './app.service';
 import { ExampleExceptionLocalFilter } from './example-local.exception';
 import { ExampleLocalFilter } from './example-local.filter';

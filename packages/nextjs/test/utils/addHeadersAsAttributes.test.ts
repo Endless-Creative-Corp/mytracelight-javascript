@@ -1,4 +1,4 @@
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { describe, expect, it, vi } from 'vitest';
 import { addHeadersAsAttributes } from '../../src/common/utils/addHeadersAsAttributes';
 
@@ -8,22 +8,22 @@ describe('addHeadersAsAttributes', () => {
   });
 
   it('returns empty object when httpHeaders.request is false', () => {
-    vi.spyOn(SentryCore, 'getClient').mockReturnValue({
+    vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue({
       getDataCollectionOptions: () => ({
         httpHeaders: { request: false, response: true },
       }),
-    } as unknown as SentryCore.Client);
+    } as unknown as MyTraceLightCore.Client);
 
     const result = addHeadersAsAttributes({ 'content-type': 'application/json' });
     expect(result).toEqual({});
   });
 
   it('passes PII headers through when httpHeaders.request is true', () => {
-    vi.spyOn(SentryCore, 'getClient').mockReturnValue({
+    vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue({
       getDataCollectionOptions: () => ({
         httpHeaders: { request: true, response: true },
       }),
-    } as unknown as SentryCore.Client);
+    } as unknown as MyTraceLightCore.Client);
 
     const result = addHeadersAsAttributes({
       'content-type': 'application/json',
@@ -37,11 +37,11 @@ describe('addHeadersAsAttributes', () => {
   });
 
   it('filters denied headers when httpHeaders.request is a deny list', () => {
-    vi.spyOn(SentryCore, 'getClient').mockReturnValue({
+    vi.spyOn(MyTraceLightCore, 'getClient').mockReturnValue({
       getDataCollectionOptions: () => ({
         httpHeaders: { request: { deny: ['forwarded'] }, response: true },
       }),
-    } as unknown as SentryCore.Client);
+    } as unknown as MyTraceLightCore.Client);
 
     const result = addHeadersAsAttributes({
       'content-type': 'application/json',

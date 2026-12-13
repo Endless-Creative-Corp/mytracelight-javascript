@@ -1,11 +1,11 @@
-const { sentryRollupPlugin } = require("@sentry/bundler-plugins/rollup");
+const { mytracelightRollupPlugin } = require("@mytracelight/bundler-plugins/rollup");
 const { defineConfig } = require("rolldown");
-const { sentryConfig } = require("../configs/basic.config.js");
+const { mytracelightConfig } = require("../configs/basic.config.js");
 
 module.exports = defineConfig({
   input: "src/basic.js",
   output: {
     file: "out/basic-cjs/basic.js",
   },
-  plugins: [sentryRollupPlugin(sentryConfig)],
+  plugins: [mytracelightRollupPlugin(mytracelightConfig)],
 });

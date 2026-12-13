@@ -1,11 +1,11 @@
-import * as Sentry from '@sentry/browser';
-import { browserProfilingIntegration } from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
+import { browserProfilingIntegration } from '@mytracelight/browser';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
-Sentry.init({
+MyTraceLight.init({
   traceLifecycle: 'static',
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   integrations: [browserProfilingIntegration()],
   tracesSampleRate: 1,
   profileSessionSampleRate: 1,
@@ -28,7 +28,7 @@ function fibonacci(n) {
 
 // Create two NON-overlapping root spans so that the profiler stops and emits a chunk
 // after each span (since active root span count returns to 0 between them).
-await Sentry.startSpanManual({ name: 'root-fibonacci-1', parentSpan: null, forceTransaction: true }, async span => {
+await MyTraceLight.startSpanManual({ name: 'root-fibonacci-1', parentSpan: null, forceTransaction: true }, async span => {
   fibonacci(40);
   // Ensure we cross the sampling interval to avoid flakes
   await new Promise(resolve => setTimeout(resolve, 25));
@@ -38,12 +38,12 @@ await Sentry.startSpanManual({ name: 'root-fibonacci-1', parentSpan: null, force
 // Small delay to ensure the first chunk is collected and sent
 await new Promise(r => setTimeout(r, 25));
 
-await Sentry.startSpanManual({ name: 'root-largeSum-2', parentSpan: null, forceTransaction: true }, async span => {
+await MyTraceLight.startSpanManual({ name: 'root-largeSum-2', parentSpan: null, forceTransaction: true }, async span => {
   largeSum();
   // Ensure we cross the sampling interval to avoid flakes
   await new Promise(resolve => setTimeout(resolve, 25));
   span.end();
 });
 
-const client = Sentry.getClient();
+const client = MyTraceLight.getClient();
 await client?.flush(5000);

@@ -16,7 +16,7 @@ interface GetPrivacyReturn {
 function getOption(selectors: string[], defaultSelectors: string[]): string {
   return [
     ...selectors,
-    // sentry defaults
+    // mytracelight defaults
     ...defaultSelectors,
   ].join(',');
 }
@@ -27,7 +27,7 @@ function getOption(selectors: string[], defaultSelectors: string[]): string {
 export function getPrivacyOptions({ mask, unmask, block, unblock, ignore }: GetPrivacyOptions): GetPrivacyReturn {
   const defaultBlockedElements = ['base', 'iframe[srcdoc]:not([src])'];
 
-  const maskSelector = getOption(mask, ['.sentry-mask', '[data-sentry-mask]']);
+  const maskSelector = getOption(mask, ['.mytracelight-mask', '[data-mytracelight-mask]']);
   const unmaskSelector = getOption(unmask, []);
 
   const options: GetPrivacyReturn = {
@@ -35,9 +35,9 @@ export function getPrivacyOptions({ mask, unmask, block, unblock, ignore }: GetP
     maskTextSelector: maskSelector,
     unmaskTextSelector: unmaskSelector,
 
-    blockSelector: getOption(block, ['.sentry-block', '[data-sentry-block]', ...defaultBlockedElements]),
+    blockSelector: getOption(block, ['.mytracelight-block', '[data-mytracelight-block]', ...defaultBlockedElements]),
     unblockSelector: getOption(unblock, []),
-    ignoreSelector: getOption(ignore, ['.sentry-ignore', '[data-sentry-ignore]', 'input[type="file"]']),
+    ignoreSelector: getOption(ignore, ['.mytracelight-ignore', '[data-mytracelight-ignore]', 'input[type="file"]']),
   };
 
   return options;

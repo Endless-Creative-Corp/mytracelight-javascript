@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
 import { setCurrentClient } from '../../../src/sdk';
-import { SentrySpan } from '../../../src/tracing/sentrySpan';
+import { MyTraceLightSpan } from '../../../src/tracing/mytracelightSpan';
 import { startInactiveSpan, startSpan } from '../../../src/tracing/trace';
 import { spanToJSON } from '../../../src/utils/spanUtils';
 import { getHttpSpanDetailsFromUrlObject, parseStringToURLObject } from '../../../src/utils/url';
 import { getDefaultTestClientOptions, TestClient } from '../../mocks/client';
 
-describe('SENTRY_SEGMENT_NAME_SOURCE exclusivity', () => {
+describe('MYTRACELIGHT_SEGMENT_NAME_SOURCE exclusivity', () => {
   beforeEach(() => {
     const client = new TestClient(getDefaultTestClientOptions({ tracesSampleRate: 1 }));
     setCurrentClient(client);
@@ -44,7 +44,7 @@ describe('SENTRY_SEGMENT_NAME_SOURCE exclusivity', () => {
   });
 
   it('allows setAttribute of the source on a segment span', () => {
-    const span = new SentrySpan({ name: 'segment' });
+    const span = new MyTraceLightSpan({ name: 'segment' });
     span.setAttribute(SENTRY_SEGMENT_NAME_SOURCE, 'route');
 
     expect(spanToJSON(span).attributes[SENTRY_SEGMENT_NAME_SOURCE]).toBe('route');

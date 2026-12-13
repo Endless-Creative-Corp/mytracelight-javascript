@@ -6,7 +6,7 @@ import { assertEquals } from 'https://deno.land/std@0.212.0/assert/assert_equals
 Deno.test('the runtime hook leaves `require()` of JSON working', async () => {
   const scenario = new URL('./scenario.mjs', import.meta.url);
 
-  // The package root — where `node_modules` (and thus `@sentry/deno`) resolves
+  // The package root — where `node_modules` (and thus `@mytracelight/deno`) resolves
   // for the spawned `deno run`.
   const cwd = new URL('../../', import.meta.url);
 
@@ -21,7 +21,7 @@ Deno.test('the runtime hook leaves `require()` of JSON working', async () => {
   const out = new TextDecoder().decode(stdout);
   const err = new TextDecoder().decode(stderr);
 
-  // Without the format fixup in `@sentry/server-runtime-injection` this exits 1
+  // Without the format fixup in `@mytracelight/server-runtime-injection` this exits 1
   // with `SyntaxError: Unexpected token ':'` from the JSON compiled as JS.
   assertEquals(code, 0, `scenario exited ${code}\nstdout:\n${out}\nstderr:\n${err}`);
 

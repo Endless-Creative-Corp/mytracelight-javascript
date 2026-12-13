@@ -9,7 +9,7 @@ type IsAny<T> = 0 extends 1 & T ? true : false;
  * A plain `CloudflareOptions` parameter already rejects unknown keys when the caller writes a
  * direct object literal, which is why it is enough everywhere else. That check only applies to
  * literals TypeScript still sees as "fresh", though, and freshness is lost across a function
- * boundary — the literal returned from `withSentry(() => ({ dsn, tracesSampleRte: 1 }), handler)`
+ * boundary — the literal returned from `withMyTraceLight(() => ({ dsn, tracesSampleRte: 1 }), handler)`
  * is compared as part of a function type, so the typo passes. Since `env` only exists at request
  * time, a callback is the only way to configure these APIs, so the check has to be rebuilt:
  * inferring the literal into `O` and intersecting it with a `never` map over its extra keys puts
@@ -41,7 +41,7 @@ type AnyHandlerMethod = (event: any, env: any, ctx: any) => any;
 
 /**
  * Structural version of `ExportedHandler` that accepts every env/message/metadata/props
- * combination. Used as the handler constraint of `withSentry` instead of
+ * combination. Used as the handler constraint of `withMyTraceLight` instead of
  * `ExportedHandler<any, any, any>`: on `@cloudflare/workers-types` v5, `ExportedHandler`
  * has a 4th generic (`ExecutionContext<Props>`) which defaults to `unknown`, so a direct
  * `ExportedHandler<any, any, any>` constraint rejects handlers typed with a concrete
@@ -123,7 +123,7 @@ type FilterEmptyObjects<T> = T extends any ? ([keyof T] extends [never] ? never 
  * Resolution order:
  * 1. The env inferred from the passed handler (e.g. via `satisfies ExportedHandler<Env>`,
  *    a pre-typed handler, or a `WorkerEntrypoint<Env>` subclass).
- * 2. The explicitly provided `Env` generic (e.g. `withSentry<Env>(...)`), which defaults
+ * 2. The explicitly provided `Env` generic (e.g. `withMyTraceLight<Env>(...)`), which defaults
  *    to the wrangler-generated `Cloudflare.Env` (via `typeof cloudflareEnv`).
  * 3. `any` as the last resort, so untyped setups keep compiling instead of failing on
  *    an empty `Cloudflare.Env` interface.

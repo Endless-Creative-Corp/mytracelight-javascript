@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import {
   expectedClickBreadcrumb,
   expectedCLSPerformanceSpan,
@@ -19,15 +19,15 @@ import {
   waitForReplayRequest,
 } from '../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest(
+mytracelightTest(
   'replay recording should contain default performance spans',
   async ({ getLocalTestUrl, page, browserName }) => {
     // We only test this against the NPM package and replay bundles
     // and only on chromium as most performance entries are only available in chromium
     if (browserName !== 'chromium') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const reqPromise0 = waitForReplayRequest(page, 0);
@@ -73,12 +73,12 @@ sentryTest(
   },
 );
 
-sentryTest(
+mytracelightTest(
   'replay recording should contain a click breadcrumb when a button is clicked',
   async ({ forceFlushReplay, getLocalTestUrl, page, browserName }) => {
     // TODO(replay): This is flakey on webkit where clicks are flakey
     if (browserName === 'webkit') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const reqPromise0 = waitForReplayRequest(page, 0);
@@ -94,7 +94,7 @@ sentryTest(
     );
     const reqPromise3 = waitForReplayRequest(page, (_event, response) =>
       getCustomRecordingEvents(response).breadcrumbs.some(
-        breadcrumb => breadcrumb.category === 'ui.click' && breadcrumb.message?.includes('button.sentry-unmask'),
+        breadcrumb => breadcrumb.category === 'ui.click' && breadcrumb.message?.includes('button.mytracelight-unmask'),
       ),
     );
 
@@ -155,7 +155,7 @@ sentryTest(
       ]),
     );
 
-    await page.locator('.sentry-unmask').click();
+    await page.locator('.mytracelight-unmask').click();
     await forceFlushReplay();
     const req3 = await reqPromise3;
     const content3 = getReplayRecordingContent(req3);
@@ -163,13 +163,13 @@ sentryTest(
       expect.arrayContaining([
         {
           ...expectedClickBreadcrumb,
-          message: 'body > button.sentry-unmask[aria-label="Unmasked label"]',
+          message: 'body > button.mytracelight-unmask[aria-label="Unmasked label"]',
           data: {
             nodeId: expect.any(Number),
             node: {
               attributes: {
                 'aria-label': 'Unmasked label',
-                class: 'sentry-unmask',
+                class: 'mytracelight-unmask',
               },
               id: expect.any(Number),
               tagName: 'button',
@@ -182,12 +182,12 @@ sentryTest(
   },
 );
 
-sentryTest(
+mytracelightTest(
   'replay recording should contain an "options" breadcrumb for Replay SDK configuration',
   async ({ forceFlushReplay, getLocalTestUrl, page, browserName }) => {
     // TODO(replay): This is flakey on webkit where clicks are flakey
     if (browserName === 'webkit') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     const reqPromise0 = waitForReplayRequest(page, 0);

@@ -4,8 +4,8 @@ import {
   getClient,
   hasSpanStreamingEnabled,
   startSpan,
-} from '@sentry/core';
-import { flushIfServerless } from '@sentry/core/server';
+} from '@mytracelight/core';
+import { flushIfServerless } from '@mytracelight/core/server';
 import {
   CODE_FUNCTION_NAME,
   HTTP_REQUEST_METHOD,
@@ -16,7 +16,7 @@ import {
 } from '@sentry/conventions/attributes';
 import { FUNCTION } from '@sentry/conventions/op';
 import type { RequestEvent } from '@sveltejs/kit';
-import { sendErrorToSentry } from './utils';
+import { sendErrorToMyTraceLight } from './utils';
 
 type PatchedServerRouteEvent = RequestEvent & { __sentry_wrapped__?: boolean };
 
@@ -28,13 +28,13 @@ type PatchedServerRouteEvent = RequestEvent & { __sentry_wrapped__?: boolean };
  *
  * @example
  * ```js
- * import { wrapServerRouteWithSentry } from '@sentry/sveltekit';
+ * import { wrapServerRouteWithMyTraceLight } from '@mytracelight/sveltekit';
  *
  * const get = async event => {
  *   return new Response(JSON.stringify({ message: 'hello world' }));
  * }
  *
- * export const GET = wrapServerRouteWithSentry(get);
+ * export const GET = wrapServerRouteWithMyTraceLight(get);
  * ```
  *
  * @param originalRouteHandler your server route handler
@@ -42,7 +42,7 @@ type PatchedServerRouteEvent = RequestEvent & { __sentry_wrapped__?: boolean };
  *
  * @returns a wrapped version of your server route handler
  */
-export function wrapServerRouteWithSentry<T extends RequestEvent>(
+export function wrapServerRouteWithMyTraceLight<T extends RequestEvent>(
   originalRouteHandler: (request: T) => Promise<Response>,
 ): (requestEvent: T) => Promise<Response> {
   return new Proxy(originalRouteHandler, {
@@ -82,7 +82,7 @@ export function wrapServerRouteWithSentry<T extends RequestEvent>(
           () => wrappingTarget.apply(thisArg, args),
         );
       } catch (e) {
-        sendErrorToSentry(e, 'server_route');
+        sendErrorToMyTraceLight(e, 'server_route');
         throw e;
       } finally {
         await flushIfServerless();

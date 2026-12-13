@@ -1,5 +1,5 @@
 import { trace } from '@opentelemetry/api';
-import * as Sentry from '@sentry/nextjs';
+import * as MyTraceLight from '@mytracelight/nextjs';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,9 +9,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   return trace.getTracer('nextjs-16-otlp').startActiveSpan('telemetry-handler', span => {
     const { traceId, spanId } = span.spanContext();
 
-    Sentry.logger.info(`This is a log with id ${id}`);
-    Sentry.metrics.count('sentry.test.count', 1, { attributes: { id } });
-    Sentry.captureException(new Error(`This is an exception with id ${id}`));
+    MyTraceLight.logger.info(`This is a log with id ${id}`);
+    MyTraceLight.metrics.count('sentry.test.count', 1, { attributes: { id } });
+    MyTraceLight.captureException(new Error(`This is an exception with id ${id}`));
 
     span.end();
 

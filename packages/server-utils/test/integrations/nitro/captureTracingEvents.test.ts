@@ -1,7 +1,7 @@
 import { tracingChannel } from 'node:diagnostics_channel';
 import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { HANDLER, HTTP_SERVER } from '@sentry/conventions/op';
-import type { StreamedSpanJSON } from '@sentry/core';
+import type { StreamedSpanJSON } from '@mytracelight/core';
 import {
   createTransport,
   getActiveSpan,
@@ -11,7 +11,7 @@ import {
   setAsyncContextStrategy,
   spanToJSON,
   startSpan,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { setAsyncLocalStorageAsyncContextStrategy } from '../../../src/async-context';
 import { captureTracingEvents } from '../../../src/integrations/nitro/captureTracingEvents';

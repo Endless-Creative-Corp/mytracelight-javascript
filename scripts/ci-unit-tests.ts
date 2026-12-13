@@ -8,24 +8,24 @@ const BUILD_ONLY = process.argv.includes('--build-only');
 const UNIT_TEST_SHARD = process.env.UNIT_TEST_SHARD;
 
 // These packages are tested separately in CI, so no need to run them here
-const DEFAULT_SKIP_PACKAGES = ['@sentry/bun', '@sentry/deno'];
+const DEFAULT_SKIP_PACKAGES = ['@mytracelight/bun', '@mytracelight/deno'];
 
 // All other packages are run for multiple node versions
 const BROWSER_TEST_PACKAGES = [
-  '@sentry/ember',
-  '@sentry/browser',
-  '@sentry/vue',
-  '@sentry/react',
-  '@sentry/angular',
-  '@sentry/solid',
-  '@sentry/svelte',
-  '@sentry/browser-utils',
-  '@sentry/replay',
-  '@sentry/replay-canvas',
-  '@sentry-internal/replay-worker',
-  '@sentry/feedback',
-  '@sentry-internal/bundler-tests',
-  '@sentry/wasm',
+  '@mytracelight/ember',
+  '@mytracelight/browser',
+  '@mytracelight/vue',
+  '@mytracelight/react',
+  '@mytracelight/angular',
+  '@mytracelight/solid',
+  '@mytracelight/svelte',
+  '@mytracelight/browser-utils',
+  '@mytracelight/replay',
+  '@mytracelight/replay-canvas',
+  '@mytracelight-internal/replay-worker',
+  '@mytracelight/feedback',
+  '@mytracelight-internal/bundler-tests',
+  '@mytracelight/wasm',
 ];
 
 function getAllPackages(): string[] {
@@ -54,8 +54,8 @@ function runTests(): void {
     packages.forEach(pkg => {
       const selected =
         UNIT_TEST_ENV === 'bundler'
-          ? pkg === '@sentry-internal/bundler-tests'
-          : BROWSER_TEST_PACKAGES.includes(pkg) && pkg !== '@sentry-internal/bundler-tests';
+          ? pkg === '@mytracelight-internal/bundler-tests'
+          : BROWSER_TEST_PACKAGES.includes(pkg) && pkg !== '@mytracelight-internal/bundler-tests';
       if (!selected) {
         ignores.add(pkg);
       }

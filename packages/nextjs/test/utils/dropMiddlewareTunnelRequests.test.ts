@@ -1,5 +1,5 @@
 import { HTTP_TARGET, SERVER_ADDRESS, URL_PATH } from '@sentry/conventions/attributes';
-import { shouldIgnoreSpan } from '@sentry/core';
+import { shouldIgnoreSpan } from '@mytracelight/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   dropMiddlewareTunnelRequests,
@@ -10,7 +10,7 @@ import { TRANSACTION_ATTR_SHOULD_DROP_TRANSACTION } from '../../src/common/span-
 
 const served = vi.hoisted(() => ({ tunnel: undefined as { paths: string[]; basePath?: string } | undefined }));
 
-vi.mock('@sentry/core/server', async requireActual => {
+vi.mock('@mytracelight/core/server', async requireActual => {
   return {
     ...(await requireActual<any>()),
     getServedTunnel: () => served.tunnel,
@@ -21,7 +21,7 @@ function serveTunnel(paths: string[], basePath?: string): void {
   served.tunnel = { paths, basePath };
 }
 
-vi.mock('@sentry/core', async requireActual => {
+vi.mock('@mytracelight/core', async requireActual => {
   return {
     ...(await requireActual<any>()),
     getClient: () => ({
@@ -162,7 +162,7 @@ describe('dropMiddlewareTunnelRequests', () => {
 
   describe('enableOpenTelemetrySetup', () => {
     it('does not process spans when enableOpenTelemetrySetup is false', async () => {
-      const core = await import('@sentry/core');
+      const core = await import('@mytracelight/core');
       vi.spyOn(core, 'getClient').mockReturnValueOnce({
         getOptions: () => ({ enableOpenTelemetrySetup: false }),
       } as any);
@@ -252,7 +252,7 @@ describe('getTunnelRouteIgnoreSpans', () => {
     expect(isIgnored(outgoingRequestAttributes)).toBe(false);
   });
 
-  it.each(['/sentry-tunnel', '/sentry-tunnel/route'])(
+  it.each(['/mytracelight-tunnel', '/mytracelight-tunnel/route'])(
     'ignores the route handler span with next.route %s',
     nextRoute => {
       serveTunnel(['/monitoring']);

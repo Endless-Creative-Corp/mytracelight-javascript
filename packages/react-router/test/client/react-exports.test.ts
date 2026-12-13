@@ -1,4 +1,4 @@
-import * as SentryReact from '@sentry/react';
+import * as MyTraceLightReact from '@mytracelight/react';
 import { render } from '@testing-library/react';
 import * as React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -19,15 +19,15 @@ describe('Re-exports from React SDK', () => {
   });
 
   describe('re-export integrity', () => {
-    it('should have the same reference as original @sentry/react exports', () => {
+    it('should have the same reference as original @mytracelight/react exports', () => {
       // Ensure we are re-exporting the exact same functions/components, not copies
-      expect(captureReactException).toBe(SentryReact.captureReactException);
-      expect(reactErrorHandler).toBe(SentryReact.reactErrorHandler);
-      expect(Profiler).toBe(SentryReact.Profiler);
-      expect(withProfiler).toBe(SentryReact.withProfiler);
-      expect(useProfiler).toBe(SentryReact.useProfiler);
-      expect(ErrorBoundary).toBe(SentryReact.ErrorBoundary);
-      expect(withErrorBoundary).toBe(SentryReact.withErrorBoundary);
+      expect(captureReactException).toBe(MyTraceLightReact.captureReactException);
+      expect(reactErrorHandler).toBe(MyTraceLightReact.reactErrorHandler);
+      expect(Profiler).toBe(MyTraceLightReact.Profiler);
+      expect(withProfiler).toBe(MyTraceLightReact.withProfiler);
+      expect(useProfiler).toBe(MyTraceLightReact.useProfiler);
+      expect(ErrorBoundary).toBe(MyTraceLightReact.ErrorBoundary);
+      expect(withErrorBoundary).toBe(MyTraceLightReact.withErrorBoundary);
     });
   });
 

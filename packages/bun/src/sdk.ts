@@ -1,5 +1,5 @@
 import * as os from 'node:os';
-import type { Integration, Options } from '@sentry/core';
+import type { Integration, Options } from '@mytracelight/core';
 import {
   _INTERNAL_captureOptionsSetByUser,
   applySdkMetadata,
@@ -10,8 +10,8 @@ import {
   hasSpansEnabled,
   linkedErrorsIntegration,
   requestDataIntegration,
-} from '@sentry/core';
-import type { NodeClient } from '@sentry/node';
+} from '@mytracelight/core';
+import type { NodeClient } from '@mytracelight/node';
 import {
   consoleIntegration,
   contextLinesIntegration,
@@ -23,21 +23,21 @@ import {
   onUnhandledRejectionIntegration,
   processSessionIntegration,
   systemErrorIntegration,
-} from '@sentry/node';
+} from '@mytracelight/node';
 import { bunServerIntegration } from './integrations/bunserver';
 import { fetchIntegration } from './integrations/fetch';
 import { makeFetchTransport } from './transports';
 import type { BunOptions } from './types';
 import { bunHttpServerIntegration } from './integrations/bunHttpServer';
-import { getErrorIntegrations, getTracingIntegrations } from '@sentry/server-utils';
-import { registerBunRuntimeInjection } from '@sentry/server-runtime-injection/bun';
+import { getErrorIntegrations, getTracingIntegrations } from '@mytracelight/server-utils';
+import { registerBunRuntimeInjection } from '@mytracelight/server-runtime-injection/bun';
 
-declare const __SENTRY_CHANNEL_INJECTION__: boolean | undefined;
+declare const __MYTRACELIGHT_CHANNEL_INJECTION__: boolean | undefined;
 
 /**
  * The tracing integrations for bun, added whenever spans are enabled. Most of them listen on
  * the orchestrion diagnostics channels, which only exist when the app is built with
- * `@sentry/bun/plugin`, or runs in `bun run` on Bun 1.4.6 or later. Otherwise, those
+ * `@mytracelight/bun/plugin`, or runs in `bun run` on Bun 1.4.6 or later. Otherwise, those
  * integrations stay installed but create no spans.
  */
 function getPerformanceIntegrations(options: Options): Integration[] {
@@ -87,7 +87,7 @@ export function getDefaultIntegrations(options: Options): Integration[] {
 }
 
 /**
- * The Sentry Bun SDK Client.
+ * The MyTraceLight Bun SDK Client.
  *
  * To use this SDK, call the {@link init} function as early as possible in the
  * main entry module. To set context information or send manual events, use the
@@ -96,7 +96,7 @@ export function getDefaultIntegrations(options: Options): Integration[] {
  * @example
  * ```
  *
- * const { init } = require('@sentry/bun');
+ * const { init } = require('@mytracelight/bun');
  *
  * init({
  *   dsn: '__DSN__',
@@ -107,7 +107,7 @@ export function getDefaultIntegrations(options: Options): Integration[] {
  * @example
  * ```
  *
- * const { addBreadcrumb } = require('@sentry/node');
+ * const { addBreadcrumb } = require('@mytracelight/node');
  * addBreadcrumb({
  *   message: 'My Breadcrumb',
  *   // ...
@@ -117,10 +117,10 @@ export function getDefaultIntegrations(options: Options): Integration[] {
  * @example
  * ```
  *
- * const Sentry = require('@sentry/node');
- * Sentry.captureMessage('Hello, world!');
- * Sentry.captureException(new Error('Good bye'));
- * Sentry.captureEvent({
+ * const MyTraceLight = require('@mytracelight/node');
+ * MyTraceLight.captureMessage('Hello, world!');
+ * MyTraceLight.captureException(new Error('Good bye'));
+ * MyTraceLight.captureEvent({
  *   message: 'Manual',
  *   stacktrace: [
  *     // ...
@@ -135,7 +135,7 @@ export function init(userOptions: BunOptions = {}): NodeClient | undefined {
 }
 
 /**
- * Initialize Sentry for Bun, without any integrations added by default.
+ * Initialize MyTraceLight for Bun, without any integrations added by default.
  */
 export function initWithoutDefaultIntegrations(userOptions: BunOptions = {}): NodeClient | undefined {
   return _init(userOptions, () => []);
@@ -154,7 +154,7 @@ function _init(
     ..._INTERNAL_captureOptionsSetByUser(userOptions),
     platform: 'javascript',
     runtime: userOptions.runtime || { name: 'bun', version: typeof Bun !== 'undefined' ? Bun.version : 'unknown' },
-    serverName: userOptions.serverName || global.process.env.SENTRY_NAME || os.hostname(),
+    serverName: userOptions.serverName || global.process.env.MYTRACELIGHT_NAME || os.hostname(),
   };
 
   options.transport = options.transport || makeFetchTransport;
@@ -166,7 +166,7 @@ function _init(
   // Before `initNode()`, whose client would otherwise find no Node module hooks on Bun and mark
   // runtime injection unavailable.
   if (
-    (typeof __SENTRY_CHANNEL_INJECTION__ === 'undefined' || __SENTRY_CHANNEL_INJECTION__) &&
+    (typeof __MYTRACELIGHT_CHANNEL_INJECTION__ === 'undefined' || __MYTRACELIGHT_CHANNEL_INJECTION__) &&
     options.enableRuntimeChannelInjection !== false
   ) {
     registerBunRuntimeInjection();

@@ -1,12 +1,12 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
-Sentry.init({
+MyTraceLight.init({
   traceLifecycle: window._testTraceLifecycle,
-  dsn: 'https://public@o42.ingest.sentry.io/1337',
-  integrations: [Sentry.browserTracingIntegration()],
-  tracePropagationTargets: ['http://sentry-test-site.example'],
+  dsn: 'https://public@o42.ingest.mytracelight.my.id/1337',
+  integrations: [MyTraceLight.browserTracingIntegration()],
+  tracePropagationTargets: ['http://mytracelight-test-site.example'],
   tracesSampleRate: 0.5,
   release: '1.0.0',
   environment: 'staging',

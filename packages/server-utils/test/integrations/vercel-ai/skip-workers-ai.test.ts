@@ -6,7 +6,7 @@ import {
   getMainCarrier,
   initAndBind,
   resolvedSyncPromise,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WORKERS_AI_INTEGRATION_NAME } from '../../../src/ai/workers-ai/constants';
 import { createSpanFromMessage } from '../../../src/integrations/vercel-ai/vercel-ai-dc-subscriber';
@@ -35,7 +35,7 @@ function initTestClient(): void {
 describe('vercel ai tracing channel: workers-ai dedup', () => {
   beforeEach(() => {
     _INTERNAL_clearAiProviderSkips();
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
     initTestClient();
   });
 

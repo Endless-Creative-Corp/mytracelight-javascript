@@ -2,8 +2,8 @@
  * @vitest-environment jsdom
  */
 
-import type { StreamedSpanJSON } from '@sentry/core';
-import { getClient } from '@sentry/core';
+import type { StreamedSpanJSON } from '@mytracelight/core';
+import { getClient } from '@mytracelight/core';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { ReplayContainer } from '../../../src/replay';
 import { resetSdkMock } from '../../mocks/resetSdkMock';
@@ -24,7 +24,7 @@ describe('Integration | coreHandlers | handleProcessSegmentSpan', () => {
       replayOptions: {
         stickySession: false,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 1.0,
         replaysOnErrorSampleRate: 0.0,
       },
@@ -61,7 +61,7 @@ describe('Integration | coreHandlers | handleProcessSegmentSpan', () => {
       replayOptions: {
         stickySession: false,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 1.0,
         replaysOnErrorSampleRate: 0.0,
       },
@@ -94,7 +94,7 @@ describe('Integration | coreHandlers | handleProcessSegmentSpan', () => {
       replayOptions: {
         stickySession: false,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 1.0,
         replaysOnErrorSampleRate: 0.0,
       },
@@ -122,7 +122,7 @@ describe('Integration | coreHandlers | handleProcessSegmentSpan', () => {
       replayOptions: {
         stickySession: false,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 1.0,
         replaysOnErrorSampleRate: 0.0,
       },
@@ -149,7 +149,7 @@ describe('Integration | coreHandlers | handleProcessSegmentSpan', () => {
       replayOptions: {
         stickySession: false,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysSessionSampleRate: 1.0,
         replaysOnErrorSampleRate: 0.0,
       },

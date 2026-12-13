@@ -1,22 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getMainCarrier, setCurrentClient, spanToStaticSpanJSON } from '@sentry/core';
-import type { Span } from '@sentry/core';
+import { getMainCarrier, setCurrentClient, spanToStaticSpanJSON } from '@mytracelight/core';
+import type { Span } from '@mytracelight/core';
 import { instrumentAnthropicAiClient } from '../../../../src/ai/anthropic-ai';
 import { getDefaultTestClientOptions, TestClient } from '../../../mocks/client';
 
 describe('instrumentAnthropicAiClient span names', () => {
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   afterEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   function setupClient(traceLifecycle: 'static' | 'stream'): Span[] {
     const client = new TestClient(
       getDefaultTestClientOptions({
-        dsn: 'https://public@dsn.ingest.sentry.io/1337',
+        dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
         tracesSampleRate: 1,
         traceLifecycle,
       }),
@@ -92,11 +92,11 @@ describe('instrumentAnthropicAiClient span names', () => {
 
 describe('instrumentAnthropicAiClient provider name', () => {
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   afterEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   it.each([
@@ -104,7 +104,7 @@ describe('instrumentAnthropicAiClient provider name', () => {
     { name: 'falls back to anthropic', providerName: undefined, expected: 'anthropic' },
   ])('$name', async ({ providerName, expected }) => {
     const client = new TestClient(
-      getDefaultTestClientOptions({ dsn: 'https://public@dsn.ingest.sentry.io/1337', tracesSampleRate: 1 }),
+      getDefaultTestClientOptions({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', tracesSampleRate: 1 }),
     );
     setCurrentClient(client);
     client.init();

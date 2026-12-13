@@ -1,5 +1,5 @@
 // @vitest-environment node
-import type { SentryVitePluginOptions } from '@sentry/bundler-plugins/vite';
+import type { MyTraceLightVitePluginOptions } from '@mytracelight/bundler-plugins/vite';
 import type { UserConfig } from 'vite';
 import { mergeConfig } from 'vite';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,19 +9,19 @@ import {
   SDK_ENABLED_SOURCE_MAPS_KEY,
 } from '../../src/vite/makeEnableSourceMapsPlugin';
 
-const mockedSentryVitePlugin = {
-  name: 'sentry-vite-debug-id-upload-plugin',
+const mockedMyTraceLightVitePlugin = {
+  name: 'mytracelight-vite-debug-id-upload-plugin',
   writeBundle: vi.fn(),
 };
 
-const sentryVitePluginSpy = vi.fn((_options: SentryVitePluginOptions) => [mockedSentryVitePlugin]);
+const mytracelightVitePluginSpy = vi.fn((_options: MyTraceLightVitePluginOptions) => [mockedMyTraceLightVitePlugin]);
 
-vi.mock('@sentry/bundler-plugins/vite', async () => {
-  const original = (await vi.importActual('@sentry/bundler-plugins/vite')) as any;
+vi.mock('@mytracelight/bundler-plugins/vite', async () => {
+  const original = (await vi.importActual('@mytracelight/bundler-plugins/vite')) as any;
 
   return {
     ...original,
-    sentryVitePlugin: (options: SentryVitePluginOptions) => sentryVitePluginSpy(options),
+    mytracelightVitePlugin: (options: MyTraceLightVitePluginOptions) => mytracelightVitePluginSpy(options),
   };
 });
 
@@ -33,7 +33,7 @@ describe('makeEnableSourceMapsPlugin()', () => {
   it('returns a plugin to set `sourcemaps` to `true`', () => {
     const enableSourceMapPlugin = makeEnableSourceMapsPlugin({});
 
-    expect(enableSourceMapPlugin?.name).toEqual('sentry-react-router-update-source-map-setting');
+    expect(enableSourceMapPlugin?.name).toEqual('mytracelight-react-router-update-source-map-setting');
     expect(enableSourceMapPlugin?.apply).toEqual('build');
     expect(enableSourceMapPlugin?.enforce).toEqual('post');
     expect(enableSourceMapPlugin?.config).toEqual(expect.any(Function));
@@ -122,7 +122,7 @@ describe('getUpdatedSourceMapSettings', () => {
       expect(result).toBe(false);
       // eslint-disable-next-line no-console
       expect(console.warn).toHaveBeenCalledWith(
-        '[Sentry] Source map generation is disabled in your Vite configuration.',
+        '[MyTraceLight] Source map generation is disabled in your Vite configuration.',
       );
     });
 
@@ -132,7 +132,7 @@ describe('getUpdatedSourceMapSettings', () => {
       expect(result).toBe(false);
       // eslint-disable-next-line no-console
       expect(console.warn).toHaveBeenCalledWith(
-        expect.stringContaining('[Sentry] Source map generation is currently disabled in your Vite configuration'),
+        expect.stringContaining('[MyTraceLight] Source map generation is currently disabled in your Vite configuration'),
       );
       // eslint-disable-next-line no-console
       expect(console.warn).toHaveBeenCalledWith(
@@ -154,7 +154,7 @@ describe('getUpdatedSourceMapSettings', () => {
       expect(result).toBe(expected);
       // eslint-disable-next-line no-console
       expect(console.log).toHaveBeenCalledWith(
-        expect.stringContaining(`[Sentry] We discovered \`vite.build.sourcemap\` is set to \`${input.toString()}\``),
+        expect.stringContaining(`[MyTraceLight] We discovered \`vite.build.sourcemap\` is set to \`${input.toString()}\``),
       );
     });
   });
@@ -169,7 +169,7 @@ describe('getUpdatedSourceMapSettings', () => {
         // eslint-disable-next-line no-console
         expect(console.log).toHaveBeenCalledWith(
           expect.stringContaining(
-            "[Sentry] Enabled source map generation in the build options with `vite.build.sourcemap: 'hidden'`",
+            "[MyTraceLight] Enabled source map generation in the build options with `vite.build.sourcemap: 'hidden'`",
           ),
         );
       },
@@ -182,7 +182,7 @@ describe('getUpdatedSourceMapSettings', () => {
       // eslint-disable-next-line no-console
       expect(console.log).toHaveBeenCalledWith(
         expect.stringContaining(
-          "[Sentry] Enabled source map generation in the build options with `vite.build.sourcemap: 'hidden'`",
+          "[MyTraceLight] Enabled source map generation in the build options with `vite.build.sourcemap: 'hidden'`",
         ),
       );
     });

@@ -29,7 +29,7 @@ function createNitro(publicAssets: { dir: string; baseURL?: string }[]): Nitro {
 }
 
 beforeEach(() => {
-  rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-nuxt-public-files-'));
+  rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-nuxt-public-files-'));
 });
 
 afterEach(() => {

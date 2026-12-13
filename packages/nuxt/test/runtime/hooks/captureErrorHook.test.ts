@@ -1,12 +1,12 @@
-import * as SentryCore from '@sentry/core';
-import * as SentryCoreServer from '@sentry/core/server';
+import * as MyTraceLightCore from '@mytracelight/core';
+import * as MyTraceLightCoreServer from '@mytracelight/core/server';
 import { createError, H3Error } from 'h3';
 import { HTTPError } from 'nitro/h3';
 import type { CapturedErrorContext } from 'nitropack/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { sentryCaptureErrorHook } from '../../../src/runtime/hooks/captureErrorHook';
+import { mytracelightCaptureErrorHook } from '../../../src/runtime/hooks/captureErrorHook';
 
-vi.mock('@sentry/core', async importOriginal => {
+vi.mock('@mytracelight/core', async importOriginal => {
   const mod = await importOriginal();
   return {
     ...(mod as any),
@@ -15,7 +15,7 @@ vi.mock('@sentry/core', async importOriginal => {
   };
 });
 
-vi.mock('@sentry/core/server', async importOriginal => {
+vi.mock('@mytracelight/core/server', async importOriginal => {
   const mod = await importOriginal();
   return {
     ...(mod as any),
@@ -67,30 +67,30 @@ function withCause(error: Error, cause: unknown): Error {
 /** The transaction name that the next captured event gets from the scope that is current during the capture. */
 function recordTransactionNameOfNextCapture(): Array<string | undefined> {
   const transactionNames: Array<string | undefined> = [];
-  vi.mocked(SentryCore.captureException).mockImplementationOnce(() => {
-    transactionNames.push(SentryCore.getCurrentScope().getScopeData().transactionName);
+  vi.mocked(MyTraceLightCore.captureException).mockImplementationOnce(() => {
+    transactionNames.push(MyTraceLightCore.getCurrentScope().getScopeData().transactionName);
     return '4c79f60c11214eb38604f4ae0781bfb2';
   });
   return transactionNames;
 }
 
-describe.each(h3Majors)('sentryCaptureErrorHook - $name', ({ httpError, wrapThrownError, event }) => {
+describe.each(h3Majors)('mytracelightCaptureErrorHook - $name', ({ httpError, wrapThrownError, event }) => {
   const mockErrorContext = { event } as unknown as CapturedErrorContext;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    (SentryCore.getClient as any).mockReturnValue({
+    (MyTraceLightCore.getClient as any).mockReturnValue({
       getOptions: () => ({}),
     });
-    (SentryCoreServer.flushIfServerless as any).mockResolvedValue(undefined);
+    (MyTraceLightCoreServer.flushIfServerless as any).mockResolvedValue(undefined);
   });
 
   it('should capture regular errors', async () => {
     const error = new Error('Test error');
 
-    await sentryCaptureErrorHook(error, mockErrorContext);
+    await mytracelightCaptureErrorHook(error, mockErrorContext);
 
-    expect(SentryCore.captureException).toHaveBeenCalledWith(
+    expect(MyTraceLightCore.captureException).toHaveBeenCalledWith(
       error,
       expect.objectContaining({
         mechanism: { handled: false, type: 'auto.function.nuxt.nitro' },
@@ -101,35 +101,35 @@ describe.each(h3Majors)('sentryCaptureErrorHook - $name', ({ httpError, wrapThro
   it('names the captured event after the request method and path, without the query string', async () => {
     const transactionNames = recordTransactionNameOfNextCapture();
 
-    await sentryCaptureErrorHook(new Error('Test error'), mockErrorContext);
+    await mytracelightCaptureErrorHook(new Error('Test error'), mockErrorContext);
 
     expect(transactionNames).toEqual(['GET /users/42']);
   });
 
   it('leaves the transaction name of the current scope unchanged', async () => {
-    await sentryCaptureErrorHook(new Error('Test error'), mockErrorContext);
+    await mytracelightCaptureErrorHook(new Error('Test error'), mockErrorContext);
 
-    expect(SentryCore.getCurrentScope().getScopeData().transactionName).toBeUndefined();
+    expect(MyTraceLightCore.getCurrentScope().getScopeData().transactionName).toBeUndefined();
   });
 
   it('should skip HTTP errors with 4xx status codes', async () => {
-    await sentryCaptureErrorHook(httpError('Not found', 404), mockErrorContext);
+    await mytracelightCaptureErrorHook(httpError('Not found', 404), mockErrorContext);
 
-    expect(SentryCore.captureException).not.toHaveBeenCalled();
+    expect(MyTraceLightCore.captureException).not.toHaveBeenCalled();
   });
 
   it('should skip HTTP errors with 3xx status codes', async () => {
-    await sentryCaptureErrorHook(httpError('Redirect', 302), mockErrorContext);
+    await mytracelightCaptureErrorHook(httpError('Redirect', 302), mockErrorContext);
 
-    expect(SentryCore.captureException).not.toHaveBeenCalled();
+    expect(MyTraceLightCore.captureException).not.toHaveBeenCalled();
   });
 
   it('captures a thrown 4xx error that h3 wraps and marks as unhandled', async () => {
     const error = wrapThrownError(Object.assign(new Error('Upstream API returned 401'), { statusCode: 401 }));
 
-    await sentryCaptureErrorHook(error, mockErrorContext);
+    await mytracelightCaptureErrorHook(error, mockErrorContext);
 
-    expect(SentryCore.captureException).toHaveBeenCalledWith(error, {
+    expect(MyTraceLightCore.captureException).toHaveBeenCalledWith(error, {
       captureContext: { contexts: { nuxt: { test: 'context' } } },
       mechanism: { handled: false, type: 'auto.function.nuxt.nitro' },
     });
@@ -138,9 +138,9 @@ describe.each(h3Majors)('sentryCaptureErrorHook - $name', ({ httpError, wrapThro
   it('should capture HTTP errors with 5xx status codes', async () => {
     const error = httpError('Server error', 500);
 
-    await sentryCaptureErrorHook(error, mockErrorContext);
+    await mytracelightCaptureErrorHook(error, mockErrorContext);
 
-    expect(SentryCore.captureException).toHaveBeenCalledWith(
+    expect(MyTraceLightCore.captureException).toHaveBeenCalledWith(
       error,
       expect.objectContaining({
         mechanism: { handled: false, type: 'auto.function.nuxt.nitro' },
@@ -156,17 +156,17 @@ describe.each(h3Majors)('sentryCaptureErrorHook - $name', ({ httpError, wrapThro
       enumerable: false,
     });
 
-    await sentryCaptureErrorHook(withCause(httpError('Wrapped error', 500), originalError), mockErrorContext);
+    await mytracelightCaptureErrorHook(withCause(httpError('Wrapped error', 500), originalError), mockErrorContext);
 
-    expect(SentryCore.captureException).not.toHaveBeenCalled();
+    expect(MyTraceLightCore.captureException).not.toHaveBeenCalled();
   });
 
   it('should capture HTTP errors when cause does not have __sentry_captured__ flag', async () => {
     const error = withCause(httpError('Wrapped error', 500), new Error('Original error'));
 
-    await sentryCaptureErrorHook(error, mockErrorContext);
+    await mytracelightCaptureErrorHook(error, mockErrorContext);
 
-    expect(SentryCore.captureException).toHaveBeenCalledWith(
+    expect(MyTraceLightCore.captureException).toHaveBeenCalledWith(
       error,
       expect.objectContaining({
         mechanism: { handled: false, type: 'auto.function.nuxt.nitro' },
@@ -177,9 +177,9 @@ describe.each(h3Majors)('sentryCaptureErrorHook - $name', ({ httpError, wrapThro
   it('should capture HTTP errors when cause is not an object', async () => {
     const error = withCause(httpError('Error with string cause', 500), 'string cause');
 
-    await sentryCaptureErrorHook(error, mockErrorContext);
+    await mytracelightCaptureErrorHook(error, mockErrorContext);
 
-    expect(SentryCore.captureException).toHaveBeenCalledWith(
+    expect(MyTraceLightCore.captureException).toHaveBeenCalledWith(
       error,
       expect.objectContaining({
         mechanism: { handled: false, type: 'auto.function.nuxt.nitro' },
@@ -190,9 +190,9 @@ describe.each(h3Majors)('sentryCaptureErrorHook - $name', ({ httpError, wrapThro
   it('should capture HTTP errors when there is no cause', async () => {
     const error = httpError('Error without cause', 500);
 
-    await sentryCaptureErrorHook(error, mockErrorContext);
+    await mytracelightCaptureErrorHook(error, mockErrorContext);
 
-    expect(SentryCore.captureException).toHaveBeenCalledWith(
+    expect(MyTraceLightCore.captureException).toHaveBeenCalledWith(
       error,
       expect.objectContaining({
         mechanism: { handled: false, type: 'auto.function.nuxt.nitro' },
@@ -201,44 +201,44 @@ describe.each(h3Majors)('sentryCaptureErrorHook - $name', ({ httpError, wrapThro
   });
 
   it('should skip when enableNitroErrorHandler is false', async () => {
-    (SentryCore.getClient as any).mockReturnValue({
+    (MyTraceLightCore.getClient as any).mockReturnValue({
       getOptions: () => ({ enableNitroErrorHandler: false }),
     });
 
-    await sentryCaptureErrorHook(new Error('Test error'), mockErrorContext);
+    await mytracelightCaptureErrorHook(new Error('Test error'), mockErrorContext);
 
-    expect(SentryCore.captureException).not.toHaveBeenCalled();
+    expect(MyTraceLightCore.captureException).not.toHaveBeenCalled();
   });
 });
 
-describe('sentryCaptureErrorHook - request without a pathname', () => {
+describe('mytracelightCaptureErrorHook - request without a pathname', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    (SentryCore.getClient as any).mockReturnValue({ getOptions: () => ({}) });
+    (MyTraceLightCore.getClient as any).mockReturnValue({ getOptions: () => ({}) });
   });
 
   it('does not name the event when the h3 v1 path has only a query string', async () => {
     const transactionNames = recordTransactionNameOfNextCapture();
     const errorContext = { event: { method: 'GET', path: '?page=2' } } as unknown as CapturedErrorContext;
 
-    await sentryCaptureErrorHook(new Error('Test error'), errorContext);
+    await mytracelightCaptureErrorHook(new Error('Test error'), errorContext);
 
     expect(transactionNames).toEqual([undefined]);
   });
 });
 
-describe('sentryCaptureErrorHook - errors that only look like h3 errors', () => {
+describe('mytracelightCaptureErrorHook - errors that only look like h3 errors', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    (SentryCore.getClient as any).mockReturnValue({ getOptions: () => ({}) });
+    (MyTraceLightCore.getClient as any).mockReturnValue({ getOptions: () => ({}) });
   });
 
   it('still reports a plain error that carries a 4xx `statusCode`', async () => {
     const error = Object.assign(new Error('Upstream API returned 404'), { statusCode: 404 });
 
-    await sentryCaptureErrorHook(error, {} as CapturedErrorContext);
+    await mytracelightCaptureErrorHook(error, {} as CapturedErrorContext);
 
-    expect(SentryCore.captureException).toHaveBeenCalledWith(error, expect.anything());
+    expect(MyTraceLightCore.captureException).toHaveBeenCalledWith(error, expect.anything());
   });
 
   it('still reports a third-party `HTTPError` whose status lives on `response`', async () => {
@@ -248,8 +248,8 @@ describe('sentryCaptureErrorHook - errors that only look like h3 errors', () => 
       response: { status: 404 },
     });
 
-    await sentryCaptureErrorHook(error, {} as CapturedErrorContext);
+    await mytracelightCaptureErrorHook(error, {} as CapturedErrorContext);
 
-    expect(SentryCore.captureException).toHaveBeenCalledWith(error, expect.anything());
+    expect(MyTraceLightCore.captureException).toHaveBeenCalledWith(error, expect.anything());
   });
 });

@@ -1,5 +1,5 @@
 import { FAAS_CRON, FAAS_TRIGGER } from '@sentry/conventions/attributes';
-import type { RequestEventData, Span } from '@sentry/core';
+import type { RequestEventData, Span } from '@mytracelight/core';
 import {
   getCurrentScope,
   GLOBAL_OBJ,
@@ -8,7 +8,7 @@ import {
   spanToJSON,
   startSpan,
   withIsolationScope,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MAX_RUNTIME_MINUTES, vercelCronsIntegration } from '../../src/integrations/vercel-crons';
 import { getDefaultTestClientOptions, TestClient } from '../mocks/client';
@@ -29,7 +29,7 @@ function setUpClient(cronsJson: string, tracesSampleRate = 1): ReturnType<typeof
 
   const client = new TestClient(
     getDefaultTestClientOptions({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       tracesSampleRate,
       integrations: [vercelCronsIntegration()],
     }),

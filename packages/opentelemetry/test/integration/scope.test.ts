@@ -7,7 +7,7 @@ import {
   startSpan,
   withIsolationScope,
   withScope,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { describe, expect, it, vi } from 'vitest';
 import { mockSdkInit } from '../helpers/mockSdkInit';
 
@@ -16,7 +16,7 @@ describe('Integration | Scope', () => {
     ['with tracing', true],
     ['without tracing', false],
   ])('%s', (_name, tracingEnabled) => {
-    it('correctly syncs OTEL context & Sentry hub/scope', async () => {
+    it('correctly syncs OTEL context & MyTraceLight hub/scope', async () => {
       const beforeSend = vi.fn(() => null);
       const beforeSendTransaction = vi.fn(() => null);
 

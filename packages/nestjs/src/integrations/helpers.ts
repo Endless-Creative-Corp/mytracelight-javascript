@@ -8,14 +8,14 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { FUNCTION, MIDDLEWARE, QUEUE_PROCESS } from '@sentry/conventions/op';
-import type { Span } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
 import {
   addNonEnumerableProperty,
   getClient,
   hasSpanStreamingEnabled,
   isObjectLike,
   withActiveSpan,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import type { ReflectWithMetadata } from '../helpers';
 import type { CatchTarget, InjectableTarget, NextFunction } from './types';
 
@@ -26,21 +26,21 @@ export type AnyFn = (this: unknown, ...args: unknown[]) => unknown;
  * Marks a function as already wrapped so repeated subscriptions/decoration
  * don't double-wrap it.
  */
-const SENTRY_WRAPPED = Symbol.for('sentry.nestjs.wrapped');
+const MYTRACELIGHT_WRAPPED = Symbol.for('sentry.nestjs.wrapped');
 
 /** Whether `fn` has already been wrapped by this integration. */
 export function isWrapped(fn: AnyFn): boolean {
-  return !!(fn as AnyFn & Record<symbol, unknown>)[SENTRY_WRAPPED];
+  return !!(fn as AnyFn & Record<symbol, unknown>)[MYTRACELIGHT_WRAPPED];
 }
 
 /** Mark `fn` as wrapped (see {@link isWrapped}). */
 export function markWrapped(fn: AnyFn): void {
-  (fn as AnyFn & Record<symbol, unknown>)[SENTRY_WRAPPED] = true;
+  (fn as AnyFn & Record<symbol, unknown>)[MYTRACELIGHT_WRAPPED] = true;
 }
 
 // `@nestjs/schedule`'s metadata key for the `@Cron()` options.
 const SCHEDULE_CRON_OPTIONS = 'SCHEDULE_CRON_OPTIONS';
-const SENTRY_CRON_METADATA = 'sentry:nestjs:sentry_cron';
+const MYTRACELIGHT_CRON_METADATA = 'mytracelight:nestjs:sentry_cron';
 
 /** The options `@Cron()` stored as metadata on `fn`, if any. */
 export function getCronOptions(fn: object): object | undefined {
@@ -50,31 +50,31 @@ export function getCronOptions(fn: object): object | undefined {
 }
 
 /**
- * Marks a method that `@SentryCron()` monitors, and the options of its `@Cron()` if it already has one, so
+ * Marks a method that `@MyTraceLightCron()` monitors, and the options of its `@Cron()` if it already has one, so
  * `@Cron()` monitoring skips it. Decorators between it and a `@Cron()` above copy the metadata outward.
  */
-export function markSentryCronMethod(fn: object): void {
+export function markMyTraceLightCronMethod(fn: object): void {
   const R = Reflect as ReflectWithMetadata;
   if (typeof R.defineMetadata !== 'function') {
     return;
   }
-  R.defineMetadata(SENTRY_CRON_METADATA, true, fn);
+  R.defineMetadata(MYTRACELIGHT_CRON_METADATA, true, fn);
   const cronOptions = getCronOptions(fn);
   if (cronOptions) {
-    R.defineMetadata(SENTRY_CRON_METADATA, true, cronOptions);
+    R.defineMetadata(MYTRACELIGHT_CRON_METADATA, true, cronOptions);
   }
 }
 
-/** Whether `fn` or its `@Cron()` options are marked by {@link markSentryCronMethod}. */
-export function isSentryCronMethod(fn: object): boolean {
+/** Whether `fn` or its `@Cron()` options are marked by {@link markMyTraceLightCronMethod}. */
+export function isMyTraceLightCronMethod(fn: object): boolean {
   const R = Reflect as ReflectWithMetadata;
   if (typeof R.getMetadata !== 'function') {
     return false;
   }
   const cronOptions = getCronOptions(fn);
   return (
-    R.getMetadata(SENTRY_CRON_METADATA, fn) === true ||
-    (!!cronOptions && R.getMetadata(SENTRY_CRON_METADATA, cronOptions) === true)
+    R.getMetadata(MYTRACELIGHT_CRON_METADATA, fn) === true ||
+    (!!cronOptions && R.getMetadata(MYTRACELIGHT_CRON_METADATA, cronOptions) === true)
   );
 }
 
@@ -119,7 +119,7 @@ export function copyReflectMetadata(from: object, to: object): void {
  * Mark a target class as patched (for the given pass) so it's instrumented
  * only once, and to stay idempotent across repeated subscriptions/decoration.
  */
-export function isTargetPatched(target: object, flag: 'sentryPatchedInjectable' | 'sentryPatchedCatch'): boolean {
+export function isTargetPatched(target: object, flag: 'mytracelightPatchedInjectable' | 'mytracelightPatchedCatch'): boolean {
   if ((target as Record<string, unknown>)[flag]) {
     return true;
   }

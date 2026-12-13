@@ -2,8 +2,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { NitroLike, SentryNitroOptions } from '../../src/nitro/module';
-import { createSentryNitroModule } from '../../src/nitro/module';
+import type { NitroLike, MyTraceLightNitroOptions } from '../../src/nitro/module';
+import { createMyTraceLightNitroModule } from '../../src/nitro/module';
 
 type Decision = {
   enableHidden: boolean;
@@ -70,9 +70,9 @@ function createManager(decision: Decision = ENABLE_HIDDEN, { uploaded = true, up
   };
 }
 
-function setup(nitro: NitroLike, manager: ReturnType<typeof createManager>, options: SentryNitroOptions = {}) {
+function setup(nitro: NitroLike, manager: ReturnType<typeof createManager>, options: MyTraceLightNitroOptions = {}) {
   const createBuildPluginManager = vi.fn(() => manager);
-  createSentryNitroModule(options, { createBuildPluginManager }).setup(nitro);
+  createMyTraceLightNitroModule(options, { createBuildPluginManager }).setup(nitro);
   return createBuildPluginManager;
 }
 
@@ -89,7 +89,7 @@ function writeOutputFile(relativePath: string): string {
 }
 
 beforeEach(() => {
-  rootDir = mkdtempSync(join(tmpdir(), 'sentry-nitro-sourcemaps-'));
+  rootDir = mkdtempSync(join(tmpdir(), 'mytracelight-nitro-sourcemaps-'));
   serverDir = join(rootDir, '.output/server');
   mkdirSync(serverDir, { recursive: true });
 });
@@ -107,7 +107,7 @@ describe('Nitro module source maps', () => {
       org: 'my-org',
       project: 'my-project',
       authToken: 'token',
-      sentryUrl: 'https://sentry.example.com',
+      mytracelightUrl: 'https://mytracelight.example.com',
       debug: true,
       errorHandler,
       release: { name: 'my-release' },
@@ -120,7 +120,7 @@ describe('Nitro module source maps', () => {
         org: 'my-org',
         project: 'my-project',
         authToken: 'token',
-        url: 'https://sentry.example.com',
+        url: 'https://mytracelight.example.com',
         headers: undefined,
         telemetry: undefined,
         silent: undefined,
@@ -130,7 +130,7 @@ describe('Nitro module source maps', () => {
         sourcemaps: { ignore: ['**/ignored/**'], rewriteSources: expect.any(Function) },
         _metaOptions: { telemetry: { metaFramework: 'nitro' } },
       },
-      { buildTool: 'nitro', loggerPrefix: '[sentry-nitro-module]' },
+      { buildTool: 'nitro', loggerPrefix: '[mytracelight-nitro-module]' },
     );
   });
 
@@ -143,7 +143,7 @@ describe('Nitro module source maps', () => {
       sourcemaps: { rewriteSources },
     });
 
-    const [[defaultOptions]] = createBuildPluginManager.mock.calls as unknown as [[SentryNitroOptions]];
+    const [[defaultOptions]] = createBuildPluginManager.mock.calls as unknown as [[MyTraceLightNitroOptions]];
     expect(defaultOptions.sourcemaps?.rewriteSources?.('../../server/api/test.ts', {})).toBe('./server/api/test.ts');
     expect(userCreateBuildPluginManager).toHaveBeenCalledWith(
       expect.objectContaining({ sourcemaps: { rewriteSources } }),
@@ -308,7 +308,7 @@ describe('Nitro module source maps', () => {
     ['in development', { dev: true }, {}],
     ['for the prerenderer', { preset: 'nitro-prerender' }, {}],
     ['with `sourcemaps.disable: true`', {}, { sourcemaps: { disable: true } }],
-  ])('does nothing %s', (_, nitroOptions: Partial<NitroLike['options']>, options: SentryNitroOptions) => {
+  ])('does nothing %s', (_, nitroOptions: Partial<NitroLike['options']>, options: MyTraceLightNitroOptions) => {
     const { nitro, compiledHooks } = createNitro(nitroOptions);
 
     const createBuildPluginManager = setup(nitro, createManager(), options);
@@ -321,7 +321,7 @@ describe('Nitro module source maps', () => {
   it('does nothing without `createBuildPluginManager`, as when a Vite plugin installed the module', () => {
     const { nitro, compiledHooks } = createNitro();
 
-    createSentryNitroModule({}, { installedBy: 'vite' }).setup(nitro);
+    createMyTraceLightNitroModule({}, { installedBy: 'vite' }).setup(nitro);
 
     expect(compiledHooks).toHaveLength(0);
     expect(nitro.options.sourcemap).toBe(false);

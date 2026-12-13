@@ -5,7 +5,7 @@ import type {
   ReplayRecordingMode,
   ReplayStopReason,
   Span,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import type { SKIPPED, THROTTLED } from '../util/throttle';
 import type { AllPerformanceEntry, AllPerformanceEntryData, ReplayPerformanceEntry } from './performance';
 import type { ReplayFrameEvent } from './replayFrame';
@@ -185,8 +185,8 @@ export interface ReplayPluginOptions extends ReplayNetworkOptions {
   slowClickIgnoreSelectors: string[];
 
   /**
-   * The min. duration (in ms) a replay has to have before it is sent to Sentry.
-   * Whenever attempting to flush a session that is shorter than this, it will not actually send it to Sentry.
+   * The min. duration (in ms) a replay has to have before it is sent to MyTraceLight.
+   * Whenever attempting to flush a session that is shorter than this, it will not actually send it to MyTraceLight.
    * Note that this is capped at max. 50s, so we don't unintentionally drop buffered replays that are longer than 60s
    *
    * Warning: Setting this to a higher value can result in unintended drops of onError-sampled replays.
@@ -215,7 +215,7 @@ export interface ReplayPluginOptions extends ReplayNetworkOptions {
 
   /**
    * An optional callback to be called before we decide to sample based on an error.
-   * If specified, this callback will receive an error that was captured by Sentry.
+   * If specified, this callback will receive an error that was captured by MyTraceLight.
    * Return `true` to continue sampling for this error, or `false` to ignore this error for replay sampling.
    * Note that returning `true` means that the `replaysOnErrorSampleRate` will be checked,
    * not that it will definitely be sampled.
@@ -352,17 +352,17 @@ interface CommonEventContext {
 
 export interface PopEventContext extends CommonEventContext {
   /**
-   * List of Sentry error ids that have occurred during a replay segment
+   * List of MyTraceLight error ids that have occurred during a replay segment
    */
   errorIds: Array<string>;
 
   /**
-   * List of Sentry trace ids that have occurred during a replay segment
+   * List of MyTraceLight trace ids that have occurred during a replay segment
    */
   traceIds: Array<string>;
 
   /**
-   * List of Sentry segment names that have occurred during a replay segment
+   * List of MyTraceLight segment names that have occurred during a replay segment
    */
   segmentNames: Array<string>;
 }
@@ -372,17 +372,17 @@ export interface PopEventContext extends CommonEventContext {
  */
 export interface InternalEventContext extends CommonEventContext {
   /**
-   * Set of Sentry error ids that have occurred during a replay segment
+   * Set of MyTraceLight error ids that have occurred during a replay segment
    */
   errorIds: Set<string>;
 
   /**
-   * Set of Sentry trace ids that have occurred during a replay segment
+   * Set of MyTraceLight trace ids that have occurred during a replay segment
    */
   traceIds: Set<string>;
 
   /**
-   * Set of Sentry segment names that have occurred during a replay segment
+   * Set of MyTraceLight segment names that have occurred during a replay segment
    */
   segmentNames: Set<string>;
 }

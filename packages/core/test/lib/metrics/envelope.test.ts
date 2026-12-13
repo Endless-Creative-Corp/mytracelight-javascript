@@ -145,7 +145,7 @@ describe('createMetricEnvelope', () => {
 
     const metadata: SdkMetadata = {
       sdk: {
-        name: 'sentry.javascript.node',
+        name: 'mytracelight.javascript.node',
         version: '10.0.0',
       },
     };
@@ -154,7 +154,7 @@ describe('createMetricEnvelope', () => {
 
     expect(result[0]).toEqual({
       sdk: {
-        name: 'sentry.javascript.node',
+        name: 'mytracelight.javascript.node',
         version: '10.0.0',
       },
     });
@@ -175,7 +175,7 @@ describe('createMetricEnvelope', () => {
     ];
 
     const dsn: DsnComponents = {
-      host: 'example.sentry.io',
+      host: 'example.mytracelight.my.id',
       path: '/',
       projectId: '123',
       port: '',

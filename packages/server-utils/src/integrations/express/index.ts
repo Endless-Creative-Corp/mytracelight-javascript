@@ -1,6 +1,6 @@
 import * as diagnosticsChannel from '../../utils/diagnosticsChannel';
-import type { IntegrationFn } from '@sentry/core';
-import { defineIntegration } from '@sentry/core';
+import type { IntegrationFn } from '@mytracelight/core';
+import { defineIntegration } from '@mytracelight/core';
 import { expressModuleNames } from '../../orchestrion/config/express';
 import { invokeOrchestrionInstrumentation } from '../../orchestrion/instrumentation';
 import type { ExpressIntegrationOptions } from './types';
@@ -27,11 +27,11 @@ const _expressIntegration = ((options: ExpressIntegrationOptions = {}) => {
  *
  * Subscribes to the `orchestrion:express:handle` (Express v4) and
  * `orchestrion:router:handle` (Express v5, via the `router` package)
- * diagnostics_channels that Sentry's code transform injects into the
+ * diagnostics_channels that MyTraceLight's code transform injects into the
  * routing layer's request handler (`Layer.prototype.handle_request` /
  * `handleRequest`). One span is opened per layer invocation — producing the
  * same spans as the OTel Express instrumentation.
  *
- * Requires the Sentry runtime hook or bundler plugin to be active.
+ * Requires the MyTraceLight runtime hook or bundler plugin to be active.
  */
 export const expressIntegration = /* @__PURE__ */ defineIntegration(_expressIntegration);

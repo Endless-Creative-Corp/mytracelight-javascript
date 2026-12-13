@@ -1,12 +1,12 @@
 /* eslint-disable no-empty-pattern */
 import { test as base } from '@playwright/test';
-import { SDK_VERSION } from '@sentry/browser';
+import { SDK_VERSION } from '@mytracelight/browser';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { generatePage } from './generatePage';
 
-export const TEST_HOST = 'http://sentry-test.io';
+export const TEST_HOST = 'http://mytracelight-test.io';
 
 const getAsset = (assetDir: string, asset: string): string => {
   const assetPath = `${assetDir}/${asset}`;
@@ -49,7 +49,7 @@ export type TestFixtures = {
   ) => unknown;
 };
 
-const sentryTest = base.extend<TestFixtures>({
+const mytracelightTest = base.extend<TestFixtures>({
   _autoSnapshotSuffix: [
     async ({}, use, testInfo) => {
       testInfo.snapshotSuffix = '';
@@ -80,7 +80,7 @@ const sentryTest = base.extend<TestFixtures>({
         }
 
         if (!skipDsnRouteHandler) {
-          await page.route(/^https:\/\/dsn\.ingest\.sentry\.io\//, route => {
+          await page.route(/^https:\/\/dsn\.ingest\.mytracelight\.io\//, route => {
             return route.fulfill({
               status: 200,
               contentType: 'application/json',
@@ -100,7 +100,7 @@ const sentryTest = base.extend<TestFixtures>({
 
         if (handleLazyLoadedFeedback) {
           // Ensure feedback can be lazy loaded
-          await page.route(`https://browser.sentry-cdn.com/${SDK_VERSION}/feedback-modal.min.js`, route => {
+          await page.route(`https://cdn.mytracelight.my.id/${SDK_VERSION}/feedback-modal.min.js`, route => {
             const filePath = path.resolve(tmpDir, './feedback-modal.bundle.js');
             if (!fs.existsSync(filePath)) {
               throw new Error(`Feedback modal bundle (${filePath}) not found`);
@@ -108,7 +108,7 @@ const sentryTest = base.extend<TestFixtures>({
             return route.fulfill({ path: filePath });
           });
 
-          await page.route(`https://browser.sentry-cdn.com/${SDK_VERSION}/feedback-screenshot.min.js`, route => {
+          await page.route(`https://cdn.mytracelight.my.id/${SDK_VERSION}/feedback-screenshot.min.js`, route => {
             const filePath = path.resolve(tmpDir, './feedback-screenshot.bundle.js');
             if (!fs.existsSync(filePath)) {
               throw new Error(`Feedback screenshot bundle (${filePath}) not found`);
@@ -162,7 +162,7 @@ const sentryTest = base.extend<TestFixtures>({
   },
 });
 
-export { sentryTest };
+export { mytracelightTest };
 
 async function build(testDir: string, tmpDir: string): Promise<void> {
   const subject = getAsset(testDir, 'subject.js');

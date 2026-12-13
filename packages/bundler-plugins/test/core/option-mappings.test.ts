@@ -102,8 +102,8 @@ describe('normalizeUserOptions()', () => {
     });
   });
 
-  test.each(['https://sentry.io', undefined])(
-    'should enable telemetry if `telemetry` is true and Sentry SaaS URL (%s) is used',
+  test.each(['https://mytracelight.my.id', undefined])(
+    'should enable telemetry if `telemetry` is true and MyTraceLight SaaS URL (%s) is used',
     url => {
       const options = {
         include: '',
@@ -309,10 +309,10 @@ describe('normalizeUserOptions()', () => {
       expect(normalized.project).toEqual(['project-a', 'project-b', 'project-c']);
     });
 
-    test('should parse comma-separated SENTRY_PROJECT env var', () => {
+    test('should parse comma-separated MYTRACELIGHT_PROJECT env var', () => {
       const originalEnv = process.env;
       process.env = { ...originalEnv };
-      process.env['SENTRY_PROJECT'] = 'proj1,proj2,proj3';
+      process.env['MYTRACELIGHT_PROJECT'] = 'proj1,proj2,proj3';
 
       const userOptions: Options = {
         org: 'my-org',
@@ -328,7 +328,7 @@ describe('normalizeUserOptions()', () => {
     test('should trim whitespace from comma-separated projects', () => {
       const originalEnv = process.env;
       process.env = { ...originalEnv };
-      process.env['SENTRY_PROJECT'] = 'proj1 , proj2 , proj3';
+      process.env['MYTRACELIGHT_PROJECT'] = 'proj1 , proj2 , proj3';
 
       const userOptions: Options = {
         org: 'my-org',
@@ -344,7 +344,7 @@ describe('normalizeUserOptions()', () => {
     test('should keep single project as string (no comma)', () => {
       const originalEnv = process.env;
       process.env = { ...originalEnv };
-      process.env['SENTRY_PROJECT'] = 'single-project';
+      process.env['MYTRACELIGHT_PROJECT'] = 'single-project';
 
       const userOptions: Options = {
         org: 'my-org',
@@ -395,8 +395,8 @@ describe('validateOptions', () => {
     expect(mockedLogger.warn).toHaveBeenCalledWith(
       expect.stringMatching(/uploadLegacySourcemaps.*deprecated.*v12/),
       expect.stringMatching(/default debug ID upload.*subresource integrity/),
-      expect.stringMatching(/Sentry CLI/),
-      expect.stringMatching(/sentry sourcemap upload.*--no-rewrite/),
+      expect.stringMatching(/MyTraceLight CLI/),
+      expect.stringMatching(/mytracelight-cli sourcemaps upload.*--no-rewrite/),
       expect.stringMatching(/open an issue/),
     );
   });

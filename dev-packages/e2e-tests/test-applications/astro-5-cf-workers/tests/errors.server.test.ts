@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test.describe('server-side errors', () => {
   test('captures SSR error', async ({ page }) => {
@@ -60,7 +60,7 @@ test.describe('server-side errors', () => {
       },
       sdk: {
         integrations: expect.any(Array),
-        name: 'sentry.javascript.astro',
+        name: 'mytracelight.javascript.astro',
         packages: expect.any(Array),
         version: expect.any(String),
       },

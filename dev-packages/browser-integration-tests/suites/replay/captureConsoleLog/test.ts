@@ -1,10 +1,10 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { getCustomRecordingEvents, shouldSkipReplayTest, waitForReplayRequest } from '../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest('should capture console messages in replay', async ({ getLocalTestUrl, page, forceFlushReplay }) => {
+mytracelightTest('should capture console messages in replay', async ({ getLocalTestUrl, page, forceFlushReplay }) => {
   const reqPromise0 = waitForReplayRequest(page, 0);
 
   const url = await getLocalTestUrl({ testDir: __dirname });
@@ -43,7 +43,7 @@ sentryTest('should capture console messages in replay', async ({ getLocalTestUrl
   );
 });
 
-sentryTest('should capture very large console logs', async ({ getLocalTestUrl, page, forceFlushReplay }) => {
+mytracelightTest('should capture very large console logs', async ({ getLocalTestUrl, page, forceFlushReplay }) => {
   const reqPromise0 = waitForReplayRequest(page, 0);
 
   const url = await getLocalTestUrl({ testDir: __dirname });

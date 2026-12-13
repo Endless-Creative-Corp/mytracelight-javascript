@@ -1,7 +1,7 @@
 import { GoogleGenAI } from '@google/genai';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
-import { startMockServer } from '@sentry-internal/node-integration-tests';
+import { startMockServer } from '@mytracelight-internal/node-integration-tests';
 
 function startMockGoogleGenAIServer() {
   const app = express();
@@ -43,7 +43,7 @@ function startMockGoogleGenAIServer() {
 async function run() {
   const server = await startMockGoogleGenAIServer();
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     const client = new GoogleGenAI({
       apiKey: 'mock-api-key',
       httpOptions: { baseUrl: server.url },
@@ -119,7 +119,7 @@ async function run() {
     }
   });
 
-  await Sentry.flush(2000);
+  await MyTraceLight.flush(2000);
 
   server.close();
 }

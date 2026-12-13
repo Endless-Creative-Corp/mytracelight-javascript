@@ -1,5 +1,5 @@
-import type { ReplayEvent } from '@sentry/core';
-import { getClient, getCurrentScope, Scope, setCurrentClient } from '@sentry/core';
+import type { ReplayEvent } from '@mytracelight/core';
+import { getClient, getCurrentScope, Scope, setCurrentClient } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { REPLAY_EVENT_NAME } from '../../../src/constants';
 import { prepareReplayEvent } from '../../../src/util/prepareReplayEvent';
@@ -14,7 +14,7 @@ describe('Unit | util | prepareReplayEvent', () => {
     vi.spyOn(client, 'getSdkMetadata').mockImplementation(() => {
       return {
         sdk: {
-          name: 'sentry.javascript.testSdk',
+          name: 'mytracelight.javascript.testSdk',
           version: '1.0.0',
         },
       };
@@ -60,7 +60,7 @@ describe('Unit | util | prepareReplayEvent', () => {
       timestamp: 1670837008.634,
       error_ids: ['error-ID'],
       trace_ids: ['trace-ID'],
-      urls: ['https://sentry.io/'],
+      urls: ['https://mytracelight.my.id/'],
       replay_id: replayId,
       replay_type: 'session',
       segment_id: 3,
@@ -81,7 +81,7 @@ describe('Unit | util | prepareReplayEvent', () => {
       timestamp: 1670837008.634,
       error_ids: ['error-ID'],
       trace_ids: ['trace-ID'],
-      urls: ['https://sentry.io/'],
+      urls: ['https://mytracelight.my.id/'],
       replay_id: 'replay-ID',
       replay_type: 'session',
       segment_id: 3,
@@ -95,7 +95,7 @@ describe('Unit | util | prepareReplayEvent', () => {
         },
       },
       sdk: {
-        name: 'sentry.javascript.testSdk',
+        name: 'mytracelight.javascript.testSdk',
         version: '1.0.0',
       },
       sdkProcessingMetadata: expect.any(Object),
@@ -119,7 +119,7 @@ describe('Unit | util | prepareReplayEvent', () => {
       timestamp: 1670837008.634,
       error_ids: ['error-ID'],
       trace_ids: ['trace-ID'],
-      urls: ['https://sentry.io/'],
+      urls: ['https://mytracelight.my.id/'],
       replay_id: replayId,
       replay_type: 'session',
       segment_id: 3,
@@ -136,7 +136,7 @@ describe('Unit | util | prepareReplayEvent', () => {
       timestamp: 1670837008.634,
       error_ids: ['error-ID'],
       trace_ids: ['trace-ID'],
-      urls: ['https://sentry.io/'],
+      urls: ['https://mytracelight.my.id/'],
       replay_id: 'replay-ID',
       replay_type: 'session',
       segment_id: 3,
@@ -150,7 +150,7 @@ describe('Unit | util | prepareReplayEvent', () => {
         },
       },
       sdk: {
-        name: 'sentry.javascript.testSdk',
+        name: 'mytracelight.javascript.testSdk',
         version: '1.0.0',
       },
       sdkProcessingMetadata: expect.any(Object),

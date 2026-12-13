@@ -1,4 +1,4 @@
-import { sentryVitePlugin } from '@sentry/bundler-plugins/vite';
+import { mytracelightVitePlugin } from '@mytracelight/bundler-plugins/vite';
 import * as childProcess from 'child_process';
 import * as fs from 'fs';
 import * as os from 'os';
@@ -7,21 +7,21 @@ import type { Plugin } from 'vite';
 import * as vite from 'vite';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ViteUserConfig } from 'vitest/config';
-import { _getUpdatedSourceMapSettings, makeCustomSentryVitePlugins } from '../../src/vite/sourceMaps';
+import { _getUpdatedSourceMapSettings, makeCustomMyTraceLightVitePlugins } from '../../src/vite/sourceMaps';
 
 const mockedMainPlugin = {
-  name: 'sentry-vite-plugin',
+  name: 'mytracelight-vite-plugin',
   writeBundle: vi.fn(),
 };
 
 vi.mock('child_process', { spy: true });
 
-vi.mock('@sentry/bundler-plugins/vite', async () => {
-  const original = (await vi.importActual('@sentry/bundler-plugins/vite')) as any;
+vi.mock('@mytracelight/bundler-plugins/vite', async () => {
+  const original = (await vi.importActual('@mytracelight/bundler-plugins/vite')) as any;
 
   return {
     ...original,
-    sentryVitePlugin: vi.fn(),
+    mytracelightVitePlugin: vi.fn(),
   };
 });
 
@@ -49,8 +49,8 @@ beforeEach(() => {
 
 const CREDENTIALS = { authToken: 'token', org: 'org', project: 'project' };
 
-async function getSentryViteSubPlugin(name: string): Promise<Plugin | undefined> {
-  const plugins = await makeCustomSentryVitePlugins(
+async function getMyTraceLightViteSubPlugin(name: string): Promise<Plugin | undefined> {
+  const plugins = await makeCustomMyTraceLightVitePlugins(
     {
       authToken: 'token',
       org: 'org',
@@ -78,16 +78,16 @@ describe('release detection', () => {
   });
 });
 
-describe('makeCustomSentryVitePlugins()', () => {
+describe('makeCustomMyTraceLightVitePlugins()', () => {
   beforeEach(() => {
     // @ts-expect-error - this function exists!
-    sentryVitePlugin.mockReturnValue([mockedMainPlugin]);
+    mytracelightVitePlugin.mockReturnValue([mockedMainPlugin]);
   });
 
-  it('returns the custom sentry source maps plugin', async () => {
-    const plugin = await getSentryViteSubPlugin('sentry-sveltekit-debug-id-upload-plugin');
+  it('returns the custom mytracelight source maps plugin', async () => {
+    const plugin = await getMyTraceLightViteSubPlugin('mytracelight-sveltekit-debug-id-upload-plugin');
 
-    expect(plugin?.name).toEqual('sentry-sveltekit-debug-id-upload-plugin');
+    expect(plugin?.name).toEqual('mytracelight-sveltekit-debug-id-upload-plugin');
     expect(plugin?.apply).toEqual('build');
     expect(plugin?.enforce).toEqual('post');
 
@@ -107,11 +107,11 @@ describe('makeCustomSentryVitePlugins()', () => {
       globalThis._sentry_sourceMapSetting = undefined;
     });
 
-    it('returns the custom sentry source maps plugin', async () => {
-      const plugin = await getSentryViteSubPlugin('sentry-sveltekit-update-source-map-setting-plugin');
+    it('returns the custom mytracelight source maps plugin', async () => {
+      const plugin = await getMyTraceLightViteSubPlugin('mytracelight-sveltekit-update-source-map-setting-plugin');
 
       expect(plugin).toEqual({
-        name: 'sentry-sveltekit-update-source-map-setting-plugin',
+        name: 'mytracelight-sveltekit-update-source-map-setting-plugin',
         apply: 'build',
         config: expect.any(Function),
       });
@@ -128,12 +128,12 @@ describe('makeCustomSentryVitePlugins()', () => {
         dependencies: [],
       });
 
-      const plugin = await getSentryViteSubPlugin('sentry-sveltekit-update-source-map-setting-plugin');
+      const plugin = await getMyTraceLightViteSubPlugin('mytracelight-sveltekit-update-source-map-setting-plugin');
 
       // @ts-expect-error this function exists!
-      const sentryConfig = await plugin.config(originalConfig);
+      const mytracelightConfig = await plugin.config(originalConfig);
 
-      expect(sentryConfig).toEqual(originalConfig);
+      expect(mytracelightConfig).toEqual(originalConfig);
     });
 
     it('keeps source map generation settings when previously disabled', async () => {
@@ -149,12 +149,12 @@ describe('makeCustomSentryVitePlugins()', () => {
         dependencies: [],
       });
 
-      const plugin = await getSentryViteSubPlugin('sentry-sveltekit-update-source-map-setting-plugin');
+      const plugin = await getMyTraceLightViteSubPlugin('mytracelight-sveltekit-update-source-map-setting-plugin');
 
       // @ts-expect-error this function exists!
-      const sentryConfig = await plugin.config(originalConfig);
+      const mytracelightConfig = await plugin.config(originalConfig);
 
-      expect(sentryConfig).toEqual({
+      expect(mytracelightConfig).toEqual({
         build: {
           ...originalConfig.build,
           sourcemap: false,
@@ -162,7 +162,7 @@ describe('makeCustomSentryVitePlugins()', () => {
       });
 
       expect(consoleWarnSpy).toHaveBeenCalledWith(
-        '[Sentry] Source map generation is disabled in your Vite configuration.',
+        '[MyTraceLight] Source map generation is disabled in your Vite configuration.',
       );
     });
 
@@ -177,10 +177,10 @@ describe('makeCustomSentryVitePlugins()', () => {
         dependencies: [],
       });
 
-      const plugin = await getSentryViteSubPlugin('sentry-sveltekit-update-source-map-setting-plugin');
+      const plugin = await getMyTraceLightViteSubPlugin('mytracelight-sveltekit-update-source-map-setting-plugin');
       // @ts-expect-error this function exists!
-      const sentryConfig = await plugin.config(originalConfig);
-      expect(sentryConfig).toEqual({
+      const mytracelightConfig = await plugin.config(originalConfig);
+      expect(mytracelightConfig).toEqual({
         ...originalConfig,
         build: {
           ...originalConfig.build,
@@ -195,7 +195,7 @@ describe('makeCustomSentryVitePlugins()', () => {
 
   describe('Custom debug id source maps plugin plugin', () => {
     it('uploads source maps during the SSR build', async () => {
-      const plugin = await getSentryViteSubPlugin('sentry-sveltekit-debug-id-upload-plugin');
+      const plugin = await getMyTraceLightViteSubPlugin('mytracelight-sveltekit-debug-id-upload-plugin');
       // @ts-expect-error this function exists!
       plugin.configResolved({ build: { ssr: true } });
       // @ts-expect-error this function exists!
@@ -204,7 +204,7 @@ describe('makeCustomSentryVitePlugins()', () => {
     });
 
     it("doesn't upload source maps during the non-SSR builds", async () => {
-      const plugin = await getSentryViteSubPlugin('sentry-sveltekit-debug-id-upload-plugin');
+      const plugin = await getMyTraceLightViteSubPlugin('mytracelight-sveltekit-debug-id-upload-plugin');
 
       // @ts-expect-error this function exists!
       plugin.configResolved({ build: { ssr: false } });
@@ -214,7 +214,7 @@ describe('makeCustomSentryVitePlugins()', () => {
     });
 
     it('uploads source maps in the post `buildApp` hook when there is no separate SSR build (SvelteKit 3)', async () => {
-      const plugin = await getSentryViteSubPlugin('sentry-sveltekit-debug-id-upload-plugin');
+      const plugin = await getMyTraceLightViteSubPlugin('mytracelight-sveltekit-debug-id-upload-plugin');
 
       // @ts-expect-error this function exists!
       plugin.configResolved({ build: { ssr: false } });
@@ -229,7 +229,7 @@ describe('makeCustomSentryVitePlugins()', () => {
     });
 
     it("doesn't upload source maps in the post `buildApp` hook before any environment was built (SvelteKit 2 on Vite 7+)", async () => {
-      const plugin = await getSentryViteSubPlugin('sentry-sveltekit-debug-id-upload-plugin');
+      const plugin = await getMyTraceLightViteSubPlugin('mytracelight-sveltekit-debug-id-upload-plugin');
 
       // @ts-expect-error this function exists!
       await plugin.buildApp.handler({ environments: { ssr: { isBuilt: false } } });
@@ -243,7 +243,7 @@ describe('makeCustomSentryVitePlugins()', () => {
     });
 
     it('uploads source maps only once when both `closeBundle` and `buildApp` run (SvelteKit 2 on Vite 7+)', async () => {
-      const plugin = await getSentryViteSubPlugin('sentry-sveltekit-debug-id-upload-plugin');
+      const plugin = await getMyTraceLightViteSubPlugin('mytracelight-sveltekit-debug-id-upload-plugin');
 
       // @ts-expect-error this function exists!
       plugin.configResolved({ build: { ssr: true } });
@@ -256,7 +256,7 @@ describe('makeCustomSentryVitePlugins()', () => {
     });
 
     it('uploads source maps on every SSR rebuild in watch mode', async () => {
-      const plugin = await getSentryViteSubPlugin('sentry-sveltekit-debug-id-upload-plugin');
+      const plugin = await getMyTraceLightViteSubPlugin('mytracelight-sveltekit-debug-id-upload-plugin');
 
       // @ts-expect-error this function exists!
       plugin.configResolved({ build: { ssr: true } });
@@ -271,7 +271,7 @@ describe('makeCustomSentryVitePlugins()', () => {
 
   describe('release injection', () => {
     async function getPlugins(release?: { name?: string; inject?: boolean }): Promise<Plugin[]> {
-      return makeCustomSentryVitePlugins(
+      return makeCustomMyTraceLightVitePlugins(
         { authToken: 'token', org: 'org', project: 'project', release },
         { getAdapterOutputDir: async () => '.svelte-kit/output', getKitConfig: async () => ({}) },
       );
@@ -280,19 +280,19 @@ describe('makeCustomSentryVitePlugins()', () => {
     it('turns off build-time injection and injects the release itself', async () => {
       const plugins = await getPlugins({ name: '1.0.0' });
 
-      expect(sentryVitePlugin).toHaveBeenCalledWith(
+      expect(mytracelightVitePlugin).toHaveBeenCalledWith(
         expect.objectContaining({ release: { name: '1.0.0', inject: false } }),
       );
-      expect(plugins.map(plugin => plugin.name)).toContain('sentry-sveltekit-release-injection-plugin');
+      expect(plugins.map(plugin => plugin.name)).toContain('mytracelight-sveltekit-release-injection-plugin');
     });
 
     it('injects no release if the user turned injection off', async () => {
       const plugins = await getPlugins({ name: '1.0.0', inject: false });
 
-      expect(sentryVitePlugin).toHaveBeenCalledWith(
+      expect(mytracelightVitePlugin).toHaveBeenCalledWith(
         expect.objectContaining({ release: { name: '1.0.0', inject: false } }),
       );
-      expect(plugins.map(plugin => plugin.name)).not.toContain('sentry-sveltekit-release-injection-plugin');
+      expect(plugins.map(plugin => plugin.name)).not.toContain('mytracelight-sveltekit-release-injection-plugin');
     });
   });
 
@@ -300,7 +300,7 @@ describe('makeCustomSentryVitePlugins()', () => {
   it('warns about conflicting source map options', async () => {
     const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-    await makeCustomSentryVitePlugins(
+    await makeCustomMyTraceLightVitePlugins(
       { sourcemaps: { delete: false, filesToDeleteAfterUpload: ['./build/**/*.map'] } },
       { getAdapterOutputDir: async () => '.svelte-kit/output', getKitConfig: async () => ({}) },
     );
@@ -318,7 +318,7 @@ describe('makeCustomSentryVitePlugins()', () => {
     const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
-    const plugin = await getSentryViteSubPlugin('sentry-sveltekit-debug-id-upload-plugin');
+    const plugin = await getMyTraceLightViteSubPlugin('mytracelight-sveltekit-debug-id-upload-plugin');
 
     // @ts-expect-error this function exists!
     plugin.configResolved({ build: { ssr: true } });
@@ -344,7 +344,7 @@ describe('_getUpdatedSourceMapSettings', () => {
       expect(result).toBe(false);
       // eslint-disable-next-line no-console
       expect(console.warn).toHaveBeenCalledWith(
-        '[Sentry] Source map generation is disabled in your Vite configuration.',
+        '[MyTraceLight] Source map generation is disabled in your Vite configuration.',
       );
     });
 
@@ -354,7 +354,7 @@ describe('_getUpdatedSourceMapSettings', () => {
       expect(result).toBe(false);
       // eslint-disable-next-line no-console
       expect(console.warn).toHaveBeenCalledWith(
-        expect.stringContaining('[Sentry] Source map generation is currently disabled in your Vite configuration'),
+        expect.stringContaining('[MyTraceLight] Source map generation is currently disabled in your Vite configuration'),
       );
       // eslint-disable-next-line no-console
       expect(console.warn).toHaveBeenCalledWith(
@@ -376,7 +376,7 @@ describe('_getUpdatedSourceMapSettings', () => {
       expect(result).toBe(expected);
       // eslint-disable-next-line no-console
       expect(console.log).toHaveBeenCalledWith(
-        expect.stringContaining(`[Sentry] We discovered \`build.sourcemap\` is set to \`${input.toString()}\``),
+        expect.stringContaining(`[MyTraceLight] We discovered \`build.sourcemap\` is set to \`${input.toString()}\``),
       );
     });
   });
@@ -394,7 +394,7 @@ describe('_getUpdatedSourceMapSettings', () => {
         // eslint-disable-next-line no-console
         expect(console.log).toHaveBeenCalledWith(
           expect.stringContaining(
-            "[Sentry] Enabled source map generation in the build options with `build.sourcemap: 'hidden'`",
+            "[MyTraceLight] Enabled source map generation in the build options with `build.sourcemap: 'hidden'`",
           ),
         );
       },
@@ -407,7 +407,7 @@ describe('_getUpdatedSourceMapSettings', () => {
       // eslint-disable-next-line no-console
       expect(console.log).toHaveBeenCalledWith(
         expect.stringContaining(
-          "[Sentry] Enabled source map generation in the build options with `build.sourcemap: 'hidden'`",
+          "[MyTraceLight] Enabled source map generation in the build options with `build.sourcemap: 'hidden'`",
         ),
       );
     });
@@ -442,7 +442,7 @@ describe('_getUpdatedSourceMapSettings with the source map options', () => {
     [{ disable: 'disable-upload' }, 'hidden'],
     [{ delete: false }, 'hidden'],
   ] as const)('without upload credentials, with an unset setting and %j it returns %s', (sourcemaps, expected) => {
-    vi.stubEnv('SENTRY_AUTH_TOKEN', '');
+    vi.stubEnv('MYTRACELIGHT_AUTH_TOKEN', '');
 
     expect(_getUpdatedSourceMapSettings({}, { sourcemaps })).toBe(expected);
   });
@@ -463,22 +463,22 @@ describe('source map deletion with `sourcemaps.delete`', () => {
   const DEFAULT_GLOBS = ['./.*/**/*.map', './.svelte-kit/output/**/*.map'];
 
   async function getFilesToDelete(
-    sourcemaps: NonNullable<Parameters<typeof makeCustomSentryVitePlugins>[0]>['sourcemaps'],
+    sourcemaps: NonNullable<Parameters<typeof makeCustomMyTraceLightVitePlugins>[0]>['sourcemaps'],
     sourcemap?: boolean | 'hidden',
   ): Promise<unknown> {
-    vi.mocked(sentryVitePlugin).mockReturnValueOnce([{ ...mockedMainPlugin }] as any);
-    const plugins = await makeCustomSentryVitePlugins(
+    vi.mocked(mytracelightVitePlugin).mockReturnValueOnce([{ ...mockedMainPlugin }] as any);
+    const plugins = await makeCustomMyTraceLightVitePlugins(
       { authToken: 'token', org: 'org', project: 'project', sourcemaps },
       { getAdapterOutputDir: async () => '.svelte-kit/output' },
     );
-    const mergedOptions = vi.mocked(sentryVitePlugin).mock.lastCall![0]!;
+    const mergedOptions = vi.mocked(mytracelightVitePlugin).mock.lastCall![0]!;
 
-    const settingPlugin = plugins.find(p => p.name === 'sentry-sveltekit-update-source-map-setting-plugin')!;
+    const settingPlugin = plugins.find(p => p.name === 'mytracelight-sveltekit-update-source-map-setting-plugin')!;
     // @ts-expect-error this function exists!
     await settingPlugin.config({ build: { sourcemap } });
 
     const deletionPlugin = plugins.find(
-      p => p.name === 'sentry-sveltekit-files-to-delete-after-upload-setting-plugin',
+      p => p.name === 'mytracelight-sveltekit-files-to-delete-after-upload-setting-plugin',
     )!;
     // @ts-expect-error this function exists!
     await deletionPlugin.configResolved();
@@ -541,7 +541,7 @@ describe('debug IDs without an upload', () => {
   let outDir: string;
 
   beforeEach(() => {
-    outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-sveltekit-stamp-'));
+    outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-sveltekit-stamp-'));
     fs.writeFileSync(
       path.join(outDir, 'entry.js'),
       `globalThis._sentryDebugIdIdentifier="sentry-dbid-${DEBUG_ID}";\n//# sourceMappingURL=entry.js.map\n`,
@@ -555,13 +555,13 @@ describe('debug IDs without an upload', () => {
     return () => fs.rmSync(outDir, { recursive: true, force: true });
   });
 
-  async function runUpload(sourcemaps: NonNullable<Parameters<typeof makeCustomSentryVitePlugins>[0]>['sourcemaps']) {
-    vi.mocked(sentryVitePlugin).mockReturnValueOnce([{ ...mockedMainPlugin }] as any);
-    const plugins = await makeCustomSentryVitePlugins(
+  async function runUpload(sourcemaps: NonNullable<Parameters<typeof makeCustomMyTraceLightVitePlugins>[0]>['sourcemaps']) {
+    vi.mocked(mytracelightVitePlugin).mockReturnValueOnce([{ ...mockedMainPlugin }] as any);
+    const plugins = await makeCustomMyTraceLightVitePlugins(
       { authToken: 'token', org: 'org', project: 'project', sourcemaps },
       { getAdapterOutputDir: async () => outDir },
     );
-    const plugin = plugins.find(p => p.name === 'sentry-sveltekit-debug-id-upload-plugin')!;
+    const plugin = plugins.find(p => p.name === 'mytracelight-sveltekit-debug-id-upload-plugin')!;
     // @ts-expect-error this function exists!
     plugin.configResolved({ build: { ssr: true } });
     // @ts-expect-error this function exists!
@@ -589,16 +589,16 @@ describe('deleteFilesAfterUpload', () => {
   it('works with defauts', async () => {
     const viteConfig: ViteUserConfig = {};
 
-    vi.mock('@sentry/bundler-plugins/vite', async () => {
-      const original = (await vi.importActual('@sentry/bundler-plugins/vite')) as any;
+    vi.mock('@mytracelight/bundler-plugins/vite', async () => {
+      const original = (await vi.importActual('@mytracelight/bundler-plugins/vite')) as any;
 
       return {
         ...original,
-        sentryVitePlugin: vi.fn(original.sentryVitePlugin),
+        mytracelightVitePlugin: vi.fn(original.mytracelightVitePlugin),
       };
     });
 
-    const plugins = await makeCustomSentryVitePlugins(
+    const plugins = await makeCustomMyTraceLightVitePlugins(
       {
         authToken: 'token',
         org: 'org',
@@ -608,7 +608,7 @@ describe('deleteFilesAfterUpload', () => {
     );
 
     // @ts-expect-error this function exists!
-    const mergedOptions = sentryVitePlugin.mock.calls[0][0];
+    const mergedOptions = mytracelightVitePlugin.mock.calls[0][0];
 
     expect(mergedOptions).toEqual({
       _metaOptions: {
@@ -630,7 +630,7 @@ describe('deleteFilesAfterUpload', () => {
     });
 
     const sourceMapSettingPlugin = plugins.find(
-      plugin => plugin.name === 'sentry-sveltekit-update-source-map-setting-plugin',
+      plugin => plugin.name === 'mytracelight-sveltekit-update-source-map-setting-plugin',
     )!;
 
     // @ts-expect-error this function exists!
@@ -638,7 +638,7 @@ describe('deleteFilesAfterUpload', () => {
     expect(sourceMapSettingConfig).toEqual({ build: { sourcemap: 'hidden' } });
 
     const filesToDeleteAfterUploadSettingPlugin = plugins.find(
-      plugin => plugin.name === 'sentry-sveltekit-files-to-delete-after-upload-setting-plugin',
+      plugin => plugin.name === 'mytracelight-sveltekit-files-to-delete-after-upload-setting-plugin',
     )!;
 
     // @ts-expect-error this function exists!
@@ -666,16 +666,16 @@ describe('deleteFilesAfterUpload', () => {
         },
       };
 
-      vi.mock('@sentry/bundler-plugins/vite', async () => {
-        const original = (await vi.importActual('@sentry/bundler-plugins/vite')) as any;
+      vi.mock('@mytracelight/bundler-plugins/vite', async () => {
+        const original = (await vi.importActual('@mytracelight/bundler-plugins/vite')) as any;
 
         return {
           ...original,
-          sentryVitePlugin: vi.fn(original.sentryVitePlugin),
+          mytracelightVitePlugin: vi.fn(original.mytracelightVitePlugin),
         };
       });
 
-      const plugins = await makeCustomSentryVitePlugins(
+      const plugins = await makeCustomMyTraceLightVitePlugins(
         {
           authToken: 'token',
           org: 'org',
@@ -688,7 +688,7 @@ describe('deleteFilesAfterUpload', () => {
       );
 
       // @ts-expect-error this function exists!
-      const mergedOptions = sentryVitePlugin.mock.calls[0][0];
+      const mergedOptions = mytracelightVitePlugin.mock.calls[0][0];
 
       expect(mergedOptions).toEqual({
         _metaOptions: {
@@ -710,7 +710,7 @@ describe('deleteFilesAfterUpload', () => {
       });
 
       const sourceMapSettingPlugin = plugins.find(
-        plugin => plugin.name === 'sentry-sveltekit-update-source-map-setting-plugin',
+        plugin => plugin.name === 'mytracelight-sveltekit-update-source-map-setting-plugin',
       )!;
 
       // @ts-expect-error this function exists!
@@ -718,7 +718,7 @@ describe('deleteFilesAfterUpload', () => {
       expect(sourceMapSettingConfig).toEqual({ build: { sourcemap: sourcemapExpected } });
 
       const filesToDeleteAfterUploadSettingPlugin = plugins.find(
-        plugin => plugin.name === 'sentry-sveltekit-files-to-delete-after-upload-setting-plugin',
+        plugin => plugin.name === 'mytracelight-sveltekit-files-to-delete-after-upload-setting-plugin',
       )!;
 
       // @ts-expect-error this function exists!

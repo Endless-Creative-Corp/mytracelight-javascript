@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { streamText } from 'ai';
 import { MockLanguageModelV3, simulateReadableStream } from 'ai/test';
 
@@ -39,7 +39,7 @@ async function run() {
   // its own `invoke_agent`, and both invoke_agents under `main`.
   const sharedModel = makeStreamModel('shared!');
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     // Start both operations before consuming either, so both resolve the shared model first.
     const streams = [
       streamText({

@@ -1,13 +1,13 @@
 import { context, propagation, ROOT_CONTEXT, trace } from '@opentelemetry/api';
-import { getMainCarrier, GLOBAL_OBJ, spanToStaticSpanJSON, withIsolationScope } from '@sentry/core';
-import { setOpenTelemetryContextAsyncContextStrategy } from '@sentry/opentelemetry';
+import { getMainCarrier, GLOBAL_OBJ, spanToStaticSpanJSON, withIsolationScope } from '@mytracelight/core';
+import { setOpenTelemetryContextAsyncContextStrategy } from '@mytracelight/opentelemetry';
 import { AsyncLocalStorage } from 'async_hooks';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { VercelEdgeClient } from '../src';
 import { setupOtel } from '../src/sdk';
 import { makeEdgeTransport } from '../src/transports';
 
-// These tests reproduce, on the real Sentry OTEL edge stack (SentryTracerProvider + SentryPropagator +
+// These tests reproduce, on the real MyTraceLight OTEL edge stack (MyTraceLightTracerProvider + MyTraceLightPropagator +
 // AsyncLocalStorage context manager), the exact chain Next.js runs for edge middleware:
 //
 //   adapter -> tracer.withPropagatedContext(request.headers, fn)
@@ -60,9 +60,9 @@ async function runMiddlewareRequest(
 ): Promise<{ traceId: string; childTraceId: string }> {
   const request = new Request(url, { method: 'GET', headers });
   // Faithfully mirror production ordering: Next's native OTEL creates the `Middleware.execute` root span
-  // (via `withPropagatedContext` -> `trace`) BEFORE `wrapMiddlewareWithSentry` forks its isolation scope.
-  // So the root span's trace id is fixed by `extract` (SentryPropagator), not by the later fork - the fork
-  // is nested *inside* the span callback, exactly like `wrapMiddlewareWithSentry`.
+  // (via `withPropagatedContext` -> `trace`) BEFORE `wrapMiddlewareWithMyTraceLight` forks its isolation scope.
+  // So the root span's trace id is fixed by `extract` (MyTraceLightPropagator), not by the later fork - the fork
+  // is nested *inside* the span callback, exactly like `wrapMiddlewareWithMyTraceLight`.
   return withPropagatedContext(request.headers, () =>
     nextMiddlewareTrace(new URL(url).pathname, () =>
       withIsolationScope(async () => {
@@ -90,11 +90,11 @@ async function runMiddlewareRequest(
 
 describe('Next.js edge middleware trace isolation', () => {
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
     (GLOBAL_OBJ as unknown as { AsyncLocalStorage: typeof AsyncLocalStorage }).AsyncLocalStorage = AsyncLocalStorage;
 
     const client = new VercelEdgeClient({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       stackParser: () => [],
       integrations: [],
       transport: makeEdgeTransport,
@@ -107,10 +107,10 @@ describe('Next.js edge middleware trace isolation', () => {
 
   it('gives concurrent header-less requests to unrelated routes distinct trace ids', async () => {
     const urls = [
-      'https://docs.sentry.io/',
-      'https://docs.sentry.io/platforms/python/',
-      'https://docs.sentry.io/product/configuration/',
-      'https://docs.sentry.io/platforms/javascript/',
+      'https://docs.mytracelight.my.id/',
+      'https://docs.mytracelight.my.id/platforms/python/',
+      'https://docs.mytracelight.my.id/product/configuration/',
+      'https://docs.mytracelight.my.id/platforms/javascript/',
     ];
 
     const results = await Promise.all(urls.map((url, i) => runMiddlewareRequest(url, {}, (i + 1) * 5)));
@@ -123,8 +123,8 @@ describe('Next.js edge middleware trace isolation', () => {
 
   it('parents a request-local child span onto its own request trace, not a concurrent one', async () => {
     const results = await Promise.all([
-      runMiddlewareRequest('https://docs.sentry.io/a', {}, 10),
-      runMiddlewareRequest('https://docs.sentry.io/b', {}, 5),
+      runMiddlewareRequest('https://docs.mytracelight.my.id/a', {}, 10),
+      runMiddlewareRequest('https://docs.mytracelight.my.id/b', {}, 5),
     ]);
 
     results.forEach(({ traceId, childTraceId }) => {
@@ -139,12 +139,12 @@ describe('Next.js edge middleware trace isolation', () => {
 
     const [a, b] = await Promise.all([
       runMiddlewareRequest(
-        'https://docs.sentry.io/one',
+        'https://docs.mytracelight.my.id/one',
         { 'sentry-trace': `${incomingTraceIdA}-1111111111111111-1` },
         5,
       ),
       runMiddlewareRequest(
-        'https://docs.sentry.io/two',
+        'https://docs.mytracelight.my.id/two',
         { 'sentry-trace': `${incomingTraceIdB}-2222222222222222-1` },
         5,
       ),
@@ -156,8 +156,8 @@ describe('Next.js edge middleware trace isolation', () => {
 
   it('does not join a shared trace when requests carry malformed sentry-trace headers', async () => {
     const results = await Promise.all([
-      runMiddlewareRequest('https://docs.sentry.io/m1', { 'sentry-trace': 'not-a-valid-trace' }, 5),
-      runMiddlewareRequest('https://docs.sentry.io/m2', { 'sentry-trace': 'garbage-header-value' }, 5),
+      runMiddlewareRequest('https://docs.mytracelight.my.id/m1', { 'sentry-trace': 'not-a-valid-trace' }, 5),
+      runMiddlewareRequest('https://docs.mytracelight.my.id/m2', { 'sentry-trace': 'garbage-header-value' }, 5),
     ]);
     const traceIds = results.map(r => r.traceId);
 

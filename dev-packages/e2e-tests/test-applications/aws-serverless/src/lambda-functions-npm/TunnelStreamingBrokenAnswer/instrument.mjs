@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/aws-serverless';
+import * as MyTraceLight from '@mytracelight/aws-serverless';
 
-Sentry.init({
+MyTraceLight.init({
   // The test's ingest on this port answers 200 and then breaks off mid-body.
-  dsn: process.env.SENTRY_DSN.replace(':3031/', ':3033/'),
+  dsn: process.env.MYTRACELIGHT_DSN.replace(':3031/', ':3033/'),
   debug: true,
-  integrations: [Sentry.serveTunnelIntegration()],
+  integrations: [MyTraceLight.serveTunnelIntegration()],
 });

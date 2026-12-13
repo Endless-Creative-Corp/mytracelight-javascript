@@ -5,7 +5,7 @@
  */
 
 /**
- * Currently, the Sentry integration does not read from values of this type.
+ * Currently, the MyTraceLight integration does not read from values of this type.
  */
 export type LDContext = object;
 

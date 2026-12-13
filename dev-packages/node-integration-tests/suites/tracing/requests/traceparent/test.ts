@@ -1,6 +1,6 @@
 import { SENTRY_OP } from '@sentry/conventions/attributes';
 import { HTTP_CLIENT } from '@sentry/conventions/op';
-import { createTestServer } from '@sentry-internal/test-utils';
+import { createTestServer } from '@mytracelight-internal/test-utils';
 import { describe, expect } from 'vitest';
 import { supports } from '../../../../utils';
 import { createEsmAndCjsTests } from '../../../../utils/runner';
@@ -10,11 +10,11 @@ describe('outgoing traceparent', () => {
     test('outgoing fetch requests should get traceparent headers', async () => {
       expect.assertions(7);
 
-      let outgoingSentryTrace: string | undefined;
+      let outgoingMyTraceLightTrace: string | undefined;
 
       const [SERVER_URL, closeTestServer] = await createTestServer()
         .get('/api/v1', headers => {
-          outgoingSentryTrace = headers['sentry-trace'] as string;
+          outgoingMyTraceLightTrace = headers['sentry-trace'] as string;
           expect(headers['baggage']).toEqual(expect.any(String));
           expect(headers['sentry-trace']).toEqual(expect.stringMatching(/^([a-f\d]{32})-([a-f\d]{16})-1$/));
           expect(headers['sentry-trace']).not.toEqual('00000000000000000000000000000000-0000000000000000-0');
@@ -27,7 +27,7 @@ describe('outgoing traceparent', () => {
         .expect({
           // The propagated `sentry-trace` must reference the `http.client` span, not the surrounding segment span.
           span: container => {
-            const propagatedSpanId = outgoingSentryTrace?.split('-')[1];
+            const propagatedSpanId = outgoingMyTraceLightTrace?.split('-')[1];
             const httpClientSpan = container.items.find(span => span.attributes[SENTRY_OP]?.value === HTTP_CLIENT);
 
             expect(httpClientSpan).toBeDefined();

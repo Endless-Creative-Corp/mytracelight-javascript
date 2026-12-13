@@ -20,7 +20,7 @@ function samLambdaArchitecture(): 'arm64' | 'x86_64' {
 function resolvePackagesDir(): string {
   // When running via the e2e test runner, tests are copied to a temp directory
   // so we need the workspace root passed via env var
-  const workspaceRoot = process.env.SENTRY_E2E_WORKSPACE_ROOT;
+  const workspaceRoot = process.env.MYTRACELIGHT_E2E_WORKSPACE_ROOT;
   if (workspaceRoot) {
     return path.join(workspaceRoot, 'packages');
   }
@@ -37,7 +37,7 @@ export class LocalLambdaStack extends Stack {
     this.templateOptions.transforms = ['AWS::Serverless-2016-10-31'];
 
     const dsn = `http://public@${hostIp}:3031/1337`;
-    console.log(`[LocalLambdaStack] Using Sentry DSN: ${dsn}`);
+    console.log(`[LocalLambdaStack] Using MyTraceLight DSN: ${dsn}`);
 
     this.addLambdaFunctions(dsn);
   }
@@ -58,13 +58,13 @@ export class LocalLambdaStack extends Stack {
 
       // `dir` is the package directory under `packages/`; `name` is the published npm name.
       const packagesToLink: Array<{ dir: string; name: string }> = [
-        { dir: 'aws-serverless', name: '@sentry/aws-serverless' },
-        { dir: 'node', name: '@sentry/node' },
-        { dir: 'core', name: '@sentry/core' },
-        { dir: 'opentelemetry', name: '@sentry/opentelemetry' },
-        { dir: 'server-utils', name: '@sentry/server-utils' },
-        { dir: 'server-runtime-injection', name: '@sentry/server-runtime-injection' },
-        { dir: 'bundler-plugins', name: '@sentry/bundler-plugins' },
+        { dir: 'aws-serverless', name: '@mytracelight/aws-serverless' },
+        { dir: 'node', name: '@mytracelight/node' },
+        { dir: 'core', name: '@mytracelight/core' },
+        { dir: 'opentelemetry', name: '@mytracelight/opentelemetry' },
+        { dir: 'server-utils', name: '@mytracelight/server-utils' },
+        { dir: 'server-runtime-injection', name: '@mytracelight/server-runtime-injection' },
+        { dir: 'bundler-plugins', name: '@mytracelight/bundler-plugins' },
       ];
       const dependencies: Record<string, string> = {};
 
@@ -120,13 +120,13 @@ export class LocalLambdaStack extends Stack {
           Timeout: LAMBDA_FUNCTION_TIMEOUT,
           Environment: {
             Variables: {
-              SENTRY_DSN: dsn,
-              SENTRY_TRACES_SAMPLE_RATE: 1.0,
-              SENTRY_DEBUG: true,
+              MYTRACELIGHT_DSN: dsn,
+              MYTRACELIGHT_TRACES_SAMPLE_RATE: 1.0,
+              MYTRACELIGHT_DEBUG: true,
               // A function with its own `instrument.mjs` initializes the SDK itself, e.g. to add integrations.
               NODE_OPTIONS: fs.existsSync(path.join(lambdaPath, 'instrument.mjs'))
                 ? '--import=/var/task/instrument.mjs'
-                : '--import=@sentry/aws-serverless/awslambda-auto',
+                : '--import=@mytracelight/aws-serverless/awslambda-auto',
             },
           },
         },

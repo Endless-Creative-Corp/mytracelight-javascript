@@ -1,4 +1,4 @@
-import type { InternalOptions as SentryBuildPluginOptions } from '@sentry/bundler-plugins/core';
+import type { InternalOptions as MyTraceLightBuildPluginOptions } from '@mytracelight/bundler-plugins/core';
 import * as fs from 'fs';
 import * as path from 'path';
 import { getBuildLogger } from './buildLogger';
@@ -7,14 +7,14 @@ import {
   getSourceMapFeatureOptions,
   mergeFilesToDeleteAfterUpload,
 } from './sourceMapOptions';
-import type { SentryBuildOptions } from './types';
+import type { MyTraceLightBuildOptions } from './types';
 
 const LOGGER_PREFIXES = {
-  'webpack-nodejs': '[@sentry/nextjs - Node.js]',
-  'webpack-edge': '[@sentry/nextjs - Edge]',
-  'webpack-client': '[@sentry/nextjs - Client]',
-  'after-production-compile-webpack': '[@sentry/nextjs - After Production Compile (Webpack)]',
-  'after-production-compile-turbopack': '[@sentry/nextjs - After Production Compile (Turbopack)]',
+  'webpack-nodejs': '[@mytracelight/nextjs - Node.js]',
+  'webpack-edge': '[@mytracelight/nextjs - Edge]',
+  'webpack-client': '[@mytracelight/nextjs - Client]',
+  'after-production-compile-webpack': '[@mytracelight/nextjs - After Production Compile (Webpack)]',
+  'after-production-compile-turbopack': '[@mytracelight/nextjs - After Production Compile (Turbopack)]',
 } as const;
 
 // File patterns for source map operations
@@ -238,18 +238,18 @@ function rewriteWebpackSources(source: string): string {
  */
 function createReleaseConfig(
   releaseName: string | undefined,
-  sentryBuildOptions: SentryBuildOptions,
-): SentryBuildPluginOptions['release'] {
+  mytracelightBuildOptions: MyTraceLightBuildOptions,
+): MyTraceLightBuildPluginOptions['release'] {
   if (releaseName !== undefined) {
     return {
       inject: false, // The webpack plugin's release injection breaks the `app` directory - we inject the release manually with the value injection loader instead.
       name: releaseName,
-      create: sentryBuildOptions.release?.create,
-      finalize: sentryBuildOptions.release?.finalize,
-      dist: sentryBuildOptions.release?.dist,
-      vcsRemote: sentryBuildOptions.release?.vcsRemote,
-      setCommits: sentryBuildOptions.release?.setCommits,
-      deploy: sentryBuildOptions.release?.deploy,
+      create: mytracelightBuildOptions.release?.create,
+      finalize: mytracelightBuildOptions.release?.finalize,
+      dist: mytracelightBuildOptions.release?.dist,
+      vcsRemote: mytracelightBuildOptions.release?.vcsRemote,
+      setCommits: mytracelightBuildOptions.release?.setCommits,
+      deploy: mytracelightBuildOptions.release?.deploy,
     };
   }
 
@@ -275,34 +275,34 @@ function mergeIgnorePatterns(defaultPatterns: string[], userPatterns: string | s
 }
 
 /**
- * Get Sentry Build Plugin options for both webpack and turbopack builds.
+ * Get MyTraceLight Build Plugin options for both webpack and turbopack builds.
  * These options can be used in two ways:
  * 1. The options can be built in a single operation after the production build completes
  * 2. The options can be built in multiple operations, one for each webpack build
  */
 export function getBuildPluginOptions({
-  sentryBuildOptions,
+  mytracelightBuildOptions,
   releaseName,
   distDirAbsPath,
   buildTool,
   useRunAfterProductionCompileHook,
 }: {
-  sentryBuildOptions: SentryBuildOptions;
+  mytracelightBuildOptions: MyTraceLightBuildOptions;
   releaseName: string | undefined;
   distDirAbsPath: string;
   buildTool: BuildTool;
   useRunAfterProductionCompileHook?: boolean; // Whether the user has opted into using the experimental hook
-}): SentryBuildPluginOptions {
-  const logger = getBuildLogger(sentryBuildOptions.silent);
+}): MyTraceLightBuildPluginOptions {
+  const logger = getBuildLogger(mytracelightBuildOptions.silent);
 
   // We need to convert paths to posix because Glob patterns use `\` to escape
   // glob characters. This clashes with Windows path separators.
   // See: https://www.npmjs.com/package/glob
   const normalizedDistDirAbsPath = normalizePathForGlob(distDirAbsPath);
   const loggerPrefix = LOGGER_PREFIXES[buildTool];
-  const widenClientFileUpload = sentryBuildOptions.widenClientFileUpload ?? false;
-  const userSourcemaps = sentryBuildOptions.sourcemaps;
-  const deleteSourcemapsAfterUpload = getDeleteSourceMapsOption(sentryBuildOptions) ?? false;
+  const widenClientFileUpload = mytracelightBuildOptions.widenClientFileUpload ?? false;
+  const userSourcemaps = mytracelightBuildOptions.sourcemaps;
+  const deleteSourcemapsAfterUpload = getDeleteSourceMapsOption(mytracelightBuildOptions) ?? false;
   // `sourcemaps.delete: true` removes the source maps next to the user's `filesToDeleteAfterUpload`.
   const userFilesReplaceDeletion = userSourcemaps?.delete !== true;
 
@@ -314,14 +314,14 @@ export function getBuildPluginOptions({
 
   const sourcemapUploadIgnore = createSourcemapUploadIgnorePattern(normalizedDistDirAbsPath, widenClientFileUpload);
 
-  const finalIgnorePatterns = mergeIgnorePatterns(sourcemapUploadIgnore, sentryBuildOptions.sourcemaps?.ignore);
+  const finalIgnorePatterns = mergeIgnorePatterns(sourcemapUploadIgnore, mytracelightBuildOptions.sourcemaps?.ignore);
 
   // oxlint-disable-next-line typescript/no-deprecated
-  const userFilesToDeleteAfterUpload = sentryBuildOptions.sourcemaps?.filesToDeleteAfterUpload;
+  const userFilesToDeleteAfterUpload = mytracelightBuildOptions.sourcemaps?.filesToDeleteAfterUpload;
 
-  if (sentryBuildOptions.debug && userFilesToDeleteAfterUpload !== undefined && userFilesReplaceDeletion) {
+  if (mytracelightBuildOptions.debug && userFilesToDeleteAfterUpload !== undefined && userFilesReplaceDeletion) {
     logger.debug(
-      '[@sentry/nextjs] Skipping auto-deletion of source maps as user has provided filesToDeleteAfterUpload:',
+      '[@mytracelight/nextjs] Skipping auto-deletion of source maps as user has provided filesToDeleteAfterUpload:',
       userFilesToDeleteAfterUpload,
     );
   }
@@ -346,41 +346,41 @@ export function getBuildPluginOptions({
   return {
     // Only the browser reads these tags (`thirdPartyErrorFilterIntegration`), so server bundles skip the per-module cost.
     applicationKey:
-      buildTool === 'webpack-nodejs' || buildTool === 'webpack-edge' ? undefined : sentryBuildOptions.applicationKey,
-    authToken: sentryBuildOptions.authToken,
-    autoInstrument: sentryBuildOptions.autoInstrument,
-    headers: sentryBuildOptions.headers,
-    org: sentryBuildOptions.org,
-    project: sentryBuildOptions.project,
-    telemetry: sentryBuildOptions.telemetry,
-    debug: sentryBuildOptions.debug,
-    errorHandler: sentryBuildOptions.errorHandler,
+      buildTool === 'webpack-nodejs' || buildTool === 'webpack-edge' ? undefined : mytracelightBuildOptions.applicationKey,
+    authToken: mytracelightBuildOptions.authToken,
+    autoInstrument: mytracelightBuildOptions.autoInstrument,
+    headers: mytracelightBuildOptions.headers,
+    org: mytracelightBuildOptions.org,
+    project: mytracelightBuildOptions.project,
+    telemetry: mytracelightBuildOptions.telemetry,
+    debug: mytracelightBuildOptions.debug,
+    errorHandler: mytracelightBuildOptions.errorHandler,
     reactComponentAnnotation: buildTool.startsWith('after-production-compile')
       ? undefined
       : {
-          ...sentryBuildOptions.reactComponentAnnotation,
+          ...mytracelightBuildOptions.reactComponentAnnotation,
           // eslint-disable-next-line typescript/no-deprecated
-          ...sentryBuildOptions.webpack?.reactComponentAnnotation,
+          ...mytracelightBuildOptions.webpack?.reactComponentAnnotation,
         },
-    silent: sentryBuildOptions.silent,
-    url: sentryBuildOptions.sentryUrl,
+    silent: mytracelightBuildOptions.silent,
+    url: mytracelightBuildOptions.mytracelightUrl,
     sourcemaps: {
       ...getSourceMapFeatureOptions(userSourcemaps, skipSourcemapsUpload),
       // `sourcemaps.delete` does not reach the plugin, which would also remove the server source maps.
-      rewriteSources: sentryBuildOptions.sourcemaps?.rewriteSources ?? rewriteWebpackSources,
-      assets: sentryBuildOptions.sourcemaps?.assets ?? sourcemapUploadAssets,
+      rewriteSources: mytracelightBuildOptions.sourcemaps?.rewriteSources ?? rewriteWebpackSources,
+      assets: mytracelightBuildOptions.sourcemaps?.assets ?? sourcemapUploadAssets,
       ignore: finalIgnorePatterns,
       sdkFilesToDeleteAfterUpload: filesToDeleteAfterUpload,
       // Every client map goes, also those the user turned on with `productionBrowserSourceMaps` or
       // `devtool`, and those of chunks the upload leaves out.
       sdkDeleteSourceMaps: webpackPluginDeletesSourcemaps,
-      resolveSourceMap: sentryBuildOptions.sourcemaps?.resolveSourceMap,
+      resolveSourceMap: mytracelightBuildOptions.sourcemaps?.resolveSourceMap,
     },
-    release: createReleaseConfig(releaseName, sentryBuildOptions),
+    release: createReleaseConfig(releaseName, mytracelightBuildOptions),
     bundleSizeOptimizations: {
-      ...sentryBuildOptions.bundleSizeOptimizations,
+      ...mytracelightBuildOptions.bundleSizeOptimizations,
     },
-    moduleMetadata: sentryBuildOptions.moduleMetadata,
+    moduleMetadata: mytracelightBuildOptions.moduleMetadata,
     _metaOptions: {
       loggerPrefixOverride: loggerPrefix,
       telemetry: {

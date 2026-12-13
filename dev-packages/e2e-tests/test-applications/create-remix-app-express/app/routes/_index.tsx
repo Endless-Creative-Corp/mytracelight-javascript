@@ -1,11 +1,11 @@
 import { Link, useSearchParams } from '@remix-run/react';
-import * as Sentry from '@sentry/remix';
+import * as MyTraceLight from '@mytracelight/remix';
 
 export default function Index() {
   const [searchParams] = useSearchParams();
 
   if (searchParams.get('tag')) {
-    Sentry.setTags({
+    MyTraceLight.setTags({
       sentry_test: searchParams.get('tag'),
     });
   }

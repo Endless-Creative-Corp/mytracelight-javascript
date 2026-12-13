@@ -9,9 +9,9 @@
  * For example:
  *
  * ```bash
- * $ deno run --preload=npm:@sentry/deno/import app.ts
+ * $ deno run --preload=npm:@mytracelight/deno/import app.ts
  * ```
  *
  * @module
  */
-import '@sentry/server-runtime-injection/import-hook';
+import '@mytracelight/server-runtime-injection/import-hook';

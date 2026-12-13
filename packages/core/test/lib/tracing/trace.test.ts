@@ -17,12 +17,12 @@ import {
   getDynamicSamplingContextFromSpan,
   isTracingSuppressed,
   registerSpanErrorInstrumentation,
-  SentrySpan,
+  MyTraceLightSpan,
   suppressTracing,
   withActiveSpan,
 } from '../../../src/tracing';
 import { startInactiveSpan, startSpan, startSpanManual } from '../../../src/tracing/trace';
-import { SentryNonRecordingSpan } from '../../../src/tracing/sentryNonRecordingSpan';
+import { MyTraceLightNonRecordingSpan } from '../../../src/tracing/mytracelightNonRecordingSpan';
 import { startNewTrace } from '../../../src/tracing/trace';
 import type { Event } from '../../../src/types/event';
 import type { Span } from '../../../src/types/span';
@@ -242,14 +242,14 @@ describe('startSpan', () => {
     });
 
     expect(span).toBeDefined();
-    expect(span).toBeInstanceOf(SentryNonRecordingSpan);
+    expect(span).toBeInstanceOf(MyTraceLightNonRecordingSpan);
     expect(span.spanContext().traceId).toBe('12345678901234567890123456789012');
     expect(getDynamicSamplingContextFromSpan(span)).toEqual({
       environment: 'production',
       trace_id: expect.stringMatching(/[a-f0-9]{32}/),
     });
 
-    // Scopes are captured on the placeholder so consumers (e.g. SentryTraceProvider) can read them.
+    // Scopes are captured on the placeholder so consumers (e.g. MyTraceLightTraceProvider) can read them.
     // `startSpan` forks the scope, so the captured scope is the one active inside the callback.
     expect(getCapturedScopesOnSpan(span).scope).toBe(scopeInCallback);
     expect(getCapturedScopesOnSpan(span).isolationScope).toBe(getIsolationScope());
@@ -262,11 +262,11 @@ describe('startSpan', () => {
     client.init();
 
     const span = continueTrace(
-      { sentryTrace: '12345678901234567890123456789012-1121201211212012-1', baggage: undefined },
+      { mytracelightTrace: '12345678901234567890123456789012-1121201211212012-1', baggage: undefined },
       () => startSpan({ name: 'GET users/[id]' }, span => span),
     );
 
-    expect(span).toBeInstanceOf(SentryNonRecordingSpan);
+    expect(span).toBeInstanceOf(MyTraceLightNonRecordingSpan);
     expect(span.spanContext().traceId).toBe('12345678901234567890123456789012');
     expect(getDynamicSamplingContextFromSpan(span)).toEqual({
       environment: 'production',
@@ -288,7 +288,7 @@ describe('startSpan', () => {
       span => span,
     );
 
-    expect(span).toBeInstanceOf(SentryNonRecordingSpan);
+    expect(span).toBeInstanceOf(MyTraceLightNonRecordingSpan);
     // URLs might contain PII, so the span name must not end up in the DSC.
     expect(getDynamicSamplingContextFromSpan(span)).toEqual({
       environment: 'production',
@@ -299,7 +299,7 @@ describe('startSpan', () => {
   it('creates & finishes span', async () => {
     const span = startSpan({ name: 'GET users/[id]' }, span => {
       expect(span).toBeDefined();
-      expect(span).toBeInstanceOf(SentrySpan);
+      expect(span).toBeInstanceOf(MyTraceLightSpan);
       expect(spanToJSON(span).end_timestamp).toBeUndefined();
       return span;
     });
@@ -334,7 +334,7 @@ describe('startSpan', () => {
     const customScope = initialScope.clone();
     customScope.setTag('dogs', 'great');
 
-    const parentSpan = new SentrySpan({ spanId: 'parent-span-id', sampled: true });
+    const parentSpan = new MyTraceLightSpan({ spanId: 'parent-span-id', sampled: true });
     _setSpanForScope(customScope, parentSpan);
 
     startSpan({ name: 'GET users/[id]', scope: customScope }, span => {
@@ -375,7 +375,7 @@ describe('startSpan', () => {
       const initialScope = getCurrentScope();
 
       const customScope = initialScope.clone();
-      const parentSpan = new SentrySpan({ spanId: 'parent-span-id', sampled: true });
+      const parentSpan = new MyTraceLightSpan({ spanId: 'parent-span-id', sampled: true });
       _setSpanForScope(customScope, parentSpan);
 
       startSpan({ name: 'span 1', scope: customScope }, span1 => {
@@ -450,7 +450,7 @@ describe('startSpan', () => {
   });
 
   it('allows to pass a parentSpan', () => {
-    const parentSpan = new SentrySpan({ spanId: 'parent-span-id', sampled: true, name: 'parent-span' });
+    const parentSpan = new MyTraceLightSpan({ spanId: 'parent-span-id', sampled: true, name: 'parent-span' });
 
     startSpan({ name: 'GET users/[id]', parentSpan }, span => {
       expect(getActiveSpan()).toBe(span);
@@ -469,7 +469,7 @@ describe('startSpan', () => {
   });
 
   it('does not fork the scope an extra time for a parentSpan', () => {
-    const parentSpan = new SentrySpan({ sampled: true, name: 'parent-span' });
+    const parentSpan = new MyTraceLightSpan({ sampled: true, name: 'parent-span' });
     const clone = vi.spyOn(Scope.prototype, 'clone');
     onTestFinished(() => clone.mockRestore());
 
@@ -499,15 +499,15 @@ describe('startSpan', () => {
 
       expect(span2LinkJSON?.attributes?.['sentry.link.type']).toBe('previous_trace');
 
-      // @ts-expect-error _links and _traceId exist on SentrySpan
+      // @ts-expect-error _links and _traceId exist on MyTraceLightSpan
       expect(rawSpan2._links?.[0].context.traceId).toEqual(rawSpan1._traceId);
-      // @ts-expect-error _links and _traceId exist on SentrySpan
+      // @ts-expect-error _links and _traceId exist on MyTraceLightSpan
       expect(rawSpan2?._links?.[0].context.traceId).toEqual(span1JSON.trace_id);
       expect(span2LinkJSON?.trace_id).toBe(span1JSON.trace_id);
 
-      // @ts-expect-error _links and _traceId exist on SentrySpan
+      // @ts-expect-error _links and _traceId exist on MyTraceLightSpan
       expect(rawSpan2?._links?.[0].context.spanId).toEqual(rawSpan1?._spanId);
-      // @ts-expect-error _links and _traceId exist on SentrySpan
+      // @ts-expect-error _links and _traceId exist on MyTraceLightSpan
       expect(rawSpan2?._links?.[0].context.spanId).toEqual(span1JSON.span_id);
       expect(span2LinkJSON?.span_id).toBe(span1JSON.span_id);
     });
@@ -644,7 +644,7 @@ describe('startSpan', () => {
       });
 
       expect(span).toBeDefined();
-      expect(span).toBeInstanceOf(SentryNonRecordingSpan);
+      expect(span).toBeInstanceOf(MyTraceLightNonRecordingSpan);
       expect(spyOnDroppedEvent).toHaveBeenCalledWith('no_parent_span', 'span');
       expect(spyOnDroppedEvent).toHaveBeenCalledTimes(1);
     });
@@ -676,7 +676,7 @@ describe('startSpan', () => {
       });
 
       expect(span).toBeDefined();
-      expect(span).toBeInstanceOf(SentrySpan);
+      expect(span).toBeInstanceOf(MyTraceLightSpan);
       expect(spyOnDroppedEvent).not.toHaveBeenCalledWith('no_parent_span', 'span');
     });
 
@@ -913,13 +913,13 @@ describe('startSpanManual', () => {
     });
 
     expect(span).toBeDefined();
-    expect(span).toBeInstanceOf(SentryNonRecordingSpan);
+    expect(span).toBeInstanceOf(MyTraceLightNonRecordingSpan);
     expect(getDynamicSamplingContextFromSpan(span)).toEqual({
       environment: 'production',
       trace_id: expect.stringMatching(/[a-f0-9]{32}/),
     });
 
-    // Scopes are captured on the placeholder so consumers (e.g. SentryTraceProvider) can read them.
+    // Scopes are captured on the placeholder so consumers (e.g. MyTraceLightTraceProvider) can read them.
     // `startSpanManual` forks the scope, so the captured scope is the one active inside the callback.
     expect(getCapturedScopesOnSpan(span).scope).toBe(scopeInCallback);
     expect(getCapturedScopesOnSpan(span).isolationScope).toBe(getIsolationScope());
@@ -928,7 +928,7 @@ describe('startSpanManual', () => {
   it('creates & finishes span', async () => {
     startSpanManual({ name: 'GET users/[id]' }, (span, finish) => {
       expect(span).toBeDefined();
-      expect(span).toBeInstanceOf(SentrySpan);
+      expect(span).toBeInstanceOf(MyTraceLightSpan);
       expect(spanToJSON(span).end_timestamp).toBeUndefined();
       finish();
       expect(spanToJSON(span).end_timestamp).toBeDefined();
@@ -959,7 +959,7 @@ describe('startSpanManual', () => {
       const customScope = initialScope.clone();
       customScope.setTag('dogs', 'great');
 
-      const parentSpan = new SentrySpan({ spanId: 'parent-span-id', sampled: true });
+      const parentSpan = new MyTraceLightSpan({ spanId: 'parent-span-id', sampled: true });
       _setSpanForScope(customScope, parentSpan);
 
       startSpanManual({ name: 'GET users/[id]', scope: customScope }, span => {
@@ -1049,7 +1049,7 @@ describe('startSpanManual', () => {
   });
 
   it('allows to pass a parentSpan', () => {
-    const parentSpan = new SentrySpan({ spanId: 'parent-span-id', sampled: true, name: 'parent-span' });
+    const parentSpan = new MyTraceLightSpan({ spanId: 'parent-span-id', sampled: true, name: 'parent-span' });
 
     startSpanManual({ name: 'GET users/[id]', parentSpan }, span => {
       expect(getActiveSpan()).toBe(span);
@@ -1071,7 +1071,7 @@ describe('startSpanManual', () => {
   });
 
   it('does not fork the scope an extra time for a parentSpan', () => {
-    const parentSpan = new SentrySpan({ sampled: true, name: 'parent-span' });
+    const parentSpan = new MyTraceLightSpan({ sampled: true, name: 'parent-span' });
     const clone = vi.spyOn(Scope.prototype, 'clone');
     onTestFinished(() => clone.mockRestore());
 
@@ -1101,15 +1101,15 @@ describe('startSpanManual', () => {
 
       expect(span2LinkJSON?.attributes?.['sentry.link.type']).toBe('previous_trace');
 
-      // @ts-expect-error _links and _traceId exist on SentrySpan
+      // @ts-expect-error _links and _traceId exist on MyTraceLightSpan
       expect(rawSpan2?._links?.[0].context.traceId).toEqual(rawSpan1._traceId);
-      // @ts-expect-error _links and _traceId exist on SentrySpan
+      // @ts-expect-error _links and _traceId exist on MyTraceLightSpan
       expect(rawSpan2?._links?.[0].context.traceId).toEqual(span1JSON.trace_id);
       expect(span2LinkJSON?.trace_id).toBe(span1JSON.trace_id);
 
-      // @ts-expect-error _links and _traceId exist on SentrySpan
+      // @ts-expect-error _links and _traceId exist on MyTraceLightSpan
       expect(rawSpan2?._links?.[0].context.spanId).toEqual(rawSpan1?._spanId);
-      // @ts-expect-error _links and _traceId exist on SentrySpan
+      // @ts-expect-error _links and _traceId exist on MyTraceLightSpan
       expect(rawSpan2?._links?.[0].context.spanId).toEqual(span1JSON.span_id);
       expect(span2LinkJSON?.span_id).toBe(span1JSON.span_id);
     });
@@ -1259,7 +1259,7 @@ describe('startSpanManual', () => {
         return span;
       });
       expect(span).toBeDefined();
-      expect(span).toBeInstanceOf(SentryNonRecordingSpan);
+      expect(span).toBeInstanceOf(MyTraceLightNonRecordingSpan);
       expect(spyOnDroppedEvent).toHaveBeenCalledWith('no_parent_span', 'span');
       expect(spyOnDroppedEvent).toHaveBeenCalledTimes(1);
     });
@@ -1276,7 +1276,7 @@ describe('startSpanManual', () => {
       });
 
       expect(span).toBeDefined();
-      expect(span).toBeInstanceOf(SentrySpan);
+      expect(span).toBeInstanceOf(MyTraceLightSpan);
       expect(spyOnDroppedEvent).not.toHaveBeenCalledWith('no_parent_span', 'span');
     });
 
@@ -1450,13 +1450,13 @@ describe('startInactiveSpan', () => {
     const span = startInactiveSpan({ name: 'GET users/[id]' });
 
     expect(span).toBeDefined();
-    expect(span).toBeInstanceOf(SentryNonRecordingSpan);
+    expect(span).toBeInstanceOf(MyTraceLightNonRecordingSpan);
     expect(getDynamicSamplingContextFromSpan(span)).toEqual({
       environment: 'production',
       trace_id: expect.stringMatching(/[a-f0-9]{32}/),
     });
 
-    // Scopes are captured on the placeholder so consumers (e.g. SentryTraceProvider) can read them.
+    // Scopes are captured on the placeholder so consumers (e.g. MyTraceLightTraceProvider) can read them.
     expect(getCapturedScopesOnSpan(span).scope).toBe(getCurrentScope());
     expect(getCapturedScopesOnSpan(span).isolationScope).toBe(getIsolationScope());
   });
@@ -1465,7 +1465,7 @@ describe('startInactiveSpan', () => {
     const span = startInactiveSpan({ name: 'GET users/[id]' });
 
     expect(span).toBeDefined();
-    expect(span).toBeInstanceOf(SentrySpan);
+    expect(span).toBeInstanceOf(MyTraceLightSpan);
     expect(spanToJSON(span).end_timestamp).toBeUndefined();
 
     span.end();
@@ -1512,7 +1512,7 @@ describe('startInactiveSpan', () => {
     const initialScope = getCurrentScope();
 
     const manualScope = initialScope.clone();
-    const parentSpan = new SentrySpan({ spanId: 'parent-span-id', sampled: true });
+    const parentSpan = new MyTraceLightSpan({ spanId: 'parent-span-id', sampled: true });
     _setSpanForScope(manualScope, parentSpan);
 
     const span = startInactiveSpan({ name: 'GET users/[id]', scope: manualScope });
@@ -1527,7 +1527,7 @@ describe('startInactiveSpan', () => {
   });
 
   it('allows to pass a parentSpan', () => {
-    const parentSpan = new SentrySpan({ spanId: 'parent-span-id', sampled: true, name: 'parent-span' });
+    const parentSpan = new MyTraceLightSpan({ spanId: 'parent-span-id', sampled: true, name: 'parent-span' });
 
     const span = startInactiveSpan({ name: 'GET users/[id]', parentSpan });
 
@@ -1569,15 +1569,15 @@ describe('startInactiveSpan', () => {
 
     expect(span2LinkJSON?.attributes?.['sentry.link.type']).toBe('previous_trace');
 
-    // @ts-expect-error _links and _traceId exist on SentrySpan
+    // @ts-expect-error _links and _traceId exist on MyTraceLightSpan
     expect(rawSpan2?._links?.[0].context.traceId).toEqual(rawSpan1._traceId);
-    // @ts-expect-error _links and _traceId exist on SentrySpan
+    // @ts-expect-error _links and _traceId exist on MyTraceLightSpan
     expect(rawSpan2?._links?.[0].context.traceId).toEqual(span1JSON.trace_id);
     expect(span2LinkJSON?.trace_id).toBe(span1JSON.trace_id);
 
-    // @ts-expect-error _links and _traceId exist on SentrySpan
+    // @ts-expect-error _links and _traceId exist on MyTraceLightSpan
     expect(rawSpan2?._links?.[0].context.spanId).toEqual(rawSpan1?._spanId);
-    // @ts-expect-error _links and _traceId exist on SentrySpan
+    // @ts-expect-error _links and _traceId exist on MyTraceLightSpan
     expect(rawSpan2?._links?.[0].context.spanId).toEqual(span1JSON.span_id);
     expect(span2LinkJSON?.span_id).toBe(span1JSON.span_id);
 
@@ -1716,7 +1716,7 @@ describe('startInactiveSpan', () => {
       const span = startInactiveSpan({ name: 'test span', onlyIfParent: true });
 
       expect(span).toBeDefined();
-      expect(span).toBeInstanceOf(SentryNonRecordingSpan);
+      expect(span).toBeInstanceOf(MyTraceLightNonRecordingSpan);
       expect(spyOnDroppedEvent).toHaveBeenCalledWith('no_parent_span', 'span');
       expect(spyOnDroppedEvent).toHaveBeenCalledTimes(1);
     });
@@ -1730,7 +1730,7 @@ describe('startInactiveSpan', () => {
       });
 
       expect(span).toBeDefined();
-      expect(span).toBeInstanceOf(SentrySpan);
+      expect(span).toBeInstanceOf(MyTraceLightSpan);
       expect(spyOnDroppedEvent).not.toHaveBeenCalledWith('no_parent_span', 'span');
     });
 
@@ -1907,7 +1907,7 @@ describe('continueTrace', () => {
   });
 
   it('works without trace & baggage data', () => {
-    const scope = continueTrace({ sentryTrace: undefined, baggage: undefined }, () => {
+    const scope = continueTrace({ mytracelightTrace: undefined, baggage: undefined }, () => {
       return getCurrentScope();
     });
 
@@ -1923,7 +1923,7 @@ describe('continueTrace', () => {
   it('works with trace data', () => {
     const scope = continueTrace(
       {
-        sentryTrace: '12312012123120121231201212312012-1121201211212012-0',
+        mytracelightTrace: '12312012123120121231201212312012-1121201211212012-0',
         baggage: undefined,
       },
       () => {
@@ -1945,7 +1945,7 @@ describe('continueTrace', () => {
   it('works with trace & baggage data', () => {
     const scope = continueTrace(
       {
-        sentryTrace: '12312012123120121231201212312012-1121201211212012-1',
+        mytracelightTrace: '12312012123120121231201212312012-1121201211212012-1',
         baggage: 'sentry-version=1.0,sentry-environment=production',
       },
       () => {
@@ -1971,7 +1971,7 @@ describe('continueTrace', () => {
   it('works with trace & 3rd party baggage data', () => {
     const scope = continueTrace(
       {
-        sentryTrace: '12312012123120121231201212312012-1121201211212012-1',
+        mytracelightTrace: '12312012123120121231201212312012-1121201211212012-1',
         baggage: 'sentry-version=1.0,sentry-environment=production,dogs=great,cats=boring',
       },
       () => {
@@ -1997,7 +1997,7 @@ describe('continueTrace', () => {
   it('returns response of callback', () => {
     const result = continueTrace(
       {
-        sentryTrace: '12312012123120121231201212312012-1121201211212012-0',
+        mytracelightTrace: '12312012123120121231201212312012-1121201211212012-0',
         baggage: undefined,
       },
       () => {
@@ -2011,7 +2011,7 @@ describe('continueTrace', () => {
   describe('strictTraceContinuation', () => {
     const creatOrgIdInDsn = (orgId: number) => {
       vi.spyOn(client, 'getDsn').mockReturnValue({
-        host: `o${orgId}.ingest.sentry.io`,
+        host: `o${orgId}.ingest.mytracelight.my.id`,
         protocol: 'https',
         projectId: 'projId',
       });
@@ -2026,7 +2026,7 @@ describe('continueTrace', () => {
 
       const scope = continueTrace(
         {
-          sentryTrace: '12312012123120121231201212312012-1121201211212012-1',
+          mytracelightTrace: '12312012123120121231201212312012-1121201211212012-1',
           baggage: 'sentry-org_id=123',
         },
         () => {
@@ -2043,7 +2043,7 @@ describe('continueTrace', () => {
 
       const scope = continueTrace(
         {
-          sentryTrace: '12312012123120121231201212312012-1121201211212012-1',
+          mytracelightTrace: '12312012123120121231201212312012-1121201211212012-1',
           baggage: 'sentry-org_id=456',
         },
         () => {
@@ -2064,7 +2064,7 @@ describe('continueTrace', () => {
 
         const scope = continueTrace(
           {
-            sentryTrace: '12312012123120121231201212312012-1121201211212012-1',
+            mytracelightTrace: '12312012123120121231201212312012-1121201211212012-1',
             baggage: 'sentry-environment=production',
           },
           () => {
@@ -2082,7 +2082,7 @@ describe('continueTrace', () => {
 
         const scope = continueTrace(
           {
-            sentryTrace: '12312012123120121231201212312012-1121201211212012-1',
+            mytracelightTrace: '12312012123120121231201212312012-1121201211212012-1',
             baggage: 'sentry-org_id=123',
           },
           () => {
@@ -2100,7 +2100,7 @@ describe('continueTrace', () => {
 
         const scope = continueTrace(
           {
-            sentryTrace: '12312012123120121231201212312012-1121201211212012-1',
+            mytracelightTrace: '12312012123120121231201212312012-1121201211212012-1',
             baggage: 'sentry-environment=production',
           },
           () => {
@@ -2122,7 +2122,7 @@ describe('continueTrace', () => {
 
         const scope = continueTrace(
           {
-            sentryTrace: '12312012123120121231201212312012-1121201211212012-1',
+            mytracelightTrace: '12312012123120121231201212312012-1121201211212012-1',
             baggage: 'sentry-environment=production',
           },
           () => {
@@ -2139,7 +2139,7 @@ describe('continueTrace', () => {
 
         const scope = continueTrace(
           {
-            sentryTrace: '12312012123120121231201212312012-1121201211212012-1',
+            mytracelightTrace: '12312012123120121231201212312012-1121201211212012-1',
             baggage: 'sentry-org_id=123',
           },
           () => {
@@ -2163,15 +2163,15 @@ describe('continueTrace', () => {
     setCurrentClient(client);
     client.init();
 
-    const sentryTrace = '12312012123120121231201212312012-1121201211212012-1';
-    const sentryTraceId = '12312012123120121231201212312012';
-    const sentryBaggage = 'sentry-org_id=123';
+    const mytracelightTrace = '12312012123120121231201212312012-1121201211212012-1';
+    const mytracelightTraceId = '12312012123120121231201212312012';
+    const mytracelightBaggage = 'sentry-org_id=123';
 
     startSpan({ name: 'outer' }, () => {
       continueTrace(
         {
-          sentryTrace: sentryTrace,
-          baggage: sentryBaggage,
+          mytracelightTrace: mytracelightTrace,
+          baggage: mytracelightBaggage,
         },
         () => {
           const traceDataInContinuedTrace = getTraceData();
@@ -2179,8 +2179,8 @@ describe('continueTrace', () => {
           const traceIdInCurrentScope = getCurrentScope().getPropagationContext().traceId;
 
           expect(getActiveSpan()).toBeUndefined();
-          expect(traceIdInContinuedTrace).toBe(sentryTraceId);
-          expect(traceIdInCurrentScope).toBe(sentryTraceId);
+          expect(traceIdInContinuedTrace).toBe(mytracelightTraceId);
+          expect(traceIdInCurrentScope).toBe(mytracelightTraceId);
         },
       );
     });
@@ -2196,16 +2196,16 @@ describe('continueTrace', () => {
     setCurrentClient(client);
     client.init();
 
-    const sentryTrace = '12312012123120121231201212312012-1121201211212012-1';
-    const sentryTraceId = '12312012123120121231201212312012';
-    const sentrySpanId = '1121201211212012';
-    const sentryBaggage = 'sentry-org_id=123';
+    const mytracelightTrace = '12312012123120121231201212312012-1121201211212012-1';
+    const mytracelightTraceId = '12312012123120121231201212312012';
+    const mytracelightSpanId = '1121201211212012';
+    const mytracelightBaggage = 'sentry-org_id=123';
 
     startSpan({ name: 'outer' }, () => {
       continueTrace(
         {
-          sentryTrace: sentryTrace,
-          baggage: sentryBaggage,
+          mytracelightTrace: mytracelightTrace,
+          baggage: mytracelightBaggage,
         },
         () => {
           startSpan({ name: 'inner' }, span => {
@@ -2213,8 +2213,8 @@ describe('continueTrace', () => {
             const innerTraceId = innerSpanJson.trace_id;
             const innerParentSpanId = innerSpanJson.parent_span_id;
 
-            expect(innerTraceId).toBe(sentryTraceId);
-            expect(innerParentSpanId).toBe(sentrySpanId);
+            expect(innerTraceId).toBe(mytracelightTraceId);
+            expect(innerParentSpanId).toBe(mytracelightSpanId);
           });
         },
       );
@@ -2240,7 +2240,7 @@ describe('getActiveSpan', () => {
   });
 
   it('works with an active span on the scope', () => {
-    const activeSpan = new SentrySpan({ spanId: 'aha', sampled: true });
+    const activeSpan = new MyTraceLightSpan({ spanId: 'aha', sampled: true });
 
     withActiveSpan(activeSpan, () => {
       const span = getActiveSpan();
@@ -2249,7 +2249,7 @@ describe('getActiveSpan', () => {
   });
 
   it('uses implementation from ACS, if it exists', () => {
-    const staticSpan = new SentrySpan({ spanId: 'aha', sampled: true });
+    const staticSpan = new MyTraceLightSpan({ spanId: 'aha', sampled: true });
 
     const carrier = getMainCarrier();
 
@@ -2326,7 +2326,7 @@ describe('withActiveSpan()', () => {
   });
 
   it('uses implementation from ACS, if it exists', () => {
-    const staticSpan = new SentrySpan({ spanId: 'aha', sampled: true });
+    const staticSpan = new MyTraceLightSpan({ spanId: 'aha', sampled: true });
     const staticScope = new Scope();
 
     const carrier = getMainCarrier();
@@ -2647,7 +2647,7 @@ describe('ignoreSpans (core path, streaming)', () => {
     vi.clearAllMocks();
   });
 
-  it('returns SentryNonRecordingSpan for root span matching ignoreSpans', () => {
+  it('returns MyTraceLightNonRecordingSpan for root span matching ignoreSpans', () => {
     const options = getDefaultTestClientOptions({
       tracesSampleRate: 1,
       traceLifecycle: 'stream',
@@ -2659,10 +2659,10 @@ describe('ignoreSpans (core path, streaming)', () => {
     const spyOnDroppedEvent = vi.spyOn(client, 'recordDroppedEvent');
 
     startSpan({ name: 'GET /health' }, span => {
-      expect(span).toBeInstanceOf(SentryNonRecordingSpan);
+      expect(span).toBeInstanceOf(MyTraceLightNonRecordingSpan);
       expect(spanIsSampled(span)).toBe(false);
       startSpan({ name: 'child' }, childSpan => {
-        expect(childSpan).toBeInstanceOf(SentryNonRecordingSpan);
+        expect(childSpan).toBeInstanceOf(MyTraceLightNonRecordingSpan);
         expect(spanIsSampled(childSpan)).toBe(false);
       });
     });
@@ -2670,7 +2670,7 @@ describe('ignoreSpans (core path, streaming)', () => {
     expect(spyOnDroppedEvent).toHaveBeenCalledWith('ignored', 'span');
   });
 
-  it('returns SentryNonRecordingSpan for child span matching ignoreSpans', () => {
+  it('returns MyTraceLightNonRecordingSpan for child span matching ignoreSpans', () => {
     const options = getDefaultTestClientOptions({
       tracesSampleRate: 1,
       traceLifecycle: 'stream',
@@ -2683,11 +2683,11 @@ describe('ignoreSpans (core path, streaming)', () => {
 
     startSpan({ name: 'root' }, rootSpan => {
       startSpan({ name: 'ignored-child' }, ignoredSpan1 => {
-        expect(ignoredSpan1).toBeInstanceOf(SentryNonRecordingSpan);
+        expect(ignoredSpan1).toBeInstanceOf(MyTraceLightNonRecordingSpan);
         expect(getRootSpan(ignoredSpan1)).toBe(rootSpan);
 
         startSpan({ name: 'ignored-child' }, ignoredSpan2 => {
-          expect(ignoredSpan2).toBeInstanceOf(SentryNonRecordingSpan);
+          expect(ignoredSpan2).toBeInstanceOf(MyTraceLightNonRecordingSpan);
           // since ignoredSpan1 is not active, ignoredSpan2 also has root as its parent
           expect(getRootSpan(ignoredSpan2)).toBe(rootSpan);
         });
@@ -2730,12 +2730,12 @@ describe('ignoreSpans (core path, streaming)', () => {
     client.init();
 
     startSpan({ name: 'GET /users' }, span => {
-      expect(span).toBeInstanceOf(SentrySpan);
+      expect(span).toBeInstanceOf(MyTraceLightSpan);
       expect(spanIsSampled(span)).toBe(true);
     });
   });
 
-  it('returns SentryNonRecordingSpan for startInactiveSpan matching ignoreSpans', () => {
+  it('returns MyTraceLightNonRecordingSpan for startInactiveSpan matching ignoreSpans', () => {
     const options = getDefaultTestClientOptions({
       tracesSampleRate: 1,
       traceLifecycle: 'stream',
@@ -2746,7 +2746,7 @@ describe('ignoreSpans (core path, streaming)', () => {
     client.init();
 
     const span = startInactiveSpan({ name: 'ignored-span' });
-    expect(span).toBeInstanceOf(SentryNonRecordingSpan);
+    expect(span).toBeInstanceOf(MyTraceLightNonRecordingSpan);
   });
 
   it('does not apply ignoreSpans on the static (non-streaming) path', () => {
@@ -2759,7 +2759,7 @@ describe('ignoreSpans (core path, streaming)', () => {
     client.init();
 
     startSpan({ name: 'GET /health' }, span => {
-      expect(span).toBeInstanceOf(SentrySpan);
+      expect(span).toBeInstanceOf(MyTraceLightSpan);
       expect(spanIsSampled(span)).toBe(true);
     });
   });
@@ -2888,7 +2888,7 @@ describe('ignoreSpans (core path, streaming)', () => {
     startSpan({ name: 'root' }, () => {
       startSpan({ name: 'ignored-child' }, () => {});
       startSpan({ name: 'normal-child' }, normalChild => {
-        expect(normalChild).toBeInstanceOf(SentrySpan);
+        expect(normalChild).toBeInstanceOf(MyTraceLightSpan);
       });
     });
 
@@ -2907,7 +2907,7 @@ describe('ignoreSpans (core path, streaming)', () => {
     client.init();
 
     startSpan({ name: 'ignored-segment' }, ignoredSegmentSpan => {
-      expect(ignoredSegmentSpan).toBeInstanceOf(SentryNonRecordingSpan);
+      expect(ignoredSegmentSpan).toBeInstanceOf(MyTraceLightNonRecordingSpan);
       expect(getActiveSpan()).toBe(ignoredSegmentSpan);
 
       startSpan({ name: 'child' }, () => {
@@ -3061,7 +3061,7 @@ describe('ignoreSpans (core path, streaming)', () => {
 
         const childSpan = withActiveSpan(ignoredSpan, () => startInactiveSpan({ name: 'db.query' }));
 
-        expect(childSpan).toBeInstanceOf(SentrySpan);
+        expect(childSpan).toBeInstanceOf(MyTraceLightSpan);
         expect(spanToJSON(childSpan).parent_span_id).toBe(rootSpan.spanContext().spanId);
       });
     });
@@ -3086,7 +3086,7 @@ describe('ignoreSpans (core path, streaming)', () => {
 
         const childSpan = startInactiveSpan({ name: 'db.query', parentSpan: ignoredSpan });
 
-        expect(childSpan).toBeInstanceOf(SentrySpan);
+        expect(childSpan).toBeInstanceOf(MyTraceLightSpan);
         expect(spanToJSON(childSpan).parent_span_id).toBe(rootSpan.spanContext().spanId);
       });
     });
@@ -3116,7 +3116,7 @@ describe('ignoreSpans (core path, streaming)', () => {
         return startInactiveSpan({ name: 'db.query' });
       });
 
-      expect(childSpan).toBeInstanceOf(SentryNonRecordingSpan);
+      expect(childSpan).toBeInstanceOf(MyTraceLightNonRecordingSpan);
     });
   });
 

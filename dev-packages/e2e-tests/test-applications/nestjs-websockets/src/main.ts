@@ -1,4 +1,4 @@
-// Loaded via `node --import ./dist/instrument.js` so Sentry's ESM instrumentation
+// Loaded via `node --import ./dist/instrument.js` so MyTraceLight's ESM instrumentation
 // hooks register before any application module is linked. Kept here too so the
 // file is part of the build output (ESM caches it, so it is not re-executed).
 import './instrument.js';

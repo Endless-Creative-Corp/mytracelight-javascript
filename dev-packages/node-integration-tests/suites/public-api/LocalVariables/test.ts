@@ -93,7 +93,7 @@ module.exports = { out_of_app_function };`,
     async () => {
       const instrumentPath = path.resolve(__dirname, 'local-variables-instrument.cjs');
 
-      await createRunner(__dirname, 'local-variables-no-sentry.js')
+      await createRunner(__dirname, 'local-variables-no-mytracelight.js')
         .withFlags(`--import=${instrumentPath}`)
         .expect({ event: EXPECTED_LOCAL_VARIABLES_EVENT })
         .start()
@@ -175,7 +175,7 @@ module.exports = { out_of_app_function };`,
                 stacktrace: {
                   frames: expect.arrayContaining([
                     expect.objectContaining({
-                      function: expect.stringMatching(/^(Object\.testSentry|testSentry)$/),
+                      function: expect.stringMatching(/^(Object\.testMyTraceLight|testMyTraceLight)$/),
                       vars: expect.objectContaining({
                         args: expect.any(Object),
                       }),

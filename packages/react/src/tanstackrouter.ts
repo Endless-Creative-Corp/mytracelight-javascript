@@ -4,14 +4,14 @@ import {
   startBrowserTracingNavigationSpan,
   startBrowserTracingPageLoadSpan,
   WINDOW,
-} from '@sentry/browser';
-import type { Integration } from '@sentry/core';
+} from '@mytracelight/browser';
+import type { Integration } from '@mytracelight/core';
 import {
   filterCollectedUrl,
   hasSpanStreamingEnabled,
   NAVIGATION_SPAN_NAME_FALLBACK,
   PAGELOAD_SPAN_NAME_FALLBACK,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import type { VendoredTanstackRouter, VendoredTanstackRouterRouteMatch } from './vendor/tanstackrouter-types';
 import {
   PARAMS_KEY_BASE,
@@ -37,7 +37,7 @@ interface TanstackRouterLocation {
  * The minimum compatible version of `@tanstack/react-router` is `1.64.0`.
  *
  * @param router A TanStack Router `Router` instance that should be used for routing instrumentation.
- * @param options Sentry browser tracing configuration.
+ * @param options MyTraceLight browser tracing configuration.
  */
 export function tanstackRouterBrowserTracingIntegration(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

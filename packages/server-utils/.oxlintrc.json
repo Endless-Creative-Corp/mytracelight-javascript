@@ -4,7 +4,7 @@
   "jsPlugins": [
     {
       "name": "sdk",
-      "specifier": "@sentry/eslint-plugin-sdk"
+      "specifier": "@mytracelight/eslint-plugin-sdk"
     }
   ],
   "env": {
@@ -34,13 +34,13 @@
               },
               {
                 "name": "hono",
-                "message": "`@sentry/server-utils` has no `hono` dependency and must work on every Hono major. Use the vendored types in `src/integrations/hono/honoTypes.ts`."
+                "message": "`@mytracelight/server-utils` has no `hono` dependency and must work on every Hono major. Use the vendored types in `src/integrations/hono/honoTypes.ts`."
               }
             ],
             "patterns": [
               {
                 "group": ["hono/*"],
-                "message": "`@sentry/server-utils` has no `hono` dependency and must work on every Hono major. Use the vendored types in `src/integrations/hono/honoTypes.ts`."
+                "message": "`@mytracelight/server-utils` has no `hono` dependency and must work on every Hono major. Use the vendored types in `src/integrations/hono/honoTypes.ts`."
               }
             ]
           }

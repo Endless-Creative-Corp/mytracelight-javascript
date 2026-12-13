@@ -1,4 +1,4 @@
-Sentry.setExtras({
+MyTraceLight.setExtras({
   extra_1: [1, ['foo'], 'bar'],
   extra_2: 'baz',
   extra_3: Math.PI,
@@ -9,4 +9,4 @@ Sentry.setExtras({
   },
 });
 
-Sentry.captureMessage('multiple_extras');
+MyTraceLight.captureMessage('multiple_extras');

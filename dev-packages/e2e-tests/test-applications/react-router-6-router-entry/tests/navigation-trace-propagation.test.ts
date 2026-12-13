@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('propagates the navigation trace (not the stale pageload trace) for a fetch in a route mount effect', async ({
   page,
 }) => {
   // Intercept the /products data fetch and capture the tracing header the SDK attached.
-  let productsRequestSentryTrace: string | undefined;
+  let productsRequestMyTraceLightTrace: string | undefined;
   await page.route('**/api/products', async route => {
-    productsRequestSentryTrace = route.request().headers()['sentry-trace'];
+    productsRequestMyTraceLightTrace = route.request().headers()['sentry-trace'];
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -31,7 +31,7 @@ test('propagates the navigation trace (not the stale pageload trace) for a fetch
 
   const pageloadTraceId = pageloadSpan.trace_id;
   const navigationTraceId = navigationSpan.trace_id;
-  const propagatedTraceId = productsRequestSentryTrace?.split('-')[0];
+  const propagatedTraceId = productsRequestMyTraceLightTrace?.split('-')[0];
 
   expect(pageloadTraceId).toBeDefined();
   expect(navigationTraceId).toBeDefined();

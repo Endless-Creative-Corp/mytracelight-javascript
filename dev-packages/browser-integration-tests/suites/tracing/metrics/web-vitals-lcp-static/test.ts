@@ -1,8 +1,8 @@
 import { PAGELOAD } from '@sentry/conventions/op';
 import type { Route } from '@playwright/test';
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import {
   envelopeRequestParser,
   shouldSkipTracingTest,
@@ -10,17 +10,17 @@ import {
   waitForTransactionRequest,
 } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('captures LCP vitals with element details', async ({ browserName, getLocalTestUrl, page }) => {
+mytracelightTest('captures LCP vitals with element details', async ({ browserName, getLocalTestUrl, page }) => {
   if (browserName !== 'chromium') {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
   page.route('**', route => route.continue());
   page.route('**/my/image.png?*', async (route: Route) => {
     return route.fulfill({
-      path: `${__dirname}/assets/sentry-logo-600x179.png`,
+      path: `${__dirname}/assets/mytracelight-logo-600x179.png`,
     });
   });
 
@@ -39,7 +39,7 @@ sentryTest('captures LCP vitals with element details', async ({ browserName, get
   expect(eventData.contexts?.trace?.data?.['lcp.loadTime']).toBeGreaterThan(0);
   expect(eventData.contexts?.trace?.data?.['lcp.renderTime']).toBeGreaterThan(0);
   expect(eventData.contexts?.trace?.data?.['lcp.url']).toBe(
-    'https://sentry-test-site.example/my/image.png?token=[Filtered]&v=1',
+    'https://mytracelight-test-site.example/my/image.png?token=[Filtered]&v=1',
   );
 
   // The LCP value should be the renderTime because the renderTime is set

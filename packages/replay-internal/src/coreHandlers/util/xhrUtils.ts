@@ -1,8 +1,8 @@
-import type { Breadcrumb } from '@sentry/core';
-import type { XhrBreadcrumbData } from '@sentry/core/browser';
-import { isObjectLike } from '@sentry/core';
-import type { NetworkMetaWarning, XhrHint } from '@sentry/browser-utils';
-import { getBodyString, parseXhrResponseHeaders, SENTRY_XHR_DATA_KEY } from '@sentry/browser-utils';
+import type { Breadcrumb } from '@mytracelight/core';
+import type { XhrBreadcrumbData } from '@mytracelight/core/browser';
+import { isObjectLike } from '@mytracelight/core';
+import type { NetworkMetaWarning, XhrHint } from '@mytracelight/browser-utils';
+import { getBodyString, parseXhrResponseHeaders, MYTRACELIGHT_XHR_DATA_KEY } from '@mytracelight/browser-utils';
 import { DEBUG_BUILD } from '../../debug-build';
 import type { ReplayContainer, ReplayNetworkOptions, ReplayNetworkRequestData } from '../../types';
 import { debug } from '../../util/logger';
@@ -102,7 +102,7 @@ function _prepareXhrData(
 
   // ---- This additional network data below is only captured for URLs defined in `networkDetailAllowUrls` ----
 
-  const xhrInfo = xhr[SENTRY_XHR_DATA_KEY];
+  const xhrInfo = xhr[MYTRACELIGHT_XHR_DATA_KEY];
   const networkRequestHeaders = xhrInfo
     ? getAllowedHeaders(xhrInfo.request_headers, options.networkRequestHeaders)
     : {};

@@ -1,4 +1,4 @@
-import { SENTRY_INSTRUMENTATIONS } from '../config';
+import { MYTRACELIGHT_INSTRUMENTATIONS } from '../config';
 import { moduleInjectedTransforms, ORCHESTRION_BUNDLER_MARKER_BANNER } from './moduleInjectedTransform';
 import type { CodeTransformerPluginOptions, InstrumentationConfig, CustomTransform } from '../apmTypes';
 
@@ -23,7 +23,7 @@ export type PluginOptions = {
    *
    * Only applied by the vite/rollup/esbuild/webpack plugins. Turbopack
    * serializes loader options as JSON, so functions can't reach its loader;
-   * there, only the built-in Sentry transforms (baked into the loader module)
+   * there, only the built-in MyTraceLight transforms (baked into the loader module)
    * run.
    */
   customTransforms?: Record<string, CustomTransform>;
@@ -69,9 +69,9 @@ export function externalEntryMatchesModule(entry: string, moduleName: string): b
  */
 export function externalizedModulesWarning(externalizedModules: string[]): string {
   return (
-    `The following packages are marked as external in your bundler configuration but need to be bundled for Sentry ` +
+    `The following packages are marked as external in your bundler configuration but need to be bundled for MyTraceLight ` +
     `instrumentation to work: ${externalizedModules.join(', ')}. Remove them from your bundler's "external" ` +
-    `configuration, or use the Sentry Node SDK's runtime instrumentation instead.`
+    `configuration, or use the MyTraceLight Node SDK's runtime instrumentation instead.`
   );
 }
 
@@ -94,7 +94,7 @@ export function orchestrionTransformOptions(
   { injectDiagnostics = true }: { injectDiagnostics?: boolean } = {},
 ): CodeTransformerPluginOptions {
   return {
-    instrumentations: [...SENTRY_INSTRUMENTATIONS, ...(options.instrumentations || [])],
+    instrumentations: [...MYTRACELIGHT_INSTRUMENTATIONS, ...(options.instrumentations || [])],
     customTransforms: {
       ...options.customTransforms,
       ...moduleInjectedTransforms(undefined, { selfProvidedModules: options.selfProvidedModules }),

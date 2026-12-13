@@ -24,10 +24,10 @@ fs.readdirSync(esmTemplateDir).forEach(templateFile =>
 );
 
 // Generate the orchestrion runtime forwarders (see `src/config/diagnosticsChannelInjection.ts`)
-// from `@sentry/server-runtime-injection`' own exports map, so a new subpath there is forwarded
+// from `@mytracelight/server-runtime-injection`' own exports map, so a new subpath there is forwarded
 // automatically. Only `require`-able entries get one, since the emitted external is a `require()`.
 // Written as plain CJS, not built by rollup: they are loaded by specifier, never bundled.
-const RUNTIME_INJECTION = '@sentry/server-runtime-injection';
+const RUNTIME_INJECTION = '@mytracelight/server-runtime-injection';
 const orchestrionRuntimeBuildDir = 'build/orchestrion-runtime';
 
 const runtimeInjectionExports = (

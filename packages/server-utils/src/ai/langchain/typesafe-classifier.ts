@@ -1,6 +1,6 @@
 import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import type { Span } from '@sentry/core';
-import { isObjectLike } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
+import { isObjectLike } from '@mytracelight/core';
 import { addResponseAttributes, startDecideSpan } from '../typesafe';
 import { LANGCHAIN_ORIGIN } from './constants';
 import { getAgentNameFromMetadata, getConversationIdFromMetadata } from './utils';

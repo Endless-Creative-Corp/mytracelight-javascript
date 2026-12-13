@@ -1,6 +1,6 @@
 import Boom from '@hapi/boom';
 import Hapi from '@hapi/hapi';
-import { sendPortToRunner } from '@sentry-internal/node-integration-tests';
+import { sendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 
 const run = async () => {
   const server = Hapi.server({
@@ -32,7 +32,7 @@ const run = async () => {
     method: 'GET',
     path: '/error',
     handler: () => {
-      return new Error('Sentry Test Error');
+      return new Error('MyTraceLight Test Error');
     },
   });
 
@@ -40,7 +40,7 @@ const run = async () => {
     method: 'GET',
     path: '/error/{id}',
     handler: () => {
-      return new Error('Sentry Test Error');
+      return new Error('MyTraceLight Test Error');
     },
   });
 
@@ -48,7 +48,7 @@ const run = async () => {
     method: '*',
     path: '/wildcard-error',
     handler: () => {
-      return new Error('Sentry Test Error');
+      return new Error('MyTraceLight Test Error');
     },
   });
 
@@ -56,7 +56,7 @@ const run = async () => {
     method: 'GET',
     path: '/boom-error',
     handler: () => {
-      return new Boom.Boom('Sentry Test Error');
+      return new Boom.Boom('MyTraceLight Test Error');
     },
   });
 
@@ -64,7 +64,7 @@ const run = async () => {
     method: 'GET',
     path: '/promise-error',
     handler: async () => {
-      return Promise.reject(new Error('Sentry Test Error'));
+      return Promise.reject(new Error('MyTraceLight Test Error'));
     },
   });
 

@@ -15,15 +15,15 @@ import {
   SERVER_PORT,
 } from '@sentry/conventions/attributes';
 import { DB } from '@sentry/conventions/op';
-import type { Client, Scope, Span } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import type { Client, Scope, Span } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import {
   _INTERNAL_setSpanForScope,
   getDefaultCurrentScope,
   getDefaultIsolationScope,
   GLOBAL_OBJ,
   setAsyncContextStrategy,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 import { neonIntegration } from '../../src/integrations/neon';
 import { CHANNELS } from '../../src/orchestrion/channels';
@@ -105,19 +105,19 @@ describe('neonIntegration', () => {
 
   beforeAll(() => {
     installTestAsyncContextStrategy();
-    GLOBAL_OBJ.__SENTRY_ORCHESTRION__ = { runtime: ['@neondatabase/serverless'] };
+    GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ = { runtime: ['@neondatabase/serverless'] };
     neonIntegration().setup?.({ on: () => () => undefined } as unknown as Client);
   });
 
   afterAll(() => {
     setAsyncContextStrategy(undefined);
-    delete GLOBAL_OBJ.__SENTRY_ORCHESTRION__;
+    delete GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__;
   });
 
   beforeEach(() => {
     span = makeSpan();
-    startInactiveSpanSpy = vi.spyOn(SentryCore, 'startInactiveSpan').mockReturnValue(span);
-    getActiveSpanSpy = vi.spyOn(SentryCore, 'getActiveSpan').mockReturnValue({} as Span);
+    startInactiveSpanSpy = vi.spyOn(MyTraceLightCore, 'startInactiveSpan').mockReturnValue(span);
+    getActiveSpanSpy = vi.spyOn(MyTraceLightCore, 'getActiveSpan').mockReturnValue({} as Span);
   });
 
   afterEach(() => {

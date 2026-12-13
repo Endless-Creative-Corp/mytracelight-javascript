@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('Captures an error thrown in a route handler', async ({ baseURL, request }) => {
   const errorEventPromise = waitForError('elysia-bun', event => {
@@ -19,7 +19,7 @@ test('Captures an error thrown in a route handler', async ({ baseURL, request })
   });
 
   expect(errorEvent.transaction).toEqual('GET /test-exception/:id');
-  expect(errorEvent.sdk?.name).toBe('sentry.javascript.elysia');
+  expect(errorEvent.sdk?.name).toBe('mytracelight.javascript.elysia');
 
   expect(errorEvent.contexts?.trace).toEqual(
     expect.objectContaining({

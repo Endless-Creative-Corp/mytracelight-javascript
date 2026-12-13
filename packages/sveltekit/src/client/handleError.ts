@@ -1,21 +1,21 @@
-import { consoleSandbox } from '@sentry/core';
-import { captureException } from '@sentry/svelte';
-import type { AnyErrorHandler, SentryHandleClientErrorInput } from '../common/handleErrorTypes';
+import { consoleSandbox } from '@mytracelight/core';
+import { captureException } from '@mytracelight/svelte';
+import type { AnyErrorHandler, MyTraceLightHandleClientErrorInput } from '../common/handleErrorTypes';
 import { getErrorStatus, shouldCaptureError } from '../common/handleErrorTypes';
 
-type ClientErrorHandler = (input: SentryHandleClientErrorInput) => unknown;
+type ClientErrorHandler = (input: MyTraceLightHandleClientErrorInput) => unknown;
 
 /**
  * The default shape of the wrapped hook: structurally compatible with SvelteKit's
  * `HandleClientError` on every supported major.
  */
-type SentryHandleClientError = (input: SentryHandleClientErrorInput) => void | App.Error;
+type MyTraceLightHandleClientError = (input: MyTraceLightHandleClientErrorInput) => void | App.Error;
 
 // Mirrors SvelteKit's own default client error handler, which differs by major version:
 // - SvelteKit 1.x/2.x log every error
 // - SvelteKit 3 only logs unexpected errors
 // see: https://github.com/sveltejs/kit/blob/49f0808f3e983d0cb5a4d586cf0d1678467431ed/packages/kit/src/core/sync/write_client_manifest.js#L157-L160
-function defaultErrorHandler({ kind, error }: SentryHandleClientErrorInput): void {
+function defaultErrorHandler({ kind, error }: MyTraceLightHandleClientErrorInput): void {
   if (kind && kind !== 'unknown') {
     return;
   }
@@ -26,14 +26,14 @@ function defaultErrorHandler({ kind, error }: SentryHandleClientErrorInput): voi
 }
 
 /**
- * Wrapper for the SvelteKit error handler that sends the error to Sentry.
+ * Wrapper for the SvelteKit error handler that sends the error to MyTraceLight.
  *
  * @param handleError The original SvelteKit error handler.
  */
-export function handleErrorWithSentry<T extends AnyErrorHandler = SentryHandleClientError>(handleError?: T): T {
+export function handleErrorWithMyTraceLight<T extends AnyErrorHandler = MyTraceLightHandleClientError>(handleError?: T): T {
   const errorHandler = (handleError ?? defaultErrorHandler) as ClientErrorHandler;
 
-  const sentryErrorHandler = (input: SentryHandleClientErrorInput): unknown => {
+  const mytracelightErrorHandler = (input: MyTraceLightHandleClientErrorInput): unknown => {
     if (!shouldCaptureError(input, () => isExpectedLegacyError(input))) {
       return errorHandler(input);
     }
@@ -52,7 +52,7 @@ export function handleErrorWithSentry<T extends AnyErrorHandler = SentryHandleCl
   // `HandleClientError` on both SvelteKit 2 and 3. The wrapper itself is written against our
   // structural input type, which TS can't prove is identical to `T`, so it can't be narrowed
   // without the double cast.
-  return sentryErrorHandler as unknown as T;
+  return mytracelightErrorHandler as unknown as T;
 }
 
 /**
@@ -60,7 +60,7 @@ export function handleErrorWithSentry<T extends AnyErrorHandler = SentryHandleCl
  *
  * SvelteKit 3 errors are classified by `shouldCaptureError` instead.
  */
-function isExpectedLegacyError(input: SentryHandleClientErrorInput): boolean {
+function isExpectedLegacyError(input: MyTraceLightHandleClientErrorInput): boolean {
   if (input.kind) {
     // Not a SvelteKit 1.x/2.x input - narrows the union so `status` below is readable
     return false;

@@ -25,5 +25,5 @@ const qux = function () {
 try {
   qux();
 } catch (err) {
-  Sentry.captureException(err);
+  MyTraceLight.captureException(err);
 }

@@ -23,7 +23,7 @@ describe('instruments fetch', () => {
   it('correctly swaps and instruments window._sentryFetchProxy', async () => {
     // We expect init to swap window.fetch with our fetch proxy so that the proxy is instrumented
     init({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       tracesSampleRate: 1,
     });
 
@@ -39,7 +39,7 @@ describe('instruments fetch', () => {
     delete globalThis._sentryFetchProxy;
 
     init({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       tracesSampleRate: 1,
     });
 
@@ -52,7 +52,7 @@ describe('instruments fetch', () => {
     delete globalThis.fetch;
 
     init({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       tracesSampleRate: 1,
     });
 

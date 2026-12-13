@@ -1,8 +1,8 @@
 import { END, MemorySaver, MessagesAnnotation, START, StateGraph } from '@langchain/langgraph';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 
 async function run() {
-  await Sentry.startSpan({ op: 'function', name: 'langgraph-resume-test' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'langgraph-resume-test' }, async () => {
     const mockLlm = () => {
       return {
         messages: [
@@ -37,7 +37,7 @@ async function run() {
     await graph.invoke(null, config);
   });
 
-  await Sentry.flush(2000);
+  await MyTraceLight.flush(2000);
 }
 
 run();

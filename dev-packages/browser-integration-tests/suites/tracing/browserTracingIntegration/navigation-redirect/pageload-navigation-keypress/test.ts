@@ -1,12 +1,12 @@
 import { SENTRY_SEGMENT_ID, SENTRY_OP } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../../utils/helpers';
 import { collectStreamedSpans, getSpanOp, waitForStreamedSpan } from '../../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   "doesn't create a navigation.redirect span if a keypress happened before navigation",
   async ({ getLocalTestUrl, page }) => {
     const allSpans = collectStreamedSpans(page);
@@ -20,7 +20,7 @@ sentryTest(
     await page.keyboard.press('Enter');
 
     const pageloadSpan = await pageloadSpanPromise;
-    await page.evaluate(() => (window as any).Sentry.flush());
+    await page.evaluate(() => (window as any).MyTraceLight.flush());
     // Ensure a navigation span is sent, too
     await navigationSpanPromise;
 

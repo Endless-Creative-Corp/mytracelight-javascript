@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { GRAPHQL_OPERATION_NAME, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { GRAPHQL, HTTP_SERVER } from '@sentry/conventions/op';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('instruments a dependency the server build bundles', async ({ page }) => {
   const graphqlSpanPromise = waitForStreamedSpan('solid-2-ssr', span => {

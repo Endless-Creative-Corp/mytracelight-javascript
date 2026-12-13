@@ -1,9 +1,9 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import { envelopeRequestParser, shouldSkipTracingTest, waitForErrorRequest } from '../../../utils/helpers';
 import { getSpanOp, waitForStreamedSpan } from '../../../utils/spanUtils';
 
-sentryTest('cultureContextIntegration captures locale, timezone, and calendar', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('cultureContextIntegration captures locale, timezone, and calendar', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const errorRequestPromise = waitForErrorRequest(page);
@@ -19,10 +19,10 @@ sentryTest('cultureContextIntegration captures locale, timezone, and calendar', 
   });
 });
 
-sentryTest.describe('tracing', () => {
-  sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.describe('tracing', () => {
+  mytracelightTest.skip(shouldSkipTracingTest());
 
-  sentryTest(
+  mytracelightTest(
     'cultureContextIntegration adds locale, timezone, and calendar to spans',
     async ({ getLocalTestUrl, page }) => {
       const url = await getLocalTestUrl({ testDir: __dirname });

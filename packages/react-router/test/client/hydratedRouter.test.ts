@@ -1,11 +1,11 @@
 import { SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
-import * as browser from '@sentry/browser';
-import * as core from '@sentry/core';
+import * as browser from '@mytracelight/browser';
+import * as core from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { instrumentHydratedRouter } from '../../src/client/hydratedRouter';
 
-vi.mock('@sentry/core', async () => {
-  const actual = await vi.importActual<any>('@sentry/core');
+vi.mock('@mytracelight/core', async () => {
+  const actual = await vi.importActual<any>('@mytracelight/core');
   return {
     ...actual,
     getActiveSpan: vi.fn(),
@@ -15,13 +15,13 @@ vi.mock('@sentry/core', async () => {
     debug: {
       warn: vi.fn(),
     },
-    SEMANTIC_ATTRIBUTE_SENTRY_OP: 'sentry.op',
-    SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN: 'sentry.origin',
+    SEMANTIC_ATTRIBUTE_MYTRACELIGHT_OP: 'sentry.op',
+    SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN: 'sentry.origin',
 
     GLOBAL_OBJ: globalThis,
   };
 });
-vi.mock('@sentry/browser', () => ({
+vi.mock('@mytracelight/browser', () => ({
   startBrowserTracingNavigationSpan: vi.fn(),
   getAbsoluteUrl: vi.fn((urlOrPath: string) => {
     try {
@@ -382,7 +382,7 @@ describe('instrumentHydratedRouter', () => {
 
   it('creates navigation span in Framework Mode (flag not set means router() was never called)', () => {
     // This is a regression test for Framework Mode (e.g., Remix) where:
-    // 1. createSentryClientInstrumentation() may be called during SDK init
+    // 1. createMyTraceLightClientInstrumentation() may be called during SDK init
     // 2. But the framework doesn't invoke the instrumentations API, so router() is never called
     // 3. In this case, the legacy navigation instrumentation should still create spans
     //

@@ -26,8 +26,8 @@
     "@glint/ember-tsc": "^1.5.0",
     "@glint/template": "^1.7.7",
     "@rollup/plugin-babel": "^7.0.0",
-    "@sentry/ember": "file:../../packed/sentry-ember-packed.tgz",
-    "@sentry-internal/test-utils": "file:../../packed/sentry-internal-test-utils-packed.tgz",
+    "@mytracelight/ember": "file:../../packed/mytracelight-ember-packed.tgz",
+    "@mytracelight-internal/test-utils": "file:../../packed/mytracelight-internal-test-utils-packed.tgz",
     "babel-plugin-ember-template-compilation": "^4.0.0",
     "decorator-transforms": "^2.3.1",
     "ember-page-title": "^9.0.3",
@@ -42,7 +42,7 @@
   "ember": {
     "edition": "octane"
   },
-  "sentryTest": {
+  "mytracelightTest": {
     "variants": [
       {
         "label": "ember-strict-resolver (streamed)",

@@ -1,11 +1,11 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 import { McpAgent } from 'agents/mcp';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import * as z from 'zod';
-import { mcpFeedbackIntegration } from '@sentry/mcp';
+import { mcpFeedbackIntegration } from '@mytracelight/mcp';
 
 class MyMCPAgentBase extends McpAgent<Env, unknown, Record<string, unknown>> {
-  #mcpServer = Sentry.wrapMcpServerWithSentry(
+  #mcpServer = MyTraceLight.wrapMcpServerWithMyTraceLight(
     new McpServer({
       name: 'cloudflare-mcp-agent',
       version: '1.0.0',
@@ -27,7 +27,7 @@ class MyMCPAgentBase extends McpAgent<Env, unknown, Record<string, unknown>> {
         },
       },
       async ({ message }) => {
-        const span = Sentry.getActiveSpan();
+        const span = MyTraceLight.getActiveSpan();
 
         await new Promise(resolve => setTimeout(resolve, 500));
 
@@ -67,7 +67,7 @@ class MyMCPAgentBase extends McpAgent<Env, unknown, Record<string, unknown>> {
   }
 }
 
-export const MyMCPAgent = Sentry.instrumentDurableObjectWithSentry(
+export const MyMCPAgent = MyTraceLight.instrumentDurableObjectWithMyTraceLight(
   (env: Env) => ({
     dsn: env.E2E_TEST_DSN,
     environment: 'qa',
@@ -88,7 +88,7 @@ export const MyMCPAgent = Sentry.instrumentDurableObjectWithSentry(
   MyMCPAgentBase,
 );
 
-export default Sentry.withSentry(
+export default MyTraceLight.withMyTraceLight(
   (env: Env) => ({
     dsn: env.E2E_TEST_DSN,
     environment: 'qa',

@@ -2,8 +2,8 @@
  * @vitest-environment jsdom
  */
 
-import type { TransactionEvent } from '@sentry/core';
-import { getMainCarrier, spanToJSON, UI_MOUNT_SPAN_NAME_FALLBACK } from '@sentry/core';
+import type { TransactionEvent } from '@mytracelight/core';
+import { getMainCarrier, spanToJSON, UI_MOUNT_SPAN_NAME_FALLBACK } from '@mytracelight/core';
 import { act, render } from '@testing-library/svelte';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getClient, init, startSpan } from '../src';
@@ -11,7 +11,7 @@ import DummyComponent from './components/Dummy.svelte';
 
 const PUBLIC_DSN = 'https://username@domain/123';
 
-describe('Sentry.trackComponent()', () => {
+describe('MyTraceLight.trackComponent()', () => {
   const transactions: TransactionEvent[] = [];
 
   beforeEach(() => {
@@ -19,7 +19,7 @@ describe('Sentry.trackComponent()', () => {
 
     vi.resetAllMocks();
 
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
 
     const beforeSendTransaction = vi.fn(event => {
       transactions.push(event);
@@ -264,7 +264,7 @@ describe('Sentry.trackComponent()', () => {
   });
 
   it('names component spans after the component and preserves the bracketed description when span streaming is enabled', async () => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
 
     const ended: Array<{ name: string; attributes: Record<string, unknown> }> = [];
 
@@ -294,7 +294,7 @@ describe('Sentry.trackComponent()', () => {
   });
 
   it('uses the component mount fallback when no component name is available', async () => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
     const ended: Array<{ name: string; attributes: Record<string, unknown> }> = [];
 
     init({

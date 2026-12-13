@@ -1,5 +1,5 @@
 /**
- * Browser-specific utilities for Sentry SDKs
+ * Browser-specific utilities for MyTraceLight SDKs
  *
  * @module
  */

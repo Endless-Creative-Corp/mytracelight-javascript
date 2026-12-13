@@ -374,12 +374,12 @@ describe('consoleLoggingIntegration', () => {
       ['warn', 'warn'],
       ['error', 'error'],
       ['trace', 'trace'],
-    ] as const)('maps console.%s to %s', (consoleLevel, sentryLevel) => {
+    ] as const)('maps console.%s to %s', (consoleLevel, mytracelightLevel) => {
       triggerConsole(consoleLevel, `${consoleLevel} message`);
 
       expect(captureLogEvent).toHaveBeenCalledWith(
         expect.objectContaining({
-          level: sentryLevel,
+          level: mytracelightLevel,
           message: `${consoleLevel} message`,
         }),
       );

@@ -1,12 +1,12 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-window.Sentry = Sentry;
-window.sentryLDIntegration = Sentry.launchDarklyIntegration();
+window.MyTraceLight = MyTraceLight;
+window.mytracelightLDIntegration = MyTraceLight.launchDarklyIntegration();
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   sampleRate: 1.0,
-  integrations: [window.sentryLDIntegration],
+  integrations: [window.mytracelightLDIntegration],
 });
 
 // Manually mocking this because LD only has mock test utils for the React SDK.
@@ -30,6 +30,6 @@ window.initializeLD = () => {
   return MockLaunchDarkly.initialize(
     'example-client-id',
     { kind: 'user', key: 'example-context-key' },
-    { inspectors: [Sentry.buildLaunchDarklyFlagUsedHandler()] },
+    { inspectors: [MyTraceLight.buildLaunchDarklyFlagUsedHandler()] },
   );
 };

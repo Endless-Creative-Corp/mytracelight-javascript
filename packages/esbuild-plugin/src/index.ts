@@ -1,2 +1,2 @@
-export * from '@sentry/bundler-plugins/esbuild';
-export { default } from '@sentry/bundler-plugins/esbuild';
+export * from '@mytracelight/bundler-plugins/esbuild';
+export { default } from '@mytracelight/bundler-plugins/esbuild';

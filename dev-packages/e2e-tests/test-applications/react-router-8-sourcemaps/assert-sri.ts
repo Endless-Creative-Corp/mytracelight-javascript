@@ -1,14 +1,14 @@
 import * as assert from 'assert/strict';
 import * as fs from 'fs';
 import * as path from 'path';
-import { findSubresourceIntegrityMismatches } from '@sentry-internal/test-utils';
+import { findSubresourceIntegrityMismatches } from '@mytracelight-internal/test-utils';
 
 const CLIENT_DIR = 'build/client';
 const DEBUG_ID_ASSIGNMENT = /_sentryDebugIds\[[^\]]+\]\s*=\s*"[\da-f-]{36}"/i;
 
 /**
  * React Router writes the SRI hashes of the client files into the server build. They must match
- * the files as shipped, so every Sentry step that changes a client file must run before React
+ * the files as shipped, so every MyTraceLight step that changes a client file must run before React
  * Router hashes it.
  */
 export function assertSubresourceIntegrity(): void {

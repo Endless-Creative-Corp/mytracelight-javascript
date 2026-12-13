@@ -1,4 +1,4 @@
-import { captureException } from '@sentry/nextjs';
+import { captureException } from '@mytracelight/nextjs';
 import type { Metadata } from 'next';
 
 /**

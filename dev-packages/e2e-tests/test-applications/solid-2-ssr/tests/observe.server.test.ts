@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { CODE_FUNCTION_NAME, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { FUNCTION, HTTP_SERVER } from '@sentry/conventions/op';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 test('adds a span for a server function execution on observe builds', async ({ page }) => {
   test.skip(process.env.SOLID_OBSERVE !== '1', 'Only observe builds record server function executions');

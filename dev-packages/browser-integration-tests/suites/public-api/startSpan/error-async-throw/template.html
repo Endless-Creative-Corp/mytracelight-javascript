@@ -10,7 +10,7 @@
     <script type="module">
       async function run() {
         await Promise.resolve();
-        await Sentry.startSpan({ name: 'parent_span', op: 'test' }, async () => {
+        await MyTraceLight.startSpan({ name: 'parent_span', op: 'test' }, async () => {
           throw new Error('Async Thrown Error');
         });
       }

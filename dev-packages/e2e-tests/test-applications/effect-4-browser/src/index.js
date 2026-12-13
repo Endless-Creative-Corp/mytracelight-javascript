@@ -1,5 +1,5 @@
 // @ts-check
-import * as Sentry from '@sentry/effect';
+import * as MyTraceLight from '@mytracelight/effect';
 import * as Layer from 'effect/Layer';
 import * as ManagedRuntime from 'effect/ManagedRuntime';
 import * as Metric from 'effect/Metric';
@@ -7,17 +7,17 @@ import * as References from 'effect/References';
 import * as Effect from 'effect/Effect';
 
 const AppLayer = Layer.mergeAll(
-  Sentry.layer({
+  MyTraceLight.layer({
     dsn: process.env.E2E_TEST_DSN,
-    integrations: [Sentry.browserTracingIntegration(), Sentry.interactionsIntegration()],
+    integrations: [MyTraceLight.browserTracingIntegration(), MyTraceLight.interactionsIntegration()],
     tracesSampleRate: 1.0,
     release: 'e2e-test',
     environment: 'qa',
     tunnel: 'http://localhost:3031',
   }),
-  Sentry.layerLogger,
-  Sentry.layerTracer,
-  Sentry.layerMetrics,
+  MyTraceLight.layerLogger,
+  MyTraceLight.layerTracer,
+  MyTraceLight.layerMetrics,
   Layer.succeed(References.MinimumLogLevel, 'Debug'),
 );
 
@@ -27,7 +27,7 @@ const queueDepth = Metric.gauge('queue_depth');
 // v4 pattern: ManagedRuntime creates a long-lived runtime from the layer
 const runtime = ManagedRuntime.make(AppLayer);
 
-// Force layer to build immediately (synchronously) so Sentry initializes at page load
+// Force layer to build immediately (synchronously) so MyTraceLight initializes at page load
 Effect.runSync(runtime.contextEffect);
 
 const runEffect = fn => runtime.runPromise(fn());

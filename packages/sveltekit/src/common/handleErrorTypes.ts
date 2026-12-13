@@ -44,10 +44,10 @@ export type LegacyCaughtErrorInput = {
  * `HandleClientError`, because those types moved from `@sveltejs/kit` to `@sveltejs/kit/hooks`
  * in SvelteKit 3 and neither import path type-checks against both majors.
  */
-export type SentryHandleErrorInput = CaughtErrorInput | LegacyCaughtErrorInput;
+export type MyTraceLightHandleErrorInput = CaughtErrorInput | LegacyCaughtErrorInput;
 
 /** The `handleError` input on the server, where we also read from the request event. */
-export type SentryHandleServerErrorInput = SentryHandleErrorInput & {
+export type MyTraceLightHandleServerErrorInput = MyTraceLightHandleErrorInput & {
   event: {
     route?: { id?: string | null };
     platform?: unknown;
@@ -55,7 +55,7 @@ export type SentryHandleServerErrorInput = SentryHandleErrorInput & {
 };
 
 /** The `handleError` input on the client. */
-export type SentryHandleClientErrorInput = SentryHandleErrorInput & {
+export type MyTraceLightHandleClientErrorInput = MyTraceLightHandleErrorInput & {
   event: unknown;
 };
 
@@ -81,12 +81,12 @@ export function getErrorStatus(error: unknown): number | undefined {
 }
 
 /**
- * Whether an error passed to `handleError` should be sent to Sentry.
+ * Whether an error passed to `handleError` should be sent to MyTraceLight.
  *
  * @param isExpectedLegacyError checks whether a SvelteKit 1.x/2.x error is an expected one. Those
  * versions have no `kind`, and what counts as expected differs between server and client.
  */
-export function shouldCaptureError(input: SentryHandleErrorInput, isExpectedLegacyError: () => boolean): boolean {
+export function shouldCaptureError(input: MyTraceLightHandleErrorInput, isExpectedLegacyError: () => boolean): boolean {
   if (input.kind) {
     return shouldCaptureCaughtError(input);
   }
@@ -97,7 +97,7 @@ export function shouldCaptureError(input: SentryHandleErrorInput, isExpectedLega
 /**
  * The SvelteKit 3+ rule. Every error reaches `handleError` there — including expected ones thrown
  * with `error(...)` and framework errors like 404s, neither of which showed up here on SvelteKit 2.
- * We apply the same rule the rest of the SDK uses for thrown `HttpError`s (see `sendErrorToSentry`):
+ * We apply the same rule the rest of the SDK uses for thrown `HttpError`s (see `sendErrorToMyTraceLight`):
  * 4xx are expected and noisy, 5xx are worth reporting.
  */
 function shouldCaptureCaughtError(input: CaughtErrorInput): boolean {

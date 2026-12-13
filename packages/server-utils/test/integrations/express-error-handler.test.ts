@@ -1,4 +1,4 @@
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 import { isExpressErrorHandled } from '../../src/integrations/express/error-handled';
 // oxlint-disable-next-line typescript/no-deprecated
@@ -10,7 +10,7 @@ function makeErrorData(error: unknown, span?: unknown): HandleChannelContext {
   return { error, _sentrySpan: span } as unknown as HandleChannelContext;
 }
 
-/** Express hands every layer `[req, res, next]`. Sentry reads the request from there and marks it as handled. */
+/** Express hands every layer `[req, res, next]`. MyTraceLight reads the request from there and marks it as handled. */
 function makeLayerErrorData(error: unknown, request: ExpressRequest, span?: unknown): HandleChannelContext {
   return { error, _sentrySpan: span, arguments: [request] } as unknown as HandleChannelContext;
 }
@@ -27,7 +27,7 @@ describe('captureLayerError', () => {
   let captureExceptionSpy: MockInstance;
 
   beforeEach(() => {
-    captureExceptionSpy = vi.spyOn(SentryCore, 'captureException').mockImplementation(() => 'id');
+    captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException').mockImplementation(() => 'id');
   });
 
   afterEach(() => {
@@ -104,7 +104,7 @@ describe('captureLayerError', () => {
 
   it('re-activates the bound layer span so the event is parented to the trace', () => {
     const withActiveSpanSpy = vi
-      .spyOn(SentryCore, 'withActiveSpan')
+      .spyOn(MyTraceLightCore, 'withActiveSpan')
       .mockImplementation((_span, fn) => (fn as () => unknown)(undefined as never) as never);
     const span = { id: 'layer-span' };
     const error = Object.assign(new Error('boom'), { statusCode: 500 });
@@ -118,7 +118,7 @@ describe('captureLayerError', () => {
   });
 
   it('captures without a span when none is bound (e.g. unsampled request)', () => {
-    const withActiveSpanSpy = vi.spyOn(SentryCore, 'withActiveSpan');
+    const withActiveSpanSpy = vi.spyOn(MyTraceLightCore, 'withActiveSpan');
     const error = Object.assign(new Error('boom'), { statusCode: 500 });
 
     captureLayerError(makeErrorData(error), undefined);
@@ -177,7 +177,7 @@ describe('captureLayerError', () => {
       expect(captureExceptionSpy).toHaveBeenCalledTimes(2);
     });
 
-    // TODO: Sentry marks the request, not the error, so only the first error per request is captured. Later errors on the same request are lost.
+    // TODO: MyTraceLight marks the request, not the error, so only the first error per request is captured. Later errors on the same request are lost.
     it.fails('captures a second, distinct error raised on the same request', () => {
       const request = makeRequest();
       const firstError = Object.assign(new Error('first failure'), { statusCode: 400 });
@@ -197,16 +197,16 @@ describe('expressErrorHandler', () => {
   let captureExceptionSpy: MockInstance;
 
   beforeEach(() => {
-    captureExceptionSpy = vi.spyOn(SentryCore, 'captureException').mockImplementation(() => 'event-id');
+    captureExceptionSpy = vi.spyOn(MyTraceLightCore, 'captureException').mockImplementation(() => 'event-id');
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  function makeResponse(): ExpressResponse & { sentry?: string } {
+  function makeResponse(): ExpressResponse & { mytracelight?: string } {
     return { once: () => undefined, removeListener: () => undefined } as unknown as ExpressResponse & {
-      sentry?: string;
+      mytracelight?: string;
     };
   }
 
@@ -226,7 +226,7 @@ describe('expressErrorHandler', () => {
     expect(captureExceptionSpy).toHaveBeenCalledWith(error, {
       mechanism: { type: 'auto.middleware.express', handled: false },
     });
-    expect(res.sentry).toBe('event-id');
+    expect(res.mytracelight).toBe('event-id');
   });
 
   it('does not capture a 4xx error', () => {
@@ -236,7 +236,7 @@ describe('expressErrorHandler', () => {
     expressErrorHandler()(error, makeRequest(), res, vi.fn());
 
     expect(captureExceptionSpy).not.toHaveBeenCalled();
-    expect(res.sentry).toBeUndefined();
+    expect(res.mytracelight).toBeUndefined();
   });
 
   it.each([
@@ -270,14 +270,14 @@ describe('expressErrorHandler', () => {
     expect(next).toHaveBeenCalledExactlyOnceWith(error);
   });
 
-  // TODO: `res.sentry` carries the captured event id, but only this middleware sets it.
-  //  Once the integration captures first, apps reading `res.sentry` get undefined instead of the id.
+  // TODO: `res.mytracelight` carries the captured event id, but only this middleware sets it.
+  //  Once the integration captures first, apps reading `res.mytracelight` get undefined instead of the id.
   it.fails('exposes the event id on the response when the integration captured the error', () => {
     const res = makeResponse();
     const error = Object.assign(new Error('boom'), { statusCode: 500 });
 
     expressErrorHandler()(error, makeHandledRequest(), res, vi.fn());
 
-    expect(res.sentry).toBe('event-id');
+    expect(res.mytracelight).toBe('event-id');
   });
 });

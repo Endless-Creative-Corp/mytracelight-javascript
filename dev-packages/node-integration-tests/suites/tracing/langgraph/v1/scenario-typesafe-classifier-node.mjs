@@ -1,6 +1,6 @@
 import { Annotation, END, START, StateGraph } from '@langchain/langgraph';
 import { TypeSafeClassifier } from '@langchain/typesafe';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 
 // Answer in-process through the classifier's `fetch` option, so no mock server is needed.
 async function mockTypeSafeFetch() {
@@ -23,7 +23,7 @@ async function run() {
 
   const State = Annotation.Root({ ticket: Annotation(), urgent: Annotation() });
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     const graph = new StateGraph(State)
       .addNode('triage', async state => ({ urgent: (await classifier.invoke(state.ticket)).nouls.urgent.noul }))
       .addEdge(START, 'triage')

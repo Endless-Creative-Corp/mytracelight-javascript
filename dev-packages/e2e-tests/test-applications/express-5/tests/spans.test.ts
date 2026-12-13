@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForStreamedSpan, getSpanOp, collectStreamedSpansUntilSegment } from '@sentry-internal/test-utils';
+import { waitForStreamedSpan, getSpanOp, collectStreamedSpansUntilSegment } from '@mytracelight-internal/test-utils';
 import { RUNTIME } from './constants';
 
 test('Sends an API route span', async ({ baseURL }) => {
@@ -41,7 +41,7 @@ test('Sends an API route span', async ({ baseURL }) => {
         'http.request.header.sec-fetch-mode': { value: ['cors'], type: 'array' },
         'http.request.header.user-agent': { value: ['node'], type: 'array' },
         'sentry.kind': { value: 'server', type: 'string' },
-        // On Cloudflare, `withSentry` creates the `http.server` span from the worker's `Request`, not from `node:http`.
+        // On Cloudflare, `withMyTraceLight` creates the `http.server` span from the worker's `Request`, not from `node:http`.
         // Known defect: the span has no `http.response.status_text`.
         ...(RUNTIME === 'cloudflare'
           ? {

@@ -21,15 +21,15 @@ import {
   GEN_AI_USAGE_TOTAL_TOKENS,
 } from '@sentry/conventions/attributes';
 import { GEN_AI_DECIDE, GEN_AI_INVOKE_AGENT } from '@sentry/conventions/op';
-import { getClient, getMainCarrier, setCurrentClient, spanToStaticSpanJSON } from '@sentry/core';
-import type { Span } from '@sentry/core';
+import { getClient, getMainCarrier, setCurrentClient, spanToStaticSpanJSON } from '@mytracelight/core';
+import type { Span } from '@mytracelight/core';
 import { instrumentGoogleGenAIClient } from '../../../../src/ai/google-genai';
 import { getDefaultTestClientOptions, TestClient } from '../../../mocks/client';
 
 function setupClient(traceLifecycle: 'static' | 'stream'): Span[] {
   const client = new TestClient(
     getDefaultTestClientOptions({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       tracesSampleRate: 1,
       traceLifecycle,
     }),
@@ -44,11 +44,11 @@ function setupClient(traceLifecycle: 'static' | 'stream'): Span[] {
 
 describe('instrumentGoogleGenAIClient span names', () => {
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   afterEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   function fakeClient(): {
@@ -164,11 +164,11 @@ async function drain(stream: AsyncIterable<unknown>): Promise<void> {
 
 describe('instrumentGoogleGenAIClient chat config propagation', () => {
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   afterEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   it('reports the chat config on chat.sendMessage() spans', async () => {
@@ -325,11 +325,11 @@ describe('instrumentGoogleGenAIClient chat config propagation', () => {
 
 describe('instrumentGoogleGenAIClient decisions.create', () => {
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   afterEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   const DECISION_REQUEST = {
@@ -433,11 +433,11 @@ describe('instrumentGoogleGenAIClient decisions.create', () => {
 
 describe('instrumentGoogleGenAIClient interactions.create', () => {
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   afterEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   const USAGE = { total_input_tokens: 10, total_output_tokens: 6, total_tokens: 16 };

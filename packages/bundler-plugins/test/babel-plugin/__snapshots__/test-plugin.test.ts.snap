@@ -14,8 +14,8 @@ const AssignedF = Fragment; // ← This uses the destructured Fragment from MyRe
 export default function TestComponent() {
   return /*#__PURE__*/React.createElement("div", {
     className: "container",
-    "data-sentry-component": "TestComponent",
-    "data-sentry-source-file": "filename-test.js"
+    "data-mytracelight-component": "TestComponent",
+    "data-mytracelight-source-file": "filename-test.js"
   }, /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", null, "JSX Fragment content")), /*#__PURE__*/React.createElement(ImportedF, null, /*#__PURE__*/React.createElement("span", null, "Imported alias content")), /*#__PURE__*/React.createElement(DestructuredF, null, /*#__PURE__*/React.createElement("span", null, "Destructured content")), /*#__PURE__*/React.createElement(Fragment, null, /*#__PURE__*/React.createElement("span", null, "Namespace destructured content")), /*#__PURE__*/React.createElement(AssignedF, null, /*#__PURE__*/React.createElement("span", null, "Variable assigned content")), /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", null, "React.Fragment content")), /*#__PURE__*/React.createElement(MyReact.Fragment, null, /*#__PURE__*/React.createElement("span", null, "Namespace Fragment content")));
 }"
 `;
@@ -27,12 +27,12 @@ function TestComponent() {
   const F = OriginalF;
 
   // Use Fragment alias - should be ignored
-  return /*#__PURE__*/React.createElement(F, null, /*#__PURE__*/React.createElement("div", null, "This should NOT have data-sentry-element (Fragment)"));
+  return /*#__PURE__*/React.createElement(F, null, /*#__PURE__*/React.createElement("div", null, "This should NOT have data-mytracelight-element (Fragment)"));
 }
 function AnotherComponent() {
   // Different component with same alias name in different function scope
   const F = OtherComponent;
-  return /*#__PURE__*/React.createElement(F, null, /*#__PURE__*/React.createElement("div", null, "This SHOULD have data-sentry-element (not Fragment)"));
+  return /*#__PURE__*/React.createElement(F, null, /*#__PURE__*/React.createElement("div", null, "This SHOULD have data-mytracelight-element (not Fragment)"));
 }"
 `;
 
@@ -76,8 +76,8 @@ const {
 } = MyReact;
 export default function TestComponent() {
   return /*#__PURE__*/React.createElement("div", {
-    "data-sentry-component": "TestComponent",
-    "data-sentry-source-file": "filename-test.js"
+    "data-mytracelight-component": "TestComponent",
+    "data-mytracelight-source-file": "filename-test.js"
   }, /*#__PURE__*/React.createElement(Fragment, null, /*#__PURE__*/React.createElement("span", null, "Regular destructured")), /*#__PURE__*/React.createElement(AliasedFrag, null, /*#__PURE__*/React.createElement("p", null, "Aliased destructured")));
 }"
 `;
@@ -161,8 +161,8 @@ exports[`Fragment Detection > ignores multiple fragment patterns in same file 1`
 const MyFragment = Fragment;
 export default function TestComponent() {
   return /*#__PURE__*/React.createElement("div", {
-    "data-sentry-component": "TestComponent",
-    "data-sentry-source-file": "filename-test.js"
+    "data-mytracelight-component": "TestComponent",
+    "data-mytracelight-source-file": "filename-test.js"
   }, /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", null, "JSX Fragment content")), /*#__PURE__*/React.createElement(Fragment, null, /*#__PURE__*/React.createElement("span", null, "Direct Fragment content")), /*#__PURE__*/React.createElement(MyFragment, null, /*#__PURE__*/React.createElement("p", null, "Variable Fragment content")), /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("h1", null, "React.Fragment content")));
 }"
 `;
@@ -178,8 +178,8 @@ exports[`Fragment Detection > works with annotate-fragments option enabled 1`] =
 "import { Fragment as F } from 'react';
 export default function TestComponent() {
   return /*#__PURE__*/React.createElement(F, null, /*#__PURE__*/React.createElement("div", {
-    "data-sentry-component": "TestComponent",
-    "data-sentry-source-file": "filename-test.js"
+    "data-mytracelight-component": "TestComponent",
+    "data-mytracelight-source-file": "filename-test.js"
   }, "Content"));
 }"
 `;
@@ -188,7 +188,7 @@ exports[`arrow snapshot matches 1`] = `
 "import React, { Component } from 'react';
 const componentName = () => {
   return /*#__PURE__*/React.createElement("div", {
-    "data-sentry-component": "componentName"
+    "data-mytracelight-component": "componentName"
   }, /*#__PURE__*/React.createElement("h1", null, "Hello world"));
 };
 export default componentName;"
@@ -229,7 +229,7 @@ export default componentName;"
 exports[`arrow-noreturn snapshot matches 1`] = `
 "import React, { Component } from 'react';
 const componentName = () => /*#__PURE__*/React.createElement("div", {
-  "data-sentry-component": "componentName"
+  "data-mytracelight-component": "componentName"
 }, /*#__PURE__*/React.createElement("h1", null, "Hello world"));
 export default componentName;"
 `;
@@ -237,8 +237,8 @@ export default componentName;"
 exports[`arrow-noreturn-annotate-fragment snapshot matches 1`] = `
 "import React, { Component, Fragment } from 'react';
 const componentName = () => /*#__PURE__*/React.createElement(Fragment, null, /*#__PURE__*/React.createElement("h1", {
-  "data-sentry-component": "componentName",
-  "data-sentry-source-file": "filename-test.js"
+  "data-mytracelight-component": "componentName",
+  "data-mytracelight-source-file": "filename-test.js"
 }, "Hello world"));
 export default componentName;"
 `;
@@ -246,8 +246,8 @@ export default componentName;"
 exports[`arrow-noreturn-annotate-fragment-no-whitespace snapshot matches 1`] = `
 "import React, { Component, Fragment } from 'react';
 const componentName = () => /*#__PURE__*/React.createElement(Fragment, null, /*#__PURE__*/React.createElement("h1", {
-  "data-sentry-component": "componentName",
-  "data-sentry-source-file": "filename-test.js"
+  "data-mytracelight-component": "componentName",
+  "data-mytracelight-source-file": "filename-test.js"
 }, "Hello world"), /*#__PURE__*/React.createElement("h1", null, "Hola Sol"));
 export default componentName;"
 `;
@@ -255,8 +255,8 @@ export default componentName;"
 exports[`arrow-noreturn-annotate-fragment-once snapshot matches 1`] = `
 "import React, { Component, Fragment } from 'react';
 const componentName = () => /*#__PURE__*/React.createElement(Fragment, null, /*#__PURE__*/React.createElement("h1", {
-  "data-sentry-component": "componentName",
-  "data-sentry-source-file": "filename-test.js"
+  "data-mytracelight-component": "componentName",
+  "data-mytracelight-source-file": "filename-test.js"
 }, "Hello world"), /*#__PURE__*/React.createElement("h1", null, "Hola Sol"));
 export default componentName;"
 `;
@@ -264,8 +264,8 @@ export default componentName;"
 exports[`arrow-noreturn-annotate-react-fragment snapshot matches 1`] = `
 "import React, { Component } from 'react';
 const componentName = () => /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("h1", {
-  "data-sentry-component": "componentName",
-  "data-sentry-source-file": "filename-test.js"
+  "data-mytracelight-component": "componentName",
+  "data-mytracelight-source-file": "filename-test.js"
 }, "Hello world"));
 export default componentName;"
 `;
@@ -273,8 +273,8 @@ export default componentName;"
 exports[`arrow-noreturn-annotate-shorthand-fragment snapshot matches 1`] = `
 "import React, { Component } from 'react';
 const componentName = () => /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("h1", {
-  "data-sentry-component": "componentName",
-  "data-sentry-source-file": "filename-test.js"
+  "data-mytracelight-component": "componentName",
+  "data-mytracelight-source-file": "filename-test.js"
 }, "Hello world"));
 export default componentName;"
 `;
@@ -324,7 +324,7 @@ exports[`component snapshot matches 1`] = `
 class componentName extends Component {
   render() {
     return /*#__PURE__*/React.createElement("div", {
-      "data-sentry-component": "componentName"
+      "data-mytracelight-component": "componentName"
     }, /*#__PURE__*/React.createElement("h1", null, "Hello world"));
   }
 }
@@ -346,8 +346,8 @@ exports[`component-annotate-react-fragment snapshot matches 1`] = `
 class componentName extends Component {
   render() {
     return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("h1", {
-      "data-sentry-component": "componentName",
-      "data-sentry-source-file": "filename-test.js"
+      "data-mytracelight-component": "componentName",
+      "data-mytracelight-source-file": "filename-test.js"
     }, "Hello world"));
   }
 }
@@ -359,8 +359,8 @@ exports[`component-annotate-shorthand-fragment snapshot matches 1`] = `
 class componentName extends Component {
   render() {
     return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("h1", {
-      "data-sentry-component": "componentName",
-      "data-sentry-source-file": "filename-test.js"
+      "data-mytracelight-component": "componentName",
+      "data-mytracelight-source-file": "filename-test.js"
     }, "Hello world"));
   }
 }
@@ -412,11 +412,11 @@ exports[`handles nested member expressions in component names 1`] = `
 import { Components } from 'my-ui-library';
 export default function TestComponent() {
   return /*#__PURE__*/React.createElement("div", {
-    "data-sentry-component": "TestComponent",
-    "data-sentry-source-file": "filename-test.js"
+    "data-mytracelight-component": "TestComponent",
+    "data-mytracelight-source-file": "filename-test.js"
   }, /*#__PURE__*/React.createElement(Components.UI.Button, null, "Click me"), /*#__PURE__*/React.createElement(Components.UI.Card.Header, {
-    "data-sentry-element": "Components.UI.Card.Header",
-    "data-sentry-source-file": "filename-test.js"
+    "data-mytracelight-element": "Components.UI.Card.Header",
+    "data-mytracelight-source-file": "filename-test.js"
   }, "Title"));
 }"
 `;
@@ -425,8 +425,8 @@ exports[`handles ternary operation returned by function body 1`] = `
 "const maybeTrue = Math.random() > 0.5;
 export default function componentName() {
   return maybeTrue ? '' : /*#__PURE__*/React.createElement(SubComponent, {
-    "data-sentry-element": "SubComponent",
-    "data-sentry-component": "componentName"
+    "data-mytracelight-element": "SubComponent",
+    "data-mytracelight-component": "componentName"
   });
 }"
 `;
@@ -436,14 +436,14 @@ exports[`ignores components with member expressions when in ignoredComponents 1`
 import { Tab } from '@headlessui/react';
 export default function TestComponent() {
   return /*#__PURE__*/React.createElement("div", {
-    "data-sentry-component": "TestComponent",
-    "data-sentry-source-file": "filename-test.js"
+    "data-mytracelight-component": "TestComponent",
+    "data-mytracelight-source-file": "filename-test.js"
   }, /*#__PURE__*/React.createElement(Tab.Group, null, /*#__PURE__*/React.createElement(Tab.List, null, /*#__PURE__*/React.createElement(Tab, {
-    "data-sentry-element": "Tab",
-    "data-sentry-source-file": "filename-test.js"
+    "data-mytracelight-element": "Tab",
+    "data-mytracelight-source-file": "filename-test.js"
   }, "Tab 1"), /*#__PURE__*/React.createElement(Tab, {
-    "data-sentry-element": "Tab",
-    "data-sentry-source-file": "filename-test.js"
+    "data-mytracelight-element": "Tab",
+    "data-mytracelight-source-file": "filename-test.js"
   }, "Tab 2")), /*#__PURE__*/React.createElement(Tab.Panels, null, /*#__PURE__*/React.createElement(Tab.Panel, null, "Content 1"), /*#__PURE__*/React.createElement(Tab.Panel, null, "Content 2"))));
 }"
 `;
@@ -462,7 +462,7 @@ exports[`option-attribute snapshot matches 1`] = `
 "import React, { Component } from 'react';
 const componentName = () => {
   return /*#__PURE__*/React.createElement("div", {
-    "data-sentry-component": "componentName"
+    "data-mytracelight-component": "componentName"
   }, /*#__PURE__*/React.createElement("h1", null, "Hello world"));
 };
 export default componentName;"
@@ -472,7 +472,7 @@ exports[`option-format snapshot matches 1`] = `
 "import React, { Component } from 'react';
 const componentName = () => {
   return /*#__PURE__*/React.createElement("div", {
-    "data-sentry-component": "componentName"
+    "data-mytracelight-component": "componentName"
   }, /*#__PURE__*/React.createElement("h1", null, "Hello world"));
 };
 export default componentName;"
@@ -483,7 +483,7 @@ exports[`pure snapshot matches 1`] = `
 class PureComponentName extends React.PureComponent {
   render() {
     return /*#__PURE__*/React.createElement("div", {
-      "data-sentry-component": "PureComponentName"
+      "data-mytracelight-component": "PureComponentName"
     }, /*#__PURE__*/React.createElement("h1", null, "Hello world"));
   }
 }
@@ -495,8 +495,8 @@ exports[`pure-native snapshot matches 1`] = `
 class PureComponentName extends React.PureComponent {
   render() {
     return /*#__PURE__*/React.createElement("div", {
-      dataSentryComponent: "PureComponentName",
-      dataSentrySourceFile: "filename-test.js"
+      dataMyTraceLightComponent: "PureComponentName",
+      dataMyTraceLightSourceFile: "filename-test.js"
     }, /*#__PURE__*/React.createElement("h1", null, "Hello world"));
   }
 }
@@ -537,14 +537,14 @@ exports[`rawfunction snapshot matches 1`] = `
 "import React, { Component } from 'react';
 function SubComponent() {
   return /*#__PURE__*/React.createElement("div", {
-    "data-sentry-component": "SubComponent"
+    "data-mytracelight-component": "SubComponent"
   }, "Sub");
 }
 const componentName = () => {
   return /*#__PURE__*/React.createElement("div", {
-    "data-sentry-component": "componentName"
+    "data-mytracelight-component": "componentName"
   }, /*#__PURE__*/React.createElement(SubComponent, {
-    "data-sentry-element": "SubComponent"
+    "data-mytracelight-element": "SubComponent"
   }));
 };
 export default componentName;"
@@ -557,8 +557,8 @@ function SubComponent() {
 }
 const componentName = () => {
   return /*#__PURE__*/React.createElement(Fragment, null, /*#__PURE__*/React.createElement(SubComponent, {
-    "data-sentry-element": "SubComponent",
-    "data-sentry-component": "componentName"
+    "data-mytracelight-element": "SubComponent",
+    "data-mytracelight-component": "componentName"
   }));
 };
 export default componentName;"
@@ -571,8 +571,8 @@ function SubComponent() {
 }
 const componentName = () => {
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(SubComponent, {
-    "data-sentry-element": "SubComponent",
-    "data-sentry-component": "componentName"
+    "data-mytracelight-element": "SubComponent",
+    "data-mytracelight-component": "componentName"
   }));
 };
 export default componentName;"
@@ -585,8 +585,8 @@ function SubComponent() {
 }
 const componentName = () => {
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(SubComponent, {
-    "data-sentry-element": "SubComponent",
-    "data-sentry-component": "componentName"
+    "data-mytracelight-element": "SubComponent",
+    "data-mytracelight-component": "componentName"
   }));
 };
 export default componentName;"
@@ -599,7 +599,7 @@ function SubComponent() {
 }
 const componentName = () => {
   return /*#__PURE__*/React.createElement(Fragment, null, /*#__PURE__*/React.createElement(SubComponent, {
-    "data-sentry-element": "SubComponent"
+    "data-mytracelight-element": "SubComponent"
   }));
 };
 export default componentName;"
@@ -612,7 +612,7 @@ function SubComponent() {
 }
 const componentName = () => {
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(SubComponent, {
-    "data-sentry-element": "SubComponent"
+    "data-mytracelight-element": "SubComponent"
   }));
 };
 export default componentName;"
@@ -625,7 +625,7 @@ function SubComponent() {
 }
 const componentName = () => {
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(SubComponent, {
-    "data-sentry-element": "SubComponent"
+    "data-mytracelight-element": "SubComponent"
   }));
 };
 export default componentName;"
@@ -648,9 +648,9 @@ class Bananas extends Component {
         marginTop: 10
       },
       fsClass: "test-class",
-      dataSentryElement: "Image",
-      dataSentryComponent: "Bananas",
-      dataSentrySourceFile: "filename-test.js"
+      dataMyTraceLightElement: "Image",
+      dataMyTraceLightComponent: "Bananas",
+      dataMyTraceLightSourceFile: "filename-test.js"
     });
   }
 }
@@ -666,9 +666,9 @@ class PizzaTranslator extends Component {
       style: {
         padding: 10
       },
-      dataSentryElement: "View",
-      dataSentryComponent: "PizzaTranslator",
-      dataSentrySourceFile: "filename-test.js"
+      dataMyTraceLightElement: "View",
+      dataMyTraceLightComponent: "PizzaTranslator",
+      dataMyTraceLightSourceFile: "filename-test.js"
     }, /*#__PURE__*/React.createElement(TextInput, {
       style: {
         backgroundColor: '#000',
@@ -681,36 +681,36 @@ class PizzaTranslator extends Component {
         text
       }),
       value: this.state.text,
-      dataSentryElement: "TextInput",
-      dataSentrySourceFile: "filename-test.js"
+      dataMyTraceLightElement: "TextInput",
+      dataMyTraceLightSourceFile: "filename-test.js"
     }), /*#__PURE__*/React.createElement(Text, {
       style: {
         padding: 10,
         fontSize: 42
       },
-      dataSentryElement: "Text",
-      dataSentrySourceFile: "filename-test.js"
+      dataMyTraceLightElement: "Text",
+      dataMyTraceLightSourceFile: "filename-test.js"
     }, this.state.text.split(' ').map(word => word && '🍕').join(' ')));
   }
 }
 export default function App() {
   return /*#__PURE__*/React.createElement(View, {
     style: styles.container,
-    dataSentryElement: "View",
-    dataSentryComponent: "App",
-    dataSentrySourceFile: "filename-test.js"
+    dataMyTraceLightElement: "View",
+    dataMyTraceLightComponent: "App",
+    dataMyTraceLightSourceFile: "filename-test.js"
   }, /*#__PURE__*/React.createElement(Text, {
     style: {
       color: '#eee'
     },
-    dataSentryElement: "Text",
-    dataSentrySourceFile: "filename-test.js"
+    dataMyTraceLightElement: "Text",
+    dataMyTraceLightSourceFile: "filename-test.js"
   }, "FullStory ReactNative testing app"), /*#__PURE__*/React.createElement(Bananas, {
-    dataSentryElement: "Bananas",
-    dataSentrySourceFile: "filename-test.js"
+    dataMyTraceLightElement: "Bananas",
+    dataMyTraceLightSourceFile: "filename-test.js"
   }), /*#__PURE__*/React.createElement(PizzaTranslator, {
-    dataSentryElement: "PizzaTranslator",
-    dataSentrySourceFile: "filename-test.js"
+    dataMyTraceLightElement: "PizzaTranslator",
+    dataMyTraceLightSourceFile: "filename-test.js"
   }));
 }
 const styles = StyleSheet.create({
@@ -730,9 +730,9 @@ exports[`unknown-element snapshot matches 1`] = `
 class componentName extends Component {
   render() {
     return /*#__PURE__*/React.createElement("bogus", {
-      "data-sentry-element": "bogus",
-      "data-sentry-component": "componentName",
-      "data-sentry-source-file": "filename-test.js"
+      "data-mytracelight-element": "bogus",
+      "data-mytracelight-component": "componentName",
+      "data-mytracelight-source-file": "filename-test.js"
     }, /*#__PURE__*/React.createElement("h1", null, "A"));
   }
 }

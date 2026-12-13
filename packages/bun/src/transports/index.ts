@@ -1,8 +1,8 @@
-import type { BaseTransportOptions, Transport, TransportMakeRequestResponse, TransportRequest } from '@sentry/core';
-import { createTransport, suppressTracing } from '@sentry/core';
+import type { BaseTransportOptions, Transport, TransportMakeRequestResponse, TransportRequest } from '@mytracelight/core';
+import { createTransport, suppressTracing } from '@mytracelight/core';
 
 /**
- * Creates a Transport that uses the Fetch API to send events to Sentry.
+ * Creates a Transport that uses the Fetch API to send events to MyTraceLight.
  */
 export function makeFetchTransport(options: BaseTransportOptions): Transport {
   function makeRequest(request: TransportRequest): PromiseLike<TransportMakeRequestResponse> {

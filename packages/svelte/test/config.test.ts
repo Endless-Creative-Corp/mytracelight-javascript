@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { withSentryConfig } from '../src/config';
+import { withMyTraceLightConfig } from '../src/config';
 import { componentTrackingPreprocessor, FIRST_PASS_COMPONENT_TRACKING_PREPROC_ID } from '../src/preprocessors';
-import type { SentryPreprocessorGroup, SentrySvelteConfigOptions, SvelteConfig } from '../src/types';
+import type { MyTraceLightPreprocessorGroup, MyTraceLightSvelteConfigOptions, SvelteConfig } from '../src/types';
 
-describe('withSentryConfig', () => {
+describe('withMyTraceLightConfig', () => {
   it.each([
     [
       'no preprocessors specified',
@@ -32,7 +32,7 @@ describe('withSentryConfig', () => {
       },
     ],
   ])('adds our preprocessors by default to the provided svelte config with %s', (_, originalConfig: SvelteConfig) => {
-    const wrappedConfig = withSentryConfig(originalConfig);
+    const wrappedConfig = withMyTraceLightConfig(originalConfig);
     const originalPreprocs = originalConfig.preprocess;
     const originalNumberOfPreprocs = originalPreprocs
       ? Array.isArray(originalPreprocs)
@@ -43,21 +43,21 @@ describe('withSentryConfig', () => {
     expect(Array.isArray(wrappedConfig.preprocess)).toBe(true);
     expect(wrappedConfig).toEqual({ ...originalConfig, preprocess: expect.any(Array) });
     expect(wrappedConfig.preprocess).toHaveLength(originalNumberOfPreprocs + 1);
-    expect((wrappedConfig.preprocess as SentryPreprocessorGroup[])[0]?.sentryId).toEqual(
+    expect((wrappedConfig.preprocess as MyTraceLightPreprocessorGroup[])[0]?.mytracelightId).toEqual(
       FIRST_PASS_COMPONENT_TRACKING_PREPROC_ID,
     );
   });
 
-  it("doesn't add Sentry preprocessors that were already added by the users", () => {
-    const sentryPreproc = componentTrackingPreprocessor();
+  it("doesn't add MyTraceLight preprocessors that were already added by the users", () => {
+    const mytracelightPreproc = componentTrackingPreprocessor();
     const originalConfig = {
       compilerOptions: {
         enableSourcemap: true,
       },
-      preprocess: sentryPreproc,
+      preprocess: mytracelightPreproc,
     };
 
-    const wrappedConfig = withSentryConfig(originalConfig);
+    const wrappedConfig = withMyTraceLightConfig(originalConfig);
 
     expect(wrappedConfig).toEqual({ ...originalConfig });
   });
@@ -69,7 +69,7 @@ describe('withSentryConfig', () => {
       },
     };
 
-    const wrappedConfig = withSentryConfig(withSentryConfig(withSentryConfig(originalConfig)));
+    const wrappedConfig = withMyTraceLightConfig(withMyTraceLightConfig(withMyTraceLightConfig(originalConfig)));
 
     expect(wrappedConfig).toEqual({ ...originalConfig, preprocess: expect.any(Array) });
     expect(wrappedConfig.preprocess).toHaveLength(1);
@@ -83,8 +83,8 @@ describe('withSentryConfig', () => {
       preprocess: [{}],
     };
 
-    const sentryOptions: SentrySvelteConfigOptions = { componentTracking: { trackComponents: false } };
-    const wrappedConfig = withSentryConfig(originalConfig, sentryOptions);
+    const mytracelightOptions: MyTraceLightSvelteConfigOptions = { componentTracking: { trackComponents: false } };
+    const wrappedConfig = withMyTraceLightConfig(originalConfig, mytracelightOptions);
 
     expect(wrappedConfig).toEqual(originalConfig);
   });

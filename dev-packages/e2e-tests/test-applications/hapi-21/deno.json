@@ -1,6 +1,6 @@
 {
   "imports": {
-    "@sentry/deno/import": "./node_modules/@sentry/deno/build/import.mjs"
+    "@mytracelight/deno/import": "./node_modules/@mytracelight/deno/build/import.mjs"
   },
   "nodeModulesDir": "manual",
   "unstable": ["sloppy-imports"]

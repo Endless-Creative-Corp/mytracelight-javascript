@@ -1,19 +1,19 @@
 import { SENTRY_SEGMENT_NAME_SOURCE, SENTRY_OP, SENTRY_ORIGIN, URL_PATH } from '@sentry/conventions/attributes';
-import type { Client, Event } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
-import { NodeClient, setCurrentClient } from '@sentry/node';
+import type { Client, Event } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
+import { NodeClient, setCurrentClient } from '@mytracelight/node';
 import type { Load, ServerLoad } from '@sveltejs/kit';
 import { error, redirect } from '@sveltejs/kit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { wrapLoadWithSentry, wrapServerLoadWithSentry } from '../../src/server-common/load';
+import { wrapLoadWithMyTraceLight, wrapServerLoadWithMyTraceLight } from '../../src/server-common/load';
 import { createTrackedLoadEvent, getDefaultNodeClientOptions } from '../utils';
 
-const mockCaptureException = vi.spyOn(SentryCore, 'captureException').mockImplementation(() => 'xx');
+const mockCaptureException = vi.spyOn(MyTraceLightCore, 'captureException').mockImplementation(() => 'xx');
 
 const mockStartSpan = vi.fn();
 
-vi.mock('@sentry/core', async () => {
-  const original = (await vi.importActual('@sentry/core')) as any;
+vi.mock('@mytracelight/core', async () => {
+  const original = (await vi.importActual('@mytracelight/core')) as any;
   return {
     ...original,
     startSpan: (...args: unknown[]) => {
@@ -76,9 +76,9 @@ afterEach(() => {
 });
 
 describe.each([
-  ['wrapLoadWithSentry', wrapLoadWithSentry],
-  ['wrapServerLoadWithSentry', wrapServerLoadWithSentry],
-])('Common functionality of load wrappers (%s) ', (_, sentryLoadWrapperFn) => {
+  ['wrapLoadWithMyTraceLight', wrapLoadWithMyTraceLight],
+  ['wrapServerLoadWithMyTraceLight', wrapServerLoadWithMyTraceLight],
+])('Common functionality of load wrappers (%s) ', (_, mytracelightLoadWrapperFn) => {
   it('calls captureException', async () => {
     async function load({ params }) {
       return {
@@ -86,7 +86,7 @@ describe.each([
       };
     }
 
-    const wrappedLoad = wrapLoadWithSentry(load);
+    const wrappedLoad = wrapLoadWithMyTraceLight(load);
     const res = wrappedLoad(getLoadArgs());
     await expect(res).rejects.toThrow();
 
@@ -113,7 +113,7 @@ describe.each([
         throw error(code, { message: params.id });
       }
 
-      const wrappedLoad = wrapLoadWithSentry(load);
+      const wrappedLoad = wrapLoadWithMyTraceLight(load);
       const res = wrappedLoad(getLoadArgs());
       await expect(res).rejects.toThrow();
 
@@ -126,7 +126,7 @@ describe.each([
       throw redirect(300, 'other/route');
     }
 
-    const wrappedLoad = wrapLoadWithSentry(load);
+    const wrappedLoad = wrapLoadWithMyTraceLight(load);
     const res = wrappedLoad(getLoadArgs());
     await expect(res).rejects.toThrow();
 
@@ -140,7 +140,7 @@ describe.each([
       };
     }
 
-    const wrappedLoad = sentryLoadWrapperFn(load);
+    const wrappedLoad = mytracelightLoadWrapperFn(load);
     const res = wrappedLoad(getServerOnlyArgs());
     await expect(res).rejects.toThrow();
 
@@ -150,7 +150,7 @@ describe.each([
     });
   });
 });
-describe('wrapLoadWithSentry calls `startSpan`', () => {
+describe('wrapLoadWithMyTraceLight calls `startSpan`', () => {
   async function load({ params }): Promise<ReturnType<Load>> {
     return {
       post: params.id,
@@ -158,7 +158,7 @@ describe('wrapLoadWithSentry calls `startSpan`', () => {
   }
 
   it('with the context of the universal load function', async () => {
-    const wrappedLoad = wrapLoadWithSentry(load);
+    const wrappedLoad = wrapLoadWithMyTraceLight(load);
     await wrappedLoad(getLoadArgs());
 
     expect(mockStartSpan).toHaveBeenCalledTimes(1);
@@ -179,7 +179,7 @@ describe('wrapLoadWithSentry calls `startSpan`', () => {
   });
 
   it('falls back to the raw url if `event.route.id` is not available', async () => {
-    const wrappedLoad = wrapLoadWithSentry(load);
+    const wrappedLoad = wrapLoadWithMyTraceLight(load);
     await wrappedLoad(getLoadArgsWithoutRoute());
 
     expect(mockStartSpan).toHaveBeenCalledTimes(1);
@@ -199,14 +199,14 @@ describe('wrapLoadWithSentry calls `startSpan`', () => {
   });
 
   it("doesn't wrap load more than once if the wrapper was applied multiple times", async () => {
-    const wrappedLoad = wrapLoadWithSentry(wrapLoadWithSentry(wrapLoadWithSentry(load)));
+    const wrappedLoad = wrapLoadWithMyTraceLight(wrapLoadWithMyTraceLight(wrapLoadWithMyTraceLight(load)));
     await wrappedLoad(getLoadArgs());
 
     expect(mockStartSpan).toHaveBeenCalledTimes(1);
   });
 });
 
-describe('wrapServerLoadWithSentry calls `startSpan`', () => {
+describe('wrapServerLoadWithMyTraceLight calls `startSpan`', () => {
   async function serverLoad({ params }): Promise<ReturnType<ServerLoad>> {
     return {
       post: params.id,
@@ -214,7 +214,7 @@ describe('wrapServerLoadWithSentry calls `startSpan`', () => {
   }
 
   beforeEach(() => {
-    SentryCore.getMainCarrier().__SENTRY__ = undefined;
+    MyTraceLightCore.getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   let client: NodeClient;
@@ -230,7 +230,7 @@ describe('wrapServerLoadWithSentry calls `startSpan`', () => {
         txnEvents.push(evt);
         return evt;
       },
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       release: '8.0.0',
       debug: true,
     });
@@ -246,7 +246,7 @@ describe('wrapServerLoadWithSentry calls `startSpan`', () => {
     const event = getServerOnlyArgs();
     // @ts-expect-error - this is fine (just tests here)
     delete event.route;
-    const wrappedLoad = wrapServerLoadWithSentry(serverLoad);
+    const wrappedLoad = wrapServerLoadWithMyTraceLight(serverLoad);
     await wrappedLoad(event);
 
     await client.flush();
@@ -274,7 +274,7 @@ describe('wrapServerLoadWithSentry calls `startSpan`', () => {
   });
 
   it("doesn't wrap server load more than once if the wrapper was applied multiple times", async () => {
-    const wrappedLoad = wrapServerLoadWithSentry(wrapServerLoadWithSentry(serverLoad));
+    const wrappedLoad = wrapServerLoadWithMyTraceLight(wrapServerLoadWithMyTraceLight(serverLoad));
     await wrappedLoad(getServerOnlyArgs());
 
     expect(mockStartSpan).toHaveBeenCalledTimes(1);
@@ -293,7 +293,7 @@ describe('wrapServerLoadWithSentry calls `startSpan`', () => {
       get: proxyFn,
     });
 
-    const wrappedLoad = wrapServerLoadWithSentry(serverLoad);
+    const wrappedLoad = wrapServerLoadWithMyTraceLight(serverLoad);
     await wrappedLoad(event);
 
     expect(mockStartSpan).toHaveBeenCalledTimes(1);
@@ -317,7 +317,7 @@ describe('wrapServerLoadWithSentry calls `startSpan`', () => {
       untrack,
     };
 
-    const wrappedLoad = wrapServerLoadWithSentry(serverLoad);
+    const wrappedLoad = wrapServerLoadWithMyTraceLight(serverLoad);
     await wrappedLoad(eventWithUntrack);
 
     expect(untrack).toHaveBeenCalledTimes(2);
@@ -334,13 +334,13 @@ describe('wrapServerLoadWithSentry calls `startSpan`', () => {
 });
 
 describe.each([
-  ['wrapLoadWithSentry', wrapLoadWithSentry],
-  ['wrapServerLoadWithSentry', wrapServerLoadWithSentry],
-])('%s with untrack (SvelteKit 2+)', (_, sentryLoadWrapperFn) => {
+  ['wrapLoadWithMyTraceLight', wrapLoadWithMyTraceLight],
+  ['wrapServerLoadWithMyTraceLight', wrapServerLoadWithMyTraceLight],
+])('%s with untrack (SvelteKit 2+)', (_, mytracelightLoadWrapperFn) => {
   it("doesn't add route or url dependencies to the load function", async () => {
     const { event, trackedReads } = createTrackedLoadEvent(getServerOnlyArgs());
 
-    const wrappedLoad = sentryLoadWrapperFn(() => ({}));
+    const wrappedLoad = mytracelightLoadWrapperFn(() => ({}));
     await wrappedLoad(event);
 
     expect(trackedReads).toEqual([]);
@@ -356,7 +356,7 @@ describe.each([
   it('still tracks url reads made by the load function itself', async () => {
     const { event, trackedReads } = createTrackedLoadEvent(getServerOnlyArgs());
 
-    const wrappedLoad = sentryLoadWrapperFn(({ url }: { url: URL }) => ({ path: url.pathname }));
+    const wrappedLoad = mytracelightLoadWrapperFn(({ url }: { url: URL }) => ({ path: url.pathname }));
     await wrappedLoad(event);
 
     expect(trackedReads).toEqual(['url.pathname']);
@@ -365,13 +365,13 @@ describe.each([
 
 describe('with span streaming enabled', () => {
   beforeEach(() => {
-    vi.spyOn(SentryCore, 'getClient').mockImplementation(
+    vi.spyOn(MyTraceLightCore, 'getClient').mockImplementation(
       () => ({ getOptions: () => ({ traceLifecycle: 'stream' }) }) as unknown as Client,
     );
   });
 
   afterEach(() => {
-    vi.mocked(SentryCore.getClient).mockRestore();
+    vi.mocked(MyTraceLightCore.getClient).mockRestore();
   });
 
   async function load({ params }): Promise<ReturnType<Load>> {
@@ -379,7 +379,7 @@ describe('with span streaming enabled', () => {
   }
 
   it('names the universal load span after the load function and keeps the route in the description', async () => {
-    const wrappedLoad = wrapLoadWithSentry(load);
+    const wrappedLoad = wrapLoadWithMyTraceLight(load);
     await wrappedLoad(getLoadArgs());
 
     expect(mockStartSpan).toHaveBeenCalledWith(
@@ -400,7 +400,7 @@ describe('with span streaming enabled', () => {
   });
 
   it('keeps the raw url as description if `event.route.id` is not available', async () => {
-    const wrappedLoad = wrapLoadWithSentry(load);
+    const wrappedLoad = wrapLoadWithMyTraceLight(load);
     await wrappedLoad(getLoadArgsWithoutRoute());
 
     expect(mockStartSpan).toHaveBeenCalledWith(
@@ -420,7 +420,7 @@ describe('with span streaming enabled', () => {
   });
 
   it('names the server load span after the load function and keeps the route in the description', async () => {
-    const wrappedLoad = wrapServerLoadWithSentry(load);
+    const wrappedLoad = wrapServerLoadWithMyTraceLight(load);
     await wrappedLoad(getServerOnlyArgs());
 
     expect(mockStartSpan).toHaveBeenCalledWith(

@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test';
-import { runManagedTunnelSuite } from '@sentry-internal/test-utils/tunnel-suite';
+import { runManagedTunnelSuite } from '@mytracelight-internal/test-utils/tunnel-suite';
 
 // The Pages variant serves the app at the root, the others under a base path with trailing slashes.
 const pages = !!process.env.E2E_TEST_CF_PAGES;
 const basePath = pages ? '' : '/docs';
 const trailingSlash = !pages;
 
-// First, while the server has only served a prerendered page, so no SSR page has run `Sentry.init` yet.
+// First, while the server has only served a prerendered page, so no SSR page has run `MyTraceLight.init` yet.
 test('answers the managed tunnel when the first page is prerendered', async ({ page }) => {
-  // With `@sentry/astro`, an Astro 5 Cloudflare build fails to prerender, so the Pages variant has no prerendered page.
+  // With `@mytracelight/astro`, an Astro 5 Cloudflare build fails to prerender, so the Pages variant has no prerendered page.
   test.skip(pages);
 
   const tunnelPath = `${basePath}/qpo967${trailingSlash ? '/' : ''}`;

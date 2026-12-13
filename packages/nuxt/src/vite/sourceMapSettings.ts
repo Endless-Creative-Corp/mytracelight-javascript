@@ -1,6 +1,6 @@
-import { hasSourceMapUploadCredentials } from '@sentry/bundler-plugins/core';
-import { resolveSourceMapsFeatures } from '@sentry/core';
-import type { SentryNuxtModuleOptions } from '../common/types';
+import { hasSourceMapUploadCredentials } from '@mytracelight/bundler-plugins/core';
+import { resolveSourceMapsFeatures } from '@mytracelight/core';
+import type { MyTraceLightNuxtModuleOptions } from '../common/types';
 
 /** A valid source map setting */
 export type SourceMapSetting = boolean | 'hidden' | 'inline';
@@ -36,16 +36,16 @@ export function validateDifferentSourceMapSettings({
 }): void {
   if (nuxtSettingValue !== otherSettingValue) {
     console.warn(
-      `[Sentry] Source map generation settings are conflicting. Sentry uses \`${nuxtSettingKey}: ${nuxtSettingValue}\`. However, a conflicting setting was discovered (\`${otherSettingKey}: ${otherSettingValue}\`). This setting was probably explicitly set in your configuration. Sentry won't override this setting but it may affect source maps generation and upload. Without source maps, code snippets on the Sentry Issues page will remain minified.`,
+      `[MyTraceLight] Source map generation settings are conflicting. MyTraceLight uses \`${nuxtSettingKey}: ${nuxtSettingValue}\`. However, a conflicting setting was discovered (\`${otherSettingKey}: ${otherSettingValue}\`). This setting was probably explicitly set in your configuration. MyTraceLight won't override this setting but it may affect source maps generation and upload. Without source maps, code snippets on the MyTraceLight Issues page will remain minified.`,
     );
   }
 }
 
 /**
- * Whether Sentry turns source maps on that the user did not set: when it uploads them, or when
+ * Whether MyTraceLight turns source maps on that the user did not set: when it uploads them, or when
  * `sourcemaps.delete: false` keeps them for a manual upload.
  */
-export function sentryEnablesSourceMaps(moduleOptions: SentryNuxtModuleOptions): boolean {
+export function mytracelightEnablesSourceMaps(moduleOptions: MyTraceLightNuxtModuleOptions): boolean {
   const { sourcemaps } = moduleOptions;
   const { injectDebugIds, upload, legacyDisable } = resolveSourceMapsFeatures(sourcemaps);
   // TODO(v12): Remove the `disable-upload` case along with `sourcemaps.disable`.
@@ -58,13 +58,13 @@ export function sentryEnablesSourceMaps(moduleOptions: SentryNuxtModuleOptions):
 
 /** Logs that the user's source map setting is kept. */
 export function logKeepEnabledSourceMapSetting(
-  sentryNuxtModuleOptions: SentryNuxtModuleOptions,
+  mytracelightNuxtModuleOptions: MyTraceLightNuxtModuleOptions,
   settingKey: string,
   settingValue: string,
 ): void {
-  if (sentryNuxtModuleOptions.debug) {
+  if (mytracelightNuxtModuleOptions.debug) {
     console.log(
-      `[Sentry] \`${settingKey}\` is enabled with \`${settingValue}\`. This will correctly un-minify the code snippet on the Sentry Issue Details page.`,
+      `[MyTraceLight] \`${settingKey}\` is enabled with \`${settingValue}\`. This will correctly un-minify the code snippet on the MyTraceLight Issue Details page.`,
     );
   }
 }
@@ -73,14 +73,14 @@ export function logKeepEnabledSourceMapSetting(
 export function warnExplicitlyDisabledSourceMap(settingKey: string, isDebug: boolean | undefined): void {
   if (isDebug) {
     console.warn(
-      `[Sentry] Source map generation is currently disabled in your Vite configuration (\`${settingKey}: false \`). This setting is either a default setting or was explicitly set in your configuration. Sentry won't override this setting. Without source maps, code snippets on the Sentry Issues page will remain minified. To show unminified code, enable source maps in \`${settingKey}\` (e.g. by setting them to \`hidden\`).`,
+      `[MyTraceLight] Source map generation is currently disabled in your Vite configuration (\`${settingKey}: false \`). This setting is either a default setting or was explicitly set in your configuration. MyTraceLight won't override this setting. Without source maps, code snippets on the MyTraceLight Issues page will remain minified. To show unminified code, enable source maps in \`${settingKey}\` (e.g. by setting them to \`hidden\`).`,
     );
   } else {
-    console.warn(`[Sentry] Source map generation (\`${settingKey}\`) is disabled in your Vite configuration.`);
+    console.warn(`[MyTraceLight] Source map generation (\`${settingKey}\`) is disabled in your Vite configuration.`);
   }
 }
 
-/** Logs that Sentry turned source maps on. */
-export function logSentryEnablesSourceMap(settingKey: string, settingValue: string): void {
-  console.log(`[Sentry] Enabled source map generation in the build options with \`${settingKey}: ${settingValue}\`.`);
+/** Logs that MyTraceLight turned source maps on. */
+export function logMyTraceLightEnablesSourceMap(settingKey: string, settingValue: string): void {
+  console.log(`[MyTraceLight] Enabled source map generation in the build options with \`${settingKey}: ${settingValue}\`.`);
 }

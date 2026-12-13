@@ -4,7 +4,7 @@ import { getDefaultIntegrations } from '../src/sdk';
 
 const { httpIntegration } = vi.hoisted(() => ({ httpIntegration: vi.fn(() => ({ name: 'Http' })) }));
 
-vi.mock('@sentry/node', async importOriginal => ({ ...(await importOriginal<object>()), httpIntegration }));
+vi.mock('@mytracelight/node', async importOriginal => ({ ...(await importOriginal<object>()), httpIntegration }));
 
 describe('getDefaultIntegrations', () => {
   it('sets up a single Http integration that skips the dev server requests', () => {

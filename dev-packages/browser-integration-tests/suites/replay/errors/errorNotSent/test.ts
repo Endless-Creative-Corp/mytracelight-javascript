@@ -1,16 +1,16 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { getReplaySnapshot, shouldSkipReplayTest } from '../../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest(
+mytracelightTest(
   '[error-mode] should handle errors that result in API error response',
   async ({ getLocalTestUrl, page, forceFlushReplay }) => {
-    let callsToSentry = 0;
+    let callsToMyTraceLight = 0;
 
-    await page.route(/^https:\/\/dsn\.ingest\.sentry\.io\//, route => {
-      callsToSentry++;
+    await page.route(/^https:\/\/dsn\.ingest\.mytracelight\.io\//, route => {
+      callsToMyTraceLight++;
 
       return route.fulfill({
         status: 422,
@@ -22,7 +22,7 @@ sentryTest(
 
     await page.goto(url);
     await forceFlushReplay();
-    expect(callsToSentry).toEqual(0);
+    expect(callsToMyTraceLight).toEqual(0);
 
     await page.locator('#error').click();
 
@@ -30,7 +30,7 @@ sentryTest(
     await forceFlushReplay();
 
     // Only sent once, but since API failed we do not go into session mode
-    expect(callsToSentry).toEqual(1);
+    expect(callsToMyTraceLight).toEqual(1);
 
     const replay = await getReplaySnapshot(page);
     expect(replay.recordingMode).toBe('buffer');

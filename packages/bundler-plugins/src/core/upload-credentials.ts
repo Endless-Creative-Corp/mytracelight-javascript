@@ -9,10 +9,10 @@ export type UploadCredentials = {
   project?: string | string[];
 };
 
-/** The variables in `.env.sentry-build-plugin`, or `undefined` when the file does not exist. */
-export function readSentryBuildPluginEnvFile(): Record<string, string> | undefined {
+/** The variables in `.env.mytracelight-build-plugin`, or `undefined` when the file does not exist. */
+export function readMyTraceLightBuildPluginEnvFile(): Record<string, string> | undefined {
   try {
-    const dotenvFile = fs.readFileSync(path.join(process.cwd(), '.env.sentry-build-plugin'), 'utf-8');
+    const dotenvFile = fs.readFileSync(path.join(process.cwd(), '.env.mytracelight-build-plugin'), 'utf-8');
     return parseEnv(dotenvFile) as Record<string, string>;
   } catch (e: unknown) {
     // Ignore "file not found" errors but throw all others
@@ -23,7 +23,7 @@ export function readSentryBuildPluginEnvFile(): Record<string, string> | undefin
   }
 }
 
-/** Reads `SENTRY_PROJECT`, which holds one project or a comma-separated list. */
+/** Reads `MYTRACELIGHT_PROJECT`, which holds one project or a comma-separated list. */
 export function parseProjectEnvVar(value: string | undefined): string | string[] | undefined {
   return value?.includes(',') ? value.split(',').map(p => p.trim()) : value;
 }
@@ -48,18 +48,18 @@ export function getMissingUploadCredential({
 
 /**
  * Whether the plugin has the credentials to upload source maps. It reads the same environment
- * variables and `.env.sentry-build-plugin` file as the plugin, so SDKs can call it before they
+ * variables and `.env.mytracelight-build-plugin` file as the plugin, so SDKs can call it before they
  * create the plugin.
  */
 export function hasSourceMapUploadCredentials(options: UploadCredentials | undefined): boolean {
-  const envFile = readSentryBuildPluginEnvFile();
+  const envFile = readMyTraceLightBuildPluginEnvFile();
   const env = (name: string): string | undefined => envFile?.[name] ?? process.env[name];
 
   return (
     getMissingUploadCredential({
-      authToken: options?.authToken ?? env('SENTRY_AUTH_TOKEN'),
-      org: options?.org ?? env('SENTRY_ORG'),
-      project: options?.project ?? parseProjectEnvVar(env('SENTRY_PROJECT')),
+      authToken: options?.authToken ?? env('MYTRACELIGHT_AUTH_TOKEN'),
+      org: options?.org ?? env('MYTRACELIGHT_ORG'),
+      project: options?.project ?? parseProjectEnvVar(env('MYTRACELIGHT_PROJECT')),
     }) === undefined
   );
 }

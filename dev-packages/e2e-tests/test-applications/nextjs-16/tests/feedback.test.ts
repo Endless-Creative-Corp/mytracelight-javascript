@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { waitForEnvelopeItem } from '@sentry-internal/test-utils';
-import type { FeedbackEvent } from '@sentry/core';
+import { waitForEnvelopeItem } from '@mytracelight-internal/test-utils';
+import type { FeedbackEvent } from '@mytracelight/core';
 
 test.skip(
   process.env.NEXT_PUBLIC_E2E_FEEDBACK !== '1',
@@ -16,7 +16,7 @@ test('FeedbackButton opens and submits feedback', async ({ page }) => {
   await page.goto('/feedback');
   await page.getByTestId('feedback-button').click();
 
-  const feedbackDialog = page.locator('[data-sentry-feedback]');
+  const feedbackDialog = page.locator('[data-mytracelight-feedback]');
   await expect(feedbackDialog).toBeVisible({ timeout: 5000 });
 
   await feedbackDialog.locator('[name="name"]').fill('Feedback Button User');
@@ -63,7 +63,7 @@ test('createWidget trigger opens feedback form and submits', async ({ page }) =>
 
   await page.locator('.widget__actor').click();
 
-  const feedbackDialog = page.locator('[data-sentry-feedback]');
+  const feedbackDialog = page.locator('[data-mytracelight-feedback]');
   await expect(feedbackDialog).toBeVisible({ timeout: 5000 });
 
   await feedbackDialog.locator('[name="name"]').fill('Widget User');
@@ -86,13 +86,13 @@ test('createWidget trigger opens feedback form and submits', async ({ page }) =>
 test('attachTo opens feedback dialog', async ({ page }) => {
   await page.goto('/feedback');
   await page.getByTestId('attach-to-button').click();
-  await expect(page.locator('[data-sentry-feedback]')).toBeVisible({ timeout: 5000 });
+  await expect(page.locator('[data-mytracelight-feedback]')).toBeVisible({ timeout: 5000 });
 });
 
 test('createForm opens feedback dialog', async ({ page }) => {
   await page.goto('/feedback');
   await page.getByTestId('create-form-button').click();
-  await expect(page.locator('[data-sentry-feedback]')).toBeVisible({ timeout: 5000 });
+  await expect(page.locator('[data-mytracelight-feedback]')).toBeVisible({ timeout: 5000 });
 });
 
 test('captureFeedback sends feedback envelope', async ({ page }) => {
@@ -128,7 +128,7 @@ test('ThumbsUp sends feedback with positive tag', async ({ page }) => {
   await page.goto('/feedback');
   await page.getByTestId('thumbs-up-button').click();
 
-  const feedbackDialog = page.locator('[data-sentry-feedback]');
+  const feedbackDialog = page.locator('[data-mytracelight-feedback]');
   await expect(feedbackDialog).toBeVisible({ timeout: 5000 });
 
   await feedbackDialog.locator('[name="name"]').fill('Happy User');
@@ -158,7 +158,7 @@ test('ThumbsDown sends feedback with negative tag', async ({ page }) => {
   await page.goto('/feedback');
   await page.getByTestId('thumbs-down-button').click();
 
-  const feedbackDialog = page.locator('[data-sentry-feedback]');
+  const feedbackDialog = page.locator('[data-mytracelight-feedback]');
   await expect(feedbackDialog).toBeVisible({ timeout: 5000 });
 
   await feedbackDialog.locator('[name="name"]').fill('Unhappy User');
@@ -183,20 +183,20 @@ test('createForm supports custom labels', async ({ page }) => {
   await page.goto('/feedback');
   await page.getByTestId('translated-feedback-button').click();
 
-  const feedbackDialog = page.locator('[data-sentry-feedback]');
+  const feedbackDialog = page.locator('[data-mytracelight-feedback]');
   await expect(feedbackDialog).toBeVisible({ timeout: 5000 });
 
-  await expect(page.locator('#sentry-feedback .dialog__title')).toHaveText('Feedback Test Area');
-  await expect(page.locator('#sentry-feedback').getByPlaceholder('Tell me about it')).toBeVisible();
-  await expect(page.locator('#sentry-feedback').getByPlaceholder('you@example.com or (555) 555-5555')).toBeVisible();
-  await expect(page.locator('#sentry-feedback').getByPlaceholder('Name, nickname, etc.')).toBeVisible();
+  await expect(page.locator('#mytracelight-feedback .dialog__title')).toHaveText('Feedback Test Area');
+  await expect(page.locator('#mytracelight-feedback').getByPlaceholder('Tell me about it')).toBeVisible();
+  await expect(page.locator('#mytracelight-feedback').getByPlaceholder('you@example.com or (555) 555-5555')).toBeVisible();
+  await expect(page.locator('#mytracelight-feedback').getByPlaceholder('Name, nickname, etc.')).toBeVisible();
 });
 
 test('feedback dialog can be cancelled', async ({ page }) => {
   await page.goto('/feedback');
   await page.getByTestId('feedback-button').click();
 
-  const feedbackDialog = page.locator('[data-sentry-feedback]');
+  const feedbackDialog = page.locator('[data-mytracelight-feedback]');
   await expect(feedbackDialog).toBeVisible({ timeout: 5000 });
 
   await feedbackDialog.getByRole('button', { name: 'Cancel' }).click();
@@ -213,7 +213,7 @@ test('setTheme changes the feedback widget color scheme', async ({ page }) => {
   // Switch to dark theme and verify shadow DOM style reflects it
   await page.getByTestId('set-dark-theme').click();
   const hasDarkScheme = await page.evaluate(() => {
-    const host = document.querySelector('#sentry-feedback');
+    const host = document.querySelector('#mytracelight-feedback');
     const style = host?.shadowRoot?.querySelector('style');
     return style?.textContent?.includes('color-scheme: only dark') ?? false;
   });
@@ -222,7 +222,7 @@ test('setTheme changes the feedback widget color scheme', async ({ page }) => {
   // Switch to light theme and verify
   await page.getByTestId('set-light-theme').click();
   const hasLightScheme = await page.evaluate(() => {
-    const host = document.querySelector('#sentry-feedback');
+    const host = document.querySelector('#mytracelight-feedback');
     const style = host?.shadowRoot?.querySelector('style');
     return style?.textContent?.includes('color-scheme: only light') ?? false;
   });
@@ -231,7 +231,7 @@ test('setTheme changes the feedback widget color scheme', async ({ page }) => {
   // Switch to system and verify no forced light/dark color-scheme at host level
   await page.getByTestId('set-system-theme').click();
   const hasSystemScheme = await page.evaluate(() => {
-    const host = document.querySelector('#sentry-feedback');
+    const host = document.querySelector('#mytracelight-feedback');
     const style = host?.shadowRoot?.querySelector('style');
     const content = style?.textContent ?? '';
     // System mode uses a media query for dark theme, not a forced color-scheme

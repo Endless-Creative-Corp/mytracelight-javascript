@@ -1,6 +1,6 @@
-import { isBotUserAgent } from '@sentry/browser-utils';
-import type { IntegrationFn } from '@sentry/core';
-import { defineIntegration } from '@sentry/core';
+import { isBotUserAgent } from '@mytracelight/browser-utils';
+import type { IntegrationFn } from '@mytracelight/core';
+import { defineIntegration } from '@mytracelight/core';
 import { linkTraces } from '../tracing/linkedTraces';
 
 interface LinkedTracesOptions {
@@ -36,6 +36,6 @@ const _linkedTracesIntegration = ((options: LinkedTracesOptions = {}) => {
 }) satisfies IntegrationFn;
 
 /**
- * Links each new trace to the previous one, so you can navigate between traces in Sentry.
+ * Links each new trace to the previous one, so you can navigate between traces in MyTraceLight.
  */
 export const linkedTracesIntegration = defineIntegration(_linkedTracesIntegration);

@@ -4,7 +4,7 @@
  *
  * NOTE: Is only defined on root spans.
  */
-export const SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE = 'sentry.sample_rate';
+export const SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE = 'sentry.sample_rate';
 
 /**
  * Attribute holding the sample rate of the previous trace.
@@ -12,19 +12,19 @@ export const SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE = 'sentry.sample_rate';
  *
  * Note: Only defined on root spans, if opted into consistent sampling
  */
-export const SEMANTIC_ATTRIBUTE_SENTRY_PREVIOUS_TRACE_SAMPLE_RATE = 'sentry.previous_trace_sample_rate';
+export const SEMANTIC_ATTRIBUTE_MYTRACELIGHT_PREVIOUS_TRACE_SAMPLE_RATE = 'sentry.previous_trace_sample_rate';
 
 /**
  * Use this attribute to represent the operation of a span.
- * @deprecated Use `SENTRY_OP` from `@sentry/conventions/attributes` instead.
+ * @deprecated Use `MYTRACELIGHT_OP` from `@sentry/conventions/attributes` instead.
  */
-export const SEMANTIC_ATTRIBUTE_SENTRY_OP = 'sentry.op';
+export const SEMANTIC_ATTRIBUTE_MYTRACELIGHT_OP = 'sentry.op';
 
 /**
  * Use this attribute to represent the origin of a span.
- * @deprecated Use `SENTRY_ORIGIN` from `@sentry/conventions/attributes` instead.
+ * @deprecated Use `MYTRACELIGHT_ORIGIN` from `@sentry/conventions/attributes` instead.
  */
-export const SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN = 'sentry.origin';
+export const SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ORIGIN = 'sentry.origin';
 
 /**
  * Holds the human-readable span status message (e.g. set via
@@ -32,58 +32,58 @@ export const SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN = 'sentry.origin';
  *
  * Streamed (v2) span statuses are reduced to `ok`/`error`, so we preserve the
  * message as an attribute instead of dropping it. This mirrors the attribute
- * Sentry's OTLP ingestion uses for the same purpose.
- * @deprecated Use `SENTRY_STATUS_MESSAGE` from `@sentry/conventions/attributes` instead.
+ * MyTraceLight's OTLP ingestion uses for the same purpose.
+ * @deprecated Use `MYTRACELIGHT_STATUS_MESSAGE` from `@sentry/conventions/attributes` instead.
  */
-export const SEMANTIC_ATTRIBUTE_SENTRY_STATUS_MESSAGE = 'sentry.status.message';
+export const SEMANTIC_ATTRIBUTE_MYTRACELIGHT_STATUS_MESSAGE = 'sentry.status.message';
 
 /**
  * The reason why an idle span finished.
- * @deprecated Use `SENTRY_IDLE_SPAN_FINISH_REASON` from `@sentry/conventions/attributes` instead.
+ * @deprecated Use `MYTRACELIGHT_IDLE_SPAN_FINISH_REASON` from `@sentry/conventions/attributes` instead.
  */
-export const SEMANTIC_ATTRIBUTE_SENTRY_IDLE_SPAN_FINISH_REASON = 'sentry.idle_span_finish_reason';
+export const SEMANTIC_ATTRIBUTE_MYTRACELIGHT_IDLE_SPAN_FINISH_REASON = 'sentry.idle_span_finish_reason';
 
 /** The unit of a measurement, which may be stored as a TimedEvent. */
-export const SEMANTIC_ATTRIBUTE_SENTRY_MEASUREMENT_UNIT = 'sentry.measurement_unit';
+export const SEMANTIC_ATTRIBUTE_MYTRACELIGHT_MEASUREMENT_UNIT = 'sentry.measurement_unit';
 
 /** The value of a measurement, which may be stored as a TimedEvent. */
-export const SEMANTIC_ATTRIBUTE_SENTRY_MEASUREMENT_VALUE = 'sentry.measurement_value';
+export const SEMANTIC_ATTRIBUTE_MYTRACELIGHT_MEASUREMENT_VALUE = 'sentry.measurement_value';
 
 /**
  * The release version of the application
- * @deprecated Use `SENTRY_RELEASE` from `@sentry/conventions/attributes` instead.
+ * @deprecated Use `MYTRACELIGHT_RELEASE` from `@sentry/conventions/attributes` instead.
  */
-export const SEMANTIC_ATTRIBUTE_SENTRY_RELEASE = 'sentry.release';
+export const SEMANTIC_ATTRIBUTE_MYTRACELIGHT_RELEASE = 'sentry.release';
 /**
  * The environment name (e.g., "production", "staging", "development")
- * @deprecated Use `SENTRY_ENVIRONMENT` from `@sentry/conventions/attributes` instead.
+ * @deprecated Use `MYTRACELIGHT_ENVIRONMENT` from `@sentry/conventions/attributes` instead.
  */
-export const SEMANTIC_ATTRIBUTE_SENTRY_ENVIRONMENT = 'sentry.environment';
+export const SEMANTIC_ATTRIBUTE_MYTRACELIGHT_ENVIRONMENT = 'sentry.environment';
 /**
  * The segment name (e.g., "GET /users")
- * @deprecated Use `SENTRY_SEGMENT_NAME` `@sentry/conventions/attributes` instead.
+ * @deprecated Use `MYTRACELIGHT_SEGMENT_NAME` `@sentry/conventions/attributes` instead.
  */
-export const SEMANTIC_ATTRIBUTE_SENTRY_SEGMENT_NAME = 'sentry.segment.name';
+export const SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SEGMENT_NAME = 'sentry.segment.name';
 /**
  * The id of the segment that this span belongs to.
- * @deprecated Use `SENTRY_SEGMENT_ID` `@sentry/conventions/attributes` instead.
+ * @deprecated Use `MYTRACELIGHT_SEGMENT_ID` `@sentry/conventions/attributes` instead.
  */
-export const SEMANTIC_ATTRIBUTE_SENTRY_SEGMENT_ID = 'sentry.segment.id';
+export const SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SEGMENT_ID = 'sentry.segment.id';
 /**
- * The name of the Sentry SDK (e.g., "sentry.php", "sentry.javascript")
- * @deprecated Use `SENTRY_SDK_NAME` `@sentry/conventions/attributes` instead.
+ * The name of the MyTraceLight SDK (e.g., "sentry.php", "mytracelight.javascript")
+ * @deprecated Use `MYTRACELIGHT_SDK_NAME` `@sentry/conventions/attributes` instead.
  */
-export const SEMANTIC_ATTRIBUTE_SENTRY_SDK_NAME = 'sentry.sdk.name';
+export const SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SDK_NAME = 'sentry.sdk.name';
 /**
- * The version of the Sentry SDK
- * @deprecated Use `SENTRY_SDK_VERSION` `@sentry/conventions/attributes` instead.
+ * The version of the MyTraceLight SDK
+ * @deprecated Use `MYTRACELIGHT_SDK_VERSION` `@sentry/conventions/attributes` instead.
  */
-export const SEMANTIC_ATTRIBUTE_SENTRY_SDK_VERSION = 'sentry.sdk.version';
+export const SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SDK_VERSION = 'sentry.sdk.version';
 /**
- * The list of integrations enabled in the Sentry SDK (e.g., ["EventFilters", "BrowserTracing"])
- * @deprecated Use `SENTRY_SDK_INTEGRATIONS` from `@sentry/conventions/attributes` instead.
+ * The list of integrations enabled in the MyTraceLight SDK (e.g., ["EventFilters", "BrowserTracing"])
+ * @deprecated Use `MYTRACELIGHT_SDK_INTEGRATIONS` from `@sentry/conventions/attributes` instead.
  */
-export const SEMANTIC_ATTRIBUTE_SENTRY_SDK_INTEGRATIONS = 'sentry.sdk.integrations';
+export const SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SDK_INTEGRATIONS = 'sentry.sdk.integrations';
 
 /**
  * The user ID
@@ -113,16 +113,16 @@ export const SEMANTIC_ATTRIBUTE_USER_USERNAME = 'user.name';
  * @internal only meant for internal SDK usage
  * @hidden
  */
-export const SEMANTIC_ATTRIBUTE_SENTRY_CUSTOM_SPAN_NAME = 'sentry.custom_span_name';
+export const SEMANTIC_ATTRIBUTE_MYTRACELIGHT_CUSTOM_SPAN_NAME = 'sentry.custom_span_name';
 
 /**
  * The id of the profile that this span occurred in.
- * @deprecated Use `SENTRY_PROFILE_ID` from `@sentry/conventions/attributes` instead.
+ * @deprecated Use `MYTRACELIGHT_PROFILE_ID` from `@sentry/conventions/attributes` instead.
  */
 export const SEMANTIC_ATTRIBUTE_PROFILE_ID = 'sentry.profile_id';
 
 /**
- * @deprecated Use `SENTRY_EXCLUSIVE_TIME` from `@sentry/conventions/attributes` instead.
+ * @deprecated Use `MYTRACELIGHT_EXCLUSIVE_TIME` from `@sentry/conventions/attributes` instead.
  */
 export const SEMANTIC_ATTRIBUTE_EXCLUSIVE_TIME = 'sentry.exclusive_time';
 
@@ -158,7 +158,7 @@ export const SEMANTIC_ATTRIBUTE_URL_FULL = 'url.full';
  * - `next_trace`: The span links to the frontend root span of the next trace. (Not set by the SDK)
  *
  * Other values may be set as appropriate.
- * @deprecated Use `SENTRY_LINK_TYPE` from `@sentry/conventions/attributes` instead.
+ * @deprecated Use `MYTRACELIGHT_LINK_TYPE` from `@sentry/conventions/attributes` instead.
  * @see https://develop.sentry.dev/sdk/telemetry/traces/span-links/#link-types
  */
 export const SEMANTIC_LINK_ATTRIBUTE_LINK_TYPE = 'sentry.link.type';

@@ -1,10 +1,10 @@
 {
-  "name": "@sentry/solidstart",
+  "name": "@mytracelight/solidstart",
   "version": "11.27.0",
-  "description": "Official Sentry SDK for Solid Start",
-  "repository": "git://github.com/getsentry/sentry-javascript.git",
-  "homepage": "https://github.com/getsentry/sentry-javascript/tree/master/packages/solidstart",
-  "author": "Sentry",
+  "description": "Official MyTraceLight SDK for Solid Start",
+  "repository": "git://github.com/enrichoalkalas01/mytracelight-javascript.git",
+  "homepage": "https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/solidstart",
+  "author": "MyTraceLight",
   "license": "MIT",
   "engines": {
     "node": ">=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0"
@@ -21,7 +21,7 @@
   "browser": "build/esm/index.client.js",
   "types": "build/types/index.types.d.ts",
   "//": [
-    "For `@sentry/solidstart/solidrouter` types to resolve correctly for both `moduleResolution: bundler` and `moduleResolution: node`",
+    "For `@mytracelight/solidstart/solidrouter` types to resolve correctly for both `moduleResolution: bundler` and `moduleResolution: node`",
     "- type definitions have to be exported at root level (/build won't work)",
     "- type definitions have to match in name (i.e. `solidrouter.d.ts`)",
     "- the `types` entry needs to be set both at the root of the export and within `browser` and `node`"
@@ -30,7 +30,7 @@
     "./package.json": "./package.json",
     ".": {
       "types": "./build/types/index.types.d.ts",
-      "sentry-solidstart-runtime": {
+      "mytracelight-solidstart-runtime": {
         "import": "./build/esm/server/index.js",
         "require": "./build/cjs/server/index.js"
       },
@@ -84,17 +84,17 @@
     }
   },
   "dependencies": {
-    "@sentry/core": "11.27.0",
-    "@sentry/nitro": "11.27.0",
-    "@sentry/node": "11.27.0",
-    "@sentry/server-utils": "11.27.0",
-    "@sentry/solid": "11.27.0",
-    "@sentry/bundler-plugins": "11.27.0",
+    "@mytracelight/core": "11.27.0",
+    "@mytracelight/nitro": "11.27.0",
+    "@mytracelight/node": "11.27.0",
+    "@mytracelight/server-utils": "11.27.0",
+    "@mytracelight/solid": "11.27.0",
+    "@mytracelight/bundler-plugins": "11.27.0",
     "@sentry/conventions": "0.38.0"
   },
   "devDependencies": {
-    "@sentry-internal/rollup-utils": "11.27.0",
-    "@sentry/browser": "11.27.0",
+    "@mytracelight-internal/rollup-utils": "11.27.0",
+    "@mytracelight/browser": "11.27.0",
     "@solidjs/router": "^1.0.0",
     "@solidjs/start": "^1.3.2",
     "@solidjs/testing-library": "0.8.5",
@@ -115,7 +115,7 @@
     "build:types:core": "tsc -p tsconfig.types.json",
     "build:types:subexports": "tsc -p tsconfig.subexports-types.json",
     "build:tarball": "pnpm pack",
-    "clean": "node ../../scripts/rm.mjs build coverage sentry-solidstart-*.tgz ./*.d.ts ./*.d.ts.map ./client ./server",
+    "clean": "node ../../scripts/rm.mjs build coverage mytracelight-solidstart-*.tgz ./*.d.ts ./*.d.ts.map ./client ./server",
     "lint:fix": "oxlint . --fix --type-aware",
     "lint": "oxlint . --type-aware",
     "lint:types": "oxlint src --type-aware --type-check",

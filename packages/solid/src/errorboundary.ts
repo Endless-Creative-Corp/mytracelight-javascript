@@ -1,4 +1,4 @@
-import { captureException } from '@sentry/browser';
+import { captureException } from '@mytracelight/browser';
 import type { Component, JSX } from 'solid-js';
 import { mergeProps, splitProps } from 'solid-js';
 import { createComponent } from 'solid-js/web';
@@ -12,8 +12,8 @@ type ErrorBoundaryProps = {
 /**
  * A higher-order component to wrap Solid's ErrorBoundary to capture exceptions.
  */
-export function withSentryErrorBoundary(ErrorBoundary: Component<ErrorBoundaryProps>): Component<ErrorBoundaryProps> {
-  const SentryErrorBoundary = (props: ErrorBoundaryProps): JSX.Element => {
+export function withMyTraceLightErrorBoundary(ErrorBoundary: Component<ErrorBoundaryProps>): Component<ErrorBoundaryProps> {
+  const MyTraceLightErrorBoundary = (props: ErrorBoundaryProps): JSX.Element => {
     const [local, others] = splitProps(props, ['fallback']);
 
     const fallback = (error: unknown, reset: () => void): JSX.Element => {
@@ -31,5 +31,5 @@ export function withSentryErrorBoundary(ErrorBoundary: Component<ErrorBoundaryPr
     return createComponent(ErrorBoundary, mergeProps({ fallback }, others));
   };
 
-  return SentryErrorBoundary;
+  return MyTraceLightErrorBoundary;
 }

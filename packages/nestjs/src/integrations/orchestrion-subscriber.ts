@@ -1,8 +1,8 @@
 import * as diagnosticsChannel from 'node:diagnostics_channel';
-import { addNonEnumerableProperty, debug, startInactiveSpan, waitForTracingChannelBinding } from '@sentry/core';
-import type { OrchestrionChannelContext } from '@sentry/server-utils';
-import { bindTracingChannelToSpan } from '@sentry/server-utils';
-import { nestjsChannels as CHANNELS } from '@sentry/server-utils/orchestrion/config';
+import { addNonEnumerableProperty, debug, startInactiveSpan, waitForTracingChannelBinding } from '@mytracelight/core';
+import type { OrchestrionChannelContext } from '@mytracelight/server-utils';
+import { bindTracingChannelToSpan } from '@mytracelight/server-utils';
+import { nestjsChannels as CHANNELS } from '@mytracelight/server-utils/orchestrion/config';
 import { DEBUG_BUILD } from '../debug-build';
 import { registerCronMonitor } from './cron-monitoring';
 import type { AnyFn } from './helpers';
@@ -55,7 +55,7 @@ function subscribeDecoratorChannel<T>(channelName: string, patch: (target: T) =>
 function makeMethodDecorator(original: AnyFn, wrapHandler: (handler: AnyFn) => AnyFn): AnyFn {
   return function (this: unknown, ...args: unknown[]): unknown {
     patchMethodDescriptor(
-      args[0] as { __SENTRY_INTERNAL__?: boolean } | undefined,
+      args[0] as { __MYTRACELIGHT_INTERNAL__?: boolean } | undefined,
       args[1] as string | symbol | undefined,
       args[2] as PropertyDescriptor | undefined,
       wrapHandler,
@@ -70,7 +70,7 @@ function makeMethodDecorator(original: AnyFn, wrapHandler: (handler: AnyFn) => A
  */
 function makeProcessorDecorator(original: AnyFn, queueName: string | undefined): AnyFn {
   return function (this: unknown, ...args: unknown[]): unknown {
-    patchProcessorTarget(args[0] as { __SENTRY_INTERNAL__?: boolean; prototype?: { process?: AnyFn } }, queueName);
+    patchProcessorTarget(args[0] as { __MYTRACELIGHT_INTERNAL__?: boolean; prototype?: { process?: AnyFn } }, queueName);
     return original.apply(this, args);
   };
 }

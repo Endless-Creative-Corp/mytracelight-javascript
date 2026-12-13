@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import { createTransport, getCurrentScope, setCurrentClient } from '@sentry/core';
+import { createTransport, getCurrentScope, setCurrentClient } from '@mytracelight/core';
 import { SENTRY_SEGMENT_NAME_SOURCE, URL_TEMPLATE, SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { render, waitFor } from '@testing-library/react';
 import * as React from 'react';
@@ -25,7 +25,7 @@ import { BrowserClient } from '../src';
 import { allRoutes } from '../src/reactrouter-compat-utils/instrumentation';
 import {
   reactRouterV6BrowserTracingIntegration,
-  withSentryReactRouterV6Routing,
+  withMyTraceLightReactRouterV6Routing,
   wrapCreateMemoryRouterV6,
   wrapUseRoutesV6,
 } from '../src/reactrouterv6';
@@ -63,7 +63,7 @@ const mockRootSpan = {
   },
 };
 
-vi.mock('@sentry/browser', async requireActual => {
+vi.mock('@mytracelight/browser', async requireActual => {
   const actual = (await requireActual()) as any;
   return {
     ...actual,
@@ -98,8 +98,8 @@ async function coreMock(requireActual: () => Promise<any>) {
   };
 }
 
-vi.mock('@sentry/core', coreMock);
-vi.mock('@sentry/core/browser', coreMock);
+vi.mock('@mytracelight/core', coreMock);
+vi.mock('@mytracelight/core/browser', coreMock);
 
 describe('React Router cross usage of wrappers', () => {
   function createMockBrowserClient(): BrowserClient {
@@ -131,33 +131,33 @@ describe('React Router cross usage of wrappers', () => {
           matchRoutes,
         }),
       );
-      const sentryUseRoutes = wrapUseRoutesV6(useRoutes);
+      const mytracelightUseRoutes = wrapUseRoutesV6(useRoutes);
 
       const ThirdLevel = () => <div>Details</div>;
 
       const ThirdLevelRoutes: React.FC = () =>
-        sentryUseRoutes([
+        mytracelightUseRoutes([
           { path: '/', element: <div /> },
           { path: ':id', element: <ThirdLevel /> },
         ]);
 
       const SecondLevelRoutes: React.FC = () =>
-        sentryUseRoutes([
+        mytracelightUseRoutes([
           { path: 'third-level/*', element: <ThirdLevelRoutes /> },
           { path: '/', element: <div /> },
           { path: '*', element: <div /> },
         ]);
 
       const TopLevelRoutes: React.FC = () =>
-        sentryUseRoutes([
+        mytracelightUseRoutes([
           { path: 'second-level/:id/*', element: <SecondLevelRoutes /> },
           { path: '/', element: <div /> },
           { path: '*', element: <div /> },
         ]);
 
-      const createSentryMemoryRouter = wrapCreateMemoryRouterV6(createMemoryRouter);
+      const createMyTraceLightMemoryRouter = wrapCreateMemoryRouterV6(createMemoryRouter);
 
-      const router = createSentryMemoryRouter([{ children: [{ path: '/*', element: <TopLevelRoutes /> }] }], {
+      const router = createMyTraceLightMemoryRouter([{ children: [{ path: '/*', element: <TopLevelRoutes /> }] }], {
         initialEntries: ['/second-level/321/third-level/123'],
       });
 
@@ -188,32 +188,32 @@ describe('React Router cross usage of wrappers', () => {
           matchRoutes,
         }),
       );
-      const sentryUseRoutes = wrapUseRoutesV6(useRoutes);
+      const mytracelightUseRoutes = wrapUseRoutesV6(useRoutes);
 
       const ThirdLevel = () => <div>Details</div>;
 
       const ThirdLevelRoutes: React.FC = () =>
-        sentryUseRoutes([
+        mytracelightUseRoutes([
           { path: '/', element: <div /> },
           { path: ':id', element: <ThirdLevel /> },
         ]);
 
       const SecondLevelRoutes: React.FC = () =>
-        sentryUseRoutes([
+        mytracelightUseRoutes([
           { path: 'third-level/*', element: <ThirdLevelRoutes /> },
           { path: '/', element: <div /> },
           { path: '*', element: <div /> },
         ]);
 
       const TopLevelRoutes: React.FC = () =>
-        sentryUseRoutes([
+        mytracelightUseRoutes([
           { path: 'second-level/:id/*', element: <SecondLevelRoutes /> },
           { path: '*', element: <div /> },
         ]);
 
-      const createSentryMemoryRouter = wrapCreateMemoryRouterV6(createMemoryRouter);
+      const createMyTraceLightMemoryRouter = wrapCreateMemoryRouterV6(createMemoryRouter);
 
-      const router = createSentryMemoryRouter(
+      const router = createMyTraceLightMemoryRouter(
         [
           {
             children: [
@@ -240,7 +240,7 @@ describe('React Router cross usage of wrappers', () => {
     });
   });
 
-  describe('withSentryReactRouterRouting and wrapUseRoutes', () => {
+  describe('withMyTraceLightReactRouterRouting and wrapUseRoutes', () => {
     it('works with descendant wildcard routes - pageload', () => {
       const client = createMockBrowserClient();
       setCurrentClient(client);
@@ -254,38 +254,38 @@ describe('React Router cross usage of wrappers', () => {
           matchRoutes,
         }),
       );
-      const sentryUseRoutes = wrapUseRoutesV6(useRoutes);
+      const mytracelightUseRoutes = wrapUseRoutesV6(useRoutes);
 
       const ThirdLevel = () => <div>Details</div>;
 
       const ThirdLevelRoutes: React.FC = () =>
-        sentryUseRoutes([
+        mytracelightUseRoutes([
           { path: '/', element: <div /> },
           { path: ':id', element: <ThirdLevel /> },
         ]);
 
       const SecondLevelRoutes: React.FC = () =>
-        sentryUseRoutes([
+        mytracelightUseRoutes([
           { path: 'third-level/*', element: <ThirdLevelRoutes /> },
           { path: '/', element: <div /> },
           { path: '*', element: <div /> },
         ]);
 
       const TopLevelRoutes: React.FC = () =>
-        sentryUseRoutes([
+        mytracelightUseRoutes([
           { path: 'second-level/:id/*', element: <SecondLevelRoutes /> },
           { path: '/', element: <div /> },
           { path: '*', element: <div /> },
         ]);
 
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       const { container } = render(
         <React.StrictMode>
           <MemoryRouter initialEntries={['/second-level/321/third-level/123']}>
-            <SentryRoutes>
+            <MyTraceLightRoutes>
               <Route path="/*" element={<TopLevelRoutes />} />
-            </SentryRoutes>
+            </MyTraceLightRoutes>
           </MemoryRouter>
         </React.StrictMode>,
       );
@@ -311,38 +311,38 @@ describe('React Router cross usage of wrappers', () => {
           matchRoutes,
         }),
       );
-      const sentryUseRoutes = wrapUseRoutesV6(useRoutes);
+      const mytracelightUseRoutes = wrapUseRoutesV6(useRoutes);
 
       const ThirdLevel = () => <div>Details</div>;
 
       const ThirdLevelRoutes: React.FC = () =>
-        sentryUseRoutes([
+        mytracelightUseRoutes([
           { path: '/', element: <div /> },
           { path: ':id', element: <ThirdLevel /> },
         ]);
 
       const SecondLevelRoutes: React.FC = () =>
-        sentryUseRoutes([
+        mytracelightUseRoutes([
           { path: 'third-level/*', element: <ThirdLevelRoutes /> },
           { path: '/', element: <div /> },
           { path: '*', element: <div /> },
         ]);
 
       const TopLevelRoutes: React.FC = () =>
-        sentryUseRoutes([
+        mytracelightUseRoutes([
           { path: 'second-level/:id/*', element: <SecondLevelRoutes /> },
           { path: '*', element: <div /> },
         ]);
 
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       const { container } = render(
         <React.StrictMode>
           <MemoryRouter initialEntries={['/navigate']}>
-            <SentryRoutes>
+            <MyTraceLightRoutes>
               <Route path="/*" element={<TopLevelRoutes />} />
               <Route path="/navigate" element={<Navigate to="/second-level/321/third-level/123" />} />
-            </SentryRoutes>
+            </MyTraceLightRoutes>
           </MemoryRouter>
         </React.StrictMode>,
       );
@@ -353,7 +353,7 @@ describe('React Router cross usage of wrappers', () => {
     });
   });
 
-  describe('withSentryReactRouterRouting and wrapCreateBrowserRouter', () => {
+  describe('withMyTraceLightReactRouterRouting and wrapCreateBrowserRouter', () => {
     it('works with descendant wildcard routes - pageload', () => {
       const client = createMockBrowserClient();
       setCurrentClient(client);
@@ -368,35 +368,35 @@ describe('React Router cross usage of wrappers', () => {
         }),
       );
 
-      const createSentryMemoryRouter = wrapCreateMemoryRouterV6(createMemoryRouter);
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const createMyTraceLightMemoryRouter = wrapCreateMemoryRouterV6(createMemoryRouter);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       const ThirdLevel = () => <div>Details</div>;
 
       const ThirdLevelRoutes: React.FC = () => (
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path="/" element={<div />} />
           <Route path=":id" element={<ThirdLevel />} />
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       );
 
       const SecondLevelRoutes: React.FC = () => (
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path="third-level/*" element={<ThirdLevelRoutes />} />
           <Route path="/" element={<div />} />
           <Route path="*" element={<div />} />
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       );
 
       const TopLevelRoutes: React.FC = () => (
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path="second-level/:id/*" element={<SecondLevelRoutes />} />
           <Route path="/" element={<div />} />
           <Route path="*" element={<div />} />
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       );
 
-      const router = createSentryMemoryRouter([{ children: [{ path: '/*', element: <TopLevelRoutes /> }] }], {
+      const router = createMyTraceLightMemoryRouter([{ children: [{ path: '/*', element: <TopLevelRoutes /> }] }], {
         initialEntries: ['/second-level/321/third-level/123'],
       });
 
@@ -428,34 +428,34 @@ describe('React Router cross usage of wrappers', () => {
         }),
       );
 
-      const createSentryMemoryRouter = wrapCreateMemoryRouterV6(createMemoryRouter);
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const createMyTraceLightMemoryRouter = wrapCreateMemoryRouterV6(createMemoryRouter);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       const ThirdLevel = () => <div>Details</div>;
 
       const ThirdLevelRoutes: React.FC = () => (
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path="/" element={<div />} />
           <Route path=":id" element={<ThirdLevel />} />
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       );
 
       const SecondLevelRoutes: React.FC = () => (
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path="third-level/*" element={<ThirdLevelRoutes />} />
           <Route path="/" element={<div />} />
           <Route path="*" element={<div />} />
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       );
 
       const TopLevelRoutes: React.FC = () => (
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path="second-level/:id/*" element={<SecondLevelRoutes />} />
           <Route path="*" element={<div />} />
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       );
 
-      const router = createSentryMemoryRouter(
+      const router = createMyTraceLightMemoryRouter(
         [
           {
             children: [
@@ -484,7 +484,7 @@ describe('React Router cross usage of wrappers', () => {
     });
   });
 
-  describe('withSentryReactRouterRouting and wrapUseRoutes and wrapCreateBrowserRouter', () => {
+  describe('withMyTraceLightReactRouterRouting and wrapUseRoutes and wrapCreateBrowserRouter', () => {
     it('works with descendant wildcard routes - pageload', () => {
       const client = createMockBrowserClient();
       setCurrentClient(client);
@@ -498,34 +498,34 @@ describe('React Router cross usage of wrappers', () => {
           matchRoutes,
         }),
       );
-      const sentryUseRoutes = wrapUseRoutesV6(useRoutes);
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const mytracelightUseRoutes = wrapUseRoutesV6(useRoutes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       const ThirdLevel = () => <div>Details</div>;
 
       const ThirdLevelRoutes: React.FC = () =>
-        sentryUseRoutes([
+        mytracelightUseRoutes([
           { path: '/', element: <div /> },
           { path: ':id', element: <ThirdLevel /> },
         ]);
 
       const SecondLevelRoutes: React.FC = () => (
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path="third-level/*" element={<ThirdLevelRoutes />} />
           <Route path="/" element={<div />} />
           <Route path="*" element={<div />} />
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       );
 
       const TopLevelRoutes: React.FC = () =>
-        sentryUseRoutes([
+        mytracelightUseRoutes([
           { path: 'second-level/:id/*', element: <SecondLevelRoutes /> },
           { path: '*', element: <div /> },
         ]);
 
-      const createSentryMemoryRouter = wrapCreateMemoryRouterV6(createMemoryRouter);
+      const createMyTraceLightMemoryRouter = wrapCreateMemoryRouterV6(createMemoryRouter);
 
-      const router = createSentryMemoryRouter([{ children: [{ path: '/*', element: <TopLevelRoutes /> }] }], {
+      const router = createMyTraceLightMemoryRouter([{ children: [{ path: '/*', element: <TopLevelRoutes /> }] }], {
         initialEntries: ['/second-level/321/third-level/123'],
       });
 
@@ -556,34 +556,34 @@ describe('React Router cross usage of wrappers', () => {
           matchRoutes,
         }),
       );
-      const sentryUseRoutes = wrapUseRoutesV6(useRoutes);
-      const SentryRoutes = withSentryReactRouterV6Routing(Routes);
+      const mytracelightUseRoutes = wrapUseRoutesV6(useRoutes);
+      const MyTraceLightRoutes = withMyTraceLightReactRouterV6Routing(Routes);
 
       const ThirdLevel = () => <div>Details</div>;
 
       const ThirdLevelRoutes: React.FC = () =>
-        sentryUseRoutes([
+        mytracelightUseRoutes([
           { path: '/', element: <div /> },
           { path: ':id', element: <ThirdLevel /> },
         ]);
 
       const SecondLevelRoutes: React.FC = () => (
-        <SentryRoutes>
+        <MyTraceLightRoutes>
           <Route path="third-level/*" element={<ThirdLevelRoutes />} />
           <Route path="/" element={<div />} />
           <Route path="*" element={<div />} />
-        </SentryRoutes>
+        </MyTraceLightRoutes>
       );
 
       const TopLevelRoutes: React.FC = () =>
-        sentryUseRoutes([
+        mytracelightUseRoutes([
           { path: 'second-level/:id/*', element: <SecondLevelRoutes /> },
           { path: '*', element: <div /> },
         ]);
 
-      const createSentryMemoryRouter = wrapCreateMemoryRouterV6(createMemoryRouter);
+      const createMyTraceLightMemoryRouter = wrapCreateMemoryRouterV6(createMemoryRouter);
 
-      const router = createSentryMemoryRouter(
+      const router = createMyTraceLightMemoryRouter(
         [
           {
             children: [
@@ -624,9 +624,9 @@ describe('React Router cross usage of wrappers', () => {
         }),
       );
 
-      const createSentryMemoryRouter = wrapCreateMemoryRouterV6(createMemoryRouter);
+      const createMyTraceLightMemoryRouter = wrapCreateMemoryRouterV6(createMemoryRouter);
 
-      const router = createSentryMemoryRouter(
+      const router = createMyTraceLightMemoryRouter(
         [
           {
             children: [
@@ -700,9 +700,9 @@ describe('React Router cross usage of wrappers', () => {
         }),
       );
 
-      const createSentryMemoryRouter = wrapCreateMemoryRouterV6(createMemoryRouter);
+      const createMyTraceLightMemoryRouter = wrapCreateMemoryRouterV6(createMemoryRouter);
 
-      const router = createSentryMemoryRouter(
+      const router = createMyTraceLightMemoryRouter(
         [
           {
             children: [
@@ -748,9 +748,9 @@ describe('React Router cross usage of wrappers', () => {
         }),
       );
 
-      const createSentryMemoryRouter = wrapCreateMemoryRouterV6(createMemoryRouter);
+      const createMyTraceLightMemoryRouter = wrapCreateMemoryRouterV6(createMemoryRouter);
 
-      const router = createSentryMemoryRouter(
+      const router = createMyTraceLightMemoryRouter(
         [
           {
             children: [{ path: '/user/:id', element: <div>User</div> }],
@@ -823,14 +823,14 @@ describe('React Router cross usage of wrappers', () => {
         }),
       );
 
-      const createSentryMemoryRouter = wrapCreateMemoryRouterV6(createMemoryRouter);
-      const sentryUseRoutes = wrapUseRoutesV6(useRoutes);
+      const createMyTraceLightMemoryRouter = wrapCreateMemoryRouterV6(createMemoryRouter);
+      const mytracelightUseRoutes = wrapUseRoutesV6(useRoutes);
 
-      const UsersRoute: React.FC = () => sentryUseRoutes([{ path: '/', element: <div>Users</div> }]);
+      const UsersRoute: React.FC = () => mytracelightUseRoutes([{ path: '/', element: <div>Users</div> }]);
 
-      const SettingsRoute: React.FC = () => sentryUseRoutes([{ path: '/', element: <div>Settings</div> }]);
+      const SettingsRoute: React.FC = () => mytracelightUseRoutes([{ path: '/', element: <div>Settings</div> }]);
 
-      const router = createSentryMemoryRouter(
+      const router = createMyTraceLightMemoryRouter(
         [
           {
             children: [
@@ -878,12 +878,12 @@ describe('React Router cross usage of wrappers', () => {
         }),
       );
 
-      const createSentryMemoryRouter = wrapCreateMemoryRouterV6(createMemoryRouter);
-      const sentryUseRoutes = wrapUseRoutesV6(useRoutes);
+      const createMyTraceLightMemoryRouter = wrapCreateMemoryRouterV6(createMemoryRouter);
+      const mytracelightUseRoutes = wrapUseRoutesV6(useRoutes);
 
-      const NestedRoute: React.FC = () => sentryUseRoutes([{ path: '/', element: <div>Details</div> }]);
+      const NestedRoute: React.FC = () => mytracelightUseRoutes([{ path: '/', element: <div>Details</div> }]);
 
-      const router = createSentryMemoryRouter(
+      const router = createMyTraceLightMemoryRouter(
         [
           {
             children: [{ path: '/details/*', element: <NestedRoute /> }],
@@ -928,9 +928,9 @@ describe('React Router cross usage of wrappers', () => {
         }),
       );
 
-      const createSentryMemoryRouter = wrapCreateMemoryRouterV6(createMemoryRouter);
+      const createMyTraceLightMemoryRouter = wrapCreateMemoryRouterV6(createMemoryRouter);
 
-      const router = createSentryMemoryRouter([
+      const router = createMyTraceLightMemoryRouter([
         {
           path: '/',
           element: <Outlet />,

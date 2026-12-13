@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 
 test('Captures an unhandled route failure through the HTTP reporting boundary', async ({ baseURL }) => {
   const errorEventPromise = waitForError('effect-4-node', event => {

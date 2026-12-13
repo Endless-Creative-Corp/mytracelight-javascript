@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { SDK_VERSION } from '@sentry/core';
-import { waitForError } from '@sentry-internal/test-utils';
+import { SDK_VERSION } from '@mytracelight/core';
+import { waitForError } from '@mytracelight-internal/test-utils';
 import { APP_NAME, RUNTIME } from './constants';
 
 test('sends the Hono SDK info and does not install the default Hono integration', async ({ baseURL }) => {
@@ -14,13 +14,13 @@ test('sends the Hono SDK info and does not install the default Hono integration'
   const errorEvent = await errorPromise;
 
   expect(errorEvent.sdk).toMatchObject({
-    name: 'sentry.javascript.hono',
+    name: 'mytracelight.javascript.hono',
     version: SDK_VERSION,
     packages: [
-      { name: 'npm:@sentry/hono', version: SDK_VERSION },
-      { name: `npm:@sentry/${RUNTIME}`, version: SDK_VERSION },
+      { name: 'npm:@mytracelight/hono', version: SDK_VERSION },
+      { name: `npm:@mytracelight/${RUNTIME}`, version: SDK_VERSION },
     ],
   });
-  // The runtime SDKs install Hono by default. The `sentry()` middleware instruments Hono instead.
+  // The runtime SDKs install Hono by default. The `mytracelight()` middleware instruments Hono instead.
   expect(errorEvent.sdk?.integrations).not.toContain('Hono');
 });

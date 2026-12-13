@@ -1,7 +1,7 @@
-import { plugins, treeShakePreset } from '@sentry-internal/rollup-utils';
+import { plugins, treeShakePreset } from '@mytracelight-internal/rollup-utils';
 import { defineConfig } from 'rolldown';
 
-const banner = plugins.makeBannerOptions('Sentry Replay Worker', process.env.npm_package_version);
+const banner = plugins.makeBannerOptions('MyTraceLight Replay Worker', process.env.npm_package_version);
 
 const config = defineConfig([
   {

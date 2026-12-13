@@ -1,5 +1,5 @@
-import type { BaseTransportOptions, Envelope, Transport, TransportMakeRequestResponse } from '@sentry/core';
-import * as Sentry from '@sentry/node';
+import type { BaseTransportOptions, Envelope, Transport, TransportMakeRequestResponse } from '@mytracelight/core';
+import * as MyTraceLight from '@mytracelight/node';
 
 function bufferedLoggingTransport(_options: BaseTransportOptions): Transport {
   const bufferedEnvelopes: Envelope[] = [];
@@ -21,12 +21,12 @@ function bufferedLoggingTransport(_options: BaseTransportOptions): Transport {
   };
 }
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   transport: bufferedLoggingTransport,
 });
 
-Sentry.captureMessage('SIGTERM flush message');
+MyTraceLight.captureMessage('SIGTERM flush message');
 
 // Signal that we're ready to receive SIGTERM.
 // eslint-disable-next-line no-console

@@ -1,8 +1,8 @@
 /**
- * Maps OpenAI decisions requests and responses to the format Jev calls are recorded in, so Sentry renders
+ * Maps OpenAI decisions requests and responses to the format Jev calls are recorded in, so MyTraceLight renders
  * both the same way.
  */
-import { isObjectLike } from '@sentry/core';
+import { isObjectLike } from '@mytracelight/core';
 import { getEvaluationInputMessages, getEvaluationOutputMessages } from '../core/decide';
 import type { GenAiMessage, GenAiMessagePart } from '../types';
 
@@ -86,7 +86,7 @@ function toJevQuestionFormat(question: unknown): unknown {
   if (question.type === 'score' && Array.isArray(question.levels)) {
     const { levels, ...rest } = question;
     const criteria = levels.map(level => (isObjectLike(level) ? level.label : level));
-    // Sentry renders score criteria as a list of labels only, so level descriptions go in their own field,
+    // MyTraceLight renders score criteria as a list of labels only, so level descriptions go in their own field,
     // keyed by score value like an answer's `legend`.
     const descriptions = Object.fromEntries(
       levels.flatMap((level, index) =>
@@ -115,7 +115,7 @@ function toJevAnswerFormat(answer: unknown): unknown {
   const options = answer.probabilities.filter(isObjectLike);
   const probabilities = Object.fromEntries(options.map(option => [String(option.value), option.probability]));
   if (answer.type === 'choice') {
-    // Choice values can be booleans, but Sentry renders a choice as a string, like its `probabilities` keys.
+    // Choice values can be booleans, but MyTraceLight renders a choice as a string, like its `probabilities` keys.
     return { ...answer, choice: String(answer.choice), probabilities };
   }
 

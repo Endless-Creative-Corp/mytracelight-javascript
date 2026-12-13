@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError, waitForStreamedSpan, collectStreamedSpansUntilSegment } from '@sentry-internal/test-utils';
+import { waitForError, waitForStreamedSpan, collectStreamedSpansUntilSegment } from '@mytracelight-internal/test-utils';
 import { RUNTIME } from './constants';
 
 test('Sends correct error event', async ({ baseURL }) => {

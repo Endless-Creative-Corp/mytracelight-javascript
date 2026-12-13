@@ -1,6 +1,6 @@
 // Add measure before SDK initializes
-import * as Sentry from '@sentry/browser';
-import { userTimingIntegration } from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
+import { userTimingIntegration } from '@mytracelight/browser';
 
 const end = performance.now();
 performance.measure('Next.js-before-hydration', {
@@ -8,10 +8,10 @@ performance.measure('Next.js-before-hydration', {
   end,
 });
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
-  integrations: [Sentry.browserTracingIntegration(), userTimingIntegration()],
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
+  integrations: [MyTraceLight.browserTracingIntegration(), userTimingIntegration()],
   tracesSampleRate: 1,
 });

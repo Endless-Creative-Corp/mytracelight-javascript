@@ -7,8 +7,8 @@ import { getServerReleaseCode } from './release';
 const FILE_NAMES = ['instrument.server.ts', 'instrument.server.mts', 'instrument.server.js', 'instrument.server.mjs'];
 const DIRECTORIES = ['', 'src'];
 
-const NITRO_PLUGIN_ID = '#sentry/tanstackstart-server-instrumentation';
-const NITRO_RELEASE_PLUGIN_ID = '#sentry/tanstackstart-release';
+const NITRO_PLUGIN_ID = '#mytracelight/tanstackstart-server-instrumentation';
+const NITRO_RELEASE_PLUGIN_ID = '#mytracelight/tanstackstart-release';
 
 /** The parts of the Nitro instance that this plugin uses. */
 type Nitro = {
@@ -43,10 +43,10 @@ export function makeServerInstrumentationPlugin({ debug, release }: { debug?: bo
   nitro: { name: string; setup: (nitro: Nitro) => void };
 } {
   return {
-    name: 'sentry-tanstackstart-server-instrumentation',
+    name: 'mytracelight-tanstackstart-server-instrumentation',
     apply: 'build',
     nitro: {
-      name: 'sentry-tanstackstart-server-instrumentation',
+      name: 'mytracelight-tanstackstart-server-instrumentation',
       setup(nitro) {
         if (nitro.options.dev) {
           return;

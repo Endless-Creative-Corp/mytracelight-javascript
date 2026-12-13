@@ -1,6 +1,6 @@
-import type { Options } from '@sentry/core';
-import type { NodeOptions } from '@sentry/node';
-import type { BrowserOptions } from '@sentry/react';
+import type { Options } from '@mytracelight/core';
+import type { NodeOptions } from '@mytracelight/node';
+import type { BrowserOptions } from '@mytracelight/react';
 
 export type RemixOptions = (Options | BrowserOptions | NodeOptions) & {
   /**
@@ -11,7 +11,7 @@ export type RemixOptions = (Options | BrowserOptions | NodeOptions) & {
    * precedence over `dataCollection.httpBodies`:
    *
    * ```js
-   * Sentry.init({
+   * MyTraceLight.init({
    *   captureActionFormDataKeys: { username: true },
    * });
    * ```

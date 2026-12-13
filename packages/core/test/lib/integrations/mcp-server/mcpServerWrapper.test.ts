@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as currentScopes from '../../../../src/currentScopes';
-import { wrapMcpServerWithSentry } from '../../../../src/integrations/mcp-server';
+import { wrapMcpServerWithMyTraceLight } from '../../../../src/integrations/mcp-server';
 import * as tracingModule from '../../../../src/tracing/trace';
 import {
   createMockClient,
@@ -9,7 +9,7 @@ import {
   createMockMcpServerWithRegisterApi,
 } from './testUtils';
 
-describe('wrapMcpServerWithSentry', () => {
+describe('wrapMcpServerWithMyTraceLight', () => {
   const startSpanSpy = vi.spyOn(tracingModule, 'startSpan');
   const startInactiveSpanSpy = vi.spyOn(tracingModule, 'startInactiveSpan');
   const getClientSpy = vi.spyOn(currentScopes, 'getClient');
@@ -21,7 +21,7 @@ describe('wrapMcpServerWithSentry', () => {
 
   it('should return the same instance (modified) if it is a valid MCP server instance', () => {
     const mockMcpServer = createMockMcpServer();
-    const wrappedMcpServer = wrapMcpServerWithSentry(mockMcpServer);
+    const wrappedMcpServer = wrapMcpServerWithMyTraceLight(mockMcpServer);
 
     expect(wrappedMcpServer).toBe(mockMcpServer);
   });
@@ -33,7 +33,7 @@ describe('wrapMcpServerWithSentry', () => {
       // Missing required methods
     };
 
-    const result = wrapMcpServerWithSentry(invalidMcpServer);
+    const result = wrapMcpServerWithMyTraceLight(invalidMcpServer);
     expect(result).toBe(invalidMcpServer);
 
     // Methods should not be wrapped
@@ -47,13 +47,13 @@ describe('wrapMcpServerWithSentry', () => {
 
   it('should accept a server with only the new register* API (no legacy methods)', () => {
     const mockServer = createMockMcpServerWithRegisterApi();
-    const result = wrapMcpServerWithSentry(mockServer);
+    const result = wrapMcpServerWithMyTraceLight(mockServer);
     expect(result).toBe(mockServer);
   });
 
   it('should reject a server with neither legacy nor register* methods', () => {
     const invalidServer = { connect: vi.fn() };
-    const result = wrapMcpServerWithSentry(invalidServer);
+    const result = wrapMcpServerWithMyTraceLight(invalidServer);
     expect(result).toBe(invalidServer);
     expect(startSpanSpy).not.toHaveBeenCalled();
   });
@@ -61,12 +61,12 @@ describe('wrapMcpServerWithSentry', () => {
   it('should not wrap the same instance twice', () => {
     const mockMcpServer = createMockMcpServer();
 
-    const wrappedOnce = wrapMcpServerWithSentry(mockMcpServer);
+    const wrappedOnce = wrapMcpServerWithMyTraceLight(mockMcpServer);
     const connectAfterFirstWrap = wrappedOnce.connect;
-    const wrappedTwice = wrapMcpServerWithSentry(wrappedOnce);
+    const wrappedTwice = wrapMcpServerWithMyTraceLight(wrappedOnce);
 
     expect(wrappedTwice).toBe(wrappedOnce);
-    // A second call (e.g. a manual `wrapMcpServerWithSentry` after auto-instrumentation
+    // A second call (e.g. a manual `wrapMcpServerWithMyTraceLight` after auto-instrumentation
     // already wrapped the instance at construction) must be a no-op, not re-patch `connect`.
     expect(wrappedTwice.connect).toBe(connectAfterFirstWrap);
   });
@@ -75,7 +75,7 @@ describe('wrapMcpServerWithSentry', () => {
     const mockMcpServer = createMockMcpServer();
     const originalConnect = mockMcpServer.connect;
 
-    const wrappedMcpServer = wrapMcpServerWithSentry(mockMcpServer);
+    const wrappedMcpServer = wrapMcpServerWithMyTraceLight(mockMcpServer);
 
     expect(wrappedMcpServer.connect).not.toBe(originalConnect);
     expect(typeof wrappedMcpServer.connect).toBe('function');
@@ -87,7 +87,7 @@ describe('wrapMcpServerWithSentry', () => {
     const originalResource = mockMcpServer.resource;
     const originalPrompt = mockMcpServer.prompt;
 
-    const wrappedMcpServer = wrapMcpServerWithSentry(mockMcpServer);
+    const wrappedMcpServer = wrapMcpServerWithMyTraceLight(mockMcpServer);
 
     expect(wrappedMcpServer.tool).not.toBe(originalTool);
     expect(wrappedMcpServer.resource).not.toBe(originalResource);
@@ -100,7 +100,7 @@ describe('wrapMcpServerWithSentry', () => {
     const originalRegisterResource = mockServer.registerResource;
     const originalRegisterPrompt = mockServer.registerPrompt;
 
-    const wrapped = wrapMcpServerWithSentry(mockServer);
+    const wrapped = wrapMcpServerWithMyTraceLight(mockServer);
 
     expect(wrapped.registerTool).not.toBe(originalRegisterTool);
     expect(wrapped.registerResource).not.toBe(originalRegisterResource);
@@ -113,7 +113,7 @@ describe('wrapMcpServerWithSentry', () => {
 
     beforeEach(() => {
       mockMcpServer = createMockMcpServer();
-      wrappedMcpServer = wrapMcpServerWithSentry(mockMcpServer);
+      wrappedMcpServer = wrapMcpServerWithMyTraceLight(mockMcpServer);
     });
 
     it('should register tool handlers without throwing errors', () => {
@@ -149,12 +149,12 @@ describe('wrapMcpServerWithSentry', () => {
     });
   });
 
-  describe('Retroactive handler wrapping (handlers registered before wrapMcpServerWithSentry)', () => {
+  describe('Retroactive handler wrapping (handlers registered before wrapMcpServerWithMyTraceLight)', () => {
     it('should replace executor/readCallback/handler on pre-registered entries with wrapped versions', () => {
       const server = createMockMcpServerWithPreregisteredHandlers();
       const { toolExecutor, resourceReadCallback, resourceTemplateReadCallback, promptHandler } = server._originals;
 
-      wrapMcpServerWithSentry(server);
+      wrapMcpServerWithMyTraceLight(server);
 
       expect(server._registeredTools['my-tool']!.executor).not.toBe(toolExecutor);
       expect(server._registeredResources['res://my-resource']!.readCallback).not.toBe(resourceReadCallback);
@@ -170,7 +170,7 @@ describe('wrapMcpServerWithSentry', () => {
         _registeredTools: { current: { handler }, legacy: { callback } },
       };
 
-      wrapMcpServerWithSentry(server);
+      wrapMcpServerWithMyTraceLight(server);
 
       expect(server._registeredTools.current.handler).not.toBe(handler);
       expect(server._registeredTools.legacy.callback).not.toBe(callback);
@@ -180,7 +180,7 @@ describe('wrapMcpServerWithSentry', () => {
       const server = createMockMcpServerWithPreregisteredHandlers();
       const originalRegisterTool = server.registerTool;
 
-      wrapMcpServerWithSentry(server);
+      wrapMcpServerWithMyTraceLight(server);
 
       expect(server.registerTool).not.toBe(originalRegisterTool);
     });
@@ -188,10 +188,10 @@ describe('wrapMcpServerWithSentry', () => {
     it('should not double-wrap if called twice on the same instance with pre-registered handlers', () => {
       const server = createMockMcpServerWithPreregisteredHandlers();
 
-      wrapMcpServerWithSentry(server);
+      wrapMcpServerWithMyTraceLight(server);
       const executorAfterFirstWrap = server._registeredTools['my-tool']!.executor;
 
-      wrapMcpServerWithSentry(server);
+      wrapMcpServerWithMyTraceLight(server);
       const executorAfterSecondWrap = server._registeredTools['my-tool']!.executor;
 
       expect(executorAfterFirstWrap).toBe(executorAfterSecondWrap);
@@ -204,7 +204,7 @@ describe('wrapMcpServerWithSentry', () => {
 
     beforeEach(() => {
       mockServer = createMockMcpServerWithRegisterApi();
-      wrappedServer = wrapMcpServerWithSentry(mockServer);
+      wrappedServer = wrapMcpServerWithMyTraceLight(mockServer);
     });
 
     it('should register tool handlers via registerTool without throwing errors', () => {
@@ -236,8 +236,8 @@ describe('wrapMcpServerWithSentry', () => {
     getClientSpy.mockReturnValue(client);
     const mockMcpServer = createMockMcpServer();
 
-    wrapMcpServerWithSentry(mockMcpServer);
-    wrapMcpServerWithSentry(mockMcpServer);
+    wrapMcpServerWithMyTraceLight(mockMcpServer);
+    wrapMcpServerWithMyTraceLight(mockMcpServer);
 
     expect(client.emit).toHaveBeenCalledTimes(1);
     expect(client.emit).toHaveBeenCalledWith('afterWrapMcpServer', mockMcpServer);
@@ -247,7 +247,7 @@ describe('wrapMcpServerWithSentry', () => {
     const client = createMockClient(true);
     getClientSpy.mockReturnValue(client);
 
-    wrapMcpServerWithSentry({ connect: vi.fn() });
+    wrapMcpServerWithMyTraceLight({ connect: vi.fn() });
 
     expect(client.emit).not.toHaveBeenCalled();
   });

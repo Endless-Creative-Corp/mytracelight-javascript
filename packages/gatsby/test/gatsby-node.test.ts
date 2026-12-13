@@ -3,12 +3,12 @@ import { onCreateWebpackConfig } from '../gatsby-node';
 
 vi.hoisted(
   () =>
-    void mock('@sentry/bundler-plugins/webpack', {
-      sentryWebpackPlugin: vi.fn().mockReturnValue({}),
+    void mock('@mytracelight/bundler-plugins/webpack', {
+      mytracelightWebpackPlugin: vi.fn().mockReturnValue({}),
     }),
 );
 
-// Need to override mock because `gatsby-node.js` loads `@sentry/bundler-plugins/webpack` as a CJS file.
+// Need to override mock because `gatsby-node.js` loads `@mytracelight/bundler-plugins/webpack` as a CJS file.
 async function mock(mockedUri: string, stub: any) {
   const { Module } = await import('module');
 
@@ -30,7 +30,7 @@ async function loadFreshGatsbyNode(): Promise<typeof onCreateWebpackConfig> {
 
 describe('onCreateWebpackConfig', () => {
   // eslint-disable-next-line @typescript-eslint/no-var-requires
-  const { sentryWebpackPlugin } = require('@sentry/bundler-plugins/webpack');
+  const { mytracelightWebpackPlugin } = require('@mytracelight/bundler-plugins/webpack');
   let originalNodeEnv: string | undefined;
 
   beforeAll(() => {
@@ -78,7 +78,7 @@ describe('onCreateWebpackConfig', () => {
 
       onCreateWebpackConfig({ actions, getConfig }, {});
 
-      const pluginOptions = sentryWebpackPlugin.mock.calls[0][0];
+      const pluginOptions = mytracelightWebpackPlugin.mock.calls[0][0];
       return pluginOptions.errorHandler;
     }
 
@@ -114,9 +114,9 @@ describe('onCreateWebpackConfig', () => {
 
   describe('source maps', () => {
     beforeEach(() => {
-      vi.stubEnv('SENTRY_AUTH_TOKEN', 'token');
-      vi.stubEnv('SENTRY_ORG', 'org');
-      vi.stubEnv('SENTRY_PROJECT', 'project');
+      vi.stubEnv('MYTRACELIGHT_AUTH_TOKEN', 'token');
+      vi.stubEnv('MYTRACELIGHT_ORG', 'org');
+      vi.stubEnv('MYTRACELIGHT_PROJECT', 'project');
     });
 
     afterEach(() => {
@@ -127,7 +127,7 @@ describe('onCreateWebpackConfig', () => {
       [{}, undefined],
       [{ sourcemaps: { delete: false } }, 'hidden-source-map'],
     ])('without upload credentials, with the options %j it sets devtool %s', (options, devtool) => {
-      vi.stubEnv('SENTRY_AUTH_TOKEN', '');
+      vi.stubEnv('MYTRACELIGHT_AUTH_TOKEN', '');
       vi.spyOn(console, 'log').mockImplementation(() => undefined);
       const actions = { setWebpackConfig: vi.fn() };
 
@@ -232,7 +232,7 @@ describe('onCreateWebpackConfig', () => {
         devtool: expected.devtool,
         plugins: [expect.any(Object)],
       });
-      expect(sentryWebpackPlugin).toHaveBeenCalledWith(
+      expect(mytracelightWebpackPlugin).toHaveBeenCalledWith(
         expect.objectContaining({
           sourcemaps: {
             assets: ['./public/**'],
@@ -268,7 +268,7 @@ describe('onCreateWebpackConfig', () => {
           devtool: expectedDevtool,
           plugins: [expect.any(Object)],
         });
-        expect(sentryWebpackPlugin).toHaveBeenCalledWith(
+        expect(mytracelightWebpackPlugin).toHaveBeenCalledWith(
           expect.objectContaining({
             sourcemaps: {
               assets: ['./public/**'],
@@ -328,7 +328,7 @@ describe('onCreateWebpackConfig', () => {
 
       expect(warnSpy).toHaveBeenCalledTimes(1);
       expect(warnSpy).toHaveBeenCalledWith(
-        '[Sentry] `deleteSourcemapsAfterUpload` is deprecated and will be removed in the next major version. Use `sourcemaps.delete` instead.',
+        '[MyTraceLight] `deleteSourcemapsAfterUpload` is deprecated and will be removed in the next major version. Use `sourcemaps.delete` instead.',
       );
       warnSpy.mockRestore();
     });
@@ -342,7 +342,7 @@ describe('onCreateWebpackConfig', () => {
         { sourcemaps: { disable: 'disable-upload' } },
       );
 
-      expect(warnSpy).toHaveBeenCalledWith(expect.stringMatching(/^\[Sentry\] `sourcemaps\.disable` is deprecated/));
+      expect(warnSpy).toHaveBeenCalledWith(expect.stringMatching(/^\[MyTraceLight\] `sourcemaps\.disable` is deprecated/));
       warnSpy.mockRestore();
     });
 
@@ -355,7 +355,7 @@ describe('onCreateWebpackConfig', () => {
         { sourcemaps: { disable } },
       );
 
-      expect(sentryWebpackPlugin).toHaveBeenCalledWith(
+      expect(mytracelightWebpackPlugin).toHaveBeenCalledWith(
         expect.objectContaining({ sourcemaps: expect.objectContaining({ disable }) }),
       );
       warnSpy.mockRestore();
@@ -370,7 +370,7 @@ describe('onCreateWebpackConfig', () => {
 
       onCreateWebpackConfig({ actions, getConfig, stage: 'build-javascript' }, { ...flatOptions, sourcemaps });
 
-      expect(sentryWebpackPlugin).toHaveBeenCalledWith(
+      expect(mytracelightWebpackPlugin).toHaveBeenCalledWith(
         expect.objectContaining({ sourcemaps: expect.objectContaining({ sdkDeleteSourceMaps: deletes }) }),
       );
     });

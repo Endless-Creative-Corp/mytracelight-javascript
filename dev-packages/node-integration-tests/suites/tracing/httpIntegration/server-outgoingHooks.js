@@ -1,16 +1,16 @@
-const { loggingTransport } = require('@sentry-internal/node-integration-tests');
-const Sentry = require('@sentry/node');
+const { loggingTransport } = require('@mytracelight-internal/node-integration-tests');
+const MyTraceLight = require('@mytracelight/node');
 
 const url = process.env.SERVER_URL;
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   release: '1.0',
   tracesSampleRate: 1.0,
   transport: loggingTransport,
 
   integrations: [
-    Sentry.httpIntegration({
+    MyTraceLight.httpIntegration({
       // Each hook derives its attribute from the objects it is handed, so a hook that fires with
       // the wrong span, request or response fails the assertion rather than passing silently.
       outgoingRequestHook: (span, request) => {
@@ -28,10 +28,10 @@ Sentry.init({
 
 const http = require('http');
 
-// express must be required after Sentry is initialized
+// express must be required after MyTraceLight is initialized
 const express = require('express');
 const cors = require('cors');
-const { startExpressServerAndSendPortToRunner } = require('@sentry-internal/node-integration-tests');
+const { startExpressServerAndSendPortToRunner } = require('@mytracelight-internal/node-integration-tests');
 
 const app = express();
 

@@ -16,29 +16,29 @@ import type { Integration } from '../types/integration';
 import type { Carrier } from '../carrier';
 import type { SdkSource } from './env';
 
-/** Internal global with common properties and Sentry extensions  */
+/** Internal global with common properties and MyTraceLight extensions  */
 export type InternalGlobal = {
   navigator?: { userAgent?: string; maxTouchPoints?: number };
   location?: { href?: string };
   console: Console;
   PerformanceObserver?: any;
-  Sentry?: any;
+  MyTraceLight?: any;
   onerror?: {
     (event: object | string, source?: string, lineno?: number, colno?: number, error?: Error): any;
-    __SENTRY_INSTRUMENTED__?: true;
+    __MYTRACELIGHT_INSTRUMENTED__?: true;
   };
   onunhandledrejection?: {
     (event: unknown): boolean;
-    __SENTRY_INSTRUMENTED__?: true;
+    __MYTRACELIGHT_INSTRUMENTED__?: true;
   };
-  SENTRY_ENVIRONMENT?: string;
-  SENTRY_DSN?: string;
-  SENTRY_RELEASE?: {
+  MYTRACELIGHT_ENVIRONMENT?: string;
+  MYTRACELIGHT_DSN?: string;
+  MYTRACELIGHT_RELEASE?: {
     id?: string;
   };
-  SENTRY_SDK_SOURCE?: SdkSource;
+  MYTRACELIGHT_SDK_SOURCE?: SdkSource;
   /**
-   * Debug IDs are indirectly injected by Sentry CLI or bundler plugins to directly reference a particular source map
+   * Debug IDs are indirectly injected by MyTraceLight CLI or bundler plugins to directly reference a particular source map
    * for resolving of a source file. The injected code will place an entry into the record for each loaded bundle/JS
    * file.
    */
@@ -58,7 +58,7 @@ export type InternalGlobal = {
   /**
    * Bundler and runtime instrumentation detection.
    */
-  __SENTRY_ORCHESTRION__?: {
+  __MYTRACELIGHT_ORCHESTRION__?: {
     /** Empty array signifies runtime hooked */
     runtime?: string[];
     /**
@@ -82,14 +82,14 @@ export type InternalGlobal = {
      * bundler transform splices into each instrumented module, keyed by module
      * name. A factory shared by several packages (e.g. pg/pg-pool) appears
      * under several keys; integration-name deduplication collapses them at
-     * setup. A bundler-only SDK (e.g. `@sentry/cloudflare`) reads these at
+     * setup. A bundler-only SDK (e.g. `@mytracelight/cloudflare`) reads these at
      * `init()` and instantiates them.
      */
     integrations?: Map<string, () => Integration>;
     /**
      * Set once `registerDiagnosticsChannelInjection()` has run but could not
      * install the runtime module hooks — most commonly because
-     * `@sentry/server-runtime-injection` was bundled into the app (which strips its vendored
+     * `@mytracelight/server-runtime-injection` was bundled into the app (which strips its vendored
      * code transformer) or the Node runtime lacks the required module-hook API.
      * Dedupes the one-time warning and short-circuits repeat calls.
      */
@@ -113,7 +113,7 @@ export type InternalGlobal = {
      */
     providedModules?: Record<string, Record<string, unknown>>;
     /**
-     * Channel events that `@sentry/cloudflare` could not publish at module scope and publishes with the first
+     * Channel events that `@mytracelight/cloudflare` could not publish at module scope and publishes with the first
      * request. Lives on the marker because a bundle can hold both the CommonJS and the ES module build of the SDK:
      * transformed CommonJS packages add events through one build, and the request wrapper of the other publishes them.
      */

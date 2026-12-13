@@ -14,6 +14,6 @@ for (const [format, outfile] of [
     format,
     bundle: true,
     loader: { '.node': 'copy' },
-    external: ['@sentry/node', '@sentry/profiling-node'],
+    external: ['@mytracelight/node', '@mytracelight/profiling-node'],
   });
 }

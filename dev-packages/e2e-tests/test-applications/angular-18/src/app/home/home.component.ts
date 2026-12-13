@@ -7,7 +7,7 @@ import { RouterLink } from '@angular/router';
   imports: [RouterLink],
   template: `
     <main>
-      <h1>Welcome to Sentry's Angular 18 E2E test app</h1>
+      <h1>Welcome to MyTraceLight's Angular 18 E2E test app</h1>
       <ul>
         <li><a id="navLink" [routerLink]="['/users', '123']">Visit User 123</a></li>
         <li><a id="redirectLink" [routerLink]="['/redirect1']">Redirect</a></li>

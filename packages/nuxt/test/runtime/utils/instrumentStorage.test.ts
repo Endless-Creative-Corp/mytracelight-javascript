@@ -8,7 +8,7 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { CACHE_GET, CACHE_PUT, CACHE_REMOVE } from '@sentry/conventions/op';
-import type * as SentryCore from '@sentry/core';
+import type * as MyTraceLightCore from '@mytracelight/core';
 import { describe, expect, it, vi } from 'vitest';
 import { instrumentCacheStorage } from '../../../src/runtime/utils/instrumentStorage';
 
@@ -23,8 +23,8 @@ const { captureExceptionMock, setAttributeMock, startSpanMock } = vi.hoisted(() 
   };
 });
 
-vi.mock('@sentry/core', async importOriginal => ({
-  ...(await importOriginal<typeof SentryCore>()),
+vi.mock('@mytracelight/core', async importOriginal => ({
+  ...(await importOriginal<typeof MyTraceLightCore>()),
   captureException: captureExceptionMock,
   startSpan: startSpanMock,
 }));

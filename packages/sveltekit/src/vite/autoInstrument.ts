@@ -11,14 +11,14 @@ import {
   wrapInlineExport,
   wrapLocalBinding,
   wrapSpecifierExports,
-} from '@sentry/bundler-plugins/rewriter';
+} from '@mytracelight/bundler-plugins/rewriter';
 import type { Plugin } from 'vite';
 import type { ResolvedKitConfig } from './kitConfig';
 import { isNativeServerTracingEnabled } from './kitConfig';
 
 export type AutoInstrumentSelection = {
   /**
-   * If this flag is `true`, the Sentry plugins will automatically instrument the `load` function of
+   * If this flag is `true`, the MyTraceLight plugins will automatically instrument the `load` function of
    * your universal `load` functions declared in your `+page.(js|ts)` and `+layout.(js|ts)` files.
    *
    * @default true
@@ -26,7 +26,7 @@ export type AutoInstrumentSelection = {
   load: boolean;
 
   /**
-   * If this flag is `true`, the Sentry plugins will automatically instrument the `load` function of
+   * If this flag is `true`, the MyTraceLight plugins will automatically instrument the `load` function of
    * your server-only `load` functions declared in your `+page.server.(js|ts)`
    * and `+layout.server.(js|ts)` files.
    *
@@ -40,9 +40,9 @@ type AutoInstrumentPluginOptions = AutoInstrumentSelection & {
   getKitConfig: () => Promise<ResolvedKitConfig>;
 };
 
-type LoadWrapper = 'wrapLoadWithSentry' | 'wrapServerLoadWithSentry';
+type LoadWrapper = 'wrapLoadWithMyTraceLight' | 'wrapServerLoadWithMyTraceLight';
 
-const LOAD_WRAPPERS: readonly LoadWrapper[] = ['wrapLoadWithSentry', 'wrapServerLoadWithSentry'];
+const LOAD_WRAPPERS: readonly LoadWrapper[] = ['wrapLoadWithMyTraceLight', 'wrapServerLoadWithMyTraceLight'];
 
 const UNIVERSAL_LOAD_FILE = /(?:^|[\\/])\+(page|layout)\.(js|ts|mjs|mts)$/;
 const SERVER_LOAD_FILE = /(?:^|[\\/])\+(page|layout)\.server\.(js|ts|mjs|mts)$/;
@@ -75,14 +75,14 @@ export function makeAutoInstrumentationPlugin(options: AutoInstrumentPluginOptio
   const plugin = createTransformPlugin('vite', [
     ...(wrapLoadEnabled
       ? [
-          loadRule(UNIVERSAL_LOAD_FILE, 'wrapLoadWithSentry', debug, async environment => {
+          loadRule(UNIVERSAL_LOAD_FILE, 'wrapLoadWithMyTraceLight', debug, async environment => {
             return !isServerEnvironment(environment) || !(await shouldOnlyInstrumentClient());
           }),
         ]
       : []),
     ...(wrapServerLoadEnabled
       ? [
-          loadRule(SERVER_LOAD_FILE, 'wrapServerLoadWithSentry', debug, async () => {
+          loadRule(SERVER_LOAD_FILE, 'wrapServerLoadWithMyTraceLight', debug, async () => {
             return !(await shouldOnlyInstrumentClient());
           }),
         ]
@@ -93,7 +93,7 @@ export function makeAutoInstrumentationPlugin(options: AutoInstrumentPluginOptio
     plugin && {
       // `enforce: 'pre'`, because the plugin needs to run before the SvelteKit plugin virtualizes all paths and ids.
       ...(plugin as Plugin),
-      name: 'sentry-auto-instrumentation',
+      name: 'mytracelight-auto-instrumentation',
 
       configResolved: config => {
         // The SvelteKit plugins trigger additional builds within the main (SSR) build.
@@ -120,7 +120,7 @@ function loadRule(
       if (!(await isEnabled(ctx.plugin?.environment?.name))) return;
 
       if (wrapLoadExport(ctx, wrapper)) {
-        debug && console.log(`Wrapping ${ctx.id} with Sentry load wrapper`);
+        debug && console.log(`Wrapping ${ctx.id} with MyTraceLight load wrapper`);
       }
     },
   };
@@ -174,7 +174,7 @@ function wrapLoadExport({ ast, state }: RuleContext, wrapper: LoadWrapper): bool
     state.report.wrapped.push('load');
     // The module may already bind the wrapper, e.g. through a re-export.
     if (!declaringStatements.has(wrapper)) {
-      addImport(state, ast, `import { ${wrapper} } from '@sentry/sveltekit';`);
+      addImport(state, ast, `import { ${wrapper} } from '@mytracelight/sveltekit';`);
     }
   }
   return wrapped;

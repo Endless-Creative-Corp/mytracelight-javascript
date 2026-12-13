@@ -1,5 +1,5 @@
 import type { OrchestrionChannelContext } from '../../orchestrion/types';
-import type { Span } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
 
 export type ExpressLayerType = 'router' | 'middleware' | 'request_handler';
 
@@ -82,22 +82,22 @@ export interface ExpressIntegrationOptions {
   ignoreLayersType?: ExpressLayerType[];
   /**
    * Callback deciding whether an error thrown from a route handler should be
-   * captured and sent to Sentry.
+   * captured and sent to MyTraceLight.
    *
    * By default, 5xx errors (and errors without a resolvable status) are sent,
    * while 3xx and 4xx errors are not. Errors are captured as soon as they are
    * thrown — before any user error-handling middleware runs.
    *
-   * Set to `false` to disable Sentry's automatic error capture entirely; you can
+   * Set to `false` to disable MyTraceLight's automatic error capture entirely; you can
    * then capture errors yourself from your own error handler via
-   * `Sentry.captureException`.
+   * `MyTraceLight.captureException`.
    *
    * @example
    *
    * ```javascript
-   * Sentry.init({
+   * MyTraceLight.init({
    *   integrations: [
-   *     Sentry.expressIntegration({
+   *     MyTraceLight.expressIntegration({
    *       shouldHandleError(error) {
    *         return (error.statusCode ?? 500) >= 500;
    *       },

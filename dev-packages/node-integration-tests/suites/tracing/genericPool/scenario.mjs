@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import genericPool from 'generic-pool';
 import mysql from 'mysql';
 
@@ -27,7 +27,7 @@ const opts = {
 const myPool = genericPool.createPool(factory, opts);
 
 async function run() {
-  await Sentry.startSpan(
+  await MyTraceLight.startSpan(
     {
       op: 'transaction',
       name: 'Test Transaction',

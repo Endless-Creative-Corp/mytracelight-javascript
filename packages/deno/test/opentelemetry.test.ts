@@ -1,4 +1,4 @@
-import { getMainCarrier } from '@sentry/core';
+import { getMainCarrier } from '@mytracelight/core';
 import { assertEquals, assertNotEquals } from 'https://deno.land/std@0.212.0/assert/mod.ts';
 import type { TracerProvider } from 'npm:@opentelemetry/api@1';
 import { context, propagation, trace } from 'npm:@opentelemetry/api@1';
@@ -6,7 +6,7 @@ import type { DenoClient } from '../build/esm/index.js';
 import { init, startSpan } from '../build/esm/index.js';
 
 function resetGlobals(): void {
-  getMainCarrier().__SENTRY__ = undefined;
+  getMainCarrier().__MYTRACELIGHT__ = undefined;
 }
 
 function cleanupOtel(): void {
@@ -106,7 +106,7 @@ Deno.test('should capture spans emitted via @opentelemetry/api', async () => {
   assertEquals(childSpan?.data?.['test.attribute'], 'test2');
 });
 
-Deno.test('opentelemetry spans should interop with Sentry spans', async () => {
+Deno.test('opentelemetry spans should interop with MyTraceLight spans', async () => {
   resetSdk();
   const transactionEvents: any[] = [];
 
@@ -122,7 +122,7 @@ Deno.test('opentelemetry spans should interop with Sentry spans', async () => {
 
   const tracer = trace.getTracer('test');
 
-  startSpan({ name: 'sentry span' }, () => {
+  startSpan({ name: 'mytracelight span' }, () => {
     const span = tracer.startSpan('otel span');
     span.end();
   });
@@ -133,11 +133,11 @@ Deno.test('opentelemetry spans should interop with Sentry spans', async () => {
   const [transactionEvent] = transactionEvents;
 
   assertEquals(transactionEvent?.spans?.length, 1);
-  assertEquals(transactionEvent?.transaction, 'sentry span');
+  assertEquals(transactionEvent?.transaction, 'mytracelight span');
   assertEquals(transactionEvent?.contexts?.trace?.data?.['sentry.origin'], 'manual');
   assertEquals(transactionEvent?.contexts?.trace?.data?.['sentry.sample_rate'], 1);
   assertEquals(transactionEvent?.contexts?.trace?.data?.['sentry.segment.name.source'], 'custom');
-  // Note: Sentry-created spans don't have the deno_tracer marker
+  // Note: MyTraceLight-created spans don't have the deno_tracer marker
   assertEquals(transactionEvent?.contexts?.trace?.data?.['sentry.deno_tracer'], undefined);
 
   const otelSpan = transactionEvent?.spans?.[0];
@@ -146,7 +146,7 @@ Deno.test('opentelemetry spans should interop with Sentry spans', async () => {
   assertEquals(otelSpan?.data?.['sentry.origin'], 'manual');
 });
 
-Deno.test('should override pre-existing OTel provider with Sentry provider', async () => {
+Deno.test('should override pre-existing OTel provider with MyTraceLight provider', async () => {
   resetSdk();
 
   // Simulate a pre-existing OTel registration (e.g. from Supabase Edge Runtime)
@@ -165,11 +165,11 @@ Deno.test('should override pre-existing OTel provider with Sentry provider', asy
     },
   }) as DenoClient;
 
-  // Sentry should have overridden the pre-existing provider via trace.disable()
+  // MyTraceLight should have overridden the pre-existing provider via trace.disable()
   const providerAfter = trace.getTracerProvider();
   assertNotEquals(providerAfter, fakeProvider);
 
-  // Verify Sentry's tracer actually captures spans
+  // Verify MyTraceLight's tracer actually captures spans
   const tracer = trace.getTracer('compat-test');
   const span = tracer.startSpan('test-span');
   span.setAttributes({ 'test.compatibility': true });
@@ -264,8 +264,8 @@ Deno.test('should override native Deno OpenTelemetry when enabled', async () => 
       },
     }) as DenoClient;
 
-    // Sentry's trace.disable() + setGlobalTracerProvider should have overridden
-    // any native Deno OTel provider, so spans go through Sentry's tracer.
+    // MyTraceLight's trace.disable() + setGlobalTracerProvider should have overridden
+    // any native Deno OTel provider, so spans go through MyTraceLight's tracer.
     const tracer = trace.getTracer('native-verification');
     const span = tracer.startSpan('verification-span');
     span.setAttributes({ 'test.native_otel': true });

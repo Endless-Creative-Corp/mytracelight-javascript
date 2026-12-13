@@ -1,7 +1,7 @@
-import * as Sentry from '@sentry/sveltekit';
+import * as MyTraceLight from '@mytracelight/sveltekit';
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
 });
 
-export const handleError = Sentry.handleErrorWithSentry();
+export const handleError = MyTraceLight.handleErrorWithMyTraceLight();

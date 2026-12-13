@@ -3,7 +3,7 @@
  */
 
 import '../utils/mock-internal-setTimeout';
-import { captureException, getClient, getCurrentScope } from '@sentry/core';
+import { captureException, getClient, getCurrentScope } from '@mytracelight/core';
 import type { MockInstance } from 'vitest';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -49,7 +49,7 @@ describe('Integration | errorSampleRate', () => {
         replayOptions: {
           stickySession: true,
         },
-        sentryOptions: {
+        mytracelightOptions: {
           replaysSessionSampleRate: 0.0,
           replaysOnErrorSampleRate: 1.0,
         },
@@ -61,7 +61,7 @@ describe('Integration | errorSampleRate', () => {
       replay.stop();
     });
 
-    it('uploads a replay when `Sentry.captureException` is called and continues recording', async () => {
+    it('uploads a replay when `MyTraceLight.captureException` is called and continues recording', async () => {
       const TEST_EVENT = getTestEventIncremental({ timestamp: BASE_TIMESTAMP });
       mockRecord._emitter(TEST_EVENT);
       const optionsEvent = createOptionsEvent(replay);
@@ -976,7 +976,7 @@ describe('Integration | errorSampleRate', () => {
       replayOptions: {
         stickySession: true,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysOnErrorSampleRate: 1.0,
       },
       autoStart: false,
@@ -1009,7 +1009,7 @@ describe('Integration | errorSampleRate', () => {
       replayOptions: {
         stickySession: true,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysOnErrorSampleRate: 1.0,
       },
       autoStart: false,
@@ -1053,7 +1053,7 @@ describe('Integration | errorSampleRate', () => {
       replayOptions: {
         stickySession: true,
       },
-      sentryOptions: {
+      mytracelightOptions: {
         replaysOnErrorSampleRate: 1.0,
       },
       autoStart: false,

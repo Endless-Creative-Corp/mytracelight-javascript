@@ -16,9 +16,9 @@ import {
   type RuleContext,
   walk,
   wrapArrayLiteral,
-} from '@sentry/bundler-plugins/rewriter';
-import { type AutoInstrumentOption, resolveAutoInstrument } from '@sentry/bundler-plugins/core';
-import type { ReactComponentAnnotationOptions } from '@sentry/core';
+} from '@mytracelight/bundler-plugins/rewriter';
+import { type AutoInstrumentOption, resolveAutoInstrument } from '@mytracelight/bundler-plugins/core';
+import type { ReactComponentAnnotationOptions } from '@mytracelight/core';
 import type { Plugin } from 'vite';
 
 type TransformPluginOptions = {
@@ -37,8 +37,8 @@ type WrapResult = {
 /** Calls `onSite` with each middleware value in the module and the label to report it under. */
 type SiteFinder = (ast: ProgramBody, onSite: (label: string, value: BaseNode) => void) => void;
 
-const SENTRY_MODULE = '@sentry/tanstackstart-react';
-const WRAPPER = 'wrapMiddlewaresWithSentry';
+const MYTRACELIGHT_MODULE = '@mytracelight/tanstackstart-react';
+const WRAPPER = 'wrapMiddlewaresWithMyTraceLight';
 // The id can end in a query, e.g. the server function module `foo.tsx?tss-serverfn-split`.
 const SOURCE_FILE_REGEX = /\.(ts|tsx|js|jsx|mjs|mts)(\?|$)/;
 const GLOBAL_MIDDLEWARE_KEYS = ['requestMiddleware', 'functionMiddleware'];
@@ -116,7 +116,7 @@ function wrapSites({ ast, id, state }: RuleContext, findSites: SiteFinder, debug
 
     const didWrap = wrapArrayLiteral(state, value, label, names => `${WRAPPER}({ ${names.join(', ')} })`);
     if (didWrap && debug) {
-      console.log(`[Sentry] Auto-wrapping ${label} in ${id}`);
+      console.log(`[MyTraceLight] Auto-wrapping ${label} in ${id}`);
     }
   });
 }
@@ -159,7 +159,7 @@ export function wrapServerFnMiddleware(code: string, id: string, debug: boolean)
   return wrapStandalone(code, id, debug, findServerFnSites);
 }
 
-const MANUAL_HINT = 'To instrument these middlewares, use wrapMiddlewaresWithSentry() manually.';
+const MANUAL_HINT = 'To instrument these middlewares, use wrapMiddlewaresWithMyTraceLight() manually.';
 
 /**
  * The transform plugin of the SDK. All rules run on a module in one pass:
@@ -186,7 +186,7 @@ export function makeTransformPlugin(options: TransformPluginOptions = {}): Plugi
       wrapSites(ctx, findSites, debug);
       // The module may already bind the wrapper, e.g. through a re-export.
       if (ctx.state.needsImport && !collectDeclaringStatements(ctx.ast).has(WRAPPER)) {
-        addImport(ctx.state, ctx.ast, `import { ${WRAPPER} } from '${SENTRY_MODULE}';`);
+        addImport(ctx.state, ctx.ast, `import { ${WRAPPER} } from '${MYTRACELIGHT_MODULE}';`);
       }
     },
   });

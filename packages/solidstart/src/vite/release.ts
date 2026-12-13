@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
-import { resolveReleaseName } from '@sentry/bundler-plugins/core';
-import { type BuildTimeOptionsBase, resolveSourceMapsFeatures } from '@sentry/core';
+import { resolveReleaseName } from '@mytracelight/bundler-plugins/core';
+import { type BuildTimeOptionsBase, resolveSourceMapsFeatures } from '@mytracelight/core';
 
 /**
  * The release that the server hands to the browser SDK through the page, instead of the build plugin writing it into

@@ -11,9 +11,9 @@ export function getSessionSampleType(sessionSampleRate: number, allowBuffering: 
 }
 
 /**
- * Create a new session, which in its current implementation is a Sentry event
+ * Create a new session, which in its current implementation is a MyTraceLight event
  * that all replays will be saved to as attachments. Currently, we only expect
- * one of these Sentry events per "replay session".
+ * one of these MyTraceLight events per "replay session".
  */
 export function createSession(
   { sessionSampleRate, allowBuffering, stickySession = false }: SessionOptions,

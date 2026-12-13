@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForTransaction } from '@sentry-internal/test-utils';
+import { waitForTransaction } from '@mytracelight-internal/test-utils';
 
 // Origin links for `use cache` in route handlers: a cache hit records a `cache.get` span
 // carrying a `sentry.link.type: 'cache_origin'` span link to the `cache.put` span of the trace

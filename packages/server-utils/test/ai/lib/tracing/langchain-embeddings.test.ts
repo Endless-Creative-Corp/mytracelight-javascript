@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as AiCoreUtils from '../../../../src/ai/core/utils';
-import type * as SentryCore from '@sentry/core';
+import type * as MyTraceLightCore from '@mytracelight/core';
 import {
   GEN_AI_EMBEDDINGS_INPUT,
   GEN_AI_OPERATION_NAME,
@@ -27,8 +27,8 @@ vi.mock('../../../../src/ai/core/utils', async importOriginal => {
 
 let capturedSpanConfig: { name: string; attributes: Record<string, unknown> } | undefined;
 
-vi.mock('@sentry/core', async importOriginal => {
-  const actual = (await importOriginal()) as typeof SentryCore;
+vi.mock('@mytracelight/core', async importOriginal => {
+  const actual = (await importOriginal()) as typeof MyTraceLightCore;
   return {
     ...actual,
     startSpan: (
@@ -42,13 +42,13 @@ vi.mock('@sentry/core', async importOriginal => {
   };
 });
 
-import { captureException, getMainCarrier, setCurrentClient } from '@sentry/core';
+import { captureException, getMainCarrier, setCurrentClient } from '@mytracelight/core';
 import { getDefaultTestClientOptions, TestClient } from '../../../mocks/client';
 
 function setupClient(traceLifecycle: 'static' | 'stream'): void {
   const client = new TestClient(
     getDefaultTestClientOptions({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       tracesSampleRate: 1,
       traceLifecycle,
     }),
@@ -60,11 +60,11 @@ function setupClient(traceLifecycle: 'static' | 'stream'): void {
 describe('instrumentEmbeddingMethod', () => {
   beforeEach(() => {
     capturedSpanConfig = undefined;
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   afterEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   it('creates a span with correct attributes', async () => {
@@ -158,11 +158,11 @@ describe('instrumentEmbeddingMethod', () => {
 describe('instrumentLangChainEmbeddings', () => {
   beforeEach(() => {
     capturedSpanConfig = undefined;
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   afterEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
   });
 
   it('wraps both embedQuery and embedDocuments on an instance', async () => {

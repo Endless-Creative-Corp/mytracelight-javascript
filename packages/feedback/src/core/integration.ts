@@ -9,8 +9,8 @@ import type {
   Integration,
   IntegrationFn,
   SendFeedback,
-} from '@sentry/core';
-import { defineIntegration, addIntegration, debug, isBrowser } from '@sentry/core';
+} from '@mytracelight/core';
+import { defineIntegration, addIntegration, debug, isBrowser } from '@mytracelight/core';
 import {
   ADD_SCREENSHOT_LABEL,
   CANCEL_BUTTON_LABEL,
@@ -49,7 +49,7 @@ import type { OptionalFeedbackConfiguration, OverrideFeedbackConfiguration } fro
 type Unsubscribe = () => void;
 
 /**
- * Allow users to capture user feedback and send it to Sentry.
+ * Allow users to capture user feedback and send it to MyTraceLight.
  */
 
 type BuilderOptions =
@@ -60,7 +60,7 @@ type BuilderOptions =
     }
   | {
       // The type here should be `keyof typeof LazyLoadableIntegrations`, but that'll cause a cicrular
-      // dependency with @sentry/core
+      // dependency with @mytracelight/core
       lazyLoadIntegration: (
         name: 'feedbackModalIntegration' | 'feedbackScreenshotIntegration',
         scriptNonce?: string,
@@ -86,7 +86,7 @@ export const buildFeedbackIntegration = ({
 > => {
   const feedbackIntegration = (({
     // FeedbackGeneralConfiguration
-    id = 'sentry-feedback',
+    id = 'mytracelight-feedback',
     autoInject = true,
     showBranding = true,
     isEmailRequired = false,
@@ -94,7 +94,7 @@ export const buildFeedbackIntegration = ({
     showEmail = true,
     showName = true,
     enableScreenshot = true,
-    useSentryUser = {
+    useMyTraceLightUser = {
       email: 'email',
       name: 'username',
     },
@@ -149,7 +149,7 @@ export const buildFeedbackIntegration = ({
       showEmail,
       showName,
       enableScreenshot,
-      useSentryUser,
+      useMyTraceLightUser,
       tags,
       styleNonce,
       scriptNonce,
@@ -227,7 +227,7 @@ export const buildFeedbackIntegration = ({
       } catch {
         DEBUG_BUILD &&
           debug.error(
-            '[Feedback] Error when trying to load feedback integrations. Try using `feedbackSyncIntegration` in your `Sentry.init`.',
+            '[Feedback] Error when trying to load feedback integrations. Try using `feedbackSyncIntegration` in your `MyTraceLight.init`.',
           );
         throw new Error('[Feedback] Missing feedback modal integration!');
       }

@@ -1,25 +1,25 @@
 import { spawnSync } from 'child_process';
 import { rmSync } from 'fs';
 import { join } from 'path';
-import { sentryEsbuildPlugin } from '@sentry/node/esbuild';
+import { mytracelightEsbuildPlugin } from '@mytracelight/node/esbuild';
 import { build } from 'esbuild';
 import type { Plugin } from 'esbuild';
 import { afterAll, describe, expect, test } from 'vitest';
 
-// `@sentry/node` installs its diagnostics-channel instrumentation through a runtime module hook
-// that ships in `@sentry/server-runtime-injection` and only works from `node_modules`. Bundling that package
+// `@mytracelight/node` installs its diagnostics-channel instrumentation through a runtime module hook
+// that ships in `@mytracelight/server-runtime-injection` and only works from `node_modules`. Bundling that package
 // strips its vendored code transformer, so the SDK warns that auto-instrumentation is off.
 //
-// Using the Sentry bundler plugin is the supported alternative: instrumentation is injected at
+// Using the MyTraceLight bundler plugin is the supported alternative: instrumentation is injected at
 // build time, the runtime hook is redundant, and the SDK must stay quiet.
 //
 // The assertions are on "did the SDK warn", not on how it decided to, so this test does not pin
 // one implementation of the check.
 const OUT_DIR = join(__dirname, 'tmp_build');
 
-/** Every always-on `[Sentry]` line the SDK printed at startup. */
-function sentryWarnings(stderr: string): string[] {
-  return stderr.split('\n').filter(line => line.startsWith('[Sentry]'));
+/** Every always-on `[MyTraceLight]` line the SDK printed at startup. */
+function mytracelightWarnings(stderr: string): string[] {
+  return stderr.split('\n').filter(line => line.startsWith('[MyTraceLight]'));
 }
 
 /**
@@ -27,8 +27,8 @@ function sentryWarnings(stderr: string): string[] {
  * what rewrites the entry point — while skipping release creation and upload, so the test needs no
  * auth token and makes no network calls.
  */
-function sentryPlugin(): Plugin {
-  return sentryEsbuildPlugin({
+function mytracelightPlugin(): Plugin {
+  return mytracelightEsbuildPlugin({
     telemetry: false,
     release: { create: false },
     sourcemaps: { disable: 'disable-upload' },
@@ -45,7 +45,7 @@ describe('esbuild + orchestrion build-time instrumentation', () => {
     rmSync(OUT_DIR, { recursive: true, force: true });
   });
 
-  test('stays quiet when the Sentry esbuild plugin ran', async () => {
+  test('stays quiet when the MyTraceLight esbuild plugin ran', async () => {
     const outfile = join(OUT_DIR, 'single', 'app.mjs');
 
     await build({
@@ -55,7 +55,7 @@ describe('esbuild + orchestrion build-time instrumentation', () => {
       format: 'esm',
       bundle: true,
       logLevel: 'silent',
-      plugins: [sentryPlugin()],
+      plugins: [mytracelightPlugin()],
     });
 
     const { stdout, stderr, status } = run(outfile);
@@ -63,7 +63,7 @@ describe('esbuild + orchestrion build-time instrumentation', () => {
     expect(status).toBe(0);
     // Build-time instrumentation is in place, so telling the user to set up build-time
     // instrumentation would be wrong.
-    expect(sentryWarnings(stderr)).toEqual([]);
+    expect(mytracelightWarnings(stderr)).toEqual([]);
     expect(stdout).toContain('APP_STARTED');
   });
 
@@ -78,13 +78,13 @@ describe('esbuild + orchestrion build-time instrumentation', () => {
       bundle: true,
       splitting: true,
       logLevel: 'silent',
-      plugins: [sentryPlugin()],
+      plugins: [mytracelightPlugin()],
     });
 
     const { stdout, stderr, status } = run(join(splitDir, 'entry-a.js'));
 
     expect(status).toBe(0);
-    expect(sentryWarnings(stderr)).toEqual([]);
+    expect(mytracelightWarnings(stderr)).toEqual([]);
     expect(stdout).toContain('APP_STARTED');
   });
 
@@ -113,17 +113,17 @@ describe('esbuild + orchestrion build-time instrumentation', () => {
     expect(stdout).toContain('runtime=[]');
     // Nothing instrumented `dataloader`, so the user has to be told, and the warning names the
     // module that was lost.
-    const warning = sentryWarnings(stderr).join('\n');
-    expect(warning).toContain('@sentry/server-runtime-injection');
+    const warning = mytracelightWarnings(stderr).join('\n');
+    expect(warning).toContain('@mytracelight/server-runtime-injection');
     expect(warning).toContain('dataloader');
     // One broken transformer breaks every module, so the fix is stated exactly once.
-    expect(sentryWarnings(stderr)).toHaveLength(1);
+    expect(mytracelightWarnings(stderr)).toHaveLength(1);
   });
 
-  // The counterpart to the warning: it tells the user to keep `@sentry/server-runtime-injection` external, so
+  // The counterpart to the warning: it tells the user to keep `@mytracelight/server-runtime-injection` external, so
   // that remedy has to actually work. External, the package loads from `node_modules` with its
   // vendored transformer intact, instruments the (also external) `dataloader`, and stays quiet.
-  test('instruments the dependency and stays quiet when `@sentry/server-runtime-injection` is kept external', async () => {
+  test('instruments the dependency and stays quiet when `@mytracelight/server-runtime-injection` is kept external', async () => {
     const outfile = join(OUT_DIR, 'external-server-runtime-injection', 'app.mjs');
 
     await build({
@@ -132,7 +132,7 @@ describe('esbuild + orchestrion build-time instrumentation', () => {
       platform: 'node',
       format: 'esm',
       bundle: true,
-      external: ['dataloader', '@sentry/server-runtime-injection'],
+      external: ['dataloader', '@mytracelight/server-runtime-injection'],
       logLevel: 'silent',
     });
 
@@ -141,6 +141,6 @@ describe('esbuild + orchestrion build-time instrumentation', () => {
     expect(status).toBe(0);
     // The runtime hook transformed `dataloader`, so it is recorded and there is nothing to warn about.
     expect(stdout).toContain('runtime=["dataloader"]');
-    expect(sentryWarnings(stderr)).toEqual([]);
+    expect(mytracelightWarnings(stderr)).toEqual([]);
   });
 });

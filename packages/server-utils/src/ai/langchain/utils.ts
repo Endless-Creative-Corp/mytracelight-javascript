@@ -1,7 +1,7 @@
 /* eslint-disable max-lines */
 /* eslint-disable typescript-eslint/no-deprecated */
-import { isObjectLike, stringify } from '@sentry/core';
-import type { SpanAttributeValue } from '@sentry/core';
+import { isObjectLike, stringify } from '@mytracelight/core';
+import type { SpanAttributeValue } from '@mytracelight/core';
 import {
   GEN_AI_AGENT_NAME,
   GEN_AI_CONVERSATION_ID,
@@ -539,7 +539,7 @@ export function getLangGraphRunRecording(metadata?: Record<string, unknown>): Re
 
 /**
  * Derive `gen_ai.conversation.id` from run metadata, which child runs inherit from their parent.
- * An id from `Sentry.setConversationId()` still wins, since `conversationIdIntegration` applies it on `spanStart`.
+ * An id from `MyTraceLight.setConversationId()` still wins, since `conversationIdIntegration` applies it on `spanStart`.
  */
 export function getConversationIdFromMetadata(metadata?: Record<string, unknown>): Record<string, SpanAttributeValue> {
   const entry = findConversationIdEntry(metadata);
@@ -600,21 +600,21 @@ function isCallbackManager(value: unknown): value is {
   return typeof candidate.addHandler === 'function' && typeof candidate.copy === 'function';
 }
 
-function isSentryHandler(handler: unknown): boolean {
-  return typeof handler === 'object' && (handler as Record<string, unknown>)?.name === 'SentryCallbackHandler';
+function isMyTraceLightHandler(handler: unknown): boolean {
+  return typeof handler === 'object' && (handler as Record<string, unknown>)?.name === 'MyTraceLightCallbackHandler';
 }
 
-function containsSentryHandler(handlers: unknown[]): boolean {
-  return handlers.some(isSentryHandler);
+function containsMyTraceLightHandler(handlers: unknown[]): boolean {
+  return handlers.some(isMyTraceLightHandler);
 }
 
 /**
- * Merge `sentryHandler` into a given set of LangChain callbacks or callback manager.
+ * Merge `mytracelightHandler` into a given set of LangChain callbacks or callback manager.
  * @internal Exported for cross-package instrumentation.
  */
-export function _INTERNAL_mergeLangChainCallbackHandler(existing: unknown, sentryHandler: unknown): unknown {
+export function _INTERNAL_mergeLangChainCallbackHandler(existing: unknown, mytracelightHandler: unknown): unknown {
   const handlers = isCallbackManager(existing) ? (existing.handlers ?? []) : toHandlerArray(existing);
-  return containsSentryHandler(handlers) ? existing : _INTERNAL_addLangChainCallbackHandler(existing, sentryHandler);
+  return containsMyTraceLightHandler(handlers) ? existing : _INTERNAL_addLangChainCallbackHandler(existing, mytracelightHandler);
 }
 
 /**

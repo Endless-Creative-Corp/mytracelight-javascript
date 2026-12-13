@@ -1,9 +1,9 @@
-import * as Sentry from '@sentry/node';
-import { eventLoopBlockIntegration } from '@sentry/node-native';
+import * as MyTraceLight from '@mytracelight/node';
+import { eventLoopBlockIntegration } from '@mytracelight/node-native';
 
-Sentry.init({
+MyTraceLight.init({
   debug: true,
-  dsn: process.env.SENTRY_DSN,
+  dsn: process.env.MYTRACELIGHT_DSN,
   release: '1.0',
   integrations: [eventLoopBlockIntegration()],
 });

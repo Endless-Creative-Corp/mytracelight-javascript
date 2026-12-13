@@ -4,15 +4,15 @@ import {
   getClient,
   getCurrentScope,
   registerExternalPropagationContext,
-  SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE,
+  SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE,
   setCurrentClient,
 } from '../../../src';
 import { DEFAULT_ENVIRONMENT } from '../../../src/constants';
 import { Scope } from '../../../src/scope';
 import {
   getDynamicSamplingContextFromSpan,
-  SentryNonRecordingSpan,
-  SentrySpan,
+  MyTraceLightNonRecordingSpan,
+  MyTraceLightSpan,
   setCapturedScopesOnSpan,
 } from '../../../src/tracing';
 import { startInactiveSpan, startSpan } from '../../../src/tracing/trace';
@@ -40,7 +40,7 @@ describe('getDynamicSamplingContextFromSpan', () => {
   });
 
   test('uses frozen DSC from span', () => {
-    const rootSpan = new SentrySpan({
+    const rootSpan = new MyTraceLightSpan({
       name: 'tx',
       sampled: true,
     });
@@ -93,7 +93,7 @@ describe('getDynamicSamplingContextFromSpan', () => {
       },
       sampleRand: 0.5,
     });
-    const rootSpan = new SentryNonRecordingSpan({ dropReason: 'ignored', traceId });
+    const rootSpan = new MyTraceLightNonRecordingSpan({ dropReason: 'ignored', traceId });
     setCapturedScopesOnSpan(rootSpan, scope, scope);
 
     const dynamicSamplingContext = getDynamicSamplingContextFromSpan(rootSpan);
@@ -111,7 +111,7 @@ describe('getDynamicSamplingContextFromSpan', () => {
     const rootSpan = startInactiveSpan({ name: 'tx' });
 
     // Setting the attribute should overwrite the computed values
-    rootSpan.setAttribute(SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE, 0.56);
+    rootSpan.setAttribute(SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE, 0.56);
     rootSpan.setAttribute(SENTRY_SEGMENT_NAME_SOURCE, 'route');
 
     const dynamicSamplingContext = getDynamicSamplingContextFromSpan(rootSpan);
@@ -150,10 +150,10 @@ describe('getDynamicSamplingContextFromSpan', () => {
   });
 
   test('returns a new DSC, if no DSC was provided during rootSpan creation (via new Txn and deprecated metadata)', () => {
-    const rootSpan = new SentrySpan({
+    const rootSpan = new MyTraceLightSpan({
       name: 'tx',
       attributes: {
-        [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: 0.56,
+        [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 0.56,
         [SENTRY_SEGMENT_NAME_SOURCE]: 'route',
       },
       sampled: true,
@@ -176,11 +176,11 @@ describe('getDynamicSamplingContextFromSpan', () => {
 
   describe('Including rootSpan name in DSC', () => {
     test('is not included if rootSpan source is url', () => {
-      const rootSpan = new SentrySpan({
+      const rootSpan = new MyTraceLightSpan({
         name: 'tx',
         attributes: {
           [SENTRY_SEGMENT_NAME_SOURCE]: 'url',
-          [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: 0.56,
+          [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: 0.56,
         },
       });
 
@@ -208,7 +208,7 @@ describe('getDynamicSamplingContextFromSpan', () => {
   });
 
   it("doesn't return the sampled flag in the DSC if in Tracing without Performance mode", () => {
-    const rootSpan = new SentrySpan({
+    const rootSpan = new MyTraceLightSpan({
       name: 'tx',
       sampled: undefined,
     });
@@ -234,7 +234,7 @@ describe('getDynamicSamplingContextFromSpan', () => {
     setCurrentClient(client);
     client.init();
 
-    // The scope yields no DSC while riding an external (e.g. OpenTelemetry) trace, but a Sentry span
+    // The scope yields no DSC while riding an external (e.g. OpenTelemetry) trace, but a MyTraceLight span
     // means we are head of its trace, so the DSC comes from the span rather than being left empty.
     registerExternalPropagationContext(() => ({
       traceId: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
@@ -242,7 +242,7 @@ describe('getDynamicSamplingContextFromSpan', () => {
     }));
 
     try {
-      const rootSpan = new SentryNonRecordingSpan({ traceId: 'cccccccccccccccccccccccccccccccc' });
+      const rootSpan = new MyTraceLightNonRecordingSpan({ traceId: 'cccccccccccccccccccccccccccccccc' });
       setCapturedScopesOnSpan(rootSpan, new Scope(), new Scope());
 
       expect(getDynamicSamplingContextFromSpan(rootSpan)).toMatchObject({
@@ -261,7 +261,7 @@ describe('getDynamicSamplingContextFromSpan when continuing a trace without an i
   function initClient(options: Parameters<typeof getDefaultTestClientOptions>[0]): void {
     const client = new TestClient(
       getDefaultTestClientOptions({
-        dsn: 'https://username@o123.ingest.sentry.io/42',
+        dsn: 'https://username@o123.ingest.mytracelight.my.id/42',
         release: '1.0.1',
         environment: 'myEnv',
         ...options,
@@ -271,8 +271,8 @@ describe('getDynamicSamplingContextFromSpan when continuing a trace without an i
     client.init();
   }
 
-  function getDscOfContinuedSpan(sentryTrace: string, baggage?: string): Partial<DynamicSamplingContext> {
-    return continueTrace({ sentryTrace, baggage }, () =>
+  function getDscOfContinuedSpan(mytracelightTrace: string, baggage?: string): Partial<DynamicSamplingContext> {
+    return continueTrace({ mytracelightTrace, baggage }, () =>
       startSpan({ name: 'GET /users/:id', attributes: { [SENTRY_SEGMENT_NAME_SOURCE]: 'route' } }, span =>
         getDynamicSamplingContextFromSpan(span),
       ),
@@ -285,7 +285,7 @@ describe('getDynamicSamplingContextFromSpan when continuing a trace without an i
 
   it.each([
     ['no baggage header', undefined],
-    ['a baggage header without sentry values', 'foo=bar,other=value'],
+    ['a baggage header without mytracelight values', 'foo=bar,other=value'],
   ])('creates the DSC from the segment span for %s', (_, baggage) => {
     initClient({ tracesSampleRate: 0.5 });
 
@@ -333,7 +333,7 @@ describe('getDynamicSamplingContextFromSpan when continuing a trace without an i
   it('omits span related values in Tracing without Performance mode', () => {
     initClient({});
 
-    const dsc = continueTrace({ sentryTrace: `${TRACE_ID}-${PARENT_SPAN_ID}-1`, baggage: undefined }, () =>
+    const dsc = continueTrace({ mytracelightTrace: `${TRACE_ID}-${PARENT_SPAN_ID}-1`, baggage: undefined }, () =>
       getDynamicSamplingContextFromScope(getClient()!, getCurrentScope()),
     );
 
@@ -381,7 +381,7 @@ describe('getDynamicSamplingContextFromClient', () => {
       getDefaultTestClientOptions({
         release: '1.0.0',
         environment: 'test-env',
-        dsn: 'https://public@sentry.example.com/1',
+        dsn: 'https://public@mytracelight.example.com/1',
       }),
     );
 
@@ -400,7 +400,7 @@ describe('getDynamicSamplingContextFromClient', () => {
     client = new TestClient(
       getDefaultTestClientOptions({
         release: '1.0.0',
-        dsn: 'https://public@sentry.example.com/1',
+        dsn: 'https://public@mytracelight.example.com/1',
       }),
     );
 
@@ -413,7 +413,7 @@ describe('getDynamicSamplingContextFromClient', () => {
     client = new TestClient(
       getDefaultTestClientOptions({
         orgId: '00222111',
-        dsn: 'https://public@sentry.example.com/1',
+        dsn: 'https://public@mytracelight.example.com/1',
       }),
     );
 
@@ -425,7 +425,7 @@ describe('getDynamicSamplingContextFromClient', () => {
   it('infers orgId from DSN host when not explicitly provided', () => {
     client = new TestClient(
       getDefaultTestClientOptions({
-        dsn: 'https://public@o123456.sentry.io/1',
+        dsn: 'https://public@o123456.mytracelight.my.id/1',
       }),
     );
 
@@ -438,7 +438,7 @@ describe('getDynamicSamplingContextFromClient', () => {
     client = new TestClient(
       getDefaultTestClientOptions({
         orgId: '1234560',
-        dsn: 'https://public@my-org.sentry.io/1',
+        dsn: 'https://public@my-org.mytracelight.my.id/1',
       }),
     );
 
@@ -450,7 +450,7 @@ describe('getDynamicSamplingContextFromClient', () => {
   it('handles orgId passed as number', () => {
     client = new TestClient(
       getDefaultTestClientOptions({
-        dsn: 'https://public@my-org.sentry.io/1',
+        dsn: 'https://public@my-org.mytracelight.my.id/1',
         orgId: 123456,
       }),
     );
@@ -477,7 +477,7 @@ describe('getDynamicSamplingContextFromClient', () => {
     client = new TestClient(
       getDefaultTestClientOptions({
         release: '1.0.0',
-        dsn: 'https://public@sentry.example.com/1',
+        dsn: 'https://public@mytracelight.example.com/1',
       }),
     );
 

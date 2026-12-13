@@ -1,4 +1,4 @@
-import { getClient, getMainCarrier, SentrySpan, setCurrentClient, spanToJSON } from '@sentry/core';
+import { getClient, getMainCarrier, MyTraceLightSpan, setCurrentClient, spanToJSON } from '@mytracelight/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addWebVitalsToSpan, startTrackingWebVitals } from '../../src/web-vitals/tracking';
 import { getDefaultClientOptions, TestClient } from '../utils/TestClient';
@@ -64,7 +64,7 @@ describe('startTrackingWebVitals', () => {
   const realPerformance = globalThis.performance;
 
   beforeEach(() => {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
 
     const client = new TestClient(getDefaultClientOptions({ tracesSampleRate: 1 }));
     setCurrentClient(client);
@@ -115,7 +115,7 @@ describe('startTrackingWebVitals', () => {
 
     cleanupWebVitals();
 
-    const pageloadSpan = new SentrySpan({ op: 'pageload', name: '/', sampled: true });
+    const pageloadSpan = new MyTraceLightSpan({ op: 'pageload', name: '/', sampled: true });
     addWebVitalsToSpan(pageloadSpan, {
       recordClsOnPageloadSpan: true,
       recordLcpOnPageloadSpan: true,

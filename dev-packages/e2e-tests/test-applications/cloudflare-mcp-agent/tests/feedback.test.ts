@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForEnvelopeItem } from '@sentry-internal/test-utils';
+import { waitForEnvelopeItem } from '@mytracelight-internal/test-utils';
 
 async function rpc(baseURL: string, sessionId: string | undefined, body: unknown): Promise<Response> {
   return fetch(`${baseURL}/mcp`, {

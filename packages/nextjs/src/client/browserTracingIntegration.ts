@@ -1,6 +1,6 @@
-import type { Integration } from '@sentry/core';
-import { defineIntegration } from '@sentry/core';
-import { browserTracingIntegration as originalBrowserTracingIntegration, isBotUserAgent } from '@sentry/react';
+import type { Integration } from '@mytracelight/core';
+import { defineIntegration } from '@mytracelight/core';
+import { browserTracingIntegration as originalBrowserTracingIntegration, isBotUserAgent } from '@mytracelight/react';
 import { settlePendingPageloadWait } from './routing/appRouterPageloadInstrumentation';
 import { nextRouterInstrumentNavigation, nextRouterInstrumentPageLoad } from './routing/nextRoutingInstrumentation';
 

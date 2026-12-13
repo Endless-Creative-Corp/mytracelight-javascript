@@ -1,11 +1,11 @@
 import express from 'express';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { z } from 'zod';
 import { Mastra } from '@mastra/core';
 import { Agent } from '@mastra/core/agent';
 import { createTool } from '@mastra/core/tools';
 import { Observability } from '@mastra/observability';
-import { SentryMastraExporter } from '@sentry/node';
+import { MyTraceLightMastraExporter } from '@mytracelight/node';
 import DataLoader from 'dataloader';
 
 // Same as scenario-tool-nesting, but drives the agent via `stream()` (consumed to completion) instead
@@ -113,11 +113,11 @@ async function run() {
     agents: { counter_agent: agent },
     logger: false,
     observability: new Observability({
-      configs: { default: { serviceName: 'mastra-test', exporters: [new SentryMastraExporter()] } },
+      configs: { default: { serviceName: 'mastra-test', exporters: [new MyTraceLightMastraExporter()] } },
     }),
   });
 
-  await Sentry.startSpan({ op: 'function', name: 'mastra-test' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'mastra-test' }, async () => {
     const stream = await mastra
       .getAgent('counter_agent')
       .stream('Count the letters in apple and banana.', { maxSteps: 3 });

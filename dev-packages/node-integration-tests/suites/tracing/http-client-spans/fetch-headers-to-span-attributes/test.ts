@@ -5,7 +5,7 @@ import {
   SENTRY_ORIGIN,
   URL_FULL,
 } from '@sentry/conventions/attributes';
-import { createTestServer } from '@sentry-internal/test-utils';
+import { createTestServer } from '@mytracelight-internal/test-utils';
 import { afterAll, describe, expect } from 'vitest';
 import { cleanupChildProcesses, createCjsTests } from '../../../../utils/runner';
 

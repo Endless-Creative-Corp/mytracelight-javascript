@@ -1,5 +1,5 @@
-import type { ReplayEvent } from '@sentry/core';
-import { makeDsn } from '@sentry/core';
+import type { ReplayEvent } from '@mytracelight/core';
+import { makeDsn } from '@mytracelight/core';
 import { describe, expect, it } from 'vitest';
 import { createReplayEnvelope } from '../../../src/util/createReplayEnvelope';
 
@@ -19,7 +19,7 @@ describe('Unit | util | createReplayEnvelope', () => {
     environment: 'production',
     sdk: {
       integrations: ['BrowserTracing', 'Replay'],
-      name: 'sentry.javascript.unknown',
+      name: 'mytracelight.javascript.unknown',
       version: '7.25.0',
     },
     replay_type: 'buffer',
@@ -35,7 +35,7 @@ describe('Unit | util | createReplayEnvelope', () => {
   const payloadWithSequence = 'payload';
 
   const dsn = makeDsn({
-    host: 'sentry.io',
+    host: 'mytracelight.my.id',
     pass: 'xyz',
     port: '1234',
     projectId: '123',
@@ -49,7 +49,7 @@ describe('Unit | util | createReplayEnvelope', () => {
     expect(envelope).toEqual([
       {
         event_id: REPLAY_ID,
-        sdk: { name: 'sentry.javascript.unknown', version: '7.25.0' },
+        sdk: { name: 'mytracelight.javascript.unknown', version: '7.25.0' },
         sent_at: expect.any(String),
       },
       [
@@ -68,7 +68,7 @@ describe('Unit | util | createReplayEnvelope', () => {
             platform: 'javascript',
             replay_id: REPLAY_ID,
             replay_type: 'buffer',
-            sdk: { integrations: ['BrowserTracing', 'Replay'], name: 'sentry.javascript.unknown', version: '7.25.0' },
+            sdk: { integrations: ['BrowserTracing', 'Replay'], name: 'mytracelight.javascript.unknown', version: '7.25.0' },
             segment_id: 3,
             tags: {},
             timestamp: 1670837008.634,
@@ -88,9 +88,9 @@ describe('Unit | util | createReplayEnvelope', () => {
     expect(envelope).toEqual([
       {
         event_id: REPLAY_ID,
-        sdk: { name: 'sentry.javascript.unknown', version: '7.25.0' },
+        sdk: { name: 'mytracelight.javascript.unknown', version: '7.25.0' },
         sent_at: expect.any(String),
-        dsn: 'https://abc@sentry.io:1234/123',
+        dsn: 'https://abc@mytracelight.my.id:1234/123',
       },
       [
         [
@@ -107,7 +107,7 @@ describe('Unit | util | createReplayEnvelope', () => {
             event_id: REPLAY_ID,
             platform: 'javascript',
             replay_id: REPLAY_ID,
-            sdk: { integrations: ['BrowserTracing', 'Replay'], name: 'sentry.javascript.unknown', version: '7.25.0' },
+            sdk: { integrations: ['BrowserTracing', 'Replay'], name: 'mytracelight.javascript.unknown', version: '7.25.0' },
             segment_id: 3,
             replay_type: 'buffer',
             tags: {},

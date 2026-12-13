@@ -1,6 +1,6 @@
-// `instrument.ts` is preloaded via `node --import`, so Sentry is already initialised here.
+// `instrument.ts` is preloaded via `node --import`, so MyTraceLight is already initialised here.
 import { createOpenAI } from '@ai-sdk/openai';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { experimental_decide } from 'ai';
 import express from 'express';
 import OpenAI from 'openai';
@@ -50,7 +50,7 @@ app.get('/decide', async (_req, res, next) => {
         },
       ],
     });
-    res.send({ traceId: Sentry.getActiveSpan()?.spanContext().traceId, answers: decision.answers });
+    res.send({ traceId: MyTraceLight.getActiveSpan()?.spanContext().traceId, answers: decision.answers });
   } catch (error) {
     next(error);
   }
@@ -71,7 +71,7 @@ app.get('/decide-image', async (_req, res, next) => {
       ],
       questions: [{ type: 'predicate', name: 'is_red', instructions: 'Is the image mostly red?' }],
     });
-    res.send({ traceId: Sentry.getActiveSpan()?.spanContext().traceId, answers: decision.answers });
+    res.send({ traceId: MyTraceLight.getActiveSpan()?.spanContext().traceId, answers: decision.answers });
   } catch (error) {
     next(error);
   }
@@ -94,7 +94,7 @@ app.get('/vercel-ai-decide', async (_req, res, next) => {
         urgency: { type: 'score', instructions: 'How urgent is this ticket?', criteria: ['low', 'high'] },
       },
     });
-    res.send({ traceId: Sentry.getActiveSpan()?.spanContext().traceId, answers });
+    res.send({ traceId: MyTraceLight.getActiveSpan()?.spanContext().traceId, answers });
   } catch (error) {
     next(error);
   }

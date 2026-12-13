@@ -1,8 +1,8 @@
-const Sentry = require('@sentry/aws-serverless');
+const MyTraceLight = require('@mytracelight/aws-serverless');
 const http = require('http');
 
 exports.handler = async (event, context) => {
-  await Sentry.startSpan({ name: 'manual-span', op: 'test' }, async () => {
+  await MyTraceLight.startSpan({ name: 'manual-span', op: 'test' }, async () => {
     await new Promise(resolve => {
       http.get('http://example.com', res => {
         res.on('data', d => {

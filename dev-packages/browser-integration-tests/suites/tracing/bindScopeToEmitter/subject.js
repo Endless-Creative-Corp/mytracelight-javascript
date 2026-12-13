@@ -1,14 +1,14 @@
 // A browser-native event target.
 const target = new EventTarget();
 
-const parentSpan = Sentry.startInactiveSpan({ name: 'parent' });
+const parentSpan = MyTraceLight.startInactiveSpan({ name: 'parent' });
 
 // Bind + register the listener while `parentSpan` is the active span.
-Sentry.withActiveSpan(parentSpan, () => {
-  Sentry.bindScopeToEmitter(target);
+MyTraceLight.withActiveSpan(parentSpan, () => {
+  MyTraceLight.bindScopeToEmitter(target);
 
   target.addEventListener('data', () => {
-    Sentry.startSpan({ name: 'child-bound' }, () => {
+    MyTraceLight.startSpan({ name: 'child-bound' }, () => {
       // noop
     });
   });

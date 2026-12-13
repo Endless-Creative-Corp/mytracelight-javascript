@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { findAbsolutePathImports } from '@sentry-internal/test-utils';
+import { findAbsolutePathImports } from '@mytracelight-internal/test-utils';
 import * as fs from 'fs';
 import * as path from 'path';
 import { isDevMode } from './isDevMode';
@@ -36,7 +36,7 @@ test('emits no absolute-path imports into the server output', () => {
   expect(leaks).toEqual([]);
 });
 
-// This app has no `pages` directory, so `withSentryConfig` lets the bundler drop the Pages Router navigation
+// This app has no `pages` directory, so `withMyTraceLightConfig` lets the bundler drop the Pages Router navigation
 // instrumentation and its `next/router` import (~80 KB raw).
 test('does not ship the Pages Router runtime in the App Router client bundle', () => {
   test.skip(isDevMode, 'Only production builds are tree-shaken');
@@ -49,7 +49,7 @@ test('does not ship the Pages Router runtime in the App Router client bundle', (
     .map(file => fs.readFileSync(path.join(process.cwd(), '.next', file), 'utf8'))
     .join('\n');
 
-  // Control: the Sentry client is in these files.
+  // Control: the MyTraceLight client is in these files.
   expect(appClientBundle).toContain('auto.pageload.nextjs.pages_router_instrumentation');
 
   expect(appClientBundle).not.toContain('auto.navigation.nextjs.pages_router_instrumentation');
@@ -69,8 +69,8 @@ test('ships browserTracingIntegration only when tracing is not excluded', () => 
     .map(file => fs.readFileSync(path.join(staticDir, String(file)), 'utf8'))
     .join('\n');
 
-  // Control: the Sentry client is in these files.
-  expect(clientBundle).toContain('sentry.javascript.');
+  // Control: the MyTraceLight client is in these files.
+  expect(clientBundle).toContain('mytracelight.javascript.');
 
   expect(clientBundle.includes('BrowserTracing')).toBe(process.env.E2E_EXCLUDE_TRACING !== '1');
 });

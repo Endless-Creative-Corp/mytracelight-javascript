@@ -1,4 +1,4 @@
-import { getIsolationScope } from '@sentry/core';
+import { getIsolationScope } from '@mytracelight/core';
 import type { NitroApp } from 'nitropack';
 import { afterEach, describe, expect, it } from 'vitest';
 import cloudflareEntryPlugin from '../../../src/runtime/plugins/cloudflare-entry.server';
@@ -8,8 +8,8 @@ type HookCallback = (arg: unknown) => void;
 describe('cloudflare-entry.server', () => {
   afterEach(() => {
     getIsolationScope().setTransactionName(undefined);
-    delete (globalThis as { __SENTRY_NUXT_CLOUDFLARE_ENTRY_WRAPPED__?: boolean })
-      .__SENTRY_NUXT_CLOUDFLARE_ENTRY_WRAPPED__;
+    delete (globalThis as { __MYTRACELIGHT_NUXT_CLOUDFLARE_ENTRY_WRAPPED__?: boolean })
+      .__MYTRACELIGHT_NUXT_CLOUDFLARE_ENTRY_WRAPPED__;
   });
 
   it('names the transaction after the method and the path without the query of an h3 v1 event', () => {

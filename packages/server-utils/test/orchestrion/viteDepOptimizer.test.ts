@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { createServer, type ViteDevServer } from 'vite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { InstrumentationConfig } from '../../src/orchestrion/apmTypes';
-import { sentryOrchestrionPlugin } from '../../src/orchestrion/bundler/vite';
+import { mytracelightOrchestrionPlugin } from '../../src/orchestrion/bundler/vite';
 
 const instrumentations: InstrumentationConfig[] = [
   {
@@ -14,7 +14,7 @@ const instrumentations: InstrumentationConfig[] = [
   },
 ];
 
-describe('sentryOrchestrionPlugin (vite) in the Rolldown dependency optimizer', () => {
+describe('mytracelightOrchestrionPlugin (vite) in the Rolldown dependency optimizer', () => {
   let root: string;
   let server: ViteDevServer;
 
@@ -32,11 +32,11 @@ describe('sentryOrchestrionPlugin (vite) in the Rolldown dependency optimizer', 
       root,
       configFile: false,
       logLevel: 'silent',
-      plugins: [sentryOrchestrionPlugin({ instrumentations, transformOptimizedDeps: true })],
+      plugins: [mytracelightOrchestrionPlugin({ instrumentations, transformOptimizedDeps: true })],
       server: { middlewareMode: true, ws: false, watch: null },
       environments: {
         ssr: {
-          optimizeDeps: { include: ['fake-db'], rolldownOptions: { external: ['@sentry/server-utils'] } },
+          optimizeDeps: { include: ['fake-db'], rolldownOptions: { external: ['@mytracelight/server-utils'] } },
         },
       },
     });
@@ -59,7 +59,7 @@ describe('sentryOrchestrionPlugin (vite) in the Rolldown dependency optimizer', 
   });
 });
 
-describe('sentryOrchestrionPlugin (vite) on a dependency excluded from the dependency optimizer', () => {
+describe('mytracelightOrchestrionPlugin (vite) on a dependency excluded from the dependency optimizer', () => {
   let root: string;
   let server: ViteDevServer;
 
@@ -77,7 +77,7 @@ describe('sentryOrchestrionPlugin (vite) on a dependency excluded from the depen
       root,
       configFile: false,
       logLevel: 'silent',
-      plugins: [sentryOrchestrionPlugin({ instrumentations, transformOptimizedDeps: true })],
+      plugins: [mytracelightOrchestrionPlugin({ instrumentations, transformOptimizedDeps: true })],
       server: { middlewareMode: true, ws: false, watch: null },
       environments: { ssr: { optimizeDeps: { exclude: ['fake-db'] } } },
     });

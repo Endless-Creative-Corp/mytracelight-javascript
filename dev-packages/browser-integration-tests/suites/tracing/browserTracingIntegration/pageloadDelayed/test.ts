@@ -1,12 +1,12 @@
 import { SENTRY_SEGMENT_NAME_SOURCE } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 import { collectStreamedSpans, getSpanOp, waitForStreamedSpanAndTraceHeaderOnUrl } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('should create a pageload span when initialized delayed', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should create a pageload span when initialized delayed', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const spans = collectStreamedSpans(page);
@@ -15,7 +15,7 @@ sentryTest('should create a pageload span when initialized delayed', async ({ ge
     url,
     span => getSpanOp(span) === 'pageload',
   );
-  await page.evaluate(() => (window as any).Sentry.flush());
+  await page.evaluate(() => (window as any).MyTraceLight.flush());
   const timeOrigin = await page.evaluate<number>('window._testBaseTimestamp');
   const timeoutTimestamp = await page.evaluate<number>('window._testTimeoutTimestamp');
 

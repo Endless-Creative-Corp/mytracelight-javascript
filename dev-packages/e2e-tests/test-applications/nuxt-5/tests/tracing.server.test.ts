@@ -7,7 +7,7 @@ import {
   getSpanOp,
   waitForStreamedSpan,
   waitForStreamedSpans,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 import { IMPORT_SURFACES } from './importSurfaces';
 import { SERVER_ORIGIN } from './runtime';
 

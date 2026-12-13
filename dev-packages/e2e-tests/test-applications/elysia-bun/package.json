@@ -11,15 +11,15 @@
     "test:assert": "pnpm test"
   },
   "dependencies": {
-    "@sentry/elysia": "file:../../packed/sentry-elysia-packed.tgz",
+    "@mytracelight/elysia": "file:../../packed/mytracelight-elysia-packed.tgz",
     "elysia": "^1.4.0"
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",
-    "@sentry-internal/test-utils": "file:../../packed/sentry-internal-test-utils-packed.tgz",
+    "@mytracelight-internal/test-utils": "file:../../packed/mytracelight-internal-test-utils-packed.tgz",
     "bun-types": "^1.2.9"
   },
-  "sentryTest": {
+  "mytracelightTest": {
     "variants": [
       {
         "assert-command": "E2E_TEST_TRACE_LIFECYCLE=static pnpm test:assert",

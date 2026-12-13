@@ -1,19 +1,19 @@
 import { expect } from '@playwright/test';
-import type { LogEnvelope } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
+import type { LogEnvelope } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import {
-  getFirstSentryEnvelopeRequest,
+  getFirstMyTraceLightEnvelopeRequest,
   properFullEnvelopeRequestParser,
   shouldSkipLogsTest,
 } from '../../../../utils/helpers';
 
 // Only run this for npm package exports and CDN bundles with logs
-sentryTest.skip(shouldSkipLogsTest());
+mytracelightTest.skip(shouldSkipLogsTest());
 
-sentryTest('should capture console object calls', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('should capture console object calls', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
-  const event = await getFirstSentryEnvelopeRequest<LogEnvelope>(page, url, properFullEnvelopeRequestParser);
+  const event = await getFirstMyTraceLightEnvelopeRequest<LogEnvelope>(page, url, properFullEnvelopeRequestParser);
   const envelopeItems = event[1];
 
   expect(envelopeItems[0]).toEqual([
@@ -34,7 +34,7 @@ sentryTest('should capture console object calls', async ({ getLocalTestUrl, page
           body: 'console.trace 123 false',
           attributes: {
             'sentry.origin': { value: 'auto.log.console', type: 'string' },
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
             'sentry.message.template': { value: 'console.trace {} {}', type: 'string' },
@@ -50,7 +50,7 @@ sentryTest('should capture console object calls', async ({ getLocalTestUrl, page
           body: 'console.debug 123 false',
           attributes: {
             'sentry.origin': { value: 'auto.log.console', type: 'string' },
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
             'sentry.message.template': { value: 'console.debug {} {}', type: 'string' },
@@ -66,7 +66,7 @@ sentryTest('should capture console object calls', async ({ getLocalTestUrl, page
           body: 'console.log 123 false',
           attributes: {
             'sentry.origin': { value: 'auto.log.console', type: 'string' },
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
             'sentry.message.template': { value: 'console.log {} {}', type: 'string' },
@@ -82,7 +82,7 @@ sentryTest('should capture console object calls', async ({ getLocalTestUrl, page
           body: 'console.info 123 false',
           attributes: {
             'sentry.origin': { value: 'auto.log.console', type: 'string' },
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
             'sentry.message.template': { value: 'console.info {} {}', type: 'string' },
@@ -98,7 +98,7 @@ sentryTest('should capture console object calls', async ({ getLocalTestUrl, page
           body: 'console.warn 123 false',
           attributes: {
             'sentry.origin': { value: 'auto.log.console', type: 'string' },
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
             'sentry.message.template': { value: 'console.warn {} {}', type: 'string' },
@@ -114,7 +114,7 @@ sentryTest('should capture console object calls', async ({ getLocalTestUrl, page
           body: 'console.error 123 false',
           attributes: {
             'sentry.origin': { value: 'auto.log.console', type: 'string' },
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
             'sentry.message.template': { value: 'console.error {} {}', type: 'string' },
@@ -130,7 +130,7 @@ sentryTest('should capture console object calls', async ({ getLocalTestUrl, page
           body: 'Assertion failed: console.assert 123 false',
           attributes: {
             'sentry.origin': { value: 'auto.log.console', type: 'string' },
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
           },
@@ -143,7 +143,7 @@ sentryTest('should capture console object calls', async ({ getLocalTestUrl, page
           body: 'Object: {"key":"value","nested":{"prop":123}}',
           attributes: {
             'sentry.origin': { value: 'auto.log.console', type: 'string' },
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
             'sentry.message.template': { value: 'Object: {}', type: 'string' },
@@ -158,7 +158,7 @@ sentryTest('should capture console object calls', async ({ getLocalTestUrl, page
           body: 'Array: [1,2,3,"string"]',
           attributes: {
             'sentry.origin': { value: 'auto.log.console', type: 'string' },
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
             'sentry.message.template': { value: 'Array: {}', type: 'string' },
@@ -173,7 +173,7 @@ sentryTest('should capture console object calls', async ({ getLocalTestUrl, page
           body: 'Mixed: prefix {"obj":true} [4,5,6] suffix',
           attributes: {
             'sentry.origin': { value: 'auto.log.console', type: 'string' },
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
             'sentry.message.template': { value: 'Mixed: {} {} {} {}', type: 'string' },
@@ -191,7 +191,7 @@ sentryTest('should capture console object calls', async ({ getLocalTestUrl, page
           body: '',
           attributes: {
             'sentry.origin': { value: 'auto.log.console', type: 'string' },
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
           },
@@ -204,7 +204,7 @@ sentryTest('should capture console object calls', async ({ getLocalTestUrl, page
           body: 'String substitution %s %d test 42',
           attributes: {
             'sentry.origin': { value: 'auto.log.console', type: 'string' },
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
           },
@@ -217,7 +217,7 @@ sentryTest('should capture console object calls', async ({ getLocalTestUrl, page
           body: 'Object substitution %o {"key":"value"}',
           attributes: {
             'sentry.origin': { value: 'auto.log.console', type: 'string' },
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
           },
@@ -230,7 +230,7 @@ sentryTest('should capture console object calls', async ({ getLocalTestUrl, page
           body: 'first 0 1 2',
           attributes: {
             'sentry.origin': { value: 'auto.log.console', type: 'string' },
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
             'sentry.message.template': { value: 'first {} {} {}', type: 'string' },
@@ -247,7 +247,7 @@ sentryTest('should capture console object calls', async ({ getLocalTestUrl, page
           body: 'hello true null undefined',
           attributes: {
             'sentry.origin': { value: 'auto.log.console', type: 'string' },
-            'sentry.sdk.name': { value: 'sentry.javascript.browser', type: 'string' },
+            'sentry.sdk.name': { value: 'mytracelight.javascript.browser', type: 'string' },
             'sentry.sdk.version': { value: expect.any(String), type: 'string' },
             'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
             'sentry.message.template': { value: 'hello {} {} {}', type: 'string' },

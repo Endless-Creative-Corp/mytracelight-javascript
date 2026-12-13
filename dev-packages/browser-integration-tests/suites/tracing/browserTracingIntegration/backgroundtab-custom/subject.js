@@ -6,10 +6,10 @@ document.getElementById('go-background').addEventListener('click', () => {
 });
 
 document.getElementById('start-span').addEventListener('click', () => {
-  const span = Sentry.startBrowserTracingNavigationSpan(Sentry.getClient(), { name: 'test-span' });
+  const span = MyTraceLight.startBrowserTracingNavigationSpan(MyTraceLight.getClient(), { name: 'test-span' });
   window.span = span;
 });
 
 window.getSpanJson = () => {
-  return Sentry.spanToJSON(window.span);
+  return MyTraceLight.spanToJSON(window.span);
 };

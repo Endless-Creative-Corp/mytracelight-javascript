@@ -1,13 +1,13 @@
 import { SENTRY_LINK_TYPE } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
 
-import { sentryTest } from '../../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../../utils/helpers';
 import { getSpanOp, waitForStreamedSpan } from '../../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest("navigation spans link back to previous trace's root span", async ({ getLocalTestUrl, page }) => {
+mytracelightTest("navigation spans link back to previous trace's root span", async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const pageloadSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'pageload');
@@ -71,10 +71,10 @@ sentryTest("navigation spans link back to previous trace's root span", async ({ 
   expect(pageloadTraceId).not.toEqual(navigation2TraceId);
 });
 
-sentryTest("doesn't link between hard page reloads by default", async ({ getLocalTestUrl, page }) => {
+mytracelightTest("doesn't link between hard page reloads by default", async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
-  await sentryTest.step('First pageload', async () => {
+  await mytracelightTest.step('First pageload', async () => {
     const pageloadSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'pageload');
     await page.goto(url);
     const pageload1Span = await pageloadSpanPromise;
@@ -83,7 +83,7 @@ sentryTest("doesn't link between hard page reloads by default", async ({ getLoca
     expect(pageload1Span.links).toBeUndefined();
   });
 
-  await sentryTest.step('Second pageload', async () => {
+  await mytracelightTest.step('Second pageload', async () => {
     const pageloadSpanPromise = waitForStreamedSpan(page, span => getSpanOp(span) === 'pageload');
     await page.reload();
     const pageload2Span = await pageloadSpanPromise;

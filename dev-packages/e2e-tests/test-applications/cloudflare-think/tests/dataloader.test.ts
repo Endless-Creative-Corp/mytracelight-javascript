@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getSpanOp } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp } from '@mytracelight-internal/test-utils';
 import { attr, isTurnOf, newAgentId, runAgentTurn, type StreamedSpan } from './utils';
 
 const APP = 'cloudflare-think';
@@ -13,7 +13,7 @@ const isDataloaderSpan = (span: { attributes?: Record<string, { value?: unknown 
  * Libraries that do not need the transform (`node:http`, and the AI spans themselves) would pass
  * even if injection were broken.
  *
- * On Cloudflare the injection is done at build time by `sentryCloudflareVitePlugin()`, so unlike the
+ * On Cloudflare the injection is done at build time by `mytracelightCloudflareVitePlugin()`, so unlike the
  * Node apps this needs no `--import` bootstrap. A Think worker is heavily bundled, which is exactly
  * the situation where a transform can silently stop applying, so this is the test that catches it.
  *

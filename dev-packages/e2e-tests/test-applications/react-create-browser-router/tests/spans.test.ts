@@ -4,7 +4,7 @@ import {
   getSpanOp,
   waitForStreamedSpan,
   waitForStreamedSpans,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 
 const PREVIOUS_TRACE_LINK = [
   {

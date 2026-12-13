@@ -3,27 +3,27 @@ import {
   getDeleteSourceMapsOption,
   getSourceMapFeatureOptions,
   mergeFilesToDeleteAfterUpload,
-  sentryEnablesSourceMaps,
+  mytracelightEnablesSourceMaps,
   setSdkDeletesSourceMaps,
 } from '../../src/config/sourceMapOptions';
-import type { NextConfigObject, SentryBuildOptions } from '../../src/config/types';
-import type { BundlerInfo } from '../../src/config/withSentryConfig/getFinalConfigObjectBundlerUtils';
-import { maybeEnableTurbopackSourcemaps } from '../../src/config/withSentryConfig/getFinalConfigObjectBundlerUtils';
+import type { NextConfigObject, MyTraceLightBuildOptions } from '../../src/config/types';
+import type { BundlerInfo } from '../../src/config/withMyTraceLightConfig/getFinalConfigObjectBundlerUtils';
+import { maybeEnableTurbopackSourcemaps } from '../../src/config/withMyTraceLightConfig/getFinalConfigObjectBundlerUtils';
 
 const TURBOPACK_SUPPORTED: BundlerInfo = { isTurbopack: true, isWebpack: false, isTurbopackSupported: true };
 const CREDENTIALS = { authToken: 'token', org: 'org', project: 'project' };
 
 beforeEach(() => {
-  vi.stubEnv('SENTRY_AUTH_TOKEN', '');
-  vi.stubEnv('SENTRY_ORG', '');
-  vi.stubEnv('SENTRY_PROJECT', '');
+  vi.stubEnv('MYTRACELIGHT_AUTH_TOKEN', '');
+  vi.stubEnv('MYTRACELIGHT_ORG', '');
+  vi.stubEnv('MYTRACELIGHT_PROJECT', '');
 });
 
 afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-describe('sentryEnablesSourceMaps', () => {
+describe('mytracelightEnablesSourceMaps', () => {
   it.each([
     [undefined, true],
     [{ upload: false }, false],
@@ -36,14 +36,14 @@ describe('sentryEnablesSourceMaps', () => {
     [{ disable: 'disable-upload', delete: false }, true],
     [{ disable: true, upload: true }, true],
   ] as const)('with %j it returns %s', (sourcemaps, expected) => {
-    expect(sentryEnablesSourceMaps({ ...CREDENTIALS, sourcemaps }, true)).toBe(expected);
+    expect(mytracelightEnablesSourceMaps({ ...CREDENTIALS, sourcemaps }, true)).toBe(expected);
   });
 
   it.each([
     [undefined, false],
     [{ delete: false }, true],
   ] as const)('without upload credentials, with %j it returns %s', (sourcemaps, expected) => {
-    expect(sentryEnablesSourceMaps({ sourcemaps }, true)).toBe(expected);
+    expect(mytracelightEnablesSourceMaps({ sourcemaps }, true)).toBe(expected);
   });
 
   it.each([
@@ -51,7 +51,7 @@ describe('sentryEnablesSourceMaps', () => {
     [{ upload: true }, false],
     [{ delete: false }, true],
   ] as const)('without an upload step, with %j it returns %s', (sourcemaps, expected) => {
-    expect(sentryEnablesSourceMaps({ ...CREDENTIALS, sourcemaps }, false)).toBe(expected);
+    expect(mytracelightEnablesSourceMaps({ ...CREDENTIALS, sourcemaps }, false)).toBe(expected);
   });
 });
 
@@ -70,7 +70,7 @@ describe('getDeleteSourceMapsOption', () => {
     [{ deleteSourcemapsAfterUpload: false }, false],
     [{ delete: false }, false],
   ] as const)('after `setSdkDeletesSourceMaps`, with %j it returns %s', (sourcemaps, expected) => {
-    const options: SentryBuildOptions = { sourcemaps };
+    const options: MyTraceLightBuildOptions = { sourcemaps };
     setSdkDeletesSourceMaps(options);
 
     expect(getDeleteSourceMapsOption(options)).toBe(expected);
@@ -127,13 +127,13 @@ describe('mergeFilesToDeleteAfterUpload', () => {
 });
 
 describe('maybeEnableTurbopackSourcemaps with the new source map options', () => {
-  function run(sourcemaps: NonNullable<SentryBuildOptions['sourcemaps']>, nextConfig: NextConfigObject = {}) {
-    const userSentryOptions: SentryBuildOptions = { ...CREDENTIALS, sourcemaps };
-    maybeEnableTurbopackSourcemaps(nextConfig, userSentryOptions, TURBOPACK_SUPPORTED, true);
+  function run(sourcemaps: NonNullable<MyTraceLightBuildOptions['sourcemaps']>, nextConfig: NextConfigObject = {}) {
+    const userMyTraceLightOptions: MyTraceLightBuildOptions = { ...CREDENTIALS, sourcemaps };
+    maybeEnableTurbopackSourcemaps(nextConfig, userMyTraceLightOptions, TURBOPACK_SUPPORTED, true);
     return {
       nextConfig,
-      sourcemaps: userSentryOptions.sourcemaps,
-      deleteSourceMaps: getDeleteSourceMapsOption(userSentryOptions),
+      sourcemaps: userMyTraceLightOptions.sourcemaps,
+      deleteSourceMaps: getDeleteSourceMapsOption(userMyTraceLightOptions),
     };
   }
 

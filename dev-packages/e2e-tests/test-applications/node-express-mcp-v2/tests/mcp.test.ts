@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { waitForEnvelopeItem, waitForError, waitForStreamedSpan, getSpanOp } from '@sentry-internal/test-utils';
+import { waitForEnvelopeItem, waitForError, waitForStreamedSpan, getSpanOp } from '@mytracelight-internal/test-utils';
 import { Client } from '@modelcontextprotocol/client';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 
 test.skip(process.env.MCP_SDK_OTEL === '1', 'Covered by mcp-sdk-otel.test.ts');
 
-// The server in this app is never wrapped with `wrapMcpServerWithSentry` — spans are produced
+// The server in this app is never wrapped with `wrapMcpServerWithMyTraceLight` — spans are produced
 // solely by the auto-instrumenting `mcpServer` integration.
 test('auto-instruments a stable MCP SDK v2 server (no manual wrap)', async ({ baseURL }) => {
   const transport = new StreamableHTTPClientTransport(new URL(`${baseURL}/mcp`));
@@ -115,7 +115,7 @@ test('auto-instruments a stable MCP SDK v2 server (no manual wrap)', async ({ ba
   });
 
   await test.step('error tool sets span status to error', async () => {
-    // The feedback hint is added for the agent, but the Sentry error keeps the original message.
+    // The feedback hint is added for the agent, but the MyTraceLight error keeps the original message.
     const errorPromise = waitForError(
       'node-express-mcp-v2',
       event => event.exception?.values?.some(value => value.value?.startsWith('intentional error')) ?? false,

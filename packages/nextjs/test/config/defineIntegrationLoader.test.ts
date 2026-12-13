@@ -1,4 +1,4 @@
-import { defineIntegration } from '@sentry/core';
+import { defineIntegration } from '@mytracelight/core';
 import { describe, expect, it } from 'vitest';
 import defineIntegrationLoader from '../../src/config/loaders/defineIntegrationLoader';
 
@@ -7,7 +7,7 @@ import defineIntegrationLoader from '../../src/config/loaders/defineIntegrationL
  */
 function evaluate(output: string): Record<string, unknown> {
   const body = output
-    .replace(/^import \{ defineIntegration(?: as ([\w$]+))? \} from "@sentry\/core";$/m, (_, alias) =>
+    .replace(/^import \{ defineIntegration(?: as ([\w$]+))? \} from "@mytracelight\/core";$/m, (_, alias) =>
       alias ? `const ${alias} = defineIntegration;` : '',
     )
     .replace(/^export const (\w+)/gm, 'exports.$1');
@@ -22,7 +22,7 @@ describe('defineIntegrationLoader', () => {
   it('moves `defineIntegration(fn)` into an arrow that still records the options', () => {
     const output = defineIntegrationLoader(
       [
-        'import { defineIntegration } from "@sentry/core";',
+        'import { defineIntegration } from "@mytracelight/core";',
         'const _fooIntegration = (options = {}) => ({ name: "Foo" });',
         'export const fooIntegration = defineIntegration(_fooIntegration, { libraryOptions: ["router"] });',
       ].join('\n'),
@@ -42,7 +42,7 @@ describe('defineIntegrationLoader', () => {
   it('rewrites `defineIntegration` imported under another name', () => {
     const output = defineIntegrationLoader(
       [
-        'import { defineIntegration as defineIntegration$1 } from "@sentry/core";',
+        'import { defineIntegration as defineIntegration$1 } from "@mytracelight/core";',
         'export const dedupeIntegration = defineIntegration$1(() => ({ name: "Dedupe" }));',
       ].join('\n'),
     );
@@ -54,7 +54,7 @@ describe('defineIntegrationLoader', () => {
 
   it('leaves calls with a computed integration function unchanged, so it is still computed once', () => {
     const source = [
-      'import { defineIntegration } from "@sentry/core";',
+      'import { defineIntegration } from "@mytracelight/core";',
       'export const groqIntegration = defineIntegration(createOpenAiCompatibleIntegration({ name: "Groq" }));',
     ].join('\n');
 
@@ -63,7 +63,7 @@ describe('defineIntegrationLoader', () => {
 
   it('keeps the lines of the original code in place', () => {
     const source = [
-      'import { defineIntegration } from "@sentry/core";',
+      'import { defineIntegration } from "@mytracelight/core";',
       'const _fooIntegration = () => ({ name: "Foo" });',
       'export const fooIntegration = defineIntegration(_fooIntegration);',
       'export const marker = "line 4";',
@@ -80,7 +80,7 @@ describe('defineIntegrationLoader', () => {
   });
 
   it('leaves files it cannot parse unchanged', () => {
-    const source = 'import { defineIntegration } from "@sentry/core"; const = ;';
+    const source = 'import { defineIntegration } from "@mytracelight/core"; const = ;';
 
     expect(defineIntegrationLoader(source)).toBe(source);
   });

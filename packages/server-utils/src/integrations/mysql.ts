@@ -11,8 +11,8 @@ import {
   DB_CONNECTION_STRING,
 } from '@sentry/conventions/attributes';
 import { DB } from '@sentry/conventions/op';
-import type { IntegrationFn, Scope, SpanAttributes } from '@sentry/core';
-import { isObjectLike, bindScopeToEmitter, defineIntegration, getCurrentScope, startInactiveSpan } from '@sentry/core';
+import type { IntegrationFn, Scope, SpanAttributes } from '@mytracelight/core';
+import { isObjectLike, bindScopeToEmitter, defineIntegration, getCurrentScope, startInactiveSpan } from '@mytracelight/core';
 import { getSqlQueryAttributes, getSqlSpanName } from '../utils/sql';
 import { setMysqlReturnedRows } from '../utils/returned-rows';
 import type { OrchestrionChannelContext } from '../orchestrion/types';
@@ -177,8 +177,8 @@ function getJDBCString(host: string | undefined, port: number | undefined, datab
  * Diagnostics-channel-based mysql integration.
  *
  * Subscribes to the `orchestrion:mysql:query` diagnostics_channel that
- * Sentry's code transform injects into `mysql/lib/Connection.js`'s
- * `Connection.prototype.query`. Requires the Sentry runtime hook or
+ * MyTraceLight's code transform injects into `mysql/lib/Connection.js`'s
+ * `Connection.prototype.query`. Requires the MyTraceLight runtime hook or
  * bundler plugin to be active.
  */
 export const mysqlIntegration = /* @__PURE__ */ defineIntegration(_mysqlIntegration);

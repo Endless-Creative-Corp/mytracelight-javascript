@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as barrel from '../../src/index';
-import { SENTRY_INSTRUMENTATIONS } from '../../src/orchestrion/config';
+import { MYTRACELIGHT_INSTRUMENTATIONS } from '../../src/orchestrion/config';
 import {
   CHANNEL_INTEGRATION_DEFINITIONS,
   subscriberExportForModule,
@@ -30,8 +30,8 @@ describe('channel integration definitions', () => {
     expect(subscriberExportForModule('not-a-package')).toBeUndefined();
   });
 
-  it('references only real named exports of @sentry/server-utils', () => {
-    // The injected snippet imports each factory from `@sentry/server-utils`
+  it('references only real named exports of @mytracelight/server-utils', () => {
+    // The injected snippet imports each factory from `@mytracelight/server-utils`
     // (the `DEFAULT_IMPORT_SPECIFIER`), so the export must exist on that entry.
     for (const { exportName } of CHANNEL_INTEGRATION_DEFINITIONS) {
       expect(typeof (barrel as Record<string, unknown>)[exportName]).toBe('function');
@@ -39,7 +39,7 @@ describe('channel integration definitions', () => {
   });
 
   it('covers every instrumented module that has a channel-subscriber integration', () => {
-    const configured = new Set(SENTRY_INSTRUMENTATIONS.map(c => c.module.name));
+    const configured = new Set(MYTRACELIGHT_INSTRUMENTATIONS.map(c => c.module.name));
     const defined = new Set(CHANNEL_INTEGRATION_DEFINITIONS.flatMap(d => d.modules as readonly string[]));
 
     // `@nestjs/*` and `@remix-run/*` are covered by listeners in their own SDK packages.
@@ -80,18 +80,18 @@ describe('module-injected transform', () => {
     // Imports the helper and ONLY the mysql factory, from a single require of
     // the main entry.
     expect(result!.code).toMatch(
-      /const\s*\{\s*orchestrionModuleInjected,\s*mysqlIntegration\s*\}\s*=\s*require\(["']@sentry\/server-utils["']\)/,
+      /const\s*\{\s*orchestrionModuleInjected,\s*mysqlIntegration\s*\}\s*=\s*require\(["']@mytracelight\/server-utils["']\)/,
     );
     // The helper is called with the REAL module name, so no reverse lookup is
     // needed at runtime and the lazy-subscription event matches what channel
     // integrations wait for.
     expect(result!.code).toContain('orchestrionModuleInjected("mysql", () => mysqlIntegration())');
-    // The result is assigned to a global. `@sentry/server-utils` is `sideEffects: false` and the
+    // The result is assigned to a global. `@mytracelight/server-utils` is `sideEffects: false` and the
     // helper returns `void`, so a bare call statement is one a bundler can prove droppable.
     // rollup >= 4.63.0 removes it, leaving the module instrumented but unsubscribed.
-    expect(result!.code).toContain('globalThis.__SENTRY_ORCHESTRION_INJECT__ = orchestrionModuleInjected(');
-    // No separate @sentry/core import at the injection site — the helper owns that.
-    expect(result!.code).not.toContain('@sentry/core');
+    expect(result!.code).toContain('globalThis.__MYTRACELIGHT_ORCHESTRION_INJECT__ = orchestrionModuleInjected(');
+    // No separate @mytracelight/core import at the injection site — the helper owns that.
+    expect(result!.code).not.toContain('@mytracelight/core');
     // It imports ONLY the mysql factory — no central dispatch pulling in others.
     expect(result!.code).not.toContain('postgresIntegration');
     // The real channel-publishing transform still ran alongside the injection.
@@ -107,9 +107,9 @@ describe('module-injected transform', () => {
 
     expect(result).not.toBeNull();
     expect(result!.code).toMatch(
-      /import\s*\{\s*orchestrionModuleInjected,\s*postgresIntegration\s*\}\s*from\s*["']@sentry\/server-utils["']/,
+      /import\s*\{\s*orchestrionModuleInjected,\s*postgresIntegration\s*\}\s*from\s*["']@mytracelight\/server-utils["']/,
     );
-    expect(result!.code).not.toContain('@sentry/core');
+    expect(result!.code).not.toContain('@mytracelight/core');
     expect(result!.code).toContain('orchestrionModuleInjected("pg", () => postgresIntegration())');
   });
 
@@ -132,7 +132,7 @@ describe('module-injected transform', () => {
     expect(result).not.toBeNull();
     // No factory for this module, so the snippet imports only the helper.
     expect(result!.code).toMatch(
-      /const\s*\{\s*orchestrionModuleInjected\s*\}\s*=\s*require\(["']@sentry\/server-utils["']\)/,
+      /const\s*\{\s*orchestrionModuleInjected\s*\}\s*=\s*require\(["']@mytracelight\/server-utils["']\)/,
     );
     expect(result!.code).toContain('orchestrionModuleInjected("my-lib")');
   });
@@ -158,7 +158,7 @@ describe('module-injected transform', () => {
 
     expect(result).not.toBeNull();
     expect(result!.code).toMatch(
-      /const\s*\{\s*orchestrionModuleInjected,\s*redisIntegration\s*\}\s*=\s*require\(["']@sentry\/server-utils["']\)/,
+      /const\s*\{\s*orchestrionModuleInjected,\s*redisIntegration\s*\}\s*=\s*require\(["']@mytracelight\/server-utils["']\)/,
     );
     expect(result!.code).toContain('orchestrionModuleInjected("ioredis", () => redisIntegration())');
     // The library publishes its own channels, so nothing else is injected: no
@@ -174,7 +174,7 @@ describe('module-injected transform', () => {
 
     expect(result).not.toBeNull();
     expect(result!.code).toMatch(
-      /import\s*\{\s*orchestrionModuleInjected,\s*vercelAIIntegration\s*\}\s*from\s*["']@sentry\/server-utils["']/,
+      /import\s*\{\s*orchestrionModuleInjected,\s*vercelAIIntegration\s*\}\s*from\s*["']@mytracelight\/server-utils["']/,
     );
     expect(result!.code).toContain('orchestrionModuleInjected("ai", () => vercelAIIntegration())');
     expect(result!.code).not.toContain('diagnostics_channel');
@@ -197,7 +197,7 @@ describe('module-injected transform', () => {
     expect(result!.code).toMatch(
       /const\s*\{\s*orchestrionModuleInjected,\s*mysqlIntegration\s*\}\s*=\s*require\("\/abs\/path\/to\/server-utils\/index\.js"\)/,
     );
-    expect(result!.code).not.toContain('require("@sentry/server-utils")');
+    expect(result!.code).not.toContain('require("@mytracelight/server-utils")');
   });
 });
 
@@ -222,9 +222,9 @@ describe('self-provided modules', () => {
     const t = createCodeTransformer(orchestrionTransformOptions({ selfProvidedModules: ['@flue/runtime'] }));
     const code = t.transform(FLUE_ENTRY, join(root, 'node_modules/@flue/runtime/dist/index.mjs'))!.code;
 
-    expect(code).toContain('import * as __SENTRY_SELF_PROVIDED__ from "./index.mjs";');
-    expect(code).toContain('Object.defineProperty(globalThis.__SENTRY_ORCHESTRION__.providedModules, "@flue/runtime"');
-    expect(code).toMatch(/get\(\)\s*\{\s*return __SENTRY_SELF_PROVIDED__;\s*\}/);
+    expect(code).toContain('import * as __MYTRACELIGHT_SELF_PROVIDED__ from "./index.mjs";');
+    expect(code).toContain('Object.defineProperty(globalThis.__MYTRACELIGHT_ORCHESTRION__.providedModules, "@flue/runtime"');
+    expect(code).toMatch(/get\(\)\s*\{\s*return __MYTRACELIGHT_SELF_PROVIDED__;\s*\}/);
     // Registering can run `setup()` right away, which reads the namespace.
     expect(code.indexOf('providedModules, "@flue/runtime"')).toBeLessThan(
       code.indexOf('orchestrionModuleInjected("@flue/runtime"'),
@@ -236,7 +236,7 @@ describe('self-provided modules', () => {
     const code = t.transform(FLUE_ENTRY, join(root, 'node_modules/@flue/runtime/dist/index.mjs'))!.code;
 
     expect(code).toContain('orchestrionModuleInjected("@flue/runtime"');
-    expect(code).not.toContain('__SENTRY_SELF_PROVIDED__');
+    expect(code).not.toContain('__MYTRACELIGHT_SELF_PROVIDED__');
     expect(code).not.toContain('providedModules');
   });
 
@@ -248,7 +248,7 @@ describe('self-provided modules', () => {
     )!.code;
 
     expect(code).toContain('orchestrionModuleInjected("ioredis"');
-    expect(code).not.toContain('__SENTRY_SELF_PROVIDED__');
+    expect(code).not.toContain('__MYTRACELIGHT_SELF_PROVIDED__');
   });
 
   it('publishes once per file', () => {
@@ -259,7 +259,7 @@ describe('self-provided modules', () => {
       join(root, 'node_modules/pg/lib/client.js'),
     )!.code;
 
-    expect(code.match(/import \* as __SENTRY_SELF_PROVIDED__ from "\.\/client\.js";/g)).toHaveLength(1);
+    expect(code.match(/import \* as __MYTRACELIGHT_SELF_PROVIDED__ from "\.\/client\.js";/g)).toHaveLength(1);
   });
 
   it('publishes nothing from a module matched by a RegExp `filePath`, but still instruments it', () => {
@@ -270,6 +270,6 @@ describe('self-provided modules', () => {
     )!.code;
 
     expect(code).toContain('orchestrionModuleInjected("@mastra/core"');
-    expect(code).not.toContain('__SENTRY_SELF_PROVIDED__');
+    expect(code).not.toContain('__MYTRACELIGHT_SELF_PROVIDED__');
   });
 });

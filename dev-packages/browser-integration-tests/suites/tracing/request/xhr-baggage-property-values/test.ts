@@ -1,14 +1,14 @@
 import { expect } from '@playwright/test';
-import { TRACEPARENT_REGEXP } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
+import { TRACEPARENT_REGEXP } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('preserves baggage property values with equal signs in XHR requests', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('preserves baggage property values with equal signs in XHR requests', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
-  const requestPromise = page.waitForRequest('http://sentry-test-site.example/1');
+  const requestPromise = page.waitForRequest('http://mytracelight-test-site.example/1');
 
   await page.goto(url);
 
@@ -29,6 +29,6 @@ sentryTest('preserves baggage property values with equal signs in XHR requests',
   expect(baggageItems).toContainEqual(expect.stringContaining('key2=value2'));
   expect(baggageItems).toContainEqual(expect.stringContaining('key3=value3; propertyKey=propertyValue'));
 
-  // Verify Sentry baggage is also present
+  // Verify MyTraceLight baggage is also present
   expect(baggageHeader).toMatch(/sentry-/);
 });

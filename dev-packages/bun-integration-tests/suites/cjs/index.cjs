@@ -1,8 +1,8 @@
-const Sentry = require('@sentry/bun');
-const { sendPortToRunner } = require('@sentry-internal/node-integration-tests');
+const MyTraceLight = require('@mytracelight/bun');
+const { sendPortToRunner } = require('@mytracelight-internal/node-integration-tests');
 
-Sentry.init({
-  dsn: process.env.SENTRY_DSN,
+MyTraceLight.init({
+  dsn: process.env.MYTRACELIGHT_DSN,
   tracesSampleRate: 1.0,
 });
 

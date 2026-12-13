@@ -1,5 +1,5 @@
 import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import type { IntegrationFn, LogSeverityLevel } from '@sentry/core';
+import type { IntegrationFn, LogSeverityLevel } from '@mytracelight/core';
 import {
   captureLogEvent,
   addExceptionMechanism,
@@ -8,20 +8,20 @@ import {
   isObjectLike,
   severityLevelFromString,
   withScope,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import { tracingChannel } from '../utils/diagnosticsChannel';
 
-const SENTRY_TRACK_SYMBOL = Symbol('sentry-track-pino-logger');
+const MYTRACELIGHT_TRACK_SYMBOL = Symbol('mytracelight-track-pino-logger');
 
 type LevelMapping = {
-  // Fortunately pino uses the same levels as Sentry
+  // Fortunately pino uses the same levels as MyTraceLight
   labels: { [level: number]: LogSeverityLevel };
 };
 
 type Pino = {
   [key: symbol]: unknown;
   levels: LevelMapping;
-  [SENTRY_TRACK_SYMBOL]?: 'track' | 'ignore';
+  [MYTRACELIGHT_TRACK_SYMBOL]?: 'track' | 'ignore';
 };
 
 /**
@@ -67,7 +67,7 @@ type PinoOptions = {
      */
     levels: LogSeverityLevel[];
     /**
-     * By default, Sentry will mark captured errors as handled.
+     * By default, MyTraceLight will mark captured errors as handled.
      * Set this to `false` if you want to mark them as unhandled instead.
      *
      * @default true
@@ -118,7 +118,7 @@ const _pinoIntegration = /* @__PURE__ */ defineIntegration((userOptions: DeepPar
   };
 
   function shouldTrackLogger(logger: Pino): boolean {
-    const override = logger[SENTRY_TRACK_SYMBOL];
+    const override = logger[MYTRACELIGHT_TRACK_SYMBOL];
     return override === 'track' || (override !== 'ignore' && options.autoInstrument);
   }
 
@@ -213,7 +213,7 @@ const _pinoIntegration = /* @__PURE__ */ defineIntegration((userOptions: DeepPar
 
 /**
  * Integration for Pino logging library.
- * Captures Pino logs as Sentry logs and optionally captures some log levels as events.
+ * Captures Pino logs as MyTraceLight logs and optionally captures some log levels as events.
  *
  * By default, all Pino loggers will be captured. To ignore a specific logger, use `pinoIntegration.untrackLogger(logger)`.
  *
@@ -224,12 +224,12 @@ const _pinoIntegration = /* @__PURE__ */ defineIntegration((userOptions: DeepPar
 export const pinoIntegration = /* @__PURE__ */ Object.assign(_pinoIntegration, {
   trackLogger(logger: unknown): void {
     if (isObjectLike(logger) && 'levels' in logger) {
-      (logger as Pino)[SENTRY_TRACK_SYMBOL] = 'track';
+      (logger as Pino)[MYTRACELIGHT_TRACK_SYMBOL] = 'track';
     }
   },
   untrackLogger(logger: unknown): void {
     if (isObjectLike(logger) && 'levels' in logger) {
-      (logger as Pino)[SENTRY_TRACK_SYMBOL] = 'ignore';
+      (logger as Pino)[MYTRACELIGHT_TRACK_SYMBOL] = 'ignore';
     }
   },
 });

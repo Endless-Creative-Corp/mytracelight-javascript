@@ -1,15 +1,15 @@
-import { resolveSourceMapsFeatures, uuid4, warnOnConflictingSourceMapOptions } from '@sentry/core';
-import { getSentryRelease } from '@sentry/node';
-import { addDebugIdToEmittedArtifacts, hasSourceMapUploadCredentials } from '@sentry/bundler-plugins/core';
-import type { SentryVitePluginOptions } from '@sentry/bundler-plugins/vite';
-import { sentryVitePlugin } from '@sentry/bundler-plugins/vite';
+import { resolveSourceMapsFeatures, uuid4, warnOnConflictingSourceMapOptions } from '@mytracelight/core';
+import { getMyTraceLightRelease } from '@mytracelight/node';
+import { addDebugIdToEmittedArtifacts, hasSourceMapUploadCredentials } from '@mytracelight/bundler-plugins/core';
+import type { MyTraceLightVitePluginOptions } from '@mytracelight/bundler-plugins/vite';
+import { mytracelightVitePlugin } from '@mytracelight/bundler-plugins/vite';
 import * as child_process from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 import type { Plugin, UserConfig } from 'vite';
 import { makeReleaseInjectionPlugin } from './injectRelease';
 import type { ResolvedKitConfig } from './kitConfig';
-import type { CustomSentryVitePluginOptions } from './types';
+import type { CustomMyTraceLightVitePluginOptions } from './types';
 
 // sorcery has no types, so these are some basic type definitions:
 type Chain = {
@@ -20,32 +20,32 @@ type Sorcery = {
   load(filepath: string): Promise<Chain>;
 };
 
-// storing this in the module scope because `makeCustomSentryVitePlugin` is called multiple times
+// storing this in the module scope because `makeCustomMyTraceLightVitePlugin` is called multiple times
 // and we only want to generate a uuid once in case we have to fall back to it.
-const releaseName = detectSentryRelease();
+const releaseName = detectMyTraceLightRelease();
 
 type FilesToDeleteAfterUpload = string | string[] | undefined;
 
 /**
- * Creates a new Vite plugin that uses the unplugin-based Sentry Vite plugin to create
- * releases and upload source maps to Sentry.
+ * Creates a new Vite plugin that uses the unplugin-based MyTraceLight Vite plugin to create
+ * releases and upload source maps to MyTraceLight.
  *
- * Because the unplugin-based Sentry Vite plugin doesn't work ootb with SvelteKit,
+ * Because the unplugin-based MyTraceLight Vite plugin doesn't work ootb with SvelteKit,
  * we need to add some additional stuff to make source maps work:
  *
  * - the `config` hook needs to be added to generate source maps
  * - the `configResolved` hook tells us when to upload source maps.
  *   We only want to upload once at the end, given that SvelteKit makes multiple builds
  * - the `closeBundle` hook is used to flatten server source maps, which at the moment is necessary for SvelteKit.
- *   After the maps are flattened, they're uploaded to Sentry as in the original plugin.
+ *   After the maps are flattened, they're uploaded to MyTraceLight as in the original plugin.
  *   see: https://github.com/sveltejs/kit/discussions/9608
  *
- * @returns the custom Sentry Vite plugin
+ * @returns the custom MyTraceLight Vite plugin
  */
-export async function makeCustomSentryVitePlugins(
-  options: CustomSentryVitePluginOptions,
+export async function makeCustomMyTraceLightVitePlugins(
+  options: CustomMyTraceLightVitePluginOptions,
   deps: {
-    /** Resolved once and shared with the other Sentry plugins - see the note in `sentrySvelteKit()` */
+    /** Resolved once and shared with the other MyTraceLight plugins - see the note in `mytracelightSvelteKit()` */
     getAdapterOutputDir: () => Promise<string>;
     getKitConfig: () => Promise<ResolvedKitConfig>;
   },
@@ -54,7 +54,7 @@ export async function makeCustomSentryVitePlugins(
   // The plugin does not get `sourcemaps.delete`.
   warnOnConflictingSourceMapOptions(options?.sourcemaps);
 
-  const defaultPluginOptions: SentryVitePluginOptions = {
+  const defaultPluginOptions: MyTraceLightVitePluginOptions = {
     release: { name: releaseName },
     _metaOptions: {
       telemetry: {
@@ -100,46 +100,46 @@ export async function makeCustomSentryVitePlugins(
     mergedOptions.release = { ...mergedOptions.release, inject: false };
   }
 
-  // oxlint-disable-next-line typescript/await-thenable -- sentryVitePlugin may return a Promise in some versions
-  const sentryPlugins: Plugin[] = await sentryVitePlugin(mergedOptions);
+  // oxlint-disable-next-line typescript/await-thenable -- mytracelightVitePlugin may return a Promise in some versions
+  const mytracelightPlugins: Plugin[] = await mytracelightVitePlugin(mergedOptions);
   const releaseInjectionPlugins = releaseToInject
     ? [makeReleaseInjectionPlugin({ release: releaseToInject, getKitConfig, debug })]
     : [];
 
-  // In @sentry/vite-plugin v5, all functionality is consolidated into a single 'sentry-vite-plugin'.
+  // In @mytracelight/vite-plugin v5, all functionality is consolidated into a single 'mytracelight-vite-plugin'.
   // We need to defer its writeBundle to closeBundle because SvelteKit invokes the adapter at closeBundle.
-  const sentryMainPlugin = sentryPlugins.find(plugin => plugin.name === 'sentry-vite-plugin');
+  const mytracelightMainPlugin = mytracelightPlugins.find(plugin => plugin.name === 'mytracelight-vite-plugin');
 
-  if (!sentryMainPlugin) {
+  if (!mytracelightMainPlugin) {
     debug &&
       console.warn(
-        '@sentry/bundler-plugins/vite not found in sentryPlugins! Cannot modify plugin - returning default Sentry Vite plugins',
+        '@mytracelight/bundler-plugins/vite not found in mytracelightPlugins! Cannot modify plugin - returning default MyTraceLight Vite plugins',
       );
 
     _resolveFilesToDeleteAfterUpload?.(undefined);
 
-    return [...sentryPlugins, ...releaseInjectionPlugins];
+    return [...mytracelightPlugins, ...releaseInjectionPlugins];
   }
 
-  const unchangedSentryVitePlugins = sentryPlugins.filter(plugin => plugin.name !== 'sentry-vite-plugin');
+  const unchangedMyTraceLightVitePlugins = mytracelightPlugins.filter(plugin => plugin.name !== 'mytracelight-vite-plugin');
 
   // Extract writeBundle from the main plugin so we can defer it to closeBundle
-  const originalWriteBundle = sentryMainPlugin.writeBundle;
+  const originalWriteBundle = mytracelightMainPlugin.writeBundle;
 
   // Create a modified version of the main plugin without writeBundle
-  const modifiedMainPlugin: Plugin = { ...sentryMainPlugin, writeBundle: undefined };
+  const modifiedMainPlugin: Plugin = { ...mytracelightMainPlugin, writeBundle: undefined };
 
   let isSSRBuild = true;
 
-  let sentryEnabledSourceMaps = false;
+  let mytracelightEnabledSourceMaps = false;
 
   const sourceMapSettingsPlugin: Plugin = {
-    name: 'sentry-sveltekit-update-source-map-setting-plugin',
+    name: 'mytracelight-sveltekit-update-source-map-setting-plugin',
     apply: 'build', // only apply this plugin at build time
     config: async (config: UserConfig) => {
       const sourcemapSettingAlreadySet = typeof config.build?.sourcemap !== 'undefined';
       const sourcemap = _getUpdatedSourceMapSettings(config, options);
-      sentryEnabledSourceMaps = !sourcemapSettingAlreadySet && sourcemap === 'hidden';
+      mytracelightEnabledSourceMaps = !sourcemapSettingAlreadySet && sourcemap === 'hidden';
       return {
         ...config,
         build: {
@@ -151,11 +151,11 @@ export async function makeCustomSentryVitePlugins(
   };
 
   const filesToDeleteAfterUploadConfigPlugin: Plugin = {
-    name: 'sentry-sveltekit-files-to-delete-after-upload-setting-plugin',
+    name: 'mytracelight-sveltekit-files-to-delete-after-upload-setting-plugin',
     apply: 'build', // only apply this plugin at build time
     configResolved: async () => {
       // Resolved here (not in `closeBundle`) so the adapter is invoked before the build writes its
-      // output - see the note on the adapter output dir in `sentrySvelteKit()`.
+      // output - see the note on the adapter output dir in `mytracelightSvelteKit()`.
       const adapterOutputDir = await getAdapterOutputDir();
 
       // oxlint-disable-next-line typescript/no-deprecated
@@ -164,7 +164,7 @@ export async function makeCustomSentryVitePlugins(
       // Without `sourcemaps.delete`, the SDK only removes the source maps it turned on itself, and a
       // user's own glob replaces that.
       const deleteDefaultFiles =
-        deleteOption ?? (typeof originalFilesToDeleteAfterUpload === 'undefined' && sentryEnabledSourceMaps);
+        deleteOption ?? (typeof originalFilesToDeleteAfterUpload === 'undefined' && mytracelightEnabledSourceMaps);
 
       if (deleteDefaultFiles) {
         // Including all hidden (`.*`) directories by default so that folders like .vercel,
@@ -174,7 +174,7 @@ export async function makeCustomSentryVitePlugins(
 
         debug &&
           console.info(
-            `[Sentry] Deleting the generated source maps after the upload: ${defaultFileDeletionGlob.join(', ')}`,
+            `[MyTraceLight] Deleting the generated source maps after the upload: ${defaultFileDeletionGlob.join(', ')}`,
           );
 
         _resolveFilesToDeleteAfterUpload?.(
@@ -257,16 +257,16 @@ export async function makeCustomSentryVitePlugins(
     } catch {
       console.warn('[Source Maps Plugin] Failed to upload source maps!');
       console.log(
-        '[Source Maps Plugin] Please make sure you specified a valid Sentry auth token, as well as your org and project slugs.',
+        '[Source Maps Plugin] Please make sure you specified a valid MyTraceLight auth token, as well as your org and project slugs.',
       );
       console.log(
-        '[Source Maps Plugin] Further information: https://github.com/getsentry/sentry-javascript/blob/develop/packages/sveltekit/README.md#uploading-source-maps',
+        '[Source Maps Plugin] Further information: https://github.com/enrichoalkalas01/mytracelight-javascript/blob/main/packages/sveltekit/README.md#uploading-source-maps',
       );
     }
   };
 
   const customDebugIdUploadPlugin: Plugin = {
-    name: 'sentry-sveltekit-debug-id-upload-plugin',
+    name: 'mytracelight-sveltekit-debug-id-upload-plugin',
     apply: 'build', // only apply this plugin at build time
     enforce: 'post', // this needs to be set to post, otherwise we don't pick up the output from the SvelteKit adapter
     configResolved: config => {
@@ -302,7 +302,7 @@ export async function makeCustomSentryVitePlugins(
 
   return [
     modifiedMainPlugin,
-    ...unchangedSentryVitePlugins,
+    ...unchangedMyTraceLightVitePlugins,
     ...releaseInjectionPlugins,
     sourceMapSettingsPlugin,
     filesToDeleteAfterUploadConfigPlugin,
@@ -313,7 +313,7 @@ export async function makeCustomSentryVitePlugins(
 /** There are 3 ways to set up source map generation (https://github.com/getsentry/sentry-j avascript/issues/13993)
  *
  *     1. User explicitly disabled source maps
- *       - keep this setting (emit a warning that errors won't be unminified in Sentry)
+ *       - keep this setting (emit a warning that errors won't be unminified in MyTraceLight)
  *       - We won't upload anything
  *
  *     2. Users enabled source map generation (true, 'hidden', 'inline').
@@ -321,7 +321,7 @@ export async function makeCustomSentryVitePlugins(
  *       - with `sourcemaps.delete: true`, switch `true` to 'hidden', because the maps are deleted
  *
  *     3. Users didn't set source maps generation
- *       - we enable 'hidden' source maps generation when Sentry uploads the maps, or when
+ *       - we enable 'hidden' source maps generation when MyTraceLight uploads the maps, or when
  *         `sourcemaps.delete: false` keeps them for a manual upload. Otherwise we leave it unset
  *       - delete all .map files after the upload (we emit a log about this)
  *
@@ -329,7 +329,7 @@ export async function makeCustomSentryVitePlugins(
  */
 export function _getUpdatedSourceMapSettings(
   viteConfig: UserConfig,
-  sentryPluginOptions?: CustomSentryVitePluginOptions,
+  mytracelightPluginOptions?: CustomMyTraceLightVitePluginOptions,
 ): boolean | 'inline' | 'hidden' | undefined {
   viteConfig.build = viteConfig.build || {};
 
@@ -337,9 +337,9 @@ export function _getUpdatedSourceMapSettings(
   let updatedSourceMapSetting = viteSourceMap;
 
   const settingKey = 'build.sourcemap';
-  const debug = sentryPluginOptions?.debug;
-  const { injectDebugIds, upload, legacyDisable } = resolveSourceMapsFeatures(sentryPluginOptions?.sourcemaps);
-  const deleteOption = sentryPluginOptions?.sourcemaps?.delete;
+  const debug = mytracelightPluginOptions?.debug;
+  const { injectDebugIds, upload, legacyDisable } = resolveSourceMapsFeatures(mytracelightPluginOptions?.sourcemaps);
+  const deleteOption = mytracelightPluginOptions?.sourcemaps?.delete;
 
   if (viteSourceMap === false) {
     updatedSourceMapSetting = viteSourceMap;
@@ -347,10 +347,10 @@ export function _getUpdatedSourceMapSettings(
     if (debug) {
       // Longer debug message with more details
       console.warn(
-        `[Sentry] Source map generation is currently disabled in your Vite configuration (\`${settingKey}: false \`). This setting is either a default setting or was explicitly set in your configuration. Sentry won't override this setting. Without source maps, code snippets on the Sentry Issues page will remain minified. To show unminified code, enable source maps in \`${settingKey}\` (e.g. by setting them to \`hidden\`).`,
+        `[MyTraceLight] Source map generation is currently disabled in your Vite configuration (\`${settingKey}: false \`). This setting is either a default setting or was explicitly set in your configuration. MyTraceLight won't override this setting. Without source maps, code snippets on the MyTraceLight Issues page will remain minified. To show unminified code, enable source maps in \`${settingKey}\` (e.g. by setting them to \`hidden\`).`,
       );
     } else {
-      console.warn('[Sentry] Source map generation is disabled in your Vite configuration.');
+      console.warn('[MyTraceLight] Source map generation is disabled in your Vite configuration.');
     }
   } else if (viteSourceMap === true && deleteOption === true) {
     // Without the `sourceMappingURL` comment browsers do not request the removed map files.
@@ -358,19 +358,19 @@ export function _getUpdatedSourceMapSettings(
 
     debug &&
       console.log(
-        `[Sentry] Switched \`${settingKey}\` from \`true\` to \`'hidden'\` because \`sourcemaps.delete\` is set. The source maps will be removed from the build output.`,
+        `[MyTraceLight] Switched \`${settingKey}\` from \`true\` to \`'hidden'\` because \`sourcemaps.delete\` is set. The source maps will be removed from the build output.`,
       );
   } else if (viteSourceMap && ['hidden', 'inline', true].includes(viteSourceMap)) {
     updatedSourceMapSetting = viteSourceMap;
 
     debug &&
       console.log(
-        `[Sentry] We discovered \`${settingKey}\` is set to \`${viteSourceMap.toString()}\`. Sentry will keep this source map setting. This will un-minify the code snippet on the Sentry Issue page.`,
+        `[MyTraceLight] We discovered \`${settingKey}\` is set to \`${viteSourceMap.toString()}\`. MyTraceLight will keep this source map setting. This will un-minify the code snippet on the MyTraceLight Issue page.`,
       );
   } else if (
     // TODO(v12): Remove the `disable-upload` case along with `sourcemaps.disable`.
     legacyDisable === 'disable-upload' ||
-    (upload && hasSourceMapUploadCredentials(sentryPluginOptions)) ||
+    (upload && hasSourceMapUploadCredentials(mytracelightPluginOptions)) ||
     (deleteOption === false && injectDebugIds)
   ) {
     updatedSourceMapSetting = 'hidden';
@@ -378,8 +378,8 @@ export function _getUpdatedSourceMapSettings(
     debug &&
       console.log(
         deleteOption === false
-          ? `[Sentry] Enabled source map generation in the build options with \`${settingKey}: 'hidden'\`. The source maps stay in the build output because \`sourcemaps.delete\` is \`false\`.`
-          : `[Sentry] Enabled source map generation in the build options with \`${settingKey}: 'hidden'\`. The source maps  will be deleted after they were uploaded to Sentry.`,
+          ? `[MyTraceLight] Enabled source map generation in the build options with \`${settingKey}: 'hidden'\`. The source maps stay in the build output because \`sourcemaps.delete\` is \`false\`.`
+          : `[MyTraceLight] Enabled source map generation in the build options with \`${settingKey}: 'hidden'\`. The source maps  will be deleted after they were uploaded to MyTraceLight.`,
       );
   }
 
@@ -401,7 +401,7 @@ function getFiles(dir: string): string[] {
   return Array.prototype.concat(...files);
 }
 
-function detectSentryRelease(): string {
+function detectMyTraceLightRelease(): string {
   let releaseFallback: string;
   try {
     releaseFallback = child_process
@@ -415,7 +415,7 @@ function detectSentryRelease(): string {
     // regardless of the case we just fall back to assigning a random uuid.
     releaseFallback = uuid4();
   }
-  const release = getSentryRelease() || releaseFallback;
+  const release = getMyTraceLightRelease() || releaseFallback;
 
   return release;
 }

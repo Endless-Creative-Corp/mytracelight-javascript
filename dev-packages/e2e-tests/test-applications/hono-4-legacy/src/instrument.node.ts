@@ -1,6 +1,6 @@
-import * as Sentry from '@sentry/hono/node';
+import * as MyTraceLight from '@mytracelight/hono/node';
 
-Sentry.init({
+MyTraceLight.init({
   dsn: process.env.E2E_TEST_DSN,
   environment: 'qa',
   tracesSampleRate: 1.0,

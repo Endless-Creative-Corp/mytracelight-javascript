@@ -1,10 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import type { ErrorHandler as AngularErrorHandler, OnDestroy } from '@angular/core';
 import { Inject, Injectable } from '@angular/core';
-import type { ReportDialogOptions } from '@sentry/browser';
-import * as Sentry from '@sentry/browser';
-import type { Event } from '@sentry/core';
-import { consoleSandbox, isString } from '@sentry/core';
+import type { ReportDialogOptions } from '@mytracelight/browser';
+import * as MyTraceLight from '@mytracelight/browser';
+import type { Event } from '@mytracelight/core';
+import { consoleSandbox, isString } from '@mytracelight/core';
 import { runOutsideAngular } from './zone';
 
 /**
@@ -81,7 +81,7 @@ function isErrorOrErrorLikeObject(value: unknown): value is Error {
  * Implementation of Angular's ErrorHandler provider that can be used as a drop-in replacement for the stock one.
  */
 @Injectable({ providedIn: 'root' })
-class SentryErrorHandler implements AngularErrorHandler, OnDestroy {
+class MyTraceLightErrorHandler implements AngularErrorHandler, OnDestroy {
   protected readonly _options: ErrorHandlerOptions;
 
   /** The cleanup function is executed when the injector is destroyed. */
@@ -109,9 +109,9 @@ class SentryErrorHandler implements AngularErrorHandler, OnDestroy {
   public handleError(error: unknown): void {
     const extractedError = this._extractError(error) || 'Handled unknown error';
 
-    // Capture handled exception and send it to Sentry.
+    // Capture handled exception and send it to MyTraceLight.
     const eventId = runOutsideAngular(() =>
-      Sentry.captureException(extractedError, {
+      MyTraceLight.captureException(extractedError, {
         mechanism: { type: 'auto.function.angular.error_handler', handled: false },
       }),
     );
@@ -123,19 +123,19 @@ class SentryErrorHandler implements AngularErrorHandler, OnDestroy {
 
     // Optionally show user dialog to provide details on what happened.
     if (this._options.showDialog) {
-      const client = Sentry.getClient();
+      const client = MyTraceLight.getClient();
 
       if (client && !this._removeAfterSendEventListener) {
         this._removeAfterSendEventListener = client.on('afterSendEvent', (event: Event) => {
           if (!event.type && event.event_id) {
             runOutsideAngular(() => {
-              Sentry.showReportDialog({ ...this._options.dialogOptions, eventId: event.event_id });
+              MyTraceLight.showReportDialog({ ...this._options.dialogOptions, eventId: event.event_id });
             });
           }
         });
       } else if (!client) {
         runOutsideAngular(() => {
-          Sentry.showReportDialog({ ...this._options.dialogOptions, eventId });
+          MyTraceLight.showReportDialog({ ...this._options.dialogOptions, eventId });
         });
       }
     }
@@ -178,8 +178,8 @@ class SentryErrorHandler implements AngularErrorHandler, OnDestroy {
 /**
  * Factory function that creates an instance of a preconfigured ErrorHandler provider.
  */
-function createErrorHandler(config?: ErrorHandlerOptions): SentryErrorHandler {
-  return new SentryErrorHandler(config);
+function createErrorHandler(config?: ErrorHandlerOptions): MyTraceLightErrorHandler {
+  return new MyTraceLightErrorHandler(config);
 }
 
-export { createErrorHandler, SentryErrorHandler };
+export { createErrorHandler, MyTraceLightErrorHandler };

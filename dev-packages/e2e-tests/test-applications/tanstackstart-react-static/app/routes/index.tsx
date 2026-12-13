@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 
 const throwServerError = createServerFn().handler(async () => {
-  throw new Error('Sentry Server Function Test Error');
+  throw new Error('MyTraceLight Server Function Test Error');
 });
 
 export const Route = createFileRoute('/')({
@@ -15,7 +15,7 @@ function Home() {
       <button
         type="button"
         onClick={() => {
-          throw new Error('Sentry Client Test Error');
+          throw new Error('MyTraceLight Client Test Error');
         }}
       >
         Break the client

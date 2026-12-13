@@ -1,5 +1,5 @@
-import type { IntegrationFn } from '@sentry/core';
-import { debug, defineIntegration, getActiveSpan, getRootSpan, hasSpansEnabled } from '@sentry/core';
+import type { IntegrationFn } from '@mytracelight/core';
+import { debug, defineIntegration, getActiveSpan, getRootSpan, hasSpansEnabled } from '@mytracelight/core';
 import type { BrowserOptions } from '../client';
 import { DEBUG_BUILD } from '../debug-build';
 import { WINDOW } from '../helpers';

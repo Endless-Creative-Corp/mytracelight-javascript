@@ -30,8 +30,8 @@ import {
   SENTRY_SEGMENT_NAME_SOURCE,
 } from '@sentry/conventions/attributes';
 import { FUNCTION_AWS } from '@sentry/conventions/op';
-import type { StartSpanOptions } from '@sentry/core';
-import { getClient, hasSpanStreamingEnabled, SERVERLESS_FUNCTION_SPAN_NAME_FALLBACK } from '@sentry/core';
+import type { StartSpanOptions } from '@mytracelight/core';
+import { getClient, hasSpanStreamingEnabled, SERVERLESS_FUNCTION_SPAN_NAME_FALLBACK } from '@mytracelight/core';
 import type { Context } from 'aws-lambda';
 import { getHttpRequestAttributes } from './httpEventAttributes';
 

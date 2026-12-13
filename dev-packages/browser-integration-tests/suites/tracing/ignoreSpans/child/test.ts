@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import {
   envelopeRequestParser,
   hidePage,
@@ -7,11 +7,11 @@ import {
   waitForClientReportRequest,
 } from '../../../../utils/helpers';
 import { waitForStreamedSpans } from '../../../../utils/spanUtils';
-import type { ClientReport } from '@sentry/core';
+import type { ClientReport } from '@mytracelight/core';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('ignored child spans are dropped and their children are reparented', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('ignored child spans are dropped and their children are reparented', async ({ getLocalTestUrl, page }) => {
   const spansPromise = waitForStreamedSpans(page, spans => !!spans?.find(s => s.name === 'parent-span'));
 
   const clientReportPromise = waitForClientReportRequest(page);

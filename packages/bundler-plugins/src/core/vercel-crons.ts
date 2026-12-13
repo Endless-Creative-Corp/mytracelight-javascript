@@ -18,7 +18,7 @@ export function readVercelCronsJson(rootDir: string): string | undefined {
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
       // oxlint-disable-next-line sdk/no-unsandboxed-console -- build-time plugin output
-      console.warn('[Sentry] Could not read the cron jobs of vercel.json. Vercel Cron Jobs are not monitored.', error);
+      console.warn('[MyTraceLight] Could not read the cron jobs of vercel.json. Vercel Cron Jobs are not monitored.', error);
     }
     return undefined;
   }

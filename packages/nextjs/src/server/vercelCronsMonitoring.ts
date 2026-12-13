@@ -1,13 +1,13 @@
-import type { Span } from '@sentry/core';
-import { _INTERNAL_safeDateNow, captureCheckIn, debug, getIsolationScope, spanToJSON } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
+import { _INTERNAL_safeDateNow, captureCheckIn, debug, getIsolationScope, spanToJSON } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../common/debug-build';
 import type { VercelCronsConfig } from '../common/types';
 
 // Attribute keys for storing cron check-in data on spans
-const ATTR_SENTRY_CRON_CHECK_IN_ID = 'sentry.cron.checkInId';
-const ATTR_SENTRY_CRON_MONITOR_SLUG = 'sentry.cron.monitorSlug';
-const ATTR_SENTRY_CRON_START_TIME = 'sentry.cron.startTime';
-const ATTR_SENTRY_CRON_SCHEDULE = 'sentry.cron.schedule';
+const ATTR_MYTRACELIGHT_CRON_CHECK_IN_ID = 'sentry.cron.checkInId';
+const ATTR_MYTRACELIGHT_CRON_MONITOR_SLUG = 'sentry.cron.monitorSlug';
+const ATTR_MYTRACELIGHT_CRON_START_TIME = 'sentry.cron.startTime';
+const ATTR_MYTRACELIGHT_CRON_SCHEDULE = 'sentry.cron.schedule';
 
 /**
  * Gets the Vercel crons configuration that was injected at build time.
@@ -24,7 +24,7 @@ function getVercelCronsConfig(): VercelCronsConfig {
   try {
     return JSON.parse(globalWithCronsConfig._sentryVercelCronsConfig) as VercelCronsConfig;
   } catch {
-    DEBUG_BUILD && debug.log('[@sentry/nextjs] Failed to parse Vercel crons config');
+    DEBUG_BUILD && debug.log('[@mytracelight/nextjs] Failed to parse Vercel crons config');
     return undefined;
   }
 }
@@ -59,7 +59,7 @@ export function maybeStartCronCheckIn(span: Span, route: string | undefined): vo
     return;
   }
 
-  // Use raw path as monitor slug to match legacy wrapApiHandlerWithSentryVercelCrons behavior,
+  // Use raw path as monitor slug to match legacy wrapApiHandlerWithMyTraceLightVercelCrons behavior,
   // so migration from automaticVercelMonitors to vercelCronsMonitoring keeps the same monitors.
   const monitorSlug = matchedCron.path;
   const startTime = _INTERNAL_safeDateNow() / 1000;
@@ -75,10 +75,10 @@ export function maybeStartCronCheckIn(span: Span, route: string | undefined): vo
   DEBUG_BUILD && debug.log(`[Cron] Started check-in for "${monitorSlug}" with ID "${checkInId}"`);
 
   // Store marking attributes on the span so we can complete the check-in later
-  span.setAttribute(ATTR_SENTRY_CRON_CHECK_IN_ID, checkInId);
-  span.setAttribute(ATTR_SENTRY_CRON_MONITOR_SLUG, monitorSlug);
-  span.setAttribute(ATTR_SENTRY_CRON_START_TIME, startTime);
-  span.setAttribute(ATTR_SENTRY_CRON_SCHEDULE, matchedCron.schedule);
+  span.setAttribute(ATTR_MYTRACELIGHT_CRON_CHECK_IN_ID, checkInId);
+  span.setAttribute(ATTR_MYTRACELIGHT_CRON_MONITOR_SLUG, monitorSlug);
+  span.setAttribute(ATTR_MYTRACELIGHT_CRON_START_TIME, startTime);
+  span.setAttribute(ATTR_MYTRACELIGHT_CRON_SCHEDULE, matchedCron.schedule);
 }
 
 /**
@@ -87,10 +87,10 @@ export function maybeStartCronCheckIn(span: Span, route: string | undefined): vo
  */
 export function maybeCompleteCronCheckIn(span: Span): void {
   const spanData = spanToJSON(span).attributes;
-  const checkInId = spanData?.[ATTR_SENTRY_CRON_CHECK_IN_ID];
-  const monitorSlug = spanData?.[ATTR_SENTRY_CRON_MONITOR_SLUG];
-  const startTime = spanData?.[ATTR_SENTRY_CRON_START_TIME];
-  const schedule = spanData?.[ATTR_SENTRY_CRON_SCHEDULE];
+  const checkInId = spanData?.[ATTR_MYTRACELIGHT_CRON_CHECK_IN_ID];
+  const monitorSlug = spanData?.[ATTR_MYTRACELIGHT_CRON_MONITOR_SLUG];
+  const startTime = spanData?.[ATTR_MYTRACELIGHT_CRON_START_TIME];
+  const schedule = spanData?.[ATTR_MYTRACELIGHT_CRON_SCHEDULE];
 
   if (!checkInId || !monitorSlug || typeof startTime !== 'number') {
     return;
@@ -121,10 +121,10 @@ export function maybeCompleteCronCheckIn(span: Span): void {
   );
 
   // Cleanup marking attributes so they don't pollute user span data
-  span.setAttribute(ATTR_SENTRY_CRON_CHECK_IN_ID, undefined);
-  span.setAttribute(ATTR_SENTRY_CRON_MONITOR_SLUG, undefined);
-  span.setAttribute(ATTR_SENTRY_CRON_START_TIME, undefined);
-  span.setAttribute(ATTR_SENTRY_CRON_SCHEDULE, undefined);
+  span.setAttribute(ATTR_MYTRACELIGHT_CRON_CHECK_IN_ID, undefined);
+  span.setAttribute(ATTR_MYTRACELIGHT_CRON_MONITOR_SLUG, undefined);
+  span.setAttribute(ATTR_MYTRACELIGHT_CRON_START_TIME, undefined);
+  span.setAttribute(ATTR_MYTRACELIGHT_CRON_SCHEDULE, undefined);
 
   DEBUG_BUILD && debug.log(`[Cron] Completed check-in for "${monitorSlug}" with status "${checkInStatus}"`);
 }

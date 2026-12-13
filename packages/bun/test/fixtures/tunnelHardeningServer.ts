@@ -1,6 +1,6 @@
 // The app `tunnelHardening.test.ts` runs in its own process: a client in the server's process stops getting timers
 // while a tunnel route waits on a hung ingest.
-import * as SentryCore from '@sentry/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import * as http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { init, serveTunnelIntegration } from '../../src';
@@ -17,7 +17,7 @@ init({
     return null;
   },
   transport: () =>
-    SentryCore.createTransport({ recordDroppedEvent: () => undefined }, () => SentryCore.resolvedSyncPromise({})),
+    MyTraceLightCore.createTransport({ recordDroppedEvent: () => undefined }, () => MyTraceLightCore.resolvedSyncPromise({})),
 });
 
 /**

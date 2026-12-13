@@ -10,12 +10,12 @@ import { getFramesFromEvent, STACKTRACE_FRAME_LIMIT } from '../utils/stacktrace'
 
 interface Options {
   /**
-   * Keys that have been provided in the Sentry bundler plugin via the the `applicationKey` option, identifying your bundles.
+   * Keys that have been provided in the MyTraceLight bundler plugin via the the `applicationKey` option, identifying your bundles.
    *
-   * - Webpack plugin: https://www.npmjs.com/package/@sentry/webpack-plugin#applicationkey
-   * - Vite plugin: https://www.npmjs.com/package/@sentry/vite-plugin#applicationkey
-   * - Esbuild plugin: https://www.npmjs.com/package/@sentry/esbuild-plugin#applicationkey
-   * - Rollup plugin: https://www.npmjs.com/package/@sentry/rollup-plugin#applicationkey
+   * - Webpack plugin: https://www.npmjs.com/package/@mytracelight/webpack-plugin#applicationkey
+   * - Vite plugin: https://www.npmjs.com/package/@mytracelight/vite-plugin#applicationkey
+   * - Esbuild plugin: https://www.npmjs.com/package/@mytracelight/esbuild-plugin#applicationkey
+   * - Rollup plugin: https://www.npmjs.com/package/@mytracelight/rollup-plugin#applicationkey
    */
   filterKeys: string[];
 
@@ -28,7 +28,7 @@ interface Options {
    * - `apply-tag-if-contains-third-party-frames`: Keep all error events, but apply a `third_party_code: true` tag in case the error contains at least one third-party stack frame.
    * - `apply-tag-if-exclusively-contains-third-party-frames`: Keep all error events, but apply a `third_party_code: true` tag in case the error contains exclusively third-party stack frames.
    *
-   * If you chose the mode to only apply tags, the tags can then be used in Sentry to filter your issue stream by entering `!third_party_code:True` in the search bar.
+   * If you chose the mode to only apply tags, the tags can then be used in MyTraceLight to filter your issue stream by entering `!third_party_code:True` in the search bar.
    */
   behaviour:
     | 'drop-error-if-contains-third-party-frames'
@@ -37,23 +37,23 @@ interface Options {
     | 'apply-tag-if-exclusively-contains-third-party-frames';
 
   /**
-   * Whether frames that are internal to the Sentry SDK are excluded from the third-party frame detection.
+   * Whether frames that are internal to the MyTraceLight SDK are excluded from the third-party frame detection.
    *
    * @default false
    */
-  ignoreSentryInternalFrames?: boolean;
+  ignoreMyTraceLightInternalFrames?: boolean;
 }
 
 /**
- * This integration allows you to filter out, or tag error events that do not come from user code marked with a bundle key via the Sentry bundler plugins.
+ * This integration allows you to filter out, or tag error events that do not come from user code marked with a bundle key via the MyTraceLight bundler plugins.
  */
 export const thirdPartyErrorFilterIntegration = defineIntegration((options: Options) => {
-  const ignoreSentryInternalFrames = options.ignoreSentryInternalFrames ?? false;
+  const ignoreMyTraceLightInternalFrames = options.ignoreMyTraceLightInternalFrames ?? false;
 
   return {
     name: 'ThirdPartyErrorsFilter' as const,
     setup(client) {
-      // We need to strip metadata from stack frames before sending them to Sentry since these are client side only.
+      // We need to strip metadata from stack frames before sending them to MyTraceLight since these are client side only.
       client.on('beforeEnvelope', envelope => {
         forEachEnvelopeItem(envelope, (item, type) => {
           if (type === 'event') {
@@ -79,14 +79,14 @@ export const thirdPartyErrorFilterIntegration = defineIntegration((options: Opti
     },
 
     processEvent(event, hint, client) {
-      const sentryWrappedFrameIndex = ignoreSentryInternalFrames
-        ? getSentryWrappedFrameIndex(event, hint, client)
+      const mytracelightWrappedFrameIndex = ignoreMyTraceLightInternalFrames
+        ? getMyTraceLightWrappedFrameIndex(event, hint, client)
         : undefined;
-      const fetchFrame = ignoreSentryInternalFrames ? getFetchInstrumentationFrame(event, hint) : undefined;
+      const fetchFrame = ignoreMyTraceLightInternalFrames ? getFetchInstrumentationFrame(event, hint) : undefined;
       const frameKeys = getBundleKeysForAllFramesWithFilenames(
         event,
-        ignoreSentryInternalFrames,
-        sentryWrappedFrameIndex,
+        ignoreMyTraceLightInternalFrames,
+        mytracelightWrappedFrameIndex,
         fetchFrame,
       );
 
@@ -120,14 +120,14 @@ export const thirdPartyErrorFilterIntegration = defineIntegration((options: Opti
 });
 
 /**
- * Finds the frame of the `sentryWrapped` function that caught the error, also in minified code.
+ * Finds the frame of the `mytracelightWrapped` function that caught the error, also in minified code.
  *
- * `sentryWrapped` passes an error created in its `catch` block. Below the wrapper, that error's stack has the
+ * `mytracelightWrapped` passes an error created in its `catch` block. Below the wrapper, that error's stack has the
  * same frames as the stack of the caught error. So the wrapper is the frame right above those shared frames.
  * When in doubt, this returns `undefined`, so that no application frame is ever skipped by mistake.
  */
-function getSentryWrappedFrameIndex(event: Event, hint: EventHint, client: Client): number | undefined {
-  const catchSiteError = hint.sentryWrappedCatchSite;
+function getMyTraceLightWrappedFrameIndex(event: Event, hint: EventHint, client: Client): number | undefined {
+  const catchSiteError = hint.mytracelightWrappedCatchSite;
   const values = event.exception?.values;
   const frames = values?.length === 1 ? values[0]?.stacktrace?.frames : undefined;
   if (!isError(catchSiteError) || !catchSiteError.stack || !frames) {
@@ -180,9 +180,9 @@ function isSameFrame(a: StackFrame | undefined, b: StackFrame | undefined): bool
   );
 }
 
-/** Checks if a frame is Sentry-internal via the `sentryWrapped` catch site, function name, or source patterns. */
-function isSentryInternalFrame(frame: StackFrame, frameIndex: number, sentryWrappedFrameIndex?: number): boolean {
-  if (frameIndex === sentryWrappedFrameIndex) {
+/** Checks if a frame is MyTraceLight-internal via the `mytracelightWrapped` catch site, function name, or source patterns. */
+function isMyTraceLightInternalFrame(frame: StackFrame, frameIndex: number, mytracelightWrappedFrameIndex?: number): boolean {
+  if (frameIndex === mytracelightWrappedFrameIndex) {
     return true;
   }
 
@@ -192,7 +192,7 @@ function isSentryInternalFrame(frame: StackFrame, frameIndex: number, sentryWrap
   }
 
   // Match by function name (works when function names survive bundling but source patterns don't)
-  if (frame.function === 'sentryWrapped') {
+  if (frame.function === 'mytracelightWrapped') {
     return true;
   }
 
@@ -202,9 +202,9 @@ function isSentryInternalFrame(frame: StackFrame, frameIndex: number, sentryWrap
 
   // Match by source code patterns (works in development / unbundled builds)
   if (
-    !frame.filename.includes('sentry') ||
-    !frame.filename.includes('helpers') || // Filename would look something like this: 'node_modules/@sentry/browser/build/npm/esm/helpers.js'
-    !frame.context_line.includes(SENTRY_INTERNAL_FN_APPLY) // Must have context_line with the exact fn.apply pattern
+    !frame.filename.includes('mytracelight') ||
+    !frame.filename.includes('helpers') || // Filename would look something like this: 'node_modules/@mytracelight/browser/build/npm/esm/helpers.js'
+    !frame.context_line.includes(MYTRACELIGHT_INTERNAL_FN_APPLY) // Must have context_line with the exact fn.apply pattern
   ) {
     return false;
   }
@@ -213,7 +213,7 @@ function isSentryInternalFrame(frame: StackFrame, frameIndex: number, sentryWrap
   if (frame.pre_context) {
     const len = frame.pre_context.length;
     for (let i = 0; i < len; i++) {
-      if (frame.pre_context[i]?.includes(SENTRY_INTERNAL_COMMENT)) {
+      if (frame.pre_context[i]?.includes(MYTRACELIGHT_INTERNAL_COMMENT)) {
         return true;
       }
     }
@@ -236,8 +236,8 @@ function getFetchInstrumentationFrame(event: Event, hint: EventHint): StackFrame
 
 function getBundleKeysForAllFramesWithFilenames(
   event: Event,
-  ignoreSentryInternalFrames?: boolean,
-  sentryWrappedFrameIndex?: number,
+  ignoreMyTraceLightInternalFrames?: boolean,
+  mytracelightWrappedFrameIndex?: number,
   fetchFrame?: StackFrame,
 ): string[][] | undefined {
   const frames = getFramesFromEvent(event);
@@ -260,8 +260,8 @@ function getBundleKeysForAllFramesWithFilenames(
       if (frame === fetchFrame) {
         return false;
       }
-      // Optionally ignore Sentry internal frames
-      return !ignoreSentryInternalFrames || !isSentryInternalFrame(frame, index, sentryWrappedFrameIndex);
+      // Optionally ignore MyTraceLight internal frames
+      return !ignoreMyTraceLightInternalFrames || !isMyTraceLightInternalFrame(frame, index, mytracelightWrappedFrameIndex);
     })
     .map(frame => {
       if (!frame.module_metadata) {
@@ -274,5 +274,5 @@ function getBundleKeysForAllFramesWithFilenames(
 }
 
 const BUNDLER_PLUGIN_APP_KEY_PREFIX = '_sentryBundlerPluginAppKey:';
-const SENTRY_INTERNAL_COMMENT = 'Attempt to invoke user-land function';
-const SENTRY_INTERNAL_FN_APPLY = 'fn.apply(this, wrappedArguments)';
+const MYTRACELIGHT_INTERNAL_COMMENT = 'Attempt to invoke user-land function';
+const MYTRACELIGHT_INTERNAL_FN_APPLY = 'fn.apply(this, wrappedArguments)';

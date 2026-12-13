@@ -1,12 +1,12 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 
-sentryTest('it bails if the integration is already loaded', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('it bails if the integration is already loaded', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   await page.goto(url);
 
-  const hasIntegration = await page.evaluate('!!window.Sentry.getClient()?.getIntegrationByName("HttpClient")');
+  const hasIntegration = await page.evaluate('!!window.MyTraceLight.getClient()?.getIntegrationByName("HttpClient")');
   expect(hasIntegration).toBe(false);
 
   const scriptTagsBefore = await page.evaluate('document.querySelectorAll("script").length');
@@ -16,7 +16,7 @@ sentryTest('it bails if the integration is already loaded', async ({ getLocalTes
 
   const scriptTagsAfter = await page.evaluate('document.querySelectorAll("script").length');
 
-  const hasIntegration2 = await page.evaluate('!!window.Sentry.getClient()?.getIntegrationByName("HttpClient")');
+  const hasIntegration2 = await page.evaluate('!!window.MyTraceLight.getClient()?.getIntegrationByName("HttpClient")');
   expect(hasIntegration2).toBe(true);
 
   expect(scriptTagsAfter).toBe(scriptTagsBefore);

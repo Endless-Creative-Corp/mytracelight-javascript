@@ -5,7 +5,7 @@ import { getSpanOp, getSpansFromEnvelope } from '../../../spanUtils';
 // The worker entry is a plain, unwrapped `export default {...}`. The runner
 // detects `vite.config.mts`, runs `vite build`, and serves the generated output
 // — so this span only arrives if the build-time transform wrapped the default
-// export with `withSentry`.
+// export with `withMyTraceLight`.
 it('auto-instruments a plain default-export handler', async ({ signal }) => {
   const runner = createRunner(__dirname)
     .expect(envelope => {

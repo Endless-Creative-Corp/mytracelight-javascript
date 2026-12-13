@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { expect, test } from '@playwright/test';
-import { waitForStreamedSpan, getSpanOp, collectStreamedSpansUntilSegment } from '@sentry-internal/test-utils';
+import { waitForStreamedSpan, getSpanOp, collectStreamedSpansUntilSegment } from '@mytracelight-internal/test-utils';
 import { RUNTIME } from './constants';
 
 test('Propagates trace for outgoing http requests', async ({ baseURL }) => {
@@ -48,10 +48,10 @@ test('Propagates trace for outgoing http requests', async ({ baseURL }) => {
   expect(traceId).toEqual(expect.any(String));
 
   // data is passed through from the inbound request, to verify we have the correct headers set
-  const inboundHeaderSentryTrace = data.headers?.['sentry-trace'];
+  const inboundHeaderMyTraceLightTrace = data.headers?.['sentry-trace'];
   const inboundHeaderBaggage = data.headers?.['baggage'];
 
-  expect(inboundHeaderSentryTrace).toEqual(`${traceId}-${outgoingHttpSpanId}-1`);
+  expect(inboundHeaderMyTraceLightTrace).toEqual(`${traceId}-${outgoingHttpSpanId}-1`);
   expect(inboundHeaderBaggage).toBeDefined();
 
   const baggage = (inboundHeaderBaggage || '').split(',');
@@ -191,10 +191,10 @@ test('Propagates trace for outgoing fetch requests', async ({ baseURL }) => {
   expect(traceId).toEqual(expect.any(String));
 
   // data is passed through from the inbound request, to verify we have the correct headers set
-  const inboundHeaderSentryTrace = data.headers?.['sentry-trace'];
+  const inboundHeaderMyTraceLightTrace = data.headers?.['sentry-trace'];
   const inboundHeaderBaggage = data.headers?.['baggage'];
 
-  expect(inboundHeaderSentryTrace).toEqual(`${traceId}-${outgoingHttpSpanId}-1`);
+  expect(inboundHeaderMyTraceLightTrace).toEqual(`${traceId}-${outgoingHttpSpanId}-1`);
   expect(inboundHeaderBaggage).toBeDefined();
 
   const baggage = (inboundHeaderBaggage || '').split(',');

@@ -1,10 +1,10 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 
 interface Env {
-  SENTRY_DSN: string;
+  MYTRACELIGHT_DSN: string;
 }
 
-export default Sentry.defineCloudflareOptions((env: Env) => ({
-  dsn: env.SENTRY_DSN,
+export default MyTraceLight.defineCloudflareOptions((env: Env) => ({
+  dsn: env.MYTRACELIGHT_DSN,
   tracesSampleRate: 1,
 }));

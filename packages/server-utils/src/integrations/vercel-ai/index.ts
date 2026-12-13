@@ -1,4 +1,4 @@
-import { defineIntegration, waitForTracingChannelBinding, type IntegrationFn } from '@sentry/core';
+import { defineIntegration, waitForTracingChannelBinding, type IntegrationFn } from '@mytracelight/core';
 import { subscribeVercelAiTracingChannel, type VercelAiChannelOptions } from './vercel-ai-dc-subscriber';
 import { registerVercelAiToolTelemetry } from './vercel-ai-tool-telemetry';
 import * as dc from '../../utils/diagnosticsChannel';

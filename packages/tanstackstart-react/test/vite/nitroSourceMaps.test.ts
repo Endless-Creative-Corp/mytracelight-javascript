@@ -12,11 +12,11 @@ import {
 } from '../../src/vite/nitroSourceMaps';
 import { createSourceMapState } from '../../src/vite/sourceMaps';
 
-// Sentry only turns source maps on when the plugin can upload them.
+// MyTraceLight only turns source maps on when the plugin can upload them.
 beforeEach(() => {
-  vi.stubEnv('SENTRY_AUTH_TOKEN', 'token');
-  vi.stubEnv('SENTRY_ORG', 'org');
-  vi.stubEnv('SENTRY_PROJECT', 'project');
+  vi.stubEnv('MYTRACELIGHT_AUTH_TOKEN', 'token');
+  vi.stubEnv('MYTRACELIGHT_ORG', 'org');
+  vi.stubEnv('MYTRACELIGHT_PROJECT', 'project');
 });
 
 afterEach(() => {
@@ -100,7 +100,7 @@ describe('Nitro source map config', () => {
   });
 
   it('keeps the source maps off without an auth token, with the sources', () => {
-    vi.stubEnv('SENTRY_AUTH_TOKEN', '');
+    vi.stubEnv('MYTRACELIGHT_AUTH_TOKEN', '');
     const { state, nitroOptions } = setup([{}, {}]);
 
     expect(nitroOptions).toEqual({ sourcemap: false, experimental: { sourcemapMinify: false } });
@@ -157,7 +157,7 @@ describe('Nitro source map config', () => {
     setup([], { debug: true });
 
     expect(consoleLogSpy).toHaveBeenCalledWith(
-      "[Sentry] Enabled source map generation for the Nitro server build with `nitro.sourcemap: 'hidden'`.",
+      "[MyTraceLight] Enabled source map generation for the Nitro server build with `nitro.sourcemap: 'hidden'`.",
     );
   });
 });
@@ -166,7 +166,7 @@ describe('Nitro service source maps', () => {
   let rootDir: string;
 
   beforeEach(() => {
-    rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-tanstackstart-nitro-'));
+    rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-tanstackstart-nitro-'));
     fs.mkdirSync(path.join(rootDir, SSR_OUT_DIR, 'assets'), { recursive: true });
   });
 

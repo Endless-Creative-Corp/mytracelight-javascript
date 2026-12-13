@@ -4,7 +4,7 @@ export const Route = createFileRoute('/api/error')({
   server: {
     handlers: {
       GET: async () => {
-        throw new Error('Sentry API Route Test Error');
+        throw new Error('MyTraceLight API Route Test Error');
       },
     },
   },

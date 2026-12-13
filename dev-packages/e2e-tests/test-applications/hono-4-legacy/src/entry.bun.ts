@@ -1,11 +1,11 @@
 import { Hono } from 'hono';
-import { sentry } from '@sentry/hono/bun';
+import { mytracelight } from '@mytracelight/hono/bun';
 import { addRoutes } from './routes';
 
 const app = new Hono();
 
 app.use(
-  sentry(app, {
+  mytracelight(app, {
     dsn: process.env.E2E_TEST_DSN,
     environment: 'qa',
     tracesSampleRate: 1.0,

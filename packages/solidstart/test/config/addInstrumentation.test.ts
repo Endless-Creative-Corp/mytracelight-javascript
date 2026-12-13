@@ -82,7 +82,7 @@ describe('addInstrumentationFileToBuild()', () => {
       '/path/to/serverDir/instrument.server.mjs',
     );
     expect(consoleWarnSpy).toHaveBeenCalledWith(
-      '[Sentry SolidStart withSentry] Failed to add instrumentation file to build.',
+      '[MyTraceLight SolidStart withMyTraceLight] Failed to add instrumentation file to build.',
       error,
     );
   });
@@ -113,7 +113,7 @@ describe('addInstrumentationFileToBuild()', () => {
 
     expect(fsMkdirMock).toHaveBeenCalledWith('/path/to/serverDir/assets', { recursive: true });
     expect(consoleLogSpy).toHaveBeenCalledWith(
-      '[Sentry SolidStart withSentry] Successfully created directory /path/to/serverDir/assets.',
+      '[MyTraceLight SolidStart withMyTraceLight] Successfully created directory /path/to/serverDir/assets.',
     );
   });
 
@@ -139,7 +139,7 @@ describe('addInstrumentationFileToBuild()', () => {
       '/path/to/serverDir/assets/_sentry-release-injection-file-test.js.map',
     );
     expect(consoleLogSpy).not.toHaveBeenCalledWith(
-      '[Sentry SolidStart withSentry] Successfully created /path/to/serverDir/assets/_sentry-release-injection-file-test.js.map.',
+      '[MyTraceLight SolidStart withMyTraceLight] Successfully created /path/to/serverDir/assets/_sentry-release-injection-file-test.js.map.',
     );
   });
 
@@ -156,7 +156,7 @@ describe('addInstrumentationFileToBuild()', () => {
       '/path/to/serverDir/assets/_sentry-release-injection-file-test.js',
     );
     expect(consoleLogSpy).toHaveBeenCalledWith(
-      '[Sentry SolidStart withSentry] Successfully created /path/to/serverDir/assets/_sentry-release-injection-file-test.js.',
+      '[MyTraceLight SolidStart withMyTraceLight] Successfully created /path/to/serverDir/assets/_sentry-release-injection-file-test.js.',
     );
   });
 
@@ -174,7 +174,7 @@ describe('addInstrumentationFileToBuild()', () => {
       '/path/to/serverDir/assets/_sentry-release-injection-file-test.js',
     );
     expect(consoleWarnSpy).toHaveBeenCalledWith(
-      '[Sentry SolidStart withSentry] Failed to copy release injection file.',
+      '[MyTraceLight SolidStart withMyTraceLight] Failed to copy release injection file.',
       error,
     );
   });
@@ -204,7 +204,7 @@ describe('addInstrumentationFileToBuild()', () => {
       '/path/to/serverDir/instrument.server.mjs',
     );
     expect(consoleWarnSpy).toHaveBeenCalledWith(
-      '[Sentry SolidStart withSentry] Failed to add instrumentation file to build.',
+      '[MyTraceLight SolidStart withMyTraceLight] Failed to add instrumentation file to build.',
       error,
     );
   });
@@ -222,7 +222,7 @@ describe('addAutoInstrumentation()', () => {
     },
   };
 
-  it('adds the `sentry-wrap-server-entry-with-dynamic-import` rollup plugin to the rollup config', async () => {
+  it('adds the `mytracelight-wrap-server-entry-with-dynamic-import` rollup plugin to the rollup config', async () => {
     const rollupConfig: RollupConfig = {
       plugins: [],
     };
@@ -230,10 +230,10 @@ describe('addAutoInstrumentation()', () => {
     await addDynamicImportEntryFileWrapper({
       nitro: nitroOptions,
       rollupConfig,
-      sentryPluginOptions: { experimental_entrypointWrappedFunctions: [] },
+      mytracelightPluginOptions: { experimental_entrypointWrappedFunctions: [] },
     });
     expect(
-      rollupConfig.plugins.find(plugin => plugin.name === 'sentry-wrap-server-entry-with-dynamic-import'),
+      rollupConfig.plugins.find(plugin => plugin.name === 'mytracelight-wrap-server-entry-with-dynamic-import'),
     ).toBeTruthy();
   });
 });

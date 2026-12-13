@@ -1,12 +1,12 @@
 import { expect } from '@playwright/test';
 import type { mutationData } from '@sentry/rrweb-types';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import type { RecordingSnapshot } from '../../../utils/replayHelpers';
 import { collectReplayRequests, shouldSkipReplayTest, waitForReplayRequest } from '../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest('allows to ignore mutations via `ignoreMutations` option', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('allows to ignore mutations via `ignoreMutations` option', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   const reqPromise0 = waitForReplayRequest(page, 0);

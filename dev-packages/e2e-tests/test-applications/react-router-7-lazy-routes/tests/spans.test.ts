@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 import { setTestUser, getStartedNavigationSpanCount } from './helpers';
 
 test.beforeEach(setTestUser);
@@ -225,7 +225,7 @@ test('Does not send any duplicate navigation span names browsing between differe
 }, testInfo) => {
   const transactionNamesList: string[] = [];
 
-  // Monitor and add all transaction names sent to Sentry for the navigations
+  // Monitor and add all transaction names sent to MyTraceLight for the navigations
   const allTransactionsPromise = waitForStreamedSpan('react-router-7-lazy-routes', span => {
     if (span.attributes['user.id']?.value !== testInfo.testId) {
       return false;

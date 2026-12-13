@@ -7,7 +7,7 @@ const proposeVersionMock = vi.fn(() => ({ version: '0.1.2.3.4' }));
 
 const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-// The createRelease script requires the Sentry CLI, which we need to mock so we
+// The createRelease script requires the MyTraceLight CLI, which we need to mock so we
 // hook require to do this
 async function mock(mockedUri: string, stub: any) {
   const { Module } = await import('module');
@@ -22,8 +22,8 @@ async function mock(mockedUri: string, stub: any) {
 }
 
 await vi.hoisted(async () =>
-  mock('sentry', {
-    createSentrySDK: vi.fn().mockImplementation(() => {
+  mock('@mytracelight/bundler-plugins/core', {
+    createMyTraceLightSDK: vi.fn().mockImplementation(() => {
       return {
         release: {
           create: createMock,
@@ -114,7 +114,7 @@ describe('createRelease', () => {
       noRewrite: undefined,
     });
 
-    expect(consoleWarnSpy).toHaveBeenCalledWith('[sentry] Failed to upload sourcemaps.');
+    expect(consoleWarnSpy).toHaveBeenCalledWith('[mytracelight] Failed to upload sourcemaps.');
 
     expect(finalizeMock).toHaveBeenCalledWith({ orgVersion: '0.1.2.3.4' });
   });
@@ -124,11 +124,11 @@ describe('createRelease', () => {
 
     await createRelease({ project: 'my-project' }, '~/build/', 'public/build');
 
-    expect(consoleWarnSpy).toHaveBeenCalledWith('[sentry] Failed to finalize release.');
+    expect(consoleWarnSpy).toHaveBeenCalledWith('[mytracelight] Failed to finalize release.');
   });
 
-  it('falls back to SENTRY_PROJECT for the release project', async () => {
-    vi.stubEnv('SENTRY_PROJECT', 'env-project');
+  it('falls back to MYTRACELIGHT_PROJECT for the release project', async () => {
+    vi.stubEnv('MYTRACELIGHT_PROJECT', 'env-project');
 
     await createRelease({ release: '0.1.2.3' }, '~/build/', 'public/build');
 
@@ -136,7 +136,7 @@ describe('createRelease', () => {
   });
 
   it('fails before creating a release when no project is known', async () => {
-    vi.stubEnv('SENTRY_PROJECT', '');
+    vi.stubEnv('MYTRACELIGHT_PROJECT', '');
 
     await expect(createRelease({ release: '0.1.2.3' }, '~/build/', 'public/build')).rejects.toThrow('--project');
 

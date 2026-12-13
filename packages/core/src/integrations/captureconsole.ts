@@ -14,7 +14,7 @@ interface CaptureConsoleOptions {
   levels?: string[];
 
   /**
-   * By default, Sentry will mark captured console messages as handled.
+   * By default, MyTraceLight will mark captured console messages as handled.
    * Set this to `false` if you want to mark them as unhandled instead.
    *
    * @default true
@@ -47,7 +47,7 @@ const _captureConsoleIntegration = ((options: CaptureConsoleOptions = {}) => {
 }) satisfies IntegrationFn;
 
 /**
- * Send Console API calls as Sentry Events.
+ * Send Console API calls as MyTraceLight Events.
  */
 export const captureConsoleIntegration = defineIntegration(_captureConsoleIntegration);
 
@@ -56,8 +56,8 @@ function consoleHandler(args: unknown[], level: string, handled: boolean): void 
 
   /*
     We create this error here already to attach a stack trace to captured messages,
-    if users set `attachStackTrace` to `true` in Sentry.init.
-    We do this here already because we want to minimize the number of Sentry SDK stack frames
+    if users set `attachStackTrace` to `true` in MyTraceLight.init.
+    We do this here already because we want to minimize the number of MyTraceLight SDK stack frames
     within the error. Technically, Client.captureMessage will also do it but this happens several
     stack frames deeper.
   */

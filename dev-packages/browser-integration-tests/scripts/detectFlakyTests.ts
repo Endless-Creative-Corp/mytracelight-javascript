@@ -129,7 +129,7 @@ function getTestPaths(): string[] {
 function getApproximateNumberOfTests(testPath: string): number {
   try {
     const content = fs.readFileSync(path.join(process.cwd(), testPath, 'test.ts'), 'utf-8');
-    const matches = content.match(/sentryTest\(/g);
+    const matches = content.match(/mytracelightTest\(/g);
     return Math.max(matches ? matches.length : 1, 1);
   } catch {
     console.error(`Could not read file ${testPath}`);

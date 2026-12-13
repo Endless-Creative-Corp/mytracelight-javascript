@@ -1,11 +1,11 @@
-import * as Sentry from '@sentry/browser';
-import { addLcpInstrumentationHandler } from '@sentry/browser-utils';
+import * as MyTraceLight from '@mytracelight/browser';
+import { addLcpInstrumentationHandler } from '@mytracelight/browser-utils';
 
-window.Sentry = Sentry;
+window.MyTraceLight = MyTraceLight;
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
-  integrations: [Sentry.browserTracingIntegration()],
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
+  integrations: [MyTraceLight.browserTracingIntegration()],
   tracesSampleRate: 1,
 });
 

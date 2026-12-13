@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/node';
-import { eventLoopBlockIntegration } from '@sentry/node-native';
+import * as MyTraceLight from '@mytracelight/node';
+import { eventLoopBlockIntegration } from '@mytracelight/node-native';
 import { longWork } from './long-work.js';
 
 global._sentryDebugIds = { [new Error().stack]: 'aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaa' };
@@ -8,8 +8,8 @@ setTimeout(() => {
   process.exit();
 }, 10000);
 
-Sentry.init({
-  dsn: process.env.SENTRY_DSN,
+MyTraceLight.init({
+  dsn: process.env.MYTRACELIGHT_DSN,
   release: '1.0',
   integrations: [eventLoopBlockIntegration({ maxEventsPerHour: 2 })],
 });

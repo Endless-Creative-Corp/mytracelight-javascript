@@ -8,7 +8,7 @@ import {
   URL_PATH_PARAMETER_KEY_BASE,
 } from '@sentry/conventions/attributes';
 import { FUNCTION, HTTP_SERVER } from '@sentry/conventions/op';
-import type { StreamedSpanJSON } from '@sentry/core';
+import type { StreamedSpanJSON } from '@mytracelight/core';
 import {
   createTransport,
   getIsolationScope,
@@ -17,8 +17,8 @@ import {
   startSpan,
   startSpanManual,
   withIsolationScope,
-} from '@sentry/core';
-import { NodeClient } from '@sentry/node';
+} from '@mytracelight/core';
+import { NodeClient } from '@mytracelight/node';
 import type { InvocationEvent, RenderEvent } from '@solidjs/web';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { solidServerObserveIntegration } from '../../../src/solid2/server';
@@ -53,7 +53,7 @@ describe('solidServerObserveIntegration', () => {
     listeners.clear();
     ended = [];
     const client = new NodeClient({
-      dsn: 'https://public@dsn.ingest.sentry.io/1337',
+      dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
       tracesSampleRate: 1,
       integrations: [],
       transport: () => createTransport({ recordDroppedEvent: () => undefined }, _ => Promise.resolve({})),

@@ -1,12 +1,12 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 
 /**
  * By setting `unregisterOriginalCallbacks` to `true`, we can avoid the issue of double-invocations
  * (see other test for more details).
  */
-sentryTest(
-  'causes listeners to be invoked twice if registered before and after Sentry initialization',
+mytracelightTest(
+  'causes listeners to be invoked twice if registered before and after MyTraceLight initialization',
   async ({ getLocalTestUrl, page }) => {
     const consoleLogs: string[] = [];
     page.on('console', msg => {
@@ -15,7 +15,7 @@ sentryTest(
 
     await page.goto(await getLocalTestUrl({ testDir: __dirname }));
 
-    await page.waitForFunction('window.Sentry');
+    await page.waitForFunction('window.MyTraceLight');
 
     await page.locator('#btn').click();
 

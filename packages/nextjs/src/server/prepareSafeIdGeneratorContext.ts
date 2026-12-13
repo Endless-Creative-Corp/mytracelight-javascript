@@ -1,4 +1,4 @@
-import { type _INTERNAL_RandomSafeContextRunner as RandomSafeContextRunner, debug, GLOBAL_OBJ } from '@sentry/core';
+import { type _INTERNAL_RandomSafeContextRunner as RandomSafeContextRunner, debug, GLOBAL_OBJ } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../common/debug-build';
 
 // Inline AsyncLocalStorage interface from current types
@@ -15,10 +15,10 @@ const NEXT_WORK_UNIT_ASYNC_STORAGE_KEY_PREFIX = '@next/work-unit-async-storage@'
 
 /**
  * Prepares the global object to generate safe random IDs in cache components contexts
- * See: https://github.com/getsentry/sentry-javascript/blob/ceb003c15973c2d8f437dfb7025eedffbc8bc8b0/packages/core/src/utils/propagationContext.ts#L1
+ * See: https://github.com/enrichoalkalas01/mytracelight-javascript/blob/ceb003c15973c2d8f437dfb7025eedffbc8bc8b0/packages/core/src/utils/propagationContext.ts#L1
  */
 export function prepareSafeIdGeneratorContext(): void {
-  const sym = Symbol.for('__SENTRY_SAFE_RANDOM_ID_WRAPPER__');
+  const sym = Symbol.for('__MYTRACELIGHT_SAFE_RANDOM_ID_WRAPPER__');
   const globalWithSymbol: typeof GLOBAL_OBJ & { [sym]?: RandomSafeContextRunner } = GLOBAL_OBJ;
 
   let workUnitAsyncStorage = getNextWorkUnitAsyncStorage();
@@ -83,7 +83,7 @@ export function prepareSafeIdGeneratorContext(): void {
     }
   };
 
-  DEBUG_BUILD && debug.log('[@sentry/nextjs] Prepared safe random ID generator context');
+  DEBUG_BUILD && debug.log('[@mytracelight/nextjs] Prepared safe random ID generator context');
 }
 
 function getNextWorkUnitAsyncStorage(): WorkUnitAsyncStorage | undefined {
@@ -134,7 +134,7 @@ function getAsyncLocalStorageSnapshot(): RandomSafeContextRunner | undefined {
   if (!als || typeof als.snapshot !== 'function') {
     DEBUG_BUILD &&
       debug.warn(
-        '[@sentry/nextjs] No AsyncLocalStorage found in the runtime or AsyncLocalStorage.snapshot() is not available, skipping safe random ID generator context preparation, you may see some errors with cache components.',
+        '[@mytracelight/nextjs] No AsyncLocalStorage found in the runtime or AsyncLocalStorage.snapshot() is not available, skipping safe random ID generator context preparation, you may see some errors with cache components.',
       );
     return undefined;
   }

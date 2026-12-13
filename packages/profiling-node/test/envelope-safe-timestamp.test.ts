@@ -1,8 +1,8 @@
-import { GLOBAL_OBJ } from '@sentry/core';
+import { GLOBAL_OBJ } from '@mytracelight/core';
 import { afterAll, describe, expect, it } from 'vitest';
 import { createEventEnvelopeHeaders } from '../src/utils';
 
-const SAFE_RANDOM_SYMBOL = Symbol.for('__SENTRY_SAFE_RANDOM_ID_WRAPPER__');
+const SAFE_RANDOM_SYMBOL = Symbol.for('__MYTRACELIGHT_SAFE_RANDOM_ID_WRAPPER__');
 const globals = GLOBAL_OBJ as unknown as Record<symbol, unknown>;
 const originalRunner = globals[SAFE_RANDOM_SYMBOL];
 const RealDate = Date;

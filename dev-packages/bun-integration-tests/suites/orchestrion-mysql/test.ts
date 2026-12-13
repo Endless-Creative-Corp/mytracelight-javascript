@@ -21,9 +21,9 @@ describe('orchestrion mysql instrumentation (Bun)', () => {
   // Before Bun 1.4.6, a CommonJS module like `mysql` loses its named exports
   // when a runtime `onLoad` plugin returns it, so `bun run` cannot load it.
   it.runIf(supports({ bunMin: '1.4.6' }))(
-    'fires the mysql channel in `bun run` with the `@sentry/bun/import` preload',
+    'fires the mysql channel in `bun run` with the `@mytracelight/bun/import` preload',
     () => {
-      const run = runBun(['--preload', '@sentry/bun/import', join(dir, 'scenario.ts')]);
+      const run = runBun(['--preload', '@mytracelight/bun/import', join(dir, 'scenario.ts')]);
       expect(run.status, `run failed:\nstderr:\n${run.stderr}\nstdout:\n${run.stdout}`).toBe(0);
 
       const line = run.stdout.split('\n').find(l => l.startsWith('SCENARIO')) ?? '';

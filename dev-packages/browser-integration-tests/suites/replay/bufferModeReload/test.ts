@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../utils/fixtures';
+import { mytracelightTest } from '../../../utils/fixtures';
 import {
   getReplaySnapshot,
   shouldSkipReplayTest,
@@ -7,9 +7,9 @@ import {
   waitForReplayRunning,
 } from '../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest('continues buffer session in session mode after error & reload', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('continues buffer session in session mode after error & reload', async ({ getLocalTestUrl, page }) => {
   const reqPromise1 = waitForReplayRequest(page, 0);
 
   const url = await getLocalTestUrl({ testDir: __dirname });

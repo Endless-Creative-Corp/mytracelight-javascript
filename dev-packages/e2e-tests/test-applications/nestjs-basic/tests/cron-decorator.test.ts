@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForEnvelopeItem, waitForError } from '@sentry-internal/test-utils';
+import { waitForEnvelopeItem, waitForError } from '@mytracelight-internal/test-utils';
 
 test('Cron job triggers send of in_progress envelope', async ({ baseURL }) => {
   const inProgressEnvelopePromise = waitForEnvelopeItem('nestjs-basic', envelope => {
@@ -91,7 +91,7 @@ test('Sends the schedule and time zone of @Cron with the check-in', async ({ bas
   );
 });
 
-test('Monitors @Cron methods without @SentryCron when monitorCronJobs is enabled', async ({ baseURL }) => {
+test('Monitors @Cron methods without @MyTraceLightCron when monitorCronJobs is enabled', async ({ baseURL }) => {
   const inProgressEnvelopePromise = waitForEnvelopeItem('nestjs-basic', envelope => {
     return (
       envelope[0].type === 'check_in' &&
@@ -114,7 +114,7 @@ test('Monitors @Cron methods without @SentryCron when monitorCronJobs is enabled
   );
 });
 
-test('Sends exceptions to Sentry on error in async cron job', async ({ baseURL }) => {
+test('Sends exceptions to MyTraceLight on error in async cron job', async ({ baseURL }) => {
   const errorEventPromise = waitForError('nestjs-basic', event => {
     return (
       !event.type &&
@@ -140,7 +140,7 @@ test('Sends exceptions to Sentry on error in async cron job', async ({ baseURL }
   await fetch(`${baseURL}/kill-test-cron/test-async-cron-error`);
 });
 
-test('Sends exceptions to Sentry on error in sync cron job', async ({ baseURL }) => {
+test('Sends exceptions to MyTraceLight on error in sync cron job', async ({ baseURL }) => {
   const errorEventPromise = waitForError('nestjs-basic', event => {
     return (
       !event.type &&

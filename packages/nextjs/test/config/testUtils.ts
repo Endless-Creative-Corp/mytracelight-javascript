@@ -3,30 +3,30 @@ import type {
   EntryPropertyFunction,
   ExportedNextConfig,
   NextConfigObject,
-  SentryBuildOptions,
+  MyTraceLightBuildOptions,
   WebpackConfigObject,
   WebpackConfigObjectWithModuleRules,
 } from '../../src/config/types';
 import { constructWebpackConfigFunction } from '../../src/config/webpack';
-import { withSentryConfig } from '../../src/config/withSentryConfig';
+import { withMyTraceLightConfig } from '../../src/config/withMyTraceLightConfig';
 import { defaultRuntimePhase, defaultsObject } from './fixtures';
 
 /**
- * Derive the final values of all next config options, by first applying `withSentryConfig` and then, if it returns a
+ * Derive the final values of all next config options, by first applying `withMyTraceLightConfig` and then, if it returns a
  *  function, running that function.
  *
  * @param exportedNextConfig Next config options provided by the user
- * @param userSentryWebpackPluginConfig SentryWebpackPlugin options provided by the user
+ * @param userMyTraceLightWebpackPluginConfig MyTraceLightWebpackPlugin options provided by the user
  *
- * @returns The config values next will receive directly from `withSentryConfig` or when it calls the function returned
- * by `withSentryConfig`
+ * @returns The config values next will receive directly from `withMyTraceLightConfig` or when it calls the function returned
+ * by `withMyTraceLightConfig`
  */
 export function materializeFinalNextConfig(
   exportedNextConfig: ExportedNextConfig,
   runtimePhase?: string,
-  sentryBuildOptions?: SentryBuildOptions,
+  mytracelightBuildOptions?: MyTraceLightBuildOptions,
 ): NextConfigObject {
-  const sentrifiedConfig = withSentryConfig(exportedNextConfig, sentryBuildOptions);
+  const sentrifiedConfig = withMyTraceLightConfig(exportedNextConfig, mytracelightBuildOptions);
   let finalConfigValues = sentrifiedConfig;
 
   if (typeof sentrifiedConfig === 'function') {
@@ -45,7 +45,7 @@ export function materializeFinalNextConfig(
  *
  * @param options An object including the following:
  *   - `exportedNextConfig` Next config options provided by the user
- *   - `userSentryWebpackPluginConfig` SentryWebpackPlugin options provided by the user
+ *   - `userMyTraceLightWebpackPluginConfig` MyTraceLightWebpackPlugin options provided by the user
  *   - `incomingWebpackConfig` The existing webpack config, passed to the function as `config`
  *   - `incomingWebpackBuildContext` The existing webpack build context, passed to the function as `options`
  *
@@ -55,7 +55,7 @@ export async function materializeFinalWebpackConfig(options: {
   exportedNextConfig: ExportedNextConfig;
   incomingWebpackConfig: WebpackConfigObject;
   incomingWebpackBuildContext: BuildContext;
-  sentryBuildTimeOptions?: SentryBuildOptions;
+  mytracelightBuildTimeOptions?: MyTraceLightBuildOptions;
   releaseName?: string;
   routeManifest?: any;
   nextJsVersion?: string;
@@ -72,12 +72,12 @@ export async function materializeFinalWebpackConfig(options: {
   // get the webpack config function we'd normally pass back to next
   const webpackConfigFunction = constructWebpackConfigFunction({
     userNextConfig: materializedUserNextConfig,
-    userSentryOptions: options.sentryBuildTimeOptions || {},
+    userMyTraceLightOptions: options.mytracelightBuildTimeOptions || {},
     releaseName: options.releaseName,
     routeManifest: options.routeManifest,
     nextJsVersion: options.nextJsVersion,
     useRunAfterProductionCompileHook:
-      options.useRunAfterProductionCompileHook ?? options.sentryBuildTimeOptions?.useRunAfterProductionCompileHook,
+      options.useRunAfterProductionCompileHook ?? options.mytracelightBuildTimeOptions?.useRunAfterProductionCompileHook,
     sourceMapUploadStepRuns: true,
     vercelCronsConfigResult: { config: undefined, strategy: undefined },
   });

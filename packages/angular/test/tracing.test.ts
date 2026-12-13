@@ -1,6 +1,6 @@
 import { ElementRef } from '@angular/core';
 import type { ActivatedRouteSnapshot } from '@angular/router';
-import { getCurrentScope, getMainCarrier, SentrySpan, spanToJSON, startSpan } from '@sentry/core';
+import { getCurrentScope, getMainCarrier, MyTraceLightSpan, spanToJSON, startSpan } from '@mytracelight/core';
 import { beforeEach, describe, it } from 'vitest';
 import { browserTracingIntegration, init, TraceClass, TraceDirective } from '../src/index';
 import { _updateSpanAttributesForParametrizedUrl, getParameterizedRouteFromSnapshot } from '../src/tracing';
@@ -83,7 +83,7 @@ describe('Angular Tracing', () => {
 
       const route = '/users/:id/';
       const url = '/users/123/';
-      const span = new SentrySpan({ name: 'initial-span-name' });
+      const span = new MyTraceLightSpan({ name: 'initial-span-name' });
       span.setAttribute(SENTRY_SEGMENT_NAME_SOURCE, 'url');
 
       _updateSpanAttributesForParametrizedUrl(route, url, span);
@@ -108,7 +108,7 @@ describe('Angular Tracing', () => {
 
       const route = '/users/:id/';
       const url = '/users/123/';
-      const span = new SentrySpan({ name: 'initial-span-name' });
+      const span = new MyTraceLightSpan({ name: 'initial-span-name' });
       span.setAttribute(SENTRY_SEGMENT_NAME_SOURCE, 'sample-source');
 
       _updateSpanAttributesForParametrizedUrl(route, url, span);
@@ -132,12 +132,12 @@ describe('Angular Tracing', () => {
     });
 
     it('names the span after the element tag when the directive has no name and span streaming is enabled', () => {
-      getMainCarrier().__SENTRY__ = undefined;
-      const spans: SentrySpan[] = [];
+      getMainCarrier().__MYTRACELIGHT__ = undefined;
+      const spans: MyTraceLightSpan[] = [];
       const client = init({ defaultIntegrations: false, tracesSampleRate: 1, traceLifecycle: 'stream' });
       client?.on('spanEnd', span => {
         if (spanToJSON(span).attributes['sentry.origin'] === 'auto.ui.angular.trace_directive') {
-          spans.push(span as SentrySpan);
+          spans.push(span as MyTraceLightSpan);
         }
       });
 
@@ -156,12 +156,12 @@ describe('Angular Tracing', () => {
 
   describe('TraceClass', () => {
     it('uses the decorated class name when span streaming is enabled', () => {
-      getMainCarrier().__SENTRY__ = undefined;
-      const spans: SentrySpan[] = [];
+      getMainCarrier().__MYTRACELIGHT__ = undefined;
+      const spans: MyTraceLightSpan[] = [];
       const client = init({ defaultIntegrations: false, tracesSampleRate: 1, traceLifecycle: 'stream' });
       client?.on('spanEnd', span => {
         if (spanToJSON(span).attributes['sentry.origin'] === 'auto.ui.angular.trace_class_decorator') {
-          spans.push(span as SentrySpan);
+          spans.push(span as MyTraceLightSpan);
         }
       });
 
@@ -184,12 +184,12 @@ describe('Angular Tracing', () => {
     });
 
     it('tracks lifecycle spans independently for concurrent component instances', () => {
-      getMainCarrier().__SENTRY__ = undefined;
-      const spans: SentrySpan[] = [];
+      getMainCarrier().__MYTRACELIGHT__ = undefined;
+      const spans: MyTraceLightSpan[] = [];
       const client = init({ defaultIntegrations: false, tracesSampleRate: 1 });
       client?.on('spanEnd', span => {
         if (spanToJSON(span).attributes['sentry.origin'] === 'auto.ui.angular.trace_class_decorator') {
-          spans.push(span as SentrySpan);
+          spans.push(span as MyTraceLightSpan);
         }
       });
 

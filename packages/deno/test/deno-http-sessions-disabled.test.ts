@@ -10,8 +10,8 @@
  */
 
 import * as http from 'node:http';
-import type { Envelope } from '@sentry/core';
-import { forEachEnvelopeItem, getIsolationScope, getMainCarrier } from '@sentry/core';
+import type { Envelope } from '@mytracelight/core';
+import { forEachEnvelopeItem, getIsolationScope, getMainCarrier } from '@mytracelight/core';
 import { assert } from 'https://deno.land/std@0.212.0/assert/assert.ts';
 import { assertEquals } from 'https://deno.land/std@0.212.0/assert/assert_equals.ts';
 import { denoHttpIntegration, init } from '../build/esm/index.js';
@@ -20,7 +20,7 @@ import { makeTestTransport } from './transport.ts';
 Deno.test({
   name: 'denoHttpIntegration: node:http incoming request records no session when sessions: false',
   async fn() {
-    getMainCarrier().__SENTRY__ = undefined;
+    getMainCarrier().__MYTRACELIGHT__ = undefined;
 
     const envelopes: Envelope[] = [];
     const client = init({

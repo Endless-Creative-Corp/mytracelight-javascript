@@ -2,12 +2,12 @@
  * Copyright The OpenTelemetry Authors, Aspecto
  * SPDX-License-Identifier: Apache-2.0
  *
- * NOTICE from the Sentry authors:
+ * NOTICE from the MyTraceLight authors:
  * - Vendored from: https://github.com/open-telemetry/opentelemetry-js-contrib/tree/15ef7506553f631ea4181391e0c5725a56f0d082/packages/instrumentation-kafkajs
  * - Upstream version: @opentelemetry/instrumentation-kafkajs@0.27.0
- * - Span builders migrated to the `@sentry/core` span API. Kept byte-identical in span name/attributes
+ * - Span builders migrated to the `@mytracelight/core` span API. Kept byte-identical in span name/attributes
  *   for parity with the OTel integration this replaces, except for the span name under span streaming,
- *   which follows the Sentry messaging conventions.
+ *   which follows the MyTraceLight messaging conventions.
  */
 
 import {
@@ -21,7 +21,7 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { QUEUE_PROCESS, QUEUE_PUBLISH, QUEUE_RECEIVE } from '@sentry/conventions/op';
-import type { Span, SpanAttributes, SpanLink, StartSpanOptions } from '@sentry/core';
+import type { Span, SpanAttributes, SpanLink, StartSpanOptions } from '@mytracelight/core';
 import {
   getClient,
   getTraceData,
@@ -30,7 +30,7 @@ import {
   propagationContextFromHeaders,
   SPAN_STATUS_ERROR,
   startInactiveSpan,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import type { KafkaMessage, Message } from './types';
 import {
   ATTR_MESSAGING_DESTINATION_PARTITION_ID,
@@ -60,7 +60,7 @@ interface ConsumerSpanOptions {
 
 /**
  * Reads a header value off a kafkajs message as a string. kafkajs delivers headers as `Buffer`s (or
- * arrays of them), so we normalize to a string before handing them to Sentry's trace helpers.
+ * arrays of them), so we normalize to a string before handing them to MyTraceLight's trace helpers.
  */
 export function getHeaderAsString(headers: KafkaMessage['headers'], key: string): string | undefined {
   const value = headers?.[key];
@@ -75,13 +75,13 @@ export function getHeaderAsString(headers: KafkaMessage['headers'], key: string)
  * behavior of linking each batch-processed message to its originating producer span.
  */
 export function getLinksFromHeaders(headers: KafkaMessage['headers']): SpanLink[] | undefined {
-  const sentryTrace = getHeaderAsString(headers, 'sentry-trace');
-  if (!sentryTrace) {
+  const mytracelightTrace = getHeaderAsString(headers, 'sentry-trace');
+  if (!mytracelightTrace) {
     return undefined;
   }
 
   const { traceId, parentSpanId, sampled } = propagationContextFromHeaders(
-    sentryTrace,
+    mytracelightTrace,
     getHeaderAsString(headers, 'baggage'),
   );
   if (!parentSpanId) {

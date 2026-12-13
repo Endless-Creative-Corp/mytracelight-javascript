@@ -1,8 +1,8 @@
 import { channel } from 'node:diagnostics_channel';
 import { SENTRY_OP } from '@sentry/conventions/attributes';
 import { HANDLER, MIDDLEWARE } from '@sentry/conventions/op';
-import type { Span } from '@sentry/core';
-import { setCurrentClient, spanToJSON, startSpan } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
+import { setCurrentClient, spanToJSON, startSpan } from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { instrumentFastify, instrumentFastifyInstance } from '../../../src/integrations/fastify/instrumentation';
 import type { FastifyInstrumentationOptions } from '../../../src/integrations/fastify/types';

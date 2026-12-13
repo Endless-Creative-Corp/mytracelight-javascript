@@ -1,4 +1,4 @@
-import { isPlainObject, stringify } from '@sentry/core';
+import { isPlainObject, stringify } from '@mytracelight/core';
 import { mapObjectValues } from './utils';
 
 /** Serialize the `state` and `questions` of a decide request, with yes/no questions as `noul`. */

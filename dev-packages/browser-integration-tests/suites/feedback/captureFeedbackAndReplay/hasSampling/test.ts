@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { sentryTest, TEST_HOST } from '../../../../utils/fixtures';
+import { mytracelightTest, TEST_HOST } from '../../../../utils/fixtures';
 import { envelopeRequestParser, getEnvelopeType } from '../../../../utils/helpers';
 import {
   collectReplayRequests,
@@ -8,9 +8,9 @@ import {
   waitForReplayRequest,
 } from '../../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest('should capture feedback', async ({ forceFlushReplay, getLocalTestUrl, page }) => {
+mytracelightTest('should capture feedback', async ({ forceFlushReplay, getLocalTestUrl, page }) => {
   const reqPromise0 = waitForReplayRequest(page, 0);
 
   const feedbackRequestPromise = page.waitForResponse(res => {
@@ -45,7 +45,7 @@ sentryTest('should capture feedback', async ({ forceFlushReplay, getLocalTestUrl
   await Promise.all([forceFlushReplay()]);
 
   const [, feedbackResp] = await Promise.all([
-    page.locator('[data-sentry-feedback] .btn--primary').click(),
+    page.locator('[data-mytracelight-feedback] .btn--primary').click(),
     feedbackRequestPromise,
   ]);
 
@@ -96,7 +96,7 @@ sentryTest('should capture feedback', async ({ forceFlushReplay, getLocalTestUrl
     sdk: {
       integrations: expect.arrayContaining(['Feedback']),
       version: expect.any(String),
-      name: 'sentry.javascript.browser',
+      name: 'mytracelight.javascript.browser',
       packages: expect.anything(),
       settings: {
         infer_ip: 'auto',

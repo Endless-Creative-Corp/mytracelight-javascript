@@ -1,14 +1,14 @@
 // import/export got a false positive, and affects most of our index barrel files
 // can be removed once following issue is fixed: https://github.com/import-js/eslint-plugin-import/issues/703
 /* eslint-disable import/export */
-import { debug } from '@sentry/core';
+import { debug } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../utils/debug-build';
 
-export * from '@sentry/react';
+export * from '@mytracelight/react';
 
 export { init } from './sdk';
 export { captureRemixErrorBoundaryError } from './errors';
-export { withSentry } from './performance';
+export { withMyTraceLight } from './performance';
 export { browserTracingIntegration } from './browserTracingIntegration';
 
 // This is a no-op function that does nothing. It's here to make sure that the

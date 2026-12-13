@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
-// These tests guard the Cloudflare execution context lookup in `@sentry/sveltekit`.
+// These tests guard the Cloudflare execution context lookup in `@mytracelight/sveltekit`.
 //
 // `@sveltejs/adapter-cloudflare` 8 renamed `platform.context` to `platform.ctx`. The SDK reads that
 // object to get `waitUntil`, and every use of it is optional-chained — so when the lookup misses,
@@ -25,7 +25,7 @@ test('sends a streamed server span for a Worker-rendered route', async ({ page }
   expect(serverSpan.trace_id).toMatch(/[a-f0-9]{32}/);
   expect(serverSpan.attributes['sentry.sdk.name']).toEqual({
     type: 'string',
-    value: 'sentry.javascript.sveltekit',
+    value: 'mytracelight.javascript.sveltekit',
   });
 });
 
@@ -42,7 +42,7 @@ test('captures a server load error thrown in the Worker', async ({ page }) => {
     value: 'Server Load Error on Cloudflare',
     mechanism: expect.objectContaining({ handled: false }),
   });
-  expect(errorEvent.sdk?.name).toBe('sentry.javascript.sveltekit');
+  expect(errorEvent.sdk?.name).toBe('mytracelight.javascript.sveltekit');
 });
 
 // `handleError` runs after `wrapRequestHandler` has already returned for streamed responses, so it

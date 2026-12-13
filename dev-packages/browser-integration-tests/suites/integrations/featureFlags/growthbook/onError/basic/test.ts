@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../../../utils/fixtures';
 import {
   envelopeRequestParser,
   shouldSkipFeatureFlagsTest,
@@ -7,10 +7,10 @@ import {
   FLAG_BUFFER_SIZE,
 } from '../../../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipFeatureFlagsTest());
+mytracelightTest.skip(shouldSkipFeatureFlagsTest());
 
-sentryTest('GrowthBook onError: basic eviction/update and no async tasks', async ({ getLocalTestUrl, page }) => {
-  await page.route(/^https:\/\/dsn\.ingest\.sentry\.io\//, route => {
+mytracelightTest('GrowthBook onError: basic eviction/update and no async tasks', async ({ getLocalTestUrl, page }) => {
+  await page.route(/^https:\/\/dsn\.ingest\.mytracelight\.io\//, route => {
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'test-id' }) });
   });
 

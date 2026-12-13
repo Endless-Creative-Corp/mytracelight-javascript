@@ -9,9 +9,9 @@ const DEBUG_ID = /\/\/# debugId=([0-9a-f-]{36})/;
 
 // Not a listed subpath, so it is reached from the package root.
 const script = path.join(
-  path.dirname(createRequire(import.meta.url).resolve('@sentry/remix/package.json')),
+  path.dirname(createRequire(import.meta.url).resolve('@mytracelight/remix/package.json')),
   'scripts',
-  'sentry-remix-v3-upload-sourcemaps.mjs',
+  'mytracelight-remix-v3-upload-sourcemaps.mjs',
 );
 
 test('emits the module graph with one map per module, all sharing the served debug IDs', async ({ baseURL }) => {
@@ -21,7 +21,7 @@ test('emits the module graph with one map per module, all sharing the served deb
     'node',
     [
       '--import',
-      '@sentry/remix/v3/node',
+      '@mytracelight/remix/v3/node',
       script,
       '--entry',
       'app/actions/public/entry.ts',

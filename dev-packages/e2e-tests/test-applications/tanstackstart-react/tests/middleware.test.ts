@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectStreamedSpans, getSpanOp } from '@sentry-internal/test-utils';
+import { collectStreamedSpans, getSpanOp } from '@mytracelight-internal/test-utils';
 
 function isHttpServerPath(span: Parameters<typeof getSpanOp>[0], path: string | ((value: string) => boolean)): boolean {
   if (!span.is_segment || getSpanOp(span) !== 'http.server') {

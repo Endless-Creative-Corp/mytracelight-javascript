@@ -1,5 +1,5 @@
 import { Mistral } from '@mistralai/mistralai';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import express from 'express';
 import { z } from 'zod';
 import {
@@ -7,7 +7,7 @@ import {
   openAiChatCompletionChunks,
   startMockServer,
   streamSseEvents,
-} from '@sentry-internal/node-integration-tests';
+} from '@mytracelight-internal/node-integration-tests';
 
 // `chat.parse` and `chat.parseStream` are the structured-output entry points. They call the
 // underlying request functions directly rather than `this.complete` / `this.stream`, so they need
@@ -44,7 +44,7 @@ function startMockApi() {
 async function run() {
   const server = await startMockApi();
 
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     const client = new Mistral({
       apiKey: 'mock-api-key',
       serverURL: server.url,
@@ -69,7 +69,7 @@ async function run() {
     }
   });
 
-  await Sentry.flush(2000);
+  await MyTraceLight.flush(2000);
   server.close();
 }
 

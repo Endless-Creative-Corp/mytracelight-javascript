@@ -1,13 +1,13 @@
-import type { BrowserOptions } from '@sentry/browser';
-import { init as initBrowser } from '@sentry/browser';
-import type { Client } from '@sentry/core';
-import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata } from '@sentry/core';
+import type { BrowserOptions } from '@mytracelight/browser';
+import { init as initBrowser } from '@mytracelight/browser';
+import type { Client } from '@mytracelight/core';
+import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata } from '@mytracelight/core';
 
 /**
- * Initializes the Sentry Effect SDK for browser clients.
+ * Initializes the MyTraceLight Effect SDK for browser clients.
  *
  * @param options - Configuration options for the SDK
- * @returns The initialized Sentry client, or undefined if initialization failed
+ * @returns The initialized MyTraceLight client, or undefined if initialization failed
  */
 export function init(options: BrowserOptions): Client | undefined {
   const opts = {

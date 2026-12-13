@@ -1,8 +1,8 @@
-import { sentryRollupPlugin } from "@sentry/bundler-plugins/rollup";
+import { mytracelightRollupPlugin } from "@mytracelight/bundler-plugins/rollup";
 import { defineConfig } from "rollup";
 import { getErrorHandlingConfig } from "../configs/errorhandling.config.js";
 
-const FAKE_SENTRY_PORT = process.env.FAKE_SENTRY_PORT || "9876";
+const FAKE_MYTRACELIGHT_PORT = process.env.FAKE_MYTRACELIGHT_PORT || "9876";
 
 export default defineConfig({
   input: "src/basic.js",
@@ -11,5 +11,5 @@ export default defineConfig({
     format: "cjs",
     sourcemap: true,
   },
-  plugins: [sentryRollupPlugin(getErrorHandlingConfig(FAKE_SENTRY_PORT))],
+  plugins: [mytracelightRollupPlugin(getErrorHandlingConfig(FAKE_MYTRACELIGHT_PORT))],
 });

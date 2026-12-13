@@ -26,7 +26,7 @@ describe('require-timer-unref', () => {
         { filename: NODE_FILE, code: 'intervalId = _INTERNAL_safeUnref(setInterval(fn, 1));' },
         {
           filename: NODE_FILE,
-          code: "import { _INTERNAL_safeUnref as unref } from '@sentry/core/server'; unref(setTimeout(fn, 1));",
+          code: "import { _INTERNAL_safeUnref as unref } from '@mytracelight/core/server'; unref(setTimeout(fn, 1));",
         },
         { filename: '/repo/packages/deno/src/client.ts', code: 'const id = setInterval(fn, 1); Deno.unrefTimer(id);' },
         // `.unref()` on the call result.
@@ -41,7 +41,7 @@ describe('require-timer-unref', () => {
         { filename: NODE_FILE, code: 'let timer; timer = setTimeout(fn, 1); timer.unref();' },
         // Server parts of mixed packages are in scope, their client parts are not.
         { filename: '/repo/packages/nextjs/src/client/index.ts', code: 'setTimeout(fn, 1);' },
-        { filename: '/repo/packages/nuxt/src/runtime/plugins/sentry.client.ts', code: 'setTimeout(fn, 1);' },
+        { filename: '/repo/packages/nuxt/src/runtime/plugins/mytracelight.client.ts', code: 'setTimeout(fn, 1);' },
         // Browser-only packages, and runtimes whose timers can't be unref'd.
         { filename: '/repo/packages/browser/src/sdk.ts', code: 'setTimeout(fn, 1);' },
         { filename: '/repo/packages/cloudflare/src/client.ts', code: 'setTimeout(fn, 1);' },

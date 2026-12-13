@@ -18,14 +18,14 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { expect } from '@playwright/test';
-import { SDK_VERSION, SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
+import { SDK_VERSION, SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 import { waitForStreamedSpanEnvelope } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('sends a streamed span envelope by default', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('sends a streamed span envelope by default', async ({ getLocalTestUrl, page }) => {
   const spanEnvelopePromise = waitForStreamedSpanEnvelope(page);
 
   const url = await getLocalTestUrl({ testDir: __dirname });
@@ -39,7 +39,7 @@ sentryTest('sends a streamed span envelope by default', async ({ getLocalTestUrl
 
   expect(envelopeHeader).toEqual({
     sdk: {
-      name: 'sentry.javascript.browser',
+      name: 'mytracelight.javascript.browser',
       version: SDK_VERSION,
     },
     sent_at: expect.any(String),
@@ -87,7 +87,7 @@ sentryTest('sends a streamed span envelope by default', async ({ getLocalTestUrl
         },
         [SENTRY_SDK_NAME]: {
           type: 'string',
-          value: 'sentry.javascript.browser',
+          value: 'mytracelight.javascript.browser',
         },
         [SENTRY_SDK_VERSION]: {
           type: 'string',
@@ -132,7 +132,7 @@ sentryTest('sends a streamed span envelope by default', async ({ getLocalTestUrl
         },
         [SENTRY_SDK_NAME]: {
           type: 'string',
-          value: 'sentry.javascript.browser',
+          value: 'mytracelight.javascript.browser',
         },
         [SENTRY_SDK_VERSION]: {
           type: 'string',
@@ -177,7 +177,7 @@ sentryTest('sends a streamed span envelope by default', async ({ getLocalTestUrl
         },
         [SENTRY_SDK_NAME]: {
           type: 'string',
-          value: 'sentry.javascript.browser',
+          value: 'mytracelight.javascript.browser',
         },
         [SENTRY_SDK_VERSION]: {
           type: 'string',
@@ -248,13 +248,13 @@ sentryTest('sends a streamed span envelope by default', async ({ getLocalTestUrl
           type: 'string',
           value: 'manual',
         },
-        [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: {
+        [SEMANTIC_ATTRIBUTE_MYTRACELIGHT_SAMPLE_RATE]: {
           type: 'integer',
           value: 1,
         },
         [SENTRY_SDK_NAME]: {
           type: 'string',
-          value: 'sentry.javascript.browser',
+          value: 'mytracelight.javascript.browser',
         },
         [SENTRY_SDK_VERSION]: {
           type: 'string',

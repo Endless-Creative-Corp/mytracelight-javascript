@@ -1,6 +1,6 @@
-import { sentryVitePlugin } from "@sentry/bundler-plugins/vite";
+import { mytracelightVitePlugin } from "@mytracelight/bundler-plugins/vite";
 import { defineConfig } from "vite";
-import { sentryConfig } from "../configs/sourcemaps-assets-auto.config.js";
+import { mytracelightConfig } from "../configs/sourcemaps-assets-auto.config.js";
 
 export default defineConfig({
   build: {
@@ -14,5 +14,5 @@ export default defineConfig({
       },
     },
   },
-  plugins: [sentryVitePlugin(sentryConfig)],
+  plugins: [mytracelightVitePlugin(mytracelightConfig)],
 });

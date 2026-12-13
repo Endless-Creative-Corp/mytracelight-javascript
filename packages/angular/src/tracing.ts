@@ -19,7 +19,7 @@ import {
   startBrowserTracingNavigationSpan,
   startInactiveSpan,
   getAbsoluteUrl,
-} from '@sentry/browser';
+} from '@mytracelight/browser';
 import {
   SENTRY_SEGMENT_NAME_SOURCE,
   CODE_FUNCTION_NAME,
@@ -32,7 +32,7 @@ import {
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
 import { FUNCTION, ROUTER } from '@sentry/conventions/op';
-import type { Integration, Span } from '@sentry/core';
+import type { Integration, Span } from '@mytracelight/core';
 import {
   defineIntegration,
   debug,
@@ -45,7 +45,7 @@ import {
   filterCollectedUrl,
   FUNCTION_SPAN_NAME_FALLBACK,
   UI_MOUNT_SPAN_NAME_FALLBACK,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import type { Observable } from 'rxjs';
 import { Subscription } from 'rxjs';
 import { filter, tap } from 'rxjs/operators';
@@ -444,7 +444,7 @@ export function TraceMethod(options?: TraceMethodOptions): MethodDecorator {
             [SENTRY_OP]: FUNCTION,
             [SENTRY_ORIGIN]: 'auto.ui.angular.trace_method_decorator',
             // override description inference by Relay to preserve the original (transaction-based) description.
-            // sentry-conventions can't map the special case with the angle brackets.
+            // mytracelight-conventions can't map the special case with the angle brackets.
             ...(hasSpanStreaming && { [SENTRY_DESCRIPTION]: description }),
             [CODE_FUNCTION_NAME]: methodName || String(propertyKey),
           },

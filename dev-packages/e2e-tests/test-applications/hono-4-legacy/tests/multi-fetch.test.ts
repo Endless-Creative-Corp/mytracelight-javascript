@@ -4,7 +4,7 @@ import {
   waitForStreamedSpan,
   getSpanOp,
   collectStreamedSpansUntilSegment,
-} from '@sentry-internal/test-utils';
+} from '@mytracelight-internal/test-utils';
 import { APP_NAME } from './constants';
 
 const STOREFRONT = '/test-multi-fetch/storefront';
@@ -184,7 +184,7 @@ test.describe('multi-fetch: internal .request() calls between sub-apps', () => {
   });
 
   test.describe('error inside internal fetch (degraded response)', () => {
-    // The manual `sentry()` middleware only instruments the main app's request lifecycle. An error
+    // The manual `mytracelight()` middleware only instruments the main app's request lifecycle. An error
     // thrown solely inside an internal sub-app `.request()` — whose failed response the outer handler
     // swallows — is therefore NOT captured here, unlike the orchestrion auto-instrumentation in the
     // `hono-4` app, which instruments every dispatched context. We assert only that the outer request

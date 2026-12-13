@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../../../utils/fixtures';
 import {
   envelopeRequestParser,
   shouldSkipFeatureFlagsTest,
@@ -7,10 +7,10 @@ import {
   FLAG_BUFFER_SIZE,
 } from '../../../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipFeatureFlagsTest());
+mytracelightTest.skip(shouldSkipFeatureFlagsTest());
 
-sentryTest('Basic test with eviction, update, and no async tasks', async ({ getLocalTestUrl, page }) => {
-  await page.route(/^https:\/\/dsn\.ingest\.sentry\.io\//, route => {
+mytracelightTest('Basic test with eviction, update, and no async tasks', async ({ getLocalTestUrl, page }) => {
+  await page.route(/^https:\/\/dsn\.ingest\.mytracelight\.io\//, route => {
     return route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -22,7 +22,7 @@ sentryTest('Basic test with eviction, update, and no async tasks', async ({ getL
   await page.goto(url);
 
   await page.evaluate(bufferSize => {
-    const flagsIntegration = (window as any).Sentry.getClient().getIntegrationByName('FeatureFlags');
+    const flagsIntegration = (window as any).MyTraceLight.getClient().getIntegrationByName('FeatureFlags');
     for (let i = 1; i <= bufferSize; i++) {
       flagsIntegration.addFeatureFlag(`feat${i}`, false);
     }

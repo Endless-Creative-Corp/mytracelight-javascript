@@ -12,7 +12,7 @@ export function isStatusErrorMessageValid(message: string): boolean {
 }
 
 /**
- * Converts a HTTP status code into a sentry status with a message.
+ * Converts a HTTP status code into a mytracelight status with a message.
  *
  * @param httpStatus The HTTP response status code.
  * @returns The span status or internal_error.

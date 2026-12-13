@@ -4,33 +4,33 @@ import {
   SERVER_ADDRESS,
   URL_PATH_PARAMETER_KEY_BASE,
 } from '@sentry/conventions/attributes';
-import type { AggregationCounts, Envelope, RequestEventData } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
+import type { AggregationCounts, Envelope, RequestEventData } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, spyOn, test } from 'bun:test';
 import type { BunOptions } from '../../src';
 import { bunServerIntegration, getDefaultIntegrationsWithoutPerformance, init } from '../../src';
 import { instrumentBunServe } from '../../src/integrations/bunserver';
 
 describe('Bun Serve Integration', () => {
-  const mockSpan = SentryCore.startInactiveSpan({ name: 'test span' });
+  const mockSpan = MyTraceLightCore.startInactiveSpan({ name: 'test span' });
   const setAttributesSpy = spyOn(mockSpan, 'setAttributes');
   const setStatusSpy = spyOn(mockSpan, 'setStatus');
-  const captureExceptionSpy = spyOn(SentryCore, 'captureException');
-  const continueTraceSpy = spyOn(SentryCore, 'continueTrace');
+  const captureExceptionSpy = spyOn(MyTraceLightCore, 'captureException');
+  const continueTraceSpy = spyOn(MyTraceLightCore, 'continueTrace');
   const endSpanSpy = spyOn(mockSpan, 'end');
-  const startSpanSpy = spyOn(SentryCore, 'startSpanManual').mockImplementation((_opts, cb) => {
-    return cb(mockSpan as unknown as SentryCore.Span, () => mockSpan.end());
+  const startSpanSpy = spyOn(MyTraceLightCore, 'startSpanManual').mockImplementation((_opts, cb) => {
+    return cb(mockSpan as unknown as MyTraceLightCore.Span, () => mockSpan.end());
   });
 
   const setupClient = (options?: BunOptions): void => {
-    SentryCore.getCurrentScope().setClient(undefined);
+    MyTraceLightCore.getCurrentScope().setClient(undefined);
     init({
       dsn: 'https://username@domain/123',
       defaultIntegrations: false,
       // Spans follow the client's tracing configuration.
       tracesSampleRate: 1,
       transport: () =>
-        SentryCore.createTransport({ recordDroppedEvent: () => undefined }, () => SentryCore.resolvedSyncPromise({})),
+        MyTraceLightCore.createTransport({ recordDroppedEvent: () => undefined }, () => MyTraceLightCore.resolvedSyncPromise({})),
       ...options,
     });
   };
@@ -55,13 +55,13 @@ describe('Bun Serve Integration', () => {
   let port: number = 22114;
 
   afterEach(() => {
-    SentryCore.getCurrentScope().setClient(undefined);
+    MyTraceLightCore.getCurrentScope().setClient(undefined);
     // Don't reuse the port; Bun server stops lazily so tests may accidentally hit a server still closing from a
     // previous test
     port += 1;
   });
 
-  // The spies replace `@sentry/core` exports for all test files that `bun test` runs after this one
+  // The spies replace `@mytracelight/core` exports for all test files that `bun test` runs after this one
   afterAll(() => {
     captureExceptionSpy.mockRestore();
     continueTraceSpy.mockRestore();
@@ -161,7 +161,7 @@ describe('Bun Serve Integration', () => {
         expect(endSpanSpy).toHaveBeenCalledTimes(1);
         expect(captureExceptionSpy).not.toHaveBeenCalled();
         expect(setStatusSpy).not.toHaveBeenCalledWith({
-          code: SentryCore.SPAN_STATUS_ERROR,
+          code: MyTraceLightCore.SPAN_STATUS_ERROR,
           message: 'internal_error',
         });
       } finally {
@@ -223,7 +223,7 @@ describe('Bun Serve Integration', () => {
       expect(captureExceptionSpy).toHaveBeenCalledWith(error, {
         mechanism: { type: 'auto.http.bun.serve', handled: false },
       });
-      expect(setStatusSpy).toHaveBeenCalledWith({ code: SentryCore.SPAN_STATUS_ERROR, message: 'internal_error' });
+      expect(setStatusSpy).toHaveBeenCalledWith({ code: MyTraceLightCore.SPAN_STATUS_ERROR, message: 'internal_error' });
       expect(endSpanSpy).toHaveBeenCalledTimes(1);
     } finally {
       await server.stop(true);
@@ -356,8 +356,8 @@ describe('Bun Serve Integration', () => {
     const PARENT_SPAN_ID = '1121201211212012';
     const PARENT_SAMPLED = '1';
 
-    const SENTRY_TRACE_HEADER = `${TRACE_ID}-${PARENT_SPAN_ID}-${PARENT_SAMPLED}`;
-    const SENTRY_BAGGAGE_HEADER = 'sentry-sample_rand=0.42,sentry-environment=production';
+    const MYTRACELIGHT_TRACE_HEADER = `${TRACE_ID}-${PARENT_SPAN_ID}-${PARENT_SAMPLED}`;
+    const MYTRACELIGHT_BAGGAGE_HEADER = 'sentry-sample_rand=0.42,sentry-environment=production';
 
     const server = Bun.serve({
       async fetch(_req) {
@@ -369,8 +369,8 @@ describe('Bun Serve Integration', () => {
     // Make request with trace headers
     await fetch(`http://localhost:${port}/`, {
       headers: {
-        'sentry-trace': SENTRY_TRACE_HEADER,
-        baggage: SENTRY_BAGGAGE_HEADER,
+        'sentry-trace': MYTRACELIGHT_TRACE_HEADER,
+        baggage: MYTRACELIGHT_BAGGAGE_HEADER,
       },
     });
 
@@ -380,8 +380,8 @@ describe('Bun Serve Integration', () => {
     expect(continueTraceSpy).toHaveBeenCalledTimes(1);
     expect(continueTraceSpy).toHaveBeenCalledWith(
       {
-        sentryTrace: SENTRY_TRACE_HEADER,
-        baggage: SENTRY_BAGGAGE_HEADER,
+        mytracelightTrace: MYTRACELIGHT_TRACE_HEADER,
+        baggage: MYTRACELIGHT_BAGGAGE_HEADER,
       },
       expect.any(Function),
     );
@@ -877,9 +877,9 @@ describe('Bun Serve Integration', () => {
     });
 
     test('sets the socket address as the user IP on error events', async () => {
-      const events: SentryCore.Event[] = [];
+      const events: MyTraceLightCore.Event[] = [];
       setupClient({
-        integrations: [SentryCore.requestDataIntegration()],
+        integrations: [MyTraceLightCore.requestDataIntegration()],
         beforeSend: event => {
           events.push(event);
           return null;
@@ -888,7 +888,7 @@ describe('Bun Serve Integration', () => {
 
       const server = Bun.serve({
         async fetch(_req) {
-          SentryCore.captureException(new Error('Boom'));
+          MyTraceLightCore.captureException(new Error('Boom'));
           return new Response('Bun!');
         },
         port,
@@ -897,7 +897,7 @@ describe('Bun Serve Integration', () => {
       await fetch(`http://localhost:${port}/`);
 
       await server.stop();
-      await SentryCore.flush();
+      await MyTraceLightCore.flush();
 
       expect(events).toEqual([
         expect.objectContaining({
@@ -1087,7 +1087,7 @@ describe('Bun Serve Integration', () => {
   });
 
   describe('request bodies', () => {
-    const captureBodySpy = spyOn(SentryCore, 'captureBodyFromWinterCGRequest');
+    const captureBodySpy = spyOn(MyTraceLightCore, 'captureBodyFromWinterCGRequest');
 
     beforeEach(() => {
       captureBodySpy.mockClear();
@@ -1099,7 +1099,7 @@ describe('Bun Serve Integration', () => {
       let normalizedRequest: RequestEventData | undefined;
       const server = Bun.serve({
         async fetch(req) {
-          normalizedRequest = SentryCore.getIsolationScope().getScopeData().sdkProcessingMetadata.normalizedRequest;
+          normalizedRequest = MyTraceLightCore.getIsolationScope().getScopeData().sdkProcessingMetadata.normalizedRequest;
           return new Response(await req.text());
         },
         port,
@@ -1142,7 +1142,7 @@ describe('Bun Serve Integration', () => {
       });
 
       expect(captureBodySpy).toHaveBeenCalledTimes(1);
-      expect(captureBodySpy).toHaveBeenCalledWith(expect.any(Request), expect.any(SentryCore.Scope), 'medium');
+      expect(captureBodySpy).toHaveBeenCalledWith(expect.any(Request), expect.any(MyTraceLightCore.Scope), 'medium');
       expect(normalizedRequest?.data).toBe(body);
     });
 
@@ -1152,7 +1152,7 @@ describe('Bun Serve Integration', () => {
         routes: {
           '/api/posts': {
             POST: async req => {
-              normalizedRequest = SentryCore.getIsolationScope().getScopeData().sdkProcessingMetadata.normalizedRequest;
+              normalizedRequest = MyTraceLightCore.getIsolationScope().getScopeData().sdkProcessingMetadata.normalizedRequest;
               return new Response(await req.text());
             },
           },
@@ -1215,7 +1215,7 @@ describe('Bun Serve Integration', () => {
         body: 'a'.repeat(1_001),
       });
 
-      expect(captureBodySpy).toHaveBeenCalledWith(expect.any(Request), expect.any(SentryCore.Scope), 'small');
+      expect(captureBodySpy).toHaveBeenCalledWith(expect.any(Request), expect.any(MyTraceLightCore.Scope), 'small');
       expect(normalizedRequest?.data).toBe(`${'a'.repeat(997)}...`);
     });
 
@@ -1245,7 +1245,7 @@ describe('Bun Serve Integration', () => {
         body,
       });
 
-      expect(captureBodySpy).toHaveBeenCalledWith(expect.any(Request), expect.any(SentryCore.Scope), 'always');
+      expect(captureBodySpy).toHaveBeenCalledWith(expect.any(Request), expect.any(MyTraceLightCore.Scope), 'always');
       expect(normalizedRequest?.data).toBe(body);
     });
 
@@ -1261,7 +1261,7 @@ describe('Bun Serve Integration', () => {
   });
 
   describe('options', () => {
-    const captureBodySpy = spyOn(SentryCore, 'captureBodyFromWinterCGRequest');
+    const captureBodySpy = spyOn(MyTraceLightCore, 'captureBodyFromWinterCGRequest');
 
     beforeEach(() => {
       captureBodySpy.mockClear();
@@ -1385,7 +1385,7 @@ describe('Bun Serve Integration', () => {
       const server = Bun.serve({
         port,
         fetch: () => {
-          normalizedRequest = SentryCore.getIsolationScope().getScopeData().sdkProcessingMetadata.normalizedRequest;
+          normalizedRequest = MyTraceLightCore.getIsolationScope().getScopeData().sdkProcessingMetadata.normalizedRequest;
           throw error;
         },
       });
@@ -1420,11 +1420,11 @@ describe('Bun Serve Integration', () => {
         integrations: [
           bunServerIntegration({
             onSpanCreated: (span, request) => {
-              expect(span).toBe(mockSpan as unknown as SentryCore.Span);
+              expect(span).toBe(mockSpan as unknown as MyTraceLightCore.Span);
               calls.push(`created ${request.method} ${new URL(request.url).pathname}`);
             },
             onSpanEnd: (span, request, response) => {
-              expect(span).toBe(mockSpan as unknown as SentryCore.Span);
+              expect(span).toBe(mockSpan as unknown as MyTraceLightCore.Span);
               calls.push(`end ${request.method} ${response.status}`);
             },
           }),
@@ -1522,7 +1522,7 @@ describe('Bun Serve Integration', () => {
     type SessionCounts = Omit<AggregationCounts, 'started'>;
 
     function setupSessionClient(options?: BunOptions): {
-      client: SentryCore.Client;
+      client: MyTraceLightCore.Client;
       sessions: SessionCounts[];
       firstSession: Promise<void>;
     } {
@@ -1534,9 +1534,9 @@ describe('Bun Serve Integration', () => {
         integrations: [bunServerIntegration()],
         ...options,
         transport: () =>
-          SentryCore.createTransport({ recordDroppedEvent: () => undefined }, request => {
-            const envelope = SentryCore.parseEnvelope(request.body) as Envelope;
-            SentryCore.forEachEnvelopeItem(envelope, (item, type) => {
+          MyTraceLightCore.createTransport({ recordDroppedEvent: () => undefined }, request => {
+            const envelope = MyTraceLightCore.parseEnvelope(request.body) as Envelope;
+            MyTraceLightCore.forEachEnvelopeItem(envelope, (item, type) => {
               if (type === 'sessions') {
                 for (const { started: _started, ...counts } of (item[1] as { aggregates: AggregationCounts[] })
                   .aggregates) {
@@ -1545,10 +1545,10 @@ describe('Bun Serve Integration', () => {
                 resolveFirstSession();
               }
             });
-            return SentryCore.resolvedSyncPromise({});
+            return MyTraceLightCore.resolvedSyncPromise({});
           }),
       });
-      return { client: SentryCore.getClient()!, sessions, firstSession };
+      return { client: MyTraceLightCore.getClient()!, sessions, firstSession };
     }
 
     test('records an exited session for a successful request', async () => {
@@ -1569,7 +1569,7 @@ describe('Bun Serve Integration', () => {
       const server = Bun.serve({
         port,
         fetch: () => {
-          SentryCore.captureException(new Error('handled'));
+          MyTraceLightCore.captureException(new Error('handled'));
           return new Response('ok');
         },
       });

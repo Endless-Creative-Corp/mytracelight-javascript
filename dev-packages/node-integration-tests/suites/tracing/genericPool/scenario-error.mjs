@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import genericPool from 'generic-pool';
 
 // `create` never resolves, so `acquire` rejects and the span is errored.
@@ -14,7 +14,7 @@ const factory = {
 const myPool = genericPool.createPool(factory, { max: 2, min: 0, acquireTimeoutMillis: 500 });
 
 async function run() {
-  await Sentry.startSpan(
+  await MyTraceLight.startSpan(
     {
       op: 'transaction',
       name: 'Test Transaction',

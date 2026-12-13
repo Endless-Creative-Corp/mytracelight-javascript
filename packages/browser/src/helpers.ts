@@ -1,4 +1,4 @@
-import type { Client, HandlerDataError, Mechanism, WrappedFunction } from '@sentry/core';
+import type { Client, HandlerDataError, Mechanism, WrappedFunction } from '@mytracelight/core';
 import {
   addExceptionMechanism,
   addExceptionTypeValue,
@@ -9,8 +9,8 @@ import {
   GLOBAL_OBJ,
   markFunctionWrapped,
   withScope,
-} from '@sentry/core';
-import { getLocationHref } from '@sentry/browser-utils';
+} from '@mytracelight/core';
+import { getLocationHref } from '@mytracelight/browser-utils';
 
 export const WINDOW = GLOBAL_OBJ as typeof GLOBAL_OBJ & Window;
 
@@ -84,7 +84,7 @@ export function wrap<NonFunction>(
   },
 ): NonFunction;
 /**
- * Instruments the given function and sends an event to Sentry every time the
+ * Instruments the given function and sends an event to MyTraceLight every time the
  * function throws an exception.
  *
  * @param fn A function to wrap. It is generally safe to pass an unbound function, because the returned wrapper always
@@ -141,20 +141,20 @@ export function wrap<T extends WrappableFunction, NonFunction>(
   }
 
   // Wrap the function itself
-  // It is important that `sentryWrapped` is not an arrow function to preserve the context of `this`
-  const sentryWrapped = function (this: unknown, ...args: unknown[]): unknown {
+  // It is important that `mytracelightWrapped` is not an arrow function to preserve the context of `this`
+  const mytracelightWrapped = function (this: unknown, ...args: unknown[]): unknown {
     try {
       // Also wrap arguments that are themselves functions
       const wrappedArguments = args.map(arg => wrap(arg, options));
 
       // Attempt to invoke user-land function
-      // NOTE: If you are a Sentry user, and you are seeing this stack frame, it
-      //       means the sentry.javascript SDK caught an error invoking your application code. This
-      //       is expected behavior and NOT indicative of a bug with sentry.javascript.
+      // NOTE: If you are a MyTraceLight user, and you are seeing this stack frame, it
+      //       means the mytracelight.javascript SDK caught an error invoking your application code. This
+      //       is expected behavior and NOT indicative of a bug with mytracelight.javascript.
       return fn.apply(this, wrappedArguments);
     } catch (ex) {
       // The third-party error filter integration compares this stack to the stack of `ex` to find this wrapper's frame.
-      // It must be created here, directly in `sentryWrapped`, so that its top frame is this wrapper.
+      // It must be created here, directly in `mytracelightWrapped`, so that its top frame is this wrapper.
       const catchSite = new Error();
       ignoreNextOnError();
 
@@ -174,7 +174,7 @@ export function wrap<T extends WrappableFunction, NonFunction>(
         });
 
         // oxlint-disable-next-line sdk/require-exception-mechanism -- mechanism is set by the event processor above
-        captureException(ex, { sentryWrappedCatchSite: catchSite });
+        captureException(ex, { mytracelightWrappedCatchSite: catchSite });
       });
 
       throw ex;
@@ -185,7 +185,7 @@ export function wrap<T extends WrappableFunction, NonFunction>(
   try {
     for (const property in fn) {
       if (Object.prototype.hasOwnProperty.call(fn, property)) {
-        sentryWrapped[property as keyof T] = fn[property as keyof T];
+        mytracelightWrapped[property as keyof T] = fn[property as keyof T];
       }
     }
   } catch {
@@ -195,16 +195,16 @@ export function wrap<T extends WrappableFunction, NonFunction>(
 
   // Signal that this function has been wrapped/filled already
   // for both debugging and to prevent it to being wrapped/filled twice
-  markFunctionWrapped(sentryWrapped, fn);
+  markFunctionWrapped(mytracelightWrapped, fn);
 
-  addNonEnumerableProperty(fn, '__sentry_wrapped__', sentryWrapped);
+  addNonEnumerableProperty(fn, '__sentry_wrapped__', mytracelightWrapped);
 
   // Restore original function name (not all browsers allow that)
   try {
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-    const descriptor = Object.getOwnPropertyDescriptor(sentryWrapped, 'name')!;
+    const descriptor = Object.getOwnPropertyDescriptor(mytracelightWrapped, 'name')!;
     if (descriptor.configurable) {
-      Object.defineProperty(sentryWrapped, 'name', {
+      Object.defineProperty(mytracelightWrapped, 'name', {
         get(): string {
           return fn.name;
         },
@@ -215,7 +215,7 @@ export function wrap<T extends WrappableFunction, NonFunction>(
     // to save some bytes we simply try-catch this
   }
 
-  return sentryWrapped;
+  return mytracelightWrapped;
 }
 
 /**

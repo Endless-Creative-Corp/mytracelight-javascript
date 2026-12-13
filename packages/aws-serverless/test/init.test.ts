@@ -1,15 +1,15 @@
-import { getSDKSource } from '@sentry/core';
-import { initWithoutDefaultIntegrations } from '@sentry/node';
+import { getSDKSource } from '@mytracelight/core';
+import { initWithoutDefaultIntegrations } from '@mytracelight/node';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import type { AwsServerlessOptions } from '../src/init';
 import { init } from '../src/init';
 
-vi.mock('@sentry/core', async importOriginal => ({
+vi.mock('@mytracelight/core', async importOriginal => ({
   ...(await importOriginal()),
   getSDKSource: vi.fn(),
 }));
 
-vi.mock('@sentry/node', async importOriginal => ({
+vi.mock('@mytracelight/node', async importOriginal => ({
   ...(await importOriginal()),
   initWithoutDefaultIntegrations: vi.fn(),
 }));
@@ -25,7 +25,7 @@ describe('init', () => {
     // Clean up environment variables between tests
     delete process.env.http_proxy;
     delete process.env.no_proxy;
-    delete process.env.SENTRY_LAYER_EXTENSION;
+    delete process.env.MYTRACELIGHT_LAYER_EXTENSION;
   });
 
   describe('Lambda extension setup', () => {
@@ -200,9 +200,9 @@ describe('init', () => {
     });
   });
 
-  describe('SENTRY_LAYER_EXTENSION environment variable', () => {
-    test('should enable useLayerExtension when SENTRY_LAYER_EXTENSION=true', () => {
-      process.env.SENTRY_LAYER_EXTENSION = 'true';
+  describe('MYTRACELIGHT_LAYER_EXTENSION environment variable', () => {
+    test('should enable useLayerExtension when MYTRACELIGHT_LAYER_EXTENSION=true', () => {
+      process.env.MYTRACELIGHT_LAYER_EXTENSION = 'true';
       mockGetSDKSource.mockReturnValue('aws-lambda-layer');
       const options: AwsServerlessOptions = {};
 
@@ -216,8 +216,8 @@ describe('init', () => {
       );
     });
 
-    test('should disable useLayerExtension when SENTRY_LAYER_EXTENSION=false', () => {
-      process.env.SENTRY_LAYER_EXTENSION = 'false';
+    test('should disable useLayerExtension when MYTRACELIGHT_LAYER_EXTENSION=false', () => {
+      process.env.MYTRACELIGHT_LAYER_EXTENSION = 'false';
       mockGetSDKSource.mockReturnValue('aws-lambda-layer');
       const options: AwsServerlessOptions = {};
 
@@ -235,7 +235,7 @@ describe('init', () => {
       );
     });
 
-    test('should fall back to default behavior when SENTRY_LAYER_EXTENSION is not set', () => {
+    test('should fall back to default behavior when MYTRACELIGHT_LAYER_EXTENSION is not set', () => {
       mockGetSDKSource.mockReturnValue('aws-lambda-layer');
       const options: AwsServerlessOptions = {};
 
@@ -250,7 +250,7 @@ describe('init', () => {
     });
 
     test('should prioritize explicit option over environment variable', () => {
-      process.env.SENTRY_LAYER_EXTENSION = 'true';
+      process.env.MYTRACELIGHT_LAYER_EXTENSION = 'true';
       mockGetSDKSource.mockReturnValue('aws-lambda-layer');
       const options: AwsServerlessOptions = {
         useLayerExtension: false,
@@ -272,7 +272,7 @@ describe('init', () => {
 
     test('should set tunnel when useLayerExtension is set via env var and http_proxy is set', () => {
       process.env.http_proxy = 'http://proxy.example.com:8080';
-      process.env.SENTRY_LAYER_EXTENSION = 'true';
+      process.env.MYTRACELIGHT_LAYER_EXTENSION = 'true';
       mockGetSDKSource.mockReturnValue('aws-lambda-layer');
 
       init({});

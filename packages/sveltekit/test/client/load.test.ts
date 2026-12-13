@@ -1,19 +1,19 @@
 import { SENTRY_SEGMENT_NAME_SOURCE, SENTRY_OP, SENTRY_ORIGIN, URL_PATH } from '@sentry/conventions/attributes';
-import type { Client } from '@sentry/core';
-import * as SentryCore from '@sentry/core';
-import * as SentrySvelte from '@sentry/svelte';
+import type { Client } from '@mytracelight/core';
+import * as MyTraceLightCore from '@mytracelight/core';
+import * as MyTraceLightSvelte from '@mytracelight/svelte';
 import type { Load } from '@sveltejs/kit';
 import { redirect } from '@sveltejs/kit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { wrapLoadWithSentry } from '../../src/client/load';
+import { wrapLoadWithMyTraceLight } from '../../src/client/load';
 import { createTrackedLoadEvent } from '../utils';
 
-const mockCaptureException = vi.spyOn(SentrySvelte, 'captureException').mockImplementation(() => 'xx');
+const mockCaptureException = vi.spyOn(MyTraceLightSvelte, 'captureException').mockImplementation(() => 'xx');
 
 const mockStartSpan = vi.fn();
 
-vi.mock('@sentry/core/browser', async () => {
-  const original = (await vi.importActual('@sentry/core/browser')) as any;
+vi.mock('@mytracelight/core/browser', async () => {
+  const original = (await vi.importActual('@mytracelight/core/browser')) as any;
   return {
     ...original,
     startSpan: (...args: unknown[]) => {
@@ -35,7 +35,7 @@ const MOCK_LOAD_ARGS: any = {
   url: new URL('http://localhost:3000/users/123'),
 };
 
-describe('wrapLoadWithSentry', () => {
+describe('wrapLoadWithMyTraceLight', () => {
   beforeEach(() => {
     mockCaptureException.mockClear();
     mockStartSpan.mockClear();
@@ -48,7 +48,7 @@ describe('wrapLoadWithSentry', () => {
       };
     }
 
-    const wrappedLoad = wrapLoadWithSentry(load);
+    const wrappedLoad = wrapLoadWithMyTraceLight(load);
     const res = wrappedLoad(MOCK_LOAD_ARGS);
     await expect(res).rejects.toThrow();
 
@@ -60,7 +60,7 @@ describe('wrapLoadWithSentry', () => {
       throw redirect(300, 'other/route');
     }
 
-    const wrappedLoad = wrapLoadWithSentry(load);
+    const wrappedLoad = wrapLoadWithMyTraceLight(load);
     const res = wrappedLoad(MOCK_LOAD_ARGS);
     await expect(res).rejects.toThrow();
 
@@ -72,7 +72,7 @@ describe('wrapLoadWithSentry', () => {
       throw { status, body: 'error' };
     }
 
-    const wrappedLoad = wrapLoadWithSentry(load);
+    const wrappedLoad = wrapLoadWithMyTraceLight(load);
     const res = wrappedLoad(MOCK_LOAD_ARGS);
     await expect(res).rejects.toThrow();
 
@@ -84,7 +84,7 @@ describe('wrapLoadWithSentry', () => {
       throw { status, body: 'error' };
     }
 
-    const wrappedLoad = wrapLoadWithSentry(load);
+    const wrappedLoad = wrapLoadWithMyTraceLight(load);
     const res = wrappedLoad(MOCK_LOAD_ARGS);
     await expect(res).rejects.toThrow();
 
@@ -99,7 +99,7 @@ describe('wrapLoadWithSentry', () => {
         };
       }
 
-      const wrappedLoad = wrapLoadWithSentry(load);
+      const wrappedLoad = wrapLoadWithMyTraceLight(load);
       await wrappedLoad(MOCK_LOAD_ARGS);
 
       expect(mockStartSpan).toHaveBeenCalledTimes(1);
@@ -125,7 +125,7 @@ describe('wrapLoadWithSentry', () => {
           post: params.id,
         };
       }
-      const wrappedLoad = wrapLoadWithSentry(load);
+      const wrappedLoad = wrapLoadWithMyTraceLight(load);
 
       const event = { ...MOCK_LOAD_ARGS };
       delete event.route.id;
@@ -162,7 +162,7 @@ describe('wrapLoadWithSentry', () => {
         return { post: params.id };
       }
 
-      const wrappedLoad = wrapLoadWithSentry(load);
+      const wrappedLoad = wrapLoadWithMyTraceLight(load);
       await wrappedLoad(eventWithUntrack);
 
       expect(untrack).toHaveBeenCalledTimes(2);
@@ -184,7 +184,7 @@ describe('wrapLoadWithSentry', () => {
         url: new URL('http://localhost:3000/users/123'),
       });
 
-      const wrappedLoad = wrapLoadWithSentry(async () => ({}));
+      const wrappedLoad = wrapLoadWithMyTraceLight(async () => ({}));
       await wrappedLoad(event);
 
       expect(trackedReads).toEqual([]);
@@ -199,13 +199,13 @@ describe('wrapLoadWithSentry', () => {
 
     describe('with span streaming enabled', () => {
       beforeEach(() => {
-        vi.spyOn(SentryCore, 'getClient').mockImplementation(
+        vi.spyOn(MyTraceLightCore, 'getClient').mockImplementation(
           () => ({ getOptions: () => ({ traceLifecycle: 'stream' }) }) as unknown as Client,
         );
       });
 
       afterEach(() => {
-        vi.mocked(SentryCore.getClient).mockRestore();
+        vi.mocked(MyTraceLightCore.getClient).mockRestore();
       });
 
       // `MOCK_LOAD_ARGS.route` is mutated by the tests above, so build a fresh event here.
@@ -216,7 +216,7 @@ describe('wrapLoadWithSentry', () => {
       });
 
       it('names the span after the load function and keeps the route in the description', async () => {
-        const wrappedLoad = wrapLoadWithSentry(async () => ({}));
+        const wrappedLoad = wrapLoadWithMyTraceLight(async () => ({}));
         await wrappedLoad(getLoadArgs());
 
         expect(mockStartSpan).toHaveBeenCalledWith(
@@ -237,7 +237,7 @@ describe('wrapLoadWithSentry', () => {
       });
 
       it("keeps the raw URL as description if `event.route.id` isn't available", async () => {
-        const wrappedLoad = wrapLoadWithSentry(async () => ({}));
+        const wrappedLoad = wrapLoadWithMyTraceLight(async () => ({}));
         await wrappedLoad({ ...getLoadArgs(), route: {} });
 
         expect(mockStartSpan).toHaveBeenCalledWith(
@@ -265,7 +265,7 @@ describe('wrapLoadWithSentry', () => {
       };
     }
 
-    const wrappedLoad = wrapLoadWithSentry(load);
+    const wrappedLoad = wrapLoadWithMyTraceLight(load);
     const res = wrappedLoad(MOCK_LOAD_ARGS);
     await expect(res).rejects.toThrow();
 
@@ -282,7 +282,7 @@ describe('wrapLoadWithSentry', () => {
       };
     }
 
-    const wrappedLoad = wrapLoadWithSentry(wrapLoadWithSentry(load));
+    const wrappedLoad = wrapLoadWithMyTraceLight(wrapLoadWithMyTraceLight(load));
     await wrappedLoad(MOCK_LOAD_ARGS);
 
     expect(mockStartSpan).toHaveBeenCalledTimes(1);

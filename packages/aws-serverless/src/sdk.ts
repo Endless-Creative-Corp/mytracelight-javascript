@@ -1,6 +1,6 @@
-import type { Scope } from '@sentry/core';
-import { debug } from '@sentry/core';
-import { captureException, captureMessage, flush, getCurrentScope, withIsolationScope, withScope } from '@sentry/node';
+import type { Scope } from '@mytracelight/core';
+import { debug } from '@mytracelight/core';
+import { captureException, captureMessage, flush, getCurrentScope, withIsolationScope, withScope } from '@mytracelight/node';
 import type { Context, Handler, StreamifyHandler } from 'aws-lambda';
 import { performance } from 'perf_hooks';
 import { types } from 'util';
@@ -66,7 +66,7 @@ function tryGetRemainingTimeInMillis(context: Context): number {
 }
 
 /**
- * Adds additional information from the environment and AWS Context to the Sentry Scope.
+ * Adds additional information from the environment and AWS Context to the MyTraceLight Scope.
  *
  * @param scope Scope that should be enhanced
  * @param context AWS Lambda context that will be used to extract some part of the data

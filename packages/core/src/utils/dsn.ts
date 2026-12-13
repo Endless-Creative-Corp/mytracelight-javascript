@@ -42,7 +42,7 @@ export function dsnFromString(str: string): DsnComponents | undefined {
   if (!match) {
     // This should be logged to the console
     consoleSandbox(() => {
-      console.error(`Invalid Sentry Dsn: ${str}`);
+      console.error(`Invalid MyTraceLight Dsn: ${str}`);
     });
     return undefined;
   }
@@ -89,7 +89,7 @@ function validateDsn(dsn: DsnComponents): boolean {
   const requiredComponents: ReadonlyArray<keyof DsnComponents> = ['protocol', 'publicKey', 'host', 'projectId'];
   const hasMissingRequiredComponent = requiredComponents.find(component => {
     if (!dsn[component]) {
-      debug.error(`Invalid Sentry Dsn: ${component} missing`);
+      debug.error(`Invalid MyTraceLight Dsn: ${component} missing`);
       return true;
     }
     return false;
@@ -100,17 +100,17 @@ function validateDsn(dsn: DsnComponents): boolean {
   }
 
   if (!projectId.match(/^\d+$/)) {
-    debug.error(`Invalid Sentry Dsn: Invalid projectId ${projectId}`);
+    debug.error(`Invalid MyTraceLight Dsn: Invalid projectId ${projectId}`);
     return false;
   }
 
   if (!isValidProtocol(protocol)) {
-    debug.error(`Invalid Sentry Dsn: Invalid protocol ${protocol}`);
+    debug.error(`Invalid MyTraceLight Dsn: Invalid protocol ${protocol}`);
     return false;
   }
 
   if (port && isNaN(parseInt(port, 10))) {
-    debug.error(`Invalid Sentry Dsn: Invalid port ${port}`);
+    debug.error(`Invalid MyTraceLight Dsn: Invalid port ${port}`);
     return false;
   }
 
@@ -151,7 +151,7 @@ export function extractOrgIdFromClient(client: Client): string | undefined {
 }
 
 /**
- * Creates a valid Sentry Dsn object, identifying a Sentry instance and project.
+ * Creates a valid MyTraceLight Dsn object, identifying a MyTraceLight instance and project.
  * @returns a valid DsnComponents object or `undefined` if @param from is an invalid DSN source
  */
 export function makeDsn(from: DsnLike): DsnComponents | undefined {

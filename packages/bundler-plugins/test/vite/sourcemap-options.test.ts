@@ -3,13 +3,13 @@ import * as os from 'os';
 import * as path from 'path';
 import { build } from 'vite';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { sentryVitePlugin } from '../../src/vite';
+import { mytracelightVitePlugin } from '../../src/vite';
 import type { Options } from '../../src/core';
 
 const { mockSourcemapUpload } = vi.hoisted(() => ({ mockSourcemapUpload: vi.fn() }));
 
-vi.mock('sentry', () => ({
-  createSentrySDK: () => ({
+vi.mock('../../src/core/mytracelight-cli', () => ({
+  createMyTraceLightSDK: () => ({
     release: { create: vi.fn(), finalize: vi.fn(), 'set-commits': vi.fn(), deploy: vi.fn() },
     sourcemap: { upload: mockSourcemapUpload, inject: vi.fn() },
     run: vi.fn(),
@@ -39,8 +39,8 @@ describe('sourcemaps.upload, sourcemaps.injectDebugIds and sourcemaps.delete (vi
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubEnv('SENTRY_AUTH_TOKEN', '');
-    root = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-vite-sourcemap-options-'));
+    vi.stubEnv('MYTRACELIGHT_AUTH_TOKEN', '');
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-vite-sourcemap-options-'));
     outDir = path.join(root, 'dist');
     // A dynamic import makes Vite's import analysis regenerate the source map in `generateBundle`.
     fs.writeFileSync(path.join(root, 'main.js'), "import('./lazy.js').then(m => console.log(m.answer));\n");
@@ -57,7 +57,7 @@ describe('sourcemaps.upload, sourcemaps.injectDebugIds and sourcemaps.delete (vi
       configFile: false,
       logLevel: 'silent',
       root,
-      plugins: sentryVitePlugin(options),
+      plugins: mytracelightVitePlugin(options),
       build: { outDir, minify: false, sourcemap, rollupOptions: { input: path.join(root, 'main.js') } },
     });
     const files = listFiles(outDir);
@@ -121,7 +121,7 @@ describe('sourcemaps.upload, sourcemaps.injectDebugIds and sourcemaps.delete (vi
       configFile: false,
       logLevel: 'silent',
       root,
-      plugins: sentryVitePlugin({ ...credentials, sourcemaps: { delete: true } }),
+      plugins: mytracelightVitePlugin({ ...credentials, sourcemaps: { delete: true } }),
       build: {
         outDir,
         minify: false,

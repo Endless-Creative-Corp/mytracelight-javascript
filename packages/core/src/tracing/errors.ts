@@ -15,7 +15,7 @@ export function _resetErrorsInstrumented(): void {
 /**
  * Ensure that global errors automatically set the active span status.
  *
- * @deprecated Use `registerSpanErrorInstrumentation` from `@sentry/browser` instead.
+ * @deprecated Use `registerSpanErrorInstrumentation` from `@mytracelight/browser` instead.
  */
 export function registerSpanErrorInstrumentation(): void {
   if (errorsInstrumented) {

@@ -4,9 +4,9 @@ import {
   getClient,
   hasSpanStreamingEnabled,
   startSpan,
-} from '@sentry/core';
-import type { SentryGlobalFunctionMiddleware, SentryGlobalRequestMiddleware } from '../common/types';
-import { SENTRY_INTERNAL } from './middleware';
+} from '@mytracelight/core';
+import type { MyTraceLightGlobalFunctionMiddleware, MyTraceLightGlobalRequestMiddleware } from '../common/types';
+import { MYTRACELIGHT_INTERNAL } from './middleware';
 import {
   CODE_FILE_PATH,
   CODE_FUNCTION_NAME,
@@ -22,8 +22,8 @@ type ServerFnMeta = {
   filename?: string;
 };
 
-function createSentryMiddlewareHandler(mechanismType: string) {
-  return async function sentryMiddlewareHandler({ next }: { next: () => Promise<unknown> }): Promise<unknown> {
+function createMyTraceLightMiddlewareHandler(mechanismType: string) {
+  return async function mytracelightMiddlewareHandler({ next }: { next: () => Promise<unknown> }): Promise<unknown> {
     try {
       return await next();
     } catch (e) {
@@ -35,8 +35,8 @@ function createSentryMiddlewareHandler(mechanismType: string) {
   };
 }
 
-function createSentryFunctionMiddlewareHandler(mechanismType: string) {
-  return function sentryFunctionMiddlewareHandler({
+function createMyTraceLightFunctionMiddlewareHandler(mechanismType: string) {
+  return function mytracelightFunctionMiddlewareHandler({
     next,
     serverFnMeta,
     method = 'GET',
@@ -82,14 +82,14 @@ function createSentryFunctionMiddlewareHandler(mechanismType: string) {
  * Global request middleware that captures errors from API route requests.
  * Should be added as the first entry in the `requestMiddleware` array of `createStart()`.
  */
-export const sentryGlobalRequestMiddleware: SentryGlobalRequestMiddleware = {
+export const mytracelightGlobalRequestMiddleware: MyTraceLightGlobalRequestMiddleware = {
   // `~types`/`_types` only exist on the type level in TanStack Start middlewares and hold no runtime value
-  '~types': undefined as unknown as SentryGlobalRequestMiddleware['~types'],
-  _types: undefined as unknown as SentryGlobalRequestMiddleware['_types'],
+  '~types': undefined as unknown as MyTraceLightGlobalRequestMiddleware['~types'],
+  _types: undefined as unknown as MyTraceLightGlobalRequestMiddleware['_types'],
 
   options: {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    server: createSentryMiddlewareHandler('auto.middleware.tanstackstart.request') as (...args: any[]) => any,
+    server: createMyTraceLightMiddlewareHandler('auto.middleware.tanstackstart.request') as (...args: any[]) => any,
   },
 };
 
@@ -97,18 +97,18 @@ export const sentryGlobalRequestMiddleware: SentryGlobalRequestMiddleware = {
  * Global function middleware that creates a span for each server function invocation and captures its errors.
  * Should be added as the first entry in the `functionMiddleware` array of `createStart()`.
  */
-export const sentryGlobalFunctionMiddleware: SentryGlobalFunctionMiddleware = {
+export const mytracelightGlobalFunctionMiddleware: MyTraceLightGlobalFunctionMiddleware = {
   // `~types`/`_types` only exist on the type level in TanStack Start middlewares and hold no runtime value
-  '~types': undefined as unknown as SentryGlobalFunctionMiddleware['~types'],
-  _types: undefined as unknown as SentryGlobalFunctionMiddleware['_types'],
+  '~types': undefined as unknown as MyTraceLightGlobalFunctionMiddleware['~types'],
+  _types: undefined as unknown as MyTraceLightGlobalFunctionMiddleware['_types'],
 
   options: {
-    server: createSentryFunctionMiddlewareHandler('auto.middleware.tanstackstart.server_function') as (
+    server: createMyTraceLightFunctionMiddlewareHandler('auto.middleware.tanstackstart.server_function') as (
       ...args: any[] // eslint-disable-line @typescript-eslint/no-explicit-any
     ) => any, // eslint-disable-line @typescript-eslint/no-explicit-any
   },
 };
 
 // Mark as internal so the Vite auto-instrumentation plugin skips these middleware
-addNonEnumerableProperty(sentryGlobalRequestMiddleware, SENTRY_INTERNAL, true);
-addNonEnumerableProperty(sentryGlobalFunctionMiddleware, SENTRY_INTERNAL, true);
+addNonEnumerableProperty(mytracelightGlobalRequestMiddleware, MYTRACELIGHT_INTERNAL, true);
+addNonEnumerableProperty(mytracelightGlobalFunctionMiddleware, MYTRACELIGHT_INTERNAL, true);

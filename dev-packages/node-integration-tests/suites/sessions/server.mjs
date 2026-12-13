@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/node';
-import { startExpressServerAndSendPortToRunner } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { startExpressServerAndSendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 import express from 'express';
 
 const app = express();
@@ -27,7 +27,7 @@ app.get('/test/error_handled', (_req, res) => {
   try {
     throw new Error('Crash!');
   } catch (e) {
-    Sentry.captureException(e);
+    MyTraceLight.captureException(e);
   }
   res.send('Crash!');
 });

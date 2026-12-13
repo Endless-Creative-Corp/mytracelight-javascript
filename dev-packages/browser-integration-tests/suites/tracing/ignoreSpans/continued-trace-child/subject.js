@@ -1,8 +1,8 @@
 const fetchButton = document.getElementById('fetch');
 
 fetchButton.addEventListener('click', async () => {
-  await Sentry.startSpan({ name: 'ignored-click-listener', op: 'ui.interaction.click' }, async () => {
-    await fetch('http://sentry-test-external.io');
+  await MyTraceLight.startSpan({ name: 'ignored-click-listener', op: 'ui.interaction.click' }, async () => {
+    await fetch('http://mytracelight-test-external.io');
   });
 });
 

@@ -13,7 +13,7 @@
       "args": {
         // Get the current file's absolute path, chop off everything up to and including the repo's `packages`
         // directory, then split on `/` and take the first entry
-        "command": "echo '${file}' | sed s/'.*sentry-javascript\\/packages\\/'// | grep --extended-regexp --only-matching --max-count 1 '[^\\/]+' | head -1",
+        "command": "echo '${file}' | sed s/'.*mytracelight-javascript\\/packages\\/'// | grep --extended-regexp --only-matching --max-count 1 '[^\\/]+' | head -1",
         "cwd": "${workspaceFolder}",
         // normally `input` commands bring up a selector for the user, but given that there should only be one
         // choice here, this lets us skip the prompt
@@ -53,10 +53,10 @@
       "outputCapture": "std"
     },
 
-    // @sentry/nextjs - Run a specific integration test file
+    // @mytracelight/nextjs - Run a specific integration test file
     // Must have test file in currently active tab when hitting the play button, and must already have run `pnpm install` in test app directory
     {
-      "name": "Debug @sentry/nextjs integration tests - just open file",
+      "name": "Debug @mytracelight/nextjs integration tests - just open file",
       "type": "node",
       "cwd": "${workspaceFolder}/packages/nextjs",
       "request": "launch",

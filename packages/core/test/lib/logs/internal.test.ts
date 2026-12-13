@@ -94,7 +94,7 @@ describe('captureLogEvent', () => {
     // Mock getSdkMetadata to return SDK info
     vi.spyOn(client, 'getSdkMetadata').mockReturnValue({
       sdk: {
-        name: 'sentry.javascript.node',
+        name: 'mytracelight.javascript.node',
         version: '7.0.0',
       },
     });
@@ -104,7 +104,7 @@ describe('captureLogEvent', () => {
     const logAttributes = getLogBuffer(client)?.[0]?.attributes;
     expect(logAttributes).toEqual({
       'sentry.sdk.name': {
-        value: 'sentry.javascript.node',
+        value: 'mytracelight.javascript.node',
         type: 'string',
       },
       'sentry.sdk.version': {
@@ -264,7 +264,7 @@ describe('captureLogEvent', () => {
     const scope = new Scope();
     scope.setClient(client);
 
-    const parameterizedMessage = fmt`Hello ${'John'}, welcome to ${'Sentry'}`;
+    const parameterizedMessage = fmt`Hello ${'John'}, welcome to ${'MyTraceLight'}`;
 
     captureLogEvent({ level: 'info', message: parameterizedMessage }, scope);
 
@@ -279,7 +279,7 @@ describe('captureLogEvent', () => {
         type: 'string',
       },
       'sentry.message.parameter.1': {
-        value: 'Sentry',
+        value: 'MyTraceLight',
         type: 'string',
       },
       'sentry.timestamp.sequence': { value: expect.any(Number), type: 'integer' },
@@ -1158,7 +1158,7 @@ describe('captureLogEvent', () => {
     // Mock getSdkMetadata to return SDK info
     vi.spyOn(client, 'getSdkMetadata').mockReturnValue({
       sdk: {
-        name: 'sentry.javascript.node',
+        name: 'mytracelight.javascript.node',
         version: '7.0.0',
       },
     });
@@ -1196,7 +1196,7 @@ describe('captureLogEvent', () => {
         type: 'string',
       },
       'sentry.sdk.name': {
-        value: 'sentry.javascript.node',
+        value: 'mytracelight.javascript.node',
         type: 'string',
       },
       'sentry.sdk.version': {

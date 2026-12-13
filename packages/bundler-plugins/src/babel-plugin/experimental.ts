@@ -26,9 +26,9 @@
 
 /**
  * The following code is based on the FullStory Babel plugin, but has been modified to work
- * with Sentry products:
+ * with MyTraceLight products:
  *
- * - Added `sentry` to data properties, i.e `data-sentry-component`
+ * - Added `mytracelight` to data properties, i.e `data-mytracelight-component`
  * - Converted to TypeScript
  * - Code cleanups
  * - Highly modified to inject the data attributes into the root HTML elements of a component.
@@ -74,7 +74,7 @@ interface FragmentContext {
 
 interface AnnotationPluginPass extends PluginPass {
   opts: AnnotationOpts;
-  sentryFragmentContext?: FragmentContext;
+  mytracelightFragmentContext?: FragmentContext;
 }
 
 type AnnotationPlugin = PluginObj<AnnotationPluginPass>;
@@ -104,7 +104,7 @@ function createPlugin({ types: t }: typeof Babel): AnnotationPlugin {
       Program: {
         enter(path, state) {
           const fragmentContext = collectFragmentContext(path);
-          state.sentryFragmentContext = fragmentContext;
+          state.mytracelightFragmentContext = fragmentContext;
         },
       },
       FunctionDeclaration(path, state) {
@@ -193,12 +193,12 @@ function createJSXProcessingContext(
     componentName,
     attributeName: attributeNamesFromState(state),
     ignoredComponents: state.opts.ignoredComponents ?? [],
-    fragmentContext: state.sentryFragmentContext,
+    fragmentContext: state.mytracelightFragmentContext,
   };
 }
 
 /**
- * Processes the body of a function to add Sentry tracking attributes to JSX elements.
+ * Processes the body of a function to add MyTraceLight tracking attributes to JSX elements.
  * Handles various function body structures including direct JSX returns, conditional expressions,
  * and nested JSX elements.
  */
@@ -267,7 +267,7 @@ function functionBodyPushAttributes(context: JSXProcessingContext, path: Babel.N
 }
 
 /**
- * Recursively processes JSX elements to add Sentry tracking attributes.
+ * Recursively processes JSX elements to add MyTraceLight tracking attributes.
  * Handles both JSX elements and fragments, applying appropriate attributes
  * based on configuration and component context.
  */
@@ -317,7 +317,7 @@ function processJSX(context: JSXProcessingContext, jsxNode: Babel.NodePath): voi
 }
 
 /**
- * Applies Sentry tracking attributes to a JSX opening element.
+ * Applies MyTraceLight tracking attributes to a JSX opening element.
  * Adds component name, element name, and source file attributes while
  * respecting ignore lists and fragment detection.
  */
@@ -367,10 +367,10 @@ function applyAttributes(
 
 function attributeNamesFromState(state: AnnotationPluginPass): string {
   if (state.opts.native) {
-    return 'dataSentryComponent';
+    return 'dataMyTraceLightComponent';
   }
 
-  return 'data-sentry-component';
+  return 'data-mytracelight-component';
 }
 
 function collectFragmentContext(programPath: Babel.NodePath): FragmentContext {

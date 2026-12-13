@@ -1,20 +1,20 @@
-import type { ClientOptions, Options, Scope } from '@sentry/core';
-import type { ServerRuntimeOptions } from '@sentry/core/server';
+import type { ClientOptions, Options, Scope } from '@mytracelight/core';
+import type { ServerRuntimeOptions } from '@mytracelight/core/server';
 import type { NodeTransportOptions } from './transports';
 
 /**
- * Base options for the Sentry Node SDK.
+ * Base options for the MyTraceLight Node SDK.
  */
 export interface BaseNodeOptions extends ServerRuntimeOptions {
   /**
-   * Controls whether the SDK registers its own Sentry OpenTelemetry tracer provider.
+   * Controls whether the SDK registers its own MyTraceLight OpenTelemetry tracer provider.
    *
    * When `false` (the default for most SDKs), no tracer provider is set up. The SDK isolates scopes
    * with a native AsyncLocalStorage context strategy and still emits spans via its own
    * instrumentation, but spans created through `@opentelemetry/api` are not captured.
    *
-   * When `true`, the SDK registers its own `SentryTracerProvider` (and `SentryPropagator`) as the
-   * global OpenTelemetry tracer provider, so spans created through `@opentelemetry/api` become Sentry
+   * When `true`, the SDK registers its own `MyTraceLightTracerProvider` (and `MyTraceLightPropagator`) as the
+   * global OpenTelemetry tracer provider, so spans created through `@opentelemetry/api` become MyTraceLight
    * spans. This is the default for the Next.js and SvelteKit SDKs. If you run your own tracer provider,
    * keep this `false` so the SDK does not register a competing provider; note the SDK no longer feeds
    * spans into a user-owned provider, so those spans stay in your OpenTelemetry pipeline.
@@ -70,19 +70,19 @@ export interface BaseNodeOptions extends ServerRuntimeOptions {
 }
 
 /**
- * Configuration options for the Sentry Node SDK
- * @see @sentry/core Options for more information.
+ * Configuration options for the MyTraceLight Node SDK
+ * @see @mytracelight/core Options for more information.
  */
 export interface NodeOptions extends Options<NodeTransportOptions>, BaseNodeOptions {
   /**
-   * A URL to send this server's own envelopes to instead of the Sentry ingest URL. To serve the managed tunnel for the
+   * A URL to send this server's own envelopes to instead of the MyTraceLight ingest URL. To serve the managed tunnel for the
    * browser, use `serveTunnelIntegration`.
    */
   tunnel?: string;
 }
 
 /**
- * Configuration options for the Sentry Node SDK Client class
+ * Configuration options for the MyTraceLight Node SDK Client class
  * @see NodeClient for more information.
  */
 export interface NodeClientOptions extends ClientOptions<NodeTransportOptions>, BaseNodeOptions {}

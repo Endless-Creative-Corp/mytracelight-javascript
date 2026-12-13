@@ -1,18 +1,18 @@
 import { EventEmitter } from 'node:events';
-import type { Client, Span } from '@sentry/core';
-import type * as SentryCore from '@sentry/core';
-import { getActiveSpan } from '@sentry/core';
-import type * as SentryServerUtils from '@sentry/server-utils';
-import { subscribeDiagnosticsChannel } from '@sentry/server-utils';
+import type { Client, Span } from '@mytracelight/core';
+import type * as MyTraceLightCore from '@mytracelight/core';
+import { getActiveSpan } from '@mytracelight/core';
+import type * as MyTraceLightServerUtils from '@mytracelight/server-utils';
+import { subscribeDiagnosticsChannel } from '@mytracelight/server-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@sentry/core', async importOriginal => ({
-  ...(await importOriginal<typeof SentryCore>()),
+vi.mock('@mytracelight/core', async importOriginal => ({
+  ...(await importOriginal<typeof MyTraceLightCore>()),
   getActiveSpan: vi.fn(),
 }));
 
-vi.mock('@sentry/server-utils', async importOriginal => ({
-  ...(await importOriginal<typeof SentryServerUtils>()),
+vi.mock('@mytracelight/server-utils', async importOriginal => ({
+  ...(await importOriginal<typeof MyTraceLightServerUtils>()),
   subscribeDiagnosticsChannel: vi.fn(),
 }));
 

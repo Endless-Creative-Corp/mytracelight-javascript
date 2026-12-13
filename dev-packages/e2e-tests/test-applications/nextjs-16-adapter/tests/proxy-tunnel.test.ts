@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { HTTP_TARGET } from '@sentry/conventions/attributes';
-import { waitForStreamedSpan, waitForStreamedSpans } from '@sentry-internal/test-utils';
-import { getTunnelPath } from '@sentry/nextjs';
+import { waitForStreamedSpan, waitForStreamedSpans } from '@mytracelight-internal/test-utils';
+import { getTunnelPath } from '@mytracelight/nextjs';
 
 test('drops the `Next.request` root span of tunnel requests through the proxy', async ({ request }) => {
   // The callback never returns true, so this promise is deliberately left unsettled. The assertions read the array.

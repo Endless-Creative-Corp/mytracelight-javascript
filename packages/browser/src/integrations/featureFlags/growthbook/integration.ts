@@ -1,25 +1,25 @@
-import type { IntegrationFn } from '@sentry/core';
-import { growthbookIntegration as coreGrowthbookIntegration } from '@sentry/core';
+import type { IntegrationFn } from '@mytracelight/core';
+import { growthbookIntegration as coreGrowthbookIntegration } from '@mytracelight/core';
 import type { GrowthBookClass } from './types';
 
 /**
- * Sentry integration for capturing feature flag evaluations from GrowthBook.
+ * MyTraceLight integration for capturing feature flag evaluations from GrowthBook.
  *
  * See the feature flag documentation: https://develop.sentry.dev/sdk/expected-features/#feature-flags
  *
  * @example
  * ```
  * import { GrowthBook } from '@growthbook/growthbook';
- * import * as Sentry from '@sentry/browser';
+ * import * as MyTraceLight from '@mytracelight/browser';
  *
- * Sentry.init({
+ * MyTraceLight.init({
  *   dsn: '___PUBLIC_DSN___',
- *   integrations: [Sentry.growthbookIntegration({ growthbookClass: GrowthBook })],
+ *   integrations: [MyTraceLight.growthbookIntegration({ growthbookClass: GrowthBook })],
  * });
  *
  * const gb = new GrowthBook();
  * gb.isOn('my-feature');
- * Sentry.captureException(new Error('something went wrong'));
+ * MyTraceLight.captureException(new Error('something went wrong'));
  * ```
  */
 export const growthbookIntegration = (({ growthbookClass }: { growthbookClass: GrowthBookClass }) =>

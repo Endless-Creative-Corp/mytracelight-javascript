@@ -1,10 +1,10 @@
 {
-  "name": "@sentry/core",
+  "name": "@mytracelight/core",
   "version": "11.27.0",
-  "description": "Base implementation for all Sentry JavaScript SDKs",
-  "repository": "git://github.com/getsentry/sentry-javascript.git",
-  "homepage": "https://github.com/getsentry/sentry-javascript/tree/master/packages/core",
-  "author": "Sentry",
+  "description": "Base implementation for all MyTraceLight JavaScript SDKs",
+  "repository": "git://github.com/enrichoalkalas01/mytracelight-javascript.git",
+  "homepage": "https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/core",
+  "author": "MyTraceLight",
   "license": "MIT",
   "engines": {
     "node": ">=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0"
@@ -91,7 +91,7 @@
     "build:transpile": "rolldown -c rollup.npm.config.mjs",
     "build:types": "tsc -p tsconfig.types.json",
     "build:tarball": "pnpm pack",
-    "clean": "node ../../scripts/rm.mjs build coverage sentry-core-*.tgz",
+    "clean": "node ../../scripts/rm.mjs build coverage mytracelight-core-*.tgz",
     "lint:fix": "oxlint . --fix --type-aware",
     "lint": "oxlint . --type-aware",
     "lint:types": "oxlint src --type-aware --type-check",
@@ -102,7 +102,7 @@
   },
   "sideEffects": false,
   "devDependencies": {
-    "@sentry-internal/rollup-utils": "11.27.0",
+    "@mytracelight-internal/rollup-utils": "11.27.0",
     "zod": "^4.6.7"
   },
   "dependencies": {

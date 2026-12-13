@@ -9,7 +9,7 @@ import type { Event } from '../../../src/types/event';
 import { getDefaultTestClientOptions, TestClient } from '../../mocks/client';
 import { resetGlobals } from '../../testutils';
 
-const dsn = 'https://123@sentry.io/42';
+const dsn = 'https://123@mytracelight.my.id/42';
 
 describe('_INTERNAL_setDeferSegmentSpanCapture', () => {
   afterEach(() => {

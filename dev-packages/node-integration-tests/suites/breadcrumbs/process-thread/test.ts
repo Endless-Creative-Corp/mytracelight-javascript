@@ -1,4 +1,4 @@
-import type { Event } from '@sentry/core';
+import type { Event } from '@mytracelight/core';
 import { afterAll, describe, expect, test } from 'vitest';
 import { cleanupChildProcesses, createRunner } from '../../../utils/runner';
 
@@ -46,7 +46,7 @@ describe('should capture child process breadcrumbs and worker thread errors', ()
 
   test('ESM', async () => {
     await createRunner(__dirname, 'app.mjs')
-      .withMockSentryServer()
+      .withMockMyTraceLightServer()
       .expect({ event: WORKER_ERROR_EVENT as Event })
       .expect({ event: TEST_ERROR_EVENT as Event })
       .unordered()

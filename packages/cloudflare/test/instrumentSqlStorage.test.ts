@@ -1,6 +1,6 @@
 import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import * as sentryCore from '@sentry/core';
-import * as serverUtils from '@sentry/server-utils';
+import * as mytracelightCore from '@mytracelight/core';
+import * as serverUtils from '@mytracelight/server-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { instrumentSqlStorage } from '../src/instrumentations/instrumentSqlStorage';
 import { initTestClient, resetSdk } from './testUtils';
@@ -16,7 +16,7 @@ describe('instrumentSqlStorage', () => {
   });
 
   it('instruments exec with summary as span name and sanitized query as db.query.text', () => {
-    const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+    const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
     const mockSql = createMockSqlStorage();
     const instrumented = instrumentSqlStorage(mockSql);
 
@@ -40,7 +40,7 @@ describe('instrumentSqlStorage', () => {
   });
 
   it('sanitizes embedded literals in db.query.text', () => {
-    const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+    const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
     const mockSql = createMockSqlStorage();
     const instrumented = instrumentSqlStorage(mockSql);
 
@@ -73,7 +73,7 @@ describe('instrumentSqlStorage', () => {
   });
 
   it('tracks binding count in span attributes', () => {
-    const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+    const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
     const mockSql = createMockSqlStorage();
     const instrumented = instrumentSqlStorage(mockSql);
 
@@ -107,7 +107,7 @@ describe('instrumentSqlStorage', () => {
   });
 
   it('does not instrument non-exec properties', () => {
-    const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+    const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
     const mockSql = createMockSqlStorage();
     const instrumented = instrumentSqlStorage(mockSql);
 
@@ -141,7 +141,7 @@ describe('instrumentSqlStorage', () => {
   });
 
   it('creates a span for each exec call', () => {
-    const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+    const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
     const mockSql = createMockSqlStorage();
     const instrumented = instrumentSqlStorage(mockSql);
 
@@ -154,7 +154,7 @@ describe('instrumentSqlStorage', () => {
 
   describe('internal storage queries', () => {
     it('does not create a span for Cloudflare-internal queries', () => {
-      const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
       const mockCursor = createMockCursor();
       const mockSql = createMockSqlStorage(mockCursor);
       const instrumented = instrumentSqlStorage(mockSql);
@@ -292,7 +292,7 @@ describe('instrumentSqlStorage', () => {
 
   it('starts a span without sanitizing the query when tracing is not configured', () => {
     initTestClient();
-    const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+    const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
     const sanitizeSpy = vi.spyOn(serverUtils, 'sanitizeSqlQuery');
     const mockSql = createMockSqlStorage();
     const instrumented = instrumentSqlStorage(mockSql);
@@ -320,8 +320,8 @@ describe('instrumentSqlStorage', () => {
       const sanitizeSpy = vi.spyOn(serverUtils, 'sanitizeSqlQuery');
       const instrumented = instrumentSqlStorage(createMockSqlStorage());
 
-      sentryCore.startSpan({ name: 'parent' }, () => {
-        const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      mytracelightCore.startSpan({ name: 'parent' }, () => {
+        const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
 
         instrumented.exec('SELECT * FROM users WHERE id = ?', 42);
 
@@ -340,8 +340,8 @@ describe('instrumentSqlStorage', () => {
       const mockSql = createMockSqlStorage();
       const instrumented = instrumentSqlStorage(mockSql);
 
-      sentryCore.startSpan({ name: 'parent' }, () => {
-        const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      mytracelightCore.startSpan({ name: 'parent' }, () => {
+        const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
         const recordDroppedEventSpy = vi.spyOn(client, 'recordDroppedEvent');
 
         instrumented.exec('SELECT * FROM users WHERE id = ?', 42);
@@ -358,8 +358,8 @@ describe('instrumentSqlStorage', () => {
       const client = initTestClient({ tracesSampleRate: 0 });
       const instrumented = instrumentSqlStorage(createMockSqlStorage());
 
-      sentryCore.startSpan({ name: 'parent' }, () => {
-        const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      mytracelightCore.startSpan({ name: 'parent' }, () => {
+        const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
         const recordDroppedEventSpy = vi.spyOn(client, 'recordDroppedEvent');
 
         instrumented.exec('SELECT * FROM cf_agents_state WHERE id = ?', 'foo');
@@ -377,12 +377,12 @@ describe('instrumentSqlStorage', () => {
  * reimplementation of it.
  */
 function execCreatesSpan(query: string, allowlist?: Array<string | RegExp>): boolean {
-  const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+  const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
 
   if (allowlist) {
-    vi.spyOn(sentryCore, 'getClient').mockReturnValue({
+    vi.spyOn(mytracelightCore, 'getClient').mockReturnValue({
       getOptions: () => ({ durableObjectSqlSpanAllowlist: allowlist }),
-    } as unknown as ReturnType<typeof sentryCore.getClient>);
+    } as unknown as ReturnType<typeof mytracelightCore.getClient>);
   }
 
   const mockSql = createMockSqlStorage();

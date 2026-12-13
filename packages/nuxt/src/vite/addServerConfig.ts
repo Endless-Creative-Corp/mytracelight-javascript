@@ -3,11 +3,11 @@ import { basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { addNitroPlugin, addTemplate, createResolver } from '@nuxt/kit';
 import type { Nuxt } from '@nuxt/schema';
-import { consoleSandbox, debug, stringifyForCodeInjection } from '@sentry/core';
+import { consoleSandbox, debug, stringifyForCodeInjection } from '@mytracelight/core';
 import * as fs from 'fs';
 import type { Nitro } from 'nitropack';
 import type { InputPluginOption } from 'rollup';
-import type { SentryNuxtModuleOptions } from '../common/types';
+import type { MyTraceLightNuxtModuleOptions } from '../common/types';
 import { getNitroPublicFilePaths } from './publicFiles';
 import {
   addNitroBuildPlugin,
@@ -17,10 +17,10 @@ import {
   getFilenameFromNodeStartCommand,
   isCloudflarePreset,
   QUERY_END_INDICATOR,
-  removeSentryQueryFromPath,
-  SENTRY_REEXPORTED_FUNCTIONS,
-  SENTRY_WRAPPED_ENTRY,
-  SENTRY_WRAPPED_FUNCTIONS,
+  removeMyTraceLightQueryFromPath,
+  MYTRACELIGHT_REEXPORTED_FUNCTIONS,
+  MYTRACELIGHT_WRAPPED_ENTRY,
+  MYTRACELIGHT_WRAPPED_FUNCTIONS,
   SERVER_CONFIG_FILENAME,
   toResolvablePath,
 } from './utils';
@@ -36,12 +36,12 @@ function isServerConfigFile(sourcePath: string, resolvedPath: string): boolean {
 }
 
 /**
- *  Adds the `sentry.server.config.ts` file as `sentry.server.config.mjs` to the `.output` directory to be able to reference this file in the node --import option.
+ *  Adds the `mytracelight.server.config.ts` file as `mytracelight.server.config.mjs` to the `.output` directory to be able to reference this file in the node --import option.
  *
- *  By adding a Rollup plugin to the Nitro Rollup options, the Sentry server config is transpiled and emitted to the server build.
+ *  By adding a Rollup plugin to the Nitro Rollup options, the MyTraceLight server config is transpiled and emitted to the server build.
  */
 export function addServerConfigToBuild(
-  moduleOptions: SentryNuxtModuleOptions,
+  moduleOptions: MyTraceLightNuxtModuleOptions,
   nitro: Nitro,
   serverConfigFile: string,
 ): void {
@@ -49,11 +49,11 @@ export function addServerConfigToBuild(
 }
 
 /**
- *  Adds the Sentry server config import at the top of the server entry file to load the SDK on the server.
+ *  Adds the MyTraceLight server config import at the top of the server entry file to load the SDK on the server.
  *  This is necessary for environments where modifying the node option `--import` is not possible.
  *  However, only limited tracing instrumentation is supported when doing this.
  */
-export function addSentryTopImport(moduleOptions: SentryNuxtModuleOptions, nitro: Nitro): void {
+export function addMyTraceLightTopImport(moduleOptions: MyTraceLightNuxtModuleOptions, nitro: Nitro): void {
   nitro.hooks.hook('close', async () => {
     const fileNameFromCommand =
       nitro.options.commands.preview && getFilenameFromNodeStartCommand(nitro.options.commands.preview);
@@ -79,7 +79,7 @@ export function addSentryTopImport(moduleOptions: SentryNuxtModuleOptions, nitro
         fs.writeFile(entryFilePath, updatedContent, 'utf8', () => {
           if (moduleOptions.debug) {
             console.log(
-              `[Sentry] Successfully added the Sentry import to the server entry file "\`${entryFilePath}\`"`,
+              `[MyTraceLight] Successfully added the MyTraceLight import to the server entry file "\`${entryFilePath}\`"`,
             );
           }
         });
@@ -87,7 +87,7 @@ export function addSentryTopImport(moduleOptions: SentryNuxtModuleOptions, nitro
     } catch (err) {
       if (moduleOptions.debug) {
         console.warn(
-          `[Sentry] An error occurred when trying to add the Sentry import to the server entry file "\`${entryFilePath}\`":`,
+          `[MyTraceLight] An error occurred when trying to add the MyTraceLight import to the server entry file "\`${entryFilePath}\`":`,
           err,
         );
       }
@@ -96,11 +96,11 @@ export function addSentryTopImport(moduleOptions: SentryNuxtModuleOptions, nitro
 }
 
 /**
- * Registers a Nitro plugin that statically imports the Sentry server config, so the SDK initializes
+ * Registers a Nitro plugin that statically imports the MyTraceLight server config, so the SDK initializes
  * at server startup without a `node --import` preload.
  *
  * On a Cloudflare preset, it removes the plugin again. It warns then only when the app has no
- * `sentry.cloudflare.config` file (`hasCloudflareOptionsFile`), because an app with both files can build for Node and
+ * `mytracelight.cloudflare.config` file (`hasCloudflareOptionsFile`), because an app with both files can build for Node and
  * for Cloudflare.
  */
 export function addServerConfigPlugin(
@@ -118,7 +118,7 @@ export function addServerConfigPlugin(
   const runtimeFlagsTemplate = addRuntimeFlagsTemplate(() => publicFilePaths);
 
   const configPluginTemplate = addTemplate({
-    filename: 'sentry-server-config-plugin.mjs',
+    filename: 'mytracelight-server-config-plugin.mjs',
     write: true,
     getContents: () =>
       `import ${stringifyForCodeInjection(runtimeFlagsTemplate.dst)};\nimport ${stringifyForCodeInjection(configPath)};\nexport default () => {};\n`,
@@ -127,7 +127,7 @@ export function addServerConfigPlugin(
   addNitroPlugin(configPluginTemplate.dst);
 
   // Nitro v2 treeshakes side-effect-only imports outside its runtime dir, which would silently drop
-  // the top-level `Sentry.init` and the flag assignments.
+  // the top-level `MyTraceLight.init` and the flag assignments.
   // Nitro v3 dropped the option and keeps both.
   if (isLegacyNitro) {
     nuxt.options.nitro.moduleSideEffects = [
@@ -145,7 +145,7 @@ export function addServerConfigPlugin(
       return;
     }
 
-    // Front the config plugin so `Sentry.init` evaluates before plugins registered by other Nuxt
+    // Front the config plugin so `MyTraceLight.init` evaluates before plugins registered by other Nuxt
     // modules (Nitro appends scanned user plugins after the configured ones anyway).
     const plugins = nitroConfig.plugins ?? [];
     nitroConfig.plugins = [configPluginTemplate.dst, ...plugins.filter(plugin => plugin !== configPluginTemplate.dst)];
@@ -161,7 +161,7 @@ export function addServerConfigPlugin(
     }
   });
 
-  // On Cloudflare `withSentry` sets up the SDK with the options of `sentry.cloudflare.config.ts`; the Node SDK config
+  // On Cloudflare `withMyTraceLight` sets up the SDK with the options of `mytracelight.cloudflare.config.ts`; the Node SDK config
   // must not end up in the worker bundle. `nitro.options.preset` is resolved here.
   nuxt.hook('nitro:init', nitro => {
     if (nuxt.options._prepare || !isCloudflarePreset(nitro.options.preset)) {
@@ -174,7 +174,7 @@ export function addServerConfigPlugin(
     }
     consoleSandbox(() => {
       console.warn(
-        `[Sentry] Found \`${basename(configPath)}\`, but the Nitro preset targets Cloudflare, where this file is not used. Set up the SDK in \`sentry.cloudflare.config.ts\` instead: https://docs.sentry.io/platforms/javascript/guides/nuxt/install/cloudflare-workers/`,
+        `[MyTraceLight] Found \`${basename(configPath)}\`, but the Nitro preset targets Cloudflare, where this file is not used. Set up the SDK in \`mytracelight.cloudflare.config.ts\` instead: https://docs.mytracelight.my.id/platforms/javascript/guides/nuxt/install/cloudflare-workers/`,
       );
     });
   });
@@ -192,10 +192,10 @@ export function addServerConfigShimWithWarning(nitro: Nitro): void {
 
     const shimPath = createResolver(nitro.options.output.serverDir).resolve(`${SERVER_CONFIG_FILENAME}.mjs`);
     const contents = [
-      '// Generated by @sentry/nuxt.',
-      '// The Sentry server config is bundled into the server build and initializes automatically.',
-      '// This file only keeps existing `node --import ./.output/server/sentry.server.config.mjs` commands working.',
-      "console.warn('[Sentry] The `--import` flag for the Sentry server config is no longer needed and should be removed.');",
+      '// Generated by @mytracelight/nuxt.',
+      '// The MyTraceLight server config is bundled into the server build and initializes automatically.',
+      '// This file only keeps existing `node --import ./.output/server/mytracelight.server.config.mjs` commands working.',
+      "console.warn('[MyTraceLight] The `--import` flag for the MyTraceLight server config is no longer needed and should be removed.');",
       '',
     ].join('\n');
 
@@ -204,7 +204,7 @@ export function addServerConfigShimWithWarning(nitro: Nitro): void {
     } catch (error) {
       // A missing shim breaks `node --import` start commands, so always warn (`debug` is off at build time).
       consoleSandbox(() => {
-        console.warn(`[Sentry] Could not write the \`--import\` compatibility shim to ${shimPath}`, error);
+        console.warn(`[MyTraceLight] Could not write the \`--import\` compatibility shim to ${shimPath}`, error);
       });
     }
   });
@@ -212,16 +212,16 @@ export function addServerConfigShimWithWarning(nitro: Nitro): void {
 
 /**
  * This function modifies the Rollup configuration to include a plugin that wraps the entry file with a dynamic import (`import()`)
- * and adds the Sentry server config with the static `import` declaration.
+ * and adds the MyTraceLight server config with the static `import` declaration.
  *
- * With this, the Sentry server config can be loaded before all other modules of the application.
+ * With this, the MyTraceLight server config can be loaded before all other modules of the application.
  * See: https://nodejs.org/api/module.html#enabling
  */
 export function addDynamicImportEntryFileWrapper(
   nitro: Nitro,
   serverConfigFile: string,
-  moduleOptions: Omit<SentryNuxtModuleOptions, 'experimental_entrypointWrappedFunctions'> &
-    Required<Pick<SentryNuxtModuleOptions, 'experimental_entrypointWrappedFunctions'>>,
+  moduleOptions: Omit<MyTraceLightNuxtModuleOptions, 'experimental_entrypointWrappedFunctions'> &
+    Required<Pick<MyTraceLightNuxtModuleOptions, 'experimental_entrypointWrappedFunctions'>>,
 ): void {
   if (!nitro.options.rollupConfig) {
     nitro.options.rollupConfig = { output: {} };
@@ -236,7 +236,7 @@ export function addDynamicImportEntryFileWrapper(
 
   nitro.options.rollupConfig.plugins.push(
     wrapEntryWithDynamicImport({
-      resolvedSentryConfigPath: createResolver(nitro.options.rootDir).resolve(serverConfigFile),
+      resolvedMyTraceLightConfigPath: createResolver(nitro.options.rootDir).resolve(serverConfigFile),
       // oxlint-disable-next-line typescript/no-deprecated -- supported until removal
       experimental_entrypointWrappedFunctions: moduleOptions.experimental_entrypointWrappedFunctions,
     }),
@@ -244,20 +244,20 @@ export function addDynamicImportEntryFileWrapper(
 }
 
 /**
- * Rollup plugin to include the Sentry server configuration file to the server build output.
+ * Rollup plugin to include the MyTraceLight server configuration file to the server build output.
  */
 function injectServerConfigPlugin(nitro: Nitro, serverConfigFile: string, isDebug?: boolean): InputPluginOption {
-  const filePrefix = '\0virtual:sentry-server-config:';
+  const filePrefix = '\0virtual:mytracelight-server-config:';
 
   return {
-    name: 'rollup-plugin-inject-sentry-server-config',
+    name: 'rollup-plugin-inject-mytracelight-server-config',
 
     buildStart() {
       const configPath = createResolver(nitro.options.rootDir).resolve(serverConfigFile);
 
       if (!existsSync(configPath)) {
         if (isDebug) {
-          debug.log(`[Sentry] Sentry server config file not found: ${configPath}`);
+          debug.log(`[MyTraceLight] MyTraceLight server config file not found: ${configPath}`);
         }
         return;
       }
@@ -283,18 +283,18 @@ function injectServerConfigPlugin(nitro: Nitro, serverConfigFile: string, isDebu
 }
 
 /**
- * A Rollup plugin which wraps the server entry with a dynamic `import()`. This makes it possible to initialize Sentry first
+ * A Rollup plugin which wraps the server entry with a dynamic `import()`. This makes it possible to initialize MyTraceLight first
  * by using a regular `import` and load the server after that.
  * This also works with serverless `handler` functions, as it re-exports the `handler`.
  *
  * Only exported for testing.
  */
 export function wrapEntryWithDynamicImport({
-  resolvedSentryConfigPath,
+  resolvedMyTraceLightConfigPath,
   experimental_entrypointWrappedFunctions,
   debug,
 }: {
-  resolvedSentryConfigPath: string;
+  resolvedMyTraceLightConfigPath: string;
   experimental_entrypointWrappedFunctions: string[];
   debug?: boolean;
 }): InputPluginOption {
@@ -305,7 +305,7 @@ export function wrapEntryWithDynamicImport({
   const resolutionIdPrefix = '\0raw';
 
   return {
-    name: 'sentry-wrap-entry-with-dynamic-import',
+    name: 'mytracelight-wrap-entry-with-dynamic-import',
     async resolveId(source, importer, options) {
       // `load()` emits `file://` specifiers because Node's ESM loader rejects bare Windows paths,
       // but Rollup's resolver only understands filesystem paths.
@@ -315,14 +315,14 @@ export function wrapEntryWithDynamicImport({
       }
       const { path: normalizedSource, wasFileUrl } = resolvable;
 
-      if (isServerConfigFile(normalizedSource, resolvedSentryConfigPath)) {
+      if (isServerConfigFile(normalizedSource, resolvedMyTraceLightConfigPath)) {
         return { id: normalizedSource, moduleSideEffects: true };
       }
 
       if (
         options.isEntry &&
         normalizedSource.includes('.mjs') &&
-        !normalizedSource.includes(`.mjs${SENTRY_WRAPPED_ENTRY}`)
+        !normalizedSource.includes(`.mjs${MYTRACELIGHT_WRAPPED_ENTRY}`)
       ) {
         const resolution = await this.resolve(normalizedSource, importer, options);
 
@@ -334,11 +334,11 @@ export function wrapEntryWithDynamicImport({
         moduleInfo.moduleSideEffects = true;
 
         // The enclosing `if` already checks for the suffix in `source`, but a check in `resolution.id` is needed as well to prevent multiple attachment of the suffix
-        return resolution.id.includes(`.mjs${SENTRY_WRAPPED_ENTRY}`)
+        return resolution.id.includes(`.mjs${MYTRACELIGHT_WRAPPED_ENTRY}`)
           ? resolution.id
           : `${resolutionIdPrefix}${resolution.id
               // Concatenates the query params to mark the file (also attaches names of re-exports - this is needed for serverless functions to re-export the handler)
-              .concat(SENTRY_WRAPPED_ENTRY)
+              .concat(MYTRACELIGHT_WRAPPED_ENTRY)
               .concat(
                 constructWrappedFunctionExportQuery(
                   moduleInfo.exportedBindings,
@@ -350,7 +350,7 @@ export function wrapEntryWithDynamicImport({
       }
 
       // Pass isEntry:false to avoid re-entering the isEntry branch and double-wrapping
-      // (normalizedSource strips the SENTRY_WRAPPED_ENTRY query suffix).
+      // (normalizedSource strips the MYTRACELIGHT_WRAPPED_ENTRY query suffix).
       if (wasFileUrl) {
         const resolved = await this.resolve(normalizedSource, importer, { ...options, isEntry: false });
         if (resolved) return resolved;
@@ -360,20 +360,20 @@ export function wrapEntryWithDynamicImport({
       return null;
     },
     load(id: string) {
-      if (id.includes(`.mjs${SENTRY_WRAPPED_ENTRY}`)) {
-        const entryId = removeSentryQueryFromPath(id).slice(resolutionIdPrefix.length);
+      if (id.includes(`.mjs${MYTRACELIGHT_WRAPPED_ENTRY}`)) {
+        const entryId = removeMyTraceLightQueryFromPath(id).slice(resolutionIdPrefix.length);
         const entryIdUrl = pathToFileURL(entryId).href;
-        const configUrl = pathToFileURL(resolvedSentryConfigPath).href;
+        const configUrl = pathToFileURL(resolvedMyTraceLightConfigPath).href;
 
         // Use entryIdUrl so Node's runtime ESM loader receives file:// on Windows; Rollup normalizes it in resolveId.
         // Mostly useful for serverless `handler` functions
         const reExportedFunctions =
-          id.includes(SENTRY_WRAPPED_FUNCTIONS) || id.includes(SENTRY_REEXPORTED_FUNCTIONS)
+          id.includes(MYTRACELIGHT_WRAPPED_FUNCTIONS) || id.includes(MYTRACELIGHT_REEXPORTED_FUNCTIONS)
             ? constructFunctionReExport(id, entryIdUrl)
             : '';
 
         return (
-          // Regular `import` of the Sentry config
+          // Regular `import` of the MyTraceLight config
           `import ${stringifyForCodeInjection(configUrl)};\n` +
           // Dynamic `import()` for the previous, actual entry point.
           // `import()` can be used for any code that should be run after the hooks are registered (https://nodejs.org/api/module.html#enabling)

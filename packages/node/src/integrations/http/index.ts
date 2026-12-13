@@ -1,5 +1,5 @@
 import type { ClientRequest, RequestOptions } from 'node:http';
-import type { Span } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
 import { URL_FULL } from '@sentry/conventions/attributes';
 import {
   defineIntegration,
@@ -7,22 +7,22 @@ import {
   hasSpansEnabled,
   hasSpanStreamingEnabled,
   stripDataUrlContent,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import type {
   AssertTrue,
   CheckServerRequestOptions,
   HttpIncomingMessage,
   HttpServerResponse,
   ServerRequestOptions,
-} from '@sentry/core/server';
-import { getRequestUrlFromClientRequest } from '@sentry/core/server';
+} from '@mytracelight/core/server';
+import { getRequestUrlFromClientRequest } from '@mytracelight/core/server';
 import type { NodeClient } from '../../sdk/client';
 import type { HttpServerIntegrationOptions } from './httpServerIntegration';
 import { httpServerIntegration } from './httpServerIntegration';
 import type { HttpServerSpansIntegrationOptions } from './httpServerSpansIntegration';
 import { httpServerSpansIntegration } from './httpServerSpansIntegration';
-import type { OutgoingHttpRequestInstrumentationOptions } from './SentryHttpInstrumentation';
-import { instrumentHttpOutgoingRequests } from './SentryHttpInstrumentation';
+import type { OutgoingHttpRequestInstrumentationOptions } from './MyTraceLightHttpInstrumentation';
+import { instrumentHttpOutgoingRequests } from './MyTraceLightHttpInstrumentation';
 
 const INTEGRATION_NAME = 'Http' as const;
 
@@ -36,7 +36,7 @@ interface HttpOptions extends HttpServerIntegrationOptions, HttpServerSpansInteg
   /**
    * If set to false, do not emit any spans.
    * This will ensure that the default HttpInstrumentation from OpenTelemetry is not setup,
-   * only the Sentry-specific instrumentation for request isolation is applied.
+   * only the MyTraceLight-specific instrumentation for request isolation is applied.
    *
    * Defaults to `true` when tracing is enabled.
    */
@@ -45,9 +45,9 @@ interface HttpOptions extends HttpServerIntegrationOptions, HttpServerSpansInteg
   /**
    * Whether to inject trace propagation headers (sentry-trace, baggage, traceparent) into outgoing HTTP requests.
    *
-   * When set to `false`, Sentry will not inject any trace propagation headers, but will still create breadcrumbs
+   * When set to `false`, MyTraceLight will not inject any trace propagation headers, but will still create breadcrumbs
    * (if `breadcrumbs` is enabled). This is useful when you run your own OpenTelemetry `HttpInstrumentation` and
-   * want to avoid duplicate trace headers being injected by both Sentry and OpenTelemetry.
+   * want to avoid duplicate trace headers being injected by both MyTraceLight and OpenTelemetry.
    *
    * @default `true`
    */
@@ -168,7 +168,7 @@ export const httpIntegration = /* @__PURE__ */ defineIntegration((options: HttpO
         outgoingRequestApplyCustomAttributes: options.outgoingRequestApplyCustomAttributes,
       };
 
-      // This is Sentry-specific instrumentation for outgoing request
+      // This is MyTraceLight-specific instrumentation for outgoing request
       // breadcrumbs & trace propagation. It uses the diagnostic channels on
       // node versions that support it, falling back to monkey-patching when
       // needed.

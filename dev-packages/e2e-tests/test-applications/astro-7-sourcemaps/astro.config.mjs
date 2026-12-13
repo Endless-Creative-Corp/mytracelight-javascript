@@ -1,15 +1,15 @@
 import node from '@astrojs/node';
-import sentry from '@sentry/astro/integration';
+import mytracelight from '@mytracelight/astro/integration';
 import { defineConfig } from 'astro/config';
 import * as fs from 'node:fs';
 
 const isStatic = process.env.E2E_ASTRO_OUTPUT === 'static';
 const noUpload = !!process.env.E2E_NO_UPLOAD;
-// `manual-upload`: Sentry uploads nothing and keeps the maps it turned on, for an upload with the CLI.
-// `delete-all`: the app turns source maps on itself, and Sentry removes them.
+// `manual-upload`: MyTraceLight uploads nothing and keeps the maps it turned on, for an upload with the CLI.
+// `delete-all`: the app turns source maps on itself, and MyTraceLight removes them.
 const variant = process.env.E2E_VARIANT;
 
-// Records the source maps each environment made, before the Sentry plugin removes them in its
+// Records the source maps each environment made, before the MyTraceLight plugin removes them in its
 // `generateBundle` with `order: 'post'`. Rolldown emits no map for chunks without mappable source
 // (e.g. virtual modules or its runtime), so their debug IDs can't be uploaded.
 function recordSourceMaps() {
@@ -44,8 +44,8 @@ const ssrRoute = {
 
 export default defineConfig({
   integrations: [
-    sentry({
-      sentryUrl: 'http://localhost:3032',
+    mytracelight({
+      mytracelightUrl: 'http://localhost:3032',
       authToken: noUpload ? undefined : 'fake-auth-token',
       org: 'test-org',
       project: 'test-project',

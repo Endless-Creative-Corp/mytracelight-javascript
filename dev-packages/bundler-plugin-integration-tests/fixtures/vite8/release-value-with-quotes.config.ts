@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
-import { sentryVitePlugin } from "@sentry/bundler-plugins/vite";
-import { sentryConfig } from "../configs/release-value-with-quotes.config.js";
+import { mytracelightVitePlugin } from "@mytracelight/bundler-plugins/vite";
+import { mytracelightConfig } from "../configs/release-value-with-quotes.config.js";
 
 export default defineConfig({
   build: {
@@ -13,5 +13,5 @@ export default defineConfig({
       },
     },
   },
-  plugins: [sentryVitePlugin(sentryConfig)],
+  plugins: [mytracelightVitePlugin(mytracelightConfig)],
 });

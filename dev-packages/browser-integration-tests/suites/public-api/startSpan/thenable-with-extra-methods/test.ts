@@ -1,11 +1,11 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipTracingTest } from '../../../../utils/helpers';
 import { waitForStreamedSpan } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest('preserves extra methods on real jQuery jqXHR objects', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('preserves extra methods on real jQuery jqXHR objects', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
   const spanPromise = waitForStreamedSpan(page, span => span.name === 'test-jqxhr');
 
@@ -30,7 +30,7 @@ sentryTest('preserves extra methods on real jQuery jqXHR objects', async ({ getL
   expect(span.is_segment).toBe(true);
 });
 
-sentryTest('aborted request rejects promise correctly', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('aborted request rejects promise correctly', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
   await page.goto(url);
 

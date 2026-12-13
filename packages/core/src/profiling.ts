@@ -14,15 +14,15 @@ function isProfilingIntegrationWithProfiler(
   );
 }
 /**
- * Starts a manually controlled Sentry profiling session.
+ * Starts a manually controlled MyTraceLight profiling session.
  *
  * Profiling starts only when the profiling integration sampled the current session and `profileLifecycle` is set to `manual`.
- * While running, the profiler periodically sends profile chunks to Sentry until `stopProfiler()` is called.
+ * While running, the profiler periodically sends profile chunks to MyTraceLight until `stopProfiler()` is called.
  */
 function startProfiler(): void {
   const client = getClient();
   if (!client) {
-    DEBUG_BUILD && debug.warn('No Sentry client available, profiling is not started');
+    DEBUG_BUILD && debug.warn('No MyTraceLight client available, profiling is not started');
     return;
   }
 
@@ -42,15 +42,15 @@ function startProfiler(): void {
 }
 
 /**
- * Stops a manually controlled Sentry profiling session.
+ * Stops a manually controlled MyTraceLight profiling session.
  *
- * If a manual profiling session is running, stops the profiler and sends the currently collected profile chunk to Sentry.
+ * If a manual profiling session is running, stops the profiler and sends the currently collected profile chunk to MyTraceLight.
  * Calls are ignored when using the trace lifecycle or when no profiling session is running.
  */
 function stopProfiler(): void {
   const client = getClient();
   if (!client) {
-    DEBUG_BUILD && debug.warn('No Sentry client available, profiling is not started');
+    DEBUG_BUILD && debug.warn('No MyTraceLight client available, profiling is not started');
     return;
   }
 
@@ -71,7 +71,7 @@ function stopProfiler(): void {
 /**
  * Profiler namespace for controlling the profiler in 'manual' mode.
  *
- * Requires the `nodeProfilingIntegration` from the `@sentry/profiling-node` package.
+ * Requires the `nodeProfilingIntegration` from the `@mytracelight/profiling-node` package.
  */
 export const profiler: Profiler = {
   startProfiler,

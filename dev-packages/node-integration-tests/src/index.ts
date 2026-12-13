@@ -1,4 +1,4 @@
-import type { BaseTransportOptions, Envelope, Transport, TransportMakeRequestResponse } from '@sentry/core';
+import type { BaseTransportOptions, Envelope, Transport, TransportMakeRequestResponse } from '@mytracelight/core';
 import type { Express } from 'express';
 import type { ServerResponse } from 'http';
 import type { AddressInfo } from 'net';
@@ -8,7 +8,7 @@ export * from './mocks/google';
 export * from './mocks/openai';
 
 /**
- * Mirror the feature flag limits in `@sentry/core`.
+ * Mirror the feature flag limits in `@mytracelight/core`.
  */
 export const FLAG_BUFFER_SIZE = 100;
 export const MAX_FLAGS_PER_SPAN = 10;
@@ -62,7 +62,7 @@ export interface MockServer {
  * Starts `app` on a random port, for scenarios that point a client at a mock API.
  *
  * Takes the app rather than creating it, so this module never loads `express` itself: instrument
- * files import it before `Sentry.init()`, and loading express there would keep it from being
+ * files import it before `MyTraceLight.init()`, and loading express there would keep it from being
  * instrumented.
  */
 export function startMockServer(app: Pick<Express, 'listen'>): Promise<MockServer> {

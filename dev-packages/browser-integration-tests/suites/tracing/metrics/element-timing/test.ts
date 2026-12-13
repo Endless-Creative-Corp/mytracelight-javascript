@@ -1,10 +1,10 @@
 import type { Page, Route } from '@playwright/test';
 import { expect } from '@playwright/test';
-import type { SerializedMetric } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
+import type { SerializedMetric } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { shouldSkipMetricsTest, shouldSkipTracingTest, waitForMetrics } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest() || shouldSkipMetricsTest());
+mytracelightTest.skip(shouldSkipTracingTest() || shouldSkipMetricsTest());
 
 function getIdentifier(m: SerializedMetric): unknown {
   return m.attributes?.['ui.element.identifier']?.value;
@@ -14,11 +14,11 @@ function getPaintType(m: SerializedMetric): unknown {
   return m.attributes?.['ui.element.paint_type']?.value;
 }
 
-sentryTest(
+mytracelightTest(
   'emits element timing metrics for elements rendered during pageload',
   async ({ getLocalTestUrl, page, browserName }) => {
     if (browserName === 'webkit') {
-      sentryTest.skip();
+      mytracelightTest.skip();
     }
 
     serveAssets(page);
@@ -76,9 +76,9 @@ sentryTest(
   },
 );
 
-sentryTest('emits element timing metrics after navigation', async ({ getLocalTestUrl, page, browserName }) => {
+mytracelightTest('emits element timing metrics after navigation', async ({ getLocalTestUrl, page, browserName }) => {
   if (browserName === 'webkit') {
-    sentryTest.skip();
+    mytracelightTest.skip();
   }
 
   serveAssets(page);
@@ -118,14 +118,14 @@ function serveAssets(page: Page) {
   page.route(/image-(fast|lazy|navigation|click)\.png/, async (route: Route) => {
     await new Promise(resolve => setTimeout(resolve, 100));
     return route.fulfill({
-      path: `${__dirname}/assets/sentry-logo-600x179.png`,
+      path: `${__dirname}/assets/mytracelight-logo-600x179.png`,
     });
   });
 
   page.route('**/image-slow.png', async (route: Route) => {
     await new Promise(resolve => setTimeout(resolve, 1500));
     return route.fulfill({
-      path: `${__dirname}/assets/sentry-logo-600x179.png`,
+      path: `${__dirname}/assets/mytracelight-logo-600x179.png`,
     });
   });
 }

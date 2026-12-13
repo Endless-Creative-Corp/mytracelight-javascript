@@ -8,7 +8,7 @@ import {
 
 describe('http constants', () => {
   it('LOG_PREFIX is the expected string', () => {
-    expect(LOG_PREFIX).toBe('@sentry/instrumentation-http');
+    expect(LOG_PREFIX).toBe('@mytracelight/instrumentation-http');
   });
 
   it('HTTP_ON_CLIENT_REQUEST is the diagnostics-channel name', () => {

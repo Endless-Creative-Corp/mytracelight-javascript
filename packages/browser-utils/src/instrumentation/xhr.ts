@@ -1,8 +1,8 @@
-import { addHandler, isString, maybeInstrument, timestampInSeconds, triggerHandlers } from '@sentry/core';
-import type { HandlerDataXhr, SentryWrappedXMLHttpRequest } from '../types';
+import { addHandler, isString, maybeInstrument, timestampInSeconds, triggerHandlers } from '@mytracelight/core';
+import type { HandlerDataXhr, MyTraceLightWrappedXMLHttpRequest } from '../types';
 import { WINDOW } from '../types';
 
-export const SENTRY_XHR_DATA_KEY = '__sentry_xhr_v3__';
+export const MYTRACELIGHT_XHR_DATA_KEY = '__sentry_xhr_v3__';
 
 type WindowWithXhr = Window & { XMLHttpRequest?: typeof XMLHttpRequest };
 
@@ -32,12 +32,12 @@ export function instrumentXHR(): void {
   xhrproto.open = new Proxy(xhrproto.open, {
     apply(
       originalOpen,
-      xhrOpenThisArg: XMLHttpRequest & SentryWrappedXMLHttpRequest,
+      xhrOpenThisArg: XMLHttpRequest & MyTraceLightWrappedXMLHttpRequest,
       xhrOpenArgArray:
         | [method: string, url: string | URL]
         | [method: string, url: string | URL, async: boolean, username?: string | null, password?: string | null],
     ) {
-      // NOTE: If you are a Sentry user, and you are seeing this stack frame,
+      // NOTE: If you are a MyTraceLight user, and you are seeing this stack frame,
       //       it means the error, that was caused by your XHR call did not
       //       have a stack trace. If you are using HttpClient integration,
       //       this is the expected behavior, as we are using this virtual error to capture
@@ -55,20 +55,20 @@ export function instrumentXHR(): void {
         return originalOpen.apply(xhrOpenThisArg, xhrOpenArgArray);
       }
 
-      xhrOpenThisArg[SENTRY_XHR_DATA_KEY] = {
+      xhrOpenThisArg[MYTRACELIGHT_XHR_DATA_KEY] = {
         method,
         url,
         request_headers: {},
       };
 
-      // if Sentry key appears in URL, don't capture it as a request
+      // if MyTraceLight key appears in URL, don't capture it as a request
       if (method === 'POST' && url.match(/sentry_key/)) {
         xhrOpenThisArg.__sentry_own_request__ = true;
       }
 
       const onreadystatechangeHandler: () => void = () => {
         // For whatever reason, this is not the same instance here as from the outer method
-        const xhrInfo = xhrOpenThisArg[SENTRY_XHR_DATA_KEY];
+        const xhrInfo = xhrOpenThisArg[MYTRACELIGHT_XHR_DATA_KEY];
 
         if (!xhrInfo) {
           return;
@@ -119,12 +119,12 @@ export function instrumentXHR(): void {
       xhrOpenThisArg.setRequestHeader = new Proxy(xhrOpenThisArg.setRequestHeader, {
         apply(
           originalSetRequestHeader,
-          setRequestHeaderThisArg: SentryWrappedXMLHttpRequest,
+          setRequestHeaderThisArg: MyTraceLightWrappedXMLHttpRequest,
           setRequestHeaderArgArray: unknown[],
         ) {
           const [header, value] = setRequestHeaderArgArray;
 
-          const xhrInfo = setRequestHeaderThisArg[SENTRY_XHR_DATA_KEY];
+          const xhrInfo = setRequestHeaderThisArg[MYTRACELIGHT_XHR_DATA_KEY];
 
           if (xhrInfo && isString(header) && isString(value)) {
             xhrInfo.request_headers[header.toLowerCase()] = value;
@@ -140,15 +140,15 @@ export function instrumentXHR(): void {
 
   // eslint-disable-next-line @typescript-eslint/unbound-method
   xhrproto.send = new Proxy(xhrproto.send, {
-    apply(originalSend, sendThisArg: XMLHttpRequest & SentryWrappedXMLHttpRequest, sendArgArray: unknown[]) {
-      const sentryXhrData = sendThisArg[SENTRY_XHR_DATA_KEY];
+    apply(originalSend, sendThisArg: XMLHttpRequest & MyTraceLightWrappedXMLHttpRequest, sendArgArray: unknown[]) {
+      const mytracelightXhrData = sendThisArg[MYTRACELIGHT_XHR_DATA_KEY];
 
-      if (!sentryXhrData) {
+      if (!mytracelightXhrData) {
         return originalSend.apply(sendThisArg, sendArgArray);
       }
 
       if (sendArgArray[0] !== undefined) {
-        sentryXhrData.body = sendArgArray[0];
+        mytracelightXhrData.body = sendArgArray[0];
       }
 
       const handlerData: HandlerDataXhr = {

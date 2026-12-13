@@ -1,1 +1,1 @@
-Sentry.captureMessage('test');
+MyTraceLight.captureMessage('test');

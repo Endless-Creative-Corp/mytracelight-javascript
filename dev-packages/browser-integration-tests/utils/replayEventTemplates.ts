@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
 import { expect } from '@playwright/test';
-import { SDK_VERSION } from '@sentry/browser';
-import type { ReplayEvent } from '@sentry/core';
+import { SDK_VERSION } from '@mytracelight/browser';
+import type { ReplayEvent } from '@mytracelight/core';
 
 const DEFAULT_REPLAY_EVENT = {
   type: 'replay_event',
@@ -38,7 +38,7 @@ const DEFAULT_REPLAY_EVENT = {
       'Replay',
     ]),
     version: SDK_VERSION,
-    name: 'sentry.javascript.browser',
+    name: 'mytracelight.javascript.browser',
     settings: {
       infer_ip: 'auto',
     },
@@ -189,7 +189,7 @@ export const expectedFPPerformanceSpan = {
 
 export const expectedFetchPerformanceSpan = {
   op: 'resource.fetch',
-  description: 'https://sentry-test-site.example',
+  description: 'https://mytracelight-test-site.example',
   startTimestamp: expect.any(Number),
   endTimestamp: expect.any(Number),
   data: {
@@ -214,7 +214,7 @@ export const expectedFetchPerformanceSpan = {
 
 export const expectedXHRPerformanceSpan = {
   op: 'resource.xhr',
-  description: 'https://sentry-test-site.example',
+  description: 'https://mytracelight-test-site.example',
   startTimestamp: expect.any(Number),
   endTimestamp: expect.any(Number),
   data: {

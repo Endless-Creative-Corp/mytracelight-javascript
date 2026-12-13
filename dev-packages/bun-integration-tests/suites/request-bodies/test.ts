@@ -7,7 +7,7 @@ afterAll(() => {
 
 test('captures incoming request bodies by default', async () => {
   const runner = createRunner(__dirname, 'index.ts')
-    .withMockSentryServer()
+    .withMockMyTraceLightServer()
     .expect({
       span: container => {
         const span = container.items.find(span => span.is_segment);
@@ -40,7 +40,7 @@ test('captures incoming request bodies by default', async () => {
 
 test('an explicit small size overrides disabled body collection', async () => {
   const runner = createRunner(__dirname, 'index.ts')
-    .withMockSentryServer()
+    .withMockMyTraceLightServer()
     .withEnv({ BODY_MODE: 'explicit-small' })
     .expect({
       span: container => {
@@ -62,7 +62,7 @@ test('an explicit small size overrides disabled body collection', async () => {
 
 test('an explicit none overrides enabled body collection', async () => {
   const runner = createRunner(__dirname, 'index.ts')
-    .withMockSentryServer()
+    .withMockMyTraceLightServer()
     .withEnv({ BODY_MODE: 'explicit-none' })
     .expect({
       span: container => {

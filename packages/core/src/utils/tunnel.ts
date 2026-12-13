@@ -18,7 +18,7 @@ import { getClientTunnel, setClientTunnel } from './tunnelStore';
 import { parseUrl } from './url';
 
 /**
- * Forwards a tunnel request to Sentry. Only `serveTunnelIntegration` brings it in, so apps without a tunnel don't bundle it.
+ * Forwards a tunnel request to MyTraceLight. Only `serveTunnelIntegration` brings it in, so apps without a tunnel don't bundle it.
  */
 export type TunnelForwarder = (request: Request, allowedDsns: Array<string>) => Promise<Response>;
 
@@ -211,7 +211,7 @@ export function isServedTunnelRequest(request: TunnelRequestLike, client?: Clien
   try {
     return !!matchServedTunnel(request, client);
   } catch (error) {
-    DEBUG_BUILD && debug.error('Sentry tunnel: failed to match a request', error);
+    DEBUG_BUILD && debug.error('MyTraceLight tunnel: failed to match a request', error);
 
     return false;
   }
@@ -252,7 +252,7 @@ export function handleServedTunnelRequest(request: Request, client?: Client): Pr
       return undefined;
     }
   } catch (error) {
-    DEBUG_BUILD && debug.error('Sentry tunnel: failed to match a request', error);
+    DEBUG_BUILD && debug.error('MyTraceLight tunnel: failed to match a request', error);
 
     return undefined;
   }
@@ -263,7 +263,7 @@ export function handleServedTunnelRequest(request: Request, client?: Client): Pr
   return Promise.resolve()
     .then(() => forward(request, allowedDsns))
     .catch(error => {
-      DEBUG_BUILD && debug.error('Sentry tunnel: failed to forward a request', error);
+      DEBUG_BUILD && debug.error('MyTraceLight tunnel: failed to forward a request', error);
 
       return new Response(null, { status: 500 });
     });

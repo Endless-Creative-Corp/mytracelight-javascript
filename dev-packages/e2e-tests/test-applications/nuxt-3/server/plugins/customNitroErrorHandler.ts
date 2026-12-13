@@ -1,11 +1,11 @@
-import { Context } from '@sentry/core';
-import { flushIfServerless } from '@sentry/core/server';
-import * as SentryNode from '@sentry/node';
+import { Context } from '@mytracelight/core';
+import { flushIfServerless } from '@mytracelight/core/server';
+import * as MyTraceLightNode from '@mytracelight/node';
 import { H3Error } from 'h3';
 import type { CapturedErrorContext } from 'nitropack';
 import { defineNitroPlugin } from '#imports';
 
-// Copy from SDK-internal error handler (nuxt/src/runtime/plugins/sentry.server.ts)
+// Copy from SDK-internal error handler (nuxt/src/runtime/plugins/mytracelight.server.ts)
 export default defineNitroPlugin(nitroApp => {
   nitroApp.hooks.hook('error', async (error, errorContext) => {
     // Do not handle 404 and 422
@@ -22,12 +22,12 @@ export default defineNitroPlugin(nitroApp => {
     };
 
     if (path) {
-      SentryNode.getCurrentScope().setTransactionName(`${method} ${path}`);
+      MyTraceLightNode.getCurrentScope().setTransactionName(`${method} ${path}`);
     }
 
     const structuredContext = extractErrorContext(errorContext);
 
-    SentryNode.captureException(error, {
+    MyTraceLightNode.captureException(error, {
       captureContext: { contexts: { nuxt: structuredContext } },
       mechanism: { handled: false },
     });

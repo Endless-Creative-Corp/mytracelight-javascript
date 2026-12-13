@@ -1,14 +1,14 @@
-import * as Sentry from '@sentry/node';
-import { loggingTransport } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { loggingTransport } from '@mytracelight-internal/node-integration-tests';
 import * as schedule from 'node-schedule';
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   release: '1.0',
   transport: loggingTransport,
 });
 
-const scheduleWithCheckIn = Sentry.cron.instrumentNodeSchedule(schedule);
+const scheduleWithCheckIn = MyTraceLight.cron.instrumentNodeSchedule(schedule);
 
 let closeNext = false;
 

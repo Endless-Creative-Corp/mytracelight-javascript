@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/cloudflare';
+import * as MyTraceLight from '@mytracelight/cloudflare';
 
 // `getActiveSpan` and `Span.spanContext` are newer than the installed workers types, and older runtimes do not have
 // them.
@@ -11,7 +11,7 @@ export default {
     const span = (ctx.tracing as unknown as CloudflareTracing | undefined)?.getActiveSpan?.();
     const spanContext = span?.isTraced ? span.spanContext?.() : undefined;
 
-    Sentry.captureException(new Error('Error in a Cloudflare trace'));
+    MyTraceLight.captureException(new Error('Error in a Cloudflare trace'));
 
     return Response.json(spanContext ? { traceId: spanContext.traceId, spanId: spanContext.spanId } : null);
   },

@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 
-Sentry.init({
-  dsn: process.env.SENTRY_DSN,
+MyTraceLight.init({
+  dsn: process.env.MYTRACELIGHT_DSN,
   release: '1.0',
   tracesSampleRate: 1.0,
-  integrations: [Sentry.pinoIntegration({ autoInstrument: false })],
+  integrations: [MyTraceLight.pinoIntegration({ autoInstrument: false })],
 });

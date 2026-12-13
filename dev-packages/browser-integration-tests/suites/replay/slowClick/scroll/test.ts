@@ -1,10 +1,10 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { getCustomRecordingEvents, shouldSkipReplayTest, waitForReplayRequest } from '../../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest('immediate scroll does not trigger slow click', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('immediate scroll does not trigger slow click', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   await Promise.all([waitForReplayRequest(page, 0), page.goto(url)]);
@@ -41,7 +41,7 @@ sentryTest('immediate scroll does not trigger slow click', async ({ getLocalTest
   ]);
 });
 
-sentryTest('late scroll triggers slow click', async ({ getLocalTestUrl, page }) => {
+mytracelightTest('late scroll triggers slow click', async ({ getLocalTestUrl, page }) => {
   const url = await getLocalTestUrl({ testDir: __dirname });
 
   await Promise.all([waitForReplayRequest(page, 0), page.goto(url)]);
@@ -76,7 +76,7 @@ sentryTest('late scroll triggers slow click', async ({ getLocalTestUrl, page }) 
         },
         nodeId: expect.any(Number),
         timeAfterClickMs: expect.any(Number),
-        url: 'http://sentry-test.io/index.html',
+        url: 'http://mytracelight-test.io/index.html',
       },
       message: 'body > button#scrollLateButton',
       timestamp: expect.any(Number),

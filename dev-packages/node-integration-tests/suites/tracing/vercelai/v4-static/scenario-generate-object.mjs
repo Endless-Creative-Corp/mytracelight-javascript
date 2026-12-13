@@ -1,10 +1,10 @@
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { generateObject } from 'ai';
 import { MockLanguageModelV1 } from 'ai/test';
 import { z } from 'zod';
 
 async function run() {
-  await Sentry.startSpan({ op: 'function', name: 'main' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'main' }, async () => {
     // Test generateObject with schema
     await generateObject({
       model: new MockLanguageModelV1({

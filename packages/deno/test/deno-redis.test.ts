@@ -1,8 +1,8 @@
 // <reference lib="deno.ns" />
 
 import { tracingChannel } from 'node:diagnostics_channel';
-import type { TransactionEvent } from '@sentry/core';
-import { getMainCarrier } from '@sentry/core';
+import type { TransactionEvent } from '@mytracelight/core';
+import { getMainCarrier } from '@mytracelight/core';
 import { assert } from 'https://deno.land/std@0.212.0/assert/assert.ts';
 import { assertEquals } from 'https://deno.land/std@0.212.0/assert/assert_equals.ts';
 import { assertExists } from 'https://deno.land/std@0.212.0/assert/assert_exists.ts';
@@ -10,7 +10,7 @@ import type { DenoClient } from '../build/esm/index.js';
 import { init, startSpan } from '../build/esm/index.js';
 
 function resetGlobals(): void {
-  getMainCarrier().__SENTRY__ = undefined;
+  getMainCarrier().__MYTRACELIGHT__ = undefined;
 }
 
 /** See deno-http.test.ts — same sink shape, deduped for clarity. */
@@ -121,7 +121,7 @@ Deno.test('redisIntegration: errors on the command channel set span status', asy
         args: ['SET', 'k', 'v'],
       });
     } catch {
-      // swallow — we are observing via Sentry, not via control flow
+      // swallow — we are observing via MyTraceLight, not via control flow
     }
   });
 
@@ -132,7 +132,7 @@ Deno.test('redisIntegration: errors on the command channel set span status', asy
   );
   const redisSpan = parent.spans?.find(s => s.op === 'db.query');
   assertExists(redisSpan, `expected a db.query child span, got ops: ${parent.spans?.map(s => s.op).join(', ')}`);
-  // Sentry serializes a span with `setStatus({ code: SPAN_STATUS_ERROR, message: 'X' })`
+  // MyTraceLight serializes a span with `setStatus({ code: SPAN_STATUS_ERROR, message: 'X' })`
   // as `status: 'X'` (the message takes the slot). Both "not ok" and the
   // forwarded message confirm the error path fired.
   assert(redisSpan!.status && redisSpan!.status !== 'ok', `expected error-shaped status, got ${redisSpan!.status}`);

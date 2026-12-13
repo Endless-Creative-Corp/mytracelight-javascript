@@ -1,6 +1,6 @@
 // <reference lib="deno.ns" />
 
-import * as Sentry from '@sentry/deno';
+import * as MyTraceLight from '@mytracelight/deno';
 import { assertEquals } from 'https://deno.land/std@0.212.0/assert/assert_equals.ts';
 import { resetGlobals, spanSink, withTimeout } from '../../src/index.ts';
 
@@ -8,7 +8,7 @@ Deno.test('Deno.serve sets sentry.is_localhost on every streamed span of the req
   resetGlobals();
   const sink = spanSink();
 
-  Sentry.init({
+  MyTraceLight.init({
     dsn: 'https://username@domain/123',
     tracesSampleRate: 1,
     transport: sink.transport,
@@ -18,7 +18,7 @@ Deno.test('Deno.serve sets sentry.is_localhost on every streamed span of the req
   let onListen: ((_: unknown) => void) | undefined;
   const listening = new Promise(resolve => (onListen = resolve));
   const server = Deno.serve({ port: 0, signal: abortController.signal, onListen }, () => {
-    Sentry.startSpan({ name: 'child-span' }, () => {
+    MyTraceLight.startSpan({ name: 'child-span' }, () => {
       // noop
     });
     return new Response('OK');

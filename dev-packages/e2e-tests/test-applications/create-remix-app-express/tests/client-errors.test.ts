@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 
-test('Sends a client-side exception to Sentry', async ({ page }) => {
+test('Sends a client-side exception to MyTraceLight', async ({ page }) => {
   const errorPromise = waitForError('create-remix-app-express', errorEvent => {
     return errorEvent.exception?.values?.[0].value === 'I am an error!';
   });
@@ -16,9 +16,9 @@ test('Sends a client-side exception to Sentry', async ({ page }) => {
   expect(errorEvent).toBeDefined();
 });
 
-test('Sends a client-side ErrorBoundary exception to Sentry', async ({ page }) => {
+test('Sends a client-side ErrorBoundary exception to MyTraceLight', async ({ page }) => {
   const errorPromise = waitForError('create-remix-app-express', errorEvent => {
-    return errorEvent.exception?.values?.[0].value === 'Sentry React Component Error';
+    return errorEvent.exception?.values?.[0].value === 'MyTraceLight React Component Error';
   });
 
   await page.goto('/client-error');
@@ -34,7 +34,7 @@ test('Reports a manually captured exception from a route', async ({ page }) => {
   const errorPromise = waitForError('create-remix-app-express', errorEvent => {
     return (
       errorEvent.platform === 'javascript' &&
-      errorEvent.exception?.values?.[0]?.value === 'Sentry Manually Captured Error'
+      errorEvent.exception?.values?.[0]?.value === 'MyTraceLight Manually Captured Error'
     );
   });
 
@@ -47,7 +47,7 @@ test('Reports a manually captured exception from a route', async ({ page }) => {
   expect(errorEvent.exception?.values).toMatchObject([
     {
       type: 'Error',
-      value: 'Sentry Manually Captured Error',
+      value: 'MyTraceLight Manually Captured Error',
       stacktrace: { frames: expect.any(Array) },
       mechanism: { type: 'generic', handled: true },
     },
@@ -56,7 +56,7 @@ test('Reports a manually captured exception from a route', async ({ page }) => {
 
 test('Reports a manually captured message from a route', async ({ page }) => {
   const messagePromise = waitForError('create-remix-app-express', errorEvent => {
-    return errorEvent.platform === 'javascript' && errorEvent.message === 'Sentry Manually Captured Message';
+    return errorEvent.platform === 'javascript' && errorEvent.message === 'MyTraceLight Manually Captured Message';
   });
 
   await page.goto('/capture-message');
@@ -79,7 +79,7 @@ test('Reports a click error with stacktrace and mechanism', async ({ page }) => 
   const errorEvent = await errorPromise;
 
   expect(errorEvent.level).toBe('error');
-  expect(errorEvent.sdk?.name).toBe('sentry.javascript.remix');
+  expect(errorEvent.sdk?.name).toBe('mytracelight.javascript.remix');
   expect(errorEvent.exception?.values).toMatchObject([
     {
       type: 'Error',
@@ -97,7 +97,7 @@ test('Does not report SSR errors on the client', async ({ page }) => {
   let clientErrorReceived = false;
   const errorPromise = waitForError('create-remix-app-express', errorEvent => {
     // The server SDK emits the same error with `platform: 'node'` — only flag browser envelopes.
-    if (errorEvent.platform === 'javascript' && errorEvent.exception?.values?.[0]?.value === 'Sentry SSR Test Error') {
+    if (errorEvent.platform === 'javascript' && errorEvent.exception?.values?.[0]?.value === 'MyTraceLight SSR Test Error') {
       clientErrorReceived = true;
       return true;
     }

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 import { APP_NAME } from './constants';
 
 test.describe('client-side errors', () => {
@@ -63,7 +63,7 @@ test.describe('client-side errors', () => {
           'BrowserSession',
           'BrowserTracing',
         ]),
-        name: 'sentry.javascript.astro',
+        name: 'mytracelight.javascript.astro',
         version: expect.any(String),
         packages: expect.any(Array),
       },

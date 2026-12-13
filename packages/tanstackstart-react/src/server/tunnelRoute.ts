@@ -1,7 +1,7 @@
 import { URL_PATH } from '@sentry/conventions/attributes';
-import type { ServerTunnelOptions } from '@sentry/core';
-import { dsnToString, escapeStringForRegex, getClient, handleTunnelRequest } from '@sentry/core';
-import { forwardTunnelRequest, setTunnelDefaults } from '@sentry/core/server';
+import type { ServerTunnelOptions } from '@mytracelight/core';
+import { dsnToString, escapeStringForRegex, getClient, handleTunnelRequest } from '@mytracelight/core';
+import { forwardTunnelRequest, setTunnelDefaults } from '@mytracelight/core/server';
 
 const registeredTunnelRoutePaths = new Set<string>();
 
@@ -10,7 +10,7 @@ const registeredTunnelRoutePaths = new Set<string>();
  * `url.path` attribute, set at span creation, so it works for static and streamed lifecycles).
  * Called at server startup for the managed route and from the handler (self-registration) otherwise.
  */
-export function registerSentryServerTunnelRoute(path: string): void {
+export function registerMyTraceLightServerTunnelRoute(path: string): void {
   // Dedupe: the route module can be re-evaluated (HMR, multiple import paths).
   if (registeredTunnelRoutePaths.has(path)) {
     return;
@@ -30,36 +30,36 @@ export function registerSentryServerTunnelRoute(path: string): void {
   ];
 }
 
-export interface CreateSentryTunnelRouteOptions {
+export interface CreateMyTraceLightTunnelRouteOptions {
   allowedDsns?: string[];
 }
 
-type SentryTunnelRouteHandlerContext = {
+type MyTraceLightTunnelRouteHandlerContext = {
   request: Request;
 };
 
-type SentryTunnelRoute = {
+type MyTraceLightTunnelRoute = {
   handlers: {
-    POST: (context: SentryTunnelRouteHandlerContext) => Promise<Response>;
+    POST: (context: MyTraceLightTunnelRouteHandlerContext) => Promise<Response>;
   };
 };
 
 /**
- * Creates a TanStack Start server route configuration for tunneling Sentry envelopes.
+ * Creates a TanStack Start server route configuration for tunneling MyTraceLight envelopes.
  *
  * @example
  * ```ts
  * import { createFileRoute } from '@tanstack/react-router';
- * import * as Sentry from '@sentry/tanstackstart-react';
+ * import * as MyTraceLight from '@mytracelight/tanstackstart-react';
  *
  * export const Route = createFileRoute('/monitoring')({
- *   server: Sentry.createSentryTunnelRoute({
- *     allowedDsns: ['https://public@o0.ingest.sentry.io/0'],
+ *   server: MyTraceLight.createMyTraceLightTunnelRoute({
+ *     allowedDsns: ['https://public@o0.ingest.mytracelight.my.id/0'],
  *   }),
  * });
  * ```
  */
-export function createSentryTunnelRoute(options: CreateSentryTunnelRouteOptions): SentryTunnelRoute {
+export function createMyTraceLightTunnelRoute(options: CreateMyTraceLightTunnelRouteOptions): MyTraceLightTunnelRoute {
   return {
     handlers: {
       POST: async ({ request }) => {
@@ -67,7 +67,7 @@ export function createSentryTunnelRoute(options: CreateSentryTunnelRouteOptions)
         // static path, and at span-start for subsequent streamed requests. The first streamed request
         // still leaks here (this runs after its span was sampled); managed routes avoid even that via
         // the startup registration.
-        registerSentryServerTunnelRoute(new URL(request.url).pathname);
+        registerMyTraceLightServerTunnelRoute(new URL(request.url).pathname);
 
         const allowedDsnsFromOptions = options.allowedDsns?.length ? options.allowedDsns : undefined;
 
@@ -81,7 +81,7 @@ export function createSentryTunnelRoute(options: CreateSentryTunnelRouteOptions)
 
         if (!allowedDsns) {
           return new Response(
-            'Tunnel route requires Sentry server SDK initialized with a DSN, or pass allowedDsns explicitly.',
+            'Tunnel route requires MyTraceLight server SDK initialized with a DSN, or pass allowedDsns explicitly.',
             { status: 500 },
           );
         }
@@ -93,7 +93,7 @@ export function createSentryTunnelRoute(options: CreateSentryTunnelRouteOptions)
 }
 
 /**
- * Enables the managed tunnel when the server entry loads, which the runtime then answers. The `sentryTanstackStart`
+ * Enables the managed tunnel when the server entry loads, which the runtime then answers. The `mytracelightTanstackStart`
  * Vite plugin calls this from the app's server entry, with its `tunnelRoute` and the base path Start routes on.
  *
  * `tunnelRoute` enables the managed tunnel on every server client the same way `serveTunnelIntegration` does, unless

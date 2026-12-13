@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
-import type * as SentryBrowser from '@sentry/browser';
-import { sentryTest } from '../../../../utils/fixtures';
+import type * as MyTraceLightBrowser from '@mytracelight/browser';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import {
   envelopeRequestParser,
   waitForErrorRequest,
@@ -9,14 +9,14 @@ import {
 } from '../../../../utils/helpers';
 import { waitForStreamedSpan } from '../../../../utils/spanUtils';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   'should capture an error within a sync startSpan callback',
   async ({ getLocalTestUrl, page, browserName }) => {
     if (browserName === 'webkit') {
-      // This test fails on Webkit as errors thrown from `runScriptInSandbox` are Script Errors and skipped by Sentry
-      sentryTest.skip();
+      // This test fails on Webkit as errors thrown from `runScriptInSandbox` are Script Errors and skipped by MyTraceLight
+      mytracelightTest.skip();
     }
 
     const url = await getLocalTestUrl({ testDir: __dirname });
@@ -29,16 +29,16 @@ sentryTest(
     // Force a span envelope to arrive before the error so the error waiter must ignore it.
     const precedingSpanPromise = waitForStreamedSpan(page, span => span.name === 'preceding_span');
     await page.evaluate(async () => {
-      const Sentry = (window as typeof window & { Sentry: typeof SentryBrowser }).Sentry;
-      Sentry.startSpan({ name: 'preceding_span' }, () => undefined);
-      await Sentry.flush();
+      const MyTraceLight = (window as typeof window & { MyTraceLight: typeof MyTraceLightBrowser }).MyTraceLight;
+      MyTraceLight.startSpan({ name: 'preceding_span' }, () => undefined);
+      await MyTraceLight.flush();
     });
     await precedingSpanPromise;
 
     await runScriptInSandbox(page, {
       content: `
       function run() {
-        Sentry.startSpan({ name: 'parent_span' }, () => {
+        MyTraceLight.startSpan({ name: 'parent_span' }, () => {
           throw new Error('Sync Error');
         });
       }

@@ -1,5 +1,5 @@
-import type { Span } from '@sentry/core';
-import { getActiveSpan, isThenable, startInactiveSpan, startSpan, startSpanManual, withActiveSpan } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
+import { getActiveSpan, isThenable, startInactiveSpan, startSpan, startSpanManual, withActiveSpan } from '@mytracelight/core';
 import type { AnyFn } from './helpers';
 import type { Observable } from '../observable';
 import { instrumentObservable } from '../observable';
@@ -28,7 +28,7 @@ function patchInterceptor(
         !context ||
         !next ||
         typeof next.handle !== 'function' ||
-        target.name === 'SentryTracingInterceptor' // don't trace Sentry's own interceptor
+        target.name === 'MyTraceLightTracingInterceptor' // don't trace MyTraceLight's own interceptor
       ) {
         return originalIntercept.apply(thisArg, argsIntercept);
       }
@@ -118,7 +118,7 @@ export function patchInjectableTarget(
   seenContexts: WeakSet<MinimalNestJsExecutionContext>,
 ): void {
   const proto = target?.prototype;
-  if (!proto || target.__SENTRY_INTERNAL__ || isTargetPatched(target, 'sentryPatchedInjectable')) {
+  if (!proto || target.__MYTRACELIGHT_INTERNAL__ || isTargetPatched(target, 'mytracelightPatchedInjectable')) {
     return;
   }
 
@@ -188,8 +188,8 @@ export function patchCatchTarget(target: CatchTarget): void {
   if (
     !proto ||
     typeof proto.catch !== 'function' ||
-    target.__SENTRY_INTERNAL__ ||
-    isTargetPatched(target, 'sentryPatchedCatch')
+    target.__MYTRACELIGHT_INTERNAL__ ||
+    isTargetPatched(target, 'mytracelightPatchedCatch')
   ) {
     return;
   }

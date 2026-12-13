@@ -1,6 +1,6 @@
-import { sentryRollupPlugin } from "@sentry/bundler-plugins/rollup";
+import { mytracelightRollupPlugin } from "@mytracelight/bundler-plugins/rollup";
 import { defineConfig } from "rollup";
-import { sentryConfig } from "../configs/multiple-outputs-mixed-sourcemaps.config.js";
+import { mytracelightConfig } from "../configs/multiple-outputs-mixed-sourcemaps.config.js";
 
 export default defineConfig({
   input: ["src/entry1.js", "src/entry2.js"],
@@ -19,5 +19,5 @@ export default defineConfig({
       chunkFileNames: "[name].cjs",
     },
   ],
-  plugins: [sentryRollupPlugin(sentryConfig)],
+  plugins: [mytracelightRollupPlugin(mytracelightConfig)],
 });

@@ -1,6 +1,6 @@
-import { getPlaywrightConfig } from '@sentry-internal/test-utils';
+import { getPlaywrightConfig } from '@mytracelight-internal/test-utils';
 
-// `vite build` runs the Sentry auto-instrument transform over the worker entry;
+// `vite build` runs the MyTraceLight auto-instrument transform over the worker entry;
 // `pnpm preview` (`wrangler dev`, following the vite plugin's `.wrangler/deploy`
 // redirect) serves the built output. The tests therefore assert on the wrapping
 // the plugin injected at build time, not on anything in the source entry.

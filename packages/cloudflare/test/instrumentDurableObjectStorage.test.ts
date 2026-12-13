@@ -1,5 +1,5 @@
 import { SENTRY_ORIGIN } from '@sentry/conventions/attributes';
-import * as sentryCore from '@sentry/core';
+import * as mytracelightCore from '@mytracelight/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { instrumentDurableObjectStorage } from '../src/instrumentations/instrumentDurableObjectStorage';
 import * as traceLinks from '../src/utils/traceLinks';
@@ -21,7 +21,7 @@ describe('instrumentDurableObjectStorage', () => {
 
   describe('get', () => {
     it('instruments get with single key', async () => {
-      const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
       const mockStorage = createMockStorage();
       const instrumented = instrumentDurableObjectStorage(mockStorage);
 
@@ -42,7 +42,7 @@ describe('instrumentDurableObjectStorage', () => {
     });
 
     it('instruments get with array of keys', async () => {
-      const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
       const mockStorage = createMockStorage();
       const instrumented = instrumentDurableObjectStorage(mockStorage);
 
@@ -65,7 +65,7 @@ describe('instrumentDurableObjectStorage', () => {
 
   describe('put', () => {
     it('instruments put with single key', async () => {
-      const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
       const mockStorage = createMockStorage();
       const instrumented = instrumentDurableObjectStorage(mockStorage);
 
@@ -86,7 +86,7 @@ describe('instrumentDurableObjectStorage', () => {
     });
 
     it('instruments put with object entries', async () => {
-      const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
       const mockStorage = createMockStorage();
       const instrumented = instrumentDurableObjectStorage(mockStorage);
 
@@ -109,7 +109,7 @@ describe('instrumentDurableObjectStorage', () => {
 
   describe('delete', () => {
     it('instruments delete with single key', async () => {
-      const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
       const mockStorage = createMockStorage();
       const instrumented = instrumentDurableObjectStorage(mockStorage);
 
@@ -130,7 +130,7 @@ describe('instrumentDurableObjectStorage', () => {
     });
 
     it('instruments delete with array of keys', async () => {
-      const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
       const mockStorage = createMockStorage();
       const instrumented = instrumentDurableObjectStorage(mockStorage);
 
@@ -153,7 +153,7 @@ describe('instrumentDurableObjectStorage', () => {
 
   describe('list', () => {
     it('instruments list', async () => {
-      const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
       const mockStorage = createMockStorage();
       const instrumented = instrumentDurableObjectStorage(mockStorage);
 
@@ -176,7 +176,7 @@ describe('instrumentDurableObjectStorage', () => {
 
   describe('alarm methods', () => {
     it('instruments setAlarm', async () => {
-      const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
       const mockStorage = createMockStorage();
       const instrumented = instrumentDurableObjectStorage(mockStorage);
 
@@ -260,7 +260,7 @@ describe('instrumentDurableObjectStorage', () => {
     });
 
     it('instruments getAlarm', async () => {
-      const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
       const mockStorage = createMockStorage();
       const instrumented = instrumentDurableObjectStorage(mockStorage);
 
@@ -281,7 +281,7 @@ describe('instrumentDurableObjectStorage', () => {
     });
 
     it('instruments deleteAlarm', async () => {
-      const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
       const mockStorage = createMockStorage();
       const instrumented = instrumentDurableObjectStorage(mockStorage);
 
@@ -304,7 +304,7 @@ describe('instrumentDurableObjectStorage', () => {
 
   it('instruments sql exec', () => {
     initTestClient({ tracesSampleRate: 1 });
-    const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+    const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
     const mockStorage = createMockStorage();
     const instrumented = instrumentDurableObjectStorage(mockStorage);
 
@@ -329,7 +329,7 @@ describe('instrumentDurableObjectStorage', () => {
 
   describe('framework-internal KV keys', () => {
     it('does not create a span for a cf_-prefixed get', async () => {
-      const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
       const instrumented = instrumentDurableObjectStorage(createMockStorage());
 
       await instrumented.get('cf_agents_state');
@@ -338,7 +338,7 @@ describe('instrumentDurableObjectStorage', () => {
     });
 
     it('does not create a span for a __ps_-prefixed get', async () => {
-      const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
       const instrumented = instrumentDurableObjectStorage(createMockStorage());
 
       await instrumented.get('__ps_name');
@@ -347,7 +347,7 @@ describe('instrumentDurableObjectStorage', () => {
     });
 
     it('does not create a span for cf:-prefixed chat-recovery keys', async () => {
-      const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
       const instrumented = instrumentDurableObjectStorage(createMockStorage());
 
       await instrumented.put('cf:chat-recovery:progress', 1);
@@ -358,7 +358,7 @@ describe('instrumentDurableObjectStorage', () => {
     });
 
     it('does not create a span for a cf_-prefixed put with object entries', async () => {
-      const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
       const instrumented = instrumentDurableObjectStorage(createMockStorage());
 
       await instrumented.put({ cf_agents_a: 1, cf_agents_b: 2 });
@@ -367,7 +367,7 @@ describe('instrumentDurableObjectStorage', () => {
     });
 
     it('does not create a span for a cf_-prefixed delete with an array of keys', async () => {
-      const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
       const instrumented = instrumentDurableObjectStorage(createMockStorage());
 
       await instrumented.delete(['cf_agents_a', 'cf_agents_b']);
@@ -376,7 +376,7 @@ describe('instrumentDurableObjectStorage', () => {
     });
 
     it('does not create a span for a list with a cf_ prefix', async () => {
-      const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
       const instrumented = instrumentDurableObjectStorage(createMockStorage());
 
       await instrumented.list({ prefix: 'cf_agents_' });
@@ -385,7 +385,7 @@ describe('instrumentDurableObjectStorage', () => {
     });
 
     it('still creates a span when a batch mixes framework and user keys', async () => {
-      const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
       const instrumented = instrumentDurableObjectStorage(createMockStorage());
 
       await instrumented.get(['cf_agents_state', 'myKey']);
@@ -394,7 +394,7 @@ describe('instrumentDurableObjectStorage', () => {
     });
 
     it('still creates a span for a list without a prefix', async () => {
-      const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
       const instrumented = instrumentDurableObjectStorage(createMockStorage());
 
       await instrumented.list();
@@ -403,7 +403,7 @@ describe('instrumentDurableObjectStorage', () => {
     });
 
     it('still creates a span for a user key', async () => {
-      const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
       const instrumented = instrumentDurableObjectStorage(createMockStorage());
 
       await instrumented.get('myKey');
@@ -414,7 +414,7 @@ describe('instrumentDurableObjectStorage', () => {
 
   describe('non-instrumented methods', () => {
     it('does not instrument deleteAll, sync, transaction', async () => {
-      const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
       const mockStorage = createMockStorage();
       const instrumented = instrumentDurableObjectStorage(mockStorage);
 
@@ -428,7 +428,7 @@ describe('instrumentDurableObjectStorage', () => {
 
   describe('sync KV instrumentation', () => {
     it('instruments the kv property with a proxy', () => {
-      const startSpanSpy = vi.spyOn(sentryCore, 'startSpan');
+      const startSpanSpy = vi.spyOn(mytracelightCore, 'startSpan');
       const mockStorage = createMockStorage();
       const instrumented = instrumentDurableObjectStorage(mockStorage);
 

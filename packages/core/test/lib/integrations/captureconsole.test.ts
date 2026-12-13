@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 import type { Client } from '../../../src';
 import * as CurrentScopes from '../../../src/currentScopes';
-import * as SentryCore from '../../../src/exports';
+import * as MyTraceLightCore from '../../../src/exports';
 import { addConsoleInstrumentationHandler } from '../../../src/instrument/console';
 import { resetInstrumentationHandlers } from '../../../src/instrument/handlers';
 import { captureConsoleIntegration } from '../../../src/integrations/captureconsole';
@@ -44,7 +44,7 @@ describe('CaptureConsole setup', () => {
   beforeEach(() => {
     mockClient = {} as Client;
 
-    vi.spyOn(SentryCore, 'captureException').mockImplementation(captureException);
+    vi.spyOn(MyTraceLightCore, 'captureException').mockImplementation(captureException);
     vi.spyOn(CurrentScopes, 'getClient').mockImplementation(() => mockClient);
     vi.spyOn(CurrentScopes, 'withScope').mockImplementation(withScope);
 

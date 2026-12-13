@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError, waitForStreamedSpan } from '@sentry-internal/test-utils';
+import { waitForError, waitForStreamedSpan } from '@mytracelight-internal/test-utils';
 
 function getProxyBreadcrumbs(event: { breadcrumbs?: { message?: string }[] }): (string | undefined)[] {
   return (event.breadcrumbs ?? [])

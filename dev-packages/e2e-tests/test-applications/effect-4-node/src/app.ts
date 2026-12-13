@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/effect';
+import * as MyTraceLight from '@mytracelight/effect';
 import { NodeHttpServer, NodeRuntime } from '@effect/platform-node';
 import * as Effect from 'effect/Effect';
 import * as Cause from 'effect/Cause';
@@ -12,17 +12,17 @@ import * as References from 'effect/References';
 import { HttpRouter, HttpServerResponse } from 'effect/http';
 import { createServer } from 'http';
 
-const SentryLayer = Layer.mergeAll(
-  Sentry.layer({
+const MyTraceLightLayer = Layer.mergeAll(
+  MyTraceLight.layer({
     dsn: process.env.E2E_TEST_DSN,
     environment: 'qa',
     debug: !!process.env.DEBUG,
     tunnel: 'http://localhost:3031/',
     tracesSampleRate: 1,
   }),
-  Sentry.layerLogger,
-  Sentry.layerTracer,
-  Sentry.layerMetrics,
+  MyTraceLight.layerLogger,
+  MyTraceLight.layerTracer,
+  MyTraceLight.layerMetrics,
   Layer.succeed(References.MinimumLogLevel, 'Debug'),
 );
 
@@ -134,15 +134,15 @@ const Routes = Layer.mergeAll(
         }),
       );
       return yield* HttpServerResponse.json({ status: 'ok' });
-    }).pipe(Effect.provide(Sentry.layerExternalSpan)),
+    }).pipe(Effect.provide(MyTraceLight.layerExternalSpan)),
   ),
 
   HttpRouter.add(
     'GET',
     '/test-error',
     Effect.gen(function* () {
-      const exceptionId = Sentry.captureException(new Error('This is an error'));
-      yield* Effect.promise(() => Sentry.flush(2000));
+      const exceptionId = MyTraceLight.captureException(new Error('This is an error'));
+      yield* Effect.promise(() => MyTraceLight.flush(2000));
       return yield* HttpServerResponse.json({ exceptionId });
     }),
   ),
@@ -158,9 +158,9 @@ const Routes = Layer.mergeAll(
     }).pipe(
       Effect.catchCause(cause => {
         const error = Cause.squash(cause);
-        Sentry.captureException(error);
+        MyTraceLight.captureException(error);
         return Effect.gen(function* () {
-          yield* Effect.promise(() => Sentry.flush(2000));
+          yield* Effect.promise(() => MyTraceLight.flush(2000));
           return yield* HttpServerResponse.json({ error: String(error) }, { status: 500 });
         });
       }),
@@ -176,9 +176,9 @@ const Routes = Layer.mergeAll(
     }).pipe(
       Effect.catchCause(cause => {
         const error = Cause.squash(cause);
-        Sentry.captureException(error);
+        MyTraceLight.captureException(error);
         return Effect.gen(function* () {
-          yield* Effect.promise(() => Sentry.flush(2000));
+          yield* Effect.promise(() => MyTraceLight.flush(2000));
           return yield* HttpServerResponse.json({ error: String(error) }, { status: 500 });
         });
       }),
@@ -194,9 +194,9 @@ const Routes = Layer.mergeAll(
     }).pipe(
       Effect.catchCause(cause => {
         const error = Cause.squash(cause);
-        Sentry.captureException(error);
+        MyTraceLight.captureException(error);
         return Effect.gen(function* () {
-          yield* Effect.promise(() => Sentry.flush(2000));
+          yield* Effect.promise(() => MyTraceLight.flush(2000));
           return yield* HttpServerResponse.json({ error: String(error) }, { status: 500 });
         });
       }),
@@ -263,7 +263,7 @@ const Routes = Layer.mergeAll(
 
 const HttpLayer = HttpRouter.serve(Routes).pipe(
   Layer.provide(NodeHttpServer.layer(() => createServer(), { port: 3030 })),
-  Layer.provide(SentryLayer),
+  Layer.provide(MyTraceLightLayer),
 );
 
 NodeRuntime.runMain(Layer.launch(HttpLayer));

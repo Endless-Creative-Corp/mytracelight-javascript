@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { nodeStackLineParser } from '../../../src/utils/node-stack-trace';
-import { createStackParser, stripSentryFramesAndReverse } from '../../../src/utils/stacktrace';
+import { createStackParser, stripMyTraceLightFramesAndReverse } from '../../../src/utils/stacktrace';
 
 describe('Stacktrace', () => {
   describe('createStackParser()', () => {
@@ -67,7 +67,7 @@ describe('Stacktrace', () => {
     });
   });
 
-  describe('stripSentryFramesAndReverse()', () => {
+  describe('stripMyTraceLightFramesAndReverse()', () => {
     describe('removed top frame if its internally reserved word (public API)', () => {
       it('reserved captureException', () => {
         const stack = [
@@ -77,7 +77,7 @@ describe('Stacktrace', () => {
         ];
 
         // Should remove `captureException` as its a name considered "internal"
-        const frames = stripSentryFramesAndReverse(stack);
+        const frames = stripMyTraceLightFramesAndReverse(stack);
 
         expect(frames.length).toBe(2);
         expect(frames[0]?.function).toBe('bar');
@@ -92,7 +92,7 @@ describe('Stacktrace', () => {
         ];
 
         // Should remove `captureMessage` as its a name considered "internal"
-        const frames = stripSentryFramesAndReverse(stack);
+        const frames = stripMyTraceLightFramesAndReverse(stack);
 
         expect(frames.length).toBe(2);
         expect(frames[0]?.function).toBe('bar');
@@ -107,7 +107,7 @@ describe('Stacktrace', () => {
           { colno: 1, lineno: 2, filename: 'anything.js', function: 'bar' },
         ];
 
-        const exceptionFrames = stripSentryFramesAndReverse(exceptionStack);
+        const exceptionFrames = stripMyTraceLightFramesAndReverse(exceptionStack);
 
         expect(exceptionFrames.length).toBe(2);
         expect(exceptionFrames[0]?.function).toBe('bar');
@@ -120,7 +120,7 @@ describe('Stacktrace', () => {
           { colno: 1, lineno: 2, filename: 'anything.js', function: 'bar' },
         ];
 
-        const messageFrames = stripSentryFramesAndReverse(messageStack);
+        const messageFrames = stripMyTraceLightFramesAndReverse(messageStack);
 
         expect(messageFrames.length).toBe(2);
         expect(messageFrames[0]?.function).toBe('bar');
@@ -129,15 +129,15 @@ describe('Stacktrace', () => {
     });
 
     describe('removed bottom frame if its internally reserved word (internal API)', () => {
-      it('reserved sentryWrapped', () => {
+      it('reserved mytracelightWrapped', () => {
         const stack = [
           { colno: 1, lineno: 3, filename: 'anything.js', function: 'foo' },
           { colno: 1, lineno: 2, filename: 'anything.js', function: 'bar' },
-          { colno: 1, lineno: 1, filename: 'anything.js', function: 'sentryWrapped' },
+          { colno: 1, lineno: 1, filename: 'anything.js', function: 'mytracelightWrapped' },
         ];
 
-        // Should remove `sentryWrapped` as its a name considered "internal"
-        const frames = stripSentryFramesAndReverse(stack);
+        // Should remove `mytracelightWrapped` as its a name considered "internal"
+        const frames = stripMyTraceLightFramesAndReverse(stack);
 
         expect(frames.length).toBe(2);
         expect(frames[0]?.function).toBe('bar');
@@ -151,11 +151,11 @@ describe('Stacktrace', () => {
         { colno: 1, lineno: 4, filename: 'anything.js', function: 'captureMessage' },
         { colno: 1, lineno: 3, filename: 'anything.js', function: 'foo' },
         { colno: 1, lineno: 2, filename: 'anything.js', function: 'bar' },
-        { colno: 1, lineno: 1, filename: 'anything.js', function: 'sentryWrapped' },
+        { colno: 1, lineno: 1, filename: 'anything.js', function: 'mytracelightWrapped' },
       ];
 
-      // Should remove `captureMessage` and `sentryWrapped` as its a name considered "internal"
-      const frames = stripSentryFramesAndReverse(stack);
+      // Should remove `captureMessage` and `mytracelightWrapped` as its a name considered "internal"
+      const frames = stripMyTraceLightFramesAndReverse(stack);
 
       expect(frames.length).toBe(2);
       expect(frames[0]?.function).toBe('bar');
@@ -169,10 +169,10 @@ describe('Stacktrace', () => {
 
       stack.unshift({ colno: 1, lineno: 4, filename: 'anything.js', function: 'captureMessage' });
       stack.unshift({ colno: 1, lineno: 4, filename: 'anything.js', function: 'captureMessage' });
-      stack.push({ colno: 1, lineno: 4, filename: 'anything.js', function: 'sentryWrapped' });
+      stack.push({ colno: 1, lineno: 4, filename: 'anything.js', function: 'mytracelightWrapped' });
 
-      // Should remove 2x `captureMessage`, `sentryWrapped`, and then limit frames to default 50.
-      const frames = stripSentryFramesAndReverse(stack);
+      // Should remove 2x `captureMessage`, `mytracelightWrapped`, and then limit frames to default 50.
+      const frames = stripMyTraceLightFramesAndReverse(stack);
 
       expect(frames.length).toBe(50);
 

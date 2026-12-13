@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { sentryTest } from '../../../../../utils/fixtures';
+import { mytracelightTest } from '../../../../../utils/fixtures';
 import { envelopeRequestParser, waitForErrorRequest } from '../../../../../utils/helpers';
 import {
   collectReplayRequests,
@@ -7,12 +7,12 @@ import {
   shouldSkipReplayTest,
 } from '../../../../../utils/replayHelpers';
 
-sentryTest.skip(shouldSkipReplayTest());
+mytracelightTest.skip(shouldSkipReplayTest());
 
-sentryTest('handles empty/missing request headers', async ({ getLocalTestUrl, page, browserName }) => {
+mytracelightTest('handles empty/missing request headers', async ({ getLocalTestUrl, page, browserName }) => {
   const additionalHeaders = browserName === 'webkit' ? { 'content-type': 'text/plain' } : undefined;
 
-  await page.route('http://sentry-test.io/foo', route => {
+  await page.route('http://mytracelight-test.io/foo', route => {
     return route.fulfill({
       status: 200,
     });
@@ -28,11 +28,11 @@ sentryTest('handles empty/missing request headers', async ({ getLocalTestUrl, pa
 
   const [, request, { replayRecordingSnapshots }] = await Promise.all([
     page.evaluate(() => {
-      fetch('http://sentry-test.io/foo', {
+      fetch('http://mytracelight-test.io/foo', {
         method: 'POST',
       }).then(() => {
-        // @ts-expect-error Sentry is a global
-        Sentry.captureException('test error');
+        // @ts-expect-error MyTraceLight is a global
+        MyTraceLight.captureException('test error');
       });
     }),
     requestPromise,
@@ -51,7 +51,7 @@ sentryTest('handles empty/missing request headers', async ({ getLocalTestUrl, pa
     data: {
       method: 'POST',
       status_code: 200,
-      url: 'http://sentry-test.io/foo',
+      url: 'http://mytracelight-test.io/foo',
     },
   });
 
@@ -62,7 +62,7 @@ sentryTest('handles empty/missing request headers', async ({ getLocalTestUrl, pa
         statusCode: 200,
         response: additionalHeaders ? { headers: additionalHeaders } : undefined,
       },
-      description: 'http://sentry-test.io/foo',
+      description: 'http://mytracelight-test.io/foo',
       endTimestamp: expect.any(Number),
       op: 'resource.fetch',
       startTimestamp: expect.any(Number),
@@ -70,10 +70,10 @@ sentryTest('handles empty/missing request headers', async ({ getLocalTestUrl, pa
   ]);
 });
 
-sentryTest('captures request headers as POJO', async ({ getLocalTestUrl, page, browserName }) => {
+mytracelightTest('captures request headers as POJO', async ({ getLocalTestUrl, page, browserName }) => {
   const additionalHeaders = browserName === 'webkit' ? { 'content-type': 'text/plain' } : undefined;
 
-  await page.route('http://sentry-test.io/foo', route => {
+  await page.route('http://mytracelight-test.io/foo', route => {
     return route.fulfill({
       status: 200,
     });
@@ -89,7 +89,7 @@ sentryTest('captures request headers as POJO', async ({ getLocalTestUrl, page, b
 
   const [, request, { replayRecordingSnapshots }] = await Promise.all([
     page.evaluate(() => {
-      fetch('http://sentry-test.io/foo', {
+      fetch('http://mytracelight-test.io/foo', {
         method: 'POST',
         headers: {
           Accept: 'application/json',
@@ -99,8 +99,8 @@ sentryTest('captures request headers as POJO', async ({ getLocalTestUrl, page, b
           'X-Test-Header': 'test-value',
         },
       }).then(() => {
-        // @ts-expect-error Sentry is a global
-        Sentry.captureException('test error');
+        // @ts-expect-error MyTraceLight is a global
+        MyTraceLight.captureException('test error');
       });
     }),
     requestPromise,
@@ -119,7 +119,7 @@ sentryTest('captures request headers as POJO', async ({ getLocalTestUrl, page, b
     data: {
       method: 'POST',
       status_code: 200,
-      url: 'http://sentry-test.io/foo',
+      url: 'http://mytracelight-test.io/foo',
     },
   });
 
@@ -137,7 +137,7 @@ sentryTest('captures request headers as POJO', async ({ getLocalTestUrl, page, b
         },
         response: additionalHeaders ? { headers: additionalHeaders } : undefined,
       },
-      description: 'http://sentry-test.io/foo',
+      description: 'http://mytracelight-test.io/foo',
       endTimestamp: expect.any(Number),
       op: 'resource.fetch',
       startTimestamp: expect.any(Number),
@@ -145,10 +145,10 @@ sentryTest('captures request headers as POJO', async ({ getLocalTestUrl, page, b
   ]);
 });
 
-sentryTest('captures request headers on Request', async ({ getLocalTestUrl, page, browserName }) => {
+mytracelightTest('captures request headers on Request', async ({ getLocalTestUrl, page, browserName }) => {
   const additionalHeaders = browserName === 'webkit' ? { 'content-type': 'text/plain' } : undefined;
 
-  await page.route('http://sentry-test.io/foo', route => {
+  await page.route('http://mytracelight-test.io/foo', route => {
     return route.fulfill({
       status: 200,
     });
@@ -164,7 +164,7 @@ sentryTest('captures request headers on Request', async ({ getLocalTestUrl, page
 
   const [, request, { replayRecordingSnapshots }] = await Promise.all([
     page.evaluate(() => {
-      const request = new Request('http://sentry-test.io/foo', {
+      const request = new Request('http://mytracelight-test.io/foo', {
         method: 'POST',
         headers: {
           Accept: 'application/json',
@@ -175,8 +175,8 @@ sentryTest('captures request headers on Request', async ({ getLocalTestUrl, page
       });
 
       fetch(request).then(() => {
-        // @ts-expect-error Sentry is a global
-        Sentry.captureException('test error');
+        // @ts-expect-error MyTraceLight is a global
+        MyTraceLight.captureException('test error');
       });
     }),
     requestPromise,
@@ -195,7 +195,7 @@ sentryTest('captures request headers on Request', async ({ getLocalTestUrl, page
     data: {
       method: 'POST',
       status_code: 200,
-      url: 'http://sentry-test.io/foo',
+      url: 'http://mytracelight-test.io/foo',
     },
   });
 
@@ -212,7 +212,7 @@ sentryTest('captures request headers on Request', async ({ getLocalTestUrl, page
         },
         response: additionalHeaders ? { headers: additionalHeaders } : undefined,
       },
-      description: 'http://sentry-test.io/foo',
+      description: 'http://mytracelight-test.io/foo',
       endTimestamp: expect.any(Number),
       op: 'resource.fetch',
       startTimestamp: expect.any(Number),
@@ -220,10 +220,10 @@ sentryTest('captures request headers on Request', async ({ getLocalTestUrl, page
   ]);
 });
 
-sentryTest('captures request headers as Headers instance', async ({ getLocalTestUrl, page, browserName }) => {
+mytracelightTest('captures request headers as Headers instance', async ({ getLocalTestUrl, page, browserName }) => {
   const additionalHeaders = browserName === 'webkit' ? { 'content-type': 'text/plain' } : undefined;
 
-  await page.route('http://sentry-test.io/foo', route => {
+  await page.route('http://mytracelight-test.io/foo', route => {
     return route.fulfill({
       status: 200,
     });
@@ -246,12 +246,12 @@ sentryTest('captures request headers as Headers instance', async ({ getLocalTest
       headers.append('Cache', 'no-cache');
       headers.append('X-Custom-Header', 'foo');
 
-      fetch('http://sentry-test.io/foo', {
+      fetch('http://mytracelight-test.io/foo', {
         method: 'POST',
         headers,
       }).then(() => {
-        // @ts-expect-error Sentry is a global
-        Sentry.captureException('test error');
+        // @ts-expect-error MyTraceLight is a global
+        MyTraceLight.captureException('test error');
       });
     }),
     requestPromise,
@@ -270,7 +270,7 @@ sentryTest('captures request headers as Headers instance', async ({ getLocalTest
     data: {
       method: 'POST',
       status_code: 200,
-      url: 'http://sentry-test.io/foo',
+      url: 'http://mytracelight-test.io/foo',
     },
   });
 
@@ -287,7 +287,7 @@ sentryTest('captures request headers as Headers instance', async ({ getLocalTest
         },
         response: additionalHeaders ? { headers: additionalHeaders } : undefined,
       },
-      description: 'http://sentry-test.io/foo',
+      description: 'http://mytracelight-test.io/foo',
       endTimestamp: expect.any(Number),
       op: 'resource.fetch',
       startTimestamp: expect.any(Number),
@@ -295,8 +295,8 @@ sentryTest('captures request headers as Headers instance', async ({ getLocalTest
   ]);
 });
 
-sentryTest('does not captures request headers if URL does not match', async ({ getLocalTestUrl, page }) => {
-  await page.route('http://sentry-test.io/bar', route => {
+mytracelightTest('does not captures request headers if URL does not match', async ({ getLocalTestUrl, page }) => {
+  await page.route('http://mytracelight-test.io/bar', route => {
     return route.fulfill({
       status: 200,
     });
@@ -312,7 +312,7 @@ sentryTest('does not captures request headers if URL does not match', async ({ g
 
   const [, request, { replayRecordingSnapshots }] = await Promise.all([
     page.evaluate(() => {
-      fetch('http://sentry-test.io/bar', {
+      fetch('http://mytracelight-test.io/bar', {
         method: 'POST',
         headers: {
           Accept: 'application/json',
@@ -322,8 +322,8 @@ sentryTest('does not captures request headers if URL does not match', async ({ g
           'X-Test-Header': 'test-value',
         },
       }).then(() => {
-        // @ts-expect-error Sentry is a global
-        Sentry.captureException('test error');
+        // @ts-expect-error MyTraceLight is a global
+        MyTraceLight.captureException('test error');
       });
     }),
     requestPromise,
@@ -342,7 +342,7 @@ sentryTest('does not captures request headers if URL does not match', async ({ g
     data: {
       method: 'POST',
       status_code: 200,
-      url: 'http://sentry-test.io/bar',
+      url: 'http://mytracelight-test.io/bar',
     },
   });
 
@@ -364,7 +364,7 @@ sentryTest('does not captures request headers if URL does not match', async ({ g
           },
         },
       },
-      description: 'http://sentry-test.io/bar',
+      description: 'http://mytracelight-test.io/bar',
       endTimestamp: expect.any(Number),
       op: 'resource.fetch',
       startTimestamp: expect.any(Number),

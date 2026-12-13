@@ -1,15 +1,15 @@
 import { BROWSER_REQUEST, PAGELOAD, RESOURCE_IMG } from '@sentry/conventions/op';
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../../utils/fixtures';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../utils/fixtures';
 import { envelopeRequestParser, shouldSkipTracingTest, waitForTransactionRequest } from '../../../../utils/helpers';
 
-sentryTest.skip(shouldSkipTracingTest());
+mytracelightTest.skip(shouldSkipTracingTest());
 
-sentryTest(
+mytracelightTest(
   'filters sensitive query params in the pageload transaction URL and span descriptions',
   async ({ getLocalTestUrl, page }) => {
-    await page.route('https://sentry-test-site.example/path/to/image.svg?*', route =>
+    await page.route('https://mytracelight-test-site.example/path/to/image.svg?*', route =>
       route.fulfill({ body: '<svg xmlns="http://www.w3.org/2000/svg"/>', contentType: 'image/svg+xml' }),
     );
 
@@ -23,7 +23,7 @@ sentryTest(
     expect(eventData.request?.headers?.Referer).toBe(`${url}?jwt=[Filtered]&page=2`);
     expect(eventData.spans?.find(({ op }) => op === BROWSER_REQUEST)?.description).toBe(`${url}?jwt=[Filtered]&page=1`);
     expect(eventData.spans?.find(({ op }) => op === RESOURCE_IMG)?.description).toBe(
-      'https://sentry-test-site.example/path/to/image.svg?token=[Filtered]&size=2',
+      'https://mytracelight-test-site.example/path/to/image.svg?token=[Filtered]&size=2',
     );
 
     const serializedEvent = JSON.stringify(eventData);

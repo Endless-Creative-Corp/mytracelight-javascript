@@ -1,5 +1,5 @@
-import type { Client, ClientOptions } from '@sentry/core';
-import { shouldIgnoreSpan } from '@sentry/core';
+import type { Client, ClientOptions } from '@mytracelight/core';
+import { shouldIgnoreSpan } from '@mytracelight/core';
 import { describe, expect, it } from 'vitest';
 import { SPOTLIGHT_IGNORE_SPANS, spotlightBrowserIntegration } from '../../src/integrations/spotlight';
 
@@ -29,9 +29,9 @@ describe('spotlightBrowserIntegration', () => {
 
   describe('drops spotlight interaction spans', () => {
     it.each([
-      ['click on spotlight overlay', 'body > div#sentry-spotlight > div.overlay'],
-      ['click on spotlight button', 'body > div > div#sentry-spotlight > button.close'],
-      ['click on nested spotlight element', 'html > body > aside#sentry-spotlight'],
+      ['click on spotlight overlay', 'body > div#mytracelight-spotlight > div.overlay'],
+      ['click on spotlight button', 'body > div > div#mytracelight-spotlight > button.close'],
+      ['click on nested spotlight element', 'html > body > aside#mytracelight-spotlight'],
     ])('%s', (_label, name) => {
       const ignoreSpans = setupIntegrationAndGetIgnoreSpans();
       expect(

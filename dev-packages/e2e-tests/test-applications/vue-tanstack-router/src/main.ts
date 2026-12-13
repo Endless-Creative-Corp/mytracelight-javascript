@@ -1,7 +1,7 @@
 import { createApp } from 'vue';
 import { RouterProvider, createRoute, createRootRoute, createRouter, redirect } from '@tanstack/vue-router';
-import * as Sentry from '@sentry/vue';
-import { tanstackRouterBrowserTracingIntegration } from '@sentry/vue/tanstackrouter';
+import * as MyTraceLight from '@mytracelight/vue';
+import { tanstackRouterBrowserTracingIntegration } from '@mytracelight/vue/tanstackrouter';
 
 import App from './App.vue';
 import HomeView from './HomeView.vue';
@@ -26,7 +26,7 @@ const postIdRoute = createRoute({
   getParentRoute: () => postsRoute,
   path: '$postId',
   loader: async ({ params }) => {
-    return Sentry.startSpan({ name: `loading-post-${params.postId}` }, async () => {
+    return MyTraceLight.startSpan({ name: `loading-post-${params.postId}` }, async () => {
       await new Promise(resolve => setTimeout(resolve, 1000));
     });
   },
@@ -56,14 +56,14 @@ declare module '@tanstack/vue-router' {
 
 const app = createApp(RouterProvider, { router });
 
-Sentry.init({
+MyTraceLight.init({
   app,
   dsn: import.meta.env.PUBLIC_E2E_TEST_DSN,
   debug: true,
   environment: 'qa', // dynamic sampling bias to keep transactions
   integrations: [
     tanstackRouterBrowserTracingIntegration(router),
-    Sentry.vueIntegration({ tracingOptions: { timeout: 500 } }),
+    MyTraceLight.vueIntegration({ tracingOptions: { timeout: 500 } }),
   ],
   release: 'e2e-test',
   tunnel: 'http://localhost:3031/', // proxy server

@@ -1,5 +1,5 @@
 import express from 'express';
-import * as Sentry from '@sentry/node';
+import * as MyTraceLight from '@mytracelight/node';
 import { Mastra } from '@mastra/core';
 import { Agent } from '@mastra/core/agent';
 import { Observability } from '@mastra/observability';
@@ -49,9 +49,9 @@ const provider = startMockProvider([
 ]);
 
 async function run() {
-  // Stub of `@mastra/sentry`: same `name: 'sentry'`, no brand. The real package calls `Sentry.init()`.
+  // Stub of `@mastra/sentry`: same `name: 'mytracelight'`, no brand. The real package calls `MyTraceLight.init()`.
   const communityExporter = {
-    name: 'sentry',
+    name: 'mytracelight',
     async exportTracingEvent() {},
     async flush() {},
     async shutdown() {},
@@ -74,7 +74,7 @@ async function run() {
     }),
   });
 
-  await Sentry.startSpan({ op: 'function', name: 'mastra-test' }, async () => {
+  await MyTraceLight.startSpan({ op: 'function', name: 'mastra-test' }, async () => {
     await mastra.getAgent('weather_agent').generate('What is the weather in Berlin?');
   });
 

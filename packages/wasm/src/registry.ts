@@ -1,4 +1,4 @@
-import type { DebugImage } from '@sentry/core';
+import type { DebugImage } from '@mytracelight/core';
 import { parseNameSectionModuleName } from './wasmNameSection';
 
 export type RegisteredWasmImage = Extract<DebugImage, { type: 'wasm' }> & {
@@ -16,7 +16,7 @@ export interface ModuleInfo {
 
 /**
  * Returns the extracted meta information from a web assembly module that
- * Sentry uses to identify debug images.
+ * MyTraceLight uses to identify debug images.
  *
  * @param module
  */
@@ -104,7 +104,7 @@ export function getImages(): Array<RegisteredWasmImage> {
 }
 
 /**
- * Debug image payload for Sentry: protocol fields only (no internal `moduleName`).
+ * Debug image payload for MyTraceLight: protocol fields only (no internal `moduleName`).
  */
 export function toProtocolDebugImage(image: RegisteredWasmImage): DebugImage {
   const { moduleName: _moduleName, ...protocol } = image;

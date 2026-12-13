@@ -25,7 +25,7 @@ export function initAndBind<F extends Client, O extends ClientOptions>(
     } else {
       // use `console.warn` rather than `debug.warn` since by non-debug bundles have all `debug.x` statements stripped
       consoleSandbox(() => {
-        console.warn('[Sentry] Cannot initialize SDK with `debug` option using a non-debug bundle.');
+        console.warn('[MyTraceLight] Cannot initialize SDK with `debug` option using a non-debug bundle.');
       });
     }
   }
@@ -50,7 +50,7 @@ export function warnIfClientIsActive(): void {
       // TODO(#24883): Point apps that share a page with another app to the
       // isolated client helper, once that PR settles its name.
       console.warn(
-        '[Sentry] `Sentry.init()` was called more than once. The new client replaces the active client, but the active client is not closed, so state from both can mix. Call `Sentry.init()` only once, or call `await Sentry.close()` before you call it again.',
+        '[MyTraceLight] `MyTraceLight.init()` was called more than once. The new client replaces the active client, but the active client is not closed, so state from both can mix. Call `MyTraceLight.init()` only once, or call `await MyTraceLight.close()` before you call it again.',
       );
     });
   }

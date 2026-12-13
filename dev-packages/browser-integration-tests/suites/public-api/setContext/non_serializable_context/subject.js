@@ -1,5 +1,5 @@
 const el = document.querySelector('body');
 
-Sentry.setContext('non_serializable', el);
+MyTraceLight.setContext('non_serializable', el);
 
-Sentry.captureMessage('non_serializable');
+MyTraceLight.captureMessage('non_serializable');

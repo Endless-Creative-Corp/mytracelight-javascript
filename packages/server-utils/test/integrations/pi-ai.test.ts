@@ -1,5 +1,5 @@
 import { tracingChannel } from 'node:diagnostics_channel';
-import type { Span } from '@sentry/core';
+import type { Span } from '@mytracelight/core';
 import {
   GLOBAL_OBJ,
   setAsyncContextStrategy,
@@ -9,7 +9,7 @@ import {
   startInactiveSpan,
   startSpan,
   withScope,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import {
   GEN_AI_CONVERSATION_ID,
   GEN_AI_INPUT_MESSAGES,
@@ -74,7 +74,7 @@ describe('piAiIntegration', () => {
 
   function useClient(options: Partial<Parameters<typeof getDefaultTestClientOptions>[0]> = {}): void {
     client = new TestClient(
-      getDefaultTestClientOptions({ dsn: 'https://public@dsn.ingest.sentry.io/1337', tracesSampleRate: 1, ...options }),
+      getDefaultTestClientOptions({ dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337', tracesSampleRate: 1, ...options }),
     );
     setCurrentClient(client);
     client.init();
@@ -83,7 +83,7 @@ describe('piAiIntegration', () => {
 
   beforeAll(() => {
     setAsyncLocalStorageAsyncContextStrategy();
-    GLOBAL_OBJ.__SENTRY_ORCHESTRION__ = {
+    GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__ = {
       runtime: ['@earendil-works/pi-ai', 'openai', '@anthropic-ai/sdk', '@google/genai', '@mistralai/mistralai'],
     };
     useClient();
@@ -100,7 +100,7 @@ describe('piAiIntegration', () => {
 
   afterAll(() => {
     setAsyncContextStrategy(undefined);
-    delete GLOBAL_OBJ.__SENTRY_ORCHESTRION__;
+    delete GLOBAL_OBJ.__MYTRACELIGHT_ORCHESTRION__;
   });
 
   beforeEach(() => {

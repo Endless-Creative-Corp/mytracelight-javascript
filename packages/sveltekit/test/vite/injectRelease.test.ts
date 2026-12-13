@@ -26,7 +26,7 @@ describe('makeReleaseInjectionPlugin', () => {
   }
 
   beforeEach(() => {
-    appDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-sveltekit-release-'));
+    appDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mytracelight-sveltekit-release-'));
     fs.mkdirSync(path.join(appDir, 'src'));
     clientHooks = path.join(appDir, 'src', 'hooks.client');
     vi.spyOn(process, 'cwd').mockReturnValue(appDir);
@@ -44,46 +44,46 @@ describe('makeReleaseInjectionPlugin', () => {
   it.each(['src/hooks.server.ts', 'src/instrumentation.server.ts'])(
     'imports the release module first in %s',
     async file => {
-      const plugin = makePlugin('export const handle = sentryHandle();');
+      const plugin = makePlugin('export const handle = mytracelightHandle();');
 
-      const result = await callHook(plugin, 'transform', 'import "./sentry";', path.join(appDir, file), { ssr: true });
+      const result = await callHook(plugin, 'transform', 'import "./mytracelight";', path.join(appDir, file), { ssr: true });
 
-      expect(result.code).toBe(`import "${VIRTUAL_RELEASE_FILE}";\nimport "./sentry";`);
+      expect(result.code).toBe(`import "${VIRTUAL_RELEASE_FILE}";\nimport "./mytracelight";`);
     },
   );
 
-  it('gives the server the release for its SDK and for `sentryHandle`', async () => {
+  it('gives the server the release for its SDK and for `mytracelightHandle`', async () => {
     const plugin = makePlugin('');
 
     const code = await callHook(plugin, 'load', VIRTUAL_RELEASE_FILE, { ssr: true });
 
     expect(code).toBe(
-      'globalThis["SENTRY_RELEASE"] = {"id":"1.2.3"};\nglobalThis["__sentry_sveltekit_release"] = "1.2.3";\n',
+      'globalThis["MYTRACELIGHT_RELEASE"] = {"id":"1.2.3"};\nglobalThis["__sentry_sveltekit_release"] = "1.2.3";\n',
     );
   });
 
-  it('keeps the release out of the client build if `sentryHandle` adds it to the pages', async () => {
-    const plugin = makePlugin('export const handle = sequence(Sentry.sentryHandle(), myHandle);');
+  it('keeps the release out of the client build if `mytracelightHandle` adds it to the pages', async () => {
+    const plugin = makePlugin('export const handle = sequence(MyTraceLight.mytracelightHandle(), myHandle);');
 
-    const result = await callHook(plugin, 'transform', 'Sentry.init({});', `${clientHooks}.ts`, { ssr: false });
+    const result = await callHook(plugin, 'transform', 'MyTraceLight.init({});', `${clientHooks}.ts`, { ssr: false });
 
     expect(result).toBeNull();
   });
 
-  it('injects the release into the client hooks file if the server hooks do not use `sentryHandle`', async () => {
+  it('injects the release into the client hooks file if the server hooks do not use `mytracelightHandle`', async () => {
     const plugin = makePlugin('export const handle = myHandle;');
 
-    const result = await callHook(plugin, 'transform', 'Sentry.init({});', `${clientHooks}.ts`, { ssr: false });
+    const result = await callHook(plugin, 'transform', 'MyTraceLight.init({});', `${clientHooks}.ts`, { ssr: false });
     const code = await callHook(plugin, 'load', VIRTUAL_RELEASE_FILE, { ssr: false });
 
-    expect(result.code).toBe(`import "${VIRTUAL_RELEASE_FILE}";\nSentry.init({});`);
-    expect(code).toBe('globalThis["SENTRY_RELEASE"] = {"id":"1.2.3"};\n');
+    expect(result.code).toBe(`import "${VIRTUAL_RELEASE_FILE}";\nMyTraceLight.init({});`);
+    expect(code).toBe('globalThis["MYTRACELIGHT_RELEASE"] = {"id":"1.2.3"};\n');
   });
 
   it('injects the release into the client hooks file if there are no server hooks', async () => {
     const plugin = makePlugin();
 
-    const result = await callHook(plugin, 'transform', 'Sentry.init({});', `${clientHooks}.ts`, { ssr: false });
+    const result = await callHook(plugin, 'transform', 'MyTraceLight.init({});', `${clientHooks}.ts`, { ssr: false });
 
     expect(result.code).toContain(VIRTUAL_RELEASE_FILE);
   });

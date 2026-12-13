@@ -1,9 +1,9 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { loadParser, parseModule } from '@sentry/bundler-plugins/rewriter';
+import { loadParser, parseModule } from '@mytracelight/bundler-plugins/rewriter';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { sentryCloudflareAutoInstrumentPlugin } from '../../src/vite/autoInstrument';
+import { mytracelightCloudflareAutoInstrumentPlugin } from '../../src/vite/autoInstrument';
 
 const { idResolver } = vi.hoisted(() => ({ idResolver: vi.fn() }));
 vi.mock('vite', () => ({ createIdResolver: () => idResolver }));
@@ -16,7 +16,7 @@ function parseJS(code: string) {
 }
 
 function callTransform(
-  plugin: ReturnType<typeof sentryCloudflareAutoInstrumentPlugin>,
+  plugin: ReturnType<typeof mytracelightCloudflareAutoInstrumentPlugin>,
   context: object,
   code: string,
   id: string,
@@ -39,7 +39,7 @@ afterEach(() => {
 });
 
 function writeTempDir(files: Record<string, string>): string {
-  const dir = mkdtempSync(join(tmpdir(), 'sentry-cf-'));
+  const dir = mkdtempSync(join(tmpdir(), 'mytracelight-cf-'));
   tempDirs.push(dir);
   for (const [name, content] of Object.entries(files)) {
     writeFileSync(join(dir, name), content);
@@ -51,10 +51,10 @@ function writeTempDir(files: Record<string, string>): string {
 // Plugin integration (transform hook with mock this.parse)
 // ---------------------------------------------------------------------------
 
-describe('sentryCloudflareAutoInstrumentPlugin', () => {
+describe('mytracelightCloudflareAutoInstrumentPlugin', () => {
   async function createPlugin(wranglerToml: string) {
     const dir = writeTempDir({ 'wrangler.toml': wranglerToml });
-    const plugin = sentryCloudflareAutoInstrumentPlugin();
+    const plugin = mytracelightCloudflareAutoInstrumentPlugin();
     await plugin.configResolved({ root: dir });
 
     const mainMatch = wranglerToml.match(/main\s*=\s*"([^"]+)"/);
@@ -68,8 +68,8 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
   }
 
   it('runs after the other plugins, under its own name', () => {
-    expect(sentryCloudflareAutoInstrumentPlugin()).toMatchObject({
-      name: 'sentry-cloudflare-auto-instrument',
+    expect(mytracelightCloudflareAutoInstrumentPlugin()).toMatchObject({
+      name: 'mytracelight-cloudflare-auto-instrument',
       enforce: 'post',
       transform: { handler: expect.any(Function) },
     });
@@ -94,16 +94,16 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
     const code = 'export default { fetch() { return new Response("ok"); } };';
     const result = await tx(code, entryPath);
     expect(result).toBeDefined();
-    expect(result.code).toContain('__SENTRY__.withSentry(');
+    expect(result.code).toContain('__MYTRACELIGHT__.withMyTraceLight(');
   });
 
-  it('wraps the entry with `@sentry/nextjs/cloudflare` in a vinext build', async () => {
+  it('wraps the entry with `@mytracelight/nextjs/cloudflare` in a vinext build', async () => {
     const dir = writeTempDir({ 'wrangler.toml': 'main = "src/index.ts"' });
-    const plugin = sentryCloudflareAutoInstrumentPlugin();
+    const plugin = mytracelightCloudflareAutoInstrumentPlugin();
     await plugin.configResolved({ root: dir, plugins: [{ name: 'vinext:config' }] });
     const resolve = vi
       .fn()
-      .mockResolvedValue({ id: join(dir, 'node_modules/@sentry/nextjs/build/esm/cloudflare/index.js') });
+      .mockResolvedValue({ id: join(dir, 'node_modules/@mytracelight/nextjs/build/esm/cloudflare/index.js') });
 
     const code = 'export default { fetch() { return new Response("ok"); } };';
     const result = await callTransform(
@@ -113,22 +113,22 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
       join(dir, 'src/index.ts'),
     );
 
-    expect(resolve).toHaveBeenCalledWith('@sentry/nextjs/cloudflare', join(dir, 'src/index.ts'));
+    expect(resolve).toHaveBeenCalledWith('@mytracelight/nextjs/cloudflare', join(dir, 'src/index.ts'));
     expect(result.code).toBe(
-      "import * as __SENTRY__ from '@sentry/nextjs/cloudflare';\n" +
-        'var __SENTRY_DEFAULT_EXPORT__ = { fetch() { return new Response("ok"); } };\n' +
-        'export { __SENTRY_DEFAULT_EXPORT__ as default };\n' +
-        '__SENTRY_DEFAULT_EXPORT__ = __SENTRY__.withSentry(() => undefined, __SENTRY_DEFAULT_EXPORT__);',
+      "import * as __MYTRACELIGHT__ from '@mytracelight/nextjs/cloudflare';\n" +
+        'var __MYTRACELIGHT_DEFAULT_EXPORT__ = { fetch() { return new Response("ok"); } };\n' +
+        'export { __MYTRACELIGHT_DEFAULT_EXPORT__ as default };\n' +
+        '__MYTRACELIGHT_DEFAULT_EXPORT__ = __MYTRACELIGHT__.withMyTraceLight(() => undefined, __MYTRACELIGHT_DEFAULT_EXPORT__);',
     );
   });
 
-  it('wraps the entry with `@sentry/cloudflare` when `@sentry/nextjs/cloudflare` resolves outside a vinext build', async () => {
+  it('wraps the entry with `@mytracelight/cloudflare` when `@mytracelight/nextjs/cloudflare` resolves outside a vinext build', async () => {
     const dir = writeTempDir({ 'wrangler.toml': 'main = "src/index.ts"' });
-    const plugin = sentryCloudflareAutoInstrumentPlugin();
+    const plugin = mytracelightCloudflareAutoInstrumentPlugin();
     await plugin.configResolved({ root: dir, plugins: [{ name: 'vite:react' }] });
     const resolve = vi
       .fn()
-      .mockResolvedValue({ id: join(dir, 'node_modules/@sentry/nextjs/build/esm/cloudflare/index.js') });
+      .mockResolvedValue({ id: join(dir, 'node_modules/@mytracelight/nextjs/build/esm/cloudflare/index.js') });
 
     const code = 'export default { fetch() { return new Response("ok"); } };';
     const result = await callTransform(
@@ -139,16 +139,16 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
     );
 
     expect(result.code).toBe(
-      "import * as __SENTRY__ from '@sentry/cloudflare';\n" +
-        'var __SENTRY_DEFAULT_EXPORT__ = { fetch() { return new Response("ok"); } };\n' +
-        'export { __SENTRY_DEFAULT_EXPORT__ as default };\n' +
-        '__SENTRY_DEFAULT_EXPORT__ = __SENTRY__.withSentry(() => undefined, __SENTRY_DEFAULT_EXPORT__);',
+      "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';\n" +
+        'var __MYTRACELIGHT_DEFAULT_EXPORT__ = { fetch() { return new Response("ok"); } };\n' +
+        'export { __MYTRACELIGHT_DEFAULT_EXPORT__ as default };\n' +
+        '__MYTRACELIGHT_DEFAULT_EXPORT__ = __MYTRACELIGHT__.withMyTraceLight(() => undefined, __MYTRACELIGHT_DEFAULT_EXPORT__);',
     );
   });
 
-  it('wraps the entry with `@sentry/cloudflare` in a vinext build without `@sentry/nextjs`', async () => {
+  it('wraps the entry with `@mytracelight/cloudflare` in a vinext build without `@mytracelight/nextjs`', async () => {
     const dir = writeTempDir({ 'wrangler.toml': 'main = "src/index.ts"' });
-    const plugin = sentryCloudflareAutoInstrumentPlugin();
+    const plugin = mytracelightCloudflareAutoInstrumentPlugin();
     await plugin.configResolved({ root: dir, plugins: [{ name: 'vinext:config' }] });
     const resolve = vi.fn().mockResolvedValue(null);
 
@@ -161,21 +161,21 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
     );
 
     expect(result.code).toBe(
-      "import * as __SENTRY__ from '@sentry/cloudflare';\n" +
-        'var __SENTRY_DEFAULT_EXPORT__ = { fetch() { return new Response("ok"); } };\n' +
-        'export { __SENTRY_DEFAULT_EXPORT__ as default };\n' +
-        '__SENTRY_DEFAULT_EXPORT__ = __SENTRY__.withSentry(() => undefined, __SENTRY_DEFAULT_EXPORT__);',
+      "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';\n" +
+        'var __MYTRACELIGHT_DEFAULT_EXPORT__ = { fetch() { return new Response("ok"); } };\n' +
+        'export { __MYTRACELIGHT_DEFAULT_EXPORT__ as default };\n' +
+        '__MYTRACELIGHT_DEFAULT_EXPORT__ = __MYTRACELIGHT__.withMyTraceLight(() => undefined, __MYTRACELIGHT_DEFAULT_EXPORT__);',
     );
   });
 
-  it('wraps the entry with `@sentry/cloudflare` in a vinext build with an `@sentry/nextjs` without the `./cloudflare` entry', async () => {
+  it('wraps the entry with `@mytracelight/cloudflare` in a vinext build with an `@mytracelight/nextjs` without the `./cloudflare` entry', async () => {
     const dir = writeTempDir({ 'wrangler.toml': 'main = "src/index.ts"' });
-    const plugin = sentryCloudflareAutoInstrumentPlugin();
+    const plugin = mytracelightCloudflareAutoInstrumentPlugin();
     await plugin.configResolved({ root: dir, plugins: [{ name: 'vinext:config' }] });
     const resolve = vi
       .fn()
       .mockRejectedValue(
-        new Error('"./cloudflare" is not exported under the conditions ["workerd"] from package @sentry/nextjs'),
+        new Error('"./cloudflare" is not exported under the conditions ["workerd"] from package @mytracelight/nextjs'),
       );
 
     const code = 'export default { fetch() { return new Response("ok"); } };';
@@ -187,10 +187,10 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
     );
 
     expect(result.code).toBe(
-      "import * as __SENTRY__ from '@sentry/cloudflare';\n" +
-        'var __SENTRY_DEFAULT_EXPORT__ = { fetch() { return new Response("ok"); } };\n' +
-        'export { __SENTRY_DEFAULT_EXPORT__ as default };\n' +
-        '__SENTRY_DEFAULT_EXPORT__ = __SENTRY__.withSentry(() => undefined, __SENTRY_DEFAULT_EXPORT__);',
+      "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';\n" +
+        'var __MYTRACELIGHT_DEFAULT_EXPORT__ = { fetch() { return new Response("ok"); } };\n' +
+        'export { __MYTRACELIGHT_DEFAULT_EXPORT__ as default };\n' +
+        '__MYTRACELIGHT_DEFAULT_EXPORT__ = __MYTRACELIGHT__.withMyTraceLight(() => undefined, __MYTRACELIGHT_DEFAULT_EXPORT__);',
     );
   });
 
@@ -198,8 +198,8 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
     const { transform: tx, entryPath } = await createPlugin('main = "src/index.ts"');
 
     const code = [
-      "import { withSentry } from '@sentry/cloudflare';",
-      'export default withSentry((env) => ({}), { fetch() {} });',
+      "import { withMyTraceLight } from '@mytracelight/cloudflare';",
+      'export default withMyTraceLight((env) => ({}), { fetch() {} });',
     ].join('\n');
     // No DO classes configured and nothing to wrap → no transform result.
     expect(await tx(code, entryPath)).toBeNull();
@@ -269,14 +269,14 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
         'class_name = "MyWorkflow"',
       ].join('\n'),
     });
-    const plugin = sentryCloudflareAutoInstrumentPlugin();
+    const plugin = mytracelightCloudflareAutoInstrumentPlugin();
     await plugin.configResolved({ root: dir });
 
     const code = ['class WorkflowEntrypoint {}', 'export class MyWorkflow extends WorkflowEntrypoint {}'].join('\n');
     const result = await callTransform(plugin, { parse: (c: string) => parseJS(c) }, code, join(dir, 'index.ts'));
 
     expect(result).toBeDefined();
-    expect(result.code).toContain('__SENTRY__.instrumentWorkflowWithSentry(');
+    expect(result.code).toContain('__MYTRACELIGHT__.instrumentWorkflowWithMyTraceLight(');
   });
 
   it('wraps a directly-exported WorkerEntrypoint class (structural, no config)', async () => {
@@ -293,13 +293,13 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
     expect(result).toBeDefined();
     expect(result.code).toBe(
       [
-        "import * as __SENTRY__ from '@sentry/cloudflare';",
+        "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
         "import { WorkerEntrypoint } from 'cloudflare:workers';",
-        'export { __SENTRY_WRAPPED_AdminEntry__ as AdminEntry };',
+        'export { __MYTRACELIGHT_WRAPPED_AdminEntry__ as AdminEntry };',
         'class AdminEntry extends WorkerEntrypoint {',
         '  fetch() { return new Response("admin"); }',
         '}',
-        'const __SENTRY_WRAPPED_AdminEntry__ = __SENTRY__.withSentry(() => undefined, AdminEntry);',
+        'const __MYTRACELIGHT_WRAPPED_AdminEntry__ = __MYTRACELIGHT__.withMyTraceLight(() => undefined, AdminEntry);',
         '',
       ].join('\n'),
     );
@@ -313,7 +313,7 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
         services: [{ binding: 'SELF', service: 'worker-self', entrypoint: 'AdminEntry' }],
       }),
     });
-    const plugin = sentryCloudflareAutoInstrumentPlugin();
+    const plugin = mytracelightCloudflareAutoInstrumentPlugin();
     await plugin.configResolved({ root: dir });
 
     // Base class is imported, so structural detection can't see it — the config
@@ -322,7 +322,7 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
     const result = await callTransform(plugin, { parse: (c: string) => parseJS(c) }, code, join(dir, 'index.ts'));
 
     expect(result).toBeDefined();
-    expect(result.code).toContain('const __SENTRY_WRAPPED_AdminEntry__ = __SENTRY__.withSentry(');
+    expect(result.code).toContain('const __MYTRACELIGHT_WRAPPED_AdminEntry__ = __MYTRACELIGHT__.withMyTraceLight(');
   });
 
   it('wraps a WorkerEntrypoint named via a services[].entrypoint self-binding (jsonc config)', async () => {
@@ -339,7 +339,7 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
         '}',
       ].join('\n'),
     });
-    const plugin = sentryCloudflareAutoInstrumentPlugin();
+    const plugin = mytracelightCloudflareAutoInstrumentPlugin();
     await plugin.configResolved({ root: dir });
 
     // Base class imported from another module, so only the config self-binding
@@ -351,7 +351,7 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
     const result = await callTransform(plugin, { parse: (c: string) => parseJS(c) }, code, join(dir, 'index.ts'));
 
     expect(result).toBeDefined();
-    expect(result.code).toContain('const __SENTRY_WRAPPED_BindingEntrypoint__ = __SENTRY__.withSentry(');
+    expect(result.code).toContain('const __MYTRACELIGHT_WRAPPED_BindingEntrypoint__ = __MYTRACELIGHT__.withMyTraceLight(');
   });
 
   it('does not wrap an entrypoint that is neither detected nor self-bound', async () => {
@@ -362,7 +362,7 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
         services: [{ binding: 'OTHER', service: 'worker-x', entrypoint: 'RemoteEntry' }],
       }),
     });
-    const plugin = sentryCloudflareAutoInstrumentPlugin();
+    const plugin = mytracelightCloudflareAutoInstrumentPlugin();
     await plugin.configResolved({ root: dir });
 
     // Base class imported (structural blind), and the only service binding is
@@ -370,40 +370,40 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
     const code = ["import { BaseEntry } from './base';", 'export class RemoteEntry extends BaseEntry {}'].join('\n');
     const result = await callTransform(plugin, { parse: (c: string) => parseJS(c) }, code, join(dir, 'index.ts'));
 
-    expect(result.code).toBe(`globalThis.__SENTRY_CLOUDFLARE_WORKER__ = {"name":"worker-self"};\n${code}`);
+    expect(result.code).toBe(`globalThis.__MYTRACELIGHT_CLOUDFLARE_WORKER__ = {"name":"worker-self"};\n${code}`);
   });
 
   it('stores the wrangler `name` and `compatibility_date` in the entry', async () => {
     const dir = writeTempDir({
       'wrangler.json': JSON.stringify({ name: 'my-worker', main: 'index.ts', compatibility_date: '2025-06-17' }),
     });
-    const plugin = sentryCloudflareAutoInstrumentPlugin();
+    const plugin = mytracelightCloudflareAutoInstrumentPlugin();
     await plugin.configResolved({ root: dir });
 
     const code = 'export default { fetch() { return new Response("ok"); } };';
     const result = await callTransform(plugin, { parse: (c: string) => parseJS(c) }, code, join(dir, 'index.ts'));
 
     expect(result.code).toMatch(
-      /^globalThis\.__SENTRY_CLOUDFLARE_WORKER__ = \{"name":"my-worker","compatibilityDate":"2025-06-17"\};\n/,
+      /^globalThis\.__MYTRACELIGHT_CLOUDFLARE_WORKER__ = \{"name":"my-worker","compatibilityDate":"2025-06-17"\};\n/,
     );
-    expect(result.code).toContain('__SENTRY__.withSentry(');
+    expect(result.code).toContain('__MYTRACELIGHT__.withMyTraceLight(');
   });
 
   it('stores the wrangler `name` and `compatibility_date` in an entry that is already wrapped', async () => {
     const dir = writeTempDir({
       'wrangler.json': JSON.stringify({ name: 'my-worker', main: 'index.ts', compatibility_date: '2025-06-17' }),
     });
-    const plugin = sentryCloudflareAutoInstrumentPlugin();
+    const plugin = mytracelightCloudflareAutoInstrumentPlugin();
     await plugin.configResolved({ root: dir });
 
     const code = [
-      "import * as Sentry from '@sentry/cloudflare';",
-      'export default Sentry.withSentry(() => ({}), { fetch() { return new Response("ok"); } });',
+      "import * as MyTraceLight from '@mytracelight/cloudflare';",
+      'export default MyTraceLight.withMyTraceLight(() => ({}), { fetch() { return new Response("ok"); } });',
     ].join('\n');
     const result = await callTransform(plugin, { parse: (c: string) => parseJS(c) }, code, join(dir, 'index.ts'));
 
     expect(result.code).toBe(
-      `globalThis.__SENTRY_CLOUDFLARE_WORKER__ = {"name":"my-worker","compatibilityDate":"2025-06-17"};\n${code}`,
+      `globalThis.__MYTRACELIGHT_CLOUDFLARE_WORKER__ = {"name":"my-worker","compatibilityDate":"2025-06-17"};\n${code}`,
     );
   });
 
@@ -425,7 +425,7 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
      */
     async function createAgentPlugin(files: Record<string, string>, wrangler = AGENT_WRANGLER) {
       const dir = writeTempDir({ 'wrangler.toml': wrangler, ...files });
-      const plugin = sentryCloudflareAutoInstrumentPlugin();
+      const plugin = mytracelightCloudflareAutoInstrumentPlugin();
       await plugin.configResolved({ root: dir });
 
       const ctx = {
@@ -436,16 +436,16 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
       return (code: string) => callTransform(plugin, ctx, code, join(dir, 'index.ts'));
     }
 
-    it('wraps an Agent declared in the entry with instrumentAgentWithSentry', async () => {
+    it('wraps an Agent declared in the entry with instrumentAgentWithMyTraceLight', async () => {
       const tx = await createAgentPlugin({});
       const code = ["import { Agent } from 'agents';", 'export class MyAgent extends Agent {}'].join('\n');
 
       const result = await tx(code);
-      expect(result.code).toContain('const __SENTRY_WRAPPED_MyAgent__ = __SENTRY__.instrumentAgentWithSentry(');
-      expect(result.code).not.toContain('instrumentDurableObjectWithSentry');
+      expect(result.code).toContain('const __MYTRACELIGHT_WRAPPED_MyAgent__ = __MYTRACELIGHT__.instrumentAgentWithMyTraceLight(');
+      expect(result.code).not.toContain('instrumentDurableObjectWithMyTraceLight');
     });
 
-    it('wraps an AIChatAgent subclass with instrumentAgentWithSentry', async () => {
+    it('wraps an AIChatAgent subclass with instrumentAgentWithMyTraceLight', async () => {
       const tx = await createAgentPlugin({});
       const code = [
         "import { AIChatAgent } from '@cloudflare/ai-chat';",
@@ -453,7 +453,7 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
       ].join('\n');
 
       const result = await tx(code);
-      expect(result.code).toContain('const __SENTRY_WRAPPED_MyAgent__ = __SENTRY__.instrumentAgentWithSentry(');
+      expect(result.code).toContain('const __MYTRACELIGHT_WRAPPED_MyAgent__ = __MYTRACELIGHT__.instrumentAgentWithMyTraceLight(');
     });
 
     it('wraps an Agent whose base class lives in another module', async () => {
@@ -463,7 +463,7 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
       const code = ["import { MyBase } from './base';", 'export class MyAgent extends MyBase {}'].join('\n');
 
       const result = await tx(code);
-      expect(result.code).toContain('const __SENTRY_WRAPPED_MyAgent__ = __SENTRY__.instrumentAgentWithSentry(');
+      expect(result.code).toContain('const __MYTRACELIGHT_WRAPPED_MyAgent__ = __MYTRACELIGHT__.instrumentAgentWithMyTraceLight(');
     });
 
     it('keeps the Durable Object helper for a DO whose base class lives in another module', async () => {
@@ -476,8 +476,8 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
       const code = ["import { MyBase } from './base';", 'export class MyAgent extends MyBase {}'].join('\n');
 
       const result = await tx(code);
-      expect(result.code).toContain('const __SENTRY_WRAPPED_MyAgent__ = __SENTRY__.instrumentDurableObjectWithSentry(');
-      expect(result.code).not.toContain('instrumentAgentWithSentry');
+      expect(result.code).toContain('const __MYTRACELIGHT_WRAPPED_MyAgent__ = __MYTRACELIGHT__.instrumentDurableObjectWithMyTraceLight(');
+      expect(result.code).not.toContain('instrumentAgentWithMyTraceLight');
     });
 
     it('wraps an Agent imported from another module and exported by specifier', async () => {
@@ -489,11 +489,11 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
       const result = await tx(code);
       expect(result.code).toBe(
         [
-          "import * as __SENTRY__ from '@sentry/cloudflare';",
-          'const __SENTRY_OPTIONS__ = (env) => { const opts = (() => undefined)(env); return { ...opts, rpcTracePropagationBindings: ["MY_AGENT", ...(opts?.rpcTracePropagationBindings ?? [])] }; };',
+          "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
+          'const __MYTRACELIGHT_OPTIONS__ = (env) => { const opts = (() => undefined)(env); return { ...opts, rpcTracePropagationBindings: ["MY_AGENT", ...(opts?.rpcTracePropagationBindings ?? [])] }; };',
           "import { MyAgent } from './agent';",
-          'const __SENTRY_WRAPPED_MyAgent__ = __SENTRY__._INTERNAL_wrapUnlessInstrumented(__SENTRY__.instrumentAgentWithSentry, __SENTRY_OPTIONS__, MyAgent);',
-          'export { __SENTRY_WRAPPED_MyAgent__ as MyAgent };',
+          'const __MYTRACELIGHT_WRAPPED_MyAgent__ = __MYTRACELIGHT__._INTERNAL_wrapUnlessInstrumented(__MYTRACELIGHT__.instrumentAgentWithMyTraceLight, __MYTRACELIGHT_OPTIONS__, MyAgent);',
+          'export { __MYTRACELIGHT_WRAPPED_MyAgent__ as MyAgent };',
         ].join('\n'),
       );
     });
@@ -507,11 +507,11 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
       const result = await tx(code);
       expect(result.code).toBe(
         [
-          "import * as __SENTRY__ from '@sentry/cloudflare';",
-          'const __SENTRY_OPTIONS__ = (env) => { const opts = (() => undefined)(env); return { ...opts, rpcTracePropagationBindings: ["MY_AGENT", ...(opts?.rpcTracePropagationBindings ?? [])] }; };',
-          "import { MyAgent as __SENTRY_REEXPORT_MyAgent__ } from './agent';",
-          'const __SENTRY_WRAPPED_MyAgent__ = __SENTRY__._INTERNAL_wrapUnlessInstrumented(__SENTRY__.instrumentAgentWithSentry, __SENTRY_OPTIONS__, __SENTRY_REEXPORT_MyAgent__);',
-          'export { __SENTRY_WRAPPED_MyAgent__ as MyAgent };',
+          "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
+          'const __MYTRACELIGHT_OPTIONS__ = (env) => { const opts = (() => undefined)(env); return { ...opts, rpcTracePropagationBindings: ["MY_AGENT", ...(opts?.rpcTracePropagationBindings ?? [])] }; };',
+          "import { MyAgent as __MYTRACELIGHT_REEXPORT_MyAgent__ } from './agent';",
+          'const __MYTRACELIGHT_WRAPPED_MyAgent__ = __MYTRACELIGHT__._INTERNAL_wrapUnlessInstrumented(__MYTRACELIGHT__.instrumentAgentWithMyTraceLight, __MYTRACELIGHT_OPTIONS__, __MYTRACELIGHT_REEXPORT_MyAgent__);',
+          'export { __MYTRACELIGHT_WRAPPED_MyAgent__ as MyAgent };',
         ].join('\n'),
       );
     });
@@ -528,26 +528,26 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
       const result = await tx(code);
       expect(result.code).toBe(
         [
-          "import * as __SENTRY__ from '@sentry/cloudflare';",
-          'const __SENTRY_OPTIONS__ = (env) => { const opts = (() => undefined)(env); return { ...opts, rpcTracePropagationBindings: ["MY_AGENT", ...(opts?.rpcTracePropagationBindings ?? [])] }; };',
-          "import { MyAgent as __SENTRY_REEXPORT_MyAgent__ } from './do';",
-          'const __SENTRY_WRAPPED_MyAgent__ = __SENTRY__._INTERNAL_wrapUnlessInstrumented(__SENTRY__.instrumentDurableObjectWithSentry, __SENTRY_OPTIONS__, __SENTRY_REEXPORT_MyAgent__);',
-          'export { __SENTRY_WRAPPED_MyAgent__ as MyAgent };',
+          "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
+          'const __MYTRACELIGHT_OPTIONS__ = (env) => { const opts = (() => undefined)(env); return { ...opts, rpcTracePropagationBindings: ["MY_AGENT", ...(opts?.rpcTracePropagationBindings ?? [])] }; };',
+          "import { MyAgent as __MYTRACELIGHT_REEXPORT_MyAgent__ } from './do';",
+          'const __MYTRACELIGHT_WRAPPED_MyAgent__ = __MYTRACELIGHT__._INTERNAL_wrapUnlessInstrumented(__MYTRACELIGHT__.instrumentDurableObjectWithMyTraceLight, __MYTRACELIGHT_OPTIONS__, __MYTRACELIGHT_REEXPORT_MyAgent__);',
+          'export { __MYTRACELIGHT_WRAPPED_MyAgent__ as MyAgent };',
         ].join('\n'),
       );
     });
 
     it('does not warn about an Agent that was wrapped manually', async () => {
       const dir = writeTempDir({ 'wrangler.toml': AGENT_WRANGLER });
-      const plugin = sentryCloudflareAutoInstrumentPlugin();
+      const plugin = mytracelightCloudflareAutoInstrumentPlugin();
       await plugin.configResolved({ root: dir });
 
       const warnings: string[] = [];
       const code = [
-        "import * as Sentry from '@sentry/cloudflare';",
+        "import * as MyTraceLight from '@mytracelight/cloudflare';",
         "import { Agent } from 'agents';",
         'class MyAgentBase extends Agent {}',
-        'export const MyAgent = Sentry.instrumentAgentWithSentry((env) => ({}), MyAgentBase);',
+        'export const MyAgent = MyTraceLight.instrumentAgentWithMyTraceLight((env) => ({}), MyAgentBase);',
       ].join('\n');
 
       await callTransform(
@@ -571,7 +571,7 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
         'class_name = "MyDO"',
       ].join('\n'),
     });
-    const plugin = sentryCloudflareAutoInstrumentPlugin();
+    const plugin = mytracelightCloudflareAutoInstrumentPlugin();
     await plugin.configResolved({ root: dir });
 
     const warnings: string[] = [];
@@ -593,9 +593,9 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
       'wrangler.toml': 'main = "index.ts"',
       'instrument.server.ts': 'export default () => ({ dsn: "x" });',
     });
-    const plugin = sentryCloudflareAutoInstrumentPlugin();
+    const plugin = mytracelightCloudflareAutoInstrumentPlugin();
     await plugin.configResolved({ root: dir, plugins: [{ name: 'vinext:config' }] });
-    const resolve = vi.fn().mockResolvedValue({ id: join(dir, 'node_modules/@sentry/nextjs/cloudflare.js') });
+    const resolve = vi.fn().mockResolvedValue({ id: join(dir, 'node_modules/@mytracelight/nextjs/cloudflare.js') });
 
     // The statement `workersCacheCdnAdapter()` of `@vinext/cloudflare` appends.
     const adapter = JSON.stringify(join(dir, 'node_modules/@vinext/cloudflare/dist/cache/cdn-adapter.worker.js'));
@@ -616,24 +616,24 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
     const instrumentImport = join(dir, 'instrument.server.ts').replace(/\\/g, '/');
     expect(result.code).toBe(
       [
-        "import * as __SENTRY__ from '@sentry/nextjs/cloudflare';",
-        `import __SENTRY_OPTIONS_CALLBACK__ from '${instrumentImport}';`,
+        "import * as __MYTRACELIGHT__ from '@mytracelight/nextjs/cloudflare';",
+        `import __MYTRACELIGHT_OPTIONS_CALLBACK__ from '${instrumentImport}';`,
         'import * as mod from "virtual:cloudflare/user-entry";',
         'export * from "virtual:cloudflare/user-entry";',
         'export default mod.default ?? {};',
-        `import { VinextCachedResponse as __SENTRY_REEXPORT_VinextCachedResponse__ } from ${adapter};`,
-        'const __SENTRY_WRAPPED_VinextCachedResponse__ = __SENTRY__._INTERNAL_wrapUnlessInstrumented(__SENTRY__.withSentry, __SENTRY_OPTIONS_CALLBACK__, __SENTRY_REEXPORT_VinextCachedResponse__);',
-        `import { VinextUncachedResponse as __SENTRY_REEXPORT_VinextUncachedResponse__ } from ${adapter};`,
-        'const __SENTRY_WRAPPED_VinextUncachedResponse__ = __SENTRY__._INTERNAL_wrapUnlessInstrumented(__SENTRY__.withSentry, __SENTRY_OPTIONS_CALLBACK__, __SENTRY_REEXPORT_VinextUncachedResponse__);',
-        'export { __SENTRY_WRAPPED_VinextCachedResponse__ as VinextCachedResponse, __SENTRY_WRAPPED_VinextUncachedResponse__ as VinextUncachedResponse };',
+        `import { VinextCachedResponse as __MYTRACELIGHT_REEXPORT_VinextCachedResponse__ } from ${adapter};`,
+        'const __MYTRACELIGHT_WRAPPED_VinextCachedResponse__ = __MYTRACELIGHT__._INTERNAL_wrapUnlessInstrumented(__MYTRACELIGHT__.withMyTraceLight, __MYTRACELIGHT_OPTIONS_CALLBACK__, __MYTRACELIGHT_REEXPORT_VinextCachedResponse__);',
+        `import { VinextUncachedResponse as __MYTRACELIGHT_REEXPORT_VinextUncachedResponse__ } from ${adapter};`,
+        'const __MYTRACELIGHT_WRAPPED_VinextUncachedResponse__ = __MYTRACELIGHT__._INTERNAL_wrapUnlessInstrumented(__MYTRACELIGHT__.withMyTraceLight, __MYTRACELIGHT_OPTIONS_CALLBACK__, __MYTRACELIGHT_REEXPORT_VinextUncachedResponse__);',
+        'export { __MYTRACELIGHT_WRAPPED_VinextCachedResponse__ as VinextCachedResponse, __MYTRACELIGHT_WRAPPED_VinextUncachedResponse__ as VinextUncachedResponse };',
       ].join('\n'),
     );
-    expect(resolve).toHaveBeenCalledWith('@sentry/nextjs/cloudflare', join(dir, 'index.ts'));
+    expect(resolve).toHaveBeenCalledWith('@mytracelight/nextjs/cloudflare', join(dir, 'index.ts'));
   });
 
   it('leaves the Cloudflare worker-entry facade alone when no named entrypoint was appended', async () => {
     const dir = writeTempDir({ 'wrangler.toml': 'main = "index.ts"' });
-    const plugin = sentryCloudflareAutoInstrumentPlugin();
+    const plugin = mytracelightCloudflareAutoInstrumentPlugin();
     await plugin.configResolved({ root: dir });
 
     const code = [
@@ -661,11 +661,11 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
         'class_name = "MyDO"',
       ].join('\n'),
     });
-    const plugin = sentryCloudflareAutoInstrumentPlugin();
+    const plugin = mytracelightCloudflareAutoInstrumentPlugin();
     await plugin.configResolved({ root: dir });
 
     const entry = join(dir, 'index.ts').replace(/\\/g, '/');
-    const original = JSON.stringify(`${entry}?sentry-tunnel-original`);
+    const original = JSON.stringify(`${entry}?mytracelight-tunnel-original`);
     const warnings: string[] = [];
     const ctx = { parse: (c: string) => parseJS(c), warn: (msg: string) => warnings.push(msg) };
 
@@ -673,7 +673,7 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
       plugin,
       ctx,
       'export class MyDO {}\nexport default { fetch() {} };',
-      `${entry}?sentry-tunnel-original`,
+      `${entry}?mytracelight-tunnel-original`,
     );
     const shimResult = await callTransform(
       plugin,
@@ -682,25 +682,25 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
       entry,
     );
 
-    expect(originalResult.code).toContain('instrumentDurableObjectWithSentry(');
+    expect(originalResult.code).toContain('instrumentDurableObjectWithMyTraceLight(');
     expect(shimResult.code).toContain('_INTERNAL_wrapUnlessInstrumented(');
     expect(warnings).toEqual([]);
   });
 
   it('wraps the default export only once when the shim wraps the default export of the entry', async () => {
     const dir = writeTempDir({ 'wrangler.toml': 'main = "index.ts"' });
-    const plugin = sentryCloudflareAutoInstrumentPlugin();
+    const plugin = mytracelightCloudflareAutoInstrumentPlugin();
     await plugin.configResolved({ root: dir });
 
     const entry = join(dir, 'index.ts').replace(/\\/g, '/');
-    const original = JSON.stringify(`${entry}?sentry-tunnel-original`);
+    const original = JSON.stringify(`${entry}?mytracelight-tunnel-original`);
     const ctx = { parse: (c: string) => parseJS(c) };
 
     const originalResult = await callTransform(
       plugin,
       ctx,
       'export default { fetch() {} };',
-      `${entry}?sentry-tunnel-original`,
+      `${entry}?mytracelight-tunnel-original`,
     );
     const shimResult = await callTransform(
       plugin,
@@ -713,8 +713,8 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
       entry,
     );
 
-    expect(originalResult.code).toContain('__SENTRY__.withSentry(');
-    expect(shimResult?.code ?? '').not.toContain('withSentry');
+    expect(originalResult.code).toContain('__MYTRACELIGHT__.withMyTraceLight(');
+    expect(shimResult?.code ?? '').not.toContain('withMyTraceLight');
     expect(shimResult?.code ?? '').not.toContain('_INTERNAL_wrapUnlessInstrumented');
   });
 });
@@ -722,7 +722,7 @@ describe('sentryCloudflareAutoInstrumentPlugin', () => {
 describe('wranglerConfigPath option', () => {
   it('reads a custom-named wrangler config (e.g. wrangler.agent.jsonc)', async () => {
     const dir = writeTempDir({ 'wrangler.agent.jsonc': '{ "main": "src/agent.ts" }' });
-    const plugin = sentryCloudflareAutoInstrumentPlugin({ wranglerConfigPath: './wrangler.agent.jsonc' });
+    const plugin = mytracelightCloudflareAutoInstrumentPlugin({ wranglerConfigPath: './wrangler.agent.jsonc' });
     await plugin.configResolved({ root: dir });
 
     const code = 'export default { fetch() { return new Response("ok"); } };';
@@ -731,10 +731,10 @@ describe('wranglerConfigPath option', () => {
     expect(result).toBeDefined();
     expect(result.code).toBe(
       [
-        "import * as __SENTRY__ from '@sentry/cloudflare';",
-        'var __SENTRY_DEFAULT_EXPORT__ = { fetch() { return new Response("ok"); } };',
-        'export { __SENTRY_DEFAULT_EXPORT__ as default };',
-        '__SENTRY_DEFAULT_EXPORT__ = __SENTRY__.withSentry(() => undefined, __SENTRY_DEFAULT_EXPORT__);',
+        "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
+        'var __MYTRACELIGHT_DEFAULT_EXPORT__ = { fetch() { return new Response("ok"); } };',
+        'export { __MYTRACELIGHT_DEFAULT_EXPORT__ as default };',
+        '__MYTRACELIGHT_DEFAULT_EXPORT__ = __MYTRACELIGHT__.withMyTraceLight(() => undefined, __MYTRACELIGHT_DEFAULT_EXPORT__);',
       ].join('\n'),
     );
   });
@@ -744,7 +744,7 @@ describe('wranglerConfigPath option', () => {
       'wrangler.toml': 'main = "src/default.ts"',
       'wrangler.agent.jsonc': '{ "main": "src/agent.ts" }',
     });
-    const plugin = sentryCloudflareAutoInstrumentPlugin({ wranglerConfigPath: 'wrangler.agent.jsonc' });
+    const plugin = mytracelightCloudflareAutoInstrumentPlugin({ wranglerConfigPath: 'wrangler.agent.jsonc' });
     await plugin.configResolved({ root: dir });
 
     const code = 'export default { fetch() { return new Response("ok"); } };';
@@ -759,7 +759,7 @@ describe('wranglerConfigPath option', () => {
   it('warns with only the basename when the explicit path cannot be read', async () => {
     const dir = writeTempDir({});
     const warnings: string[] = [];
-    const plugin = sentryCloudflareAutoInstrumentPlugin({ wranglerConfigPath: 'nested/dir/wrangler.agent.jsonc' });
+    const plugin = mytracelightCloudflareAutoInstrumentPlugin({ wranglerConfigPath: 'nested/dir/wrangler.agent.jsonc' });
     await plugin.configResolved({ root: dir, logger: { warn: msg => warnings.push(msg) } });
 
     expect(warnings).toHaveLength(1);
@@ -771,7 +771,7 @@ describe('wranglerConfigPath option', () => {
   it('hints at the option when no default-named config is found', async () => {
     const dir = writeTempDir({});
     const warnings: string[] = [];
-    const plugin = sentryCloudflareAutoInstrumentPlugin();
+    const plugin = mytracelightCloudflareAutoInstrumentPlugin();
     await plugin.configResolved({ root: dir, logger: { warn: msg => warnings.push(msg) } });
 
     expect(warnings).toHaveLength(1);
@@ -798,7 +798,7 @@ describe('cloudflare.config.ts', () => {
         },
       },
     });
-    const plugin = sentryCloudflareAutoInstrumentPlugin();
+    const plugin = mytracelightCloudflareAutoInstrumentPlugin();
     await plugin.configResolved({ root: dir, mode: 'production' });
 
     const result = await callTransform(plugin, { parse: (c: string) => parseJS(c) }, code, join(dir, 'src/index.ts'));
@@ -809,15 +809,15 @@ describe('cloudflare.config.ts', () => {
     });
     expect(result.code).toBe(
       [
-        'globalThis.__SENTRY_CLOUDFLARE_WORKER__ = {"name":"my-worker","compatibilityDate":"2026-11-01"};',
-        "import * as __SENTRY__ from '@sentry/cloudflare';",
-        'export { __SENTRY_WRAPPED_Counter__ as Counter };',
+        'globalThis.__MYTRACELIGHT_CLOUDFLARE_WORKER__ = {"name":"my-worker","compatibilityDate":"2026-11-01"};',
+        "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
+        'export { __MYTRACELIGHT_WRAPPED_Counter__ as Counter };',
         'class Counter {}',
-        'const __SENTRY_WRAPPED_Counter__ = __SENTRY__.instrumentDurableObjectWithSentry(() => undefined, Counter);',
+        'const __MYTRACELIGHT_WRAPPED_Counter__ = __MYTRACELIGHT__.instrumentDurableObjectWithMyTraceLight(() => undefined, Counter);',
         '',
-        'var __SENTRY_DEFAULT_EXPORT__ = { fetch() { return new Response("ok"); } };',
-        'export { __SENTRY_DEFAULT_EXPORT__ as default };',
-        '__SENTRY_DEFAULT_EXPORT__ = __SENTRY__.withSentry(() => undefined, __SENTRY_DEFAULT_EXPORT__);',
+        'var __MYTRACELIGHT_DEFAULT_EXPORT__ = { fetch() { return new Response("ok"); } };',
+        'export { __MYTRACELIGHT_DEFAULT_EXPORT__ as default };',
+        '__MYTRACELIGHT_DEFAULT_EXPORT__ = __MYTRACELIGHT__.withMyTraceLight(() => undefined, __MYTRACELIGHT_DEFAULT_EXPORT__);',
       ].join('\n'),
     );
   });
@@ -825,35 +825,35 @@ describe('cloudflare.config.ts', () => {
   it('prefers cloudflare.config.ts over a wrangler config', async () => {
     const dir = writeTempDir({ 'cloudflare.config.ts': '', 'wrangler.toml': 'main = "src/wrangler.ts"' });
     loadAndParseConfig.mockResolvedValue({ config: { worker: { entrypoint: join(dir, 'src/index.ts') } } });
-    const plugin = sentryCloudflareAutoInstrumentPlugin();
+    const plugin = mytracelightCloudflareAutoInstrumentPlugin();
     await plugin.configResolved({ root: dir });
 
     const tx = (id: string) => callTransform(plugin, { parse: (c: string) => parseJS(c) }, code, id);
 
     expect(await tx(join(dir, 'src/wrangler.ts'))).toBeNull();
-    expect((await tx(join(dir, 'src/index.ts'))).code).toContain('__SENTRY__.withSentry(');
+    expect((await tx(join(dir, 'src/index.ts'))).code).toContain('__MYTRACELIGHT__.withMyTraceLight(');
   });
 
   it('reads the wrangler config of `wranglerConfigPath` instead of cloudflare.config.ts', async () => {
     const dir = writeTempDir({ 'cloudflare.config.ts': '', 'wrangler.agent.jsonc': '{ "main": "src/agent.ts" }' });
-    const plugin = sentryCloudflareAutoInstrumentPlugin({ wranglerConfigPath: 'wrangler.agent.jsonc' });
+    const plugin = mytracelightCloudflareAutoInstrumentPlugin({ wranglerConfigPath: 'wrangler.agent.jsonc' });
     await plugin.configResolved({ root: dir });
 
     const result = await callTransform(plugin, { parse: (c: string) => parseJS(c) }, code, join(dir, 'src/agent.ts'));
 
     expect(loadAndParseConfig).not.toHaveBeenCalled();
-    expect(result.code).toContain('__SENTRY__.withSentry(');
+    expect(result.code).toContain('__MYTRACELIGHT__.withMyTraceLight(');
   });
 
   it('warns and leaves the entry unchanged when cloudflare.config.ts does not load', async () => {
     const dir = writeTempDir({ 'cloudflare.config.ts': '', 'wrangler.toml': 'main = "src/index.ts"' });
     loadAndParseConfig.mockRejectedValue(new Error("Cannot find package '@cloudflare/config'"));
     const warnings: string[] = [];
-    const plugin = sentryCloudflareAutoInstrumentPlugin();
+    const plugin = mytracelightCloudflareAutoInstrumentPlugin();
     await plugin.configResolved({ root: dir, logger: { warn: msg => warnings.push(msg) } });
 
     expect(warnings).toEqual([
-      '[sentry] Could not load `cloudflare.config.ts`, auto-instrumentation disabled: ' +
+      '[mytracelight] Could not load `cloudflare.config.ts`, auto-instrumentation disabled: ' +
         "Cannot find package '@cloudflare/config'",
     ]);
     await expect(
@@ -873,7 +873,7 @@ describe('package specifier as wrangler `main`', () => {
 
   async function createPlugin(files: Record<string, string> = {}) {
     const dir = writeTempDir({ 'wrangler.jsonc': JSON.stringify({ main: MAIN }), ...files });
-    const plugin = sentryCloudflareAutoInstrumentPlugin();
+    const plugin = mytracelightCloudflareAutoInstrumentPlugin();
     await plugin.configResolved({ root: dir });
 
     const entryPath = join(dir, 'node_modules/vinext/dist/server/fetch-handler.js');
@@ -894,10 +894,10 @@ describe('package specifier as wrangler `main`', () => {
     expect(idResolver).toHaveBeenCalledWith(ssr, MAIN, join(dir, 'wrangler.jsonc'));
     expect(result.code).toBe(
       [
-        "import * as __SENTRY__ from '@sentry/cloudflare';",
-        'var __SENTRY_DEFAULT_EXPORT__ = { fetch() { return new Response("ok"); } };',
-        'export { __SENTRY_DEFAULT_EXPORT__ as default };',
-        '__SENTRY_DEFAULT_EXPORT__ = __SENTRY__.withSentry(() => undefined, __SENTRY_DEFAULT_EXPORT__);',
+        "import * as __MYTRACELIGHT__ from '@mytracelight/cloudflare';",
+        'var __MYTRACELIGHT_DEFAULT_EXPORT__ = { fetch() { return new Response("ok"); } };',
+        'export { __MYTRACELIGHT_DEFAULT_EXPORT__ as default };',
+        '__MYTRACELIGHT_DEFAULT_EXPORT__ = __MYTRACELIGHT__.withMyTraceLight(() => undefined, __MYTRACELIGHT_DEFAULT_EXPORT__);',
       ].join('\n'),
     );
   });
@@ -921,12 +921,12 @@ describe('package specifier as wrangler `main`', () => {
 
   it('imports instrument.server.* from beside the wrangler config', async () => {
     const { tx, entryPath } = await createPlugin({
-      'instrument.server.ts': 'export default (env) => ({ dsn: env.SENTRY_DSN });',
+      'instrument.server.ts': 'export default (env) => ({ dsn: env.MYTRACELIGHT_DSN });',
     });
 
     const result = await tx(entryPath);
-    expect(result.code).toContain("import __SENTRY_OPTIONS_CALLBACK__ from '../../../../instrument.server.ts';");
-    expect(result.code).toContain('__SENTRY__.withSentry(__SENTRY_OPTIONS_CALLBACK__,');
+    expect(result.code).toContain("import __MYTRACELIGHT_OPTIONS_CALLBACK__ from '../../../../instrument.server.ts';");
+    expect(result.code).toContain('__MYTRACELIGHT__.withMyTraceLight(__MYTRACELIGHT_OPTIONS_CALLBACK__,');
   });
 
   it('warns at build start when the specifier does not resolve', async () => {
@@ -938,7 +938,7 @@ describe('package specifier as wrangler `main`', () => {
     expect(await tx(join(dir, 'b.js'))).toBeNull();
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn).toHaveBeenCalledWith(
-      '[sentry] Could not resolve the Worker entry "vinext/server/fetch-handler". Auto-instrumentation disabled.',
+      '[mytracelight] Could not resolve the Worker entry "vinext/server/fetch-handler". Auto-instrumentation disabled.',
     );
   });
 });
@@ -957,7 +957,7 @@ describe('virtual module as wrangler `main`', () => {
 
   async function createPlugin(files: Record<string, string> = {}) {
     const dir = writeTempDir({ 'wrangler.jsonc': JSON.stringify({ main: MAIN }), ...files });
-    const plugin = sentryCloudflareAutoInstrumentPlugin();
+    const plugin = mytracelightCloudflareAutoInstrumentPlugin();
     await plugin.configResolved({ root: dir });
 
     const warn = vi.fn();
@@ -976,7 +976,7 @@ describe('virtual module as wrangler `main`', () => {
     await buildStart();
     const result = await tx(RESOLVED_ID);
     expect(resolve).toHaveBeenCalledWith(MAIN, join(dir, 'wrangler.jsonc'));
-    expect(result.code).toContain('__SENTRY__.withSentry(');
+    expect(result.code).toContain('__MYTRACELIGHT__.withMyTraceLight(');
     expect(warn).not.toHaveBeenCalled();
   });
 
@@ -990,13 +990,13 @@ describe('virtual module as wrangler `main`', () => {
 
   it('imports instrument.server.* by its absolute path', async () => {
     const { tx, buildStart, dir } = await createPlugin({
-      'instrument.server.ts': 'export default (env) => ({ dsn: env.SENTRY_DSN });',
+      'instrument.server.ts': 'export default (env) => ({ dsn: env.MYTRACELIGHT_DSN });',
     });
 
     await buildStart();
     const result = await tx(RESOLVED_ID);
     expect(result.code).toContain(
-      `import __SENTRY_OPTIONS_CALLBACK__ from '${join(dir, 'instrument.server.ts').replace(/\\/g, '/')}';`,
+      `import __MYTRACELIGHT_OPTIONS_CALLBACK__ from '${join(dir, 'instrument.server.ts').replace(/\\/g, '/')}';`,
     );
   });
 
@@ -1006,7 +1006,7 @@ describe('virtual module as wrangler `main`', () => {
 
     await buildStart();
     expect(warn).toHaveBeenCalledWith(
-      '[sentry] Could not resolve the Worker entry "virtual:solid-ssr-handler". Auto-instrumentation disabled.',
+      '[mytracelight] Could not resolve the Worker entry "virtual:solid-ssr-handler". Auto-instrumentation disabled.',
     );
   });
 
@@ -1026,7 +1026,7 @@ describe('virtual module as wrangler `main`', () => {
 describe('instrument file auto-detection', () => {
   async function createPluginWithDir(files: Record<string, string>) {
     const dir = writeTempDir(files);
-    const plugin = sentryCloudflareAutoInstrumentPlugin();
+    const plugin = mytracelightCloudflareAutoInstrumentPlugin();
     await plugin.configResolved({ root: dir });
 
     const mainMatch = files['wrangler.toml']?.match(/main\s*=\s*"([^"]+)"/);
@@ -1041,14 +1041,14 @@ describe('instrument file auto-detection', () => {
   it('imports the callback from an instrument.server file next to the entry', async () => {
     const { transform: tx, entryPath } = await createPluginWithDir({
       'wrangler.toml': 'main = "index.ts"',
-      'instrument.server.ts': 'export default (env) => ({ dsn: env.SENTRY_DSN });',
+      'instrument.server.ts': 'export default (env) => ({ dsn: env.MYTRACELIGHT_DSN });',
     });
 
     const code = 'export default { fetch() { return new Response("ok"); } };';
     const result = await tx(code, entryPath)!;
     expect(result).toBeDefined();
-    expect(result.code).toContain("import __SENTRY_OPTIONS_CALLBACK__ from './instrument.server.ts';");
-    expect(result.code).toContain('__SENTRY__.withSentry(__SENTRY_OPTIONS_CALLBACK__,');
+    expect(result.code).toContain("import __MYTRACELIGHT_OPTIONS_CALLBACK__ from './instrument.server.ts';");
+    expect(result.code).toContain('__MYTRACELIGHT__.withMyTraceLight(__MYTRACELIGHT_OPTIONS_CALLBACK__,');
   });
 
   it('detects alternative extensions (e.g. .mjs)', async () => {
@@ -1059,7 +1059,7 @@ describe('instrument file auto-detection', () => {
 
     const code = 'export default { fetch() { return new Response("ok"); } };';
     const result = await tx(code, entryPath)!;
-    expect(result.code).toContain("import __SENTRY_OPTIONS_CALLBACK__ from './instrument.server.mjs';");
+    expect(result.code).toContain("import __MYTRACELIGHT_OPTIONS_CALLBACK__ from './instrument.server.mjs';");
   });
 
   it('emits a resolvable import for .cjs instrument files', async () => {
@@ -1070,7 +1070,7 @@ describe('instrument file auto-detection', () => {
 
     const code = 'export default { fetch() { return new Response("ok"); } };';
     const result = await tx(code, entryPath)!;
-    expect(result.code).toContain("import __SENTRY_OPTIONS_CALLBACK__ from './instrument.server.cjs';");
+    expect(result.code).toContain("import __MYTRACELIGHT_OPTIONS_CALLBACK__ from './instrument.server.cjs';");
   });
 
   it('falls back to an env-based callback when no instrument file exists', async () => {
@@ -1078,8 +1078,8 @@ describe('instrument file auto-detection', () => {
 
     const code = 'export default { fetch() { return new Response("ok"); } };';
     const result = await tx(code, entryPath)!;
-    expect(result.code).not.toContain('__SENTRY_OPTIONS_CALLBACK__');
-    expect(result.code).toContain('__SENTRY__.withSentry(() => undefined,');
+    expect(result.code).not.toContain('__MYTRACELIGHT_OPTIONS_CALLBACK__');
+    expect(result.code).toContain('__MYTRACELIGHT__.withMyTraceLight(() => undefined,');
   });
 
   it('applies the detected callback to Durable Object classes too', async () => {
@@ -1091,14 +1091,14 @@ describe('instrument file auto-detection', () => {
         'name = "MY_DO"',
         'class_name = "MyDO"',
       ].join('\n'),
-      'instrument.server.ts': 'export default (env) => ({ dsn: env.SENTRY_DSN });',
+      'instrument.server.ts': 'export default (env) => ({ dsn: env.MYTRACELIGHT_DSN });',
     });
 
     const code = ['class DurableObject {}', 'export class MyDO extends DurableObject {}'].join('\n');
     const result = await tx(code, entryPath)!;
     expect(result.code).toContain(
-      'const __SENTRY_OPTIONS__ = (env) => { const opts = (__SENTRY_OPTIONS_CALLBACK__)(env); return { ...opts, rpcTracePropagationBindings: ["MY_DO", ...(opts?.rpcTracePropagationBindings ?? [])] }; };',
+      'const __MYTRACELIGHT_OPTIONS__ = (env) => { const opts = (__MYTRACELIGHT_OPTIONS_CALLBACK__)(env); return { ...opts, rpcTracePropagationBindings: ["MY_DO", ...(opts?.rpcTracePropagationBindings ?? [])] }; };',
     );
-    expect(result.code).toContain('__SENTRY__.instrumentDurableObjectWithSentry(__SENTRY_OPTIONS__,');
+    expect(result.code).toContain('__MYTRACELIGHT__.instrumentDurableObjectWithMyTraceLight(__MYTRACELIGHT_OPTIONS__,');
   });
 });

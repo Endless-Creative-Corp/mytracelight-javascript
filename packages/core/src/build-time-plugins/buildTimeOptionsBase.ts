@@ -1,5 +1,5 @@
 /**
- * Sentry-internal base interface for build-time options used in Sentry's meta-framework SDKs (e.g., Next.js, Nuxt, SvelteKit).
+ * MyTraceLight-internal base interface for build-time options used in MyTraceLight's meta-framework SDKs (e.g., Next.js, Nuxt, SvelteKit).
  *
  * SDKs should extend this interface to add framework-specific configurations.
  *
@@ -7,7 +7,7 @@
  *
  * @example
  * ```typescript
- * import type { BuildTimeOptionsBase } from '@sentry/core';
+ * import type { BuildTimeOptionsBase } from '@mytracelight/core';
  *
  * // Example of how a framework SDK would define its build-time options
  * type MyFrameworkBuildOptions = BuildTimeOptionsBase & {
@@ -16,56 +16,56 @@
  * };
  * ```
  *
- * @internal Only meant for Sentry-internal SDK usage.
+ * @internal Only meant for MyTraceLight-internal SDK usage.
  * @hidden
  */
 export interface BuildTimeOptionsBase {
   /**
-   * The slug of the Sentry organization associated with the app.
+   * The slug of the MyTraceLight organization associated with the app.
    *
-   * This value can also be specified via the `SENTRY_ORG` environment variable.
+   * This value can also be specified via the `MYTRACELIGHT_ORG` environment variable.
    */
   org?: string;
 
   /**
-   * The slug of the Sentry project associated with the app.
+   * The slug of the MyTraceLight project associated with the app.
    *
    * Multiple projects can be passed to upload the build's source maps to each of them.
    *
-   * This value can also be specified via the `SENTRY_PROJECT` environment variable.
+   * This value can also be specified via the `MYTRACELIGHT_PROJECT` environment variable.
    */
   project?: string | string[];
 
   /**
-   * The authentication token to use for all communication with Sentry.
-   * Can be obtained from https://sentry.io/orgredirect/organizations/:orgslug/settings/auth-tokens/.
+   * The authentication token to use for all communication with MyTraceLight.
+   * Can be obtained from https://mytracelight.my.id/orgredirect/organizations/:orgslug/settings/auth-tokens/.
    *
-   * This value can also be specified via the `SENTRY_AUTH_TOKEN` environment variable.
+   * This value can also be specified via the `MYTRACELIGHT_AUTH_TOKEN` environment variable.
    *
-   * @see https://docs.sentry.io/product/accounts/auth-tokens/#organization-auth-tokens
+   * @see https://docs.mytracelight.my.id/product/accounts/auth-tokens/#organization-auth-tokens
    */
   authToken?: string;
 
   /**
-   * The base URL of your Sentry instance. Use this if you are using a self-hosted
-   * or Sentry instance other than sentry.io.
+   * The base URL of your MyTraceLight instance. Use this if you are using a self-hosted
+   * or MyTraceLight instance other than mytracelight.my.id.
    *
-   * This value can also be set via the `SENTRY_URL` environment variable.
+   * This value can also be set via the `MYTRACELIGHT_URL` environment variable.
    *
-   * @default The server that a `sntrys_` organization auth token was created on, otherwise "https://sentry.io"
+   * @default The server that a `sntrys_` organization auth token was created on, otherwise "https://mytracelight.my.id"
    */
-  sentryUrl?: string;
+  mytracelightUrl?: string;
 
   /**
-   * Additional headers to send with every outgoing request to Sentry.
+   * Additional headers to send with every outgoing request to MyTraceLight.
    */
   headers?: Record<string, string>;
 
   /**
-   * If this flag is `true`, internal plugin errors and performance data will be sent to Sentry.
+   * If this flag is `true`, internal plugin errors and performance data will be sent to MyTraceLight.
    * It will not collect any sensitive or user-specific data.
    *
-   * At Sentry, we like to use Sentry ourselves to deliver faster and more stable products.
+   * At MyTraceLight, we like to use MyTraceLight ourselves to deliver faster and more stable products.
    * We're very careful of what we're sending. We won't collect anything other than error
    * and high-level performance data. We will never collect your code or any details of the
    * projects in which you're using this plugin.
@@ -75,7 +75,7 @@ export interface BuildTimeOptionsBase {
   telemetry?: boolean;
 
   /**
-   * Suppresses all Sentry SDK build logs.
+   * Suppresses all MyTraceLight SDK build logs.
    *
    * @default false
    */
@@ -112,14 +112,14 @@ export interface BuildTimeOptionsBase {
   sourcemaps?: SourceMapsOptions;
 
   /**
-   * Options related to managing the Sentry releases for a build.
+   * Options related to managing the MyTraceLight releases for a build.
    *
-   * More info: https://docs.sentry.io/product/releases/
+   * More info: https://docs.mytracelight.my.id/product/releases/
    */
   release?: ReleaseOptions;
 
   /**
-   * Options for bundle size optimizations by excluding certain features of the Sentry SDK.
+   * Options for bundle size optimizations by excluding certain features of the MyTraceLight SDK.
    */
   bundleSizeOptimizations?: BundleSizeOptimizationsOptions;
 
@@ -133,11 +133,11 @@ export interface BuildTimeOptionsBase {
   buildTimeInstrumentation?: boolean;
 
   /**
-   * A key that is used to identify the application in the Sentry bundler plugins.
+   * A key that is used to identify the application in the MyTraceLight bundler plugins.
    * This key is used by the `thirdPartyErrorFilterIntegration` to filter out errors
    * originating from third-party scripts.
    *
-   * @see https://docs.sentry.io/platforms/javascript/configuration/filtering/#using-thirdpartyerrorfilterintegration
+   * @see https://docs.mytracelight.my.id/platforms/javascript/configuration/filtering/#using-thirdpartyerrorfilterintegration
    */
   applicationKey?: string;
 
@@ -202,30 +202,30 @@ export interface ReactComponentAnnotationOptions {
 
   /**
    * A list of strings representing the names of components to ignore. The plugin will not apply
-   * `data-sentry` annotations on the DOM element for these components.
+   * `data-mytracelight` annotations on the DOM element for these components.
    */
   ignoredComponents?: string[];
 }
 
 interface SourceMapsOptions {
   /**
-   * Whether Sentry uploads source maps.
+   * Whether MyTraceLight uploads source maps.
    *
-   * With `false` Sentry uploads nothing, but it still injects debug IDs into the bundles and their source maps. Use
-   * this to upload the source maps yourself later, for example with `sentry sourcemap upload`. No `inject` step is
+   * With `false` MyTraceLight uploads nothing, but it still injects debug IDs into the bundles and their source maps. Use
+   * this to upload the source maps yourself later, for example with `mytracelight sourcemap upload`. No `inject` step is
    * needed.
    *
-   * With `false` Sentry only turns source maps on when `sourcemaps.delete` is `false`.
+   * With `false` MyTraceLight only turns source maps on when `sourcemaps.delete` is `false`.
    *
    * @default true
    */
   upload?: boolean;
 
   /**
-   * Whether Sentry injects debug IDs into the bundles and their source maps.
+   * Whether MyTraceLight injects debug IDs into the bundles and their source maps.
    *
-   * With `false` Sentry adds no debug IDs and uploads no source maps, because the upload matches files by debug ID.
-   * Use this when another tool injects the debug IDs and uploads the source maps, for example the Sentry CLI.
+   * With `false` MyTraceLight adds no debug IDs and uploads no source maps, because the upload matches files by debug ID.
+   * Use this when another tool injects the debug IDs and uploads the source maps, for example the MyTraceLight CLI.
    *
    * @default true
    */
@@ -234,10 +234,10 @@ interface SourceMapsOptions {
   /**
    * Whether source maps are removed from the build output.
    *
-   * - Unset: Sentry removes the source maps it turned on itself, that is, when the source map setting of your
+   * - Unset: MyTraceLight removes the source maps it turned on itself, that is, when the source map setting of your
    *   bundler or framework was not set. Source maps you turned on stay.
-   * - `true`: Sentry removes every source map of the build, also the ones you turned on.
-   * - `false`: Sentry removes no source map. When the source map setting is not set, Sentry turns hidden source maps
+   * - `true`: MyTraceLight removes every source map of the build, also the ones you turned on.
+   * - `false`: MyTraceLight removes no source map. When the source map setting is not set, MyTraceLight turns hidden source maps
    *   on and they stay in the build output.
    *
    * `true` and `false` do not depend on an upload. They also apply when the upload is switched off, when it cannot
@@ -252,17 +252,17 @@ interface SourceMapsOptions {
    *
    * If this flag is `true`, any functionality related to source maps will be disabled. This includes the automatic upload of source maps.
    *
-   * By default (`false`), the plugin automatically uploads source maps during a production build if a Sentry auth token is detected.
+   * By default (`false`), the plugin automatically uploads source maps during a production build if a MyTraceLight auth token is detected.
    *
-   * If set to `"disable-upload"`, the plugin will not upload source maps to Sentry, but will inject debug IDs into the build artifacts.
-   * This is useful if you want to manually upload source maps to Sentry at a later point in time.
+   * If set to `"disable-upload"`, the plugin will not upload source maps to MyTraceLight, but will inject debug IDs into the build artifacts.
+   * This is useful if you want to manually upload source maps to MyTraceLight at a later point in time.
    *
    * @default false
    */
   disable?: boolean | 'disable-upload';
 
   /**
-   * A glob or an array of globs that specify the build artifacts and source maps that will be uploaded to Sentry.
+   * A glob or an array of globs that specify the build artifacts and source maps that will be uploaded to MyTraceLight.
    *
    * The globbing patterns must follow the implementation of the `glob` package: https://www.npmjs.com/package/glob#glob-primer
    *
@@ -273,7 +273,7 @@ interface SourceMapsOptions {
   assets?: string | string[];
 
   /**
-   * A glob or an array of globs that specifies which build artifacts should not be uploaded to Sentry.
+   * A glob or an array of globs that specifies which build artifacts should not be uploaded to MyTraceLight.
    *
    * The globbing patterns must follow the implementation of the `glob` package: https://www.npmjs.com/package/glob#glob-primer
    *
@@ -285,10 +285,10 @@ interface SourceMapsOptions {
 
   // TODO(v12): Remove.
   /**
-   * @deprecated Use `sourcemaps.delete` instead. When it is unset, Sentry already removes the source maps it
+   * @deprecated Use `sourcemaps.delete` instead. When it is unset, MyTraceLight already removes the source maps it
    * turned on, and `delete: true` removes all of them. To delete other files, run a script after the build.
    *
-   * A glob or an array of globs that specifies the build artifacts to delete after the upload to Sentry.
+   * A glob or an array of globs that specifies the build artifacts to delete after the upload to MyTraceLight.
    *
    * The globbing patterns must follow the implementation of the `glob` package: https://www.npmjs.com/package/glob#glob-primer
    */
@@ -299,14 +299,14 @@ interface SourceMapsOptions {
    * @deprecated Use `sourcemaps.delete` instead. For source maps you turned on, `delete: true` removes every
    * source map of the build, also those of chunks that were not uploaded, and also when nothing is uploaded.
    *
-   * Whether source maps are removed from the build output after they are uploaded to Sentry. When unset, Sentry
+   * Whether source maps are removed from the build output after they are uploaded to MyTraceLight. When unset, MyTraceLight
    * removes only the source maps it turned on itself. `true` also removes the source maps you turned on for the
    * JavaScript chunks that were uploaded. `false` never removes them.
    */
   deleteSourcemapsAfterUpload?: boolean;
 
   /**
-   * Hook to rewrite the `sources` field inside the source map before being uploaded to Sentry. Does not modify the actual source map.
+   * Hook to rewrite the `sources` field inside the source map before being uploaded to MyTraceLight. Does not modify the actual source map.
    *
    * The hook receives the following arguments:
    * - `source` - the source file path from the source map's `sources` field
@@ -323,7 +323,7 @@ interface SourceMapsOptions {
    *
    * Mostly helpful for complex builds with custom source map generation. For example, if source maps
    * are written to a separate directory and the `//# sourceMappingURL=` comment is rewritten to
-   * something other than a relative path, Sentry is unable to locate the source map for a given
+   * something other than a relative path, MyTraceLight is unable to locate the source map for a given
    * build artifact. This hook lets you implement the resolution process yourself.
    *
    * Use the `debug` option to print information about source map resolution.
@@ -336,7 +336,7 @@ type AutoSetCommitsOptions = {
    * Automatically sets `commit` and `previousCommit`. Sets `commit` to `HEAD`
    * and `previousCommit` as described in the option's documentation.
    *
-   * The commits are linked through the repository integration in Sentry. When no
+   * The commits are linked through the repository integration in MyTraceLight. When no
    * integration matches the repository, the commits are read from the local git history.
    *
    * If you set this to `true`, manually specified `commit` and `previousCommit`
@@ -351,7 +351,7 @@ type AutoSetCommitsOptions = {
 type ManualSetCommitsOptions = {
   auto?: false | undefined;
   /**
-   * The full repo name as defined in Sentry.
+   * The full repo name as defined in MyTraceLight.
    *
    * Required if the `auto` option is not set to `true`.
    */
@@ -369,7 +369,7 @@ interface ReleaseOptions {
   /**
    * Unique identifier for the release you want to create.
    *
-   * This value can also be specified via the `SENTRY_RELEASE` environment variable.
+   * This value can also be specified via the `MYTRACELIGHT_RELEASE` environment variable.
    *
    * Defaults to automatically detecting a value for your environment.
    * This includes values for Cordova, Heroku, AWS CodeBuild, CircleCI, Xcode, and Gradle, and otherwise uses the git `HEAD`'s commit SHA
@@ -386,7 +386,7 @@ interface ReleaseOptions {
    * commit, so these chunks get new content hashes, and new file names, on every release, even when their code did not
    * change. The chunks that import them get new file names too, so returning visitors download all of them again.
    *
-   * To keep these file names stable, set this to `false` and pass `release` to `Sentry.init` at runtime, from a value
+   * To keep these file names stable, set this to `false` and pass `release` to `MyTraceLight.init` at runtime, from a value
    * that is not part of your bundled code, such as your HTML page. A release written into bundled code, for example with
    * `define`, changes the content hashes in the same way.
    *
@@ -397,7 +397,7 @@ interface ReleaseOptions {
   /**
    * Whether to create a new release.
    *
-   * Note that a release may still appear in Sentry even if this value is `false`. Any Sentry event that has a release value attached
+   * Note that a release may still appear in MyTraceLight even if this value is `false`. Any MyTraceLight event that has a release value attached
    * will automatically create a release (for example, via the `inject` option).
    *
    * @default true
@@ -421,14 +421,14 @@ interface ReleaseOptions {
   /**
    * Version control system (VCS) remote name.
    *
-   * This value can also be specified via the `SENTRY_VSC_REMOTE` environment variable.
+   * This value can also be specified via the `MYTRACELIGHT_VSC_REMOTE` environment variable.
    *
    * @default "origin"
    */
   vcsRemote?: string;
 
   /**
-   * Configuration for associating the release with its commits in Sentry.
+   * Configuration for associating the release with its commits in MyTraceLight.
    *
    * Set to `false` to disable commit association.
    *
@@ -441,7 +441,7 @@ interface ReleaseOptions {
          * The commit before the beginning of this release (in other words,
          * the last commit of the previous release).
          *
-         * Defaults to the last commit of the previous release in Sentry.
+         * Defaults to the last commit of the previous release in MyTraceLight.
          *
          * If there was no previous release, the last 10 commits will be used.
          */
@@ -466,7 +466,7 @@ interface ReleaseOptions {
       });
 
   /**
-   * Configuration for adding deployment information to the release in Sentry.
+   * Configuration for adding deployment information to the release in MyTraceLight.
    *
    * Set to `false` to disable automatic deployment detection and creation.
    */
@@ -510,7 +510,7 @@ interface BundleSizeOptimizationsOptions {
   /**
    * Exclude debug statements from the bundle, thus disabling features like the SDK's `debug` option.
    *
-   * If set to `true`, the Sentry SDK will attempt to tree-shake (remove) any debugging code within itself during the build.
+   * If set to `true`, the MyTraceLight SDK will attempt to tree-shake (remove) any debugging code within itself during the build.
    * Note that the success of this depends on tree shaking being enabled in your build tooling.
    *
    * @default false
@@ -520,10 +520,10 @@ interface BundleSizeOptimizationsOptions {
   /**
    * Exclude tracing functionality from the bundle, thus disabling features like performance monitoring.
    *
-   * If set to `true`, the Sentry SDK will attempt to tree-shake (remove) code within itself that is related to tracing and performance monitoring.
+   * If set to `true`, the MyTraceLight SDK will attempt to tree-shake (remove) code within itself that is related to tracing and performance monitoring.
    * Note that the success of this depends on tree shaking being enabled in your build tooling.
    *
-   * **Notice:** Do not enable this when you're using any performance monitoring-related SDK features (e.g. `Sentry.startTransaction()`).
+   * **Notice:** Do not enable this when you're using any performance monitoring-related SDK features (e.g. `MyTraceLight.startTransaction()`).
 
    * @default false
    */
@@ -532,10 +532,10 @@ interface BundleSizeOptimizationsOptions {
   /**
    * Exclude Replay Shadow DOM functionality from the bundle.
    *
-   * If set to `true`, the Sentry SDK will attempt to tree-shake (remove) code related to the SDK's Session Replay Shadow DOM recording functionality.
+   * If set to `true`, the MyTraceLight SDK will attempt to tree-shake (remove) code related to the SDK's Session Replay Shadow DOM recording functionality.
    * Note that the success of this depends on tree shaking being enabled in your build tooling.
    *
-   * This option is safe to be used when you do not want to capture any Shadow DOM activity via Sentry Session Replay.
+   * This option is safe to be used when you do not want to capture any Shadow DOM activity via MyTraceLight Session Replay.
    *
    * @default false
    */
@@ -544,10 +544,10 @@ interface BundleSizeOptimizationsOptions {
   /**
    * Exclude Replay iFrame functionality from the bundle.
    *
-   * If set to `true`, the Sentry SDK will attempt to tree-shake (remove) code related to the SDK's Session Replay `iframe` recording functionality.
+   * If set to `true`, the MyTraceLight SDK will attempt to tree-shake (remove) code related to the SDK's Session Replay `iframe` recording functionality.
    * Note that the success of this depends on tree shaking being enabled in your build tooling.
    *
-   * You can safely do this when you do not want to capture any `iframe` activity via Sentry Session Replay.
+   * You can safely do this when you do not want to capture any `iframe` activity via MyTraceLight Session Replay.
    *
    * @default false
    */
@@ -556,10 +556,10 @@ interface BundleSizeOptimizationsOptions {
   /**
    * Exclude Replay worker functionality from the bundle.
    *
-   * If set to `true`, the Sentry SDK will attempt to tree-shake (remove) code related to the SDK's Session Replay's Compression Web Worker.
+   * If set to `true`, the MyTraceLight SDK will attempt to tree-shake (remove) code related to the SDK's Session Replay's Compression Web Worker.
    * Note that the success of this depends on tree shaking being enabled in your build tooling.
    *
-   * **Notice:** You should only use this option if you manually host a compression worker and configure it in your Sentry Session Replay integration config via the `workerUrl` option.
+   * **Notice:** You should only use this option if you manually host a compression worker and configure it in your MyTraceLight Session Replay integration config via the `workerUrl` option.
    *
    * @default false
    */

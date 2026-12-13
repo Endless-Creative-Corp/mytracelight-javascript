@@ -1,5 +1,5 @@
-import { getAbsoluteUrl, startBrowserTracingNavigationSpan } from '@sentry/browser';
-import type { Span } from '@sentry/core';
+import { getAbsoluteUrl, startBrowserTracingNavigationSpan } from '@mytracelight/browser';
+import type { Span } from '@mytracelight/core';
 import {
   debug,
   getActiveSpan,
@@ -10,7 +10,7 @@ import {
   isThenable,
   NAVIGATION_SPAN_NAME_FALLBACK,
   spanToJSON,
-} from '@sentry/core';
+} from '@mytracelight/core';
 import type { DataRouter } from 'react-router';
 import { DEBUG_BUILD } from '../common/debug-build';
 import { isClientInstrumentationApiUsed } from './createClientInstrumentation';
@@ -71,7 +71,7 @@ export function instrumentHydratedRouter(): void {
       // Patching navigate for creating accurate navigation transactions
       if (typeof router.navigate === 'function') {
         const originalNav = router.navigate.bind(router);
-        router.navigate = function sentryPatchedNavigate(...args) {
+        router.navigate = function mytracelightPatchedNavigate(...args) {
           // Skip if instrumentation API is enabled (it handles navigation spans itself)
           if (!isClientInstrumentationApiUsed()) {
             const target = args[0];

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { HTTP_CLIENT } from '@sentry/conventions/op';
-import type { Event, SerializedStreamedSpan } from '@sentry/core';
+import type { Event, SerializedStreamedSpan } from '@mytracelight/core';
 import { connect } from 'node:net';
 import { getSpanOp, waitForError, waitForRequest } from './event-proxy-server';
 import { isServerSpanAt, makeClientReportEnvelope, watchForTunnelSpan } from './tunnel';
@@ -80,7 +80,7 @@ export function runManagedTunnelSuite({
     );
 
     await page.goto(`${basePath}/`);
-    await page.waitForFunction(() => typeof (globalThis as { __SENTRY__?: unknown }).__SENTRY__ === 'object');
+    await page.waitForFunction(() => typeof (globalThis as { __MYTRACELIGHT__?: unknown }).__MYTRACELIGHT__ === 'object');
     const tunnelRequestPromise = page.waitForRequest(
       request => isTunnelRequest(request.method(), request.url()) && !!request.postData()?.includes(message),
     );

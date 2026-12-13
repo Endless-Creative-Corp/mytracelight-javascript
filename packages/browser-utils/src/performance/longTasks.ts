@@ -1,5 +1,5 @@
-import type { IntegrationFn } from '@sentry/core';
-import { defineIntegration, GLOBAL_OBJ } from '@sentry/core';
+import type { IntegrationFn } from '@mytracelight/core';
+import { defineIntegration, GLOBAL_OBJ } from '@mytracelight/core';
 import { isBotUserAgent } from '../isBotUserAgent';
 import { startTrackingLongAnimationFrames, startTrackingLongTasks } from './entries';
 

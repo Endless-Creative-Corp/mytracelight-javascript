@@ -9,7 +9,7 @@ import { globSync } from 'glob';
 
 const LAMBDA_FUNCTIONS_DIR = './src/lambda-functions-layer';
 const LAMBDA_FUNCTION_TIMEOUT = 10;
-const LAYER_DIR = './node_modules/@sentry/aws-serverless/';
+const LAYER_DIR = './node_modules/@mytracelight/aws-serverless/';
 // SAM allocates runtime container ports in [5000, 9000) before binding its own endpoint.
 export const SAM_PORT = Number(process.env.SAM_PORT) || 17120;
 export const HTTP_PROXY_PORT = 3032;
@@ -20,7 +20,7 @@ function samLambdaArchitecture(): 'arm64' | 'x86_64' {
 }
 
 export class LocalLambdaStack extends Stack {
-  sentryLayer: CfnResource;
+  mytracelightLayer: CfnResource;
 
   constructor(scope: Construct, id: string, props: StackProps, hostIp: string) {
     console.log('[LocalLambdaStack] Creating local SAM Lambda Stack');
@@ -29,15 +29,15 @@ export class LocalLambdaStack extends Stack {
     this.templateOptions.templateFormatVersion = '2010-09-09';
     this.templateOptions.transforms = ['AWS::Serverless-2016-10-31'];
 
-    console.log('[LocalLambdaStack] Add Sentry Lambda layer containing the Sentry SDK to the SAM stack');
+    console.log('[LocalLambdaStack] Add MyTraceLight Lambda layer containing the MyTraceLight SDK to the SAM stack');
 
-    const [layerZipFile] = globSync('sentry-node-serverless-*.zip', { cwd: LAYER_DIR });
+    const [layerZipFile] = globSync('mytracelight-node-serverless-*.zip', { cwd: LAYER_DIR });
 
     if (!layerZipFile) {
-      throw new Error(`[LocalLambdaStack] Could not find sentry-node-serverless zip file in ${LAYER_DIR}`);
+      throw new Error(`[LocalLambdaStack] Could not find mytracelight-node-serverless zip file in ${LAYER_DIR}`);
     }
 
-    this.sentryLayer = new CfnResource(this, 'SentryNodeServerlessSDK', {
+    this.mytracelightLayer = new CfnResource(this, 'MyTraceLightNodeServerlessSDK', {
       type: 'AWS::Serverless::LayerVersion',
       properties: {
         ContentUri: path.join(LAYER_DIR, layerZipFile),
@@ -47,7 +47,7 @@ export class LocalLambdaStack extends Stack {
     });
 
     const dsn = `http://public@${hostIp}:3031/1337`;
-    console.log(`[LocalLambdaStack] Using Sentry DSN: ${dsn}`);
+    console.log(`[LocalLambdaStack] Using MyTraceLight DSN: ${dsn}`);
 
     this.addLambdaFunctions(dsn, hostIp);
   }
@@ -74,17 +74,17 @@ export class LocalLambdaStack extends Stack {
           Handler: 'index.handler',
           Runtime: `nodejs${process.env.NODE_VERSION}.x`,
           Timeout: LAMBDA_FUNCTION_TIMEOUT,
-          Layers: [{ Ref: this.sentryLayer.logicalId }],
+          Layers: [{ Ref: this.mytracelightLayer.logicalId }],
           Environment: {
             Variables: {
-              SENTRY_TRACES_SAMPLE_RATE: 1.0,
-              SENTRY_DEBUG: true,
-              SENTRY_TRACE_LIFECYCLE: 'static',
-              NODE_OPTIONS: `--import=@sentry/aws-serverless/awslambda-auto`,
-              // We only set SENTRY_DSN if not running TunnelNoDsn, because there
-              // we want to test that the extension tunnel forwards requests when SENTRY_DSN is missing.
+              MYTRACELIGHT_TRACES_SAMPLE_RATE: 1.0,
+              MYTRACELIGHT_DEBUG: true,
+              MYTRACELIGHT_TRACE_LIFECYCLE: 'static',
+              NODE_OPTIONS: `--import=@mytracelight/aws-serverless/awslambda-auto`,
+              // We only set MYTRACELIGHT_DSN if not running TunnelNoDsn, because there
+              // we want to test that the extension tunnel forwards requests when MYTRACELIGHT_DSN is missing.
               TUNNEL_TEST_DSN: dsn,
-              ...(lambdaDir !== 'TunnelNoDsn' ? { SENTRY_DSN: dsn } : {}),
+              ...(lambdaDir !== 'TunnelNoDsn' ? { MYTRACELIGHT_DSN: dsn } : {}),
               ...(lambdaDir === 'HttpProxy' ? { http_proxy: `http://${hostIp}:${HTTP_PROXY_PORT}` } : {}),
             },
           },

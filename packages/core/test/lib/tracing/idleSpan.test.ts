@@ -8,8 +8,8 @@ import {
   getIsolationScope,
   getTraceData,
   propagationContextFromHeaders,
-  SentryNonRecordingSpan,
-  SentrySpan,
+  MyTraceLightNonRecordingSpan,
+  MyTraceLightSpan,
   setCurrentClient,
   spanToBaggageHeader,
   spanToJSON,
@@ -28,7 +28,7 @@ import {
   SENTRY_STATUS_MESSAGE,
 } from '@sentry/conventions/attributes';
 
-const dsn = 'https://123@sentry.io/42';
+const dsn = 'https://123@mytracelight.my.id/42';
 
 describe('startIdleSpan', () => {
   beforeEach(() => {
@@ -49,7 +49,7 @@ describe('startIdleSpan', () => {
   it('sets & unsets the idle span on the scope', () => {
     const idleSpan = startIdleSpan({ name: 'foo' });
     expect(idleSpan).toBeDefined();
-    expect(idleSpan).toBeInstanceOf(SentrySpan);
+    expect(idleSpan).toBeInstanceOf(MyTraceLightSpan);
 
     expect(getActiveSpan()).toBe(idleSpan);
 
@@ -73,7 +73,7 @@ describe('startIdleSpan', () => {
 
     const idleSpan = startIdleSpan({ name: 'foo' });
     expect(idleSpan).toBeDefined();
-    expect(idleSpan).toBeInstanceOf(SentryNonRecordingSpan);
+    expect(idleSpan).toBeInstanceOf(MyTraceLightNonRecordingSpan);
 
     // Continues the trace from the scope, with the sampling decision deferred (no `sampled`/`sample_rate`).
     expect(idleSpan.spanContext().traceId).toBe('12345678901234567890123456789012');
@@ -90,7 +90,7 @@ describe('startIdleSpan', () => {
     expect(data.baggage).not.toContain('sentry-sampled');
     expect(data.baggage).not.toContain('sentry-sample_rate');
 
-    // Scopes are captured on the placeholder so consumers (e.g. SentryTraceProvider) can read them.
+    // Scopes are captured on the placeholder so consumers (e.g. MyTraceLightTraceProvider) can read them.
     expect(getCapturedScopesOnSpan(idleSpan).scope).toBe(getCurrentScope());
     expect(getCapturedScopesOnSpan(idleSpan).isolationScope).toBe(getIsolationScope());
 
@@ -185,7 +185,7 @@ describe('startIdleSpan', () => {
       attributes: { [SENTRY_SEGMENT_NAME_SOURCE]: 'url' },
     });
 
-    expect(idleSpan).toBeInstanceOf(SentryNonRecordingSpan);
+    expect(idleSpan).toBeInstanceOf(MyTraceLightNonRecordingSpan);
     // URLs might contain PII, so the span name must not end up in the DSC.
     expect(getDynamicSamplingContextFromSpan(idleSpan)).toEqual({
       environment: 'production',

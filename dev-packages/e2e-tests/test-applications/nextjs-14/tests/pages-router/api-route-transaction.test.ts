@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { getSpanOp, waitForStreamedSpan, waitForStreamedSpans } from '@sentry-internal/test-utils';
+import { getSpanOp, waitForStreamedSpan, waitForStreamedSpans } from '@mytracelight-internal/test-utils';
 
 // A pages-router API route sees both Next.js's own `BaseServer.handleRequest` OTEL span and the span
-// created by `wrapApiHandlerWithSentry`. Exactly one of them must be sent for a request, never both.
+// created by `wrapApiHandlerWithMyTraceLight`. Exactly one of them must be sent for a request, never both.
 // This guards against regressing back to duplicate segment spans for the same API route.
 test('Sends exactly one segment span for a pages-router API route', async ({ request }) => {
   const apiRouteSegmentSpans: string[] = [];

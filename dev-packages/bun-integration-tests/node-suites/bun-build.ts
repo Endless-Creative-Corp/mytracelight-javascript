@@ -1,7 +1,7 @@
-// Bundles one Node suite scenario with `@sentry/bun/plugin`, so the plugin can inject the
+// Bundles one Node suite scenario with `@mytracelight/bun/plugin`, so the plugin can inject the
 // diagnostics channels into the libraries the scenario uses. The runner calls this script with the
 // scenario path when `RUNTIME_BUILD_SCRIPT` points to it, and runs the printed output file instead.
-import { sentryBunPlugin } from '@sentry/bun/plugin';
+import { mytracelightBunPlugin } from '@mytracelight/bun/plugin';
 import { dirname, join, relative } from 'node:path';
 
 const NODE_SUITES_ROOT = join(import.meta.dir, '..', '..', 'node-integration-tests');
@@ -20,11 +20,11 @@ const result = await Bun.build({
   // Mirrors the scenario's folder, so relative paths between scenarios keep their shape.
   outdir: join(BUILD_ROOT, relative(NODE_SUITES_ROOT, dirname(entry))),
   sourcemap: 'linked',
-  // The instrument file is preloaded unbundled, so the bundle must share its `@sentry/*` packages.
+  // The instrument file is preloaded unbundled, so the bundle must share its `@mytracelight/*` packages.
   // knex requires the drivers of all its dialects, and the ones that are not installed must stay
   // external so the bundle still builds.
-  external: ['@sentry/*', '@sentry-internal/*', 'better-sqlite3', 'oracledb', 'pg-query-stream', 'sqlite3'],
-  plugins: [sentryBunPlugin()],
+  external: ['@mytracelight/*', '@mytracelight-internal/*', 'better-sqlite3', 'oracledb', 'pg-query-stream', 'sqlite3'],
+  plugins: [mytracelightBunPlugin()],
 });
 
 const output = result.outputs.find(file => file.kind === 'entry-point');

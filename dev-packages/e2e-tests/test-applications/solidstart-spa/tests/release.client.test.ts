@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForError } from '@sentry-internal/test-utils';
+import { waitForError } from '@mytracelight-internal/test-utils';
 
 test('sends the release from the prerendered page with client events', async ({ page }) => {
   const errorPromise = waitForError('solidstart-spa', async errorEvent => {

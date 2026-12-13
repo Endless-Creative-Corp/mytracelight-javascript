@@ -1,7 +1,7 @@
-import type { Integration, Options } from '@sentry/core';
-import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata } from '@sentry/core';
-import type { NodeClient, NodeOptions } from '@sentry/node';
-import { getDefaultIntegrationsWithoutPerformance, init as initNode } from '@sentry/node';
+import type { Integration, Options } from '@mytracelight/core';
+import { _INTERNAL_captureOptionsSetByUser, applySdkMetadata } from '@mytracelight/core';
+import type { NodeClient, NodeOptions } from '@mytracelight/node';
+import { getDefaultIntegrationsWithoutPerformance, init as initNode } from '@mytracelight/node';
 import { gcpContextIntegration } from './integrations/gcp-context';
 import { googleCloudGrpcIntegration } from './integrations/google-cloud-grpc';
 import { googleCloudHttpIntegration } from './integrations/google-cloud-http';
@@ -25,7 +25,7 @@ export function getDefaultIntegrations(_options: Options): Integration[] {
 }
 
 /**
- * @see {@link Sentry.init}
+ * @see {@link MyTraceLight.init}
  */
 export function init(options: NodeOptions = {}): NodeClient | undefined {
   const opts = {

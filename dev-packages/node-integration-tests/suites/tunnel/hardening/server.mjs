@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/node';
-import { startExpressServerAndSendPortToRunner } from '@sentry-internal/node-integration-tests';
+import * as MyTraceLight from '@mytracelight/node';
+import { startExpressServerAndSendPortToRunner } from '@mytracelight-internal/node-integration-tests';
 import express from 'express';
 
 const app = express();
@@ -17,7 +17,7 @@ app.get('/health', (_req, res) => {
 });
 
 app.get('/done', (_req, res) => {
-  Sentry.captureMessage('done');
+  MyTraceLight.captureMessage('done');
   res.send('done');
 });
 

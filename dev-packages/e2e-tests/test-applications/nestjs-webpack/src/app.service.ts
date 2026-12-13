@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import * as Sentry from '@sentry/nestjs';
+import * as MyTraceLight from '@mytracelight/nestjs';
 
 @Injectable()
 export class AppService {
   testTransaction() {
-    Sentry.startSpan({ name: 'test-span' }, () => {
-      Sentry.startSpan({ name: 'child-span' }, () => {});
+    MyTraceLight.startSpan({ name: 'test-span' }, () => {
+      MyTraceLight.startSpan({ name: 'child-span' }, () => {});
     });
   }
 

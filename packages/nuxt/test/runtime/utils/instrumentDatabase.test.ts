@@ -5,22 +5,22 @@ import {
   DB_SYSTEM_NAME,
   SENTRY_ORIGIN,
 } from '@sentry/conventions/attributes';
-import * as SentryCore from '@sentry/core';
-import type * as SentryCoreServer from '@sentry/core/server';
-import { flushIfServerless } from '@sentry/core/server';
+import * as MyTraceLightCore from '@mytracelight/core';
+import type * as MyTraceLightCoreServer from '@mytracelight/core/server';
+import { flushIfServerless } from '@mytracelight/core/server';
 import type { Database } from 'db0';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createDatabasePlugin } from '../../../src/runtime/utils/instrumentDatabase';
 
 const span = { setStatus: vi.fn(), setAttribute: vi.fn() };
 
-vi.mock('@sentry/core/server', async importOriginal => ({
-  ...(await importOriginal<typeof SentryCoreServer>()),
+vi.mock('@mytracelight/core/server', async importOriginal => ({
+  ...(await importOriginal<typeof MyTraceLightCoreServer>()),
   flushIfServerless: vi.fn(),
 }));
 
-vi.mock('@sentry/core', async importOriginal => ({
-  ...(await importOriginal<typeof SentryCore>()),
+vi.mock('@mytracelight/core', async importOriginal => ({
+  ...(await importOriginal<typeof MyTraceLightCore>()),
   captureException: vi.fn(),
   startSpan: vi.fn((_options, callback) => callback(span)),
 }));
@@ -43,7 +43,7 @@ describe('createDatabasePlugin', () => {
     createDatabasePlugin(() => db, { default: { connector: 'bun-sqlite' } });
 
     expect(() => db.prepare('SELECT * FROM missing')).toThrow(error);
-    expect(SentryCore.startSpan).toHaveBeenCalledWith(
+    expect(MyTraceLightCore.startSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         attributes: expect.objectContaining({
           [DB_QUERY_TEXT]: 'SELECT * FROM missing',
@@ -53,8 +53,8 @@ describe('createDatabasePlugin', () => {
       }),
       expect.any(Function),
     );
-    expect(span.setStatus).toHaveBeenCalledWith({ code: SentryCore.SPAN_STATUS_ERROR, message: 'internal_error' });
-    expect(SentryCore.captureException).toHaveBeenCalledWith(error, {
+    expect(span.setStatus).toHaveBeenCalledWith({ code: MyTraceLightCore.SPAN_STATUS_ERROR, message: 'internal_error' });
+    expect(MyTraceLightCore.captureException).toHaveBeenCalledWith(error, {
       mechanism: { handled: false, type: 'auto.db.nuxt' },
     });
     expect(flushIfServerless).toHaveBeenCalledTimes(1);
@@ -67,7 +67,7 @@ describe('createDatabasePlugin', () => {
     createDatabasePlugin(() => db, { default: { connector: 'bun-sqlite' } });
     await db.prepare('SELECT 1').all();
 
-    expect(SentryCore.startSpan).toHaveBeenCalledWith(
+    expect(MyTraceLightCore.startSpan).toHaveBeenCalledWith(
       expect.objectContaining({
         attributes: expect.objectContaining({ [DB_SYSTEM_NAME]: 'sqlite', [DB_NAMESPACE]: 'db.sqlite' }),
       }),

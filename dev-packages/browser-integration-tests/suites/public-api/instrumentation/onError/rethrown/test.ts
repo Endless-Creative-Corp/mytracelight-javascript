@@ -1,21 +1,21 @@
 import { expect } from '@playwright/test';
-import type { Event } from '@sentry/core';
-import { sentryTest } from '../../../../../utils/fixtures';
-import { getMultipleSentryEnvelopeRequests, runScriptInSandbox } from '../../../../../utils/helpers';
+import type { Event } from '@mytracelight/core';
+import { mytracelightTest } from '../../../../../utils/fixtures';
+import { getMultipleMyTraceLightEnvelopeRequests, runScriptInSandbox } from '../../../../../utils/helpers';
 
-sentryTest(
-  'should NOT catch an exception already caught [but rethrown] via Sentry.captureException',
+mytracelightTest(
+  'should NOT catch an exception already caught [but rethrown] via MyTraceLight.captureException',
   async ({ getLocalTestUrl, page, browserName }) => {
     if (browserName === 'webkit') {
-      // This test fails on Webkit as errors thrown from `runScriptInSandbox` are Script Errors and skipped by Sentry
-      sentryTest.skip();
+      // This test fails on Webkit as errors thrown from `runScriptInSandbox` are Script Errors and skipped by MyTraceLight
+      mytracelightTest.skip();
     }
 
     const url = await getLocalTestUrl({ testDir: __dirname });
 
     await page.goto(url);
 
-    const errorEventsPromise = getMultipleSentryEnvelopeRequests<Event>(page, 2);
+    const errorEventsPromise = getMultipleMyTraceLightEnvelopeRequests<Event>(page, 2);
 
     await runScriptInSandbox(page, {
       content: `
@@ -23,7 +23,7 @@ sentryTest(
         try {
           foo();
         } catch (e) {
-          Sentry.captureException(e);
+          MyTraceLight.captureException(e);
           throw e; // intentionally re-throw
         }
       } catch (e) {
@@ -33,7 +33,7 @@ sentryTest(
         );
       }
 
-      Sentry.captureException(new Error('error 2'));
+      MyTraceLight.captureException(new Error('error 2'));
     `,
     });
 

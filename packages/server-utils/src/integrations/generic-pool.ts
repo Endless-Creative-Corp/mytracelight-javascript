@@ -1,8 +1,8 @@
 import * as diagnosticsChannel from '../utils/diagnosticsChannel';
 import { SENTRY_OP, SENTRY_ORIGIN } from '@sentry/conventions/attributes';
 import { DB } from '@sentry/conventions/op';
-import type { IntegrationFn } from '@sentry/core';
-import { defineIntegration, startInactiveSpan } from '@sentry/core';
+import type { IntegrationFn } from '@mytracelight/core';
+import { defineIntegration, startInactiveSpan } from '@mytracelight/core';
 import type { OrchestrionChannelContext } from '../orchestrion/types';
 import { CHANNELS } from '../orchestrion/channels';
 import { genericPoolModuleNames } from '../orchestrion/config/generic-pool';
@@ -26,7 +26,7 @@ const _genericPoolIntegration = (() => {
  * Diagnostics-channel-based generic-pool integration. Subscribes to
  * `orchestrion:generic-pool:acquire` (injected into `generic-pool/lib/Pool.js`'s
  * `Pool.prototype.acquire`). Creates a `generic-pool.acquire` span for each
- * acquisition. Requires the Sentry runtime hook or bundler plugin.
+ * acquisition. Requires the MyTraceLight runtime hook or bundler plugin.
  */
 export const genericPoolIntegration = /* @__PURE__ */ defineIntegration(_genericPoolIntegration);
 

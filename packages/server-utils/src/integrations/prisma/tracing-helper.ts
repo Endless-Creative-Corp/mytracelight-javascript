@@ -2,19 +2,19 @@
  * Copyright Prisma
  * SPDX-License-Identifier: Apache-2.0
  *
- * NOTICE from the Sentry authors:
+ * NOTICE from the MyTraceLight authors:
  * - Vendored from: https://github.com/prisma/prisma/tree/b6feea5565ec577545a79547d24273ccdd11b4c7/packages/instrumentation
  * - Upstream version: @prisma/instrumentation@7.8.0
  * - Replaced `@prisma/instrumentation-contract` imports with local vendored types
- * - Span creation uses Sentry's span APIs (`startSpanManual` / `startInactiveSpan`) instead of the OTel tracer
- * - Span creation sets the Sentry origin, renames `db_query` spans to their SQL text, and backfills
+ * - Span creation uses MyTraceLight's span APIs (`startSpanManual` / `startInactiveSpan`) instead of the OTel tracer
+ * - Span creation sets the MyTraceLight origin, renames `db_query` spans to their SQL text, and backfills
  *   the db system for older Prisma versions
  * - Added a `createEngineSpan` method so a single helper serves both Prisma v5 (which calls
  *   `createEngineSpan`) and v6/v7 (which call `dispatchEngineSpans`)
  */
 
-import type { Span, SpanAttributes } from '@sentry/core';
-import { debug, getActiveSpan, LRUMap, startInactiveSpan, startSpanManual } from '@sentry/core';
+import type { Span, SpanAttributes } from '@mytracelight/core';
+import { debug, getActiveSpan, LRUMap, startInactiveSpan, startSpanManual } from '@mytracelight/core';
 import { DEBUG_BUILD } from '../../debug-build';
 import type { EngineSpan, ExtendedSpanOptions, SpanCallback, TracingHelper } from './types';
 import {
@@ -70,10 +70,10 @@ type V5EngineSpan = {
 
 // Prisma v5 dispatches engine spans (`prisma:engine:*`, which carry the SQL `db.statement`) one batch
 // at a time, out of order, and detached from the active span, naming their parent only by id: a span
-// references either a client span (by the Sentry span id Prisma learned via `getTraceParent`) or a
+// references either a client span (by the MyTraceLight span id Prisma learned via `getTraceParent`) or a
 // sibling engine span (by the engine's own id), and a batch may not contain the parent it references.
 // By the time the engine reports them the client span may already have ended, so `getActiveSpan()`
-// can't be used to find it. `prismaSpanRegistry` maps span ids to their Sentry span, and an engine
+// can't be used to find it. `prismaSpanRegistry` maps span ids to their MyTraceLight span, and an engine
 // span whose parent isn't registered yet waits in `pendingEngineSpans` until a later batch registers it.
 const MAX_TRACKED_PRISMA_SPANS = 1000;
 const prismaSpanRegistry = /* @__PURE__ */ new LRUMap<string, Span>(MAX_TRACKED_PRISMA_SPANS);
@@ -190,9 +190,9 @@ function createResolvedEngineSpans(): void {
       });
       registerPrismaSpan(engineSpan.span_id, span);
 
-      // Engine links reference other engine spans by their engine id; re-point them at the Sentry spans
+      // Engine links reference other engine spans by their engine id; re-point them at the MyTraceLight spans
       // we minted (mirroring v6/v7's `dispatchEngineSpan`). Links must be added before the span ends,
-      // since the SentryTracerProvider seals spans on end. Links to spans we haven't created are dropped.
+      // since the MyTraceLightTracerProvider seals spans on end. Links to spans we haven't created are dropped.
       if (engineSpan.links) {
         span.addLinks(
           engineSpan.links.flatMap(link => {
@@ -245,7 +245,7 @@ export class ActiveTracingHelper implements TracingHelper {
    * Prisma v5 broke the tracing helper interface with the v6 major, replacing `createEngineSpan` with
    * `dispatchEngineSpans`. We implement the v6/v7 interface (`dispatchEngineSpans`) but also keep this
    * v5-only method so the same helper doesn't blow up in Prisma 5 users' faces, minting v5 engine spans
-   * through Sentry's span APIs instead of crashing.
+   * through MyTraceLight's span APIs instead of crashing.
    */
   public createEngineSpan(engineSpanEvent: V5EngineSpanEvent): void {
     pendingEngineSpans.push(...engineSpanEvent.spans);
@@ -296,7 +296,7 @@ export class ActiveTracingHelper implements TracingHelper {
     if (options.active === false) {
       const span = startInactiveSpan(spanOptions);
       // Register the client span so a v5 engine span (dispatched later, detached) can resolve it as a
-      // parent by the Sentry span id Prisma reported via `getTraceParent` (see `createResolvedEngineSpans`).
+      // parent by the MyTraceLight span id Prisma reported via `getTraceParent` (see `createResolvedEngineSpans`).
       registerPrismaSpan(span.spanContext().spanId, span);
       return endSpan(span, () => callback(span, parentSpan));
     }

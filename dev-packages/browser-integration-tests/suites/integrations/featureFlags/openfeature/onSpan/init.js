@@ -1,22 +1,22 @@
-import * as Sentry from '@sentry/browser';
+import * as MyTraceLight from '@mytracelight/browser';
 
-window.Sentry = Sentry;
-window.sentryOpenFeatureIntegration = Sentry.openFeatureIntegration();
+window.MyTraceLight = MyTraceLight;
+window.mytracelightOpenFeatureIntegration = MyTraceLight.openFeatureIntegration();
 
-Sentry.init({
-  dsn: 'https://public@dsn.ingest.sentry.io/1337',
+MyTraceLight.init({
+  dsn: 'https://public@dsn.ingest.mytracelight.my.id/1337',
   sampleRate: 1.0,
   tracesSampleRate: 1.0,
   integrations: [
-    window.sentryOpenFeatureIntegration,
-    Sentry.browserTracingIntegration({ instrumentNavigation: false, instrumentPageLoad: false }),
+    window.mytracelightOpenFeatureIntegration,
+    MyTraceLight.browserTracingIntegration({ instrumentNavigation: false, instrumentPageLoad: false }),
   ],
 });
 
 window.initialize = () => {
   return {
     getBooleanValue(flag, value) {
-      let hook = new Sentry.OpenFeatureIntegrationHook();
+      let hook = new MyTraceLight.OpenFeatureIntegrationHook();
       hook.after(null, { flagKey: flag, value: value });
       return value;
     },

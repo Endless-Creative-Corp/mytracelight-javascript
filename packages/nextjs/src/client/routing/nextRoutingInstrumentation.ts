@@ -1,5 +1,5 @@
-import type { Client } from '@sentry/core';
-import { WINDOW } from '@sentry/react';
+import type { Client } from '@mytracelight/core';
+import { WINDOW } from '@mytracelight/react';
 import { appRouterInstrumentNavigation } from './appRouterRoutingInstrumentation';
 import { appRouterInstrumentPageLoad } from './appRouterPageloadInstrumentation';
 import { pagesRouterInstrumentNavigation } from './pagesRouterNavigationInstrumentation';
@@ -25,7 +25,7 @@ export function nextRouterInstrumentNavigation(client: Client): void {
   if (isAppRouter) {
     appRouterInstrumentNavigation(client);
   } else if (process.env._sentryHasPagesRouter !== 'false') {
-    // `withSentryConfig` inlines `'false'` for App Router-only projects, so bundlers drop this module and its
+    // `withMyTraceLightConfig` inlines `'false'` for App Router-only projects, so bundlers drop this module and its
     // `next/router` import (the whole Pages Router runtime). Pageload stays: App Router builds still serve
     // `404.html`/`500.html` through the Pages Router, and it does not need `next/router`.
     pagesRouterInstrumentNavigation(client);
