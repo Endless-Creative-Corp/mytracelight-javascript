@@ -21,7 +21,7 @@ which injects debug IDs and uploads source maps as part of the build. Running bo
 second debug ID per chunk, which breaks source map resolution.
 
 If you need a more advanced configuration, you can use \`mytracelight-cli\` instead.
-https://github.com/getsentry/sentry-cli
+https://mytracelight.my.id/cdn/cli/ (latest version in latest.json)
 
 Options:
   --help               Show help

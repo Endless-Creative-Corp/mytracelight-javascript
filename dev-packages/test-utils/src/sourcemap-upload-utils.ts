@@ -125,9 +125,9 @@ export function getSourcemapSources(sourcemap: ParsedSourcemap): string[] {
 /**
  * Read a manifest header by name, ignoring case.
  *
- * These are HTTP header names, so their casing is not contractual: `@sentry/cli` wrote
- * `sourcemap`, the CLI SDK writes `Sourcemap`. Matching one spelling exactly silently drops
- * every pair when the other CLI produced the bundle.
+ * These are HTTP header names, so their casing is not contractual: some upload CLIs write
+ * `sourcemap`, others `Sourcemap`. Matching one spelling exactly silently drops
+ * every pair when another CLI produced the bundle.
  */
 function getManifestHeader(headers: Record<string, string> | undefined, name: string): string | undefined {
   if (!headers) {
