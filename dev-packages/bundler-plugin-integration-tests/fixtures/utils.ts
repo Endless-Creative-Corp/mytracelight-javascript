@@ -4,6 +4,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const DEBUG = !!process.env["DEBUG"];
 const CURRENT_SHA = execSync("git rev-parse HEAD", { encoding: "utf-8" }).trim();
@@ -13,10 +14,17 @@ type SourceMap = {
   sourcesContent: string[];
 };
 
+// The plugins spawn `MYTRACELIGHT_CLI_PATH`: a recording stub (fixtures/mytracelight-cli-stub) that writes the
+// invoked args to `mytracelight-cli-mock.json` instead of talking to MyTraceLight.
+const CLI_STUB = join(
+  dirname(fileURLToPath(import.meta.url)),
+  "mytracelight-cli-stub",
+  process.platform === "win32" ? "mytracelight-cli.cmd" : "mytracelight-cli"
+);
+
 export function runBundler(command: string, opt: ExecSyncOptions, outDir?: string): void {
+  opt.env = { ...opt.env, MYTRACELIGHT_CLI_PATH: CLI_STUB };
   if (outDir) {
-    // The `mytracelight` CLI dependency is overridden with a recording stub (fixtures/mytracelight-stub) that
-    // writes the invoked args to `mytracelight-cli-mock.json` instead of talking to MyTraceLight.
     opt.env = { ...opt.env, MYTRACELIGHT_TEST_OUT_DIR: outDir };
   }
 

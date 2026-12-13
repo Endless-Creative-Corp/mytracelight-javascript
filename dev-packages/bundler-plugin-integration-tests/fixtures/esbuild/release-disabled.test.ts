@@ -5,6 +5,10 @@ test(import.meta.url, ({ runBundler, readOutputFiles, runFileInNode }) => {
   runBundler();
   expect(readOutputFiles()).toMatchInlineSnapshot(`
     {
+      "mytracelight-cli-mock.json": "["--auth-token","***","releases","set-commits","CURRENT_SHA","--auto","--ignore-missing","--ignore-empty","--org","fake-org"],
+    ["--auth-token","***","releases","finalize","CURRENT_SHA","--org","fake-org"],
+    ["--auth-token","***","sourcemaps","upload","mytracelight-bundler-plugin-upload-path","--release","CURRENT_SHA","--org","fake-org","--project","fake-project"],
+    ",
       "release-disabled.js": "(() => {
       // _sentry-injection-stub
       !(function() {
@@ -31,10 +35,6 @@ test(import.meta.url, ({ runBundler, readOutputFiles, runFileInNode }) => {
       // src/basic.js?mytracelightDebugIdProxy=true
       var basic_default = void 0;
     })();
-    ",
-      "mytracelight-cli-mock.json": "["release","set-commits","CURRENT_SHA"],
-    ["release","finalize","CURRENT_SHA"],
-    ["sourcemap","upload","-p","fake-project","--release","CURRENT_SHA","mytracelight-bundler-plugin-upload-path"],
     ",
     }
   `);

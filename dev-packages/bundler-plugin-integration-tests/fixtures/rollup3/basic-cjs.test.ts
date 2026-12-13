@@ -8,10 +8,10 @@ test(import.meta.url, ({ runBundler, readOutputFiles, runFileInNode }) => {
       "basic.js": "// eslint-disable-next-line no-console
     !function(){try{var e="undefined"!=typeof globalThis?globalThis:"undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof self?self:{};e.MYTRACELIGHT_RELEASE={id:"CURRENT_SHA"};var n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="00000000-0000-0000-0000-000000000000",e._sentryDebugIdIdentifier="sentry-dbid-00000000-0000-0000-0000-000000000000");}catch(e){}}();console.log("hello world");
     ",
-      "mytracelight-cli-mock.json": "["release","create","CURRENT_SHA","--project","fake-project"],
-    ["release","set-commits","CURRENT_SHA"],
-    ["release","finalize","CURRENT_SHA"],
-    ["sourcemap","upload","-p","fake-project","--release","CURRENT_SHA","mytracelight-bundler-plugin-upload-path"],
+      "mytracelight-cli-mock.json": "["--auth-token","***","releases","new","CURRENT_SHA","--org","fake-org","--project","fake-project"],
+    ["--auth-token","***","releases","set-commits","CURRENT_SHA","--auto","--ignore-missing","--ignore-empty","--org","fake-org"],
+    ["--auth-token","***","releases","finalize","CURRENT_SHA","--org","fake-org"],
+    ["--auth-token","***","sourcemaps","upload","mytracelight-bundler-plugin-upload-path","--release","CURRENT_SHA","--org","fake-org","--project","fake-project"],
     ",
     }
   `);

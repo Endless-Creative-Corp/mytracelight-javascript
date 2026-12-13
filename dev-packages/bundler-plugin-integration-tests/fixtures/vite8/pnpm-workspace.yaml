@@ -2,4 +2,3 @@ minimumReleaseAge: 0
 overrides:
   '@mytracelight/bundler-plugins': 'file:../../../../packages/bundler-plugins/mytracelight-bundler-plugins-11.27.0.tgz'
   '@mytracelight/core': 'file:../../../../packages/core/mytracelight-core-11.27.0.tgz'
-  'mytracelight': 'file:../mytracelight-stub'
