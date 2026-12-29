@@ -4,6 +4,9 @@ on:
   push:
     tags:
       - 'v*'
+    # Tests and packs every change of main; only a tag publishes.
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       dry_run:
@@ -43,6 +46,8 @@ jobs:
           package-manager-cache: false
       - run: npm install -g pnpm@12.11.2
       - run: pnpm install --frozen-lockfile
+      # The unit tests import the built workspace packages.
+      - run: pnpm run build:ci
       - run: pnpm run test:ci:${{ matrix.env }}
 
   build:
