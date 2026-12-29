@@ -2,8 +2,8 @@
   "name": "@mytracelight/core",
   "version": "11.27.0",
   "description": "Base implementation for all MyTraceLight JavaScript SDKs",
-  "repository": "git://github.com/enrichoalkalas01/mytracelight-javascript.git",
-  "homepage": "https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/core",
+  "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
+  "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/core",
   "author": "MyTraceLight",
   "license": "MIT",
   "engines": {

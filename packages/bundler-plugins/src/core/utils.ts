@@ -249,8 +249,8 @@ export function canAutoDetectRepository(remote = 'origin'): boolean {
 }
 
 /**
- * Reads the `owner/repo` path of a git remote, e.g. `enrichoalkalas01/mytracelight-javascript` for
- * `git@github.com:enrichoalkalas01/mytracelight-javascript.git`.
+ * Reads the `owner/repo` path of a git remote, e.g. `Endless-Creative-Corp/mytracelight-javascript` for
+ * `git@github.com:Endless-Creative-Corp/mytracelight-javascript.git`.
  */
 export function getGitRemoteRepository(remote: string): string | undefined {
   let url: string;
@@ -452,8 +452,8 @@ export function getProjects(project: string | string[] | undefined): string[] | 
  * MyTraceLight code injected. However, in SPA mode, the main bundle also has an HTML facade
  * but contains substantial application code that SHOULD have debug IDs injected.
  *
- * @ref https://github.com/enrichoalkalas01/mytracelight-javascript-bundler-plugins/issues/829
- * @ref https://github.com/enrichoalkalas01/mytracelight-javascript-bundler-plugins/issues/839
+ * @ref https://github.com/Endless-Creative-Corp/mytracelight-javascript-bundler-plugins/issues/829
+ * @ref https://github.com/Endless-Creative-Corp/mytracelight-javascript-bundler-plugins/issues/839
  */
 export function containsOnlyImports(code: string): boolean {
   const codeWithoutImports = code

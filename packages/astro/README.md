@@ -9,7 +9,7 @@
 The official MyTraceLight SDK for monitoring Astro applications.
 
 This SDK is in Beta and not yet fully stable. If you have feedback or encounter any bugs, feel free to
-[open an issue](https://github.com/enrichoalkalas01/mytracelight-javascript/issues/new/choose).
+[open an issue](https://github.com/Endless-Creative-Corp/mytracelight-javascript/issues/new/choose).
 
 ## Documentation
 
@@ -18,5 +18,5 @@ This SDK is in Beta and not yet fully stable. If you have feedback or encounter 
 
 ## Support
 
-- [Report a bug](https://github.com/enrichoalkalas01/mytracelight-javascript/issues/new/choose)
-- [Contributing](https://github.com/enrichoalkalas01/mytracelight-javascript/blob/main/CONTRIBUTING.md)
+- [Report a bug](https://github.com/Endless-Creative-Corp/mytracelight-javascript/issues/new/choose)
+- [Contributing](https://github.com/Endless-Creative-Corp/mytracelight-javascript/blob/main/CONTRIBUTING.md)

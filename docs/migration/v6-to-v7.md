@@ -262,7 +262,7 @@ from `@mytracelight/core` as demonstrated in the example above which, besides cr
 logic, will also take care of rate limiting and flushing.
 
 For a complete v7 transport implementation, take a look at our
-[browser fetch transport](https://github.com/enrichoalkalas01/mytracelight-javascript/blob/ebc938a03d6efe7d0c4bbcb47714e84c9a566a9c/packages/browser/src/transports/fetch.ts#L1-L34).
+[browser fetch transport](https://github.com/Endless-Creative-Corp/mytracelight-javascript/blob/ebc938a03d6efe7d0c4bbcb47714e84c9a566a9c/packages/browser/src/transports/fetch.ts#L1-L34).
 
 ### Node Transport Changes
 

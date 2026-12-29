@@ -2,8 +2,8 @@
   "name": "@mytracelight/nextjs",
   "version": "11.27.0",
   "description": "Official MyTraceLight SDK for Next.js",
-  "repository": "git://github.com/enrichoalkalas01/mytracelight-javascript.git",
-  "homepage": "https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/nextjs",
+  "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
+  "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/nextjs",
   "author": "MyTraceLight",
   "license": "MIT",
   "engines": {

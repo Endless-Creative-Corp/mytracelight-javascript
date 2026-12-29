@@ -9,7 +9,7 @@ MyTraceLight SDK integration for user feedback.
 > public API contract and may change in any release. Do not rely on SemVer compatibility if you depend on it directly.
 
 This SDK is **considered experimental and in a beta state**. It may experience breaking changes, and may be discontinued
-at any time. Please reach out on [GitHub](https://github.com/enrichoalkalas01/mytracelight-javascript/issues/new/choose) if you have
+at any time. Please reach out on [GitHub](https://github.com/Endless-Creative-Corp/mytracelight-javascript/issues/new/choose) if you have
 any feedback/concerns.
 
 To view Feedback in MyTraceLight, your
@@ -22,5 +22,5 @@ To view Feedback in MyTraceLight, your
 
 ## Support
 
-- [Report a bug](https://github.com/enrichoalkalas01/mytracelight-javascript/issues/new/choose)
-- [Contributing](https://github.com/enrichoalkalas01/mytracelight-javascript/blob/main/CONTRIBUTING.md)
+- [Report a bug](https://github.com/Endless-Creative-Corp/mytracelight-javascript/issues/new/choose)
+- [Contributing](https://github.com/Endless-Creative-Corp/mytracelight-javascript/blob/main/CONTRIBUTING.md)

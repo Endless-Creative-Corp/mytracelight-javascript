@@ -1,0 +1,107 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build, test and pack only. Untick to publish; the run must then be started from a tag.
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NX_DAEMON: 'false'
+  # Only the integration tests, which this workflow does not run, need these downloads.
+  SKIP_PLAYWRIGHT_BROWSER_INSTALL: '1'
+  MONGOMS_DISABLE_POSTINSTALL: '1'
+  DISABLE_V8_COMPILE_CACHE: '1'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [node, browser]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.22.1
+          package-manager-cache: false
+      - run: npm install -g pnpm@12.11.2
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run test:ci:${{ matrix.env }}
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.22.1
+          package-manager-cache: false
+      - run: npm install -g pnpm@12.11.2
+      - run: pnpm install --frozen-lockfile
+      - name: Check that the tag matches the package version
+        if: github.ref_type == 'tag'
+        run: |
+          version="v$(node -p "require('./packages/core/package.json').version")"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match $version"
+            exit 1
+          fi
+      - run: node scripts/verify-packages-versions.js
+      - run: pnpm run build:tarball
+      - name: Collect tarballs
+        run: mkdir tarballs && cp packages/*/*.tgz tarballs/
+      - name: Check the tarballs and dry-run the publish
+        run: node .github/scripts/publish-tarballs.mjs tarballs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: npm-tarballs
+          path: tarballs/*.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    if: github.ref_type == 'tag' && (github.event_name == 'push' || !inputs.dry_run)
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: npm-tarballs
+          path: tarballs
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@11.21.3
+      - name: Publish
+        run: node .github/scripts/publish-tarballs.mjs tarballs --publish --provenance

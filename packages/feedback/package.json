@@ -2,8 +2,8 @@
   "name": "@mytracelight/feedback",
   "version": "11.27.0",
   "description": "MyTraceLight SDK integration for user feedback",
-  "repository": "git://github.com/enrichoalkalas01/mytracelight-javascript.git",
-  "homepage": "https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/feedback",
+  "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
+  "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/feedback",
   "author": "MyTraceLight",
   "license": "MIT",
   "engines": {

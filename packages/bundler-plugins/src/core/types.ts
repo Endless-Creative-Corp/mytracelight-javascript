@@ -365,7 +365,7 @@ export interface Options {
      * If you need this option for a reason that the other plugin options
      * do not cover, please open an issue so that we can consider adding
      * support for it:
-     * https://github.com/enrichoalkalas01/mytracelight-javascript/issues
+     * https://github.com/Endless-Creative-Corp/mytracelight-javascript/issues
      */
     uploadLegacySourcemaps?: string | IncludeEntry | Array<string | IncludeEntry>;
   };

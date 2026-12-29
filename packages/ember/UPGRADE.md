@@ -296,4 +296,4 @@ The following v1-specific features are no longer available:
 ## Questions?
 
 - [MyTraceLight Ember Documentation](https://docs.mytracelight.my.id/platforms/javascript/guides/ember/)
-- [GitHub Issues](https://github.com/enrichoalkalas01/mytracelight-javascript/issues)
+- [GitHub Issues](https://github.com/Endless-Creative-Corp/mytracelight-javascript/issues)

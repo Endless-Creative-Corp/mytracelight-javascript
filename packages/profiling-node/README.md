@@ -28,7 +28,7 @@ See the [node-gyp prerequisites](https://github.com/nodejs/node-gyp#installation
 platform-specific requirements.
 
 After you have installed the toolchain, you should be able to build the binaries from source.
-The native bindings are maintained in the [Node CPU profiler repository](https://github.com/enrichoalkalas01/mytracelight-javascript-profiling-node-binaries).
+The native bindings are maintained in the [Node CPU profiler repository](https://github.com/Endless-Creative-Corp/mytracelight-javascript-profiling-node-binaries).
 Clone that repository, install its dependencies with `yarn install --ignore-scripts`, and run the following from its root:
 
 ```bash
@@ -54,9 +54,9 @@ We currently ship prebuilt binaries for a few of the most common platforms and n
 - Linux x64 (glibc)
 - Windows x64
 
-For a more detailed list, see the `job_compile` job in the [native build workflow](https://github.com/enrichoalkalas01/mytracelight-javascript-profiling-node-binaries/blob/main/.github/workflows/build.yml).
+For a more detailed list, see the `job_compile` job in the [native build workflow](https://github.com/Endless-Creative-Corp/mytracelight-javascript-profiling-node-binaries/blob/main/.github/workflows/build.yml).
 
 ## Support
 
-- [Report a bug](https://github.com/enrichoalkalas01/mytracelight-javascript/issues/new/choose)
-- [Contributing](https://github.com/enrichoalkalas01/mytracelight-javascript/blob/main/CONTRIBUTING.md)
+- [Report a bug](https://github.com/Endless-Creative-Corp/mytracelight-javascript/issues/new/choose)
+- [Contributing](https://github.com/Endless-Creative-Corp/mytracelight-javascript/blob/main/CONTRIBUTING.md)

@@ -18,7 +18,7 @@ import { replacePlugin } from 'rolldown/plugins';
 export function makeBannerOptions(title, version) {
   const commitHash = childProcess.execSync('git rev-parse --short HEAD', { encoding: 'utf-8' }).trim();
 
-  return `/*! ${title} ${version} (${commitHash}) | https://github.com/enrichoalkalas01/mytracelight-javascript */`;
+  return `/*! ${title} ${version} (${commitHash}) | https://github.com/Endless-Creative-Corp/mytracelight-javascript */`;
 }
 
 /**

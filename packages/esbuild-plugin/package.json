@@ -2,8 +2,8 @@
   "name": "@mytracelight/esbuild-plugin",
   "version": "11.27.0",
   "description": "Official MyTraceLight esbuild plugin",
-  "repository": "git://github.com/enrichoalkalas01/mytracelight-javascript.git",
-  "homepage": "https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/esbuild-plugin",
+  "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
+  "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/esbuild-plugin",
   "author": "MyTraceLight",
   "license": "MIT",
   "keywords": [

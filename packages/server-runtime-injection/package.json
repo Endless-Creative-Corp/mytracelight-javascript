@@ -2,8 +2,8 @@
   "name": "@mytracelight/server-runtime-injection",
   "version": "11.27.0",
   "description": "Runtime diagnostics-channel injection hooks for the MyTraceLight JavaScript SDKs. Must be kept external (not bundled) when bundling a server.",
-  "repository": "git://github.com/enrichoalkalas01/mytracelight-javascript.git",
-  "homepage": "https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/server-runtime-injection",
+  "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
+  "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/server-runtime-injection",
   "author": "MyTraceLight",
   "license": "MIT",
   "engines": {

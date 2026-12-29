@@ -447,7 +447,7 @@ export const _nodeProfilingIntegration = ((): ProfilingIntegration<NodeClient> =
         `[MyTraceLight Profiling] You are using a Node.js version that does not have prebuilt binaries (${NODE_MAJOR}).`,
         'The @mytracelight/profiling-node package only has prebuilt support for the following LTS versions of Node.js: 16, 18, 20, 22, 24, 26.',
         'To use the @mytracelight/profiling-node package with this version of Node.js, you will need to compile the native addon from source.',
-        'See: https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/profiling-node#building-the-package-from-source',
+        'See: https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/profiling-node#building-the-package-from-source',
       );
     });
   }

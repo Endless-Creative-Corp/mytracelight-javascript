@@ -15,9 +15,9 @@ Custom ESLint rules used at MyTraceLight.
 
 ## Documentation
 
-- [Available rules](https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/eslint-plugin-sdk/src/rules)
+- [Available rules](https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/eslint-plugin-sdk/src/rules)
 
 ## Support
 
-- [Report a bug](https://github.com/enrichoalkalas01/mytracelight-javascript/issues/new/choose)
-- [Contributing](https://github.com/enrichoalkalas01/mytracelight-javascript/blob/main/CONTRIBUTING.md)
+- [Report a bug](https://github.com/Endless-Creative-Corp/mytracelight-javascript/issues/new/choose)
+- [Contributing](https://github.com/Endless-Creative-Corp/mytracelight-javascript/blob/main/CONTRIBUTING.md)

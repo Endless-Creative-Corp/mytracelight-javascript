@@ -15,7 +15,7 @@ const NEXT_WORK_UNIT_ASYNC_STORAGE_KEY_PREFIX = '@next/work-unit-async-storage@'
 
 /**
  * Prepares the global object to generate safe random IDs in cache components contexts
- * See: https://github.com/enrichoalkalas01/mytracelight-javascript/blob/ceb003c15973c2d8f437dfb7025eedffbc8bc8b0/packages/core/src/utils/propagationContext.ts#L1
+ * See: https://github.com/Endless-Creative-Corp/mytracelight-javascript/blob/ceb003c15973c2d8f437dfb7025eedffbc8bc8b0/packages/core/src/utils/propagationContext.ts#L1
  */
 export function prepareSafeIdGeneratorContext(): void {
   const sym = Symbol.for('__MYTRACELIGHT_SAFE_RANDOM_ID_WRAPPER__');

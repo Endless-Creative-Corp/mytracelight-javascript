@@ -2,8 +2,8 @@
   "name": "@mytracelight/sveltekit",
   "version": "11.27.0",
   "description": "Official MyTraceLight SDK for SvelteKit",
-  "repository": "git://github.com/enrichoalkalas01/mytracelight-javascript.git",
-  "homepage": "https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/sveltekit",
+  "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
+  "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/sveltekit",
   "author": "MyTraceLight",
   "license": "MIT",
   "engines": {

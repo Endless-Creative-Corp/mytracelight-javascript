@@ -2,8 +2,8 @@
   "name": "@mytracelight/bun",
   "version": "11.27.0",
   "description": "Official MyTraceLight SDK for bun",
-  "repository": "git://github.com/enrichoalkalas01/mytracelight-javascript.git",
-  "homepage": "https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/bun",
+  "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
+  "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/bun",
   "author": "MyTraceLight",
   "license": "MIT",
   "engines": {

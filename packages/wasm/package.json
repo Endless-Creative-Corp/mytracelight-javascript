@@ -2,8 +2,8 @@
   "name": "@mytracelight/wasm",
   "version": "11.27.0",
   "description": "Support for WASM.",
-  "repository": "git://github.com/enrichoalkalas01/mytracelight-javascript.git",
-  "homepage": "https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/wasm",
+  "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
+  "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/wasm",
   "author": "MyTraceLight",
   "license": "MIT",
   "engines": {

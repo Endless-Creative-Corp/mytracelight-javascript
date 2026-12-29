@@ -578,7 +578,7 @@ interface BaseCloudflareOptions {
    * @default true
    *
    * @deprecated `cacheClient` will be removed in the next major version (v12), and the client will always be cached.
-   * If you set `cacheClient: false`, please open an issue at https://github.com/enrichoalkalas01/mytracelight-javascript/issues
+   * If you set `cacheClient: false`, please open an issue at https://github.com/Endless-Creative-Corp/mytracelight-javascript/issues
    * and tell us why `cacheClient: true` does not work for your use case.
    */
   cacheClient?: boolean;

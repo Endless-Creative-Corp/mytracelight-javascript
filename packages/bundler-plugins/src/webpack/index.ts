@@ -681,7 +681,7 @@ type WebpackExperiments = {
      * If enabled, the webpack plugin will exit the build process after the build completes.
      * Use this with caution, as it will terminate the process.
      *
-     * More information: https://github.com/enrichoalkalas01/mytracelight-javascript-bundler-plugins/issues/345
+     * More information: https://github.com/Endless-Creative-Corp/mytracelight-javascript-bundler-plugins/issues/345
      *
      * @default false
      */

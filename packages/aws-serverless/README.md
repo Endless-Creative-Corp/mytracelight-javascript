@@ -4,7 +4,7 @@
 
 The official MyTraceLight SDK for monitoring AWS Lambda Event Functions (formerly called Lambda functions).
 
-For Lambda Web Functions, which run a standard HTTP server, use [`@mytracelight/node`](https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/node) instead. Its default
+For Lambda Web Functions, which run a standard HTTP server, use [`@mytracelight/node`](https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/node) instead. Its default
 [`awsLambdaWebIntegration`](https://docs.mytracelight.my.id/platforms/javascript/guides/node/configuration/integrations/awslambdaweb/)
 adds Lambda metadata to your errors and spans.
 
@@ -15,5 +15,5 @@ adds Lambda metadata to your errors and spans.
 
 ## Support
 
-- [Report a bug](https://github.com/enrichoalkalas01/mytracelight-javascript/issues/new/choose)
-- [Contributing](https://github.com/enrichoalkalas01/mytracelight-javascript/blob/main/CONTRIBUTING.md)
+- [Report a bug](https://github.com/Endless-Creative-Corp/mytracelight-javascript/issues/new/choose)
+- [Contributing](https://github.com/Endless-Creative-Corp/mytracelight-javascript/blob/main/CONTRIBUTING.md)

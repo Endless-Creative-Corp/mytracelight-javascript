@@ -57,14 +57,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/enrichoalkalas01/mytracelight-javascript.git"
+    "url": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git"
   },
   "author": "MyTraceLight",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/enrichoalkalas01/mytracelight-javascript/issues"
+    "url": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/issues"
   },
-  "homepage": "https://docs.mytracelight.my.id/platforms/javascript/session-replay/",
+  "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/replay-internal",
   "devDependencies": {
     "@mytracelight-internal/replay-worker": "11.27.0",
     "@mytracelight-internal/rollup-utils": "11.27.0",

@@ -260,7 +260,7 @@ export async function makeCustomMyTraceLightVitePlugins(
         '[Source Maps Plugin] Please make sure you specified a valid MyTraceLight auth token, as well as your org and project slugs.',
       );
       console.log(
-        '[Source Maps Plugin] Further information: https://github.com/enrichoalkalas01/mytracelight-javascript/blob/main/packages/sveltekit/README.md#uploading-source-maps',
+        '[Source Maps Plugin] Further information: https://github.com/Endless-Creative-Corp/mytracelight-javascript/blob/main/packages/sveltekit/README.md#uploading-source-maps',
       );
     }
   };

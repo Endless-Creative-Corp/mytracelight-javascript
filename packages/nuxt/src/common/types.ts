@@ -13,7 +13,7 @@ export type MyTraceLightNuxtServerOptions = Parameters<typeof initNode>[0] & {
    * It's recommended to keep this enabled unless you need to implement a custom error handler.
    *
    * If you need a custom implementation, disable this option and refer to the default handler as a reference:
-   * https://github.com/enrichoalkalas01/mytracelight-javascript/blob/da8ba8d77a28b43da5014acc8dd98906d2180cc1/packages/nuxt/src/runtime/plugins/mytracelight.server.ts#L20-L46
+   * https://github.com/Endless-Creative-Corp/mytracelight-javascript/blob/da8ba8d77a28b43da5014acc8dd98906d2180cc1/packages/nuxt/src/runtime/plugins/mytracelight.server.ts#L20-L46
    *
    * @default true
    */

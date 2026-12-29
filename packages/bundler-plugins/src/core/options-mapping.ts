@@ -234,7 +234,7 @@ export function validateOptions(options: NormalizedOptions, logger: Logger): boo
       'Most builds no longer need it: the default debug ID upload now works with subresource integrity. Remove the option to use the default upload.',
       'If you need an upload that does not change your build output, run the MyTraceLight CLI after the build:',
       '`mytracelight-cli sourcemaps upload <directory> --release <name> --url-prefix <prefix> --no-rewrite`',
-      'If neither works for your build, please open an issue so that we can consider adding support for it: https://github.com/enrichoalkalas01/mytracelight-javascript/issues',
+      'If neither works for your build, please open an issue so that we can consider adding support for it: https://github.com/Endless-Creative-Corp/mytracelight-javascript/issues',
     );
   }
 

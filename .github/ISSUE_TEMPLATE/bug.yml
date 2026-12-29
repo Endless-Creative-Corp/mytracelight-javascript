@@ -7,11 +7,11 @@ body:
       label: Is there an existing issue for this?
       description: Please search to see if an issue already exists for the bug you encountered.
       options:
-        - label: I have checked for existing issues https://github.com/enrichoalkalas01/mytracelight-javascript/issues
+        - label: I have checked for existing issues https://github.com/Endless-Creative-Corp/mytracelight-javascript/issues
           required: true
         - label: I have reviewed the documentation https://docs.mytracelight.my.id/
           required: true
-        - label: I am using the latest SDK release https://github.com/enrichoalkalas01/mytracelight-javascript/releases
+        - label: I am using the latest SDK release https://github.com/Endless-Creative-Corp/mytracelight-javascript/releases
           required: true
   - type: dropdown
     id: type

@@ -37,12 +37,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/enrichoalkalas01/mytracelight-javascript.git"
+    "url": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git"
   },
   "author": "MyTraceLight",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/enrichoalkalas01/mytracelight-javascript/issues"
+    "url": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/issues"
   },
   "dependencies": {
     "@mytracelight/core": "11.27.0"

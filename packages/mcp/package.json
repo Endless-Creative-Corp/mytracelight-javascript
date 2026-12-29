@@ -2,8 +2,8 @@
   "name": "@mytracelight/mcp",
   "version": "11.27.0",
   "description": "MyTraceLight helpers for MCP servers",
-  "repository": "git://github.com/enrichoalkalas01/mytracelight-javascript.git",
-  "homepage": "https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/mcp",
+  "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
+  "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/mcp",
   "author": "MyTraceLight",
   "license": "MIT",
   "engines": {

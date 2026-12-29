@@ -13,7 +13,7 @@ import { instrumentHandler } from './instrumentHandler';
 
 function fail(message: string): never {
   throw new Error(
-    `[MyTraceLight] Failed to load the Lambda handler: ${message} If this error persists, remove the MyTraceLight integration and contact us at https://github.com/enrichoalkalas01/mytracelight-javascript/issues`,
+    `[MyTraceLight] Failed to load the Lambda handler: ${message} If this error persists, remove the MyTraceLight integration and contact us at https://github.com/Endless-Creative-Corp/mytracelight-javascript/issues`,
   );
 }
 

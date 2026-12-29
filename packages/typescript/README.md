@@ -41,9 +41,9 @@ Add the following config files to your project's root directory:
 ```
 
 For an example of how to use this package in a monorepo, check out this package's own parent repo,
-https://github.com/enrichoalkalas01/mytracelight-javascript.
+https://github.com/Endless-Creative-Corp/mytracelight-javascript.
 
 ## Support
 
-- [Report a bug](https://github.com/enrichoalkalas01/mytracelight-javascript/issues/new/choose)
-- [Contributing](https://github.com/enrichoalkalas01/mytracelight-javascript/blob/main/CONTRIBUTING.md)
+- [Report a bug](https://github.com/Endless-Creative-Corp/mytracelight-javascript/issues/new/choose)
+- [Contributing](https://github.com/Endless-Creative-Corp/mytracelight-javascript/blob/main/CONTRIBUTING.md)

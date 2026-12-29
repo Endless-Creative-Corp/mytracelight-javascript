@@ -61,7 +61,7 @@ function getDefaultIntegrations(options: BrowserOptions): Integration[] | undefi
  *
  * After initializing the SDK, `restoreFetch` must be called to put back whatever was on `window.fetch` before.
  *
- * @see ../server/handle.ts (https://github.com/enrichoalkalas01/mytracelight-javascript/blob/8d92180c900c2ac98fd127d53703a415c1f191dd/packages/sveltekit/src/server/handle.ts#L60-L81)
+ * @see ../server/handle.ts (https://github.com/Endless-Creative-Corp/mytracelight-javascript/blob/8d92180c900c2ac98fd127d53703a415c1f191dd/packages/sveltekit/src/server/handle.ts#L60-L81)
  *
  * @returns the function that was previously on `window.fetch`.
  */

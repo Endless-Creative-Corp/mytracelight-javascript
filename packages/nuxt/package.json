@@ -2,8 +2,8 @@
   "name": "@mytracelight/nuxt",
   "version": "11.27.0",
   "description": "Official MyTraceLight SDK for Nuxt",
-  "repository": "git://github.com/enrichoalkalas01/mytracelight-javascript.git",
-  "homepage": "https://github.com/enrichoalkalas01/mytracelight-javascript/tree/main/packages/nuxt",
+  "repository": "git+https://github.com/Endless-Creative-Corp/mytracelight-javascript.git",
+  "homepage": "https://github.com/Endless-Creative-Corp/mytracelight-javascript/tree/main/packages/nuxt",
   "author": "MyTraceLight",
   "license": "MIT",
   "engines": {

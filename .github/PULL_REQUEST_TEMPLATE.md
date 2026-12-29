@@ -1,5 +1,5 @@
 <!--
-Read the Contributing guidelines first: https://github.com/enrichoalkalas01/mytracelight-javascript/blob/main/CONTRIBUTING.md
+Read the Contributing guidelines first: https://github.com/Endless-Creative-Corp/mytracelight-javascript/blob/main/CONTRIBUTING.md
 Use simple, direct sentences. No "Summary" heading, no test-plan checklist.
 Remove "Closes" if there is no linked issue.
 External contributors: link an issue where you got a maintainer's go-ahead.
