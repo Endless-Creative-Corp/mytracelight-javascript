@@ -4,7 +4,7 @@ import { createTraceHandOff, extractTraceHandOff } from '../../../src/common/uti
 const TRACE_ID = '12312012123120121231201212312012';
 const SPAN_ID = '1121201211212012';
 const MYTRACELIGHT_TRACE = `${TRACE_ID}-${SPAN_ID}-1`;
-const BAGGAGE = `mytracelight-trace_id=${TRACE_ID},mytracelight-public_key=public,mytracelight-sample_rate=1,mytracelight-sampled=true,mytracelight-transaction=GET%20%2Fa%2Cb%3Dc`;
+const BAGGAGE = `mytracelight-trace_id=${TRACE_ID},mytracelight-public_key=pk,mytracelight-sample_rate=1,mytracelight-sampled=true,mytracelight-transaction=GET%20%2Fa%2Cb%3Dc`;
 // A trace of a browser with Replay, longer than a single entry.
 const LONG_BAGGAGE = [
   `mytracelight-trace_id=${TRACE_ID}`,
@@ -30,7 +30,7 @@ describe('createTraceHandOff', () => {
   it('creates a traceparent and a tracestate that carries the span ID and the dynamic sampling context', () => {
     expect(createTraceHandOff(MYTRACELIGHT_TRACE, BAGGAGE)).toEqual({
       traceparent: `00-${TRACE_ID}-${SPAN_ID}-01`,
-      tracestate: `mytracelight-nextjs=chunks:1;span_id:${SPAN_ID};public_key:public;sample_rate:1;sampled:true;transaction:GET%20%2Fa%2Cb%3Dc`,
+      tracestate: `mytracelight-nextjs=chunks:1;span_id:${SPAN_ID};public_key:pk;sample_rate:1;sampled:true;transaction:GET%20%2Fa%2Cb%3Dc`,
     });
   });
 
